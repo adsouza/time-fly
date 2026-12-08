@@ -158,12 +158,7 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 - **Plants and boulders.** Era- and climate-right plants (trees, shrubs, ground plants, cacti, clubmosses and the Carboniferous kinds) and boulders are placed on a lattice anchored to the era frame, so overlapping regions agree, and seated on the drawn ground. Distant trees thin by distance with a dithered fade (never a disc or a tile edge). The web draws a lighter tier with its own ranges, caps and a 1.5 ms per-frame placement budget.
 - **Depth prepass** *(M4 Task 13c, ruling R13-4)*: the region camera runs a depth prepass with the plants as its only occupants, so foliage shades each pixel once. It costs a fixed 0.4–1.0 ms at sparse sites and saves 1.7–7.5 ms in dense canopy (Amazon, 20–100 m); the owner kept it, to be judged on the shown-window benches *(owner, 2026-11-30, ruling R13c-5)*.
 - **Noise and render-scale ladder** *(owner, 2026-11-30, M4 Task 13d)*: when the frame misses its budget the terrain's paint noise simplifies first, then the 3D scene's resolution drops in 0.05 steps to a floor of 0.5. The scaled scene is stretched to the window by a second camera, with the UI at full resolution. Both are keyed on the frame budget. On the web the noise starts simplifying below 28 fps *(owner, 2026-11-30)*. The HUD shows "Simplified noise" and "Render scale NN%", with "(pinned)" when `--noise=` or `--render-scale=` fixes them.
-- **Voxel tier.** The owner's `voxel_surface_nets.wesl` attaches to this close-up detail later, inside a sliding window (~128–256 m) around the creature, for cliffs, overhangs, arches, reefs and seafloor. Its fixes still apply:
-  - Replace the placeholder `sample_macro_height` with the real generator height.
-  - Make the voxel blend edge and the CDLOD surface agree. Hardware texture filtering and hand-written bilinear filtering differ slightly, so either sample identically on both sides or overlap within the blend margin.
-  - Clamp the indirect draw counts to buffer capacity when the atomic counters overflow.
-- Voxel dispatch is skipped in flat terrain and in street-site footprints.
-- The voxel tier is the last tier to build (§14). The close-up detail works without it.
+- **Voxel tier: rock on top only** *(owner, 2026-12-08, ruling V-R1; [plan](../plans/2026-12-08-voxel-rock.md))*. Real 3D rock within 256 m of the fly where the height field can't show it: sea stacks, sea and desert arches, overhangs, ledges and karst pinnacles, 3–40 m across, placed by the era's coast, biome, ice, slope and rock exposure (karst only inside an invented carbonate province). The rock stands on the ground or the seabed and may lean over it; nothing is carved. No caves, tunnels or ways into volcanoes, so the fly's floor stays the drawn ground and the CDLOD terrain gets no clip or blend band. Each feature is a signed distance meshed alone on the CPU by surface nets (async natively, time-boxed on the web), drawn with the boulders' scatter material with a dithered fade from 192 m to 256 m and no shadows, and collided against through the same signed distance. Plants keep off rock. Reefs and the seafloor wait for underwater (ruling V-R3). The owner's `voxel_surface_nets.wesl` stays a reference, needed only if the CPU route misses the web budget. Carving would reopen the plan.
 
 ### 7.4 Street: chosen sites only
 
@@ -356,7 +351,7 @@ are best effort and can open the web app regardless of browser identity.
 - No mesh shaders, `MeshletMesh`, `std::thread` in core loops, or 64-bit atomics.
 - The generator is deterministic (same inputs, same outputs), and overlapping worlds agree where they overlap.
 - The Rust and WESL noise golden tests pass.
-- No cracks or T-junctions between CDLOD rings. No z-fighting at the voxel–terrain blend edge.
+- No cracks or T-junctions between CDLOD rings. Voxel rock sits on the drawn ground with no float or gap (there is no voxel–terrain blend edge, ruling V-R1).
 - Collider count stays bounded no matter how big the world is (M4: the swept test sees only instances within ~50 m, under a cap, in the densest forest).
 - Performance targets *(call)*: 60 fps at 1440p on a mid-range desktop GPU; 30+ fps (aiming for 60) in Chrome WebGPU on an M1-class laptop. The desktop target is measured on the Linux machine. Browser numbers from the development Mac (Apple M4) are provisional against the M1-class reference.
 - Low flight joins verification *(M4)*: the region bench gains a low-flight path (a skim at 2–20 m through boreal forest, rainforest, hot desert, alpine scree, a Carboniferous swamp and ice-age Europe), run native, with the owner's native shown-window run (hidden windows read wrong footprints and run uncapped), and in Chrome, with the existing frame-time and memory gates; the high-flight benches must not regress. Frame times that sit at the display's pace are judged by the GPU median. The bench and tour reports record the noise state and render scale (`--noise=full|simple`, `--render-scale=`). CPU and GPU ground agree to within float rounding at the finest LOD, and overlapping regions grow identical plants. The embedded UI fonts have a glyph-coverage test, so no label draws a missing-glyph box.
@@ -416,14 +411,15 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, formats, geodynamics, globe, surface |
 | `aviation` | dated landing areas and movement windows | shared, region |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, region |
-| `flight` | altitudes, cloud density, the chase camera, fly speed, position and compass | shared, globe, region |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |
 | `spatial` | the shared settlement and plant lattice | shared, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain |
 | `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landuse, maritime, ranges, region, spatial, terrain |
-| `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain |
+| `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
+| `flight` | altitudes, cloud density, the chase camera, fly speed, position and compass | shared, globe, region, voxel |
+| `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, vegetation |
 | `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landuse, region, surface, terrain, vegetation |
 <!-- /contexts -->

@@ -43,6 +43,11 @@
 //! footprints and paths, and also off a town's or a city's whole built-up ground (owner ruling,
 //! 2026-12-03).
 //!
+//! Nothing grows on or under the voxel tier's rock (voxel plan, call C5): a plant whose base, or
+//! a boulder whose footprint, lies within [`ROCK_MARGIN_M`] of a rock feature's footprint
+//! ([`on_rock`]) is dropped, overhangs included. The features come from the same pure
+//! placement the shell draws ([`crate::voxel::place`]).
+//!
 //! **Determinism.** Every input is a function of the cell (its direction and seed), the era and
 //! the grid's fields at the point; nothing depends on the order tiles are placed in, frame
 //! timing or the render origin. Two overlapping regions list the same cells with the same seeds
@@ -76,6 +81,8 @@ use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
 use crate::vegetation::mix::{ground_factor, oasis_trees, plant_mix, variant_height_m};
 use crate::vegetation::params::{OASIS_RIPARIAN, RIPARIAN_GAIN};
+use crate::voxel::RockFeature;
+use crate::voxel::place::{RockField, features_near};
 
 /// A plant's base is set this share of its height into the drawn ground.
 pub const PLANT_EMBED: f32 = 0.03;
@@ -128,6 +135,17 @@ impl<'a> PlantField<'a> {
             settlements: None,
         }
     }
+
+    /// The same region, era and settlements, for the voxel tier's rock placement.
+    pub fn rocks(&self) -> RockField<'a> {
+        RockField {
+            grid: self.grid,
+            basis: self.basis,
+            settings: self.settings,
+            age: self.age,
+            settlements: self.settlements,
+        }
+    }
 }
 
 /// One placed plant: its kind, its base (region-local metres; `y` the seated height; a boulder's
@@ -142,6 +160,22 @@ pub struct Plant {
     pub seed: u32,
     pub biome: BiomeClass,
     pub era: VegetationEra,
+}
+
+/// Plants and field boulders keep this far (m) off a rock feature's footprint...
+pub const ROCK_MARGIN_M: f32 = 0.3;
+
+/// ...measured from a plant's base, or a boulder's footprint (its radius round its centre).
+pub fn on_rock(rocks: &[RockFeature], p: &Plant) -> bool {
+    let margin = ROCK_MARGIN_M
+        + if p.kind == PlantKind::Boulder {
+            p.height_m
+        } else {
+            0.0
+        };
+    rocks
+        .iter()
+        .any(|r| r.covers(p.local_m.x, p.local_m.z, margin))
 }
 
 /// The plants of `class` whose lattice points fall in `tile` (module docs), in lattice order.
@@ -159,6 +193,8 @@ pub struct TilePlacer {
     cells: Box<dyn Iterator<Item = LatticeCell> + Send + Sync>,
     /// The rapids' rocks near the tile (boulder tiles only; [`boulders::rapids_near`]).
     rapids: Vec<boulders::RapidsRock>,
+    /// The voxel tier's rock features over the tile, whose footprints nothing grows on.
+    rocks: Vec<RockFeature>,
     plants: Vec<Plant>,
     done: bool,
 }
@@ -205,6 +241,7 @@ impl TilePlacer {
             class: SizeClass::Tree,
             cells: Box::new(cells),
             rapids: Vec::new(),
+            rocks: Vec::new(),
             plants: Vec::new(),
             done: false,
         }
@@ -221,6 +258,7 @@ impl TilePlacer {
             class,
             cells: Box::new(lattice_cells(&field.basis, tile, class.cell_m())),
             rapids,
+            rocks: features_near(&field.rocks(), tile),
             plants: Vec::new(),
             done: false,
         }
@@ -236,7 +274,9 @@ impl TilePlacer {
                 self.done = true;
                 break;
             };
-            if let Some(p) = decide_cell(field, self.class, &cell, &self.rapids, false).plant {
+            if let Some(p) = decide_cell(field, self.class, &cell, &self.rapids, false).plant
+                && !on_rock(&self.rocks, &p)
+            {
                 self.plants.push(p);
             }
         }

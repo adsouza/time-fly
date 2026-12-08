@@ -1,0 +1,467 @@
+//! Where rock features stand (voxel plan, Task 1, placement rules): a pure function of the
+//! lattice cells, the era, the region grid's fields at each point and the seed.
+//!
+//! Each kind has its own cube-face lattice ([`KIND_CELL_M`], salted per kind,
+//! [`spatial::lattice_cells_salted`](crate::spatial::lattice_cells_salted)), so overlapping
+//! regions list the same candidates with the same directions and seeds, as plants do (ruling
+//! R2). A cell keeps a feature where its keep value is below the kind's probability at its
+//! point; most cells are turned away by the keep value before anything is read.
+//!
+//! **What every kind needs.** No feature stands on more ice than [`ROCK_MAX_ICE`], on an ice
+//! cap, above [`ROCK_MAX_HEIGHT_M`], in a river or a lake, or on a settlement's reserved,
+//! cultivated or built-up ground. The biome is the cell's picked texel's (as plants pick it),
+//! made effective for the era.
+//!
+//! - **Sea stacks** stand in the sea 0.5–14 m deep, within [`COAST_SEARCH_M`] of land rising at
+//!   least [`CLIFF_MIN_M`] (a cliffed coast); likelier the higher the cliff. Any era: they
+//!   follow the era's own coast and sea level.
+//! - **Arches** stand across a cliffed coast (the sea 0–6 m deep, the ring's plane running from
+//!   the sea toward the land, so its hole runs along the shore and its landward leg merges into
+//!   the cliff), or on rough dry ground in a hot or cold desert or a steppe (sandstone arches).
+//! - **Overhangs** jut downhill out of dry slopes of at least [`OVERHANG_MIN_SLOPE`], and
+//!   **ledges** step up slopes of at least [`LEDGE_MIN_SLOPE`], both where rock shows (the
+//!   biome's rock exposure or the texel's roughness at least [`MIN_ROCK`]). The slope is the
+//!   drawn ground's, relief included, over [`SLOPE_SPAN_M`]. Each shelf of a ledge is set where
+//!   the drawn ground uphill reaches its height.
+//! - **Karst towers** stand on dry ground or in the sea under 14 m deep, in a humid warm biome
+//!   (rainforest, monsoon savanna, temperate broadleaf), from the first forests on (rooted
+//!   plants' soil CO₂ drives the dissolution), and only inside the carbonate province
+//!   ([`carbonate_province`]): a planet-fixed noise mask standing in for the limestone the data
+//!   does not record (call C7).
+//!
+//! **Seating.** A stack, an arch or a tower is seated on the lowest drawn ground (LOD 0, with its
+//! relief) under its footprint, its foot [`ROCK_FOOT_M`] below that, so no edge of it floats
+//! where the ground falls away or a coarser LOD draws the ground lower (at most about 0.3 m
+//! within the window). Overhangs and ledges sit on the drawn ground at their cell's point and
+//! are buried uphill by the slope itself.
+
+use bevy_math::{DVec2, DVec3};
+
+use super::{MAX_FEATURE_HEIGHT_M, RockFeature, RockKind};
+use crate::deep_time::YearsBp;
+use crate::hydrology::params::RIBBON_NONE_M;
+use crate::region::biome::{BiomeClass, effective_biome, rock_exposure, vegetation_era};
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::region::grid::{ECOLOGY_ROUGHNESS, RegionGrid};
+use crate::region::noise::{fbm, hash3};
+use crate::settlement::SettlementField;
+use crate::spatial::{
+    LATTICE_SEED, LatticeCell, TileRect, blended_byte, lattice_cells_salted, pick_texel, seed_unit,
+};
+use crate::terrain::{LodSettings, blended_height_m, blended_water, drawn_ground_m};
+
+/// What placement reads: the region grid, its frame, the terrain's LOD lattice (for the drawn
+/// ground), the era's age and the settlements whose ground rock keeps off.
+#[derive(Copy, Clone, Debug)]
+pub struct RockField<'a> {
+    pub grid: &'a RegionGrid,
+    pub basis: FrameBasis,
+    pub settings: LodSettings,
+    pub age: YearsBp,
+    pub settlements: Option<&'a SettlementField>,
+}
+
+impl<'a> RockField<'a> {
+    /// The field of `grid` at its own snapshot, drawn on `settings`, with no settlements.
+    pub fn new(grid: &'a RegionGrid, settings: LodSettings) -> RockField<'a> {
+        RockField {
+            grid,
+            basis: grid.spec.frame().basis(),
+            settings,
+            age: grid.spec.snapshot,
+            settlements: None,
+        }
+    }
+}
+
+/// Each kind's lattice cell (m at a cube-face centre), in [`RockKind::ALL`]'s order.
+pub const KIND_CELL_M: [f64; 5] = [160.0, 400.0, 96.0, 64.0, 128.0];
+/// The highest keep probability each kind's rules can give (a cell whose keep value is at
+/// least this is turned away unread).
+pub const KIND_MAX_P: [f64; 5] = [0.55, 0.3, 0.4, 0.45, 0.5];
+
+/// Nothing stands on more ice than this.
+pub const ROCK_MAX_ICE: f32 = 0.3;
+/// ...or higher than this (m).
+pub const ROCK_MAX_HEIGHT_M: f32 = 6_000.0;
+/// A point whose water stands more than this over the ground is wet (m).
+pub const WET_M: f32 = 0.05;
+/// The sea's level is within this of 0 (m); standing water elsewhere is a lake.
+pub const SEA_LEVEL_TOLERANCE_M: f32 = 1.0;
+/// A cliffed coast rises at least this high (m)...
+pub const CLIFF_MIN_M: f32 = 12.0;
+/// ...within this far of a stack or a coastal arch (m), searched on [`COAST_RINGS_M`] in
+/// [`COAST_DIRECTIONS`] directions.
+pub const COAST_SEARCH_M: f64 = 360.0;
+pub const COAST_RINGS_M: [f64; 5] = [60.0, 120.0, 200.0, 280.0, 360.0];
+pub const COAST_DIRECTIONS: usize = 12;
+/// Stacks stand in water this deep (m).
+pub const STACK_DEPTH_M: [f32; 2] = [0.5, 14.0];
+/// Coastal arches stand in water this deep (m).
+pub const ARCH_DEPTH_M: [f32; 2] = [0.0, 6.0];
+/// Karst towers in the sea stand in water at most this deep (m)...
+pub const TOWER_MAX_DEPTH_M: f32 = 14.0;
+/// ...and none stands higher than this (m).
+pub const TOWER_MAX_HEIGHT_M: f32 = 2_500.0;
+/// Desert arches need at least this roughness.
+pub const ARCH_MIN_ROUGHNESS: f32 = 0.35;
+/// Overhangs need a slope of at least this; ledges at least [`LEDGE_MIN_SLOPE`].
+pub const OVERHANG_MIN_SLOPE: f32 = 0.55;
+pub const LEDGE_MIN_SLOPE: f32 = 0.35;
+/// The slope is read across this span of drawn ground (m).
+pub const SLOPE_SPAN_M: f64 = 12.0;
+/// Overhangs and ledges need rock exposure or roughness of at least this.
+pub const MIN_ROCK: f32 = 0.3;
+/// A seated feature's foot lies this far below the lowest drawn ground under it (m).
+pub const ROCK_FOOT_M: f32 = 1.0;
+/// Overhangs and ledges are never cut at a foot: theirs lies this far down.
+pub const NO_FOOT_M: f32 = 100.0;
+/// The carbonate province's noise cell (m) and the noise values over which it fades in.
+pub const PROVINCE_CELL_M: f64 = 60_000.0;
+pub const PROVINCE_EDGES: [f32; 2] = [0.2, 0.42];
+const PROVINCE_SEED: u32 = 0xCA7B_0A7E;
+
+/// The seed streams of a cell's decisions ([`seed_unit`]; the jitter uses 0 and 1, the picked
+/// texel 6 and 7).
+const STREAM_KEEP: u32 = 2;
+const STREAM_YAW: u32 = 3;
+/// Sizes take streams `STREAM_SIZE + k`.
+const STREAM_SIZE: u32 = 8;
+
+/// The salt of `kind`'s lattice: one per kind, uncorrelated with the plants' and settlements'.
+pub fn kind_salt(kind: RockKind) -> u32 {
+    hash3([kind as i32, 0x60C4, 0x0A11], LATTICE_SEED)
+}
+
+/// Every feature whose cell's point lies in the region-local `tile`, kind by kind in
+/// [`RockKind::ALL`]'s order, each kind's in lattice order.
+pub fn features_in(field: &RockField, tile: TileRect) -> Vec<RockFeature> {
+    RockKind::ALL
+        .iter()
+        .flat_map(|&kind| {
+            let cell_m = KIND_CELL_M[kind as usize];
+            lattice_cells_salted(&field.basis, tile, cell_m, kind_salt(kind))
+                .filter_map(move |cell| decide(field, kind, &cell))
+        })
+        .collect()
+}
+
+/// Every feature that may cover a point of `tile`: those whose cells lie within
+/// [`MAX_FEATURE_REACH_M`](super::MAX_FEATURE_REACH_M) of it.
+pub fn features_near(field: &RockField, tile: TileRect) -> Vec<RockFeature> {
+    let m = super::MAX_FEATURE_REACH_M;
+    let wide = TileRect {
+        min_m: [tile.min_m[0] - m, tile.min_m[1] - m],
+        size_m: tile.size_m + 2.0 * m,
+    };
+    let [x0, z0] = tile.min_m;
+    features_in(field, wide)
+        .into_iter()
+        .filter(|f| {
+            let c = DVec2::new(
+                f.seat_m.x.clamp(x0, x0 + tile.size_m),
+                f.seat_m.z.clamp(z0, z0 + tile.size_m),
+            );
+            f.ground_distance_m(c) <= 0.5
+        })
+        .collect()
+}
+
+/// How strongly the carbonate province holds at era-frame direction `dir` (0 to 1).
+pub fn carbonate_province(dir: DVec3) -> f32 {
+    let n = fbm(
+        dir.normalize() * EARTH_RADIUS_M,
+        PROVINCE_CELL_M,
+        2,
+        2.0,
+        0.5,
+        PROVINCE_SEED,
+    );
+    let [a, b] = PROVINCE_EDGES;
+    let t = ((n - a) / (b - a)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// Where the land is highest within [`COAST_SEARCH_M`] of `(x, z)`: its height (m) and the
+/// unit direction toward it.
+fn cliff(grid: &RegionGrid, x: f64, z: f64) -> (f32, DVec2) {
+    let mut best = (f32::NEG_INFINITY, DVec2::X);
+    for &r in &COAST_RINGS_M {
+        for k in 0..COAST_DIRECTIONS {
+            let a = std::f64::consts::TAU * k as f64 / COAST_DIRECTIONS as f64;
+            let d = DVec2::new(a.cos(), a.sin());
+            let h = blended_height_m(grid, x + r * d.x, z + r * d.y);
+            if h > best.0 {
+                best = (h, d);
+            }
+        }
+    }
+    best
+}
+
+/// The lowest drawn ground (LOD 0) at `(x, z)` and at eight points `r_m` round it.
+fn lowest_ground(field: &RockField, x: f64, z: f64, r_m: f64) -> f32 {
+    let at = |x: f64, z: f64| drawn_ground_m(field.grid, &field.settings, x, z, 0);
+    (0..8).fold(at(x, z), |low, k| {
+        let a = std::f64::consts::TAU * f64::from(k) / 8.0;
+        low.min(at(x + r_m * a.cos(), z + r_m * a.sin()))
+    })
+}
+
+/// A size uniformly in `[lo, hi]` from the cell's stream `STREAM_SIZE + k`.
+fn size(seed: u32, k: u32, lo: f32, hi: f32) -> f32 {
+    lo + (hi - lo) * seed_unit(seed, STREAM_SIZE + k) as f32
+}
+
+/// Decides one cell of `kind` (module docs): its feature, or `None`.
+pub fn decide(field: &RockField, kind: RockKind, cell: &LatticeCell) -> Option<RockFeature> {
+    let seed = cell.seed;
+    let keep = seed_unit(seed, STREAM_KEEP);
+    if keep >= KIND_MAX_P[kind as usize] {
+        return None;
+    }
+    let (x, z) = field.basis.dir_to_local(cell.dir)?;
+    let settled = field
+        .settlements
+        .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z));
+    let grid = field.grid;
+    let ground = blended_height_m(grid, x, z);
+    if settled || ground > ROCK_MAX_HEIGHT_M {
+        return None;
+    }
+    if blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > ROCK_MAX_ICE {
+        return None;
+    }
+    let era = vegetation_era(field.age);
+    let (texel, i) = pick_texel(grid, x, z, seed);
+    let biome = effective_biome(era, BiomeClass::from_u8(texel.surface()[i][0])?);
+    if biome == BiomeClass::IceCap {
+        return None;
+    }
+    let water = blended_water(grid, x, z);
+    let wet = water.thickness_m > WET_M;
+    let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
+    let sea = wet && standing && water.level_m.abs() < SEA_LEVEL_TOLERANCE_M;
+    if wet && !sea {
+        return None;
+    }
+    let depth = water.level_m - ground;
+    let rough = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_ROUGHNESS]);
+    let rock = rock_exposure(era, biome).max(rough);
+    let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
+    let base = RockFeature {
+        kind,
+        seat_m: DVec3::new(x, f64::from(ground), z),
+        yaw,
+        dims: [0.0; 9],
+        foot_m: ROCK_FOOT_M,
+        seed,
+        biome,
+        era,
+        water_m: None,
+    };
+    match kind {
+        RockKind::SeaStack => {
+            if !sea || !(STACK_DEPTH_M[0]..=STACK_DEPTH_M[1]).contains(&depth) {
+                return None;
+            }
+            let (cliff_m, _) = cliff(grid, x, z);
+            if cliff_m < CLIFF_MIN_M {
+                return None;
+            }
+            let p = 0.55 * f64::from(((cliff_m - CLIFF_MIN_M) / 30.0).clamp(0.25, 1.0));
+            if keep >= p {
+                return None;
+            }
+            let above = size(seed, 0, 6.0, 22.0);
+            let rb = size(seed, 1, 2.5, 6.0);
+            let rt = rb * size(seed, 2, 0.55, 0.9);
+            let squash = size(seed, 3, 0.7, 1.0);
+            let seat = lowest_ground(field, x, z, f64::from(rb));
+            let under = water.level_m - seat;
+            let h = (under + above).min(MAX_FEATURE_HEIGHT_M);
+            if h - under < 4.0 {
+                return None;
+            }
+            Some(RockFeature {
+                seat_m: DVec3::new(x, f64::from(seat), z),
+                dims: [rb, rt, h, squash, 0.0, 0.0, 0.0, 0.0, 0.0],
+                water_m: Some(water.level_m),
+                ..base
+            })
+        }
+        RockKind::Arch => {
+            let desert = matches!(
+                biome,
+                BiomeClass::HotDesert | BiomeClass::ColdDesert | BiomeClass::Steppe
+            );
+            let (p, land) = if sea {
+                if !(ARCH_DEPTH_M[0]..=ARCH_DEPTH_M[1]).contains(&depth) {
+                    return None;
+                }
+                let (cliff_m, land) = cliff(grid, x, z);
+                if cliff_m < CLIFF_MIN_M {
+                    return None;
+                }
+                (
+                    0.3 * f64::from(((cliff_m - CLIFF_MIN_M) / 30.0).clamp(0.25, 1.0)),
+                    Some(land),
+                )
+            } else if desert && rough >= ARCH_MIN_ROUGHNESS {
+                (0.3 * f64::from(rough), None)
+            } else {
+                return None;
+            };
+            if keep >= p {
+                return None;
+            }
+            let (l, mut h, t) = if land.is_some() {
+                (
+                    size(seed, 0, 8.0, 18.0),
+                    size(seed, 1, 9.0, 20.0),
+                    size(seed, 4, 2.0, 4.5),
+                )
+            } else {
+                (
+                    size(seed, 0, 6.0, 16.0),
+                    size(seed, 1, 6.0, 16.0),
+                    size(seed, 4, 1.5, 3.5),
+                )
+            };
+            let a = l * size(seed, 2, 0.45, 0.62);
+            let mut b = h * size(seed, 3, 0.5, 0.7);
+            // The coastal ring's plane runs toward the land, its hole along the shore.
+            let yaw = land.map_or(yaw, |d| (-d.y).atan2(d.x) as f32);
+            let seat = lowest_ground(field, x, z, f64::from(a));
+            let mut water_m = None;
+            if land.is_some() {
+                let under = (water.level_m - seat).max(0.0);
+                b = b.max(under + 3.0);
+                h = h.max(b + 2.5).min(MAX_FEATURE_HEIGHT_M);
+                water_m = Some(water.level_m);
+                if h - b < 1.5 {
+                    return None;
+                }
+            }
+            Some(RockFeature {
+                seat_m: DVec3::new(x, f64::from(seat), z),
+                yaw,
+                dims: [l, h, a, b, t, 0.0, 0.0, 0.0, 0.0],
+                water_m,
+                ..base
+            })
+        }
+        RockKind::Overhang | RockKind::Ledges => {
+            if wet || rock < MIN_ROCK {
+                return None;
+            }
+            let e = SLOPE_SPAN_M / 2.0;
+            let at = |x: f64, z: f64| drawn_ground_m(grid, &field.settings, x, z, 0);
+            let g = DVec2::new(
+                f64::from(at(x + e, z) - at(x - e, z)),
+                f64::from(at(x, z + e) - at(x, z - e)),
+            ) / SLOPE_SPAN_M;
+            let slope = g.length() as f32;
+            let (min, top) = if kind == RockKind::Overhang {
+                (OVERHANG_MIN_SLOPE, 0.4)
+            } else {
+                (LEDGE_MIN_SLOPE, 0.45)
+            };
+            if slope < min {
+                return None;
+            }
+            let p = top * f64::from(((slope - min) / 0.5).clamp(0.2, 1.0));
+            if keep >= p {
+                return None;
+            }
+            // Local +z downhill.
+            let down = -g / g.length();
+            let yaw = down.x.atan2(down.y) as f32;
+            let seat = at(x, z);
+            let base = RockFeature {
+                seat_m: DVec3::new(x, f64::from(seat), z),
+                yaw,
+                foot_m: NO_FOOT_M,
+                ..base
+            };
+            if kind == RockKind::Overhang {
+                let dims = [
+                    size(seed, 0, 3.0, 8.0),
+                    size(seed, 1, 2.5, 7.0),
+                    size(seed, 2, 1.5, 3.5),
+                    size(seed, 3, 0.3, 1.5),
+                    slope,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                ];
+                return Some(RockFeature { dims, ..base });
+            }
+            let rise = size(seed, 3, 1.8, 3.5);
+            let wanted = 2 + (3.0 * seed_unit(seed, STREAM_SIZE + 4)).floor() as usize;
+            let mut dims = [
+                size(seed, 0, 3.0, 10.0),
+                size(seed, 1, 1.0, 2.8),
+                size(seed, 2, 0.5, 1.1),
+                rise,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+            ];
+            // Each shelf where the drawn ground uphill (local −z) reaches its height.
+            let mut n = 1;
+            for k in 1..wanted {
+                let target = seat + k as f32 * rise;
+                let found = (1..=60)
+                    .map(|i| 0.5 * f64::from(i))
+                    .find(|&s| at(x - down.x * s, z - down.y * s) >= target);
+                let Some(s) = found else { break };
+                dims[5 + k] = -s as f32;
+                n = k + 1;
+            }
+            if n < 2 {
+                return None;
+            }
+            dims[4] = n as f32;
+            Some(RockFeature { dims, ..base })
+        }
+        RockKind::KarstTower => {
+            let humid = matches!(
+                biome,
+                BiomeClass::TropicalRainforest
+                    | BiomeClass::MonsoonSavanna
+                    | BiomeClass::TemperateBroadleaf
+            );
+            if !humid || !era.has_forests() || ground > TOWER_MAX_HEIGHT_M {
+                return None;
+            }
+            if sea && depth > TOWER_MAX_DEPTH_M {
+                return None;
+            }
+            let p = 0.5 * f64::from(carbonate_province(cell.dir.0));
+            if keep >= p {
+                return None;
+            }
+            let above = size(seed, 0, 10.0, 32.0);
+            let rb = size(seed, 1, 3.5, 9.0).min(above / 2.2);
+            let rt = rb * size(seed, 2, 0.35, 0.6);
+            let flutes = size(seed, 3, 8.0, 14.0).round();
+            let phase = size(seed, 4, 0.0, std::f32::consts::TAU);
+            let seat = lowest_ground(field, x, z, f64::from(rb));
+            let under = if sea { water.level_m - seat } else { 0.0 };
+            let h = (under + above).min(MAX_FEATURE_HEIGHT_M);
+            Some(RockFeature {
+                seat_m: DVec3::new(x, f64::from(seat), z),
+                dims: [rb, rt, h, flutes, phase, 0.0, 0.0, 0.0, 0.0],
+                water_m: sea.then_some(water.level_m),
+                ..base
+            })
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

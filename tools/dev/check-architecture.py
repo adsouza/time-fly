@@ -31,7 +31,7 @@ CONTEXTS = {
     "region": SHARED | {"formats", "geodynamics", "globe", "surface"},
     "aviation": SHARED | {"region"},
     "culture": SHARED | {"globe", "region"},
-    "flight": SHARED | {"globe", "region"},
+    "flight": SHARED | {"globe", "region", "voxel"},
     "hydrology": SHARED | {"formats", "region", "surface"},
     "terrain": SHARED | {"hydrology", "region"},
     "spatial": SHARED | {"region", "terrain"},
@@ -41,7 +41,9 @@ CONTEXTS = {
     "ranges": {"deep_time"},
     "settlement": SHARED | {"culture", "hydrology", "landuse", "maritime", "ranges", "region", "spatial",
                             "terrain"},
-    "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain"},
+    "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain",
+                            "voxel"},
+    "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
     "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landuse", "region",
                           "surface", "terrain", "vegetation"},
 }
@@ -71,6 +73,7 @@ OWNS = {
     "ranges": "hand-kept geographic ranges from `data/ecology`",
     "settlement": "where people lived at an age and what they built",
     "vegetation": "what grows where and when, cultivated plants included",
+    "voxel": "the voxel tier's rock features: where they stand, their shapes and meshes",
     "worldgen": "region generation, the one place that puts the contexts together",
 }
 # Core files allowed a deterministic memo (interior mutability over pure results, ARCHITECTURE.md
@@ -121,7 +124,7 @@ WRITERS = {
 # the seams below, each with its reason. The list only shrinks.
 STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region")
 PRESENTATION = ("ui", "terrain", "water", "sky", "plants", "settlement", "ships", "wildlife",
-                "boulders", "cloud", "creature", "railways", "airports", "globe")
+                "boulders", "cloud", "creature", "railways", "airports", "globe", "voxel")
 LAYER_SEAMS = {
     # The place shown is the scene's region, which differs from the active one during a replace.
     "application/position.rs": {"terrain"},
