@@ -404,22 +404,6 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             }
         })
         .collect();
-    // Each river texel's (water or bank) distance from its river's centreline and its unit
-    // flow, region-local.
-    let river_at: Vec<Option<(f64, DVec2)>> = (0..n * n)
-        .map(|i| {
-            let [ribbon, east, north, offset] = decode_river(*f.river().get(i)?);
-            let flow = DVec2::new(f64::from(east), -f64::from(north));
-            (f.is_river(i) && flow.length() > 1e-6).then(|| {
-                let dist = if ribbon >= 0.0 {
-                    0.0
-                } else {
-                    f64::from(offset.abs())
-                };
-                (dist, flow.normalize())
-            })
-        })
-        .collect();
     let mut claims: Vec<Option<Claim>> = vec![None; n * n];
     for piece in pieces.iter().filter(|p| p.look.state == State::Water) {
         let half = piece.look.width_m / 2.0;
@@ -462,29 +446,10 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             })
             .collect();
         meet_water(&mut level, &touch);
-        // Where a river runs alongside within a texel and a half, the field can hold only one
-        // channel: the river carries the canal there (often it is the canal, traced coarsely),
-        // and two channels' texels side by side would blend into water across the land
-        // between them (Yangzhou renders, 2026-12-08). A river crossing the course doesn't.
-        let carried: Vec<bool> = (0..course.len())
-            .map(|k| {
-                let dir = course[(k + 1).min(course.len() - 1)] - course[k.saturating_sub(1)];
-                let (c, r) = (texel_of(course[k].x).round(), texel_of(course[k].y).round());
-                if dir.length() < 1e-9
-                    || !(0.0..n as f64).contains(&c)
-                    || !(0.0..n as f64).contains(&r)
-                {
-                    return false;
-                }
-                river_at[r as usize * n + c as usize].is_some_and(|(dist, flow)| {
-                    dist < CARRY_TEXELS * step && flow.dot(dir.normalize()).abs() > ALONGSIDE_COS
-                })
-            })
-            .collect();
         let reach = half + 1.5 * step;
         for (k, w) in course.windows(2).enumerate() {
             let pound = level[k];
-            if pound.is_nan() || carried[k] || carried[k + 1] {
+            if pound.is_nan() {
                 continue;
             }
             let (a, b) = (w[0], w[1]);
@@ -544,11 +509,6 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         *h = h.min(level - CARVE_M);
     }
 }
-
-/// How near (texels) a river running alongside carries the canal ([`grade_pieces`]).
-pub const CARRY_TEXELS: f64 = 1.5;
-/// How nearly parallel (the cosine of the angle) a river runs to count as alongside.
-pub const ALONGSIDE_COS: f64 = 0.7;
 
 /// The speed (m/s) a canal's texels flow at along the course: slow enough to read as a canal's
 /// silty water, and a speed no river texel has (rivers run at `LOWLAND_SPEED_MS`'s 0.3 m/s or
