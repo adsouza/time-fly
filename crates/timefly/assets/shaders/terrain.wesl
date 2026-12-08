@@ -185,6 +185,13 @@ const CLEARING_FADE_M: f32 = 4.0;
 const CLEARING_WOBBLE_M: f32 = 2.5;
 const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
 const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
+// Clearings whose shorter half-side passes CLEARING_WIDE_M (m) swing their edge by
+// CLEARING_SWING_SHARE of the excess, at most CLEARING_SWING_M (m), over
+// CLEARING_SWING_SCALE_M (m): a precinct's edge wanders where a village's stays near its houses.
+const CLEARING_WIDE_M: f32 = 150.0;
+const CLEARING_SWING_SHARE: f32 = 0.2;
+const CLEARING_SWING_M: f32 = 90.0;
+const CLEARING_SWING_SCALE_M: f32 = 260.0;
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
 // FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
@@ -566,7 +573,15 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let out = abs(uv) - rect.morph.zw;
         let dist = max(out.x, out.y);
         if rect.cells.z == 0u {
-            land.cover.x = max(land.cover.x, clearing_fade(dist + wobble));
+            // A clearing wider than a village's (a landmark's precinct) also wanders on the
+            // scale of its size, so the desert or grass it leaves has no ruled edge.
+            let wide = max(min(rect.morph.z, rect.morph.w) - CLEARING_WIDE_M, 0.0);
+            var swing = 0.0;
+            if wide > 0.0 && dist > -2.0 * CLEARING_SWING_M && dist < 2.0 * CLEARING_SWING_M {
+                swing = min(CLEARING_SWING_SHARE * wide, CLEARING_SWING_M)
+                    * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu);
+            }
+            land.cover.x = max(land.cover.x, clearing_fade(dist + wobble + swing));
         } else {
             let lane = bitcast<f32>(rect.cells.z);
             let strip = bitcast<f32>(rect.cells.w);

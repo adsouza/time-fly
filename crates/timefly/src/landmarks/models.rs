@@ -56,13 +56,21 @@ pub struct Collider {
 /// One generated model: its coloured parts and its colliders.
 #[derive(Default)]
 pub struct Model {
-    parts: Vec<(Builder, [u8; 3])>,
+    /// Each part's builder, colour, and whether it is smooth shaded.
+    parts: Vec<(Builder, [u8; 3], bool)>,
     pub colliders: Vec<Collider>,
 }
 
 impl Model {
     fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
-        self.parts.push((Builder::default(), colour));
+        self.parts.push((Builder::default(), colour, false));
+        &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    /// A part shaded smooth across its facets (a carved or drifted surface), keeping creases
+    /// sharper than 70°.
+    fn smooth_part(&mut self, colour: [u8; 3]) -> &mut Builder {
+        self.parts.push((Builder::default(), colour, true));
         &mut self.parts.last_mut().expect("just pushed").0
     }
 
@@ -77,7 +85,7 @@ impl Model {
     pub fn triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
         // The flat mesh lists each triangle's three corners in order; the builder's own
         // positions are shared, indexed vertices.
-        self.parts.iter().flat_map(|(b, _)| {
+        self.parts.iter().flat_map(|(b, _, _)| {
             let mesh = b.mesh();
             match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
                 Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) => p
@@ -91,16 +99,23 @@ impl Model {
         })
     }
 
-    /// The parts as flat-shaded meshes, one per colour (sRGB), in the order the colours first
-    /// appear. Each colour draws with its own material, whose emissive keeps the shade floor
+    /// The parts as meshes, flat shaded unless made smooth, one per colour (sRGB), in the order
+    /// the colours first appear. Each colour draws with its own material, whose emissive keeps the shade floor
     /// the boats, birds and settlements keep: faces turned from the sun are not black.
     pub fn meshes(&self) -> Vec<([u8; 3], Mesh)> {
         let mut out: Vec<([u8; 3], Mesh)> = Vec::new();
-        for (b, colour) in &self.parts {
+        for (b, colour, smooth) in &self.parts {
             if b.is_empty() {
                 continue;
             }
-            let m = b.mesh();
+            let m = if *smooth {
+                // The flat meshes carry no second UV set: drop it so the two merge.
+                let mut m = b.smooth_mesh();
+                m.remove_attribute(Mesh::ATTRIBUTE_UV_1);
+                m
+            } else {
+                b.mesh()
+            };
             match out.iter_mut().find(|(c, _)| c == colour) {
                 Some((_, o)) => o.merge(&m).expect("landmark parts share attributes"),
                 None => out.push((*colour, m)),
@@ -168,8 +183,9 @@ const CASING: [u8; 3] = [226, 214, 186];
 const CORE: [u8; 3] = [184, 162, 126];
 /// Aswan granite.
 const GRANITE: [u8; 3] = [148, 92, 80];
-/// Wind-blown sand.
-const SAND: [u8; 3] = [216, 186, 134];
+/// Wind-blown sand, matched to the desert ground it drifts from as drawn in sun (the 2026-12-08
+/// renders found [216, 186, 134] read paler than the ground beside it).
+const SAND: [u8; 3] = [200, 163, 101];
 /// The Sphinx's yellow limestone.
 const SPHINX_STONE: [u8; 3] = [158, 134, 100];
 /// The Sphinx's head and nemes: the harder, paler upper bed.
@@ -370,17 +386,21 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let at = |t: f32| x0 + t * length;
     let w = 0.5 * width;
     // The lion's body, rump to chest: elliptical sections sunk a third below the ground, so the
-    // flanks stand near vertical where they meet it. `[t along, top / height, half-width / w]`.
-    let body: [[f32; 3]; 9] = [
-        [0.0, 0.26, 0.6],
-        [0.04, 0.46, 0.86],
-        [0.14, 0.56, 0.96],
-        [0.26, 0.54, 0.9],
-        [0.44, 0.52, 0.8],
-        [0.6, 0.56, 0.86],
-        [0.7, 0.62, 0.94],
-        [0.76, 0.6, 0.86],
-        [0.8, 0.48, 0.7],
+    // flanks stand near vertical where they meet it. The rounded haunch at the rear, a waist
+    // drawn in behind the ribs, and the deeper chest and shoulders under the head give the
+    // lion's line from the side. `[t along, top / height, half-width / w]`.
+    let body: [[f32; 3]; 11] = [
+        [0.0, 0.16, 0.36],
+        [0.015, 0.34, 0.74],
+        [0.045, 0.47, 0.92],
+        [0.11, 0.54, 1.0],
+        [0.2, 0.5, 0.94],
+        [0.33, 0.43, 0.74],
+        [0.46, 0.45, 0.76],
+        [0.58, 0.55, 0.9],
+        [0.68, 0.63, 0.98],
+        [0.76, 0.6, 0.88],
+        [0.8, 0.46, 0.7],
     ];
     let sections: Vec<[f32; 4]> = body
         .iter()
@@ -390,11 +410,38 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         })
         .collect();
     let sections = if lod == Lod::Far {
-        vec![sections[0], sections[2], sections[6], sections[8]]
+        vec![sections[0], sections[3], sections[5], sections[8], sections[10]]
     } else {
         sections
     };
-    crate::geometry::profile(m.part(SPHINX_STONE), &sections, 0.0);
+    crate::geometry::profile(m.smooth_part(SPHINX_STONE), &sections, 0.0);
+    if lod != Lod::Far {
+        // The hind legs folded along the lower flanks: the thigh swelling out of the haunch, and
+        // the shin and paw lying forward along the ground beside the waist, so the haunch reads
+        // from the side. `[t along, centre / height, vertical radius / height, half-thickness / w]`.
+        let thigh = [
+            [0.02, 0.16, 0.08, 0.08],
+            [0.07, 0.2, 0.24, 0.17],
+            [0.15, 0.19, 0.26, 0.19],
+            [0.23, 0.12, 0.15, 0.14],
+            [0.3, 0.05, 0.06, 0.08],
+        ];
+        let shin = [
+            [0.2, 0.04, 0.05, 0.09],
+            [0.3, 0.045, 0.06, 0.1],
+            [0.4, 0.035, 0.05, 0.09],
+            [0.44, 0.02, 0.02, 0.05],
+        ];
+        for side in [-1.0, 1.0] {
+            for (limb, z) in [(&thigh[..], 0.97), (&shin[..], 0.86)] {
+                let sections: Vec<[f32; 4]> = limb
+                    .iter()
+                    .map(|&[t, y, r, half]| [at(t), y * height, r * height, half * w])
+                    .collect();
+                crate::geometry::profile(m.smooth_part(SPHINX_STONE), &sections, side * z * w);
+            }
+        }
+    }
     // The head under the nemes, and the neck below it: the harder, paler bed (Member III).
     let head_x = at(0.76);
     {
@@ -523,7 +570,7 @@ fn sand(m: &mut Model, x0: f32, x1: f32, depth: f32, width: f32) {
         section(x1, 0.85),
         section(x1 + spread, 0.2),
     ];
-    crate::geometry::profile(m.part(SAND), &sections, 0.0);
+    crate::geometry::profile(m.smooth_part(SAND), &sections, 0.0);
     let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
     m.collide(
         mid + Vec3::Y * depth / 2.0,
