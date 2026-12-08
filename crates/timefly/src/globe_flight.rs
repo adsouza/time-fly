@@ -12,7 +12,9 @@
 //!   A drag turns the fly and tilts the view (dragging down looks further down, as in a
 //!   region); the tilt is an offset added to both the chase look and the eye's elevation, and
 //!   the stored offset is clamped to [`globe_look_offset_range`], so a drag back never has a
-//!   dead zone.
+//!   dead zone. Dragged up, the look stops at the globe's upper limb and the eye slides on down
+//!   behind the fly, so the globe keeps the lower half of the view; the range stops the eye
+//!   where the fly would rise past 85% of the view's height (`globe_view_pitches_deg`).
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
 //!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, the look pitch rising with altitude

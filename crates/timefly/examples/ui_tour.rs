@@ -1,7 +1,7 @@
 //! Runs the real game app and saves screenshots of the globe and its UI at review ages
 //! (loading overlay, present, 1991, 1929, 1776, 21 ka, mid-bridge 28 ka, 250 Ma, 540 Ma, credits, idle fade),
 //! and of the dragonfly over the globe at its top altitude and near the dive altitude (present
-//! and 250 Ma, M3 Task 4), then exits. For visual review.
+//! and 250 Ma, M3 Task 4) and with the view dragged fully up, then exits. For visual review.
 //!
 //! The globe camera (and so the UI, which draws on it) renders into an offscreen image of the
 //! window's size, which is what gets saved: window-surface screenshots of a process started
@@ -164,6 +164,31 @@ const SHOTS: &[Shot] = &[
         years: 250.0e6,
         view: (0.0, 0.0, DIVE),
         look_deg: 30.0,
+        credits: false,
+        awake: true,
+    },
+    // A full drag up, which the range clamps (owner, 2026-12-08: the globe must stay in view).
+    Shot {
+        name: "fly-top-tilt-up",
+        years: 0.0,
+        view: (30.0, 10.0, TOP),
+        look_deg: -100.0,
+        credits: false,
+        awake: true,
+    },
+    Shot {
+        name: "fly-2000km-tilt-up",
+        years: 0.0,
+        view: (30.0, 10.0, 2_000.0),
+        look_deg: -100.0,
+        credits: false,
+        awake: true,
+    },
+    Shot {
+        name: "fly-1200km-tilt-up",
+        years: 0.0,
+        view: (30.0, 10.0, 1_200.0),
+        look_deg: -100.0,
         credits: false,
         awake: true,
     },
