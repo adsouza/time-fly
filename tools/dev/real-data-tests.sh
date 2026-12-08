@@ -36,6 +36,7 @@ RUN=(
   "timefly_core real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
   "timefly_core real_bake_region rivers_through_raised_survey_land_keep_their_water"
   "timefly_core real_bake_region rivers_do_not_cross_themselves_in_the_niger_delta"
+  "timefly_core real_bake_region no_shallow_sea_stands_on_the_ice_in_east_antarctica"
   "timefly_core real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
