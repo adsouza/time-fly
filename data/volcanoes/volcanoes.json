@@ -219,6 +219,9 @@
     "states": [
       {"through_years_ago": 26000, "form": "dome", "rim_m": 2910, "radius_m": 220, "depth_m": 100}
     ],
+    "activity": [
+      {"kind": "plume", "from": 2018, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=263250"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=263250"
     ],
@@ -313,7 +316,11 @@
       {"through_years_ago": 26000, "form": "shield", "rim_m": 1270, "radius_m": 380, "depth_m": 80}
     ],
     "activity": [
-      {"kind": "plume", "from": 1983, "to": 2018, "source": "https://www.usgs.gov/volcanoes/kilauea", "lat": 19.387, "lon": -155.105}
+      {"kind": "plume", "from": 1983, "to": 2018, "source": "https://www.usgs.gov/volcanoes/kilauea", "lat": 19.387, "lon": -155.105},
+      {"kind": "plume", "from": 2008, "to": 2018, "source": "https://pubs.usgs.gov/publication/pp1867", "lat": 19.408, "lon": -155.283},
+      {"kind": "plume", "from": 2020, "to": 2025, "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions", "lat": 19.408, "lon": -155.283},
+      {"kind": "lava_lake", "from": 2008, "to": 2018, "source": "https://pubs.usgs.gov/publication/pp1867", "lat": 19.408, "lon": -155.283},
+      {"kind": "lava_lake", "from": 2020, "to": 2023, "source": "https://www.usgs.gov/volcanoes/kilauea/science/december-2020-september-2023-kilauea-summit-eruptions", "lat": 19.408, "lon": -155.283}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=332010",
@@ -496,6 +503,9 @@
     "base_m": 2740,
     "states": [
       {"through_years_ago": 26000, "form": "cone", "rim_m": 5393, "radius_m": 400, "depth_m": 230}
+    ],
+    "activity": [
+      {"kind": "plume", "from": 1994, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=341090"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=341090"
@@ -838,7 +848,9 @@
       {"through_years_ago": 26000, "form": "cone", "rim_m": 3470, "radius_m": 650, "depth_m": 470}
     ],
     "activity": [
-      {"kind": "lava_lake", "from": 2002, "to": 2021, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"}
+      {"kind": "lava_lake", "from": 1928, "to": 1977, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"},
+      {"kind": "lava_lake", "from": 2002, "to": 2021, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"},
+      {"kind": "lava_lake", "from": 2021, "to": 2024, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=223030"
@@ -2444,6 +2456,9 @@
       }
     ],
     "reference_bed_m": 3720,
+    "activity": [
+      {"kind": "plume", "from": 1922, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=342030", "lat": 14.745, "lon": -91.567}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=342030"
     ],

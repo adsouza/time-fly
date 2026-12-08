@@ -145,7 +145,13 @@ pub struct ActiveVent {
     pub radius: f32,
 }
 
-/// Require coverage of the entire decade. Present looks back ten years.
+/// Years of the decade round a stop that the activity must fill (owner,
+/// 2026-12-08: active for most of the decade, so short gaps don't hide it).
+const ACTIVE_YEARS: f64 = 6.;
+
+/// The decade centred on the stop; Present looks back ten years. Records of
+/// one kind at one vent add up, so a lake that drained and refilled counts
+/// both spells.
 pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
     let end = (2026. - spec.snapshot.0 + 5.).min(2026.);
     let frame = spec.frame();
@@ -154,8 +160,22 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
         let Some(state) = vent.state(spec.snapshot) else {
             continue;
         };
-        for interval in &vent.site.activity {
-            if interval.from as f64 > end - 10. || (interval.to as f64) < end {
+        for (i, interval) in vent.site.activity.iter().enumerate() {
+            let same = |o: &Activity| {
+                o.kind == interval.kind && o.lat == interval.lat && o.lon == interval.lon
+            };
+            // Each vent and kind is decided once, at its first record.
+            if vent.site.activity[..i].iter().any(same) {
+                continue;
+            }
+            let years: f64 = vent
+                .site
+                .activity
+                .iter()
+                .filter(|o| same(o))
+                .map(|o| (f64::from(o.to).min(end) - f64::from(o.from).max(end - 10.)).max(0.))
+                .sum();
+            if years < ACTIVE_YEARS {
                 continue;
             }
             let dir = match (interval.lat, interval.lon) {
@@ -1500,7 +1520,7 @@ fn volcano_kilimanjaro_ice_retreats_at_surveyed_stops() {
 }
 
 #[test]
-fn volcano_activity_requires_a_full_decade_inside_the_region() {
+fn volcano_activity_needs_most_of_the_decade_inside_the_region() {
     let has = |id: &str, age, kind| {
         let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
         activity(RegionSpec::new(v.frame.center, YearsBp(age), 7))
@@ -1511,7 +1531,17 @@ fn volcano_activity_requires_a_full_decade_inside_the_region() {
     assert!(!has("kilauea", 97., ActivityKind::LavaLake));
     assert!(has("erebus", 35., ActivityKind::LavaLake));
     assert!(!has("erebus", 97., ActivityKind::LavaLake));
-    assert!(!has("nyiragongo", 0., ActivityKind::LavaLake));
+    // The lake drained in 2021 and refilled: both spells count.
+    assert!(has("nyiragongo", 0., ActivityKind::LavaLake));
+    assert!(has("nyiragongo", 97., ActivityKind::LavaLake));
+    assert!(!has("nyiragongo", 35., ActivityKind::LavaLake));
+    // Halemaʻumaʻu: 2016–18 and 2020–25 make seven of the last ten years.
+    assert!(has("kilauea", 0., ActivityKind::Plume));
+    assert!(has("masaya", 0., ActivityKind::LavaLake));
+    // Ambrym's lakes ended in 2018: two of the last ten years.
+    assert!(!has("ambrym", 0., ActivityKind::LavaLake));
+    assert!(has("popocatepetl", 0., ActivityKind::Plume));
+    assert!(has("santa-maria", 97., ActivityKind::Plume));
     let remote = RegionSpec::new(geo_to_render(latlon_to_geo(0., 0.)), YearsBp(0.), 7);
     assert!(activity(remote).is_empty());
 }

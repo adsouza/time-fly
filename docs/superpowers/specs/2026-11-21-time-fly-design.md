@@ -197,7 +197,7 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 
 The [volcano milestone](../plans/2026-12-07-volcanoes.md) expands the original 51 sites to 99 groups. Regional terrain restores summits and craters lost at 60″ resolution. Dated states compose nested calderas, vent chains, lava-flow footprints, sector collapses and shoreline changes. Deposit age controls ground colour and ecological recovery. Settlements, fields and farm animals avoid buried ground and deposits younger than 30 years.
 
-Caption an eruption at the first eligible stop only when its effect remains visible in the landscape there. Regional plumes and lava-lake glow require persistent activity over the decade centred on the stop, or the preceding decade at Present. Use steady effects with drift and identify schematic reconstructions for playtest review (owner rulings V1–V4, 2026-12-07).
+Caption an eruption at the first eligible stop only when its effect remains visible in the landscape there. Regional plumes and lava-lake glow require activity in at least six years of the decade centred on the stop, or of the preceding decade at Present *(owner, 2026-12-08)*. Use steady effects with drift and identify schematic reconstructions for playtest review (owner rulings V1–V4, 2026-12-07).
 
 ## 8. World generator and data pipeline
 
