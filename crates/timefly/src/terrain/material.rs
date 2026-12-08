@@ -293,11 +293,14 @@ fn volcanic_sub_bin(m: f32, bin: usize) -> usize {
 /// Static per-region storage, in two levels so a fragment walks only the records near it.
 /// Row 0 flags any records. Rows 1..=4096 are the 64 by 64 bins of 8192 m: an empty bin is
 /// `[0, 0, 0, 0]`; a non-empty one holds in `z` the row of its 16 by 16 table of 512 m sub-bins.
-/// Each sub-bin is a half-open range `[start, end)` of pairs of rows, in catalog order, of the
-/// records whose reach touches it. Records are duplicated across sub-bins to avoid indirect
+/// Each sub-bin is `[start, end, pads_start, 0]`: the half-open range `[start, end)` of pairs of
+/// rows of the records whose reach touches it, the craters in catalog order and then the
+/// landmark pads from `pads_start` (the order the CPU folds them in, `blended_height_m`), so the
+/// lit ground (`lit_height`) walks `[start, pads_start)` and never reads a pad. Records are duplicated across sub-bins to avoid indirect
 /// reads. Pads cluster round a landmark: one 8192 m bin held all ten of Giza's, which every
 /// height tap of every fragment in the bin walked.
 pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f32; 4]> {
+    use timefly_core::region::volcano::Crater;
     if vents.is_empty() {
         return vec![[0.; 4]];
     }
@@ -330,11 +333,18 @@ pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f3
         rows.extend(std::iter::repeat_n([0.; 4], 256));
         for (k, sub) in subs.into_iter().enumerate() {
             let start = rows.len();
-            for vent in sub {
+            let (pads, craters): (Vec<&Crater>, Vec<&Crater>) =
+                sub.into_iter().partition(|v| v.is_pad());
+            for vent in &craters {
                 rows.push(vent.center_radius_rim);
                 rows.push(vent.depth_slope);
             }
-            rows[table + k] = [start as f32, rows.len() as f32, 0., 0.];
+            let crater_end = rows.len();
+            for vent in &pads {
+                rows.push(vent.center_radius_rim);
+                rows.push(vent.depth_slope);
+            }
+            rows[table + k] = [start as f32, rows.len() as f32, crater_end as f32, 0.];
         }
     }
     rows
@@ -349,7 +359,7 @@ fn volcanic_span(rows: &[[f32; 4]], x: f32, z: f32) -> (usize, usize) {
     let (col, row) = (volcanic_bin(x), volcanic_bin(z));
     let bin = rows[1 + row * 64 + col];
     if bin[2] == 0. {
-        return (bin[0] as usize, bin[1] as usize);
+        return (0, 0);
     }
     let sub = rows[bin[2] as usize + volcanic_sub_bin(z, row) * 16 + volcanic_sub_bin(x, col)];
     (sub[0] as usize, sub[1] as usize)
@@ -1684,4 +1694,25 @@ mod tests {
         assert_eq!(e.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(h.asset_usage, RenderAssetUsages::RENDER_WORLD);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn pads_come_last_in_each_sub_bin() {
+    use timefly_core::region::volcano::Crater;
+    // A pad listed before a crater at the same spot: the sub-bin keeps the crater first and
+    // marks where the pads begin, so the lit ground walks the crater alone.
+    let pad = Crater::pad([100., 100.], [40., 40.], 0., 30., 20.);
+    let crater = Crater {
+        center_radius_rim: [120., 90., 32., 60.],
+        depth_slope: [20., 0.1, 0., 0.],
+    };
+    let rows = volcanic_rows(&[pad, crater]);
+    let (col, row) = (volcanic_bin(110.), volcanic_bin(95.));
+    let table = rows[1 + row * 64 + col][2] as usize;
+    let sub = rows[table + volcanic_sub_bin(95., row) * 16 + volcanic_sub_bin(110., col)];
+    let (start, end, pads) = (sub[0] as usize, sub[1] as usize, sub[2] as usize);
+    assert_eq!((end - start, pads - start), (4, 2));
+    assert_eq!(rows[start], crater.center_radius_rim);
+    assert_eq!(rows[pads], pad.center_radius_rim);
 }

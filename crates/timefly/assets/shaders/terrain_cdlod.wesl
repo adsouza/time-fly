@@ -56,13 +56,15 @@ struct TerrainParams {
 
 // The rows of the records near xz (`volcanic_rows` in terrain/material.rs): its 8192 m bin,
 // then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
-fn volcanic_range(xz: vec2<f32>) -> vec2<u32> {
-    if volcanic_features[0].x == 0.0 { return vec2<u32>(0u); }
+// The records at xz: `[start, end)`, with the landmark pads last, from z on (`[start, z)` holds
+// the craters alone).
+fn volcanic_range(xz: vec2<f32>) -> vec3<u32> {
+    if volcanic_features[0].x == 0.0 { return vec3<u32>(0u); }
     let b = clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0));
     let bin = volcanic_features[1u + u32(b.y) * 64u + u32(b.x)];
-    if bin.z == 0.0 { return vec2<u32>(bin.xy); }
+    if bin.z == 0.0 { return vec3<u32>(0u); }
     let sub = clamp(floor((xz - (b - vec2<f32>(32.0)) * 8192.0) / 512.0), vec2<f32>(0.0), vec2<f32>(15.0));
-    return vec2<u32>(volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)].xy);
+    return vec3<u32>(volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)].xyz);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -217,9 +219,9 @@ fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
 fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f32 {
     var height = h;
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.y; i += 2u) {
+    let end = select(span.z, span.y, pads);
+    for (var i = span.x; i < end; i += 2u) {
         let shape = volcanic_features[i + 1u];
-        if !pads && shape.w == -3.0 { continue; }
         let vent = volcanic_features[i];
         let r = vent.z;
         let d = length(xz - vent.xy);
@@ -744,7 +746,8 @@ fn texel_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
 // `surface_normal` at region-local xz: the normal of the drawn surface, the blended height minus
 // the curvature drop, by central differences over one texel (8 m near a crater). Landmark pads
 // are left out (`lit_height`): a pad's bank is lit as the land it was cut from, so a bank cut
-// into rising ground never reads as a dark band from above, and the normal's taps skip the pads.
+// into rising ground never reads as a dark band from above, and the normal's taps never read a
+// pad record (they stop where the pads begin, `volcanic_range`'s z).
 // The drop's slope is -d/R along the line from the camera, so far terrain tilts away from it
 // (9 degrees at 1,000 km) and is lit as the curved surface it is drawn as.
 fn terrain_normal(
@@ -755,9 +758,8 @@ fn terrain_normal(
 ) -> vec3<f32> {
     var e = texel_step(params, xz);
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.y; i += 2u) {
+    for (var i = span.x; i < span.z; i += 2u) {
         let shape = volcanic_features[i + 1u];
-        if shape.w == -3.0 { continue; }
         let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {

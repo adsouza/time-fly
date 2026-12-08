@@ -72,16 +72,22 @@ pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     height_with(grid, x_m, z_m, false)
 }
 
+/// The blended fields, then the craters, then (with `pads`) the landmark pads: the order the
+/// shader's records keep (`volcanic_rows`), so the lit ground never reads a pad.
 fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
     let s = blend_weight(grid, x_m, z_m);
     let hi = sample_clamped(&grid.inner, x_m, z_m);
     let ha = sample_clamped(&grid.apron, x_m, z_m);
-    grid.craters()
-        .iter()
-        .filter(|c| pads || !c.is_pad())
-        .fold(hi + (ha - hi) * s, |height, crater| {
-            crater.height(x_m as f32, z_m as f32, height)
-        })
+    let fold = |pad: bool, h: f32| {
+        grid.craters()
+            .iter()
+            .filter(|c| c.is_pad() == pad)
+            .fold(h, |height, crater| {
+                crater.height(x_m as f32, z_m as f32, height)
+            })
+    };
+    let ground = fold(false, hi + (ha - hi) * s);
+    if pads { fold(true, ground) } else { ground }
 }
 
 /// Upper bound on bilinear terrain height within a square centred on (x, z).
