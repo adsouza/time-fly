@@ -410,7 +410,13 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         })
         .collect();
     let sections = if lod == Lod::Far {
-        vec![sections[0], sections[3], sections[5], sections[8], sections[10]]
+        vec![
+            sections[0],
+            sections[3],
+            sections[5],
+            sections[8],
+            sections[10],
+        ]
     } else {
         sections
     };

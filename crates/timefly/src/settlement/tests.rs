@@ -432,7 +432,12 @@ fn the_terrain_paints_every_sites_clearing() {
     }
     let version = clearings.version;
     assert!(version > 0);
-    let slots = land_slots(&clearings.rects, &clearings.farms, clearings.centre_m);
+    let slots = land_slots(
+        &clearings.rects,
+        clearings.wandering,
+        &clearings.farms,
+        clearings.centre_m,
+    );
     assert_eq!(
         clearings.farms.len(),
         tiles

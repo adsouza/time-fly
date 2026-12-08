@@ -1048,7 +1048,7 @@ fn update_patches(
         }
         if clearings_changed {
             let written = match clearings.as_deref() {
-                Some(c) => clearings::land_slots(&c.rects, &c.farms, c.centre_m),
+                Some(c) => clearings::land_slots(&c.rects, c.wandering, &c.farms, c.centre_m),
                 None => clearing_slots(&[], [0.0; 2]),
             };
             section.copy_from_slice(bytemuck::cast_slice(&written));

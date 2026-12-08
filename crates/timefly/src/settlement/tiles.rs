@@ -762,24 +762,26 @@ pub(super) fn paint_clearings(
         return;
     }
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
+    // Their wide edges wander, where a village's stays near its houses.
     let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
-    let rects = landmarks
+    let mut rects: Vec<_> = landmarks
         .flat_map(|l| {
             std::iter::once(landmark_clearing(l)).chain(l.precinct.map(|a| area_clearing(&a)))
         })
-        .chain(
-            signature
-                .1
-                .iter()
-                .flat_map(|k| tiles.shown[k].field.clearings().iter().copied()),
-        )
         .collect();
+    let wandering = rects.len();
+    rects.extend(
+        signature
+            .1
+            .iter()
+            .flat_map(|k| tiles.shown[k].field.clearings().iter().copied()),
+    );
     let farms = signature
         .1
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();
-    clearings.set_land(rects, farms, centre);
+    clearings.set_land(rects, wandering, farms, centre);
     *last = Some(signature);
 }
 

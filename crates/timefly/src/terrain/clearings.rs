@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits, `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
@@ -50,12 +50,17 @@ pub const CLEARING_EDGE_M: f32 = 6.0;
 pub const CLEARING_FADE_M: f32 = 4.0;
 /// The edge's wobble (m; the shader's `CLEARING_WOBBLE_M`).
 pub const CLEARING_WOBBLE_M: f32 = 2.5;
+/// The farthest (m) a landmark's clearing edge wanders (the shader's `CLEARING_SWING_M`).
+pub const CLEARING_SWING_M: f32 = 90.0;
 
 /// The settlements' clearings the terrain paints, region-local, and a version bumped whenever
 /// they change (the terrain rewrites the buffer's section then).
 #[derive(Resource, Debug, Default, Clone, PartialEq)]
 pub struct TerrainClearings {
     pub rects: Vec<OrientedRect>,
+    /// How many of the leading `rects` are landmarks' (pads and precincts), whose wide edges
+    /// wander; a village's edge stays near its houses.
+    pub wandering: usize,
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
@@ -65,17 +70,24 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        self.set_land(rects, Vec::new(), centre_m);
+        self.set_land(rects, 0, Vec::new(), centre_m);
     }
+    /// As [`Self::set`], with the farms, and the first `wandering` rects marked as landmarks'.
     pub fn set_land(
         &mut self,
         rects: Vec<OrientedRect>,
+        wandering: usize,
         farms: Vec<FieldPatch>,
         centre_m: [f64; 2],
     ) {
-        if rects == self.rects && farms == self.farms && centre_m == self.centre_m {
+        if rects == self.rects
+            && wandering == self.wandering
+            && farms == self.farms
+            && centre_m == self.centre_m
+        {
             return;
         }
+        self.wandering = wandering;
         self.farms = farms;
         self.rects = rects;
         self.centre_m = centre_m;
@@ -96,13 +108,16 @@ pub fn clearing_window_min(centre_m: [f64; 2]) -> [f32; 2] {
 /// [`MAX_CLEARINGS`] or their references overflow [`MAX_CLEARING_REFS`]; rects wholly outside
 /// the window are left out. Without a clearing the section is all zeros.
 pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchInstance> {
-    land_slots(rects, &[], centre_m)
+    land_slots(rects, 0, &[], centre_m)
 }
 
 /// Farms share the same spatial index. Positive lane width distinguishes a
-/// field from a village. The lane reaches back through the yard to the wall.
+/// field from a village. The lane reaches back through the yard to the wall. The first
+/// `wandering` clearings are landmarks', marked so their wide edges wander, and reach their
+/// buckets that much farther.
 pub fn land_slots(
     clearings: &[OrientedRect],
+    wandering: usize,
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
@@ -116,9 +131,11 @@ pub fn land_slots(
     let n = CLEARING_BUCKETS as i64;
     let side = CLEARING_BUCKET_M;
     // Each rect's buckets: its bounding square, widened by the edge, clipped to the window.
-    let reach = |r: &OrientedRect| -> Option<[i64; 4]> {
+    let reach = |i: usize, r: &OrientedRect| -> Option<[i64; 4]> {
+        let swing = if i < wandering { CLEARING_SWING_M } else { 0.0 };
         let radius = r.half[0].hypot(r.half[1]) as f32
             + CLEARING_EDGE_M
+            + swing
             + timefly_core::settlement::farms::YARD_M as f32;
         let lo = [0, 1].map(|a| ((r.centre[a] as f32 - radius - min[a]) / side).floor() as i64);
         let hi = [0, 1].map(|a| ((r.centre[a] as f32 + radius - min[a]) / side).floor() as i64);
@@ -137,7 +154,7 @@ pub fn land_slots(
         .enumerate()
         .filter_map(|(i, r)| {
             let d = (r.centre[0] - centre_m[0]).hypot(r.centre[1] - centre_m[1]);
-            reach(r).map(|b| (d, i, b))
+            reach(i, r).map(|b| (d, i, b))
         })
         .collect();
     order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
@@ -179,16 +196,12 @@ pub fn land_slots(
     for (k, &i) in kept.iter().enumerate() {
         let r = &rects[i];
         let (s, c) = r.yaw.sin_cos();
-        let (lane, strip) = i.checked_sub(clearings.len()).map_or((0., 0.), |j| {
-            (farms[j].lane_m as f32, farms[j].strip_m as f32)
-        });
+        let [lane, strip] = match i.checked_sub(clearings.len()) {
+            Some(j) => [farms[j].lane_m as f32, farms[j].strip_m as f32].map(f32::to_bits),
+            None => [0, u32::from(i < wandering)],
+        };
         slots[rect0 + k] = PatchInstance {
-            cells: [
-                (c as f32).to_bits(),
-                (s as f32).to_bits(),
-                lane.to_bits(),
-                strip.to_bits(),
-            ],
+            cells: [(c as f32).to_bits(), (s as f32).to_bits(), lane, strip],
             morph: [
                 r.centre[0] as f32,
                 r.centre[1] as f32,
@@ -254,6 +267,28 @@ mod tests {
             half: [hx, hz],
             yaw,
         }
+    }
+
+    /// Only landmarks' clearings (the leading `wandering`) are marked to wander, and their
+    /// buckets reach the swing farther: a town's wide clearing keeps its edge by its houses.
+    #[test]
+    fn only_landmark_clearings_wander() {
+        let centre = [0.0, 0.0];
+        // A precinct whose corner lies 60 m short of a bucket edge, and a big town's clearing.
+        let edge = CLEARING_BUCKET_M as f64;
+        let precinct = rect(edge - 60.0 - 300.0, 500.0, 300.0, 300.0, 0.0);
+        let town = rect(-3_000.0, 500.0, 450.0, 450.0, 0.0);
+        let slots = land_slots(&[precinct, town], 1, &[], centre);
+        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let flags: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[3]).collect();
+        // Kept nearest first: the precinct, then the town.
+        assert_eq!(flags, [1, 0]);
+        let refs = |list: &[PatchInstance]| list[0].cells[1];
+        let plain = land_slots(&[precinct, town], 0, &[], centre);
+        assert!(
+            refs(&slots) > refs(&plain),
+            "the precinct reaches the next buckets"
+        );
     }
 
     /// The section reads back as the rects: inside each (turned by its yaw) is cleared, a few
