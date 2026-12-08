@@ -291,20 +291,28 @@ fn shoulders_widen_to_meet_rising_ground_gently() {
     assert_eq!(p.shoulder_for(&slope(0.5), 100.0), MAX_SHOULDER_M);
 }
 
-#[test]
-fn pads_are_lit_as_the_land_they_were_cut_from() {
-    use crate::terrain::{blended_height_m, lit_height_m, surface_normal};
-    // A pad cut into ground rising west: its bank is in the drawn height, not in the lit one.
-    let mut g = grid(2026, 29.98, 31.13);
-    g.inner = slope(0.04);
-    g.apron = slope(0.04);
-    g.inner
-        .crater
-        .push(Crater::pad([0.0, 0.0], [115.0, 115.0], 0.0, 100.0, 40.0));
-    let (x, z) = (-140.0, 0.0);
-    assert_ne!(blended_height_m(&g, x, z), lit_height_m(&g, x, z));
-    let n = surface_normal(&g, [x, z], x, z);
-    let mut bare = g.clone();
-    bare.inner.crater.clear();
-    assert_eq!(n, surface_normal(&bare, [x, z], x, z));
+/// The one test here that reads the terrain context. `works` may not import `terrain`, and the
+/// architecture check lets only a test module cross contexts: it knows one by an inline
+/// `#[cfg(test)] mod`, not by this file's name.
+#[cfg(test)]
+mod lit {
+    use super::*;
+
+    #[test]
+    fn pads_are_lit_as_the_land_they_were_cut_from() {
+        use crate::terrain::{blended_height_m, lit_height_m, surface_normal};
+        // A pad cut into ground rising west: its bank is in the drawn height, not in the lit one.
+        let mut g = grid(2026, 29.98, 31.13);
+        g.inner = slope(0.04);
+        g.apron = slope(0.04);
+        g.inner
+            .crater
+            .push(Crater::pad([0.0, 0.0], [115.0, 115.0], 0.0, 100.0, 40.0));
+        let (x, z) = (-140.0, 0.0);
+        assert_ne!(blended_height_m(&g, x, z), lit_height_m(&g, x, z));
+        let n = surface_normal(&g, [x, z], x, z);
+        let mut bare = g.clone();
+        bare.inner.crater.clear();
+        assert_eq!(n, surface_normal(&bare, [x, z], x, z));
+    }
 }
