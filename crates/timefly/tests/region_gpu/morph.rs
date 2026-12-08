@@ -848,10 +848,29 @@ fn volcanic_feature_height_matches_collision() {
                 }
             }
         }
-        let mut rows = timefly::terrain::material::volcanic_rows(&vents);
-        let start = rows.len();
-        rows.extend_from_slice(&probes);
-        let entry = r#"
+        let out = crater_heights_on_gpu(&vents, &probes);
+        let mut worst = (0., 0);
+        for (i, [x, z, h, _]) in probes.iter().copied().enumerate() {
+            let collision = vents.iter().fold(h, |bed, vent| vent.height(x, z, bed));
+            let error = (collision - out[i]).abs();
+            assert!(error.is_finite());
+            if error > worst.0 {
+                worst = (error, i);
+            }
+        }
+        assert!(worst.0 <= 0.001, "{} m at {:?}", worst.0, probes[worst.1]);
+    }
+}
+
+/// `crater_height` on the GPU at each probe `[x, z, ground, _]`, with `vents` packed and binned
+/// as the shell uploads them.
+fn crater_heights_on_gpu(
+    vents: &[timefly_core::region::volcano::Crater],
+    probes: &[[f32; 4]],
+) -> Vec<f32> {
+    let mut rows = timefly::terrain::material::volcanic_rows(vents);
+    rows.extend_from_slice(probes);
+    let entry = r#"
 @group(0) @binding(1) var<storage, read_write> result: array<vec4<f32>>;
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -860,17 +879,110 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     result[id.x] = vec4<f32>(crater_height(TerrainParams(), q.xy, q.z), 0., 0., 0.);
 }
 "#;
-        let shader = cdlod_wgsl().replace("@binding(7)", "@binding(0)");
-        let out = super::plants::run_compute(format!("{shader}\n{entry}"), &rows, probes.len());
-        let mut worst = (0., 0);
-        for (i, [x, z, h, _]) in rows[start..].iter().copied().enumerate() {
-            let collision = vents.iter().fold(h, |bed, vent| vent.height(x, z, bed));
-            let error = (collision - out[i][0]).abs();
-            assert!(error.is_finite());
-            if error > worst.0 {
-                worst = (error, i);
-            }
+    let shader = cdlod_wgsl().replace("@binding(7)", "@binding(0)");
+    let out = super::plants::run_compute(format!("{shader}\n{entry}"), &rows, probes.len());
+    out.iter().map(|texel| texel[0]).collect()
+}
+
+/// A landmark's pad (`Crater::pad`, kind -3) on the GPU against the collision surface: turned
+/// rectangles of many sizes, alone and inside a cone's reach, probed on the flat, across the
+/// shoulder along both axes and off a corner, and past the shoulder.
+#[test]
+#[ignore = "needs a GPU adapter"]
+fn landmark_pad_height_matches_collision() {
+    use timefly_core::region::volcano::Crater;
+    let mut rng = SplitMix(20261208);
+    let mut vents = Vec::new();
+    let mut probes = Vec::new();
+    // Per probe: the pad it was laid round, and how far outside that pad's rectangle it lies
+    // as a share of the shoulder (0 on the flat, 1 at the shoulder's end).
+    let mut laid = Vec::new();
+    for i in 0..240 {
+        let x = (i as f32 - 120.) * 980.;
+        let z = 9. * 8192. + rng.unit() * 4000.;
+        let half = [8. + rng.unit() * 140., 6. + rng.unit() * 90.];
+        let yaw = (rng.unit() - 0.5) * std::f32::consts::TAU;
+        let shoulder = 4. + rng.unit() * 60.;
+        let ground = 1200. + rng.unit() * 30.;
+        let height = ground + (rng.unit() - 0.5) * 80.;
+        // A third of the pads lie inside a cone's reach: the two features must compose in the
+        // records' order on both sides.
+        if i % 3 == 0 {
+            vents.push(Crater {
+                center_radius_rim: [x + 260., z, 90., ground + 150.],
+                depth_slope: [80., 0.15, 148., 0.],
+            });
         }
-        assert!(worst.0 <= 0.001, "{} m at {:?}", worst.0, probes[worst.1]);
+        let pad = vents.len();
+        vents.push(Crater::pad([x, z], half, yaw, height, shoulder));
+        let (sin, cos) = yaw.sin_cos();
+        let s = shoulder;
+        for (along, across) in [
+            (0., 0.),
+            (half[0] - 0.5, 0.),
+            (-half[0] * 0.95 * rng.unit(), half[1] * 0.95 * rng.unit()),
+            (half[0] + s * 0.5, 0.),
+            (0., -(half[1] + s * 0.5)),
+            (
+                -(half[0] + s * (0.1 + 0.8 * rng.unit())),
+                half[1] * rng.unit(),
+            ),
+            (half[0] + s * 0.4, half[1] + s * 0.4),
+            (half[0] + s + 1., 0.),
+            (half[0] + s * 0.8, -(half[1] + s * 0.8)),
+            (0., half[1] + s + 40. * rng.unit() + 1.),
+        ] {
+            let out = (along.abs() - half[0])
+                .max(0.)
+                .hypot((across.abs() - half[1]).max(0.));
+            probes.push([
+                x + along * cos - across * sin,
+                z + along * sin + across * cos,
+                ground,
+                0.,
+            ]);
+            laid.push((pad, out / s));
+        }
     }
+    let out = crater_heights_on_gpu(&vents, &probes);
+    let (mut flat, mut blended, mut untouched) = (0, 0, 0);
+    let mut worst = (0., 0);
+    for (i, [x, z, h, _]) in probes.iter().copied().enumerate() {
+        let collision = vents.iter().fold(h, |bed, vent| vent.height(x, z, bed));
+        let error = (collision - out[i]).abs();
+        assert!(error.is_finite());
+        if error > worst.0 {
+            worst = (error, i);
+        }
+        // What the pad alone does to this ground, to count the cases the probes reach.
+        let (pad, share) = laid[i];
+        let alone = vents[pad].height(x, z, h);
+        let height = vents[pad].center_radius_rim[3];
+        if (height - h).abs() < 5. {
+            continue;
+        }
+        if share == 0. {
+            assert!((alone - height).abs() < 1e-3, "not flat at {:?}", probes[i]);
+            flat += 1;
+        } else if share < 0.95 {
+            assert!(
+                (alone - h).abs() > 1e-3 && (alone - height).abs() > 1e-3,
+                "no blend at {:?}, {share} of the shoulder out",
+                probes[i]
+            );
+            blended += 1;
+        } else if share > 1. {
+            assert_eq!(
+                alone, h,
+                "the pad reaches past its shoulder at {:?}",
+                probes[i]
+            );
+            untouched += 1;
+        }
+    }
+    assert!(
+        flat > 400 && blended > 500 && untouched > 250,
+        "{flat} flat, {blended} blended, {untouched} untouched probes"
+    );
+    assert!(worst.0 <= 0.001, "{} m at {:?}", worst.0, probes[worst.1]);
 }
