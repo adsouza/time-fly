@@ -219,3 +219,36 @@ fn a_pound_meeting_a_river_takes_its_level() {
     meet_water(&mut off, &[Some(1.0), None]);
     assert!(off.iter().all(|l| l.is_nan()));
 }
+
+#[test]
+fn a_river_alongside_carries_the_canal_and_one_across_does_not() {
+    let res = 101;
+    let n = res as usize;
+    let mut f = Field::dry(res, 29_300.0, vec![10.0; n * n], vec![[0; 4]; n * n]);
+    // A river running east 150 m south of the course, from column 40 to 60 (its bank texels
+    // under the course), and one running north across it at column 20.
+    for c in 40..=60 {
+        f.river_mut()[50 * n + c] = encode_river(-120.0, 0.8, 0.0, -150.0);
+    }
+    for r in 45..=55 {
+        f.river_mut()[r * n + 20] = encode_river(-60.0, 0.0, 0.8, 80.0);
+    }
+    let piece = Piece {
+        reach: "li".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 60.0,
+            depth_m: 3.0,
+            caption: String::new(),
+        },
+        points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&piece));
+    let canal =
+        |c: usize| (decode_river(f.river()[50 * n + c])[1] - CANAL_FLOW_MPS as f32).abs() < 1e-3;
+    // Alongside, the river's own texels stay; the canal resumes past it.
+    assert!((45..=55).all(|c| !canal(c)));
+    assert!(canal(30) && canal(70));
+    // Across, the canal runs up to the crossing river on both sides.
+    assert!(canal(18) && canal(22));
+}
