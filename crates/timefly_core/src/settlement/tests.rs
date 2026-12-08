@@ -582,6 +582,60 @@ fn plants_skip_reserved_ground() {
     assert_eq!(field.buildings_near(b[0], b[1], 1.0).count(), 1);
 }
 
+/// Plants and boulders keep off the region's built works (landmark plan D3), with no
+/// settlement near.
+#[test]
+fn plants_skip_works() {
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let khufu = crate::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "giza-khufu")
+        .unwrap();
+    let placed = crate::landmarks::Placed {
+        entry: khufu,
+        stage: &khufu.stages[0],
+        centre: bevy_math::DVec2::new(100.0, 100.0),
+        axis: bevy_math::DVec2::new(0.0, -1.0),
+        half: bevy_math::DVec2::splat(115.0),
+    };
+    let works = std::sync::Arc::new(crate::works::Works::of([crate::works::Work::Landmark(
+        placed,
+    )]));
+    let field = SettlementField::default().with_works(works.clone());
+    assert!(field.reserved(100.0, 100.0));
+    assert!(field.cleared(100.0, 100.0));
+    assert!(field.in_crown_reach(100.0 + 115.0 + 10.0, 100.0));
+    assert!(!field.reserved(100.0 + 115.0 + 10.0, 100.0));
+    let plain = PlantField::new(&g, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    for class in [
+        SizeClass::Tree,
+        SizeClass::Shrub,
+        SizeClass::Ground,
+        SizeClass::Boulder,
+    ] {
+        let step = class_tile_m(class);
+        let mut skipped = 0;
+        for k in 0..((300.0 / step) as i32).max(1) {
+            for j in 0..((300.0 / step) as i32).max(1) {
+                let t = SiteTile {
+                    min_m: [-50.0 + step * f64::from(k), -50.0 + step * f64::from(j)],
+                    size_m: step,
+                };
+                let (a, b) = (place_tile(&plain, class, t), place_tile(&with, class, t));
+                assert!(b.iter().all(|p| !works.reserved(p.local_m.x, p.local_m.z)));
+                assert!(b.iter().all(|p| a.contains(p)));
+                skipped += a.len() - b.len();
+            }
+        }
+        assert!(skipped > 0, "{class:?}: nothing skipped");
+    }
+}
+
 /// Field boulders keep off a town's built-up ground and off a village's footprints and paths;
 /// those outside are unchanged.
 #[test]
