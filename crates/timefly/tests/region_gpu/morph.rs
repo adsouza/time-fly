@@ -876,7 +876,7 @@ fn crater_heights_on_gpu(
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if id.x >= arrayLength(&result) { return; }
     let q = volcanic_features[arrayLength(&volcanic_features) - arrayLength(&result) + id.x];
-    result[id.x] = vec4<f32>(crater_height(TerrainParams(), q.xy, q.z), 0., 0., 0.);
+    result[id.x] = vec4<f32>(crater_height(TerrainParams(), q.xy, q.z, true), 0., 0., 0.);
 }
 "#;
     let shader = cdlod_wgsl().replace("@binding(7)", "@binding(0)");
