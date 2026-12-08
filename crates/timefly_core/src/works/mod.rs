@@ -163,6 +163,14 @@ impl Works {
             .any(|a| a.contains(p))
     }
 
+    /// The wall pieces among the works (the Great Wall standing at the region's age).
+    pub fn walls(&self) -> impl Iterator<Item = &Piece> {
+        self.works.iter().filter_map(|w| match w {
+            Work::Wall(p) => Some(p),
+            Work::Strip(_) | Work::Landmark(_) => None,
+        })
+    }
+
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),

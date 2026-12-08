@@ -234,3 +234,53 @@ fn long_runs_are_cut_short_and_pieces_mitre_into_their_neighbours() {
         assert_eq!(w[1].before, Some(w[0].points[w[0].points.len() - 2]));
     }
 }
+
+#[test]
+fn verges_cover_the_course_in_few_straight_runs() {
+    // A course with a right-angle bend after 300 m of straight wall, and a wobble under the
+    // tolerance on the straight.
+    let piece = Piece {
+        section: 0,
+        era: Era::Ming,
+        build: Build::Masonry,
+        look: look_at(
+            &badaling(Build::Masonry, Era::Ming),
+            2026,
+            [40.35417, 115.9],
+        )
+        .unwrap(),
+        points: vec![
+            DVec2::new(0.0, 0.0),
+            DVec2::new(100.0, 1.0),
+            DVec2::new(200.0, -1.0),
+            DVec2::new(300.0, 0.0),
+            DVec2::new(300.0, 150.0),
+        ],
+        start_m: 0.0,
+        before: None,
+        after: None,
+    };
+    let verges = piece.verges(8.0);
+    assert_eq!(verges.len(), 2, "{verges:?}");
+    assert!((verges[0].half.x - 158.0).abs() < 1e-9);
+    assert!((verges[0].half.y - (8.0 + VERGE_TOLERANCE_M)).abs() < 1e-9);
+    // Every point within the reach of the course lies in a run; none far from it does.
+    for t in 0..=450 {
+        let on = if t <= 300 {
+            DVec2::new(f64::from(t), 0.0)
+        } else {
+            DVec2::new(300.0, f64::from(t - 300))
+        };
+        for side in [-7.0, 0.0, 7.0] {
+            let q = on
+                + if t <= 300 {
+                    DVec2::new(0.0, side)
+                } else {
+                    DVec2::new(side, 0.0)
+                };
+            assert!(verges.iter().any(|v| v.contains(q)), "{q:?}");
+        }
+    }
+    assert!(!verges.iter().any(|v| v.contains(DVec2::new(150.0, 30.0))));
+    assert!(!verges.iter().any(|v| v.contains(DVec2::new(250.0, 100.0))));
+}

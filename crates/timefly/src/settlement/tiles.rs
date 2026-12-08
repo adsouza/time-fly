@@ -734,6 +734,12 @@ fn reaching_tiles(
         .flat_map(move |iz| (k0.x as i64..=k1.x as i64).map(move |ix| SettlementTileKey { ix, iz }))
 }
 
+/// How far (m) from the paint's window centre the Great Wall's verge is cleared of fields
+/// ([`paint_clearings`]).
+pub const WALL_VERGE_RANGE_M: f64 = 4_000.0;
+/// The most wall verge runs handed to the paint (of its 1,024 clearings).
+pub const MAX_WALL_VERGES: usize = 256;
+
 /// What the clearings handed to the terrain were made from: the tiles' generation, the shown
 /// tiles and the window's centre.
 type ClearingSignature = (u64, Vec<SettlementTileKey>, [f64; 2]);
@@ -773,6 +779,16 @@ pub(super) fn paint_clearings(
         })
         .collect();
     let wandering = rects.len();
+    // The Great Wall's verge near the camera: the ground its crops and houses keep off
+    // (`WALL_RESERVE_M`) carries no field paint either, so no ploughed strip or lane runs on
+    // under the wall (Tony, 2026-12-08). Farther off the strip is under a few pixels, and the
+    // paint's rect budget is shared with the villages.
+    rects.extend(
+        tiles
+            .source
+            .iter()
+            .flat_map(|s| wall_verges(&s.works, &s.grid, centre)),
+    );
     rects.extend(
         signature
             .1
@@ -786,6 +802,39 @@ pub(super) fn paint_clearings(
         .collect();
     clearings.set_land(rects, wandering, farms, centre);
     *last = Some(signature);
+}
+
+/// The paint's clearings along the wall near `centre` (region-local x, z): the ground within
+/// [`timefly_core::works::WALL_RESERVE_M`] of the course, in straight runs, where the paint
+/// would lay fields, out to [`WALL_VERGE_RANGE_M`] and at most [`MAX_WALL_VERGES`] runs, the
+/// nearest kept, so the wall never crowds the villages' clearings out of the paint's budget.
+pub(super) fn wall_verges(
+    works: &timefly_core::works::Works,
+    grid: &RegionGrid,
+    centre: [f64; 2],
+) -> Vec<timefly_core::settlement::OrientedRect> {
+    use timefly_core::vegetation::place::{NO_FIELDS_SHARE, farmland_share};
+    let near = bevy::math::DVec2::from(centre);
+    let farmed = |p: bevy::math::DVec2| farmland_share(grid, p.x, p.y) > NO_FIELDS_SHARE;
+    let mut runs: Vec<_> = works
+        .walls()
+        .filter(|p| {
+            let (lo, hi) = p.bounds(0.0);
+            near.clamp(lo, hi).distance(near) < WALL_VERGE_RANGE_M
+        })
+        .flat_map(|p| p.verges(timefly_core::works::WALL_RESERVE_M))
+        .filter(|a| {
+            let along = a.axis * (a.half.x - timefly_core::works::WALL_RESERVE_M);
+            [a.centre - along, a.centre, a.centre + along]
+                .into_iter()
+                .any(farmed)
+        })
+        .map(|a| (a.centre.distance(near), a))
+        .filter(|(d, _)| *d < WALL_VERGE_RANGE_M)
+        .collect();
+    runs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    runs.truncate(MAX_WALL_VERGES);
+    runs.iter().map(|(_, a)| area_clearing(a)).collect()
 }
 
 /// The ground a landmark's pad takes in the paint: its footprint and its shoulder.

@@ -531,6 +531,15 @@ fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
     }) * (255.0 / SHARE_SCALE)
 }
 
+/// The share of region-local `(x, z)` the terrain paint lays out as fields or pasture
+/// (`terrain.wesl`'s `fields_at` paints none at or below [`NO_FIELDS_SHARE`]).
+pub fn farmland_share(grid: &RegionGrid, x: f64, z: f64) -> f32 {
+    land_share(grid, x, z, LANDUSE_CROPLAND) + land_share(grid, x, z, LANDUSE_PASTURE)
+}
+
+/// The farmland share at or below which the paint lays no field (`fields_at`).
+pub const NO_FIELDS_SHARE: f32 = 0.002;
+
 /// The crop part of the painted fields, excluding pasture and the sea margin.
 /// Callers placing small ground details check slope and water at the plant.
 pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
