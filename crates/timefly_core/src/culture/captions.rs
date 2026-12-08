@@ -26,6 +26,9 @@
 //! - **Stays.** An entry shows once per stay. A new stay starts when the shell's `stay` count
 //!   changes (a hop, a region entry or exit) or the age changes; it cancels a caption in flight,
 //!   so going back across a date cancels its caption.
+//! - **Landmarks** (landmark plan D7, ruling L3): in a region, within a landmark's caption radius
+//!   (scaled by its size), its name and the stage shown, *Great Pyramid of Khufu · built around
+//!   2560 BCE*. After every culture caption, nearest first, once per stay.
 //! - **The centred line.** While "Descending…" or "Reconstructing the world as it was…" shows,
 //!   nothing starts, and a caption in flight is cancelled and may show again afterwards.
 
@@ -73,6 +76,8 @@ pub enum Subject {
     Entry(EntryId),
     Epoch(usize),
     Eruption(&'static str, &'static str),
+    /// A landmark by ID, in the stage of that index (landmark plan D7).
+    Landmark(&'static str, usize),
 }
 
 /// One caption to show: what it names, how it is worded, and the line.
@@ -88,7 +93,7 @@ impl Caption {
     pub fn entry(&self) -> Option<EntryId> {
         match self.subject {
             Subject::Entry(id) => Some(id),
-            Subject::Epoch(_) | Subject::Eruption(..) => None,
+            Subject::Epoch(_) | Subject::Eruption(..) | Subject::Landmark(..) => None,
         }
     }
 }
@@ -364,6 +369,19 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             .then(a.cmp(b))
     });
     out.extend(rest.into_iter().map(|(_, id)| caption(id, Wording::Entry)));
+    // Landmarks last, nearest first, so a culture's caption is never cut short (landmark plan
+    // D7). They stand only in a region's close-up detail.
+    if input.in_region {
+        out.extend(
+            crate::landmarks::near(geo, age)
+                .into_iter()
+                .map(|n| Caption {
+                    subject: Subject::Landmark(n.entry.id.as_str(), n.stage),
+                    wording: Wording::Entry,
+                    text: crate::landmarks::caption_text(n.entry, &n.entry.stages[n.stage]),
+                }),
+        );
+    }
     out
 }
 

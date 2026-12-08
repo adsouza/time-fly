@@ -204,3 +204,36 @@ fn far_regions_hold_no_landmarks() {
             .all(|p| p.entry.group != "giza")
     );
 }
+
+#[test]
+fn caption_radius_scales_with_size() {
+    let (khufu, sphinx) = (entry("giza-khufu"), entry("giza-sphinx"));
+    assert!(caption_radius_m(khufu) > caption_radius_m(sphinx));
+    for e in &table::shipped().entries {
+        let r = caption_radius_m(e);
+        assert!(
+            (CAPTION_RADIUS_MIN_M..=CAPTION_RADIUS_MAX_M).contains(&r),
+            "{}",
+            e.id
+        );
+        assert!(
+            r >= e.reach_m(),
+            "{} captions from inside its own footprint",
+            e.id
+        );
+    }
+    // At its anchor it captions; well past its radius it does not.
+    let at = |lat: f64, lon: f64| {
+        near(latlon_to_geo(lat, lon), YearsBp(0.0))
+            .iter()
+            .any(|n| n.entry.id == "giza-sphinx")
+    };
+    let [lat, lon] = sphinx.anchor;
+    assert!(at(lat, lon));
+    let step = 1.2 * caption_radius_m(sphinx) / 111_195.0;
+    assert!(!at(lat - step, lon));
+    assert_eq!(
+        near(latlon_to_geo(lat, lon), YearsBp(0.0))[0].entry.id,
+        "giza-sphinx"
+    );
+}

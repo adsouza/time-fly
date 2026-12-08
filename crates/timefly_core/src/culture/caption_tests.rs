@@ -531,3 +531,65 @@ fn volcano_caption_is_local_once_and_only_after_the_eruption() {
     assert_eq!(lines(cone, 35., false), 0);
     assert_eq!(lines((19.6, -102.25), 35., true), 0);
 }
+
+const KHUFU: (f64, f64) = (29.97917, 31.13417);
+const SPHINX: (f64, f64) = (29.97526, 31.13758);
+
+fn landmark_lines(place: (f64, f64), age: YearsBp, in_region: bool) -> Vec<String> {
+    Fly::new(place, age, in_region)
+        .shows_over(60.0)
+        .into_iter()
+        .filter(|c| matches!(c.subject, Subject::Landmark(..)))
+        .map(|c| c.text)
+        .collect()
+}
+
+#[test]
+fn landmark_caption_wording() {
+    // Ruling L3: the name and the stage shown.
+    let today = landmark_lines(KHUFU, YearsBp(0.0), true);
+    assert_eq!(
+        today.first().map(String::as_str),
+        Some("Great Pyramid of Khufu · built around 2560 BCE")
+    );
+    // Khafre's pad is within its own radius of Khufu's anchor; it follows, once.
+    assert_eq!(
+        today,
+        [
+            "Great Pyramid of Khufu · built around 2560 BCE",
+            "Pyramid of Khafre · built around 2530 BCE",
+        ]
+    );
+    // Nearest first: at the Sphinx it captions before the pyramids behind it.
+    let sphinx = landmark_lines(SPHINX, YearsBp(500.0), true);
+    assert_eq!(
+        sphinx.first().map(String::as_str),
+        Some("Great Sphinx of Giza · carved around 2500 BCE")
+    );
+    assert_eq!(sphinx.iter().filter(|l| l.contains("Sphinx")).count(), 1);
+    // Not before it was built, and only in a region.
+    assert!(landmark_lines(KHUFU, bce(2600.0), true).is_empty());
+    assert!(landmark_lines(KHUFU, YearsBp(0.0), false).is_empty());
+}
+
+#[test]
+fn landmark_captions_one_at_a_time() {
+    let mut fly = Fly::new(KHUFU, YearsBp(0.0), true);
+    let mut starts = Vec::new();
+    for _ in 0..600 {
+        if let CaptionChange::Show(c) = fly.step(0.1) {
+            starts.push((fly.now, c.subject));
+        }
+    }
+    let landmarks = starts
+        .iter()
+        .filter(|(_, s)| matches!(s, Subject::Landmark(..)))
+        .count();
+    assert!(landmarks >= 2, "{starts:?}");
+    for pair in starts.windows(2) {
+        assert!(
+            pair[1].0 - pair[0].0 >= CAPTION_TOTAL_S - 1e-6,
+            "{starts:?}"
+        );
+    }
+}
