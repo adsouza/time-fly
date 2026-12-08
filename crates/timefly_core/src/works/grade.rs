@@ -137,7 +137,8 @@ impl Pad {
         let mut sum = 0.0f64;
         for u in steps {
             for v in steps {
-                let p = self.centre + self.axis * (u * self.half.x)
+                let p = self.centre
+                    + self.axis * (u * self.half.x)
                     + self.axis.perp() * (v * self.half.y);
                 sum += f64::from(f.height_at(p.x, p.y)?);
             }
