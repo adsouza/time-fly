@@ -481,7 +481,10 @@ pub(super) fn apply_caps(
                 super::kites::launch(&mut commands, assets, entity, b, roof);
             }
             if let (Some(assets), Some(&kind)) = (livestock.as_deref(), t.pens.get(&k)) {
-                super::livestock::stock(&mut commands, assets, entity, b, kind);
+                let ground_at = |x: f64, z: f64| {
+                    timefly_core::terrain::drawn_ground_m(&view.grid, &view.settings, x, z, 0)
+                };
+                super::livestock::stock(&mut commands, assets, entity, b, kind, &ground_at);
             }
         }
     }

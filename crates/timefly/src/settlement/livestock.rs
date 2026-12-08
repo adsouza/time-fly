@@ -766,13 +766,18 @@ fn spots(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<(Vec2, f32)> {
 }
 
 /// Stand the pen's animals inside `building`'s fence, under a pivot that undoes
-/// the building's nonuniform scale so they keep their size in metres.
+/// the building's nonuniform scale so they keep their size in metres. Each stands on the
+/// drawn ground at its spot (`ground_at`, region-local x and z in metres): the pen sits at its
+/// lowest corner, and on a slope animals higher up the pen had stood sunk to the belly (the
+/// owner's Gulf of Fonseca shot, 1929, 2026-12-08). On a raised site they stand on the
+/// platform's top.
 pub(super) fn stock(
     commands: &mut Commands,
     assets: &LivestockAssets,
     building: Entity,
     b: &PlacedBuilding,
     kind: Livestock,
+    ground_at: &impl Fn(f64, f64) -> f32,
 ) {
     let scale = super::meshes::building_transform(&b.building, b.ground_m).scale;
     // The building stands embedded; the animals stand on its lowest ground.
@@ -785,13 +790,22 @@ pub(super) fn stock(
         ))
         .id();
     let half = b.building.footprint.half.map(|h| h as f32);
+    let floor_m = b.ground_m + super::tiles::BUILDING_EMBED_M;
+    let turn = Quat::from_rotation_y(b.building.footprint.yaw as f32);
+    let [cx, cz] = b.building.footprint.centre;
     for (i, (p, yaw)) in spots(kind, half, b.seed).into_iter().enumerate() {
         let r = mix(b.seed ^ i as u32);
         let (coat, pose) = (r as usize % COATS, (r >> 8) as usize % POSES);
+        let rise = if b.platform_base_m.is_some() {
+            0.0
+        } else {
+            let at = turn * Vec3::new(p.x, 0., p.y);
+            ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
+        };
         let mut animal = commands.spawn((
             Mesh3d(assets.meshes[kind as usize][coat][pose].clone()),
             MeshMaterial3d(assets.hide.clone()),
-            Transform::from_xyz(p.x, 0., p.y).with_rotation(Quat::from_rotation_y(yaw)),
+            Transform::from_xyz(p.x, rise, p.y).with_rotation(Quat::from_rotation_y(yaw)),
             ChildOf(pivot),
             RenderLayers::layer(TERRAIN_LAYER),
             VisibilityRange {
