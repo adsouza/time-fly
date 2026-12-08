@@ -1,0 +1,298 @@
+//! Landmarks in region worlds (M6, landmark plan Task 6): the stages that
+//! [`timefly_core::landmarks`] resolves for the region drawn from [`models`], in three tiers by
+//! distance, seated on the drawn ground, with colliders for the fly.
+//!
+//! - **Gather:** the terrain scene's grid and the fly's position.
+//! - **Decide:** [`timefly_core::landmarks::for_region`] (which landmarks, in what stage, where)
+//!   and [`models::lod_at`] (which tier).
+//! - **Apply:** one entity per drawn landmark, its mesh swapped as the tier changes, anchored at
+//!   its footprint's centre ([`ScatterAnchor`]) and lowered by the Earth's curvature as seen from
+//!   the fly, as airfields are.
+//!
+//! A landmark is seated on the lowest drawn ground under its footprint's centre, corners and
+//! edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan Task 3) will
+//! flatten its ground.
+
+pub mod models;
+
+use std::collections::HashMap;
+use std::sync::{Arc, Weak};
+
+use bevy::camera::visibility::RenderLayers;
+use bevy::math::DVec3;
+use bevy::prelude::*;
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::landmarks::{self, Placed};
+use timefly_core::region::grid::RegionGrid;
+use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
+
+use crate::application::flight::FlyState;
+use crate::scatter::ScatterAnchor;
+use crate::terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems};
+use models::{Lod, Model};
+
+/// How far (m) a landmark sinks below the lowest drawn ground under it.
+pub const EMBED_M: f64 = 0.3;
+/// Colliders are handed to the fly within this distance (m) of a footprint.
+pub const COLLIDER_RANGE_M: f64 = 400.0;
+
+/// The landmarks' boxes near the fly, merged into its obstacles each frame.
+#[derive(Resource, Default)]
+pub struct LandmarkObstacles(pub Vec<Obstacle>);
+
+/// Draws the region's landmarks.
+pub struct LandmarksPlugin;
+
+impl Plugin for LandmarksPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<LandmarkObstacles>()
+            .add_systems(Update, sync.after(TerrainSceneSystems));
+    }
+}
+
+/// One landmark of the region: where it stands and what is drawn of it.
+struct Shown {
+    placed: Placed,
+    /// The footprint's longest side (m).
+    size_m: f64,
+    /// The base height (m), seated on the drawn ground.
+    base_m: f64,
+    drawn: Option<(Lod, Entity)>,
+    /// The colliders of its full model, in model space.
+    colliders: Arc<Vec<models::Collider>>,
+}
+
+#[derive(Default)]
+struct Scene {
+    grid: Weak<RegionGrid>,
+    shown: Vec<Shown>,
+    meshes: HashMap<(usize, Lod), Handle<Mesh>>,
+    material: Option<Handle<StandardMaterial>>,
+}
+
+/// The lowest drawn ground (m) under `p`'s footprint: its centre, corners and edge midpoints.
+pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
+    let (a, w) = (p.half.x, p.half.y);
+    [
+        (0.0, 0.0),
+        (a, w),
+        (a, -w),
+        (-a, w),
+        (-a, -w),
+        (a, 0.0),
+        (-a, 0.0),
+        (0.0, w),
+        (0.0, -w),
+    ]
+    .into_iter()
+    .map(|(u, v)| {
+        let q = p.point(u, v);
+        f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
+    })
+    .fold(f64::INFINITY, f64::min)
+        - EMBED_M
+}
+
+/// The turn about `+y` that takes model `+x` onto the footprint's axis.
+pub fn yaw_of(p: &Placed) -> f32 {
+    -(p.axis.y.atan2(p.axis.x)) as f32
+}
+
+/// Model-space colliders as region boxes for a landmark seated at `base_m`.
+pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec<Obstacle> {
+    let yaw = yaw_of(p);
+    colliders
+        .iter()
+        .map(|c| {
+            let at = p.point(f64::from(c.centre.x), f64::from(c.centre.z));
+            Obstacle::OrientedBox {
+                centre_m: DVec3::new(at.x, base_m + f64::from(c.centre.y), at.y),
+                half_m: c.half,
+                yaw,
+            }
+        })
+        .collect()
+}
+
+fn model_of(p: &Placed, lod: Lod) -> Option<Model> {
+    models::build(&p.stage.model, &p.stage.params, lod)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sync(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<Res<FlyState>>,
+    (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
+    mut state: Local<Scene>,
+    mut obstacles_out: ResMut<LandmarkObstacles>,
+) {
+    let s = &mut *state;
+    let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
+    if current.as_ref().is_none_or(|g| !s.grid.ptr_eq(g)) {
+        for e in s.shown.drain(..).filter_map(|x| x.drawn.map(|d| d.1)) {
+            commands.entity(e).despawn();
+        }
+        s.meshes.clear();
+        s.grid = Weak::new();
+        if let Some(v) = scene.as_ref() {
+            s.grid = Arc::downgrade(&v.grid);
+            for placed in landmarks::for_region(&v.grid.spec) {
+                let Some(full) = model_of(&placed, Lod::Full) else {
+                    warn!(id = %placed.entry.id, model = %placed.stage.model, "no generator for this landmark's model");
+                    continue;
+                };
+                s.shown.push(Shown {
+                    size_m: 2.0 * placed.half.max_element(),
+                    base_m: seat_m(&v.grid, &v.settings, &placed),
+                    colliders: Arc::new(full.colliders),
+                    placed,
+                    drawn: None,
+                });
+            }
+        }
+    }
+    if !obstacles_out.0.is_empty() {
+        obstacles_out.0.clear();
+    }
+    let Some(fly) = fly else { return };
+    let eye = fly.pos_m.xz();
+    let material = s
+        .material
+        .get_or_insert_with(|| {
+            materials.add(StandardMaterial {
+                perceptual_roughness: 0.92,
+                reflectance: 0.2,
+                ..default()
+            })
+        })
+        .clone();
+    for (i, shown) in s.shown.iter_mut().enumerate() {
+        let p = &shown.placed;
+        let d = (p.centre - eye).length() - p.half.length();
+        let want = models::lod_at(d.max(0.0), shown.size_m);
+        if shown.drawn.map(|x| x.0) != want {
+            if let Some((_, e)) = shown.drawn.take() {
+                commands.entity(e).despawn();
+            }
+            if let Some(lod) = want {
+                let mesh = s
+                    .meshes
+                    .entry((i, lod))
+                    .or_insert_with(|| {
+                        meshes.add(
+                            model_of(p, lod)
+                                .map(|m| m.mesh())
+                                .unwrap_or_else(|| crate::geometry::Builder::default().mesh()),
+                        )
+                    })
+                    .clone();
+                let e = commands
+                    .spawn((
+                        Mesh3d(mesh),
+                        MeshMaterial3d(material.clone()),
+                        RenderLayers::layer(TERRAIN_LAYER),
+                        Transform::default(),
+                        ScatterAnchor::default(),
+                        Name::new(format!("landmark {}", p.entry.id)),
+                    ))
+                    .id();
+                shown.drawn = Some((lod, e));
+            }
+        }
+        if let Some((_, e)) = shown.drawn {
+            // Lowered and tilted by the curvature as the fly sees it, as airfields are.
+            let r = timefly_core::region::frame::EARTH_RADIUS_M;
+            let off = p.centre - eye;
+            let dist = off.length();
+            let tilt = off / r;
+            commands.entity(e).insert((
+                ScatterAnchor {
+                    local_m: DVec3::new(
+                        p.centre.x,
+                        shown.base_m - curvature_drop_m(dist),
+                        p.centre.y,
+                    ),
+                },
+                Transform::from_rotation(
+                    Quat::from_rotation_z(-tilt.x as f32)
+                        * Quat::from_rotation_x(tilt.y as f32)
+                        * Quat::from_rotation_y(yaw_of(p)),
+                ),
+            ));
+        }
+        if d < COLLIDER_RANGE_M {
+            obstacles_out
+                .0
+                .extend(obstacles(p, shown.base_m, &shown.colliders));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::flight::obstacles::Obstacle;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_core::region::grid::RegionSpec;
+
+    fn giza(year: i32) -> Vec<Placed> {
+        landmarks::for_region(&RegionSpec::new(
+            geo_to_render(latlon_to_geo(29.98, 31.13)),
+            YearsBp::of_year(year),
+            7,
+        ))
+    }
+
+    #[test]
+    fn yaw_turns_model_x_onto_the_axis() {
+        for p in giza(2026) {
+            let q = Quat::from_rotation_y(yaw_of(&p)) * Vec3::X;
+            assert!((f64::from(q.x) - p.axis.x).abs() < 1e-5, "{}", p.entry.id);
+            assert!((f64::from(q.z) - p.axis.y).abs() < 1e-5, "{}", p.entry.id);
+            let across = Quat::from_rotation_y(yaw_of(&p)) * Vec3::Z;
+            let perp = p.axis.perp();
+            assert!((f64::from(across.x) - perp.x).abs() < 1e-5);
+            assert!((f64::from(across.z) - perp.y).abs() < 1e-5);
+        }
+    }
+
+    #[test]
+    fn colliders_cover_the_pyramid_and_stand_on_its_base() {
+        let khufu = giza(2026)
+            .into_iter()
+            .find(|p| p.entry.id == "giza-khufu")
+            .unwrap();
+        let m = model_of(&khufu, Lod::Full).unwrap();
+        let boxes = obstacles(&khufu, 60.0, &m.colliders);
+        let lowest = boxes
+            .iter()
+            .map(|o| match o {
+                Obstacle::OrientedBox {
+                    centre_m, half_m, ..
+                } => centre_m.y - f64::from(half_m.y),
+                _ => unreachable!(),
+            })
+            .fold(f64::INFINITY, f64::min);
+        assert!((lowest - 60.0).abs() < 1e-3);
+        // The fly pushed into the pyramid's middle from any side is pushed out.
+        let inside = DVec3::new(khufu.centre.x, 80.0, khufu.centre.y);
+        assert!(boxes.iter().any(|o| o.contact(inside, 0.25).is_some()));
+        let outside = DVec3::new(khufu.centre.x + 400.0, 80.0, khufu.centre.y);
+        assert!(boxes.iter().all(|o| o.contact(outside, 0.25).is_none()));
+    }
+
+    #[test]
+    fn the_stage_swaps_with_the_era() {
+        let casing = |year: i32| {
+            giza(year)
+                .into_iter()
+                .find(|p| p.entry.id == "giza-khufu")
+                .map(|p| p.stage.params["casing"].as_str().unwrap().to_owned())
+        };
+        assert_eq!(casing(1026).as_deref(), Some("smooth"));
+        assert_eq!(casing(1526).as_deref(), Some("stripped"));
+        assert_eq!(casing(-3000), None);
+    }
+}

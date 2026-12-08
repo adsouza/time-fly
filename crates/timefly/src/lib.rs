@@ -30,6 +30,7 @@ mod grid_load;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
+pub mod landmarks;
 pub mod landuse;
 pub mod plants;
 mod railways;
@@ -268,6 +269,7 @@ pub fn app(session: &Session) -> App {
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
             airports::AirportsPlugin,
+            landmarks::LandmarksPlugin,
             volcano::VolcanoPlugin,
             plants::PlantPlugin,
             voxel::VoxelRockPlugin,

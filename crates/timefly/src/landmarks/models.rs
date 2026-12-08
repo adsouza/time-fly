@@ -1,0 +1,524 @@
+//! Landmark generators (landmark plan D5, B4): each stage's `model` and `params` become a mesh
+//! in three levels of detail and the boxes the fly bounces off.
+//!
+//! Model space: `+x` along the footprint's length axis, `+z` across it (the region frame's
+//! [`timefly_core::landmarks::Placed::point`] `across`), `+y` up from the footprint's base.
+//! Colours are vertex colours, generated, with no image files (O16).
+
+use bevy::prelude::*;
+use serde_json::{Map, Value};
+
+use crate::geometry::Builder;
+
+/// A level of detail (plan D5).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Lod {
+    /// Close-up parts, within [`FULL_RANGE_M`].
+    Full,
+    /// Massing and the major parts, within [`MID_RANGE_M`].
+    Mid,
+    /// The silhouette, out to [`far_range_m`].
+    Far,
+}
+
+/// Full detail within this distance (m) of the footprint.
+pub const FULL_RANGE_M: f64 = 900.0;
+/// Mid detail within this distance (m).
+pub const MID_RANGE_M: f64 = 4_000.0;
+
+/// How far (m) a landmark of longest side `size_m` draws its far tier (plan D9): to
+/// 150 times its size, at least the mid range and at most 60 km.
+pub fn far_range_m(size_m: f64) -> f64 {
+    (size_m * 150.0).clamp(MID_RANGE_M, 60_000.0)
+}
+
+/// The tier to draw at distance `d` (m) from the footprint, if any.
+pub fn lod_at(d: f64, size_m: f64) -> Option<Lod> {
+    if d <= FULL_RANGE_M {
+        Some(Lod::Full)
+    } else if d <= MID_RANGE_M {
+        Some(Lod::Mid)
+    } else if d <= far_range_m(size_m) {
+        Some(Lod::Far)
+    } else {
+        None
+    }
+}
+
+/// A box the fly bounces off, in model space.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Collider {
+    pub centre: Vec3,
+    pub half: Vec3,
+}
+
+/// One generated model: its coloured parts and its colliders.
+#[derive(Default)]
+pub struct Model {
+    parts: Vec<(Builder, [u8; 3])>,
+    pub colliders: Vec<Collider>,
+}
+
+impl Model {
+    fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
+        self.parts.push((Builder::default(), colour));
+        &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    fn collide(&mut self, centre: Vec3, size: Vec3) {
+        self.colliders.push(Collider {
+            centre,
+            half: size / 2.0,
+        });
+    }
+
+    /// Every part's triangles, in model space, for checks.
+    pub fn triangles(&self) -> impl Iterator<Item = [Vec3; 3]> + '_ {
+        // The flat mesh lists each triangle's three corners in order; the builder's own
+        // positions are shared, indexed vertices.
+        self.parts.iter().flat_map(|(b, _)| {
+            let mesh = b.mesh();
+            match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
+                Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) => p
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .map(|c| c.map(Vec3::from))
+                    .collect::<Vec<_>>(),
+                _ => Vec::new(),
+            }
+        })
+    }
+
+    /// The parts as one flat-shaded, vertex-coloured mesh.
+    pub fn mesh(&self) -> Mesh {
+        let mut out: Option<Mesh> = None;
+        for (b, [r, g, bl]) in &self.parts {
+            if b.is_empty() {
+                continue;
+            }
+            let mut m = b.mesh();
+            let value = Color::srgb_u8(*r, *g, *bl).to_linear().to_f32_array();
+            m.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![value; m.count_vertices()]);
+            match out.as_mut() {
+                Some(o) => o.merge(&m).expect("landmark parts share attributes"),
+                None => out = Some(m),
+            }
+        }
+        out.unwrap_or_else(|| Builder::default().mesh())
+    }
+}
+
+/// A frustum of a square pyramid's ring between half-sizes `s0` at `y0` and `s1` at `y1`,
+/// centred on the axis: four quads facing out.
+fn ring(b: &mut Builder, y0: f32, y1: f32, s0: Vec2, s1: Vec2) {
+    let corners = |y: f32, s: Vec2| {
+        [
+            Vec3::new(-s.x, y, -s.y),
+            Vec3::new(s.x, y, -s.y),
+            Vec3::new(s.x, y, s.y),
+            Vec3::new(-s.x, y, s.y),
+        ]
+    };
+    let (lo, hi) = (corners(y0, s0), corners(y1, s1));
+    for k in 0..4 {
+        let j = (k + 1) % 4;
+        b.add(&[lo[k], lo[j], hi[j], hi[k]], &[[0, 2, 1], [0, 3, 2]]);
+    }
+}
+
+/// A flat square of half-size `s` at height `y`, facing up (or down where `up` is false).
+fn cap(b: &mut Builder, y: f32, s: Vec2, up: bool) {
+    let p = [
+        Vec3::new(-s.x, y, -s.y),
+        Vec3::new(s.x, y, -s.y),
+        Vec3::new(s.x, y, s.y),
+        Vec3::new(-s.x, y, s.y),
+    ];
+    if up {
+        b.add(&p, &[[0, 2, 1], [0, 3, 2]]);
+    } else {
+        b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
+    }
+}
+
+fn num(params: &Map<String, Value>, key: &str) -> Option<f32> {
+    params.get(key).and_then(Value::as_f64).map(|v| v as f32)
+}
+
+fn text<'a>(params: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
+    params.get(key).and_then(Value::as_str)
+}
+
+fn flag(params: &Map<String, Value>, key: &str) -> bool {
+    params.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+/// A colour jittered by up to ±`amount` per channel, from `seed`.
+fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
+    let h = seed.wrapping_mul(0x9E37_79B9).rotate_left(13) ^ 0x85EB_CA6B;
+    let d = (h % (2 * amount as u32 + 1)) as i32 - amount;
+    [r, g, b].map(|c| (i32::from(c) + d).clamp(0, 255) as u8)
+}
+
+/// Dressed Tura limestone, the pyramids' casing.
+const CASING: [u8; 3] = [226, 214, 186];
+/// The weathered core blocks.
+const CORE: [u8; 3] = [194, 166, 120];
+/// Aswan granite.
+const GRANITE: [u8; 3] = [148, 92, 80];
+/// Wind-blown sand.
+const SAND: [u8; 3] = [216, 186, 134];
+/// The Sphinx's yellow limestone.
+const SPHINX_STONE: [u8; 3] = [200, 164, 112];
+
+/// The generator for `model`, or `None` for a model this build doesn't know.
+pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    match model {
+        "pyramid" => pyramid(params, lod),
+        "sphinx" => sphinx(params, lod),
+        _ => None,
+    }
+}
+
+/// A square pyramid (Giza): `base_m`, `height_m` (as it stands at this stage), `casing` one of
+/// `smooth`, `stripped` (stepped core), `cap` (casing left near the apex, Khafre) or
+/// `granite_base` (Menkaure's granite lower courses); `gash` cuts the north face (Menkaure, 1196).
+fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let base = num(params, "base_m")?;
+    let height = num(params, "height_m")?;
+    let casing = text(params, "casing").unwrap_or("smooth");
+    let mut m = Model::default();
+    let half = base / 2.0;
+    // The faces keep the built slope (Khufu about 51.8°), so a lowered top leaves a platform.
+    let slope = match casing {
+        "smooth" | "granite_base" if !flag(params, "gash") => half / height,
+        _ => half / (height * 1.06),
+    };
+    let size_at = |y: f32| (half - y * slope).max(0.0);
+    let granite_top = if casing == "granite_base" {
+        0.17 * height
+    } else {
+        0.0
+    };
+    let cap_from = if casing == "cap" {
+        0.78 * height
+    } else {
+        height
+    };
+    let stepped = matches!(casing, "stripped" | "cap") || flag(params, "gash");
+    let top = size_at(height);
+    if lod == Lod::Far || !stepped {
+        // Smooth faces: granite below, then the casing to the apex or the platform.
+        if granite_top > 0.0 {
+            ring(
+                m.part(GRANITE),
+                0.0,
+                granite_top,
+                Vec2::splat(half),
+                Vec2::splat(size_at(granite_top)),
+            );
+        }
+        let colour = if stepped { CORE } else { CASING };
+        let b = m.part(colour);
+        ring(
+            b,
+            granite_top,
+            height,
+            Vec2::splat(size_at(granite_top)),
+            Vec2::splat(top),
+        );
+        if top > 0.0 {
+            cap(b, height, Vec2::splat(top), true);
+        }
+    } else {
+        // Stepped core: one course a metre close up, five a step at mid range.
+        let course = if lod == Lod::Full { 1.0 } else { 5.0 };
+        let inset = 1.6;
+        let mut y = 0.0;
+        let mut i = 0u32;
+        while y < cap_from - 1e-3 {
+            let next = (y + course).min(cap_from);
+            let s = Vec2::splat((size_at(y) - if y < granite_top { 0.0 } else { inset }).max(0.5));
+            let s_next = Vec2::splat((size_at(next) - inset).max(0.5));
+            let colour = if y < granite_top {
+                jitter(GRANITE, i, 6)
+            } else {
+                jitter(CORE, i, 9)
+            };
+            let b = m.part(colour);
+            ring(b, y, next, s, s);
+            if next < cap_from - 1e-3 || casing != "cap" {
+                ring(b, next, next, s, s_next.min(s));
+            }
+            y = next;
+            i += 1;
+        }
+        if casing == "cap" {
+            let b = m.part(CASING);
+            ring(
+                b,
+                cap_from,
+                height,
+                Vec2::splat(size_at(cap_from) - 0.4),
+                Vec2::splat(top),
+            );
+            if top > 0.0 {
+                cap(b, height, Vec2::splat(top), true);
+            }
+        } else {
+            cap(
+                m.part(jitter(CORE, i, 9)),
+                cap_from,
+                Vec2::splat((size_at(cap_from) - inset).max(0.5)),
+                true,
+            );
+        }
+        if flag(params, "gash") {
+            // Al-Aziz Uthman's 1196 cut: a vertical scar down the north (-x) face.
+            let b = m.part([168, 140, 100]);
+            let depth = 6.0;
+            b.cuboid(
+                Vec3::new(-half * 0.55, height * 0.32, 0.0),
+                Vec3::new(depth, height * 0.5, base * 0.12),
+                Quat::IDENTITY,
+            );
+        }
+    }
+    cap(m.part(CORE), 0.0, Vec2::splat(half), false);
+    // Colliders: horizontal slices, so the fly climbs the faces step by step.
+    let slices = 16;
+    for k in 0..slices {
+        let (y0, y1) = (
+            height * k as f32 / slices as f32,
+            height * (k + 1) as f32 / slices as f32,
+        );
+        let s = 2.0 * size_at(0.5 * (y0 + y1));
+        m.collide(
+            Vec3::new(0.0, 0.5 * (y0 + y1), 0.0),
+            Vec3::new(s, y1 - y0, s),
+        );
+    }
+    Some(m)
+}
+
+/// The Great Sphinx, generated in code (plan B4; no openly licensed scan is used yet): a
+/// crouching lion `length_m` long (head towards `+x`), `height_m` to the top of the head,
+/// `width_m` across the haunches; `sand` one of `clear`, `front` (paws dug out), `shoulders`;
+/// `nose` whether it still has one; `roman_stair` the stair before the paws.
+fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let length = num(params, "length_m")?;
+    let height = num(params, "height_m")?;
+    let width = num(params, "width_m")?;
+    let mut m = Model::default();
+    let x0 = -length / 2.0;
+    let stone = SPHINX_STONE;
+    let body_h = 0.5 * height;
+    {
+        let b = m.part(stone);
+        // Haunches and back.
+        b.cuboid(
+            Vec3::new(x0 + 0.33 * length, 0.4 * body_h, 0.0),
+            Vec3::new(0.66 * length, 0.8 * body_h, width),
+            Quat::IDENTITY,
+        );
+        // Chest, rising to the shoulders.
+        b.cuboid(
+            Vec3::new(x0 + 0.7 * length, 0.5 * body_h, 0.0),
+            Vec3::new(0.16 * length, body_h, 0.85 * width),
+            Quat::IDENTITY,
+        );
+        // Neck and head under the nemes.
+        let head_x = x0 + 0.74 * length;
+        b.cuboid(
+            Vec3::new(head_x, body_h + 0.5 * (height - body_h), 0.0),
+            Vec3::new(0.1 * length, height - body_h, 0.3 * width),
+            Quat::IDENTITY,
+        );
+    }
+    if lod != Lod::Far {
+        let b = m.part(jitter(stone, 3, 8));
+        // Forelegs and paws, stretched forward.
+        for side in [-1.0, 1.0] {
+            b.cuboid(
+                Vec3::new(x0 + 0.9 * length, 0.12 * height, side * 0.24 * width),
+                Vec3::new(0.24 * length, 0.24 * height, 0.2 * width),
+                Quat::IDENTITY,
+            );
+        }
+        // The nemes' lappets either side of the face.
+        let head_x = x0 + 0.74 * length;
+        for side in [-1.0, 1.0] {
+            b.cuboid(
+                Vec3::new(head_x + 0.02 * length, 0.62 * height, side * 0.2 * width),
+                Vec3::new(0.06 * length, 0.3 * height, 0.08 * width),
+                Quat::IDENTITY,
+            );
+        }
+        // The face, and the nose where it survives.
+        let face_x = head_x + 0.055 * length;
+        b.cuboid(
+            Vec3::new(face_x, 0.8 * height, 0.0),
+            Vec3::new(0.012 * length, 0.22 * height, 0.22 * width),
+            Quat::IDENTITY,
+        );
+        if flag(params, "nose") {
+            b.cuboid(
+                Vec3::new(face_x + 0.012 * length, 0.78 * height, 0.0),
+                Vec3::new(0.015 * length, 0.06 * height, 0.05 * width),
+                Quat::IDENTITY,
+            );
+        }
+        if flag(params, "roman_stair") {
+            let s = m.part([186, 160, 120]);
+            for k in 0..6 {
+                s.cuboid(
+                    Vec3::new(
+                        length / 2.0 + 6.0 + k as f32 * 1.5,
+                        0.25 + k as f32 * 0.5,
+                        0.0,
+                    ),
+                    Vec3::new(1.5, 0.5 + k as f32 * 1.0, 12.0),
+                    Quat::IDENTITY,
+                );
+            }
+        }
+    }
+    // Sand banked against it: to the shoulders over the whole body, or the rear only once the
+    // front was dug out.
+    match text(params, "sand").unwrap_or("clear") {
+        "shoulders" => sand(&mut m, x0 - 8.0, length / 2.0 + 8.0, 0.75 * height, width),
+        "front" => sand(&mut m, x0 - 8.0, x0 + 0.62 * length, 0.75 * height, width),
+        _ => {}
+    }
+    m.collide(
+        Vec3::new(x0 + 0.4 * length, 0.4 * body_h, 0.0),
+        Vec3::new(0.8 * length, 0.8 * body_h, width),
+    );
+    m.collide(
+        Vec3::new(x0 + 0.74 * length, 0.5 * (body_h + height), 0.0),
+        Vec3::new(0.14 * length, height - body_h, 0.45 * width),
+    );
+    m.collide(
+        Vec3::new(x0 + 0.9 * length, 0.12 * height, 0.0),
+        Vec3::new(0.24 * length, 0.24 * height, 0.7 * width),
+    );
+    Some(m)
+}
+
+/// A drift of sand from `x0` to `x1`, `depth` deep at the body, sloping out on every side.
+fn sand(m: &mut Model, x0: f32, x1: f32, depth: f32, width: f32) {
+    let b = m.part(SAND);
+    let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
+    let half = Vec2::new(0.5 * (x1 - x0), 0.5 * width + 6.0);
+    let spread = 1.6 * depth;
+    let p = |s: Vec2, y: f32| (s, y);
+    let (lo, hi) = (p(half + Vec2::splat(spread), 0.0), p(half, depth));
+    let mut ring_b = Builder::default();
+    ring(&mut ring_b, lo.1, hi.1, lo.0, hi.0);
+    cap(&mut ring_b, depth, half, true);
+    cap(&mut ring_b, 0.0, lo.0, false);
+    b.append_shifted(&ring_b, mid);
+    m.collide(
+        mid + Vec3::Y * depth / 2.0,
+        Vec3::new(2.0 * half.x, depth, 2.0 * half.y),
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use timefly_core::landmarks::table::shipped;
+
+    /// The signed volume of a closed, outward-wound triangle soup.
+    fn volume(m: &Model) -> f32 {
+        m.triangles().map(|[a, b, c]| a.dot(b.cross(c)) / 6.0).sum()
+    }
+
+    #[test]
+    fn every_shipped_stage_builds_at_every_lod() {
+        for e in &shipped().entries {
+            for s in &e.stages {
+                for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                    let m = build(&s.model, &s.params, lod)
+                        .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model));
+                    assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
+                    assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
+                    assert!(!m.colliders.is_empty());
+                    let mesh = m.mesh();
+                    assert!(mesh.count_vertices() > 0);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_smooth_pyramid_has_the_volume_of_a_pyramid() {
+        let mut p = Map::new();
+        p.insert("base_m".into(), 230.3.into());
+        p.insert("height_m".into(), 146.6.into());
+        p.insert("casing".into(), "smooth".into());
+        let m = build("pyramid", &p, Lod::Full).unwrap();
+        let expected = 230.3f32 * 230.3 * 146.6 / 3.0;
+        assert!((volume(&m) / expected - 1.0).abs() < 1e-3, "{}", volume(&m));
+    }
+
+    #[test]
+    fn the_stripped_core_steps_and_stays_inside_the_casing() {
+        let khufu = shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "giza-khufu")
+            .unwrap();
+        let [smooth, stripped] = [0, 1].map(|i| &khufu.stages[i]);
+        let a = build(&smooth.model, &smooth.params, Lod::Full).unwrap();
+        let b = build(&stripped.model, &stripped.params, Lod::Full).unwrap();
+        assert!(volume(&b) < volume(&a));
+        let top = |m: &Model| m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
+        assert!((top(&a) - 146.6).abs() < 0.01);
+        assert!((top(&b) - 138.5).abs() < 0.01);
+        // About one riser a metre, four quads each.
+        assert!(b.triangles().count() > 4 * 2 * 130);
+        let far = build(&stripped.model, &stripped.params, Lod::Far).unwrap();
+        assert!(far.triangles().count() < 20);
+    }
+
+    #[test]
+    fn the_sphinx_shows_its_stages() {
+        let sphinx = shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "giza-sphinx")
+            .unwrap();
+        let tris = |i: usize| {
+            let s = &sphinx.stages[i];
+            build(&s.model, &s.params, Lod::Full)
+                .unwrap()
+                .triangles()
+                .count()
+        };
+        let by_sand = |sand: &str| {
+            sphinx
+                .stages
+                .iter()
+                .position(|s| s.params.get("sand").and_then(Value::as_str) == Some(sand))
+                .unwrap()
+        };
+        // Sand adds a drift; the clear stage has none.
+        assert!(tris(by_sand("shoulders")) > tris(by_sand("clear")));
+    }
+
+    #[test]
+    fn tiers_follow_distance() {
+        assert_eq!(lod_at(10.0, 230.0), Some(Lod::Full));
+        assert_eq!(lod_at(2_000.0, 230.0), Some(Lod::Mid));
+        assert_eq!(lod_at(20_000.0, 230.0), Some(Lod::Far));
+        assert_eq!(lod_at(40_000.0, 230.0), None);
+        assert_eq!(lod_at(5_000.0, 20.0), None);
+    }
+
+    #[test]
+    fn unknown_models_build_nothing() {
+        assert!(build("no-such-model", &Map::new(), Lod::Full).is_none());
+    }
+}

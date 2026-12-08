@@ -269,11 +269,13 @@ fn fingerprint<'a>(
     h.finish()
 }
 
-/// The obstacles other systems publish: moving hulls, airport aircraft and voxel rock.
+/// The obstacles other systems publish: moving hulls, airport aircraft, voxel rock and
+/// landmarks.
 type OtherObstacles<'w> = (
     Option<Res<'w, MovingObstacles>>,
     Option<Res<'w, crate::airports::AirportObstacles>>,
     Option<Res<'w, RockObstacles>>,
+    Option<Res<'w, crate::landmarks::LandmarkObstacles>>,
 );
 
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
@@ -283,7 +285,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     boxes: Option<Res<BoxObstacles>>,
-    (moving, aviation, voxel): OtherObstacles,
+    (moving, aviation, voxel, landmarks): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -313,12 +315,15 @@ fn update_near_obstacles(
     );
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
     let mut combined;
-    let moving_set = if let Some(air) = aviation.filter(|a| !a.0.is_empty()) {
-        combined = moving_set.to_vec();
-        combined.extend_from_slice(&air.0);
-        &combined[..]
-    } else {
+    let air = aviation.as_deref().map_or(&[][..], |a| &a.0[..]);
+    let built = landmarks.as_deref().map_or(&[][..], |l| &l.0[..]);
+    let moving_set = if air.is_empty() && built.is_empty() {
         moving_set
+    } else {
+        combined = moving_set.to_vec();
+        combined.extend_from_slice(air);
+        combined.extend_from_slice(built);
+        &combined[..]
     };
     let moved = build
         .at
