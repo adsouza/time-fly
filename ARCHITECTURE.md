@@ -268,7 +268,7 @@ explicit owner approval.
 
 The shell's `time` module holds the
 current `GlobeTime` resource and steps through the catalog's stops with `[` and `]`. The game opens
-at 65 Ma.
+at the stop nearest 12 ka (11,995 years ago, 9970 BCE).
 
 `timefly_core::surface` turns an age into a `FrameSelection`:
 
