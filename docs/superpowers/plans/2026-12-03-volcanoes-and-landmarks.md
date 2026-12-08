@@ -316,7 +316,7 @@ the airport milestone’s shoreline and approach clearances when placing nearby 
 ### 2.2 How to read the M6 priorities
 
 The 64 entries approved on 2026-12-03 and the 63 added on 2026-12-06 share one implementation
-order (2026-12-07). All three tiers are in scope. Read down the tables for global priority,
+order (2026-12-07); the owner moved twelve of them on 2026-12-08 and reordered P2. All three tiers are in scope. Read down the tables for global priority,
 or follow a category across tiers for the order within that category. Rank favors recognition
 from the air, visible changes between stops and landmarks that share a scene. For example,
 build the Aswan dams and Abu Simbel together so the rising lake and the temple move agree.
@@ -337,139 +337,139 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 1 | Great Pyramids of Giza | Ancient and medieval monuments | Khufu about 2560 BCE, Khafre about 2530 BCE, Menkaure about 2510 BCE *(to cite)*. Smooth white casing until it was stripped after the 1303 earthquake; stepped core after |
 | 2 | Great Sphinx of Giza | Giant statues | About 2500 BCE, under Khafre. Buried to the shoulders in sand at many stops; dug out in 1817 and fully in 1925–1936 *(to cite)* |
 | 3 | Great Wall of China | Ancient and medieval monuments | Early walls from the 7th century BCE; Qin walls 221–206 BCE; Han extensions; the Ming wall 1368–1644, in brick from the 16th century. Rammed earth before the Ming, masonry with watchtowers after |
-| 4 | Brooklyn Bridge, New York | Bridges and engineering | stone towers and cable fans across the East River. |
-| 5 | Grand Canal of China | Canals, dams and reclaimed land | Hangou dug by the state of Wu in 486 BCE. Sui dynasty canals join the system in 605–610 CE. Yuan route north to Beijing finished in 1293 *(to cite)*. |
-| 6 | Stonehenge | Ancient and medieval monuments | Ditch and bank about 3000 BCE; sarsen circle about 2500 BCE; bluestone rearrangements to about 1600 BCE; ruined later; some stones re-erected 1901–1964 |
+| 4 | Grand Canal of China | Canals, dams and reclaimed land | Hangou dug by the state of Wu in 486 BCE. Sui dynasty canals join the system in 605–610 CE. Yuan route north to Beijing finished in 1293 *(to cite)*. |
+| 5 | Stonehenge | Ancient and medieval monuments | Ditch and bank about 3000 BCE; sarsen circle about 2500 BCE; bluestone rearrangements to about 1600 BCE; ruined later; some stones re-erected 1901–1964 |
+| 6 | Brooklyn Bridge, New York | Bridges and engineering | stone towers and cable fans across the East River. |
 | 7 | Nazca lines | Earthworks and geoglyphs | about 500 BCE–500 CE |
 | 8 | Golden Gate Bridge | Bridges and engineering | 1937 |
 | 9 | Tower Bridge, London | Bridges and engineering | paired towers and high walkways. |
 | 10 | Panama Canal and Gatun Lake | Canals, dams and reclaimed land | 1913–1914 |
-| 11 | Aswan dams and Lake Nasser | Canals, dams and reclaimed land | Low Dam 1902, raised 1912 and 1933; High Dam 1960–1970; Lake Nasser filled about 1964–1976 |
-| 12 | Abu Simbel | Ancient and medieval monuments | about 1264 BCE; moved uphill 1964–1968 for Lake Nasser |
-| 13 | Easter Island moai | Giant statues | Carved about 1250–1500 CE *(to cite)*; standing on their ahu at the 1526 stop; all toppled by about 1868, so fallen in 1929; partly re-erected from 1960 (Ahu Tongariki 1992–1996) |
+| 11 | Abu Simbel | Ancient and medieval monuments | about 1264 BCE; moved uphill 1964–1968 for Lake Nasser |
+| 12 | Easter Island moai | Giant statues | Carved about 1250–1500 CE *(to cite)*; standing on their ahu at the 1526 stop; all toppled by about 1868, so fallen in 1929; partly re-erected from 1960 (Ahu Tongariki 1992–1996) |
+| 13 | Buddhas of Bamiyan | Giant statues | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
 | 14 | Sydney Harbour Bridge | Bridges and engineering | frame the harbour with the Opera House where both stand. |
 | 15 | Sydney Opera House | Modern structures | 1973 |
 | 16 | Eiffel Tower | Modern structures | 1889 |
-| 17 | Mont-Saint-Michel, France | Ancient and medieval monuments | model the abbey, fortified village, tidal flats and changing mainland access together. |
-| 18 | Buddhas of Bamiyan | Giant statues | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
+| 17 | Aswan dams and Lake Nasser | Canals, dams and reclaimed land | Low Dam 1902, raised 1912 and 1933; High Dam 1960–1970; Lake Nasser filled about 1964–1976 |
+| 18 | Mont-Saint-Michel, France | Ancient and medieval monuments | model the abbey, fortified village, tidal flats and changing mainland access together. |
 | 19 | Statue of Liberty | Giant statues | 1886 |
-| 20 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. Include the Battery Park City landfill along the Hudson, made from the towers' excavation about 1968–1976 *(to cite)*: the 1929 shoreline and piers, a partly built district on the fill in 1991 and the finished district at Present *(owner, 2026-12-08)*. |
-| 21 | Hoover Dam and Lake Mead | Canals, dams and reclaimed land | Built 1931–1936; the lake full by about 1941 |
-| 22 | Suez Canal | Canals, dams and reclaimed land | 1869 |
-| 23 | Machu Picchu | Ancient and medieval monuments | about 1450 CE |
-| 24 | Empire State Building, New York | Modern structures | check the 1929 site before placing the later skyscraper. |
-| 25 | Colosseum | Ancient and medieval monuments | 80 CE |
-| 26 | Angkor Wat | Ancient and medieval monuments | 1113–1150 CE |
-| 27 | St. Peter’s Basilica and Square, Vatican City | Religious and monumental architecture | date the basilica and colonnades separately. |
-| 28 | Three Gorges Dam | Canals, dams and reclaimed land | Built 1994–2006; reservoir at full level from 2010 |
-| 29 | Taj Mahal | Religious and monumental architecture | 1632–1653 |
-| 30 | Sagrada Família, Barcelona | Religious and monumental architecture | distinguish the construction stages in 1929, 1991 and Present. |
-| 31 | Teotihuacán's Pyramid of the Sun | Ancient and medieval monuments | about 200 CE; already a city candidate |
+| 20 | Taj Mahal | Religious and monumental architecture | 1632–1653 |
+| 21 | Angkor Wat | Ancient and medieval monuments | 1113–1150 CE |
+| 22 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. Include the Battery Park City landfill along the Hudson, made from the towers' excavation about 1968–1976 *(to cite)*: the 1929 shoreline and piers, a partly built district on the fill in 1991 and the finished district at Present *(owner, 2026-12-08)*. |
+| 23 | Hoover Dam and Lake Mead | Canals, dams and reclaimed land | Built 1931–1936; the lake full by about 1941 |
+| 24 | Suez Canal | Canals, dams and reclaimed land | 1869 |
+| 25 | Machu Picchu | Ancient and medieval monuments | about 1450 CE |
+| 26 | Empire State Building, New York | Modern structures | check the 1929 site before placing the later skyscraper. |
+| 27 | Colosseum | Ancient and medieval monuments | 80 CE |
+| 28 | Sagrada Família, Barcelona | Religious and monumental architecture | distinguish the construction stages in 1929, 1991 and Present. |
+| 29 | Teotihuacán's Pyramid of the Sun | Ancient and medieval monuments | about 200 CE; already a city candidate |
+| 30 | St. Peter’s Basilica and Square, Vatican City | Religious and monumental architecture | date the basilica and colonnades separately. |
+| 31 | Three Gorges Dam | Canals, dams and reclaimed land | Built 1994–2006; reservoir at full level from 2010 |
 | 32 | Bagan, Myanmar | Ancient and medieval monuments | preserve the distribution of temples across the plain. |
 | 33 | Forbidden City | Ancient and medieval monuments | 1406–1420 |
 | 34 | Sigiriya, Sri Lanka | Ancient and medieval monuments | align the summit ruins, gardens and approach with the rock. |
 | 35 | Mount Rushmore | Giant statues | Carved 1927–1941 |
 | 36 | Daisen Kofun, Japan | Earthworks and geoglyphs | preserve the keyhole outline and surrounding moats. |
-| 37 | Palm Jumeirah | Canals, dams and reclaimed land | 2001–2006 |
-| 38 | Palmanova, Italy | Landscapes and city plans | trace the nine-pointed fortifications and radial streets. |
-| 39 | Pyramids of Meroë, Sudan | Ancient and medieval monuments | retain the clusters and steep profiles. |
-| 40 | Potala Palace, Lhasa | Religious and monumental architecture | fit the stepped complex to the ridge. |
-| 41 | Pont du Gard, France | Bridges and engineering | show the stacked arches crossing the Gardon. |
+| 37 | Palace and gardens of Versailles, France | Religious and monumental architecture | — |
+| 38 | Chichén Itzá's El Castillo | Ancient and medieval monuments | 9th–12th centuries CE |
+| 39 | Christ the Redeemer | Giant statues | 1931 |
+| 40 | Hagia Sophia | Ancient and medieval monuments | 537 CE |
+| 41 | Leshan Giant Buddha | Giant statues | Carved 713–803 CE, 71 m |
 
 #### P2 — Regional landmarks and landscape changes (ranks 42–91)
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
-| 42 | Göbekli Tepe's enclosures | Ancient and medieval monuments | about 9500 BCE; already a city candidate |
-| 43 | Parthenon | Ancient and medieval monuments | 432 BCE; ruined by an explosion in 1687 |
-| 44 | Palace and gardens of Versailles, France | Religious and monumental architecture | — |
-| 45 | Cahokia's Monks Mound | Earthworks and geoglyphs | about 900–1200 CE; Cahokia is already a city candidate |
-| 46 | Round City of Baghdad, Iraq | Landscapes and city plans | check which walls and streets survive at each supported stop. |
-| 47 | Afsluitdijk and the IJsselmeer | Canals, dams and reclaimed land | 1932 |
-| 48 | Flevoland polders | Canals, dams and reclaimed land | 1942–1968 |
-| 49 | Banaue rice terraces, Philippines | Landscapes and city plans | coordinate with the M5 farmland layer. |
-| 50 | Chichén Itzá's El Castillo | Ancient and medieval monuments | 9th–12th centuries CE |
-| 51 | Brasília, Brazil | Landscapes and city plans | Monumental Axis and surrounding planned street pattern. |
-| 52 | Hadrian's Wall | Ancient and medieval monuments | 122–128 CE |
-| 53 | Fort Bourtange, Netherlands | Landscapes and city plans | distinguish the historic fort from its reconstruction. |
-| 54 | Christ the Redeemer | Giant statues | 1931 |
-| 55 | Arecibo Observatory, Puerto Rico | Bridges and engineering | intact dish and platform in 1991, post-collapse site at Present. |
-| 56 | Burj Khalifa | Modern structures | 2010 |
-| 57 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol and Washington Monument. |
-| 58 | Hagia Sophia | Ancient and medieval monuments | 537 CE |
-| 59 | Great Mosque of Mecca and the Kaaba, Saudi Arabia | Religious and monumental architecture | — |
-| 60 | Karnak | Ancient and medieval monuments | from about 2000 BCE |
-| 61 | Kremlin and St. Basil’s Cathedral, Moscow | Religious and monumental architecture | — |
-| 62 | Borobudur | Ancient and medieval monuments | about 825 CE |
-| 63 | Temple of Heaven, Beijing | Religious and monumental architecture | — |
-| 64 | Tikal's temples | Ancient and medieval monuments | 8th century CE |
-| 65 | Alhambra, Granada, Spain | Ancient and medieval monuments | — |
-| 66 | Step Pyramid of Djoser | Ancient and medieval monuments | about 2670 BCE |
-| 67 | Great Pyramid of Cholula, Mexico | Ancient and medieval monuments | include the later hilltop church where dated. |
-| 68 | Leshan Giant Buddha | Giant statues | Carved 713–803 CE, 71 m |
-| 69 | Rock-hewn churches of Lalibela, Ethiopia | Religious and monumental architecture | cut the courtyards into the terrain. |
-| 70 | Serpent Mound | Earthworks and geoglyphs | date contested |
-| 71 | Atacama Giant, Chile | Earthworks and geoglyphs | — |
-| 72 | Delta Works | Canals, dams and reclaimed land | 1950–1997 |
-| 73 | The World Islands, Dubai | Canals, dams and reclaimed land | use the documented shoreline at Present. |
+| 42 | Pyramids of Meroë, Sudan | Ancient and medieval monuments | retain the clusters and steep profiles. |
+| 43 | Potala Palace, Lhasa | Religious and monumental architecture | fit the stepped complex to the ridge. |
+| 44 | Göbekli Tepe's enclosures | Ancient and medieval monuments | about 9500 BCE; already a city candidate |
+| 45 | Parthenon | Ancient and medieval monuments | 432 BCE; ruined by an explosion in 1687 |
+| 46 | Cahokia's Monks Mound | Earthworks and geoglyphs | about 900–1200 CE; Cahokia is already a city candidate |
+| 47 | Round City of Baghdad, Iraq | Landscapes and city plans | check which walls and streets survive at each supported stop. |
+| 48 | Hadrian's Wall | Ancient and medieval monuments | 122–128 CE |
+| 49 | Palm Jumeirah | Canals, dams and reclaimed land | 2001–2006 |
+| 50 | Palmanova, Italy | Landscapes and city plans | trace the nine-pointed fortifications and radial streets. |
+| 51 | Pont du Gard, France | Bridges and engineering | show the stacked arches crossing the Gardon. |
+| 52 | Burj Khalifa | Modern structures | 2010 |
+| 53 | Great Mosque of Mecca and the Kaaba, Saudi Arabia | Religious and monumental architecture | — |
+| 54 | Kremlin and St. Basil’s Cathedral, Moscow | Religious and monumental architecture | — |
+| 55 | Temple of Heaven, Beijing | Religious and monumental architecture | — |
+| 56 | Alhambra, Granada, Spain | Ancient and medieval monuments | — |
+| 57 | Tikal's temples | Ancient and medieval monuments | 8th century CE |
+| 58 | Great Pyramid of Cholula, Mexico | Ancient and medieval monuments | include the later hilltop church where dated. |
+| 59 | Rock-hewn churches of Lalibela, Ethiopia | Religious and monumental architecture | cut the courtyards into the terrain. |
+| 60 | Step Pyramid of Djoser | Ancient and medieval monuments | about 2670 BCE |
+| 61 | Himeji Castle, Japan | Ancient and medieval monuments | — |
+| 62 | Afsluitdijk and the IJsselmeer | Canals, dams and reclaimed land | 1932 |
+| 63 | Flevoland polders | Canals, dams and reclaimed land | 1942–1968 |
+| 64 | Karnak | Ancient and medieval monuments | from about 2000 BCE |
+| 65 | Borobudur | Ancient and medieval monuments | about 825 CE |
+| 66 | Serpent Mound | Earthworks and geoglyphs | date contested |
+| 67 | Banaue rice terraces, Philippines | Landscapes and city plans | coordinate with the M5 farmland layer. |
+| 68 | Brasília, Brazil | Landscapes and city plans | Monumental Axis and surrounding planned street pattern. |
+| 69 | Fort Bourtange, Netherlands | Landscapes and city plans | distinguish the historic fort from its reconstruction. |
+| 70 | Arecibo Observatory, Puerto Rico | Bridges and engineering | intact dish and platform in 1991, post-collapse site at Present. |
+| 71 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol and Washington Monument. |
+| 72 | Atacama Giant, Chile | Earthworks and geoglyphs | — |
+| 73 | Delta Works | Canals, dams and reclaimed land | 1950–1997 |
 | 74 | Kansai International Airport, Japan | Canals, dams and reclaimed land | reuse the Airports milestone’s island geometry and fill any missing reclamation stages. |
 | 75 | Bingham Canyon Mine | Landscapes and city plans | open pit from 1906 |
 | 76 | Mir mine, Russia | Landscapes and city plans | — |
-| 77 | Garzweiler mine, Germany | Landscapes and city plans | match the pit boundary and surrounding settlements to each stop. |
-| 78 | Glen Canyon and Lake Powell | Canals, dams and reclaimed land | 1966 |
-| 79 | Forth Bridge, Scotland | Bridges and engineering | — |
-| 80 | Akosombo and Lake Volta | Canals, dams and reclaimed land | 1965 |
-| 81 | Millau Viaduct, France | Bridges and engineering | — |
-| 82 | Great Zimbabwe | Ancient and medieval monuments | about 1100–1450 CE |
-| 83 | Arc de Triomphe and radial avenues, Paris | Religious and monumental architecture | — |
-| 84 | Petra's Treasury | Ancient and medieval monuments | 1st century CE |
-| 85 | Palace of Westminster and Elizabeth Tower (Big Ben), London | Religious and monumental architecture | — |
-| 86 | Ziggurat of Ur | Ancient and medieval monuments | about 2100 BCE |
-| 87 | Himeji Castle, Japan | Ancient and medieval monuments | — |
-| 88 | Itaipu | Canals, dams and reclaimed land | 1984 |
-| 89 | Shwedagon Pagoda, Yangon, Myanmar | Religious and monumental architecture | — |
-| 90 | Statue of Unity | Giant statues | 2018, the tallest statue |
-| 91 | FAST radio telescope, China | Bridges and engineering | — |
+| 77 | Great Zimbabwe | Ancient and medieval monuments | about 1100–1450 CE |
+| 78 | Arc de Triomphe and radial avenues, Paris | Religious and monumental architecture | — |
+| 79 | Petra's Treasury | Ancient and medieval monuments | 1st century CE |
+| 80 | Ziggurat of Ur | Ancient and medieval monuments | about 2100 BCE |
+| 81 | Shwedagon Pagoda, Yangon, Myanmar | Religious and monumental architecture | — |
+| 82 | Palace of Westminster and Elizabeth Tower (Big Ben), London | Religious and monumental architecture | — |
+| 83 | Garzweiler mine, Germany | Landscapes and city plans | match the pit boundary and surrounding settlements to each stop. |
+| 84 | Glen Canyon and Lake Powell | Canals, dams and reclaimed land | 1966 |
+| 85 | Forth Bridge, Scotland | Bridges and engineering | — |
+| 86 | Millau Viaduct, France | Bridges and engineering | — |
+| 87 | Statue of Unity | Giant statues | 2018, the tallest statue |
+| 88 | FAST radio telescope, China | Bridges and engineering | — |
+| 89 | Akosombo and Lake Volta | Canals, dams and reclaimed land | 1965 |
+| 90 | Itaipu | Canals, dams and reclaimed land | 1984 |
+| 91 | The World Islands, Dubai | Canals, dams and reclaimed land | use the documented shoreline at Present. |
 
 #### P3 — Local landmarks and skyline details (ranks 92–127)
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
 | 92 | Pantheon | Ancient and medieval monuments | about 125 CE |
-| 93 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
-| 94 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
-| 95 | Notre-Dame de Paris | Religious and monumental architecture | — |
-| 96 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
-| 97 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
-| 98 | Carnac stones | Ancient and medieval monuments | about 4500 BCE |
-| 99 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
-| 100 | Prambanan, Indonesia | Ancient and medieval monuments | — |
-| 101 | Newgrange | Ancient and medieval monuments | about 3200 BCE |
-| 102 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 93 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
+| 94 | Notre-Dame de Paris | Religious and monumental architecture | — |
+| 95 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
+| 96 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
+| 97 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
+| 98 | Prambanan, Indonesia | Ancient and medieval monuments | — |
+| 99 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
+| 100 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 101 | Carnac stones | Ancient and medieval monuments | about 4500 BCE |
+| 102 | Newgrange | Ancient and medieval monuments | about 3200 BCE |
 | 103 | Uffington White Horse | Earthworks and geoglyphs | late Bronze Age |
 | 104 | Aqueduct of Segovia, Spain | Bridges and engineering | — |
-| 105 | Grand Coulee | Canals, dams and reclaimed land | 1942 |
-| 106 | Ponte Vecchio, Florence | Bridges and engineering | — |
-| 107 | Kariba | Canals, dams and reclaimed land | 1959 |
-| 108 | Neuschwanstein Castle, Germany | Religious and monumental architecture | — |
-| 109 | Tarbela on the Indus | Canals, dams and reclaimed land | 1976, near M5's slice |
-| 110 | Château de Chambord, France | Religious and monumental architecture | — |
-| 111 | Grand Ethiopian Renaissance Dam | Canals, dams and reclaimed land | 2025 |
-| 112 | Gateway Arch, St. Louis | Modern structures | — |
-| 113 | Chrysler Building, New York | Modern structures | verify the construction stage in 1929. |
-| 114 | Great Buddha of Kamakura | Giant statues | 1252 |
-| 115 | Petronas Towers, Kuala Lumpur | Modern structures | — |
+| 105 | Tarbela on the Indus | Canals, dams and reclaimed land | 1976, near M5's slice |
+| 106 | Grand Ethiopian Renaissance Dam | Canals, dams and reclaimed land | 2025 |
+| 107 | Chrysler Building, New York | Modern structures | verify the construction stage in 1929. |
+| 108 | Great Buddha of Kamakura | Giant statues | 1252 |
+| 109 | Petronas Towers, Kuala Lumpur | Modern structures | — |
+| 110 | Great Buddha of Nara | Giant statues | 752 CE |
+| 111 | CN Tower, Toronto | Modern structures | — |
+| 112 | Grand Coulee | Canals, dams and reclaimed land | 1942 |
+| 113 | Ponte Vecchio, Florence | Bridges and engineering | — |
+| 114 | Kariba | Canals, dams and reclaimed land | 1959 |
+| 115 | Neuschwanstein Castle, Germany | Religious and monumental architecture | — |
 | 116 | Marina Bay Sands, Singapore | Modern structures | — |
-| 117 | Great Buddha of Nara | Giant statues | 752 CE |
+| 117 | London Eye, London | Modern structures | — |
 | 118 | Tokyo Tower and Tokyo Skytree, Japan | Modern structures | date each tower independently. |
 | 119 | Taipei 101, Taiwan | Modern structures | — |
-| 120 | Spring Temple Buddha | Giant statues | 2008 |
-| 121 | Oriental Pearl Tower, Shanghai | Modern structures | — |
-| 122 | CN Tower, Toronto | Modern structures | — |
-| 123 | Silbury Hill | Ancient and medieval monuments | about 2400 BCE |
+| 120 | Oriental Pearl Tower, Shanghai | Modern structures | — |
+| 121 | Château de Chambord, France | Religious and monumental architecture | — |
+| 122 | Gateway Arch, St. Louis | Modern structures | — |
+| 123 | Spring Temple Buddha | Giant statues | 2008 |
 | 124 | Space Needle, Seattle | Modern structures | — |
 | 125 | Burj Al Arab, Dubai | Modern structures | — |
-| 126 | London Eye, London | Modern structures | — |
+| 126 | Silbury Hill | Ancient and medieval monuments | about 2400 BCE |
 | 127 | Channel Tunnel terminals | Bridges and engineering | include both Folkestone and Coquelles and their surface rail approaches. |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).

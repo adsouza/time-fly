@@ -3704,3 +3704,88 @@ fn volcanic_region_prep_times() {
         eprintln!("prep {name} {} us", duration.as_micros());
     }
 }
+
+/// The owner's shot over East Antarctica at 3,115 years ago (67.30S 58.62E, 2026-12-08): the
+/// globe drew the coast as ice, but the region flooded it as a wedge of shallow sand-coloured
+/// sea with teal pools, where the DEM reads the ice-covered coast a few metres either side of
+/// the sea. The sea may stand under the ice only beyond its front, where the sea floor falls
+/// away: no ice-covered texel near the camera may hold water over a bed within 10 m of the sea.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn no_shallow_sea_stands_on_the_ice_in_east_antarctica() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let years = YearsBp(3115.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    // The shot's region and camera.
+    let centre = RenderDir(bevy_math::DVec3::new(
+        0.3359990751190913,
+        -0.9182692257275773,
+        0.20949045467703512,
+    ));
+    let fly = (24176.0, 69593.0);
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+        ..RegionSpec::new(centre, years, 0)
+    };
+    let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+        .finish()
+        .finish();
+    let f = &grid.inner;
+    let n = f.res() as usize;
+    let step = f.spacing_m();
+    let half = (n as f64 - 1.0) * 0.5;
+    let (hgt, level, surface) = (f.elevation_m(), f.water_level_m(), f.surface());
+    let (mut ice, mut sea, mut shallow) = (0, 0, 0);
+    for r in 0..n {
+        for c in 0..n {
+            let (x, z) = ((c as f64 - half) * step, (r as f64 - half) * step);
+            if (x - fly.0).abs() > 15_000.0 || (z - fly.1).abs() > 15_000.0 {
+                continue;
+            }
+            let i = r * n + c;
+            if surface[i][2] < 128 {
+                continue;
+            }
+            ice += 1;
+            if level[i] > hgt[i] {
+                sea += 1;
+                shallow += usize::from(hgt[i] > -10.0);
+            }
+        }
+    }
+    println!(
+        "{ice} ice-covered texels within 15 km of the camera: {sea} under water, {shallow} of them shallow"
+    );
+    assert!(ice > 100, "the camera's square has little ice ({ice})");
+    assert!(
+        sea > 0,
+        "the camera's square has no sea beyond the ice front"
+    );
+    assert_eq!(
+        shallow, 0,
+        "{shallow} ice-covered texels hold shallow water"
+    );
+}

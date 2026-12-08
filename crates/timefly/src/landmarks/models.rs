@@ -165,13 +165,17 @@ fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
 /// Dressed Tura limestone, the pyramids' casing.
 const CASING: [u8; 3] = [226, 214, 186];
 /// The weathered core blocks.
-const CORE: [u8; 3] = [194, 166, 120];
+const CORE: [u8; 3] = [184, 162, 126];
 /// Aswan granite.
 const GRANITE: [u8; 3] = [148, 92, 80];
 /// Wind-blown sand.
 const SAND: [u8; 3] = [216, 186, 134];
 /// The Sphinx's yellow limestone.
-const SPHINX_STONE: [u8; 3] = [200, 164, 112];
+const SPHINX_STONE: [u8; 3] = [158, 134, 100];
+/// The Sphinx's head and nemes: the harder, paler upper bed.
+const SPHINX_HEAD: [u8; 3] = [190, 172, 136];
+/// The paws and the lower body's casing blocks, restored in later stone.
+const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 
 /// The generator for `model`, or `None` for a model this build doesn't know.
 pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -191,6 +195,17 @@ fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let casing = text(params, "casing").unwrap_or("smooth");
     let mut m = Model::default();
     let half = base / 2.0;
+    if casing == "steps" {
+        step_pyramid(
+            &mut m,
+            half,
+            height,
+            num(params, "steps").unwrap_or(4.0),
+            lod,
+        );
+        pyramid_colliders(&mut m, |y| half * (1.0 - y / height), height);
+        return Some(m);
+    }
     // The faces keep the built slope (Khufu about 51.8°), so a lowered top leaves a platform.
     let slope = match casing {
         "smooth" | "granite_base" if !flag(params, "gash") => half / height,
@@ -287,20 +302,59 @@ fn pyramid(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         }
     }
     cap(m.part(CORE), 0.0, Vec2::splat(half), false);
-    // Colliders: horizontal slices, so the fly climbs the faces step by step.
+    pyramid_colliders(&mut m, size_at, height);
+    Some(m)
+}
+
+/// A step pyramid of `steps` platforms (Giza's G3-b and G3-c), each a vertical tier whose outer
+/// edge follows the line from the base to the apex; smooth faces in the far tier.
+fn step_pyramid(m: &mut Model, half: f32, height: f32, steps: f32, lod: Lod) {
+    let n = steps.round().max(1.0) as u32;
+    let b = m.part(CORE);
+    if lod == Lod::Far {
+        ring(b, 0.0, height, Vec2::splat(half), Vec2::ZERO);
+        cap(b, 0.0, Vec2::splat(half), false);
+        return;
+    }
+    let rise = height / n as f32;
+    for k in 0..n {
+        let (y0, y1) = (k as f32 * rise, (k + 1) as f32 * rise);
+        // Tier k stands at the slope line's width halfway up it.
+        let s = Vec2::splat(half * (1.0 - (k as f32 + 0.5) / n as f32));
+        let above = Vec2::splat(half * (1.0 - (k as f32 + 1.5) / n as f32)).max(Vec2::ZERO);
+        ring(b, y0, y1, s, s);
+        if k + 1 < n {
+            ring(b, y1, y1, s, above);
+        } else {
+            cap(b, y1, s, true);
+        }
+    }
+    // The ground course out to the full base, and the underside.
+    ring(
+        b,
+        0.0,
+        0.0,
+        Vec2::splat(half),
+        Vec2::splat(half * (1.0 - 0.5 / n as f32)),
+    );
+    cap(b, 0.0, Vec2::splat(half), false);
+}
+
+/// Colliders for a pyramid whose half-size at height `y` is `half_at(y)`: horizontal slices, so
+/// the fly climbs the faces step by step.
+fn pyramid_colliders(m: &mut Model, half_at: impl Fn(f32) -> f32, height: f32) {
     let slices = 16;
     for k in 0..slices {
         let (y0, y1) = (
             height * k as f32 / slices as f32,
             height * (k + 1) as f32 / slices as f32,
         );
-        let s = 2.0 * size_at(0.5 * (y0 + y1));
+        let s = 2.0 * half_at(0.5 * (y0 + y1));
         m.collide(
             Vec3::new(0.0, 0.5 * (y0 + y1), 0.0),
             Vec3::new(s, y1 - y0, s),
         );
     }
-    Some(m)
 }
 
 /// The Great Sphinx, generated in code (plan B4; no openly licensed scan is used yet): a
@@ -313,59 +367,104 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let width = num(params, "width_m")?;
     let mut m = Model::default();
     let x0 = -length / 2.0;
-    let stone = SPHINX_STONE;
-    let body_h = 0.5 * height;
+    let at = |t: f32| x0 + t * length;
+    let w = 0.5 * width;
+    // The lion's body, rump to chest: elliptical sections sunk a third below the ground, so the
+    // flanks stand near vertical where they meet it. `[t along, top / height, half-width / w]`.
+    let body: [[f32; 3]; 9] = [
+        [0.0, 0.26, 0.6],
+        [0.04, 0.46, 0.86],
+        [0.14, 0.56, 0.96],
+        [0.26, 0.54, 0.9],
+        [0.44, 0.52, 0.8],
+        [0.6, 0.56, 0.86],
+        [0.7, 0.62, 0.94],
+        [0.76, 0.6, 0.86],
+        [0.8, 0.48, 0.7],
+    ];
+    let sections: Vec<[f32; 4]> = body
+        .iter()
+        .map(|&[t, top, half]| {
+            let top = top * height;
+            [at(t), 0.35 * top, 0.65 * top, half * w]
+        })
+        .collect();
+    let sections = if lod == Lod::Far {
+        vec![sections[0], sections[2], sections[6], sections[8]]
+    } else {
+        sections
+    };
+    crate::geometry::profile(m.part(SPHINX_STONE), &sections, 0.0);
+    // The head under the nemes, and the neck below it: the harder, paler bed (Member III).
+    let head_x = at(0.76);
     {
-        let b = m.part(stone);
-        // Haunches and back.
+        let b = m.part(SPHINX_HEAD);
+        // The neck, and the nemes flaring out over the shoulders behind the head.
         b.cuboid(
-            Vec3::new(x0 + 0.33 * length, 0.4 * body_h, 0.0),
-            Vec3::new(0.66 * length, 0.8 * body_h, width),
+            Vec3::new(head_x, 0.62 * height, 0.0),
+            Vec3::new(0.08 * length, 0.24 * height, 0.28 * width),
             Quat::IDENTITY,
         );
-        // Chest, rising to the shoulders.
-        b.cuboid(
-            Vec3::new(x0 + 0.7 * length, 0.5 * body_h, 0.0),
-            Vec3::new(0.16 * length, body_h, 0.85 * width),
-            Quat::IDENTITY,
-        );
-        // Neck and head under the nemes.
-        let head_x = x0 + 0.74 * length;
-        b.cuboid(
-            Vec3::new(head_x, body_h + 0.5 * (height - body_h), 0.0),
-            Vec3::new(0.1 * length, height - body_h, 0.3 * width),
-            Quat::IDENTITY,
+        crate::geometry::profile(
+            b,
+            &[
+                [
+                    head_x - 0.06 * length,
+                    0.66 * height,
+                    0.06 * height,
+                    0.24 * width,
+                ],
+                [
+                    head_x - 0.035 * length,
+                    0.78 * height,
+                    0.16 * height,
+                    0.24 * width,
+                ],
+                [
+                    head_x + 0.01 * length,
+                    0.83 * height,
+                    0.17 * height,
+                    0.22 * width,
+                ],
+                [
+                    head_x + 0.045 * length,
+                    0.81 * height,
+                    0.15 * height,
+                    0.17 * width,
+                ],
+            ],
+            0.0,
         );
     }
     if lod != Lod::Far {
-        let b = m.part(jitter(stone, 3, 8));
-        // Forelegs and paws, stretched forward.
+        // Forelegs and paws, stretched forward (refaced in later stone, a shade darker).
+        let b = m.part(SPHINX_PAWS);
         for side in [-1.0, 1.0] {
             b.cuboid(
-                Vec3::new(x0 + 0.9 * length, 0.12 * height, side * 0.24 * width),
-                Vec3::new(0.24 * length, 0.24 * height, 0.2 * width),
+                Vec3::new(at(0.9), 0.1 * height, side * 0.24 * width),
+                Vec3::new(0.24 * length, 0.2 * height, 0.2 * width),
                 Quat::IDENTITY,
             );
         }
         // The nemes' lappets either side of the face.
-        let head_x = x0 + 0.74 * length;
+        let b = m.part(SPHINX_HEAD);
         for side in [-1.0, 1.0] {
             b.cuboid(
-                Vec3::new(head_x + 0.02 * length, 0.62 * height, side * 0.2 * width),
-                Vec3::new(0.06 * length, 0.3 * height, 0.08 * width),
+                Vec3::new(head_x + 0.035 * length, 0.66 * height, side * 0.19 * width),
+                Vec3::new(0.03 * length, 0.26 * height, 0.06 * width),
                 Quat::IDENTITY,
             );
         }
         // The face, and the nose where it survives.
         let face_x = head_x + 0.055 * length;
         b.cuboid(
-            Vec3::new(face_x, 0.8 * height, 0.0),
-            Vec3::new(0.012 * length, 0.22 * height, 0.22 * width),
+            Vec3::new(face_x, 0.78 * height, 0.0),
+            Vec3::new(0.012 * length, 0.2 * height, 0.2 * width),
             Quat::IDENTITY,
         );
         if flag(params, "nose") {
             b.cuboid(
-                Vec3::new(face_x + 0.012 * length, 0.78 * height, 0.0),
+                Vec3::new(face_x + 0.012 * length, 0.76 * height, 0.0),
                 Vec3::new(0.015 * length, 0.06 * height, 0.05 * width),
                 Quat::IDENTITY,
             );
@@ -385,6 +484,7 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             }
         }
     }
+    let body_h = 0.5 * height;
     // Sand banked against it: to the shoulders over the whole body, or the rear only once the
     // front was dug out.
     match text(params, "sand").unwrap_or("clear") {
@@ -409,20 +509,25 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 
 /// A drift of sand from `x0` to `x1`, `depth` deep at the body, sloping out on every side.
 fn sand(m: &mut Model, x0: f32, x1: f32, depth: f32, width: f32) {
-    let b = m.part(SAND);
-    let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
-    let half = Vec2::new(0.5 * (x1 - x0), 0.5 * width + 6.0);
+    // A rounded drift: elliptical sections sunk well below the ground, so the top is a low dome
+    // and the flanks run out into the desert; the ends taper over `spread`.
     let spread = 1.6 * depth;
-    let p = |s: Vec2, y: f32| (s, y);
-    let (lo, hi) = (p(half + Vec2::splat(spread), 0.0), p(half, depth));
-    let mut ring_b = Builder::default();
-    ring(&mut ring_b, lo.1, hi.1, lo.0, hi.0);
-    cap(&mut ring_b, depth, half, true);
-    cap(&mut ring_b, 0.0, lo.0, false);
-    b.append_shifted(&ring_b, mid);
+    let half = 0.5 * width + 6.0 + spread;
+    let (sink, radius) = (0.9 * depth, 1.9 * depth);
+    let section = |x: f32, share: f32| [x, -sink * share, radius * share, half * share.sqrt()];
+    let sections = [
+        section(x0 - spread, 0.2),
+        section(x0, 0.85),
+        section(x0 + 0.25 * (x1 - x0), 1.0),
+        section(x1 - 0.25 * (x1 - x0), 1.0),
+        section(x1, 0.85),
+        section(x1 + spread, 0.2),
+    ];
+    crate::geometry::profile(m.part(SAND), &sections, 0.0);
+    let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
     m.collide(
         mid + Vec3::Y * depth / 2.0,
-        Vec3::new(2.0 * half.x, depth, 2.0 * half.y),
+        Vec3::new(x1 - x0, depth, width + 12.0),
     );
 }
 
@@ -456,6 +561,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_step_pyramid_climbs_in_its_platforms() {
+        let mut p = Map::new();
+        p.insert("base_m".into(), 31.24.into());
+        p.insert("height_m".into(), 21.2.into());
+        p.insert("casing".into(), "steps".into());
+        p.insert("steps".into(), 4.into());
+        let m = build("pyramid", &p, Lod::Full).unwrap();
+        // Horizontal faces at the ground, the three ledges and the top.
+        let mut ledges: Vec<i32> = m
+            .triangles()
+            .filter(|[a, b, c]| (b - a).cross(c - a).normalize().y > 0.99)
+            .map(|[a, _, _]| (a.y * 10.0).round() as i32)
+            .collect();
+        ledges.sort_unstable();
+        ledges.dedup();
+        assert_eq!(ledges, [0, 53, 106, 159, 212]);
+        // Inside the slope line: never wider than the base, the top tier an eighth of it.
+        let widest = m
+            .triangles()
+            .flatten()
+            .map(|v| v.x.abs())
+            .fold(0.0, f32::max);
+        assert!((widest - 15.62).abs() < 0.01);
+        assert!(volume(&m) > 0.0);
     }
 
     #[test]

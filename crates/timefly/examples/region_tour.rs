@@ -67,6 +67,10 @@
 //! a `LATER_S`, it then saves [`DOWN_BURST`] more down shots `LATER_S` seconds apart,
 //! `<prefix>-down-1.png` …, for a clip of the animated water (Task 11c fix round 5).
 //!
+//! `--heading=DEG`, anywhere among the arguments, starts the fly (and the chase camera behind
+//! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
+//! other faces (`bugshot` keeps its own heading).
+//!
 //! `--drift=M`, anywhere among the arguments, moves the fly `M` metres along its heading halfway
 //! between the `high` burst's shots (a teleport, so the pose is exact), for a flip-book of what
 //! moves with the camera, such as the rivers that bounced with the old camera-centred water mesh
@@ -469,6 +473,8 @@ struct Tour {
     drift_m: Option<f32>,
     /// The fly has drifted since the last burst shot.
     drifted: bool,
+    /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
+    heading_deg: Option<f32>,
     /// When the shaded shot was requested.
     shot_at: f32,
     step: Step,
@@ -795,6 +801,8 @@ fn tour(
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
+            } else if let Some(heading) = tour.heading_deg {
+                fly.yaw = -heading.to_radians();
             }
         }
     }
@@ -2209,6 +2217,17 @@ fn main() -> AppExit {
             }
         }
     }
+    let mut heading_deg = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--heading=")) {
+        let flag = argv.remove(i);
+        match flag["--heading=".len()..].parse::<f32>() {
+            Ok(v) if v.is_finite() => heading_deg = Some(v),
+            _ => {
+                eprintln!("bad {flag:?}: want --heading=<degrees clockwise from north>");
+                return AppExit::error();
+            }
+        }
+    }
     let mut boat_follow = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--boat=")) {
         let flag = argv.remove(i);
@@ -2553,6 +2572,7 @@ fn main() -> AppExit {
         later_s,
         burst: 0,
         drift_m,
+        heading_deg,
         drifted: false,
         shot_at: 0.0,
         step: Step::WaitRegion,
@@ -2653,6 +2673,7 @@ mod tests {
                 later_s: None,
                 burst: 0,
                 drift_m: None,
+                heading_deg: None,
                 drifted: false,
                 shot_at: 0.0,
                 step: Step::Timing,

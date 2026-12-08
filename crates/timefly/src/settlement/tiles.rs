@@ -38,7 +38,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
 use timefly_core::settlement::city;
-use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND, FORM_SPHERE};
+use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
@@ -48,7 +48,7 @@ use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::kits::{KitTable, shipped_kits};
-use super::meshes::{COURTYARD_SHARE, height_scale};
+use super::meshes::{COURTYARD_SHARE, has_courtyard, height_scale};
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
@@ -164,9 +164,10 @@ pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32
 }
 
 impl PlacedBuilding {
-    /// Its colliders: a box over its footprint from its base to its top (a courtyard house's,
-    /// four, one per wing of rooms, so its courtyard stays open to the sky as drawn), and its
-    /// platform's.
+    /// Its colliders: a box over its footprint from its base to its top, and its platform's.
+    /// A mesh with a courtyard ([`has_courtyard`]) has four, one per wing of rooms, so its
+    /// courtyard stays open to the sky as drawn. That goes by the mesh, not the layout's form:
+    /// a kit may draw the courtyard house's role as a hut, which is roofed over its middle.
     pub fn obstacles(&self) -> impl Iterator<Item = Obstacle> {
         let f = self.building.footprint;
         let h = self.building.height_m;
@@ -199,7 +200,7 @@ impl PlacedBuilding {
         let parts = if let Some((offset, width, depth, _)) = passage {
             let side = |x| Some(([x, 0.], [hx * width, hz * depth]));
             [side(hx * offset), side(-hx * offset), None, None]
-        } else if self.building.form == FORM_COURTYARD_HOUSE {
+        } else if has_courtyard(self.mesh) {
             // The rooms round the open square: two wings the full width along ±z, two between
             // them along ±x ([`super::meshes::COURTYARD_SHARE`] of each side is courtyard).
             let k = f64::from(COURTYARD_SHARE);
@@ -483,7 +484,7 @@ impl TileJob {
                 {
                     if std::iter::once(b.footprint.centre)
                         .chain(b.footprint.corners())
-                        .any(|[x, z]| source.works.reserved(x, z))
+                        .any(|[x, z]| source.works.reserved(x, z) || source.works.in_precinct(x, z))
                     {
                         continue;
                     }
@@ -763,7 +764,9 @@ pub(super) fn paint_clearings(
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
     let rects = landmarks
-        .map(landmark_clearing)
+        .flat_map(|l| {
+            std::iter::once(landmark_clearing(l)).chain(l.precinct.map(|a| area_clearing(&a)))
+        })
         .chain(
             signature
                 .1
@@ -785,11 +788,22 @@ pub(super) fn landmark_clearing(
     l: &timefly_core::landmarks::Placed,
 ) -> timefly_core::settlement::OrientedRect {
     let shoulder = l.entry.ground.shoulder_m;
+    area_clearing(&timefly_core::landmarks::Area {
+        centre: l.centre,
+        axis: l.axis,
+        half: l.half + shoulder,
+    })
+}
+
+/// A region-frame rectangle (a precinct, or a pad widened by its shoulder) as a clearing.
+pub(super) fn area_clearing(
+    a: &timefly_core::landmarks::Area,
+) -> timefly_core::settlement::OrientedRect {
     timefly_core::settlement::OrientedRect {
-        centre: l.centre.to_array(),
-        half: (l.half + shoulder).to_array(),
-        // `OrientedRect::to_local`'s first axis is the footprint's length axis.
-        yaw: (-l.axis.y).atan2(l.axis.x),
+        centre: a.centre.to_array(),
+        half: a.half.to_array(),
+        // `OrientedRect::to_local`'s first axis is the rectangle's length axis.
+        yaw: (-a.axis.y).atan2(a.axis.x),
     }
 }
 

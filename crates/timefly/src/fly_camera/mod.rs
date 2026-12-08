@@ -64,7 +64,11 @@
 //! ([`chase::ChaseArm`], ruling R11-1) pulls the eye in toward the fly when a trunk or boulder stands
 //! on the line between them (and eases it back out), and the result is lifted again to
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
-//! The near plane follows the eye's distance to the fly ([`region_near_m`]). The same set writes
+//! The near plane follows the eye's distance to the fly ([`region_near_m`]). While the fly's
+//! landing spot ([`LandingSpot`], found after the step) would sit low in the view, the whole
+//! rig swings up over the fly and looks down by the same angle
+//! ([`timefly_core::flight::landing::landing_tilt_deg`], eased over [`LANDING_TILT_EASE_S`]),
+//! so the spot's ring stays in sight above the HUD (owner's request, 2026-12-08). The same set writes
 //! the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
@@ -75,16 +79,19 @@
 //! eye, then writes both transforms against it.
 
 mod chase;
+mod landing;
 mod step;
 
 use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
-    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, chase_look_pitch_deg,
-    critically_damped, pitch_for_look_deg, region_chase_pose, region_near_m,
+    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, LANDING_TILT_EASE_S,
+    chase_look_pitch_deg, critically_damped, pitch_for_look_deg, region_chase_pose,
+    region_chase_pose_tilted, region_near_m,
 };
 pub(crate) use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
+pub use landing::LandingSpot;
 pub use step::{
     FlyWish, bounce_share, fly_step, fly_step_reporting, fly_wish, heads_into, sweep_fly,
 };
@@ -262,6 +269,7 @@ impl Plugin for FlyCameraPlugin {
             .init_resource::<FlyChase>()
             .init_resource::<FlyPose>()
             .init_resource::<FlyAltitude>()
+            .init_resource::<LandingSpot>()
             .add_domain_event::<FlyBumped>()
             .configure_sets(
                 Update,
@@ -272,7 +280,12 @@ impl Plugin for FlyCameraPlugin {
             .configure_sets(Update, FlySystems::Apply.after(TerrainSceneSystems))
             // The cameras switch first, so a swap frame's pose is the active world's.
             .configure_sets(Update, FlySystems::Apply.after(RegionViewSystems))
-            .add_systems(Update, step_fly.in_set(FlySystems::Step))
+            .add_systems(
+                Update,
+                (step_fly, landing::find_landing_spot)
+                    .chain()
+                    .in_set(FlySystems::Step),
+            )
             .add_systems(Update, apply_fly.in_set(FlySystems::Apply));
     }
 }

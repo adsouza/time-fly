@@ -102,6 +102,25 @@ pub struct Entry {
     pub kind: Kind,
     /// In date order.
     pub stages: Vec<Stage>,
+    /// The landmark whose scene this structure belongs to (Giza's queens' pyramids to Khufu's):
+    /// drawn as its own entry, captioned only as part of that one.
+    #[serde(default)]
+    pub part_of: Option<String>,
+    /// Open ground round the scene that carries no field, painted canopy or house (the Giza
+    /// plateau).
+    #[serde(default)]
+    pub precinct: Option<Precinct>,
+}
+
+/// A rectangle of open ground, `[length, width]` (m) centred on `anchor` (`[lat, lon]`), its
+/// length `yaw_deg` clockwise from north.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Precinct {
+    pub anchor: [f64; 2],
+    pub rect: [f64; 2],
+    pub yaw_deg: f64,
+    pub sources: Vec<String>,
 }
 
 impl Entry {
@@ -180,6 +199,19 @@ impl Table {
             if e.stages.is_empty() {
                 return bad("no stages");
             }
+            if let Some(p) = &e.precinct {
+                let [lat, lon] = p.anchor;
+                let [l, w] = p.rect;
+                if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
+                    return bad("precinct anchor out of range");
+                }
+                if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
+                    return bad("precinct must have positive sizes");
+                }
+                if p.sources.iter().all(|src| src.trim().is_empty()) {
+                    return bad("the precinct cites no source");
+                }
+            }
             for (i, s) in e.stages.iter().enumerate() {
                 if s.from == 0 {
                     return bad("there is no year zero");
@@ -201,14 +233,29 @@ impl Table {
                 }
             }
         }
+        for e in &self.entries {
+            let Some(whole) = &e.part_of else { continue };
+            let bad = |why| Err(TableError::Entry(e.id.clone(), why));
+            match self.entries.iter().find(|o| &o.id == whole) {
+                None => return bad("part_of names no entry"),
+                Some(o) if o.part_of.is_some() => return bad("part_of names a part"),
+                Some(o) if o.rank != e.rank || o.group != e.group => {
+                    return bad("part_of names an entry of another rank or group");
+                }
+                Some(_) => {}
+            }
+        }
         Ok(())
     }
 }
 
-static SHIPPED: LazyLock<Table> = LazyLock::new(|| {
-    Table::parse(include_str!("../../../../data/landmarks/landmarks.json"))
-        .expect("the shipped landmark table validates")
-});
+/// The shipped table's text.
+pub fn shipped_text() -> &'static str {
+    include_str!("../../../../data/landmarks/landmarks.json")
+}
+
+static SHIPPED: LazyLock<Table> =
+    LazyLock::new(|| Table::parse(shipped_text()).expect("the shipped landmark table validates"));
 
 /// The shipped table, parsed once. Its tests guarantee it parses.
 pub fn shipped() -> &'static Table {

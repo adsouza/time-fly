@@ -16,7 +16,7 @@ region heights.
 site (scope doc, "From airports to M6") is a separate track and is not blocked by this plan.
 A landmark that a later chosen site contains keeps its ID and dated stages, and the site's
 layout places it (scope doc Part 2). Canals for the period (§2.5) follow the 127 as Phase F,
-reusing the canal tooling built for ranks 5, 10 and 22. Trains (owner, 2026-12-07) come after
+reusing the canal tooling built for ranks 4, 10 and 24. Trains (owner, 2026-12-07) come after
 this plan.
 
 ## Entry and baseline
@@ -67,7 +67,7 @@ From the scope doc, spec and project rulings:
 - Every GRanD reservoir over about 100 km² appears from its filling date. Listed dams are
   modelled; the others get simple walls. Lake Volta and Kariba hold water by 1991; Three Gorges
   first impounds at Present.
-- The Battery Park City landfill is part of the WTC entry (rank 20).
+- The Battery Park City landfill is part of the WTC entry (rank 22).
 - Venice is a chosen-site candidate (PR 240); its canals come with the site, not this plan.
 - Canals: navigation table, irrigation from HYDE irrigated land, city canals by chosen sites
   (§2.5). Grand Canal stages 486 BCE, 605–610 CE, 1293.
@@ -452,23 +452,23 @@ Each task lists the tooling it adds. Scene groups are built together.
 | Task | Ranks | Landmarks | Adds |
 |---|---|---|---|
 | 10 | 3 | Great Wall | line landmarks streamed in ODbL tiles (railway pattern), dynasty sections, ribbon far tier |
-| 11 | 4, 19, 20, 24 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
-| 12 | 5 | Grand Canal | canals: still water per pound, locks, banks, dated stages |
-| 13 | 6, 7 | Stonehenge, Nazca lines | `line` paint feature, standing stones with fallen and re-erected stages |
+| 11 | 4 | Grand Canal | canals: still water per pound, locks, banks, dated stages |
+| 12 | 5, 7 | Stonehenge, Nazca lines | `line` paint feature, standing stones with fallen and re-erected stages |
+| 13 | 6, 19, 22, 26 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
 | 14 | 8, 9 | Golden Gate, Tower Bridge | truss and bascule parts |
 | 15 | 10 | Panama Canal and Gatun Lake | locks in flights, a dam-made lake |
-| 16 | 11, 12 | Aswan dams, Lake Nasser, Abu Simbel | GRanD reservoirs (D8), dam walls, `cut` feature, a moved stage |
-| 17 | — | Every GRanD reservoir over about 100 km² | worldwide reservoir table, generated walls, B9 checks |
-| 18 | 13 | Easter Island moai | ahu, standing, toppled and re-erected stages (scan or generated) |
-| 19 | 14, 15 | Sydney Harbour Bridge, Opera House | steel arch, shell parts |
-| 20 | 16, 17 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
-| 21 | 18, 35 | Bamiyan Buddhas, Mount Rushmore | carvings in `cut` faces, destroyed stage, construction stages |
-| 22 | 21, 22 | Hoover Dam and Lake Mead, Suez Canal | arch dam, sea-level canal |
-| 23 | 23, 25, 27 | Machu Picchu, Colosseum, St. Peter's | `terraces`, open arena (L2), domes and colonnades dated separately |
-| 24 | 26, 28, 29, 30 | Angkor Wat, Three Gorges, Taj Mahal, Sagrada Família | moats, Present-only reservoir, Mughal parts, construction stages |
-| 25 | 31, 32, 33, 34 | Teotihuacán, Bagan, Forbidden City, Sigiriya | instanced temple fields, palace courtyards, rock summit |
-| 26 | 36, 37, 38 | Daisen Kofun, Palm Jumeirah, Palmanova | keyhole mound with moats, thin reclaimed fronds, star fort |
-| 27 | 39, 40, 41 | Meroë, Potala Palace, Pont du Gard; **checkpoint B** | ridge-fitted complex, aqueduct tiers |
+| 16 | 11, 12 | Abu Simbel, Easter Island moai | `cut` feature, a moved stage (on its new hill before Lake Nasser arrives in Task 20); ahu, standing, toppled and re-erected stages (scan or generated) |
+| 17 | 13, 35 | Bamiyan Buddhas, Mount Rushmore | carvings in `cut` faces, destroyed stage, construction stages |
+| 18 | 14, 15 | Sydney Harbour Bridge, Opera House | steel arch, shell parts |
+| 19 | 16, 18 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
+| 20 | 17 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |
+| 21 | — | Every GRanD reservoir over about 100 km² | worldwide reservoir table, generated walls, B9 checks |
+| 22 | 20, 21, 23, 24 | Taj Mahal, Angkor Wat, Hoover Dam and Lake Mead, Suez Canal | Mughal parts, moats, arch dam, sea-level canal |
+| 23 | 25, 27, 30 | Machu Picchu, Colosseum, St. Peter's | `terraces`, open arena (L2), domes and colonnades dated separately |
+| 24 | 28, 29, 31 | Sagrada Família, Teotihuacán, Three Gorges | construction stages, Present-only reservoir |
+| 25 | 32, 33, 34 | Bagan, Forbidden City, Sigiriya | instanced temple fields, palace courtyards, rock summit |
+| 26 | 36, 37, 38 | Daisen Kofun, Versailles, Chichén Itzá | keyhole mound with moats, formal gardens and canals, stepped pyramid |
+| 27 | 39, 40, 41 | Christ the Redeemer, Hagia Sophia, Leshan Giant Buddha; **checkpoint B** | statue on a summit, domes (interior in Phase G), a cliff carving in a `cut` face |
 
 Checkpoint B flies the scope doc's "Recent stops to verify" table forward and backward.
 
@@ -476,26 +476,26 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 
 | Task | Ranks | Adds |
 |---|---|---|
-| 28 | 42, 43, 44, 45 | Göbekli Tepe, Parthenon (1687), Versailles, Monks Mound |
-| 29 | 46, 47, 48, 72 | Round City of Baghdad, Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
-| 30 | 49, 50, 51, 52 | Banaue terraces (with the farmland layer), Chichén Itzá, Brasília, Hadrian's Wall (line) |
-| 31 | 53, 54, 55, 56 | Fort Bourtange, Christ the Redeemer, Arecibo (collapse stage), Burj Khalifa |
-| 32 | 57, 58, 59, 60, 61 | National Mall, Hagia Sophia, Mecca, Karnak, Kremlin and St. Basil's |
-| 33 | 62, 63, 64, 65, 66, 67 | Borobudur, Temple of Heaven, Tikal, Alhambra, Djoser, Cholula |
-| 34 | 68, 69, 70, 71 | Leshan Buddha, Lalibela (`cut`), Serpent Mound, Atacama Giant |
-| 35 | 73, 74, 75, 76, 77 | The World, Kansai (airport island), Bingham, Mir, Garzweiler (`pit`) |
-| 36 | 78, 79, 80, 81, 82, 83 | Glen Canyon, Forth Bridge, Akosombo, Millau, Great Zimbabwe, Arc de Triomphe |
-| 37 | 84–91 | Petra, Westminster, Ur, Himeji, Itaipu, Shwedagon, Statue of Unity, FAST |
+| 28 | 42, 43, 44, 45, 46 | Meroë, Potala Palace (ridge-fitted complex), Göbekli Tepe, Parthenon (1687), Monks Mound |
+| 29 | 47, 48, 49, 50, 51 | Round City of Baghdad, Hadrian's Wall (line), Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Pont du Gard (aqueduct tiers) |
+| 30 | 52, 53, 54, 55, 56 | Burj Khalifa, Mecca, Kremlin and St. Basil's, Temple of Heaven, Alhambra |
+| 31 | 57, 58, 59, 60, 61 | Tikal, Cholula, Lalibela (`cut`), Djoser, Himeji |
+| 32 | 62, 63, 73 | Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
+| 33 | 64, 65, 66, 67 | Karnak, Borobudur, Serpent Mound, Banaue terraces (with the farmland layer) |
+| 34 | 68, 69, 70, 71, 72 | Brasília, Fort Bourtange, Arecibo (collapse stage), National Mall, Atacama Giant |
+| 35 | 74, 75, 76, 83, 91 | Kansai (airport island), Bingham, Mir, Garzweiler (`pit`), The World |
+| 36 | 77, 78, 79, 80, 81, 82 | Great Zimbabwe, Arc de Triomphe, Petra, Ur, Shwedagon, Westminster |
+| 37 | 84–90 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
 
 ### Phase D: P3, ranks 92–127
 
 | Task | Ranks | Notes |
 |---|---|---|
-| 38 | 92–97 | Pantheon, Dome of the Rock, Blue Mosque, Notre-Dame (2019 fire, 2024 reopening), Qin mound, Golden Temple |
-| 39 | 98–104 | Carnac, Djenné, Prambanan, Newgrange, Sacsayhuamán, Uffington, Segovia |
-| 40 | 105–111 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Tarbela, Chambord, GERD |
-| 41 | 112–119 | Gateway Arch, Chrysler (1929 stage), Kamakura, Petronas, Marina Bay Sands, Nara, Tokyo towers, Taipei 101 |
-| 42 | 120–126 | Spring Temple Buddha, Oriental Pearl, CN Tower, Silbury, Space Needle, Burj Al Arab, London Eye (B11) |
+| 38 | 92–97 | Pantheon, Blue Mosque, Notre-Dame (2019 fire, 2024 reopening), Qin mound, Golden Temple, Djenné |
+| 39 | 98–104 | Prambanan, Dome of the Rock, Sacsayhuamán, Carnac, Newgrange, Uffington, Segovia |
+| 40 | 105–111 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
+| 41 | 112–119 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
+| 42 | 120–126 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |
 | 43 | 127 | Channel Tunnel terminals and rail approaches; **checkpoint D** |
 
 ### Phase E: Verification

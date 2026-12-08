@@ -1282,11 +1282,13 @@ fn paint(
     }
     c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
     // The clearing is the village's own ground: grass, as pasture is, where the land grows
-    // wood, and its bare ground in dry country; never field or forest.
+    // wood; in dry country its bare ground keeps the land's own mottle (the field and the
+    // canopy are already gone above), so a desert clearing doesn't read as a flat rectangle
+    // (the Giza plateau, 2026-12-08). Never field or forest.
     if settled > 0.0 {
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
-        let green = mix(surf.ground, mix(surf.ground, PASTURE, 0.7), grassy);
-        c = mix(c, green, settled * FIELD_STRENGTH);
+        let green = mix(surf.ground, PASTURE, 0.7);
+        c = mix(c, green, settled * grassy * FIELD_STRENGTH);
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin);
