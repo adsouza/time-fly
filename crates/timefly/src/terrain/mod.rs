@@ -30,6 +30,7 @@
 pub mod clearings;
 mod coarse_paint;
 mod estuaries;
+pub mod landing_mark;
 pub mod material;
 mod noise_quality;
 pub mod render_scale;

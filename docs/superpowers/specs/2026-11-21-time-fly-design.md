@@ -420,7 +420,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain |
 | `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landuse, maritime, ranges, region, spatial, terrain, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
-| `flight` | altitudes, cloud density, the chase camera, fly speed, position and compass | shared, globe, region, voxel |
+| `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, vegetation |
 | `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landuse, region, surface, terrain, vegetation |
