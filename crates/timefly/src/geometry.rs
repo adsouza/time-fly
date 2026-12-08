@@ -305,8 +305,14 @@ pub(crate) fn shaded_mesh(layers: &[(Builder, [u8; 3])]) -> Mesh {
     let height = layers
         .iter()
         .flat_map(|(b, _)| b.positions.iter().map(|p| p.y))
-        .fold(0.0f32, f32::max)
-        .max(1e-3);
+        .fold(0.0f32, f32::max);
+    shaded_mesh_in(layers, height)
+}
+
+/// [`shaded_mesh`] for a piece of a model `height` tall (a tail drawn on its own), so its
+/// gradients match the rest of the animal's.
+pub(crate) fn shaded_mesh_in(layers: &[(Builder, [u8; 3])], height: f32) -> Mesh {
+    let height = height.max(1e-3);
     let smooth = |e0: f32, e1: f32, x: f32| {
         let t = ((x - e0) / (e1 - e0)).clamp(0., 1.);
         t * t * (3. - 2. * t)
