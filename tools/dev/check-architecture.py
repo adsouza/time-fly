@@ -47,7 +47,7 @@ CONTEXTS = {
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
     "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landuse", "region",
-                          "surface", "terrain", "vegetation"},
+                          "settlement", "spatial", "surface", "terrain", "vegetation"},
 }
 # What each core context owns, for the bounded-context table in spec §19. The table between the
 # spec's `contexts` markers is generated from this and CONTEXTS (`--context-table` prints it,
