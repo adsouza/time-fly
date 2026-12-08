@@ -11,7 +11,7 @@
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, jitter, num, text};
+use super::models::{Collider, Lod, Model, jitter, num, text};
 use crate::geometry::Builder;
 
 /// The sarsens' grey, lichen-flecked.
@@ -30,6 +30,11 @@ const DITCH_LIFT_M: f32 = 0.2;
 const SKIRT_M: f32 = 1.0;
 /// A collider whose top rises past this (m) stands; a lying stone keeps clear of it.
 const STANDS_ABOVE_M: f32 = 1.3;
+/// How far (m) a fallen stone may be moved from where it fell to lie clear of the others, and
+/// the radius inside which lying stones keep clear of each other (the bank's colliders lie
+/// outside it).
+const LIE_SEARCH_M: f32 = 6.0;
+const LYING_WITHIN_M: f32 = 40.0;
 
 /// The sarsen circle's radius (m) to the stones' centres: about 33 m across their outer faces
 /// (30 m inside), uprights 1.1 m thick.
@@ -215,50 +220,75 @@ fn stand(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, facing: Vec3, size: V
     );
 }
 
-/// A stone lying on the ground at `at`, its length along `along`: moved along its length or
-/// to either side, a metre and a half at a time, until it clears every standing stone placed
-/// so far, or left out where it can't (a stone down in a crowded spot is gone).
+/// A stone lying on the ground at `at`, its length along `along`: moved up to LIE_SEARCH_M and
+/// turned a little until it clears every stone placed so far; failing that, every standing
+/// one (it then lies across a fallen stone); left out only where nothing within reach clears
+/// the standing stones.
 fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3) {
     // Lying on its broad face: its height runs along the ground, its thickness up.
     let along = (along * Vec3::new(1.0, 0.0, 1.0)).normalize();
     let side = along.cross(Vec3::Y);
-    let rot = Quat::from_rotation_y(0.2 * wobble(n, 5))
+    let base_rot = Quat::from_rotation_y(0.2 * wobble(n, 5))
         * Quat::from_mat3(&Mat3::from_cols(side, along, Vec3::Y));
-    let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
-    // Anything that rises past a lying stone's top: uprights, lintels on them, the Heel Stone.
-    let standing: Vec<_> = m
+    // Anything that rises past a lying stone's top: uprights, lintels on them, the Heel Stone;
+    // and the stones already lying inside the earthwork (a lying stone's collider is the box
+    // round it, loose where it lies askew, so half of it counts).
+    let (standing, lying): (Vec<Collider>, Vec<Collider>) = m
         .colliders
         .iter()
-        .filter(|c| c.centre.y + c.half.y > STANDS_ABOVE_M)
         .copied()
-        .collect();
-    let clear = |at: Vec3| {
+        .filter(|c| {
+            c.centre.y + c.half.y > STANDS_ABOVE_M || c.centre.xz().length() < LYING_WITHIN_M
+        })
+        .partition(|c| c.centre.y + c.half.y > STANDS_ABOVE_M);
+    let clear = |at: Vec3, rot: Quat, against: &[Collider], share: f32| {
+        let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
         (0..=8).all(|i| {
             (-1..=1).all(|j| {
                 let p = at
                     + length_dir * size.y * (i as f32 / 8.0 - 0.5)
                     + width_dir * size.x * 0.5 * j as f32;
-                standing.iter().all(|c| {
+                against.iter().all(|c| {
                     let d = (p - c.centre).abs();
-                    d.x > c.half.x + 0.15 || d.z > c.half.z + 0.15
+                    d.x > c.half.x * share + 0.15 || d.z > c.half.z * share + 0.15
                 })
             })
         })
     };
-    let shifts = [0.0, 1.5, -1.5, 3.0, -3.0];
-    let Some(at) = shifts
+    // Nearest first: rings out to LIE_SEARCH_M, each tried at the fall's own bearing and turned a
+    // little either way, or square across.
+    let turns = [0.0, 0.5, -0.5, std::f32::consts::FRAC_PI_2];
+    let spots: Vec<(Vec3, Quat)> = (0..=8)
+        .flat_map(|ring| {
+            let r = LIE_SEARCH_M * ring as f32 / 8.0;
+            let count = if ring == 0 { 1 } else { 12 };
+            (0..count).map(move |k| {
+                let a = k as f32 / count as f32 * std::f32::consts::TAU;
+                at + Vec3::new(a.cos(), 0.0, a.sin()) * r
+            })
+        })
+        .flat_map(|p| {
+            turns
+                .iter()
+                .map(move |&t| (p, Quat::from_rotation_y(t) * base_rot))
+        })
+        .collect();
+    // Clear of every stone if it can; else clear of the standing ones, across a fallen one.
+    let Some(&(at, rot)) = spots
         .iter()
-        .flat_map(|&a| shifts.iter().map(move |&b| (a, b)))
-        .map(|(a, b)| at + length_dir * a + width_dir * b)
-        .find(|&p| clear(p))
+        .find(|&&(p, r)| clear(p, r, &standing, 1.0) && clear(p, r, &lying, 0.5))
+        .or_else(|| spots.iter().find(|&&(p, r)| clear(p, r, &standing, 1.0)))
     else {
         return;
     };
+    let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
     let base = at - length_dir * size.y / 2.0 + Vec3::Y * size.z / 2.0;
     block(m.part(shade(colour, n)), base, rot, size, 0.9);
+    // The box round the stone as it lies.
+    let reach = length_dir.abs() * size.y + width_dir.abs() * size.x;
     m.collide(
         at + Vec3::Y * size.z / 2.0,
-        Vec3::new(size.y, size.z, size.y),
+        Vec3::new(reach.x, size.z, reach.z),
     );
 }
 
@@ -315,6 +345,13 @@ fn earthwork(m: &mut Model, bank: f32, lod: Lod) {
             ring(DITCH_OUTER_M, lift, k),
         ];
         d.add(&p, &[[0, 1, 2], [0, 2, 3]]);
+        // A skirt below the outer edge, so the band never shows a floating lip where the
+        // ground falls away (its inner edge meets the bank's outer skirt).
+        let below = [
+            ring(DITCH_OUTER_M, -SKIRT_M, j),
+            ring(DITCH_OUTER_M, -SKIRT_M, k),
+        ];
+        d.add(&[p[3], p[2], below[0], below[1]], &[[0, 1, 2], [0, 2, 3]]);
     }
     for k in (0..12).filter(|&k| !gap(k * segments / 12)) {
         let at = ring(crest, BANK_LIFT_M + bank / 2.0, k * segments / 12);
@@ -668,22 +705,27 @@ mod tests {
 
     #[test]
     fn fallen_stones_lie_clear_of_standing_ones() {
-        for fallen in [&[][..], &[57, 58, 158], &[57, 58, 158, 22, 122]] {
+        // Every fallen stone inside the earthwork lies somewhere: none is left out.
+        for (fallen, down) in [
+            (&[][..], 31),
+            (&[57, 58, 158], 34),
+            (&[57, 58, 158, 22, 122], 36),
+        ] {
             let m = stone_circle(&params("ruined", fallen), Lod::Full).unwrap();
-            let (standing, lying): (Vec<&crate::landmarks::models::Collider>, Vec<_>) = m
+            let (standing, lying): (Vec<&Collider>, Vec<_>) = m
                 .colliders
                 .iter()
                 .filter(|c| c.centre.distance(Vec3::ZERO) < HEEL_M + 5.0 && c.half.x < 5.0)
                 .partition(|c| c.centre.y + c.half.y > STANDS_ABOVE_M);
-            assert!(lying.len() > 10, "{fallen:?}: {} lying", lying.len());
+            let inside = |c: &&&Collider| c.centre.xz().length() < LYING_WITHIN_M;
+            assert_eq!(lying.iter().filter(inside).count(), down, "{fallen:?}");
             for l in &lying {
                 for s in &standing {
                     let d = (l.centre - s.centre).abs();
-                    // A lying stone's collider is a loose square round it; its footprint
-                    // proper (half the square) must stay off every standing stone.
-                    let overlap =
-                        d.x < s.half.x + l.half.x / 2.0 && d.z < s.half.z + l.half.z / 2.0;
-                    assert!(!overlap, "{fallen:?}: {l:?} lies through {s:?}");
+                    // A lying stone's collider is the box round it, loose where it lies askew:
+                    // its centre stays well off every standing stone.
+                    let inside = d.x < s.half.x + 0.5 && d.z < s.half.z + 0.5;
+                    assert!(!inside, "{fallen:?}: {l:?} lies through {s:?}");
                 }
             }
         }

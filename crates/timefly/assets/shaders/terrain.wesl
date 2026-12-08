@@ -188,10 +188,11 @@ const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
 // A landmark's clearing (a pad or precinct, marked by cells.w) whose shorter half-side passes
 // CLEARING_WIDE_M (m) swings its edge by CLEARING_SWING_SHARE of the excess, at most
 // CLEARING_SWING_M (m; terrain/clearings.rs widens its buckets by as much), over
-// CLEARING_SWING_SCALE_M (m): a precinct's edge wanders where a village's or a town's stays
-// near its houses.
+// CLEARING_SWING_SCALE_M (m), with a finer octave at a third of that so the edge reads ragged
+// rather than gently bowed: a precinct's edge wanders where a village's or a town's stays near
+// its houses.
 const CLEARING_WIDE_M: f32 = 150.0;
-const CLEARING_SWING_SHARE: f32 = 0.2;
+const CLEARING_SWING_SHARE: f32 = 0.45;
 const CLEARING_SWING_M: f32 = 90.0;
 const CLEARING_SWING_SCALE_M: f32 = 260.0;
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
@@ -582,7 +583,8 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             var swing = 0.0;
             if rect.cells.w != 0u && wide > 0.0 && dist > -2.0 * CLEARING_SWING_M && dist < 2.0 * CLEARING_SWING_M {
                 swing = min(CLEARING_SWING_SHARE * wide, CLEARING_SWING_M)
-                    * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu);
+                    * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
+                        + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu));
             }
             land.cover.x = max(land.cover.x, clearing_fade(dist + wobble + swing));
         } else {

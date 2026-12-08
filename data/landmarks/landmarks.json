@@ -675,13 +675,13 @@
       "yaw_deg": 49.9,
       "footprint": {
         "rect": [
-          170.0,
-          120.0
+          180.0,
+          150.0
         ]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 20.0
+        "shoulder_m": 30.0
       },
       "tier": 1,
       "kind": "schematic",

@@ -305,6 +305,23 @@ mod tests {
     }
 
     #[test]
+    fn trees_keep_off_stonehenge_downland() {
+        let works = std::sync::Arc::new(Works::for_region(&spec(2026, 51.18, -1.83)));
+        let stones = works
+            .landmarks()
+            .find(|l| l.entry.id == "stonehenge")
+            .unwrap();
+        // 300 m out across the axis: well past the pad, inside the downland.
+        let out = stones.centre + DVec2::new(-stones.axis.y, stones.axis.x) * 300.0;
+        assert!(works.in_precinct(out.x, out.y));
+        assert!(!works.reserved(out.x, out.y));
+        let field = crate::settlement::SettlementField::default().with_works(works.clone());
+        assert!(field.in_crown_reach(out.x, out.y));
+        let far = stones.centre + DVec2::new(2_000.0, 0.0);
+        assert!(!field.in_crown_reach(far.x, far.y));
+    }
+
+    #[test]
     fn touches_finds_works_near_a_square() {
         let works = Works::for_region(&spec(2026, 29.98, 31.13));
         let khufu = works
