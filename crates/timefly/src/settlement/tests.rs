@@ -670,6 +670,104 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
     }
 }
 
+/// Whether `mesh` (a unit form) has a face above its floor over the point (`x`, `z`) of its
+/// footprint: a roof there, where a courtyard's open square has none.
+fn roofs_over(mesh: &Mesh, x: f32, z: f32) -> bool {
+    use bevy::mesh::VertexAttributeValues::Float32x3;
+    let Some(Float32x3(pos)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION) else {
+        panic!("a form without positions");
+    };
+    let indices: Vec<usize> = mesh.indices().expect("an indexed form").iter().collect();
+    indices.as_chunks::<3>().0.iter().any(|tri| {
+        let [a, b, c] = tri.map(|i| Vec3::from(pos[i]));
+        // The side of each edge the point lies on, seen from above.
+        let side = |p: Vec3, q: Vec3| (q.x - p.x) * (z - p.z) - (q.z - p.z) * (x - p.x);
+        let (d0, d1, d2) = (side(a, b), side(b, c), side(c, a));
+        let inside = (d0 > 0.0 && d1 > 0.0 && d2 > 0.0) || (d0 < 0.0 && d1 < 0.0 && d2 < 0.0);
+        inside && a.y.max(b.y).max(c.y) > 0.1
+    })
+}
+
+/// A building's colliders follow the mesh it is drawn with, not its role in the layout: a kit
+/// that draws the courtyard house's role as a closed hut (the camps' brush hut, pit house and
+/// tent, the Arctic's winter house) leaves no shaft down through its roof, and one that draws
+/// rooms round a yard (the courtyard house itself, the present-day flats) leaves the yard open.
+#[test]
+fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
+    use std::collections::BTreeSet;
+
+    use timefly_core::flight::obstacles::Obstacle;
+    use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
+    use timefly_core::settlement::{Building, Climate, KitId, OrientedRect};
+
+    use super::kits::shipped_kits;
+    use super::meshes::{MESHES, building_transform, form_meshes};
+    use super::tiles::PlacedBuilding;
+
+    let forms = form_meshes();
+    let drawn: BTreeSet<u16> = shipped_kits()
+        .families
+        .iter()
+        .flat_map(|f| Climate::ALL.map(|c| f.mesh(FORM_COURTYARD_HOUSE, c)))
+        .collect();
+    // A point of the footprint's middle, off every form's axes, ridges and apex.
+    let (u, w) = (0.03, 0.02);
+    let (mut roofed, mut open) = (0, 0);
+    for mesh in drawn {
+        let name = MESHES[usize::from(mesh)];
+        let placed = PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [30.0, -40.0],
+                    half: [7.4, 7.4],
+                    yaw: 0.7,
+                },
+                height_m: 4.0,
+                form: FORM_COURTYARD_HOUSE,
+                material: timefly_core::settlement::MaterialId(0),
+            },
+            ground_m: 60.0,
+            seed: 7,
+            kit: KitId(0),
+            mesh,
+            platform_base_m: None,
+            stone_platform: false,
+            temperate: true,
+        };
+        let boxes: Vec<Obstacle> = placed.obstacles().collect();
+        let world = building_transform(&placed.building, placed.ground_m);
+        let covered = roofs_over(&forms[usize::from(mesh)], u, w);
+        if covered {
+            roofed += 1;
+        } else {
+            open += 1;
+        }
+        let middle = world.transform_point(Vec3::new(u, 0.5, w)).as_dvec3();
+        assert_eq!(
+            boxes.iter().any(|b| b.holds(middle, 0.0)),
+            covered,
+            "{name}: roofed over its middle {covered}, colliders {boxes:?}"
+        );
+        // The fly, let down over the middle, lands on a roof and reaches a yard's floor.
+        let mut s = crate::fly_camera::FlyState {
+            pos_m: DVec3::new(middle.x, 75.0, middle.z),
+            ..default()
+        };
+        let down = crate::fly_camera::FlyInput {
+            move_local: Vec3::new(0.0, -1.0, 0.0),
+            dt_s: 1.0 / 60.0,
+            ..default()
+        };
+        for _ in 0..1_200 {
+            s = crate::fly_camera::fly_step(s, down, |_, _| 60.3, &boxes);
+        }
+        let top = f64::from(placed.ground_m + placed.building.height_m);
+        assert_eq!(s.pos_m.y >= top, covered, "{name}: stopped at {}", s.pos_m);
+    }
+    // Both kinds are drawn today, so neither half of the rule passes for want of a case.
+    assert!(roofed >= 3 && open >= 2, "roofed {roofed}, open {open}");
+}
+
 /// Mohenjo-daro's buildings on its citadel stand on the mound's top, the rest on the plain.
 #[test]
 fn a_citys_citadel_buildings_stand_on_its_mound() {

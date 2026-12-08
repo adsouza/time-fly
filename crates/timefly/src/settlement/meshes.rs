@@ -179,6 +179,12 @@ pub fn height_scale(mesh: u16) -> f32 {
         1.0
     }
 }
+/// Whether `mesh` is rooms round a square open to the sky ([`COURTYARD_SHARE`] of each side):
+/// the courtyard house and the present-day flats. Every other mesh a kit draws in the
+/// courtyard house's place (a camp's hut or tent, the Arctic's winter house) is roofed over.
+pub fn has_courtyard(mesh: u16) -> bool {
+    matches!(MESHES[usize::from(mesh)], "courtyard_house" | "flats")
+}
 const STILT_EAVES: f32 = 0.6;
 const STILT_POST: f32 = 0.08;
 const STILT_POST_INSET: f32 = ROOF_OVERHANG;
