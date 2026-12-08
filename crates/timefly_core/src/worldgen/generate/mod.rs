@@ -136,6 +136,23 @@ fn survey_bed_m(dir: RenderDir) -> f64 {
 /// coastline clamp's 1 m).
 const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
 
+/// The ice cover above which an ice sheet's edge holds the sea back.
+pub(crate) const ICE_HOLDS_LAND: f64 = 0.5;
+
+/// How deep the DEM's ground may lie under the sea and still be an ice sheet's edge where the
+/// ice covers it. Deeper is open water beyond the ice front.
+pub(crate) const ICE_EDGE_DEPTH_M: f64 = 10.0;
+
+/// Whether an ice sheet keeps the sea off a texel the DEM or the survey would flood. The
+/// one-arcminute DEM reads an ice-covered coast a few metres either side of the sea, and the
+/// survey's coast does not follow the ice: in East Antarctica 3,000 years ago (67.3S 58.6E, the
+/// owner's shot at 3,115 years ago, 2026-12-08) the globe drew the coast as ice while the region
+/// flooded it as a wedge of shallow sand-coloured sea with teal pools. Ground near the sea under
+/// the ice is the ice; the sea starts where the DEM's sea floor falls away.
+fn ice_holds_land(h0: f64, ice: f64) -> bool {
+    ice >= ICE_HOLDS_LAND && h0 > -ICE_EDGE_DEPTH_M
+}
+
 /// Everything a field stores at one texel, as [`RegionGenerator::sample_texel_in`] gives it.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Texel {
@@ -1532,6 +1549,13 @@ impl<F: CoarseField> Sampler<'_, F> {
                 })
             } else {
                 None
+            };
+            let correction = if (below_sea || correction == Some(true))
+                && ice_holds_land(h0, carved.coarse.ice)
+            {
+                Some(false)
+            } else {
+                correction
             };
             carved.sea = correction.unwrap_or(below_sea)
                 && (water::ocean_near(hydro, dir)
