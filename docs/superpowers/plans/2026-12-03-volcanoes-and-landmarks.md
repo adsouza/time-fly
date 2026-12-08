@@ -327,6 +327,9 @@ against sources before implementation. The wider canal and reservoir rules still
 
 ### 2.3 M6 landmark catalog
 
+The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
+[2026-12-08-landmarks.md](2026-12-08-landmarks.md).
+
 #### P1 — Signature landmarks and major historical changes (ranks 1–41)
 
 | Rank | Landmark | Category | Dates and details to verify |
