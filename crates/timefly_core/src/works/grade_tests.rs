@@ -177,3 +177,64 @@ fn grade_keeps_rivers() {
     assert!(graded > 500, "{graded}");
     assert!(river_under);
 }
+
+/// A dry plateau sloping gently east, 60 m and up: no water, no rivers.
+fn plateau() -> Field {
+    let n = N as usize;
+    let elevation = (0..n * n)
+        .map(|i| 60.0 + 0.3 * (i % n) as f32 + 4.0 * ((i / n) as f32 * 0.4).sin())
+        .collect();
+    let mut f = Field::dry(N, SIZE_M, elevation, vec![[0; 4]; n * n]);
+    f.water_level_m_mut().fill(0.0);
+    f
+}
+
+#[test]
+fn small_pads_lie_flat_among_the_ground_features() {
+    // Giza's pads are narrower than two texels: none touches the grid; each joins the craters,
+    // flat at its height over the footprint, and the land past its shoulder is as it was.
+    let mut g = grid(2026, 29.98, 31.13);
+    g.inner = plateau();
+    g.apron = plateau();
+    let works = Works::for_region(&g.spec);
+    let pads: Vec<Pad> = works
+        .landmarks()
+        .filter_map(Pad::of)
+        .filter(|p| !p.grid_graded(step()))
+        .collect();
+    assert!(pads.len() >= 4, "{}", pads.len());
+    let before = g.clone();
+    grade(&mut g);
+    assert_eq!(digest(&g.inner), digest(&before.inner));
+    assert_eq!(g.craters().len(), before.craters().len() + pads.len());
+    // The ground the CPU and shader read: the inner field, then each crater record in turn.
+    let blended = |g: &RegionGrid, p: DVec2| {
+        let h = g.inner.height_at(p.x, p.y).expect("on the field");
+        g.craters()
+            .iter()
+            .fold(h, |h, c| c.height(p.x as f32, p.y as f32, h))
+    };
+    for pad in &pads {
+        let height = pad
+            .height_m
+            .map(|h| h as f32)
+            .or_else(|| pad.mean_ground(&before.inner))
+            .expect("on the field");
+        // Inside: flat, unless a neighbouring pad's shoulder overlaps it.
+        let centre = blended(&g, pad.centre);
+        assert!((centre - height).abs() < 0.5, "{centre} {height}");
+        // Well clear of every pad: untouched.
+        let far = point(pad, pad.half.x + 2_000.0, 0.0);
+        assert_eq!(blended(&g, far), blended(&before, far));
+    }
+}
+
+#[test]
+fn analytic_pads_keep_off_water() {
+    // The same pads over the sea are left out.
+    let mut f = plateau();
+    f.water_level_m_mut().fill(500.0);
+    let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
+    assert!(analytic_pads(&f, &Works::for_region(&giza)).is_empty());
+    assert!(!analytic_pads(&plateau(), &Works::for_region(&giza)).is_empty());
+}

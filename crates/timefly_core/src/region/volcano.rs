@@ -867,16 +867,32 @@ pub struct Crater {
     pub depth_slope: [f32; 4],
 }
 
+/// The kind code of a landmark pad (landmark plan D4, Task 3) in [`Crater::depth_slope`]`[3]`.
+pub const PAD_KIND: f32 = -3.;
+
 impl Crater {
+    /// A landmark's pad (landmark plan D4): the rectangle `half` metres either side of `centre`
+    /// along its length axis (turned `yaw` radians from the region's `+x` toward `+z`) and
+    /// across it, flat at `height`, blending into the land over `shoulder` metres outside it.
+    /// Rides in the same records, bins and shader loop as the craters, so the CPU ground and
+    /// the drawn mesh agree on it.
+    pub fn pad(centre: [f32; 2], half: [f32; 2], yaw: f32, height: f32, shoulder: f32) -> Crater {
+        Crater {
+            center_radius_rim: [centre[0], centre[1], half[0], height],
+            depth_slope: [yaw, shoulder.max(1.), half[1], PAD_KIND],
+        }
+    }
+
     /// Distance from the centre past which the record leaves the ground alone.
     /// A plug's wall fades out 260 m past its extent, which can lie beyond
-    /// the usual 400 m margin (Shiprock). Mirrored in terrain_cdlod.wesl.
+    /// the usual 400 m margin (Shiprock); a pad reaches its corners and shoulder. Mirrored in
+    /// terrain_cdlod.wesl.
     pub fn reach(&self) -> f32 {
         let r = self.center_radius_rim[2];
-        if self.depth_slope[3] == -1. {
-            (r + 400.).max(self.depth_slope[2] + 260.)
-        } else {
-            r + 400.
+        match self.depth_slope[3] {
+            -1. => (r + 400.).max(self.depth_slope[2] + 260.),
+            PAD_KIND => r.hypot(self.depth_slope[2]) + self.depth_slope[1],
+            _ => r + 400.,
         }
     }
 
@@ -1009,6 +1025,19 @@ impl Crater {
             return h;
         }
         let [depth, slope, edge, kind] = self.depth_slope;
+        if kind == PAD_KIND {
+            // depth: the yaw; slope: the shoulder; edge: the half width.
+            let (sin, cos) = depth.sin_cos();
+            let (dx, dz) = (x - cx, z - cz);
+            let u = (dx * cos + dz * sin).abs() - r;
+            let v = (dz * cos - dx * sin).abs() - edge;
+            let out = u.max(0.).hypot(v.max(0.));
+            if out >= slope {
+                return h;
+            }
+            let t = out / slope;
+            return rim + (h - rim) * (t * t * (3. - 2. * t));
+        }
         if kind == -2. {
             let dx = x - cx;
             let dz = z - cz;
@@ -2072,4 +2101,36 @@ fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
     assert!((before.height - 600.).abs() < 0.5, "{}", before.height);
     assert!((after.height - before.height - 12.).abs() < 0.001);
     assert!(before.deposit.is_none());
+}
+
+#[cfg(test)]
+mod pads {
+    use super::*;
+
+    #[test]
+    fn a_pad_is_flat_inside_and_blends_over_its_shoulder() {
+        // 200 × 100 m, its length turned 30° from +x toward +z, flat at 20 m, 30 m shoulder.
+        let yaw = 30f32.to_radians();
+        let pad = Crater::pad([500., -200.], [100., 50.], yaw, 20., 30.);
+        let (sin, cos) = yaw.sin_cos();
+        let at = |along: f32, across: f32| {
+            let x = 500. + along * cos - across * sin;
+            let z = -200. + along * sin + across * cos;
+            pad.height(x, z, 50.)
+        };
+        for (along, across) in [(0., 0.), (99., 0.), (-99., 49.), (60., -49.)] {
+            assert!((at(along, across) - 20.).abs() < 1e-3, "{along} {across}");
+        }
+        // Half way across the shoulder, half way between: smoothstep(0.5) = 0.5.
+        assert!((at(115., 0.) - 35.).abs() < 1e-3);
+        assert!((at(0., 65.) - 35.).abs() < 1e-3);
+        // Rising with distance out to the shoulder, untouched past it.
+        assert!(at(0., 55.) < at(0., 70.));
+        assert_eq!(at(131., 0.), 50.);
+        assert_eq!(at(0., 81.), 50.);
+        // The corners reach out diagonally, and the reach covers them.
+        assert!(at(110., 60.) < 50.);
+        assert!(pad.reach() >= 100f32.hypot(50.) + 30.);
+        assert!(pad.near(500. + 130., -200., 0.));
+    }
 }

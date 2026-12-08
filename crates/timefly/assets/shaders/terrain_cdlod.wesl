@@ -199,6 +199,14 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
     return field_height_at(tex, field, field_uv(field, xz));
 }
 
+// Crater::reach: past it the record leaves the ground alone. A plug's wall fades out 260 m past
+// its extent; a pad (kind -3) reaches its corners and its shoulder.
+fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
+    if shape.w == -3.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
+    if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
+    return vent.z + 400.0;
+}
+
 // Mirror Crater::height so the collision surface and the mesh agree between texels.
 fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
     var height = h;
@@ -208,10 +216,22 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
         let r = vent.z;
         let d = length(xz - vent.xy);
         let shape = volcanic_features[i + 1u];
-        // Crater::reach: a plug's wall fades out 260 m past its extent.
-        var reach = r + 400.0;
-        if shape.w == -1.0 { reach = max(reach, shape.z + 260.0); }
-        if d >= reach { continue; }
+        if d >= crater_reach(vent, shape) { continue; }
+        if shape.w == -3.0 {
+            // A landmark's pad (Crater::pad): flat at vent.w over the rectangle, blending
+            // into the land over the shoulder (shape.y). shape.x is the yaw, shape.z the half
+            // width.
+            let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+            let delta = xz - vent.xy;
+            let u = abs(delta.x * cs.x + delta.y * cs.y) - r;
+            let v = abs(delta.y * cs.x - delta.x * cs.y) - shape.z;
+            let out = length(max(vec2<f32>(u, v), vec2<f32>(0.0)));
+            if out < shape.y {
+                let t = out / shape.y;
+                height = vent.w + (height - vent.w) * (t*t*(3.0 - 2.0*t));
+            }
+            continue;
+        }
         if shape.w == -2.0 {
             let delta = xz - vent.xy;
             let along = clamp(dot(delta, shape.xy), -r, r);
@@ -713,7 +733,7 @@ fn terrain_normal(
     for (var i = span.x; i < span.y; i += 2u) {
         let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
-        if max(offset.x, offset.y) <= vent.z + 400.0 {
+        if max(offset.x, offset.y) <= crater_reach(vent, volcanic_features[i + 1u]) {
             e = 8.0;
             break;
         }
