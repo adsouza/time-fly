@@ -1618,7 +1618,21 @@ impl<F: CoarseField> Sampler<'_, F> {
                 // stand it above the sea, or the sea's surface cuts its edges into teeth
                 // along the mesh.
                 ground = ground.max(SURVEYED_LAND_FLOOR_M);
-                carved.h = carved.h.max(SURVEYED_LAND_FLOOR_M);
+                // A river's dish (a small river's lies on texels outside its own width) is carved
+                // again into the raised ground. Raised whole, it buried a stream held at the
+                // sea's level under the floor: its water never drew and only its wet bank
+                // showed, a dark band half a kilometre wide (New Orleans at 100 years ago,
+                // 2026-12-08).
+                let dish = match &self.rivers[kind.index()] {
+                    Some(rivers) if hit.is_some_and(|r| r.fade > 0.0) => {
+                        Some(rivers.texel(dir, ground, layer.texel_m).h_m)
+                    }
+                    _ => None,
+                };
+                carved.h = match dish {
+                    Some(h) if h.is_finite() => h,
+                    _ => carved.h.max(SURVEYED_LAND_FLOOR_M),
+                };
             }
             // Land beside water the survey cut into the DEM's land ramps down to it.
             if hydro.data_lakes
