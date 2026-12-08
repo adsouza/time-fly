@@ -9,12 +9,12 @@
 //! climbs), and [`landing_spot`] follows that ray to the drawn surface ([`flight_surface_m`]).
 //! Nothing while the player is not flying the region (`NavPhase::is_flying`), when the ray
 //! leaves the inner field (a hop would take the fly to the neighbour first), or low down
-//! ([`mark_alpha`]: gone below the treetops).
+//! ([`mark_alpha`]: fading below the treetops, gone once under [`SHOWN_SHARE`] of full).
 
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::hop::EDGE_M;
-use timefly_core::flight::landing::{descent_direction, landing_spot, mark_alpha};
+use timefly_core::flight::landing::{MARK_MAX_ALPHA, descent_direction, landing_spot, mark_alpha};
 use timefly_core::flight::speed::fly_speed;
 use timefly_core::terrain::LodSettings;
 
@@ -22,6 +22,11 @@ use super::{FlyInput, FlyState, flight_surface_m, fly_wish};
 use crate::flight_input::FlightIntent;
 use crate::region::ActiveRegion;
 use crate::region::navigate::Navigation;
+
+/// Below this share of its full strength the fading ring no longer shows to the eye, so there
+/// is no spot: the ring goes and the chase lets its tilt go (about 10 m up) rather than
+/// holding the view down over an invisible ring until 5 m.
+pub const SHOWN_SHARE: f32 = 0.1;
 
 /// This frame's landing spot (region-local metres, on the drawn surface) and how strongly it
 /// shows ([`mark_alpha`]). `spot` is `None` while there is none to show.
@@ -57,7 +62,7 @@ pub(super) fn find_landing_spot(
         };
         let wish = fly_wish(&fly, &input, &ground);
         let alpha = mark_alpha(f64::from(wish.agl));
-        if alpha <= 0.0 {
+        if alpha < SHOWN_SHARE * MARK_MAX_ALPHA {
             return None;
         }
         let dir = descent_direction(wish.velocity, f64::from(fly_speed(wish.agl)))?;

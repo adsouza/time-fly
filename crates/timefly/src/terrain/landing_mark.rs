@@ -306,7 +306,7 @@ mod tests {
         use timefly_core::flight::landing::LANDING_VIEW_LOW_DEG;
         let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
         // High up, and low down while the ring fades below the treetops: it stays in view.
-        for agl in [8_000.0, 25.0, 15.0, 7.0] {
+        for agl in [8_000.0, 25.0, 15.0, 11.0] {
             let (ring, fly) = seen_after(&mut app(agl, (0.0, 0.0), (0.0, 0.0)), 180);
             assert!(
                 ring <= LANDING_VIEW_LOW_DEG + 1.0,
@@ -343,6 +343,11 @@ mod tests {
         // Landing past the inner field's edge: nothing.
         let (points, _, _) = run(&mut app(8_000.0, (0.0, -140_000.0), (4.0, 0.0)));
         assert!(points.is_empty());
+        // Faded past seeing (7 m, under a tenth of full): nothing, and the view untilted.
+        let mut low = app(7.0, (0.0, 0.0), (0.0, 0.0));
+        let (points, _, _) = run(&mut low);
+        assert!(points.is_empty());
+        assert_eq!(low.world().resource::<LandingSpot>().spot, None);
         // Climbing: nothing.
         let (points, _, _) = run(&mut app(8_000.0, (0.0, 0.0), (1.0, 0.5)));
         assert!(points.is_empty());
