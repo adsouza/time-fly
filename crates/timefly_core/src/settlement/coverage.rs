@@ -2535,6 +2535,16 @@ mod tests {
             at(30.9, 31.0, -2025.0, Tier::Village, Style::Grid),
             "egyptian-mud-brick"
         );
+        // The Nile Delta's coast, past Egypt's simplified outline (the 7:58 bug shot at Rosetta,
+        // 1929: villages of 15 m brush huts), and Damietta and Lake Burullus's shore: the
+        // nearest region's family, never the foragers'.
+        for (lat, lon) in [(31.47, 30.37), (31.42, 31.81), (31.55, 31.0)] {
+            assert_eq!(
+                at(lat, lon, -1929.0, Tier::Village, Style::Grid),
+                "egyptian-mud-brick",
+                "{lat}, {lon}"
+            );
+        }
         // Mid-Pacific, in no region: camps.
         assert_eq!(
             at(10.0, -150.0, -1900.0, Tier::Village, Style::Grid),
