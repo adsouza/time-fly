@@ -5,9 +5,11 @@
 //! - **Gather:** the terrain scene's grid and the fly's position.
 //! - **Decide:** [`timefly_core::landmarks::for_region`] (which landmarks, in what stage, where)
 //!   and [`models::lod_at`] (which tier).
-//! - **Apply:** one entity per drawn landmark, its mesh swapped as the tier changes, anchored at
-//!   its footprint's centre ([`ScatterAnchor`]) and lowered by the Earth's curvature as seen from
-//!   the fly, as airfields are.
+//! - **Apply:** one entity per drawn landmark, anchored at its footprint's centre
+//!   ([`ScatterAnchor`]) and lowered by the Earth's curvature as seen from the fly, as airfields
+//!   are, with a child per colour of its model ([`Model::meshes`]); the children are swapped as
+//!   the tier changes. Each colour's material carries the shade floor
+//!   ([`crate::ships::shade_floor_emissive`]), so faces turned from the sun are not black.
 //!
 //! A landmark is seated on the lowest drawn ground under its footprint's centre, corners and
 //! edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan Task 3) will
@@ -62,12 +64,15 @@ struct Shown {
     colliders: Arc<Vec<models::Collider>>,
 }
 
+/// A model's meshes, one per colour (sRGB).
+type ColourMeshes = Vec<([u8; 3], Handle<Mesh>)>;
+
 #[derive(Default)]
 struct Scene {
     grid: Weak<RegionGrid>,
     shown: Vec<Shown>,
-    meshes: HashMap<(usize, Lod), Handle<Mesh>>,
-    material: Option<Handle<StandardMaterial>>,
+    meshes: HashMap<(usize, Lod), ColourMeshes>,
+    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
 }
 
 /// The lowest drawn ground (m) under `p`'s footprint: its centre, corners and edge midpoints.
@@ -114,6 +119,18 @@ pub fn obstacles(p: &Placed, base_m: f64, colliders: &[models::Collider]) -> Vec
         .collect()
 }
 
+/// The material of one colour (sRGB) of a landmark, with the shade floor.
+pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
+    let colour = Color::srgb_u8(r, g, b);
+    StandardMaterial {
+        base_color: colour,
+        emissive: crate::ships::shade_floor_emissive(colour),
+        perceptual_roughness: 0.92,
+        reflectance: 0.2,
+        ..default()
+    }
+}
+
 fn model_of(p: &Placed, lod: Lod) -> Option<Model> {
     models::build(&p.stage.model, &p.stage.params, lod)
 }
@@ -157,16 +174,6 @@ fn sync(
     }
     let Some(fly) = fly else { return };
     let eye = fly.pos_m.xz();
-    let material = s
-        .material
-        .get_or_insert_with(|| {
-            materials.add(StandardMaterial {
-                perceptual_roughness: 0.92,
-                reflectance: 0.2,
-                ..default()
-            })
-        })
-        .clone();
     for (i, shown) in s.shown.iter_mut().enumerate() {
         let p = &shown.placed;
         let d = (p.centre - eye).length() - p.half.length();
@@ -176,27 +183,35 @@ fn sync(
                 commands.entity(e).despawn();
             }
             if let Some(lod) = want {
-                let mesh = s
-                    .meshes
-                    .entry((i, lod))
-                    .or_insert_with(|| {
-                        meshes.add(
-                            model_of(p, lod)
-                                .map(|m| m.mesh())
-                                .unwrap_or_else(|| crate::geometry::Builder::default().mesh()),
-                        )
-                    })
-                    .clone();
+                let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
+                    model_of(p, lod)
+                        .map(|m| m.meshes())
+                        .unwrap_or_default()
+                        .into_iter()
+                        .map(|(c, m)| (c, meshes.add(m)))
+                        .collect()
+                });
                 let e = commands
                     .spawn((
-                        Mesh3d(mesh),
-                        MeshMaterial3d(material.clone()),
-                        RenderLayers::layer(TERRAIN_LAYER),
                         Transform::default(),
+                        Visibility::default(),
                         ScatterAnchor::default(),
                         Name::new(format!("landmark {}", p.entry.id)),
                     ))
                     .id();
+                for (colour, mesh) in parts.iter() {
+                    let look = s
+                        .materials
+                        .entry(*colour)
+                        .or_insert_with(|| materials.add(material(*colour)))
+                        .clone();
+                    commands.spawn((
+                        Mesh3d(mesh.clone()),
+                        MeshMaterial3d(look),
+                        RenderLayers::layer(TERRAIN_LAYER),
+                        ChildOf(e),
+                    ));
+                }
                 shown.drawn = Some((lod, e));
             }
         }

@@ -760,10 +760,16 @@ pub(super) fn paint_clearings(
     if last.as_ref() == Some(&signature) {
         return;
     }
-    let rects = signature
-        .1
-        .iter()
-        .flat_map(|k| tiles.shown[k].field.clearings().iter().copied())
+    // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
+    let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
+    let rects = landmarks
+        .map(landmark_clearing)
+        .chain(
+            signature
+                .1
+                .iter()
+                .flat_map(|k| tiles.shown[k].field.clearings().iter().copied()),
+        )
         .collect();
     let farms = signature
         .1
@@ -772,6 +778,19 @@ pub(super) fn paint_clearings(
         .collect();
     clearings.set_land(rects, farms, centre);
     *last = Some(signature);
+}
+
+/// The ground a landmark's pad takes in the paint: its footprint and its shoulder.
+pub(super) fn landmark_clearing(
+    l: &timefly_core::landmarks::Placed,
+) -> timefly_core::settlement::OrientedRect {
+    let shoulder = l.entry.ground.shoulder_m;
+    timefly_core::settlement::OrientedRect {
+        centre: l.centre.to_array(),
+        half: (l.half + shoulder).to_array(),
+        // `OrientedRect::to_local`'s first axis is the footprint's length axis.
+        yaw: (-l.axis.y).atan2(l.axis.x),
+    }
 }
 
 /// The streaming's set (in `PostUpdate`, before the anchors are placed).

@@ -772,3 +772,33 @@ fn regional_mesh_and_finish_indices_round_trip() {
         assert_eq!(Finish::ALL[finish as usize], finish);
     }
 }
+
+#[test]
+fn landmark_pads_clear_the_paint() {
+    // A pad's footprint and shoulder carry no field: the rect holds its corners and no more.
+    let spec = RegionSpec::new(
+        geo_to_render(latlon_to_geo(29.98, 31.13)),
+        timefly_core::deep_time::YearsBp(0.0),
+        7,
+    );
+    // The Sphinx's footprint is twice as long as wide and turned east: the rect turns with it.
+    for id in ["giza-khufu", "giza-sphinx"] {
+        let l = timefly_core::landmarks::for_region(&spec)
+            .into_iter()
+            .find(|l| l.entry.id == id)
+            .expect(id);
+        let rect = super::tiles::landmark_clearing(&l);
+        let reach = l.half + l.entry.ground.shoulder_m;
+        for (along, across, inside) in [
+            (reach.x - 1.0, reach.y - 1.0, true),
+            (-reach.x + 1.0, 0.0, true),
+            (reach.x + 1.0, 0.0, false),
+            (0.0, reach.y + 1.0, false),
+        ] {
+            let p = l.point(along, across);
+            let [u, v] = rect.to_local(p.x, p.y);
+            let held = u.abs() <= rect.half[0] && v.abs() <= rect.half[1];
+            assert_eq!(held, inside, "{id} {along} {across}: {u} {v}");
+        }
+    }
+}

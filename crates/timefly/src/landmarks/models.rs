@@ -3,7 +3,8 @@
 //!
 //! Model space: `+x` along the footprint's length axis, `+z` across it (the region frame's
 //! [`timefly_core::landmarks::Placed::point`] `across`), `+y` up from the footprint's base.
-//! Colours are vertex colours, generated, with no image files (O16).
+//! Colours are per part, generated, with no image files (O16); each colour draws as its own mesh
+//! and material ([`Model::meshes`]).
 
 use bevy::prelude::*;
 use serde_json::{Map, Value};
@@ -90,22 +91,22 @@ impl Model {
         })
     }
 
-    /// The parts as one flat-shaded, vertex-coloured mesh.
-    pub fn mesh(&self) -> Mesh {
-        let mut out: Option<Mesh> = None;
-        for (b, [r, g, bl]) in &self.parts {
+    /// The parts as flat-shaded meshes, one per colour (sRGB), in the order the colours first
+    /// appear. Each colour draws with its own material, whose emissive keeps the shade floor
+    /// the boats, birds and settlements keep: faces turned from the sun are not black.
+    pub fn meshes(&self) -> Vec<([u8; 3], Mesh)> {
+        let mut out: Vec<([u8; 3], Mesh)> = Vec::new();
+        for (b, colour) in &self.parts {
             if b.is_empty() {
                 continue;
             }
-            let mut m = b.mesh();
-            let value = Color::srgb_u8(*r, *g, *bl).to_linear().to_f32_array();
-            m.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![value; m.count_vertices()]);
-            match out.as_mut() {
-                Some(o) => o.merge(&m).expect("landmark parts share attributes"),
-                None => out = Some(m),
+            let m = b.mesh();
+            match out.iter_mut().find(|(c, _)| c == colour) {
+                Some((_, o)) => o.merge(&m).expect("landmark parts share attributes"),
+                None => out.push((*colour, m)),
             }
         }
-        out.unwrap_or_else(|| Builder::default().mesh())
+        out
     }
 }
 
@@ -445,8 +446,13 @@ mod tests {
                     assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
                     assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
                     assert!(!m.colliders.is_empty());
-                    let mesh = m.mesh();
-                    assert!(mesh.count_vertices() > 0);
+                    let meshes = m.meshes();
+                    assert!(!meshes.is_empty());
+                    assert!(meshes.iter().all(|(_, mesh)| mesh.count_vertices() > 0));
+                    // One mesh per colour.
+                    for (i, (c, _)) in meshes.iter().enumerate() {
+                        assert!(meshes[..i].iter().all(|(d, _)| d != c));
+                    }
                 }
             }
         }
