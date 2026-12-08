@@ -789,6 +789,7 @@ pub(super) fn paint_clearings(
             .iter()
             .flat_map(|s| wall_verges(&s.works, &s.grid, centre)),
     );
+    let verges = rects.len() - wandering;
     rects.extend(
         signature
             .1
@@ -800,7 +801,7 @@ pub(super) fn paint_clearings(
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();
-    clearings.set_land(rects, wandering, farms, centre);
+    clearings.set_land(rects, wandering, verges, farms, centre);
     *last = Some(signature);
 }
 

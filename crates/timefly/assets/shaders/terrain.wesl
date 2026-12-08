@@ -549,6 +549,8 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
 struct SettlementLand {
     cover: vec3<f32>, // village, field, lane
     strip: vec3<f32>, // across-lane distance, strip width, farm key
+    // A wall's verge (cells.w 2): crop parcels there turn to grass.
+    verge: f32,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -592,7 +594,11 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 swing = min(CLEARING_SWING_SHARE * wide, CLEARING_SWING_M)
                     * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu);
             }
-            land.cover.x = max(land.cover.x, clearing_fade(dist + wobble + swing));
+            if rect.cells.w == 2u {
+                land.verge = max(land.verge, clearing_fade(dist + wobble));
+            } else {
+                land.cover.x = max(land.cover.x, clearing_fade(dist + wobble + swing));
+            }
         } else {
             let lane = bitcast<f32>(rect.cells.z);
             let strip = bitcast<f32>(rect.cells.w);
@@ -1191,6 +1197,11 @@ fn paint(
     let district = settlement_clearing(xz);
     let land = district.cover;
     var lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
+    // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
+    // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
+    // instead bared the land's own ground: sand in Ningxia, forest floor at Badaling).
+    let verge = district.verge;
+    lu = vec4<f32>(lu.x * (1.0 - verge), lu.y + lu.x * verge, lu.zw);
     if (volcanic_at(params, xz) & 32u) != 0u {
         lu = vec4<f32>(0.0);
     }
