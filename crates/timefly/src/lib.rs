@@ -2,7 +2,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::window::{PresentMode, WindowResolution};
-use timefly_core::deep_time::YearsBp;
+use timefly_core::deep_time::{StopCatalog, YearsBp};
 
 mod airports;
 pub mod application;
@@ -84,7 +84,11 @@ use ui::GameUiPlugins;
 /// Reverse-DNS application ID, shared with `packaging/linux` and `packaging/flatpak`.
 pub const APP_ID: &str = "io.github.adsouza.TimeFly";
 
-const OPENING_AGE: YearsBp = YearsBp(65_000_000.0);
+/// The game opens at the stop nearest 12,000 years ago: the oldest cultural stop, 11,995 years
+/// ago (9970 BCE), which the time readout shows as "12 thousand years ago".
+fn opening_age() -> YearsBp {
+    StopCatalog::shipped().nearest(YearsBp(12_000.0))
+}
 
 /// The primary window for the launch arguments: `--window WxH` sets its size in logical pixels
 /// (bevy_winit creates a `LogicalSize`; the OS multiplies it by the display's scale factor),
@@ -358,7 +362,7 @@ pub fn app(session: &Session) -> App {
         None => args.region.is_none() && resumed.is_none(),
     };
     if bench.is_none() && uses_default_opening {
-        time::set_starting_age(&mut app, OPENING_AGE);
+        time::set_starting_age(&mut app, opening_age());
     }
     if let Some(store) = store {
         app.add_plugins(resume::ResumePlugin { store });
@@ -412,6 +416,18 @@ pub fn app(session: &Session) -> App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_game_opens_on_the_stop_nearest_12_ka() {
+        let age = opening_age();
+        assert_eq!(age, YearsBp(11_995.0));
+        assert!(
+            StopCatalog::shipped()
+                .stops()
+                .iter()
+                .any(|stop| stop.age == age)
+        );
+    }
 
     #[test]
     fn the_benches_take_precedence_in_order() {
