@@ -12,6 +12,9 @@ use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
 use std::collections::HashMap;
 
+mod grade;
+pub use grade::{GRID_PAD_TEXELS, Pad, grade, grade_pad, grade_with};
+
 /// The margin (m) round a landmark's footprint that stays clear of plants and houses.
 pub const LANDMARK_MARGIN_M: f64 = 2.0;
 /// The bucket side (m).
@@ -139,6 +142,9 @@ impl Works {
         })
     }
 }
+
+#[cfg(test)]
+mod grade_tests;
 
 #[cfg(test)]
 mod tests {

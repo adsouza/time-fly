@@ -479,7 +479,7 @@ pub(super) fn generate_until_cancelled(
             }
         }
     }
-    timefly_core::aviation::grade(&mut grid);
+    timefly_core::works::grade(&mut grid);
     times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
     drop(owned);
@@ -543,7 +543,7 @@ async fn run_budgeted(
         }
     }
     slice.record();
-    timefly_core::aviation::grade(&mut grid);
+    timefly_core::works::grade(&mut grid);
     stages.grid_bytes = grid.bytes();
     stages.slice_overruns = slice.overruns;
     *times

@@ -1,0 +1,139 @@
+//! The works grade (landmark plan D4, B6; Task 4): the one pass that bakes built works into the
+//! region grid, after the post pass, so that CPU collision and the GPU terrain read the same
+//! ground. Airport strips grade as they always have ([`crate::aviation::grade_strip`]); then
+//! landmark pads too large for the analytic ground features, two texels or more on both sides,
+//! flatten to their height and feather into the land over their shoulder. Later kinds join in
+//! D4's order: reclamation (sea to land), reservoirs (land to lake), pits, then large pads.
+//!
+//! Rivers and open water are never graded over: the reality checks of the water stay as they
+//! were (scope doc 2.1).
+
+use super::{Work, Works};
+use crate::aviation;
+use crate::landmarks::{GroundKind, Placed};
+use crate::region::grid::{Field, RegionGrid};
+use bevy_math::DVec2;
+
+/// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
+/// smaller than a texel.
+const MAX_GRADED_STEP_M: f64 = 320.0;
+/// The fewest texels a pad spans on its shorter side to be graded into the grid; smaller pads
+/// are the analytic ground features' (D4).
+pub const GRID_PAD_TEXELS: f64 = 2.0;
+
+/// Grade the region's works into its inner field.
+pub fn grade(grid: &mut RegionGrid) {
+    let works = Works::for_region(&grid.spec);
+    grade_with(&mut grid.inner, &works);
+}
+
+/// Grade `works` into `f`, strips first, in the order given.
+pub fn grade_with(f: &mut Field, works: &Works) {
+    let step = step_m(f);
+    if step > MAX_GRADED_STEP_M {
+        return;
+    }
+    for work in works.works() {
+        if let Work::Strip(s) = work {
+            aviation::grade_strip(f, s);
+        }
+    }
+    for pad in works.landmarks().filter_map(Pad::of) {
+        if pad.grid_graded(step) {
+            grade_pad(f, &pad, step);
+        }
+    }
+}
+
+fn step_m(f: &Field) -> f64 {
+    f.size_m / f64::from(f.res() - 1)
+}
+
+/// A pad to grade: a landmark's footprint (region-local, as [`Placed`]) and its ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pad {
+    pub centre: DVec2,
+    /// The unit length axis.
+    pub axis: DVec2,
+    /// Half the length and width (m).
+    pub half: DVec2,
+    /// The feather band (m) outside the footprint.
+    pub shoulder_m: f64,
+    /// The surveyed height (m), if any; otherwise the ground under the footprint decides.
+    pub height_m: Option<f64>,
+}
+
+impl Pad {
+    /// The pad of a landmark whose ground is a pad.
+    pub fn of(l: &Placed) -> Option<Pad> {
+        (l.entry.ground.kind == GroundKind::Pad).then_some(Pad {
+            centre: l.centre,
+            axis: l.axis,
+            half: l.half,
+            shoulder_m: l.entry.ground.shoulder_m,
+            height_m: l.entry.ground.height_m,
+        })
+    }
+
+    /// Whether the grid grade, rather than the analytic ground features, flattens the pad at
+    /// texel size `step` (m): [`GRID_PAD_TEXELS`] or more on its shorter side.
+    pub fn grid_graded(&self, step: f64) -> bool {
+        2.0 * self.half.min_element() >= GRID_PAD_TEXELS * step
+    }
+
+    /// How far outside the footprint (m) region-local `p` lies; 0 inside.
+    pub fn outside(&self, p: DVec2) -> f64 {
+        let d = p - self.centre;
+        let q = DVec2::new(d.dot(self.axis).abs(), d.dot(self.axis.perp()).abs()) - self.half;
+        q.max(DVec2::ZERO).length()
+    }
+}
+
+/// Flatten `pad`'s footprint to its height and feather it out over its shoulder plus a texel,
+/// so the blend shows at the grid's resolution. Without a surveyed height, the mean of the dry
+/// ground inside the footprint decides. Trees inside the footprint go; rivers and water stay.
+pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
+    let n = f.res() as usize;
+    let feather = pad.shoulder_m + step;
+    let reach = pad.half.length() + feather;
+    let size = f.size_m;
+    let idx = |v: f64| ((v + size / 2.0) / step).clamp(0.0, (n - 1) as f64) as usize;
+    let (lo, hi) = (pad.centre - reach, pad.centre + reach);
+    let texels = || {
+        (idx(lo.y)..=idx(hi.y)).flat_map(move |row| (idx(lo.x)..=idx(hi.x)).map(move |c| (row, c)))
+    };
+    let dry = |f: &Field, i: usize| !f.is_river(i) && f.elevation_m()[i] > f.water_level_m()[i];
+    let height = match pad.height_m {
+        Some(h) => h as f32,
+        None => {
+            let (mut sum, mut count) = (0.0f64, 0u32);
+            for (row, col) in texels() {
+                let i = row * n + col;
+                let (x, z) = f.local_of(row as u32, col as u32);
+                if dry(f, i) && pad.outside(DVec2::new(x, z)) == 0.0 {
+                    sum += f64::from(f.elevation_m()[i]);
+                    count += 1;
+                }
+            }
+            if count == 0 {
+                return;
+            }
+            (sum / f64::from(count)) as f32
+        }
+    };
+    for (row, col) in texels() {
+        let i = row * n + col;
+        let (x, z) = f.local_of(row as u32, col as u32);
+        let d = pad.outside(DVec2::new(x, z));
+        if d >= feather || !dry(f, i) {
+            continue;
+        }
+        let t = (1.0 - d / feather) as f32;
+        let w = t * t * (3.0 - 2.0 * t);
+        let h = f.elevation_m()[i];
+        f.elevation_m_mut()[i] = h + (height - h) * w;
+        if d == 0.0 {
+            f.ecology_mut()[i][3] = 0;
+        }
+    }
+}
