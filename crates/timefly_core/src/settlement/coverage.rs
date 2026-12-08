@@ -12,7 +12,8 @@
 //! - **Tiers.** A camp is always built from the camps family, whatever the band's entry: the
 //!   entry is what a hamlet, village or town builds. In the band from 1500 CE, a market town or
 //!   town where the style rules give modern blocks ([`super::styles::REGION_ERA_STYLES`]) builds
-//!   from the modern family.
+//!   from the modern family. From 1950 the villages of the timber-and-thatch rows build modern
+//!   houses too ([`MODERN_VILLAGES_FROM`]).
 //!
 //! `docs/testing/m5/coverage.md` is the readable table, written from this one.
 
@@ -327,8 +328,31 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
             "modern"
         };
     }
-    row_family(geo, age)
+    let row = row_family(geo, age);
+    if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
+        return if age.0 <= super::styles::METRO_FROM {
+            "metro"
+        } else {
+            "modern"
+        };
+    }
+    row
 }
+
+/// From 1950 (game years before present), when the timber-and-thatch family's era ends, a
+/// hamlet or village (any site the town rule above leaves) whose row builds with one of
+/// [`MODERN_VILLAGE_ROWS`] builds modern houses
+/// instead: the modern family's porch houses, and from
+/// [`METRO_FROM`](super::styles::METRO_FROM) the present-day family's suburban houses in their
+/// gardens (owner's Natick bug shot, 2026-12-06: present-day Massachusetts drawn as thatched
+/// cottages of wattle and daub).
+pub const MODERN_VILLAGES_FROM: f64 = 76.0;
+
+/// The rows whose villages build modern houses from [`MODERN_VILLAGES_FROM`]: Europe, North
+/// America, Australia, southern Chile and northern Eurasia, where houses of brick and frame
+/// under tile, slate or shingle had replaced thatched cottages by then. Elsewhere rural
+/// building keeps its own family.
+pub const MODERN_VILLAGE_ROWS: [&str; 1] = ["european-timber"];
 
 /// The families whose people live in camps: a camp in a band one of these names builds with
 /// it (the herders' yurts, the Arctic's tents and winter houses), not the foragers' camps.
@@ -2490,12 +2514,26 @@ mod tests {
             at(35.0, 135.8, -900.0, Tier::Village, Style::Wards),
             "chinese-earth-timber"
         );
-        // A modern town builds modern blocks; its villages keep the band's family.
-        assert_eq!(at(51.5, -0.1, -1950.0, Tier::Town, Style::Modern), "modern");
+        // A modern town builds modern blocks; its villages keep the band's family until 1950,
+        // then build modern houses where that family is timber and thatch (Natick, today:
+        // suburban houses), but not where rural building kept its own (the Nile delta).
+        assert_eq!(at(51.5, -0.1, -1900.0, Tier::Town, Style::Modern), "modern");
         assert_eq!(at(51.5, -0.1, -2000.0, Tier::Town, Style::Metro), "metro");
         assert_eq!(
-            at(51.5, -0.1, -1950.0, Tier::Village, Style::Grid),
+            at(51.5, -0.1, -1900.0, Tier::Village, Style::Grid),
             "european-timber"
+        );
+        assert_eq!(
+            at(51.5, -0.1, -1955.0, Tier::Village, Style::Grid),
+            "modern"
+        );
+        assert_eq!(
+            at(42.26, -71.37, -2025.0, Tier::Hamlet, Style::Colonial),
+            "metro"
+        );
+        assert_eq!(
+            at(30.9, 31.0, -2025.0, Tier::Village, Style::Grid),
+            "egyptian-mud-brick"
         );
         // Mid-Pacific, in no region: camps.
         assert_eq!(

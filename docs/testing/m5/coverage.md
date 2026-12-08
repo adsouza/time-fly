@@ -38,7 +38,10 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
 - **Modern towns.** In the band from 1500 CE, a market town or town where the style rules give
   modern blocks (`REGION_ERA_STYLES`: Europe from 1850, North America and Australia from 1880,
   most of the rest from 1950) builds from the modern family, and from 1970 (`Style::Metro`)
-  from the present-day family's towers, flats and suburbs; villages keep the band's family.
+  from the present-day family's towers, flats and suburbs; villages keep the band's family,
+  except that from 1950, where it is timber and thatch (`coverage::MODERN_VILLAGE_ROWS`: Europe,
+  North America, Australia, southern Chile, northern Eurasia), they build the modern family's
+  houses, and from 1970 the present-day family's suburban houses.
 - **One family per combination.** A band of five centuries in a region the size of a continent
   hides variety, and the notes say where. The known compromises: South Asia's wet south and
   east built in timber and thatch, not the Indus family's mud brick; the Amazon's forest villages
