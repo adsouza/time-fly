@@ -18,7 +18,7 @@ pyramids) has one entry per structure, all with that rank.
 | `tier` | Close-up detail (ruling L1): 1 for ranks 1–41, 2 otherwise |
 | `kind` | `surveyed` (traced from a survey or plan) or `schematic` (from published sizes) |
 | `part_of` | Optional: the entry whose scene this structure belongs to (Giza's queens' pyramids to Khufu's and Menkaure's). Drawn and reserved as its own entry, but not captioned on its own |
-| `precinct` | Optional: open ground round the scene, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. No field or painted canopy lies on it; houses may |
+| `precinct` | Optional: open ground round the scene, `anchor`, `rect` and `yaw_deg` as above, with its `sources`. No field, painted canopy or house lies on it |
 | `stages` | In date order. `from` is the calendar year it starts (negative BCE, no year zero); `state` is what happened then; `model` and `params` pick the shell's generator; `caption` is the stage phrase after the name (ruling L3); `sources` cite every number |
 
 A stage lasts until the next one starts. The game shows a landmark at a stop in the stage that

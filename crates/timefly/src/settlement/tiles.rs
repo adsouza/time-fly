@@ -484,7 +484,7 @@ impl TileJob {
                 {
                     if std::iter::once(b.footprint.centre)
                         .chain(b.footprint.corners())
-                        .any(|[x, z]| source.works.reserved(x, z))
+                        .any(|[x, z]| source.works.reserved(x, z) || source.works.in_precinct(x, z))
                     {
                         continue;
                     }
