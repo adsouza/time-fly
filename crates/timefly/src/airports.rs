@@ -11,7 +11,10 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::{
-    aviation::{self, Flight, Model, Strip},
+    aviation::{
+        self, Airframe, Airport, DAY, DaySchedule, Engines, Flight, Gear, Model, Strip, Tail, Wake,
+        Wing,
+    },
     flight::obstacles::Obstacle,
     region::grid::RegionGrid,
     terrain::curvature_drop_m,
@@ -28,211 +31,471 @@ impl Plugin for AirportsPlugin {
     }
 }
 
+/// A flat slab between a root and a tip edge, `thick` across `up`. Edges run
+/// back from their leading points along -X by their chords.
+fn panel(b: &mut Builder, root: Vec3, tip: Vec3, chords: (f32, f32), thick: f32, up: Vec3) {
+    let c = [
+        root,
+        root - Vec3::X * chords.0,
+        tip - Vec3::X * chords.1,
+        tip,
+    ];
+    let lo = c.map(|p| p - up * thick / 2.);
+    let hi = c.map(|p| p + up * thick / 2.);
+    b.add(&lo, &[[0, 1, 2], [0, 2, 3]]);
+    b.add(&hi, &[[0, 2, 1], [0, 3, 2]]);
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        b.add(&[lo[i], lo[j], hi[j], hi[i]], &[[0, 1, 2], [0, 2, 3]]);
+    }
+}
+/// Height of the fuselage axis above the wheels, floats or waterline.
+fn axis_height(a: &Airframe) -> f32 {
+    let r = a.diameter as f32 / 2.;
+    r + match a.gear {
+        Gear::Tailwheel => 0.9,
+        Gear::Floats => 1.6,
+        Gear::Hull => -0.6 * r,
+        Gear::Tricycle if a.wing == Wing::High => 0.25 * r + 0.3,
+        // Concorde stood tall on long legs for its nose-up landing.
+        Gear::Tricycle if a.wing == Wing::Delta => 1.2 * r + 0.9,
+        Gear::Tricycle => 0.42 * r + 0.25,
+    }
+}
+fn is_jet(a: &Airframe) -> bool {
+    a.prop == 0.
+}
+/// Leading edge of the main wing at its root, and its height.
+fn wing_root(a: &Airframe) -> (f32, f32) {
+    let (l, r, h) = (a.length as f32, a.diameter as f32 / 2., axis_height(a));
+    let x = if is_jet(a) { 0.1 * l } else { 0.22 * l };
+    let y = match a.wing {
+        Wing::Low | Wing::Delta => h - 0.62 * r,
+        Wing::High => h + 0.85 * r,
+        Wing::Parasol => h + r + 0.7,
+        Wing::Biplane => h + r + 0.9,
+    };
+    (x, y)
+}
+fn wing_chords(a: &Airframe) -> (f32, f32) {
+    let (l, w) = (a.length as f32, a.span as f32);
+    if is_jet(a) {
+        (l * 0.17, l * 0.05)
+    } else {
+        (w / 7., w / 10.)
+    }
+}
+/// Leading-edge point of the wing `f` of the way to the tip on `side`.
+fn wing_at(a: &Airframe, f: f32, side: f32) -> Vec3 {
+    let (x, y) = wing_root(a);
+    let half = a.span as f32 / 2.;
+    let back = (a.sweep as f32).to_radians().tan() * half * f;
+    let dihedral = if is_jet(a) { 0.05 } else { 0.02 };
+    Vec3::new(x - back, y + dihedral * half * f, side * half * f)
+}
+/// Propeller hubs, in model space.
+fn propellers(a: &Airframe) -> Vec<Vec3> {
+    let (l, h) = (a.length as f32, axis_height(a));
+    let nose = Vec3::new(0.5 * l + 0.25, h, 0.);
+    let wing = |f: f32, side: f32| {
+        let p = wing_at(a, f, side);
+        let drop = match a.wing {
+            Wing::High => -0.45 * a.prop as f32,
+            Wing::Biplane => -0.8,
+            _ => 0.,
+        };
+        Vec3::new(p.x + 0.35 * a.prop as f32 + 0.6, p.y + drop, p.z)
+    };
+    match a.engines {
+        Engines::Nose => vec![nose],
+        Engines::Trimotor => vec![nose, wing(0.26, -1.), wing(0.26, 1.)],
+        Engines::WingProps(4) => [0.3, 0.55]
+            .into_iter()
+            .flat_map(|f| [wing(f, -1.), wing(f, 1.)])
+            .collect(),
+        Engines::WingProps(_) => {
+            let f = (a.diameter as f32 / 2. + a.prop as f32 * 0.6) / (a.span as f32 / 2.);
+            vec![wing(f, -1.), wing(f, 1.)]
+        }
+        _ => vec![],
+    }
+}
+
 fn aircraft(model: Model, gear: bool) -> Mesh {
-    let (l, w) = model.size();
-    let (l, w) = (l as f32, w as f32);
-    let mut white = Builder::default();
+    let a = model.airframe();
+    let (l, w, d) = (a.length as f32, a.span as f32, a.diameter as f32);
+    let r = d / 2.;
+    let h = axis_height(&a);
+    let jet = is_jet(&a);
+    let mut body = Builder::default();
     let mut paint = Builder::default();
     let mut dark = Builder::default();
     let mut metal = Builder::default();
-    let prop = matches!(
-        model,
-        Model::Biplane
-            | Model::RyanM1
-            | Model::FordTrimotor
-            | Model::W10
-            | Model::Prop
-            | Model::Float
-    );
-    let radius = l * if model == Model::Concorde {
-        0.024
-    } else if prop {
-        0.064
-    } else if model == Model::Jet {
-        0.052
-    } else {
-        0.044
-    };
-    let h = radius * 1.91;
-    let wing = if prop { h + radius } else { h - radius * 0.58 };
+    // Fuselage: a rounded nose, a long barrel and an upswept tail cone.
+    let tall = if a.deck >= 1. { 1.18 } else { 1. };
+    let nose = if a.wing == Wing::Delta { 0.02 } else { 0.12 };
+    let barrel = if jet { 0.4 } else { 0.3 };
     profile(
-        &mut white,
+        &mut body,
         &[
-            [-0.5 * l, h + radius, 0.06 * radius, 0.08 * radius],
-            [-0.32 * l, h, radius, radius],
-            [0.36 * l, h, radius, radius],
-            [0.45 * l, h, radius * 0.76, radius * 0.8],
-            [0.5 * l, h - radius * 0.2, 0.13 * radius, 0.18 * radius],
+            [0.5 * l, h - 0.15 * r, nose * r, nose * r],
+            [(0.5 - 0.05) * l, h - 0.05 * r, 0.62 * r * tall, 0.62 * r],
+            [barrel * l, h, r * tall, r],
+            [-0.26 * l, h + (tall - 1.) * r, r * tall, r],
+            [-0.5 * l, h + 0.7 * r, 0.14 * r, 0.1 * r],
         ],
         0.,
     );
-    if model == Model::Jumbo {
+    if a.deck > 0. && a.deck < 1. {
+        let half = a.deck as f32 * l / 2.;
         oval(
-            &mut white,
-            Vec3::new(l * 0.274, h + radius * 0.71, 0.),
-            Vec3::new(l * 0.17, radius * 0.76, radius * 0.81),
+            &mut body,
+            Vec3::new(0.45 * l - half, h + 0.7 * r, 0.),
+            Vec3::new(half, 0.78 * r, 0.8 * r),
+        );
+    }
+    if a.gear == Gear::Hull {
+        oval(
+            &mut paint,
+            Vec3::new(0.05 * l, h - 0.55 * r, 0.),
+            Vec3::new(0.42 * l, 0.5 * r, 0.9 * r),
         );
     }
     oval(
         &mut dark,
-        Vec3::new(0.425 * l, h + radius * 0.4, 0.),
-        Vec3::new(0.04 * l, 0.34 * radius, 0.87 * radius),
+        Vec3::new(0.44 * l, h + 0.35 * r, 0.),
+        Vec3::new(0.035 * l, 0.3 * r, 0.86 * r),
     );
-    let fin = Vec3::new(-0.40 * l, h + l * 0.105, 0.);
-    paint.cuboid(
-        fin,
-        Vec3::new(l * 0.11, l * 0.22, radius * 0.2),
-        Quat::from_rotation_z(0.44),
-    );
+    // Windows and a cheatline in the period scheme's colour.
+    let rows: &[f32] = if a.deck >= 1. { &[0.15, 0.85] } else { &[0.22] };
     for side in [-1., 1.] {
-        for (x, y, span, chord, sweep) in [
-            (
-                0.06 * l,
-                wing,
-                w * 0.5,
-                l * 0.18,
-                if prop { 0.02 } else { 0.42 },
-            ),
-            (
-                -0.41 * l,
-                if model == Model::Classic {
-                    h + 0.2 * l
-                } else {
-                    h + radius
-                },
-                w * 0.19,
-                l * 0.09,
-                0.35,
-            ),
-        ] {
-            if model == Model::Concorde {
-                if span > w * 0.3 {
-                    let a = Vec3::new(l * 0.31, wing, 0.);
-                    let b = Vec3::new(-l * 0.38, wing, side * span);
-                    let c = Vec3::new(-l * 0.39, wing, 0.);
-                    white.add(&[a, b, c], &[[0, 1, 2]]);
+        if l > 12. {
+            for &row in rows {
+                let mut x = -0.28 * l;
+                while x < 0.38 * l {
+                    dark.cuboid(
+                        Vec3::new(x, h + row * r * tall, side * r * 0.97),
+                        Vec3::new(0.32, 0.34, 0.12),
+                        Quat::IDENTITY,
+                    );
+                    x += if jet { 0.86 } else { 1.4 };
                 }
-                continue;
             }
-            let tip = x - span * sweep;
-            let z = side * span;
-            let corners = [
-                Vec3::new(x - chord, y, 0.),
-                Vec3::new(x + chord * 0.52, y, 0.),
-                Vec3::new(tip + 0.22 * chord, y + span * 0.05, z),
-                Vec3::new(tip - 0.24 * chord, y + span * 0.05, z),
-            ];
-            let top = corners.map(|p| p + Vec3::Y * radius * 0.14);
-            metal.add(&corners, &[[0, 1, 2], [0, 2, 3]]);
-            metal.add(&top, &[[0, 1, 2], [0, 2, 3]]);
-            for i in 0..4 {
-                let j = (i + 1) % 4;
-                metal.add(
-                    &[corners[i], corners[j], top[j], top[i]],
-                    &[[0, 1, 2], [0, 2, 3]],
-                );
-            }
-        }
-        if matches!(model, Model::Biplane | Model::W10) {
-            white.cuboid(
-                Vec3::new(0., h - radius, side * w * 0.22),
-                Vec3::new(1.7, 0.14, w * 0.44),
-                Quat::IDENTITY,
-            );
-            dark.prism(
-                Vec3::new(0., h - radius, side * w * 0.34),
-                Vec3::new(0., wing + 0.25, side * w * 0.34),
-                0.055,
-            );
-        }
-        for i in 0..(l * 0.73) as usize {
-            dark.cuboid(
-                Vec3::new(
-                    -0.29 * l + i as f32 * 0.86,
-                    h + radius * 0.22,
-                    side * radius * 0.95,
-                ),
-                Vec3::new(0.34, 0.36, 0.14),
+            paint.cuboid(
+                Vec3::new(0.04 * l, h - 0.12 * r, side * r * 0.985),
+                Vec3::new(0.7 * l, 0.16 * r, 0.06),
                 Quat::IDENTITY,
             );
         }
-        if model == Model::Float {
-            oval(
-                &mut paint,
-                Vec3::new(0., 0.24, side * 1.3),
-                Vec3::new(3.4, 0.3, 0.34),
-            );
-            metal.prism(Vec3::new(0., 0.3, side * 1.3), Vec3::new(0., h, 0.), 0.1);
-        } else if gear || prop {
-            for (x, z) in [(-l * 0.09, side * w * 0.067), (l * 0.33, side * 0.008 * l)] {
-                let wheel = radius * 0.22;
-                metal.prism(Vec3::new(x, h, z), Vec3::new(x, wheel, z), wheel * 0.28);
-                oval(
-                    &mut dark,
-                    Vec3::new(x, wheel, z),
-                    Vec3::new(wheel, wheel, wheel * 0.6),
+    }
+    // Fin and tailplane.
+    let fin_root = Vec3::new(if jet { -0.3 } else { -0.36 } * l, h + 0.6 * r * tall, 0.);
+    let fin_height = if jet { 0.17 * l } else { 0.12 * l + 0.6 };
+    let fin_sweep = if jet { 0.65 } else { 0.25 };
+    let fin_tip = fin_root + Vec3::new(-fin_height * fin_sweep, fin_height, 0.);
+    let fin_chord = if jet { 0.15 * l } else { 0.12 * l };
+    if a.wing == Wing::Delta {
+        panel(
+            &mut paint,
+            fin_root + Vec3::X * 0.05 * l,
+            fin_tip,
+            (0.18 * l, 0.05 * l),
+            0.25,
+            Vec3::Z,
+        );
+    } else {
+        panel(
+            &mut paint,
+            fin_root,
+            fin_tip,
+            (fin_chord, fin_chord * 0.55),
+            (0.06 * r).max(0.12),
+            Vec3::Z,
+        );
+        let (tail_y, tail_x) = match a.tail {
+            Tail::T => (fin_tip.y, fin_tip.x + 0.02 * l),
+            Tail::Low => (h + 0.25 * r, -0.4 * l),
+        };
+        let tail_span = if jet { 0.36 * w } else { 0.34 * w };
+        let tail_chord = if jet { 0.1 * l } else { 0.11 * l };
+        for side in [-1., 1.] {
+            let root = Vec3::new(tail_x, tail_y, 0.);
+            let back = if jet { 0.45 } else { 0.1 };
+            let tip = root
+                + Vec3::new(
+                    -tail_span / 2. * back,
+                    0.02 * tail_span,
+                    side * tail_span / 2.,
                 );
-            }
+            panel(
+                &mut metal,
+                root,
+                tip,
+                (tail_chord, tail_chord * 0.45),
+                0.12,
+                Vec3::Y,
+            );
         }
-        if matches!(model, Model::Biplane | Model::RyanM1) {
+    }
+    // Wings.
+    let mut wings = Builder::default();
+    let (root_chord, tip_chord) = wing_chords(&a);
+    let thick = (0.1 * r).max(0.12);
+    for side in [-1., 1.] {
+        if a.wing == Wing::Delta {
+            let apex = Vec3::new(0.3 * l, h - 0.6 * r, 0.);
+            let tip = Vec3::new(-0.36 * l, h - 0.6 * r, side * w / 2.);
+            let tail = Vec3::new(-0.42 * l, h - 0.6 * r, 0.);
+            metal.add(&[apex, tip, tail], &[[0, 1, 2], [0, 2, 1]]);
             continue;
         }
-        for index in 0..if matches!(model, Model::Jumbo | Model::Concorde) {
-            2
-        } else {
-            1
-        } {
-            let rear = model == Model::Classic;
-            let z = if model == Model::Concorde {
-                3.3 + index as f32 * 1.65
-            } else if rear {
-                radius * 1.45
-            } else {
-                w * (0.18 + index as f32 * 0.14)
-            };
-            let x = if model == Model::Concorde {
-                -l * 0.24
-            } else if rear {
-                -l * 0.3
-            } else {
-                l * 0.14 - z * if prop { 0. } else { 0.42 }
-            };
-            let y = if rear || prop { h } else { radius * 0.8 };
-            let r = radius * if prop { 0.38 } else { 0.5 };
-            paint.prism(
-                Vec3::new(x - l * 0.08, y, side * z),
-                Vec3::new(x + 0.04 * l, y, side * z),
-                r,
-            );
-            dark.prism(
-                Vec3::new(x + l * 0.04, y, side * z),
-                Vec3::new(x + l * 0.042, y, side * z),
-                r * 0.8,
+        let root = wing_at(&a, 0., side);
+        let tip = wing_at(&a, 1., side);
+        panel(
+            &mut wings,
+            root,
+            tip,
+            (root_chord, tip_chord),
+            thick,
+            Vec3::Y,
+        );
+        if a.winglets {
+            let up = tip + Vec3::new(-0.3 * tip_chord, 0.06 * w, side * 0.01 * w);
+            panel(
+                &mut paint,
+                tip,
+                up,
+                (tip_chord, tip_chord * 0.5),
+                0.1,
+                Vec3::Z,
             );
         }
+        match a.wing {
+            Wing::Biplane => {
+                let lower = |f: f32| wing_at(&a, f, side) - Vec3::Y * (h + r + 0.9 - (h - 0.7 * r));
+                panel(
+                    &mut wings,
+                    lower(0.),
+                    lower(0.92),
+                    (root_chord, tip_chord),
+                    thick,
+                    Vec3::Y,
+                );
+                for f in [0.35, 0.7] {
+                    let top = wing_at(&a, f, side) - Vec3::X * root_chord * 0.4;
+                    let bottom = lower(f) - Vec3::X * root_chord * 0.4;
+                    dark.prism(bottom, top, 0.06);
+                }
+            }
+            Wing::Parasol => {
+                for x in [0., -root_chord * 0.6] {
+                    let top = wing_at(&a, 0.12, side) + Vec3::X * x;
+                    dark.prism(Vec3::new(top.x, h + r * 0.9, side * r * 0.6), top, 0.06);
+                }
+            }
+            Wing::High if !jet && w < 24. => {
+                // Light and older high wings are braced by a strut.
+                let top = wing_at(&a, 0.5, side) - Vec3::X * root_chord * 0.5;
+                dark.prism(Vec3::new(top.x, h - 0.7 * r, side * r * 0.9), top, 0.07);
+            }
+            _ => {}
+        }
     }
-    if model == Model::Classic {
-        paint.prism(fin, fin + Vec3::new(l * 0.08, 0., 0.), radius * 0.46);
+    // Engines.
+    let pod = |b: &mut Builder, dk: &mut Builder, centre: Vec3, radius: f32, length: f32| {
+        b.prism(
+            centre - Vec3::X * length / 2.,
+            centre + Vec3::X * length / 2.,
+            radius,
+        );
+        dk.prism(
+            centre + Vec3::X * length / 2.,
+            centre + Vec3::X * (length / 2. + 0.05),
+            radius * 0.82,
+        );
+    };
+    match a.engines {
+        Engines::WingJets(_) | Engines::WingAndFin if a.wing != Wing::Delta => {
+            let rn = if model == Model::B737Original {
+                0.3 * r
+            } else if a.engines == Engines::WingJets(4) {
+                0.42 * r
+            } else {
+                0.5 * r
+            };
+            let stations: &[f32] = if matches!(a.engines, Engines::WingJets(4)) {
+                &[0.4, 0.7]
+            } else {
+                &[0.34]
+            };
+            for side in [-1., 1.] {
+                for &f in stations {
+                    let le = wing_at(&a, f, side);
+                    let length = 3.6 * rn;
+                    let c = Vec3::new(le.x + 0.15 * length, le.y - rn * 0.8, le.z);
+                    pod(&mut paint, &mut dark, c, rn, length);
+                    metal.prism(
+                        c + Vec3::Y * rn * 0.6,
+                        le - Vec3::X * 0.2 * root_chord,
+                        0.25,
+                    );
+                }
+            }
+            if a.engines == Engines::WingAndFin {
+                let c = Vec3::new(-0.39 * l, h + r + 1.1 * rn, 0.);
+                pod(&mut paint, &mut dark, c, rn * 0.95, 3.6 * rn);
+            }
+        }
+        Engines::WingJets(_) | Engines::WingAndFin => {
+            // Concorde's paired nacelles under the delta.
+            for side in [-1., 1.] {
+                paint.cuboid(
+                    Vec3::new(-0.22 * l, h - 0.62 * r - 0.7, side * (r + 1.9)),
+                    Vec3::new(0.18 * l, 1.3, 2.6),
+                    Quat::IDENTITY,
+                );
+            }
+        }
+        Engines::Rear(n) => {
+            let rn = 0.4 * r;
+            let x = -0.3 * l;
+            for side in [-1., 1.] {
+                let pairs: &[f32] = if n == 4 { &[-1.05, 1.05] } else { &[0.] };
+                for &dy in pairs {
+                    let c = Vec3::new(x, h + 0.3 * r + dy * rn, side * (r + rn * 1.15));
+                    pod(&mut paint, &mut dark, c, rn, 3.8 * rn);
+                    metal.prism(
+                        c - Vec3::Z * side * rn,
+                        c - Vec3::Z * side * (rn + 0.4 * r),
+                        0.2,
+                    );
+                }
+            }
+            if n == 3 {
+                pod(
+                    &mut paint,
+                    &mut dark,
+                    Vec3::new(x - 0.02 * l, h + r * tall + rn * 0.4, 0.),
+                    rn * 0.85,
+                    3.4 * rn,
+                );
+            }
+        }
+        Engines::Nose | Engines::Trimotor | Engines::WingProps(_) => {
+            for (i, hub) in propellers(&a).into_iter().enumerate() {
+                if i == 0 && matches!(a.engines, Engines::Nose | Engines::Trimotor) {
+                    // The nose engine is the front of the fuselage.
+                    continue;
+                }
+                let nacelle = 0.07 * a.prop as f32 + 0.35;
+                let length = (0.09 * l).max(1.6);
+                pod(
+                    &mut paint,
+                    &mut dark,
+                    hub - Vec3::X * (length / 2. + 0.15),
+                    nacelle,
+                    length,
+                );
+            }
+            if matches!(a.engines, Engines::Nose | Engines::Trimotor) {
+                dark.prism(
+                    Vec3::new(0.5 * l, h - 0.15 * r, 0.),
+                    Vec3::new(0.5 * l + 0.25, h - 0.15 * r, 0.),
+                    0.18,
+                );
+            }
+        }
+    }
+    // Undercarriage, floats or hull floats.
+    let fixed =
+        matches!(a.gear, Gear::Tailwheel) || matches!(model, Model::Cessna172 | Model::Caravan);
+    match a.gear {
+        Gear::Floats => {
+            for side in [-1., 1.] {
+                let z = side * (0.12 * w).max(1.3);
+                oval(
+                    &mut paint,
+                    Vec3::new(0.03 * l, 0.35, z),
+                    Vec3::new(0.38 * l, 0.35, 0.38),
+                );
+                for x in [0.15 * l, -0.08 * l] {
+                    dark.prism(
+                        Vec3::new(x, 0.6, z),
+                        Vec3::new(x, h - 0.8 * r, side * r * 0.6),
+                        0.07,
+                    );
+                }
+            }
+        }
+        Gear::Hull => {
+            for side in [-1., 1.] {
+                let tip = wing_at(&a, 0.8, side);
+                oval(
+                    &mut paint,
+                    Vec3::new(tip.x - 0.5, 0.25, tip.z),
+                    Vec3::new(1.2, 0.3, 0.3),
+                );
+                dark.prism(
+                    Vec3::new(tip.x - 0.5, 0.4, tip.z),
+                    tip - Vec3::X * 0.5,
+                    0.05,
+                );
+            }
+        }
+        _ if gear || fixed => {
+            let wheel = ((h - r) * 0.42).clamp(0.25, 0.75);
+            let (main_x, front_x, track) = if a.gear == Gear::Tailwheel {
+                (0.2 * l, -0.46 * l, (0.11 * w).max(1.1))
+            } else if a.wing == Wing::High {
+                (-0.02 * l, 0.36 * l, 0.95 * r)
+            } else {
+                (-0.04 * l, 0.38 * l, (0.09 * w).max(r * 0.8))
+            };
+            for side in [-1., 1.] {
+                let z = side * track;
+                metal.prism(
+                    Vec3::new(main_x, h - 0.8 * r, z * 0.6),
+                    Vec3::new(main_x, wheel, z),
+                    wheel * 0.25,
+                );
+                oval(
+                    &mut dark,
+                    Vec3::new(main_x, wheel, z),
+                    Vec3::new(wheel, wheel, wheel * 0.6),
+                );
+                if a.wake >= Wake::Heavy {
+                    oval(
+                        &mut dark,
+                        Vec3::new(main_x - 2.5 * wheel, wheel, z),
+                        Vec3::new(wheel, wheel, wheel * 0.6),
+                    );
+                }
+            }
+            let small = wheel * if a.gear == Gear::Tailwheel { 0.45 } else { 0.8 };
+            let y = if a.gear == Gear::Tailwheel {
+                h + 0.4 * r
+            } else {
+                h - 0.8 * r
+            };
+            metal.prism(
+                Vec3::new(front_x, y, 0.),
+                Vec3::new(front_x, small, 0.),
+                small * 0.25,
+            );
+            oval(
+                &mut dark,
+                Vec3::new(front_x, small, 0.),
+                Vec3::new(small, small, small * 0.6),
+            );
+        }
+        _ => {}
     }
     coloured_mesh([
-        (
-            white,
-            if model == Model::Biplane {
-                [214, 173, 101]
-            } else {
-                [233, 235, 229]
-            },
-        ),
-        (
-            paint,
-            if model == Model::Jumbo {
-                [165, 43, 40]
-            } else {
-                [29, 72, 115]
-            },
-        ),
+        (body, a.body),
+        (paint, a.paint),
         (dark, [30, 40, 46]),
         (metal, [172, 179, 180]),
+        (wings, if jet { [172, 179, 180] } else { a.body }),
     ])
 }
 fn buildings(r: &Strip) -> (f32, f32, f32) {
@@ -407,8 +670,10 @@ fn pavement(r: &Strip) -> Mesh {
 #[derive(Default)]
 struct Scene {
     grid: Weak<RegionGrid>,
-    strips: Vec<Strip>,
-    ground: HashMap<usize, Entity>,
+    airports: Vec<Airport>,
+    /// Each nearby airport's schedules for the days around now.
+    schedules: HashMap<(usize, i64), DaySchedule>,
+    ground: HashMap<(usize, usize), Entity>,
     planes: HashMap<(usize, i64), Entity>,
     rotor: Option<Handle<Mesh>>,
     fleet: HashMap<(Model, bool), Handle<Mesh>>,
@@ -423,15 +688,20 @@ fn propeller() -> Mesh {
 }
 /// Occupied gates are separate from moving aircraft. Stable negative keys
 /// keep the same models as the camera leaves and returns.
-fn stands(r: &Strip) -> Vec<Flight> {
+fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
     let mut planes = Vec::new();
     if !r.primary || r.surface == 2 {
         return planes;
     }
-    let mut park = |x: f32, z: f32, side: f64, model: Model| {
+    let mut park = |x: f32, z: f32, side: f64, wide: bool| {
+        let index = planes.len() as u64;
+        let Some(model) = airport.parked(index, wide) else {
+            return;
+        };
         let p = r.point(x as f64, z as f64);
         planes.push(Flight {
-            slot: i64::MIN + planes.len() as i64,
+            slot: i64::MIN + index as i64,
+            strip: 0,
             model,
             position: DVec3::new(p.x, r.height, p.y),
             yaw: -r.dir.y.atan2(r.dir.x) + if side > 0. { std::f64::consts::PI } else { 0. },
@@ -445,41 +715,23 @@ fn stands(r: &Strip) -> Vec<Flight> {
             for j in -2..=2 {
                 let side = if (n as i32 + j) % 2 == 0 { 1. } else { -1. };
                 let wide = d > 390. && j % 2 == 0;
-                let model = match (r.year, wide) {
-                    (1991, true) => Model::Jumbo,
-                    (1991, false) => Model::Classic,
-                    (_, true) => Model::Wide,
-                    _ => Model::Jet,
-                };
                 park(
                     x + side as f32 * (w / 2. + if wide { 63. } else { 46. }),
                     z + j as f32 * d / 5.,
                     side,
-                    model,
+                    wide,
                 );
             }
         }
     } else if r.year == 1929 {
-        park(
-            r.length as f32 / 2. - 33.,
-            buildings(r).2 - 29.,
-            1.,
-            r.mail_model((r.phase * 1000.) as i64),
-        );
-    } else if r.daily > 12. {
-        let model = if r.length < 1750. || r.surface == 1 {
-            Model::Prop
-        } else if r.year == 1991 {
-            Model::Classic
-        } else {
-            Model::Jet
-        };
+        park(r.length as f32 / 2. - 33., buildings(r).2 - 29., 1., false);
+    } else if airport.daily > 12. {
         for side in [-1., 1.] {
             park(
                 r.length as f32 / 2. + side as f32 * buildings(r).0 * 0.72,
                 111.,
                 side,
-                model,
+                false,
             );
         }
     }
@@ -512,15 +764,20 @@ fn sync(
         {
             commands.entity(id).despawn();
         }
-        s.strips.clear();
+        s.airports.clear();
+        s.schedules.clear();
         s.grid = Weak::new();
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
-            s.strips = aviation::strips(&v.grid.spec);
+            s.airports = aviation::airports(&v.grid.spec);
         }
     }
     let Some(fly) = fly else { return };
     let eye = fly.pos_m.xz();
+    let now = time.elapsed_secs_f64();
+    let today = (now / DAY).floor() as i64;
+    s.schedules
+        .retain(|&(_, day), _| (today - 1..=today + 1).contains(&day));
     let mat = s.material.get_or_insert_with(|| {
         materials.add(StandardMaterial {
             cull_mode: None,
@@ -529,87 +786,111 @@ fn sync(
         })
     });
     let mut old = std::mem::take(&mut s.planes);
-    for (i, r) in s.strips.iter().enumerate() {
-        let dist = r.distance(eye);
-        if dist > 14000. {
-            if let Some(e) = s.ground.remove(&i) {
-                commands.entity(e).despawn();
-            }
-        } else if r.surface != 2 {
-            let e = *s.ground.entry(i).or_insert_with(|| {
-                commands
-                    .spawn((
-                        Mesh3d(meshes.add(pavement(r))),
-                        MeshMaterial3d(mat.clone()),
-                        RenderLayers::layer(TERRAIN_LAYER),
-                        Transform::from_rotation(Quat::from_rotation_y(
-                            -r.dir.y.atan2(r.dir.x) as f32
-                        )),
-                    ))
-                    .id()
-            });
-            if r.primary && dist < 2100. {
-                let (len, height, z) = buildings(r);
-                let mut block = |x: f32, z: f32, length: f32, height: f32, width: f32| {
-                    let p = r.point(f64::from(x), f64::from(z));
-                    if p.distance(eye) < 200. {
-                        obstacles.0.push(Obstacle::OrientedBox {
-                            centre_m: DVec3::new(p.x, r.height + f64::from(height) / 2., p.y),
-                            half_m: Vec3::new(length, height, width) * 0.5,
-                            yaw: -r.dir.y.atan2(r.dir.x) as f32,
-                        });
+    for (ai, airport) in s.airports.iter().enumerate() {
+        let near = airport
+            .strips
+            .iter()
+            .map(|r| r.distance(eye))
+            .fold(f64::INFINITY, f64::min);
+        for (i, r) in airport.strips.iter().enumerate() {
+            let dist = r.distance(eye);
+            if dist > 14000. || !r.inside() {
+                if let Some(e) = s.ground.remove(&(ai, i)) {
+                    commands.entity(e).despawn();
+                }
+            } else if r.surface != 2 {
+                let e = *s.ground.entry((ai, i)).or_insert_with(|| {
+                    commands
+                        .spawn((
+                            Mesh3d(meshes.add(pavement(r))),
+                            MeshMaterial3d(mat.clone()),
+                            RenderLayers::layer(TERRAIN_LAYER),
+                            Transform::from_rotation(Quat::from_rotation_y(
+                                -r.dir.y.atan2(r.dir.x) as f32,
+                            )),
+                        ))
+                        .id()
+                });
+                if r.primary && dist < 2100. {
+                    let (len, height, z) = buildings(r);
+                    let mut block = |x: f32, z: f32, length: f32, height: f32, width: f32| {
+                        let p = r.point(f64::from(x), f64::from(z));
+                        if p.distance(eye) < 200. {
+                            obstacles.0.push(Obstacle::OrientedBox {
+                                centre_m: DVec3::new(p.x, r.height + f64::from(height) / 2., p.y),
+                                half_m: Vec3::new(length, height, width) * 0.5,
+                                yaw: -r.dir.y.atan2(r.dir.x) as f32,
+                            });
+                        }
+                    };
+                    if r.key == "EGLL" {
+                        for (x, z, w, d) in heathrow_blocks(r.year) {
+                            block(x, z, w, 22., d);
+                        }
                     }
-                };
-                if r.key == "EGLL" {
-                    for (x, z, w, d) in heathrow_blocks(r.year) {
-                        block(x, z, w, 22., d);
+                    for j in -1..=1 {
+                        block(
+                            r.length as f32 * 0.5 + j as f32 * len * 0.72,
+                            z,
+                            len * 0.6,
+                            height,
+                            28.,
+                        );
+                    }
+                    if r.year != 1929 {
+                        block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
                     }
                 }
-                for j in -1..=1 {
-                    block(
-                        r.length as f32 * 0.5 + j as f32 * len * 0.72,
-                        z,
-                        len * 0.6,
-                        height,
-                        28.,
-                    );
-                }
-                if r.year != 1929 {
-                    block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
-                }
+                let center = r.point(r.length * 0.5, 0.);
+                let slope = (center - eye).dot(r.dir) / timefly_core::region::frame::EARTH_RADIUS_M;
+                let cross =
+                    (center - eye).dot(r.dir.perp()) / timefly_core::region::frame::EARTH_RADIUS_M;
+                let height = r.height + 0.09 - curvature_drop_m(center.distance(eye))
+                    + r.length * 0.5 * slope;
+                commands.entity(e).insert((
+                    ScatterAnchor {
+                        local_m: DVec3::new(r.a.x, height, r.a.y),
+                    },
+                    Transform::from_rotation(
+                        Quat::from_rotation_y(-r.dir.y.atan2(r.dir.x) as f32)
+                            * Quat::from_rotation_z(-slope as f32)
+                            * Quat::from_rotation_x(cross as f32),
+                    ),
+                ));
             }
-            let center = r.point(r.length * 0.5, 0.);
-            let slope = (center - eye).dot(r.dir) / timefly_core::region::frame::EARTH_RADIUS_M;
-            let cross =
-                (center - eye).dot(r.dir.perp()) / timefly_core::region::frame::EARTH_RADIUS_M;
-            let height =
-                r.height + 0.09 - curvature_drop_m(center.distance(eye)) + r.length * 0.5 * slope;
-            commands.entity(e).insert((
-                ScatterAnchor {
-                    local_m: DVec3::new(r.a.x, height, r.a.y),
-                },
-                Transform::from_rotation(
-                    Quat::from_rotation_y(-r.dir.y.atan2(r.dir.x) as f32)
-                        * Quat::from_rotation_z(-slope as f32)
-                        * Quat::from_rotation_x(cross as f32),
-                ),
-            ));
         }
-        if dist > 24000. {
+        if near > 24000. {
             continue;
         }
-        let parked = if dist < 12500. { stands(r) } else { Vec::new() };
-        for f in r.flights(time.elapsed_secs_f64()).into_iter().chain(parked) {
+        for day in today - 1..=today + 1 {
+            s.schedules
+                .entry((ai, day))
+                .or_insert_with(|| airport.schedule(day));
+        }
+        let days: Vec<&DaySchedule> = (today - 1..=today + 1)
+            .filter_map(|day| s.schedules.get(&(ai, day)))
+            .collect();
+        let parked = airport
+            .strips
+            .iter()
+            .filter(|r| r.distance(eye) < 12500.)
+            .flat_map(|r| stands(airport, r));
+        for f in airport.flights(&days, now).into_iter().chain(parked) {
             let d = f.position.xz().distance(eye);
             if d > 11000. {
                 continue;
             }
+            let frame = f.model.airframe();
             if d < 100. {
-                let (length, span) = f.model.size();
-                let h = length * 0.09;
+                let (length, span) = (frame.length, frame.span);
+                let h = axis_height(&frame) as f64;
                 let centre_m = f.position + DVec3::Y * h;
                 for half_m in [
-                    Vec3::new(length as f32 * 0.48, h as f32 * 0.55, h as f32 * 0.55),
+                    Vec3::new(
+                        length as f32 * 0.48,
+                        frame.diameter as f32 * 0.55,
+                        frame.diameter as f32 * 0.55,
+                    ),
                     Vec3::new(length as f32 * 0.09, 0.45, span as f32 * 0.5),
                 ] {
                     obstacles.0.push(Obstacle::OrientedBox {
@@ -619,7 +900,7 @@ fn sync(
                     });
                 }
             }
-            let key = (i, f.slot);
+            let key = (ai, f.slot);
             let mesh = s
                 .fleet
                 .entry((f.model, f.gear > 0.5))
@@ -629,37 +910,18 @@ fn sync(
                     MeshMaterial3d(mat.clone()),
                     RenderLayers::layer(TERRAIN_LAYER),
                 ));
-                if f.slot > i64::MIN + 100
-                    && matches!(
-                        f.model,
-                        Model::Biplane
-                            | Model::RyanM1
-                            | Model::FordTrimotor
-                            | Model::Float
-                            | Model::W10
-                            | Model::Prop
-                    )
-                {
+                let hubs = propellers(&frame);
+                if f.slot > i64::MIN + 100 && !hubs.is_empty() {
                     let rotor = s.rotor.get_or_insert_with(|| meshes.add(propeller()));
-                    let (l, w) = f.model.size();
-                    let (l, w) = (l as f32, w as f32);
-                    let engines: &[f32] = match f.model {
-                        Model::Biplane | Model::RyanM1 => &[0.],
-                        Model::FordTrimotor => &[-1., 0., 1.],
-                        _ => &[-1., 1.],
-                    };
+                    let scale = frame.prop as f32 / 2.25;
                     plane.with_children(|parent| {
-                        for &side in engines {
+                        for hub in hubs {
                             parent.spawn((
                                 Propeller,
                                 Mesh3d(rotor.clone()),
                                 MeshMaterial3d(mat.clone()),
                                 RenderLayers::layer(TERRAIN_LAYER),
-                                Transform::from_xyz(
-                                    if side == 0. { 0.51 * l } else { 0.187 * l },
-                                    0.064 * l * 1.91,
-                                    side * w * 0.18,
-                                ),
+                                Transform::from_translation(hub).with_scale(Vec3::splat(scale)),
                             ));
                         }
                     });
@@ -689,30 +951,38 @@ mod tests {
     use super::*;
     #[test]
     fn built_meshes_are_finite() {
-        for m in [
-            Model::Biplane,
-            Model::FordTrimotor,
-            Model::RyanM1,
-            Model::W10,
-            Model::Concorde,
-            Model::Float,
-            Model::Prop,
-            Model::Classic,
-            Model::Jumbo,
-            Model::Jet,
-            Model::Wide,
-        ] {
+        for m in Model::ALL {
             for gear in [true, false] {
                 let mesh = aircraft(m, gear);
-                assert!(mesh.count_vertices() > 100);
+                assert!(mesh.count_vertices() > 100, "{m:?}");
                 let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
                     mesh.attribute(Mesh::ATTRIBUTE_POSITION)
                 else {
                     panic!()
                 };
-                assert!(p.iter().flatten().all(|v| v.is_finite()));
+                assert!(p.iter().flatten().all(|v| v.is_finite()), "{m:?}");
+                // Nothing sinks through the ground except a flying-boat hull.
+                let lowest = p.iter().map(|v| v[1]).fold(f32::INFINITY, f32::min);
+                assert!(
+                    lowest > -0.05 || m.airframe().gear == Gear::Hull,
+                    "{m:?} {lowest}"
+                );
+                let a = m.airframe();
+                let longest = p.iter().map(|v| v[0].abs()).fold(0., f32::max);
+                assert!(longest < a.length as f32 * 0.55 + 0.5, "{m:?} {longest}");
+                let widest = p.iter().map(|v| v[2].abs()).fold(0., f32::max);
+                assert!(widest < a.span as f32 * 0.5 + 1., "{m:?} {widest}");
             }
         }
+    }
+    #[test]
+    fn propellers_turn_only_on_propeller_types() {
+        for m in Model::ALL {
+            let a = m.airframe();
+            assert_eq!(propellers(&a).is_empty(), a.prop == 0., "{m:?}");
+        }
+        assert_eq!(propellers(&Model::FordTrimotor.airframe()).len(), 3);
+        assert_eq!(propellers(&Model::Atr72.airframe()).len(), 2);
     }
     #[test]
     fn runway_and_grass_meshes() {

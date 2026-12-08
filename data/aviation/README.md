@@ -82,9 +82,53 @@ the same airports.csv and these inputs.
   estimates by size and service class. Prioritize replacing those rates
   with observed movements, not passenger counts.
 
-Model selection uses era, runway length, surface and activity. It is an
-approximation, not an airport-by-airport fleet reconstruction. Buildings,
-aprons and taxiways are procedural. Historical runway proxies can include
+## Aircraft types
+
+The game draws 47 real types, or one named representative of a family (the
+A320 for the A319/A320/A321 ceo, the MD-82 for the DC-9/MD-80 line, the
+An-24 for China's licence-built Y-7). Each type carries its published length,
+span and fuselage diameter, wing and engine layout, final approach speed,
+the shortest runway it uses in regular service, the surfaces it can use and
+its years in airline service. A type is never drawn outside those years or
+on a strip that is too short or the wrong surface.
+
+[fleets.json](fleets.json) holds the fleet tables. A field uses its own table
+where one exists (Heathrow 1991 and Present, Kai Tak, Chek Lap Kok, Croydon,
+Le Bourget, Dinner Key and the Aéropostale fields), else its region's table
+for its size class, else the default for that class. Regions follow the ICAO
+prefix of the site ID (for example U for the former Soviet Union, and in 1991
+also Poland, Czechoslovakia, Hungary, Romania, Bulgaria, Cuba and Vietnam);
+historical and local IDs fall back to coarse latitude and longitude boxes.
+Size classes come from the longest active strip, its surface and the daily
+count. US land fields in 1929 keep their Ford Trimotor and Ryan M-1 shares,
+with the rest drawn as Boeing 40Bs. Weights are shares of movements among
+modelled types. Each table lists the types the game does not draw, with
+their share, under `unsupported`; their share is left out of the draw.
+Except where `basis` names a source, the weights are estimated regional
+mixes built from the fleets in service at each stop, not counts at the
+airport. Concorde at Heathrow in 1991 runs at about six movements a day.
+
+When a drawn type suits none of a field's active strips, its movements are
+dropped and counted, never swapped for another type. On day 0 that is about
+1% of the world's movements, mostly jets drawn at regional fields with
+short runways.
+
+## Schedule
+
+Each field schedules all of its active strips together, one 18-hour service
+day at a time, keyed by world seed, site, stop, day and sequence. A day picks
+one flow direction for the whole field. Every turnaround gets a type, then the
+least used active strip that suits it. Arrivals hold their runway from 1 km
+before the threshold until they have turned off; departures hold it from the
+taxi onto the runway until 1 km past the far end. Strips whose paths cross
+(within 600 m of their ends) hold only the intersection, and never two
+aircraft at once. Parallels closer than 760 m never hold two arrivals or two
+departures at once. Wider parallels are independent. Each strip's stand sits
+beside it, clear of every other strip. Movements that cannot fit in the day
+are dropped and counted as a capacity shortfall; on day 0 no field has one.
+Taxiing between strips and terminals is not modelled.
+
+Buildings, aprons and taxiways are procedural. Historical runway proxies can include
 later extensions. See the [airport plan](../../docs/superpowers/plans/2026-12-06-airports.md)
 for the remaining research and visual checks.
 
