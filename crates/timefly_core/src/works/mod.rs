@@ -135,6 +135,15 @@ impl Works {
     }
 
     /// The landmarks among the works.
+    /// Whether region-local `(x, z)` lies in a landmark's precinct (the Giza plateau), where no
+    /// house stands.
+    pub fn in_precinct(&self, x: f64, z: f64) -> bool {
+        let p = DVec2::new(x, z);
+        self.landmarks()
+            .filter_map(|l| l.precinct)
+            .any(|a| a.contains(p))
+    }
+
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
@@ -215,6 +224,27 @@ mod tests {
         // Before Khufu was built, its ground is free.
         let early = Works::for_region(&spec(-3000, 29.98, 31.13));
         assert!(!early.reserved(inside.x, inside.y));
+    }
+
+    #[test]
+    fn houses_keep_off_the_giza_plateau() {
+        let works = Works::for_region(&spec(2026, 29.98, 31.13));
+        let khufu = works
+            .landmarks()
+            .find(|l| l.entry.id == "giza-khufu")
+            .unwrap();
+        let khafre = works
+            .landmarks()
+            .find(|l| l.entry.id == "giza-khafre")
+            .unwrap();
+        // West of Khafre's pyramid, where the checkpoint renders showed houses.
+        let west = khafre.centre + (khafre.centre - khufu.centre).normalize() * 300.0;
+        assert!(works.in_precinct(west.x, west.y));
+        let far = khufu.centre + DVec2::new(3_000.0, 0.0);
+        assert!(!works.in_precinct(far.x, far.y));
+        // Before the pyramids, no precinct.
+        let early = Works::for_region(&spec(-3000, 29.98, 31.13));
+        assert!(!early.in_precinct(west.x, west.y));
     }
 
     #[test]

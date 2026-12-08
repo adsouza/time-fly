@@ -106,8 +106,8 @@ pub struct Entry {
     /// drawn as its own entry, captioned only as part of that one.
     #[serde(default)]
     pub part_of: Option<String>,
-    /// Open ground round the scene that carries no field or painted canopy (the Giza plateau),
-    /// though houses may stand on it.
+    /// Open ground round the scene that carries no field, painted canopy or house (the Giza
+    /// plateau).
     #[serde(default)]
     pub precinct: Option<Precinct>,
 }

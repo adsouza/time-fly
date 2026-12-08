@@ -51,6 +51,14 @@ pub struct Area {
     pub half: DVec2,
 }
 
+impl Area {
+    /// Whether region-local `p` lies inside.
+    pub fn contains(&self, p: DVec2) -> bool {
+        let d = p - self.centre;
+        d.dot(self.axis).abs() <= self.half.x && d.dot(self.axis.perp()).abs() <= self.half.y
+    }
+}
+
 impl Placed {
     /// A footprint-relative point `(along, across)` metres in region-local metres.
     pub fn point(&self, along: f64, across: f64) -> DVec2 {

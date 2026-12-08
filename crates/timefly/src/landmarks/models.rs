@@ -165,17 +165,17 @@ fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
 /// Dressed Tura limestone, the pyramids' casing.
 const CASING: [u8; 3] = [226, 214, 186];
 /// The weathered core blocks.
-const CORE: [u8; 3] = [194, 166, 120];
+const CORE: [u8; 3] = [184, 162, 126];
 /// Aswan granite.
 const GRANITE: [u8; 3] = [148, 92, 80];
 /// Wind-blown sand.
 const SAND: [u8; 3] = [216, 186, 134];
 /// The Sphinx's yellow limestone.
-const SPHINX_STONE: [u8; 3] = [176, 148, 104];
+const SPHINX_STONE: [u8; 3] = [158, 134, 100];
 /// The Sphinx's head and nemes: the harder, paler upper bed.
-const SPHINX_HEAD: [u8; 3] = [198, 178, 138];
+const SPHINX_HEAD: [u8; 3] = [190, 172, 136];
 /// The paws and the lower body's casing blocks, restored in later stone.
-const SPHINX_PAWS: [u8; 3] = [166, 138, 98];
+const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 
 /// The generator for `model`, or `None` for a model this build doesn't know.
 pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -371,15 +371,16 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let w = 0.5 * width;
     // The lion's body, rump to chest: elliptical sections sunk a third below the ground, so the
     // flanks stand near vertical where they meet it. `[t along, top / height, half-width / w]`.
-    let body: [[f32; 3]; 8] = [
-        [0.0, 0.18, 0.55],
-        [0.04, 0.34, 0.78],
-        [0.12, 0.42, 0.86],
-        [0.32, 0.43, 0.88],
-        [0.52, 0.42, 0.86],
-        [0.66, 0.48, 0.88],
-        [0.74, 0.53, 0.84],
-        [0.8, 0.44, 0.7],
+    let body: [[f32; 3]; 9] = [
+        [0.0, 0.26, 0.6],
+        [0.04, 0.46, 0.86],
+        [0.14, 0.56, 0.96],
+        [0.26, 0.54, 0.9],
+        [0.44, 0.52, 0.8],
+        [0.6, 0.56, 0.86],
+        [0.7, 0.62, 0.94],
+        [0.76, 0.6, 0.86],
+        [0.8, 0.48, 0.7],
     ];
     let sections: Vec<[f32; 4]> = body
         .iter()
@@ -389,7 +390,7 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         })
         .collect();
     let sections = if lod == Lod::Far {
-        vec![sections[0], sections[3], sections[6], sections[7]]
+        vec![sections[0], sections[2], sections[6], sections[8]]
     } else {
         sections
     };
@@ -398,37 +399,38 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let head_x = at(0.76);
     {
         let b = m.part(SPHINX_HEAD);
+        // The neck, and the nemes flaring out over the shoulders behind the head.
         b.cuboid(
-            Vec3::new(head_x, 0.6 * height, 0.0),
-            Vec3::new(0.08 * length, 0.2 * height, 0.26 * width),
+            Vec3::new(head_x, 0.62 * height, 0.0),
+            Vec3::new(0.08 * length, 0.24 * height, 0.28 * width),
             Quat::IDENTITY,
         );
         crate::geometry::profile(
             b,
             &[
                 [
-                    head_x - 0.05 * length,
-                    0.8 * height,
-                    0.12 * height,
-                    0.16 * width,
+                    head_x - 0.06 * length,
+                    0.66 * height,
+                    0.06 * height,
+                    0.24 * width,
                 ],
                 [
-                    head_x - 0.02 * length,
-                    0.82 * height,
-                    0.18 * height,
+                    head_x - 0.035 * length,
+                    0.78 * height,
+                    0.16 * height,
+                    0.24 * width,
+                ],
+                [
+                    head_x + 0.01 * length,
+                    0.83 * height,
+                    0.17 * height,
                     0.22 * width,
                 ],
                 [
-                    head_x + 0.02 * length,
-                    0.82 * height,
-                    0.18 * height,
-                    0.21 * width,
-                ],
-                [
-                    head_x + 0.05 * length,
-                    0.8 * height,
-                    0.16 * height,
-                    0.16 * width,
+                    head_x + 0.045 * length,
+                    0.81 * height,
+                    0.15 * height,
+                    0.17 * width,
                 ],
             ],
             0.0,
@@ -507,20 +509,25 @@ fn sphinx(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 
 /// A drift of sand from `x0` to `x1`, `depth` deep at the body, sloping out on every side.
 fn sand(m: &mut Model, x0: f32, x1: f32, depth: f32, width: f32) {
-    let b = m.part(SAND);
-    let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
-    let half = Vec2::new(0.5 * (x1 - x0), 0.5 * width + 6.0);
+    // A rounded drift: elliptical sections sunk well below the ground, so the top is a low dome
+    // and the flanks run out into the desert; the ends taper over `spread`.
     let spread = 1.6 * depth;
-    let p = |s: Vec2, y: f32| (s, y);
-    let (lo, hi) = (p(half + Vec2::splat(spread), 0.0), p(half, depth));
-    let mut ring_b = Builder::default();
-    ring(&mut ring_b, lo.1, hi.1, lo.0, hi.0);
-    cap(&mut ring_b, depth, half, true);
-    cap(&mut ring_b, 0.0, lo.0, false);
-    b.append_shifted(&ring_b, mid);
+    let half = 0.5 * width + 6.0 + spread;
+    let (sink, radius) = (0.9 * depth, 1.9 * depth);
+    let section = |x: f32, share: f32| [x, -sink * share, radius * share, half * share.sqrt()];
+    let sections = [
+        section(x0 - spread, 0.2),
+        section(x0, 0.85),
+        section(x0 + 0.25 * (x1 - x0), 1.0),
+        section(x1 - 0.25 * (x1 - x0), 1.0),
+        section(x1, 0.85),
+        section(x1 + spread, 0.2),
+    ];
+    crate::geometry::profile(m.part(SAND), &sections, 0.0);
+    let mid = Vec3::new(0.5 * (x0 + x1), 0.0, 0.0);
     m.collide(
         mid + Vec3::Y * depth / 2.0,
-        Vec3::new(2.0 * half.x, depth, 2.0 * half.y),
+        Vec3::new(x1 - x0, depth, width + 12.0),
     );
 }
 
