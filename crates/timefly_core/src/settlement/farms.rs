@@ -261,16 +261,17 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
                 points: vec![edge, at(YARD_M + length, 0.)],
                 width_m: lane,
             });
+            let farm = OrientedRect {
+                centre: at(YARD_M + length / 2., 0.),
+                half: [length / 2., width / 2.],
+                yaw,
+            };
             layout.fields.push(FieldPatch {
-                area: OrientedRect {
-                    centre: at(YARD_M + length / 2., 0.),
-                    half: [length / 2., width / 2.],
-                    yaw,
-                },
+                area: farm,
                 lane_m: lane,
                 strip_m: strip,
             });
-            tracks(&carry, &basis, grid, site, layout, yaw);
+            tracks(&carry, &basis, grid, site, layout, &farm);
             return;
         }
     }
@@ -283,7 +284,9 @@ pub const TRACK_LENGTH_M: [f64; 2] = [900., 1600.];
 
 /// A field track's width (m): a cart or a herd's way, wider than a farm's own
 /// footpath lane so it still reads from a few hundred metres up (the paint
-/// fades a lane once a pixel spans about 2 m).
+/// fades a lane once a pixel spans about 2 m). Its rect is twice as wide: the
+/// track's grass verges, where the painted fields stop (`terrain.wesl`) and the
+/// crops and trees keep off ([`super::SettlementField::cultivated`]).
 pub const TRACK_WIDTH_M: f64 = 4.;
 
 /// The track probe spacing (m).
@@ -295,10 +298,17 @@ const TRACK_MAX_GRADE: f32 = 0.15;
 /// A track shorter than this (m) is left out.
 const TRACK_MIN_M: f64 = 150.;
 
+/// How far a track turns at a time (rad), up to [`TRACK_TURNS`] times, away
+/// from the farm's own field until it clears it.
+const TRACK_TURN_RAD: f64 = 0.12;
+const TRACK_TURNS: usize = 8;
+
 /// Two to four field tracks out from the village (hamlets two), spread round
-/// it away from the farm's own lane at `farm_yaw`: lane-only [`FieldPatch`]es
-/// (`strip_m` 0) that start at the outermost wall on their side. Each stops at
-/// water, the sea, volcanic ground, a steep rise or the region's edge.
+/// it away from the farm's own lane along `farm`'s axis: lane-only
+/// [`FieldPatch`]es (`strip_m` 0) that start at the outermost wall on their
+/// side. A track that would cross the farm's field, verges and all, turns
+/// away from it until it clears it, or is left out. Each stops at water, the
+/// sea, volcanic ground, a steep rise or the region's edge.
 #[allow(clippy::too_many_arguments)]
 fn tracks(
     carry: &SiteCarry,
@@ -306,9 +316,10 @@ fn tracks(
     grid: &crate::region::grid::RegionGrid,
     site: &Site,
     layout: &mut Layout,
-    farm_yaw: f64,
+    farm: &OrientedRect,
 ) {
     let width = TRACK_WIDTH_M;
+    let farm_yaw = farm.yaw;
     let n = if site.tier == Tier::Hamlet {
         2
     } else {
@@ -318,20 +329,34 @@ fn tracks(
     let spread = std::f64::consts::TAU / n as f64;
     for k in 0..n {
         let jitter = (sites::seed_unit_at(site.seed, 74, k as u64) - 0.5) * 0.6 * spread;
-        let yaw = farm_yaw + spread * (k as f64 + 0.5) + jitter;
-        let (s, c) = yaw.sin_cos();
-        let along = |[x, z]: [f64; 2]| x * c - z * s;
-        let Some(edge) = layout
-            .buildings
-            .iter()
-            .flat_map(|b| b.footprint.corners())
-            .max_by(|a, b| along(*a).total_cmp(&along(*b)))
-        else {
-            return;
-        };
-        let at = |u: f64| [edge[0] + c * u, edge[1] - s * u];
+        let aim = spread * (k as f64 + 0.5) + jitter;
+        // Turning away from the farm's axis: the way the aim already leans from it.
+        let away = if aim.sin() >= 0. { 1. } else { -1. };
         let [lo, hi] = TRACK_LENGTH_M;
         let want = scale * (lo + (hi - lo) * sites::seed_unit_at(site.seed, 75, k as u64));
+        // The wall it starts at, along `yaw`, and whether it then clears the field.
+        let start = |yaw: f64| {
+            let (s, c) = yaw.sin_cos();
+            let along = |[x, z]: [f64; 2]| x * c - z * s;
+            let edge = layout
+                .buildings
+                .iter()
+                .flat_map(|b| b.footprint.corners())
+                .max_by(|a, b| along(*a).total_cmp(&along(*b)))?;
+            let steps = (want / (TRACK_PROBE_M * 0.5)).ceil() as usize;
+            let clear = (0..=steps).all(|i| {
+                let u = want * i as f64 / steps as f64;
+                !farm.contains(edge[0] + c * u, edge[1] - s * u, width + 2.)
+            });
+            clear.then_some((yaw, edge))
+        };
+        let Some((yaw, edge)) = (0..=TRACK_TURNS)
+            .find_map(|t| start(farm_yaw + aim + away * TRACK_TURN_RAD * t as f64))
+        else {
+            continue;
+        };
+        let (s, c) = yaw.sin_cos();
+        let at = |u: f64| [edge[0] + c * u, edge[1] - s * u];
         let mut length = 0.;
         let mut last = None;
         let mut u = 0.;
