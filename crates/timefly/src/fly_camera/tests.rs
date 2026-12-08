@@ -1755,8 +1755,8 @@ mod chase {
                 },
             })
             .insert_resource(fly);
-        // The chase's own rules, without the tilt toward the landing spot (a hovering fly high
-        // up would swing the rig over it): `terrain::landing_mark`'s tests cover the tilt.
+        // The chase's own rules, without the room it makes for the landing spot (a hovering fly
+        // high up would move the eye): `terrain::landing_mark`'s tests cover that.
         app.add_systems(
             Update,
             (|mut landing: ResMut<LandingSpot>| {

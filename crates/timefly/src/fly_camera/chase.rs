@@ -1,14 +1,14 @@
 //! Camera pose, spring arm, smoothing and presentation of the flying creature.
 
 use super::*;
-use timefly_core::flight::landing::landing_tilt_deg;
+use timefly_core::flight::landing::{LandingRig, landing_rig};
 
 /// The chase camera's smoothing time constant (s).
 pub const CHASE_SMOOTHING_S: f64 = 0.2;
-/// The time constant (s) of the chase's tilt toward the landing spot
-/// ([`timefly_core::flight::landing::landing_tilt_deg`]): it eases in and out rather than
-/// jumping with each throttle step.
-pub const LANDING_TILT_EASE_S: f64 = 0.4;
+/// The time constant (s) of the chase eye's moves to make room for the landing spot
+/// ([`timefly_core::flight::landing::landing_rig`]): it eases in and out rather than jumping
+/// with each throttle step.
+pub const LANDING_RIG_EASE_S: f64 = 0.4;
 /// The chase camera's look-down pitch stays within this margin of the view's edge, so the fly
 /// (seen [`CHASE_ELEVATION_DEG`] below the horizontal) never leaves the frame.
 pub const CHASE_LOOK_MARGIN_DEG: f64 = 5.0;
@@ -145,46 +145,54 @@ pub fn critically_damped(
 /// [`chase_look_pitch_deg`], then lifted to [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the
 /// drawn surface, [`flight_surface_m`]: the higher of the drawn ground and the water).
 pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
-    region_chase_pose_tilted(fly, ground_m, 0.0)
+    region_chase_pose_rigged(fly, ground_m, None)
 }
 
-/// [`region_chase_pose`] with the rig swung up over the fly by `tilt_deg` (the eye
-/// `tilt_deg` higher above the fly's horizon, the look as much further down), as the tilt
-/// toward the landing spot asks.
-pub fn region_chase_pose_tilted(
+/// [`region_chase_pose`] with the eye placed by `rig` (its elevation above the fly's horizon
+/// and its pull on the chase distance) to make room for the landing spot; `None` is the chase's
+/// own rig. The look stays the view pitch's.
+pub fn region_chase_pose_rigged(
     fly: &FlyState,
     ground_m: impl Fn(f64, f64) -> f64,
-    tilt_deg: f64,
+    rig: Option<LandingRig>,
 ) -> ChasePose {
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
+    let rig = rig.unwrap_or(LandingRig {
+        elevation_deg: CHASE_ELEVATION_DEG,
+        pull: 1.0,
+    });
     let pose = chase_pose_at(
         p,
         forward,
         DVec3::Y,
-        chase_distance_m(agl),
-        CHASE_ELEVATION_DEG + tilt_deg,
-        chase_look_pitch_deg(fly.pitch) + tilt_deg,
+        chase_distance_m(agl) * rig.pull,
+        rig.elevation_deg,
+        chase_look_pitch_deg(fly.pitch),
     );
     lift_above_ground(pose, |e| ground_m(e.x, e.z), CHASE_CLEARANCE_M)
 }
 
-/// The tilt (degrees) the chase wants toward the landing spot for `fly` over `ground_m`: the
-/// core's [`landing_tilt_deg`] for its rig, in full while the ring shows at all (a fading ring
-/// stays in view as it fades), 0 once it has gone.
-fn wanted_landing_tilt_deg(
+/// The rig the chase wants for the landing spot for `fly` over `ground_m`: the core's
+/// [`landing_rig`] for its own rig and the view's look, while the ring shows at all (a fading
+/// ring stays in view as it fades); the chase's own rig once it has gone.
+fn wanted_landing_rig(
     fly: &FlyState,
-    landing: &LandingSpot,
+    landing: Option<&LandingSpot>,
     ground_m: impl Fn(f64, f64) -> f64,
-) -> f64 {
-    let Some(spot) = landing.spot else {
-        return 0.0;
+) -> LandingRig {
+    let own = LandingRig {
+        elevation_deg: CHASE_ELEVATION_DEG,
+        pull: 1.0,
+    };
+    let Some(spot) = landing.and_then(|l| l.spot) else {
+        return own;
     };
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
-    landing_tilt_deg(
+    landing_rig(
         p,
         spot,
         forward,
@@ -300,8 +308,8 @@ pub(crate) struct FlyChase {
     /// The fly's state last frame, for the yaw rate and whether it is idle.
     last: Option<FlyState>,
     flourish: FlyFlourish,
-    /// The eased tilt toward the landing spot (degrees).
-    tilt_deg: f64,
+    /// The eased eye placement for the landing spot (`None` until it first moves).
+    rig: Option<LandingRig>,
 }
 
 impl FlyChase {
@@ -336,7 +344,7 @@ pub(crate) fn apply_fly(
         chase.glide.reset();
         chase.arm = ChaseArm::default();
         chase.last = None;
-        chase.tilt_deg = 0.0;
+        chase.rig = None;
         if matches!(altitude.0, Some(Altitude::Metres(_))) {
             altitude.0 = None;
         }
@@ -346,9 +354,14 @@ pub(crate) fn apply_fly(
     let settings = scene.settings;
     let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
     let dt = time.delta_secs_f64();
-    let tilt = landing.map_or(0.0, |l| wanted_landing_tilt_deg(&fly, &l, ground));
-    chase.tilt_deg += (tilt - chase.tilt_deg) * (1.0 - (-dt / LANDING_TILT_EASE_S).exp());
-    let want = region_chase_pose_tilted(&fly, ground, chase.tilt_deg);
+    let wanted = wanted_landing_rig(&fly, landing.as_deref(), ground);
+    let ease = 1.0 - (-dt / LANDING_RIG_EASE_S).exp();
+    let rig = chase.rig.map_or(wanted, |held| LandingRig {
+        elevation_deg: held.elevation_deg + (wanted.elevation_deg - held.elevation_deg) * ease,
+        pull: held.pull + (wanted.pull - held.pull) * ease,
+    });
+    chase.rig = Some(rig);
+    let want = region_chase_pose_rigged(&fly, ground, Some(rig));
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
 
     // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders

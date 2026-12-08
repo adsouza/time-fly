@@ -4,7 +4,7 @@
 //! [`timefly_core::flight::landing`]; this module gathers the fly and draws.
 //!
 //! - **Where and when.** At the fly's [`LandingSpot`] (`crate::fly_camera`'s, which the chase
-//!   camera also tilts toward), with its strength, while the region camera is active.
+//!   camera also makes room for), with its strength, while the region camera is active.
 //! - **Drawing.** A gizmo line loop of its own group ([`LandingMarkGizmos`]) on the terrain's
 //!   layer, so only the region camera draws it: [`RING_POINTS`] points of an
 //!   [`mark_radius_m`] ring (a constant size on screen) draped on the drawn surface, lifted
@@ -276,8 +276,9 @@ mod tests {
     }
 
     /// Runs `frames` frames with the region camera active and returns how far below the view's
-    /// centre (degrees, in the view's vertical plane) the ring's centre and the fly are seen.
-    fn seen_after(app: &mut App, frames: usize) -> (f64, f64) {
+    /// centre (degrees, in the view's vertical plane) the ring's centre and the fly are seen,
+    /// and how far below the horizontal the view looks.
+    fn seen_after(app: &mut App, frames: usize) -> (f64, f64, f64) {
         run(app);
         for _ in 0..frames {
             app.update();
@@ -298,32 +299,46 @@ mod tests {
         };
         let ring: Vec<DVec3> = mark.points.iter().map(|&p| origin.to_local(p)).collect();
         assert!(!ring.is_empty());
-        (below(centre(&ring)), below(fly))
+        let look = (-fwd.y).asin().to_degrees();
+        (below(centre(&ring)), below(fly), look)
     }
 
     #[test]
-    fn hovering_the_view_tilts_until_the_ring_and_the_fly_both_show_as_it_fades() {
+    fn hovering_the_eye_drops_and_pulls_back_until_the_ring_and_the_fly_both_show() {
+        use crate::fly_camera::{MAX_PITCH_DEG, START_PITCH_DEG, chase_look_pitch_deg};
         use timefly_core::flight::landing::LANDING_VIEW_LOW_DEG;
         let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
-        // High up, and low down while the ring fades below the treetops: it stays in view.
-        for agl in [8_000.0, 25.0, 15.0, 11.0] {
-            let (ring, fly) = seen_after(&mut app(agl, (0.0, 0.0), (0.0, 0.0)), 180);
-            assert!(
-                ring <= LANDING_VIEW_LOW_DEG + 1.0,
-                "{agl} m: ring {ring}° below"
-            );
-            assert!(
-                fly.abs() < half_view - 1.0,
-                "{agl} m: fly {fly}° off the centre"
-            );
+        // At the start pitch and looking up to the horizon and past it; high up, and low down
+        // while the ring fades below the treetops: both stay in view, and the view looks where
+        // its pitch says (the eye moves, never the look).
+        for pitch in [-START_PITCH_DEG, -10.0, MAX_PITCH_DEG] {
+            for agl in [8_000.0, 25.0, 15.0, 11.0] {
+                let mut a = app(agl, (0.0, 0.0), (0.0, 0.0));
+                a.world_mut().resource_mut::<FlyState>().pitch = pitch.to_radians();
+                let (ring, fly, look) = seen_after(&mut a, 180);
+                let what = format!("pitch {pitch}, {agl} m");
+                assert!(
+                    ring <= LANDING_VIEW_LOW_DEG + 1.0,
+                    "{what}: ring {ring}° below"
+                );
+                assert!(
+                    fly.abs() < half_view - 1.0,
+                    "{what}: fly {fly}° off the centre"
+                );
+                let want = chase_look_pitch_deg(pitch.to_radians());
+                assert!(
+                    (look - want).abs() < 0.1,
+                    "{what}: looks {look}° vs {want}°"
+                );
+            }
         }
     }
 
     #[test]
-    fn cruising_fast_the_ring_is_already_in_view_and_the_view_does_not_tilt() {
+    fn cruising_fast_the_ring_is_already_in_view_and_the_eye_stays_put() {
         use timefly_core::flight::chase::CHASE_FLY_BELOW_CENTRE_DEG;
-        let (ring, fly) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 60);
-        // The fly where the untilted chase holds it, and the ring above the low line.
+        let (ring, fly, _) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 60);
+        // The fly where the chase's own rig holds it, and the ring above the low line.
         assert!(
             (fly - CHASE_FLY_BELOW_CENTRE_DEG).abs() < 0.5,
             "fly {fly}° below the centre"
@@ -343,7 +358,7 @@ mod tests {
         // Landing past the inner field's edge: nothing.
         let (points, _, _) = run(&mut app(8_000.0, (0.0, -140_000.0), (4.0, 0.0)));
         assert!(points.is_empty());
-        // Faded past seeing (7 m, under a tenth of full): nothing, and the view untilted.
+        // Faded past seeing (7 m, under a tenth of full): nothing, and the chase's own rig.
         let mut low = app(7.0, (0.0, 0.0), (0.0, 0.0));
         let (points, _, _) = run(&mut low);
         assert!(points.is_empty());
