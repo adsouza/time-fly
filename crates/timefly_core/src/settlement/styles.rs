@@ -325,8 +325,21 @@ pub(crate) fn style_cell(geo: GeoDir) -> (i32, i32) {
     )
 }
 
+/// Where neither of those is held, the nearest held point this far (degrees of latitude) from
+/// the cell's centre is read: the bake simplifies the outlines by up to 0.15° (`SIMPLIFY_DEG` in
+/// `tools/bake/timefly_bake/regions.py`), and the shore cell's centre can lie out at sea too.
+/// Egypt's outline runs straight from Alexandria's bay to Port Said, so the Nile Delta's coast
+/// (Rosetta, Idku, Burullus, about 15 km past it) was in no region, and its villages and towns
+/// built the foragers' brush huts in 1929.
+pub const STYLE_SHORE_REACH_DEG: f64 = 0.25;
+
+/// The rings searched within [`STYLE_SHORE_REACH_DEG`], nearest first, and the bearings on each.
+const SHORE_RINGS: usize = 5;
+const SHORE_BEARINGS: usize = 16;
+
 /// The point a site in `cell` reads its region at, and the regions holding it: the cell's
-/// centre, or the centre of its [`STYLE_SHORE_CELL_DEG`] cell where no region holds that.
+/// centre, or the centre of its [`STYLE_SHORE_CELL_DEG`] cell where no region holds that, or
+/// the nearest held point within [`STYLE_SHORE_REACH_DEG`] where no region holds either.
 pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec<RegionId>) {
     let (lat, lon) = (
         (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
@@ -341,7 +354,22 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
         ((lat / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
         ((lon / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
     );
-    (shore, regions.containing(shore))
+    let holding = regions.containing(shore);
+    if !holding.is_empty() {
+        return (shore, holding);
+    }
+    let squeeze = lat.to_radians().cos().max(0.1);
+    (1..=SHORE_RINGS)
+        .flat_map(|ring| {
+            let r = STYLE_SHORE_REACH_DEG * ring as f64 / SHORE_RINGS as f64;
+            (0..SHORE_BEARINGS).map(move |k| {
+                let (s, c) = (std::f64::consts::TAU * k as f64 / SHORE_BEARINGS as f64).sin_cos();
+                latlon_to_geo(lat + r * c, lon + r * s / squeeze)
+            })
+        })
+        .map(|at| (at, regions.containing(at)))
+        .find(|(_, holding)| !holding.is_empty())
+        .unwrap_or((shore, Vec::new()))
 }
 
 /// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s
