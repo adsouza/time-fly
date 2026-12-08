@@ -1274,7 +1274,13 @@ mod tests {
                 .iter()
                 .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)
                 .sum();
-            assert!(volume > 0.1 && volume <= 1.0 + 1e-4, "{name}: {volume}");
+            // The stockyard is an open post-and-rail fence, thin by design.
+            let least = if name == Design::Stockyard.name() {
+                0.002
+            } else {
+                0.1
+            };
+            assert!(volume > least && volume <= 1.0 + 1e-4, "{name}: {volume}");
             for t in &tris {
                 let w = (p[t[1]] - p[t[0]]).cross(p[t[2]] - p[t[0]]).normalize();
                 for &k in t {

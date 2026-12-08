@@ -194,12 +194,23 @@ pub(super) fn mesh(design: Design) -> Mesh {
             b.drum(0., 0., 0.55, 1., 0.5, 0.1, Roof);
         }
         Stockyard => {
-            for z in [-0.48, 0.48] {
-                b.block([0., 0., z], [1., 1., 0.04], Wall);
+            // An open post-and-rail fence: two rails on corner posts. Solid board walls read from
+            // inside the pen as a long dark striped wall (the owner's Gulf of Fonseca shot, 1929,
+            // 2026-12-08). Twelve blocks keep it within MAX_FORM_TRIANGLES.
+            const RAILS: [f32; 2] = [0.45, 0.85];
+            const RAIL_H: f32 = 0.08;
+            for y in RAILS {
+                for z in [-0.48, 0.48] {
+                    b.block([0., y, z], [1., RAIL_H, 0.008], Wall);
+                }
+                for x in [-0.48, 0.48] {
+                    b.block([x, y, 0.], [0.008, RAIL_H, 0.94], Wall);
+                }
             }
-            b.block([0.48, 0., 0.], [0.04, 1., 0.94], Wall);
-            for z in [-0.3, 0.3] {
-                b.block([-0.48, 0., z], [0.04, 1., 0.34], Wall);
+            for x in [-0.48, 0.48] {
+                for z in [-0.48, 0.48] {
+                    b.block([x, 0., z], [0.02, 1., 0.02], Wall);
+                }
             }
         }
         Pagoda => b.tiers(5, 0.105, 0.22),
