@@ -1,7 +1,7 @@
 //! Camera pose, spring arm, smoothing and presentation of the flying creature.
 
 use super::*;
-use timefly_core::flight::landing::{MARK_MAX_ALPHA, landing_tilt_deg};
+use timefly_core::flight::landing::landing_tilt_deg;
 
 /// The chase camera's smoothing time constant (s).
 pub const CHASE_SMOOTHING_S: f64 = 0.2;
@@ -171,8 +171,8 @@ pub fn region_chase_pose_tilted(
 }
 
 /// The tilt (degrees) the chase wants toward the landing spot for `fly` over `ground_m`: the
-/// core's [`landing_tilt_deg`] for its rig, scaled by how strongly the spot shows (so it eases
-/// out with the ring's fade near the ground); 0 with no spot.
+/// core's [`landing_tilt_deg`] for its rig, in full while the ring shows at all (a fading ring
+/// stays in view as it fades), 0 once it has gone.
 fn wanted_landing_tilt_deg(
     fly: &FlyState,
     landing: &LandingSpot,
@@ -184,15 +184,14 @@ fn wanted_landing_tilt_deg(
     let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
-    let tilt = landing_tilt_deg(
+    landing_tilt_deg(
         p,
         spot,
         forward,
         chase_distance_m(agl),
         CHASE_ELEVATION_DEG,
         chase_look_pitch_deg(fly.pitch),
-    );
-    tilt * f64::from(landing.alpha / MARK_MAX_ALPHA).clamp(0.0, 1.0)
+    )
 }
 
 /// The chase camera's glide, shared by the region and the globe: the eye's and the target's

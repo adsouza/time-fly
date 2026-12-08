@@ -302,15 +302,21 @@ mod tests {
     }
 
     #[test]
-    fn hovering_high_up_the_view_tilts_until_the_ring_and_the_fly_both_show() {
+    fn hovering_the_view_tilts_until_the_ring_and_the_fly_both_show_as_it_fades() {
         use timefly_core::flight::landing::LANDING_VIEW_LOW_DEG;
         let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
-        let (ring, fly) = seen_after(&mut app(8_000.0, (0.0, 0.0), (0.0, 0.0)), 180);
-        assert!(
-            ring <= LANDING_VIEW_LOW_DEG + 1.0,
-            "ring {ring}° below the centre"
-        );
-        assert!(fly.abs() < half_view - 1.0, "fly {fly}° off the centre");
+        // High up, and low down while the ring fades below the treetops: it stays in view.
+        for agl in [8_000.0, 25.0, 15.0, 7.0] {
+            let (ring, fly) = seen_after(&mut app(agl, (0.0, 0.0), (0.0, 0.0)), 180);
+            assert!(
+                ring <= LANDING_VIEW_LOW_DEG + 1.0,
+                "{agl} m: ring {ring}° below"
+            );
+            assert!(
+                fly.abs() < half_view - 1.0,
+                "{agl} m: fly {fly}° off the centre"
+            );
+        }
     }
 
     #[test]
