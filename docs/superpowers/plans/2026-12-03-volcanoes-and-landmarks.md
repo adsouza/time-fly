@@ -436,40 +436,40 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
 | 92 | Pantheon | Ancient and medieval monuments | about 125 CE |
-| 93 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
-| 94 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
-| 95 | Notre-Dame de Paris | Religious and monumental architecture | — |
-| 96 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
-| 97 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
-| 98 | Carnac stones | Ancient and medieval monuments | about 4500 BCE |
-| 99 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
-| 100 | Prambanan, Indonesia | Ancient and medieval monuments | — |
-| 101 | Newgrange | Ancient and medieval monuments | about 3200 BCE |
-| 102 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 93 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
+| 94 | Notre-Dame de Paris | Religious and monumental architecture | — |
+| 95 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
+| 96 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
+| 97 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
+| 98 | Prambanan, Indonesia | Ancient and medieval monuments | — |
+| 99 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
+| 100 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 101 | Carnac stones | Ancient and medieval monuments | about 4500 BCE |
+| 102 | Newgrange | Ancient and medieval monuments | about 3200 BCE |
 | 103 | Uffington White Horse | Earthworks and geoglyphs | late Bronze Age |
 | 104 | Aqueduct of Segovia, Spain | Bridges and engineering | — |
-| 105 | Grand Coulee | Canals, dams and reclaimed land | 1942 |
-| 106 | Ponte Vecchio, Florence | Bridges and engineering | — |
-| 107 | Kariba | Canals, dams and reclaimed land | 1959 |
-| 108 | Neuschwanstein Castle, Germany | Religious and monumental architecture | — |
-| 109 | Tarbela on the Indus | Canals, dams and reclaimed land | 1976, near M5's slice |
-| 110 | Château de Chambord, France | Religious and monumental architecture | — |
-| 111 | Grand Ethiopian Renaissance Dam | Canals, dams and reclaimed land | 2025 |
-| 112 | Gateway Arch, St. Louis | Modern structures | — |
-| 113 | Chrysler Building, New York | Modern structures | verify the construction stage in 1929. |
-| 114 | Great Buddha of Kamakura | Giant statues | 1252 |
-| 115 | Petronas Towers, Kuala Lumpur | Modern structures | — |
+| 105 | Tarbela on the Indus | Canals, dams and reclaimed land | 1976, near M5's slice |
+| 106 | Grand Ethiopian Renaissance Dam | Canals, dams and reclaimed land | 2025 |
+| 107 | Chrysler Building, New York | Modern structures | verify the construction stage in 1929. |
+| 108 | Great Buddha of Kamakura | Giant statues | 1252 |
+| 109 | Petronas Towers, Kuala Lumpur | Modern structures | — |
+| 110 | Great Buddha of Nara | Giant statues | 752 CE |
+| 111 | CN Tower, Toronto | Modern structures | — |
+| 112 | Grand Coulee | Canals, dams and reclaimed land | 1942 |
+| 113 | Ponte Vecchio, Florence | Bridges and engineering | — |
+| 114 | Kariba | Canals, dams and reclaimed land | 1959 |
+| 115 | Neuschwanstein Castle, Germany | Religious and monumental architecture | — |
 | 116 | Marina Bay Sands, Singapore | Modern structures | — |
-| 117 | Great Buddha of Nara | Giant statues | 752 CE |
+| 117 | London Eye, London | Modern structures | — |
 | 118 | Tokyo Tower and Tokyo Skytree, Japan | Modern structures | date each tower independently. |
 | 119 | Taipei 101, Taiwan | Modern structures | — |
-| 120 | Spring Temple Buddha | Giant statues | 2008 |
-| 121 | Oriental Pearl Tower, Shanghai | Modern structures | — |
-| 122 | CN Tower, Toronto | Modern structures | — |
-| 123 | Silbury Hill | Ancient and medieval monuments | about 2400 BCE |
+| 120 | Oriental Pearl Tower, Shanghai | Modern structures | — |
+| 121 | Château de Chambord, France | Religious and monumental architecture | — |
+| 122 | Gateway Arch, St. Louis | Modern structures | — |
+| 123 | Spring Temple Buddha | Giant statues | 2008 |
 | 124 | Space Needle, Seattle | Modern structures | — |
 | 125 | Burj Al Arab, Dubai | Modern structures | — |
-| 126 | London Eye, London | Modern structures | — |
+| 126 | Silbury Hill | Ancient and medieval monuments | about 2400 BCE |
 | 127 | Channel Tunnel terminals | Bridges and engineering | include both Folkestone and Coquelles and their surface rail approaches. |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
