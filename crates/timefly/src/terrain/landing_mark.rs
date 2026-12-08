@@ -7,7 +7,7 @@
 //!   intent and navigation controls as its step) gives the descent's direction
 //!   ([`descent_direction`]: its own while it descends, else
 //!   [`ASSUMED_DESCENT`](timefly_core::flight::landing::ASSUMED_DESCENT) down with the
-//!   cruise kept), and [`landing_spot`] follows that ray to the drawn surface
+//!   cruise kept, and none while it climbs), and [`landing_spot`] follows that ray to the drawn surface
 //!   ([`flight_surface_m`]). A ray that leaves the inner field (a hop would take the fly to the
 //!   neighbour first) marks nothing.
 //! - **When.** While the player flies the region with no transition on screen
@@ -306,13 +306,16 @@ mod tests {
     }
 
     #[test]
-    fn near_the_ground_past_the_edge_or_off_the_flight_it_is_hidden() {
+    fn near_the_ground_past_the_edge_climbing_or_off_the_flight_it_is_hidden() {
         // Low down: gone.
         let (points, alpha, _) = run(&mut app(20.0, (0.0, 0.0), (0.0, 0.0)));
         assert!(points.is_empty());
         assert_eq!(alpha, 0.0);
         // Landing past the inner field's edge: nothing.
         let (points, _, _) = run(&mut app(8_000.0, (0.0, -140_000.0), (4.0, 0.0)));
+        assert!(points.is_empty());
+        // Climbing: nothing.
+        let (points, _, _) = run(&mut app(8_000.0, (0.0, 0.0), (1.0, 0.5)));
         assert!(points.is_empty());
         // During a transition: nothing.
         let mut globe = app(8_000.0, (0.0, 0.0), (0.0, 0.0));
