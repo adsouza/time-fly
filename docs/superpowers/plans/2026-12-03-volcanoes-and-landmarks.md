@@ -279,7 +279,8 @@ overlap, resolve their footprints before placing buildings, roads or vegetation.
 Start M6 with one chosen site. Build its culture and era kit, graded streets, simplified distant
 blocks and selected interiors visible through doors and windows. Check the flight from regional
 detail down a street and through a doorway before expanding to more sites. The first site is
-still open. A monument inside a street site shares the regional landmark’s ID and dated stage.
+still open. Venice joined the candidates on 2026-12-08 (spec §12). A monument inside a street
+site shares the regional landmark’s ID and dated stage.
 Check that the transition never shows two copies or changes the monument’s position.
 
 Use Hong Kong as a shared test for dated reclamation. In 1991, Kai Tak’s runway should meet
@@ -315,7 +316,8 @@ the airport milestone’s shoreline and approach clearances when placing nearby 
 ### 2.2 How to read the M6 priorities
 
 The 64 entries approved on 2026-12-03 and the 63 added on 2026-12-06 share one implementation
-order (2026-12-07). All three tiers are in scope. Read down the tables for global priority,
+order (2026-12-07). Battery Park City, added on 2026-12-08, takes rank 128 until the order is
+revisited. All three tiers are in scope. Read down the tables for global priority,
 or follow a category across tiers for the order within that category. Rank favors recognition
 from the air, visible changes between stops and landmarks that share a scene. For example,
 build the Aswan dams and Abu Simbel together so the rising lake and the temple move agree.
@@ -427,7 +429,7 @@ against sources before implementation. The wider canal and reservoir rules still
 | 90 | Statue of Unity | Giant statues | 2018, the tallest statue |
 | 91 | FAST radio telescope, China | Bridges and engineering | — |
 
-#### P3 — Local landmarks and skyline details (ranks 92–127)
+#### P3 — Local landmarks and skyline details (ranks 92–128)
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
@@ -467,6 +469,7 @@ against sources before implementation. The wider canal and reservoir rules still
 | 125 | Burj Al Arab, Dubai | Modern structures | — |
 | 126 | London Eye, London | Modern structures | — |
 | 127 | Channel Tunnel terminals | Bridges and engineering | include both Folkestone and Coquelles and their surface rail approaches. |
+| 128 | Battery Park City, New York | Canals, dams and reclaimed land | Landfill along the Hudson from the World Trade Center excavation, about 1968–1976; first buildings from 1980; the World Financial Center 1985–1988; built out through the 2010s *(to cite)*. Show the 1929 shoreline and piers, a partly built district on the fill in 1991, and the finished district at Present. Share the shoreline with the World Trade Center entry (rank 20). Added by the owner on 2026-12-08 |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
 It is not on the list, because the owner ruled out new stops (2.4).
@@ -543,6 +546,8 @@ than a landmark entry each.
   M5's Indus slice).
 - **City canals** (Venice, Amsterdam, Suzhou, Bangkok's khlongs, Tenochtitlan) belong to
   chosen sites, so each site's layout places them, as with landmarks inside a site (Part 2).
+  Venice is a chosen site *(owner, 2026-12-08)*, so its canals and lagoon come with it. Date the
+  canal network, the 1846 rail causeway and the 1933 road bridge separately.
 
 **How canals look and behave:**
 
