@@ -169,9 +169,10 @@ fn a_canal_writes_still_water_at_its_true_width() {
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
     };
     grade_pieces(&mut f, std::slice::from_ref(&piece));
+    // The course runs into the river at its east end, so its one pound takes the river's level.
     let on = 50 * n + 50;
-    assert_eq!(f.water_level_m()[on], 9.0);
-    assert_eq!(f.elevation_m()[on], 9.0 - CARVE_M);
+    assert_eq!(f.water_level_m()[on], 9.5);
+    assert_eq!(f.elevation_m()[on], 9.5 - CARVE_M);
     let [ribbon, east, north, offset] = decode_river(f.river()[on]);
     // It flows slowly along the course (east), at the speed that marks a canal's texels.
     assert!((east - CANAL_FLOW_MPS as f32).abs() < 1e-3, "{east}");
@@ -181,7 +182,7 @@ fn a_canal_writes_still_water_at_its_true_width() {
     let [ribbon, _, _, offset] = decode_river(f.river()[49 * n + 50]);
     assert!((offset - 293.0).abs() < 0.5, "{offset}");
     assert!((ribbon + 263.0).abs() < 0.5, "{ribbon}");
-    assert_eq!(f.elevation_m()[49 * n + 50], 9.0 - CARVE_M);
+    assert_eq!(f.elevation_m()[49 * n + 50], 9.5 - CARVE_M);
     // Two texels off, and past the ends: untouched.
     assert_eq!(f.river()[48 * n + 50], RIVER_NONE);
     assert_eq!(f.elevation_m()[48 * n + 50], 10.0);
@@ -203,4 +204,18 @@ fn a_canal_writes_still_water_at_its_true_width() {
     };
     grade_pieces(&mut g, &[dry]);
     assert!((0..n * n).all(|i| g.river()[i] == RIVER_NONE));
+}
+
+#[test]
+fn a_pound_meeting_a_river_takes_its_level() {
+    // Two pounds; the first meets a river 1.2 m below it, the second one 9 m below (a lock's
+    // rise past MAX_CUT_M: the junction stays a lock).
+    let mut level = vec![10.0, 10.0, 10.0, 7.0, 7.0];
+    let touch = [None, None, Some(8.8), None, Some(-2.0)];
+    meet_water(&mut level, &touch);
+    assert_eq!(level, [8.8, 8.8, 8.8, 7.0, 7.0]);
+    // Off the field (NaN) nothing is set.
+    let mut off = vec![f64::NAN, f64::NAN];
+    meet_water(&mut off, &[Some(1.0), None]);
+    assert!(off.iter().all(|l| l.is_nan()));
 }

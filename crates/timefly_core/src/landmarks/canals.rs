@@ -340,6 +340,27 @@ pub fn levels(ground: &[f64]) -> Vec<f64> {
         .collect()
 }
 
+/// Sets each pound of `level` (a run of equal levels along the course) that `touch`es water
+/// (a river's or a lake's level at that point) to the first such level, where it lies within
+/// [`MAX_CUT_M`] of the pound's own.
+pub fn meet_water(level: &mut [f64], touch: &[Option<f64>]) {
+    let mut start = 0;
+    while start < level.len() {
+        let pound = level[start];
+        let end = (start..level.len())
+            .find(|&k| level[k].to_bits() != pound.to_bits())
+            .unwrap_or(level.len());
+        let water = touch[start..end]
+            .iter()
+            .flatten()
+            .find(|&&w| !pound.is_nan() && (w - pound).abs() <= MAX_CUT_M);
+        if let Some(&w) = water {
+            level[start..end].fill(w);
+        }
+        start = end;
+    }
+}
+
 /// The best claim on a texel: the nearest course point's signed offset (positive on the left
 /// looking along the course), its half-width and its pound's level.
 #[derive(Clone, Copy)]
@@ -408,6 +429,23 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             }
             i = j + 1;
         }
+        // Where the course runs into a river or a lake, the pound meeting it takes the water's
+        // level, so the two join without a step (within a lock's rise; past it, the junction
+        // is a lock).
+        let touch: Vec<Option<f64>> = course
+            .iter()
+            .map(|p| {
+                let (c, r) = (texel_of(p.x).round(), texel_of(p.y).round());
+                if !(0.0..n as f64).contains(&c) || !(0.0..n as f64).contains(&r) {
+                    return None;
+                }
+                let i = r as usize * n + c as usize;
+                held[i]
+                    .is_some_and(|river| river < 0.0)
+                    .then(|| f64::from(f.water_level_m()[i]))
+            })
+            .collect();
+        meet_water(&mut level, &touch);
         let reach = half + 1.5 * step;
         for (k, w) in course.windows(2).enumerate() {
             let pound = level[k];
