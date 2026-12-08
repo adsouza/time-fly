@@ -738,7 +738,8 @@ fn profile(
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
         Some(Coast::Mapped) => {
-            h = features::shore(&v.site, dir, age, h)?;
+            // The DEM already carries the displacement added to `h` below.
+            h = features::shore(&v.site, dir, age, h, original - shift)?;
         }
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
@@ -1903,14 +1904,64 @@ fn volcano_deception_is_open_to_the_sea_through_its_entrance() {
         .iter()
         .find(|v| v.site.id == "deception-island")
         .unwrap();
-    let p =
-        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., -160.).unwrap();
-    for k in 0..=60 {
-        let d = 100. * f64::from(k);
-        assert_eq!(p(0.6 * d, 0.8 * d, 0.).sea, Some(true));
+    let at = |lat: f64, lon: f64, age| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        profile(v, dir, YearsBp(age), |_| 0., -160.).unwrap()
+    };
+    // Port Foster's centre, Neptune's Bellows between the SCAR coast's two
+    // arms, then the open sea to the south-east.
+    let route = [
+        (-62.96, -60.638),
+        (-62.9923, -60.5735),
+        (-62.9949, -60.5634),
+        (-63.0, -60.545),
+    ];
+    for leg in route.windows(2) {
+        let [(a, b), (c, d)] = [leg[0], leg[1]];
+        for k in 0..=40 {
+            let t = f64::from(k) / 40.;
+            let s = at(a + (c - a) * t, b + (d - b) * t, 0.);
+            assert_eq!(
+                s.sea,
+                Some(true),
+                "land at step {k} of {leg:?}: {}",
+                s.height
+            );
+        }
     }
-    assert_eq!(p(-3200., -2400., 97.).sea, Some(true));
-    assert_eq!(p(-3200., -2400., 35.).sea, Some(false));
+    // The arms either side of the entrance stand above the sea.
+    assert_eq!(at(-62.9921, -60.5609, 0.).sea, Some(false));
+    assert_eq!(at(-62.99839, -60.56637, 0.).sea, Some(false));
+    // Port Foster is a deep flooded caldera; Mount Pond's block stands high.
+    assert!((at(-62.96, -60.638, 0.).height + 160.).abs() < 1.);
+    assert!(at(-62.93, -60.56, 0.).height > 400.);
+    // The 1967–70 eruptions built land in Telefon Bay.
+    assert_eq!(at(-62.9263, -60.6795, 97.).sea, Some(true));
+    assert_eq!(at(-62.9263, -60.6795, 35.).sea, Some(false));
+}
+
+#[test]
+fn volcano_deception_fades_into_the_survey_past_its_coast() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "deception-island")
+        .unwrap();
+    // West of the island the sea bed meets the DEM without a step.
+    let height = |lon: f64| {
+        let dir = geo_to_render(latlon_to_geo(-62.96, lon));
+        profile(v, dir, YearsBp(0.), |_| 0., -300.).map(|s| s.height)
+    };
+    let mut last = height(-60.76).unwrap();
+    for k in 1..=200 {
+        let lon = -60.76 - f64::from(k) * 0.0006;
+        let Some(h) = height(lon) else {
+            assert!((last + 300.).abs() < 0.5, "step to the DEM from {last}");
+            return;
+        };
+        assert!((h - last).abs() < 20., "{lon}: {last} then {h}");
+        last = h;
+    }
+    panic!("the stamp never handed back to the DEM");
 }
 
 #[test]
