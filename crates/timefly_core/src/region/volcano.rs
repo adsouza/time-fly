@@ -1851,8 +1851,8 @@ fn volcano_third_tier_stop_pairs() {
     };
     assert_eq!(sample("quilotoa", 1000., 0., 0.).lake, None);
     assert_eq!(sample("quilotoa", 500., 0., 0.).lake, Some(3500.));
-    assert!(!sample("fogo", 35., -2100., -2650.).buried);
-    assert!(sample("fogo", 0., -2100., -2650.).buried);
+    assert!(!sample("fogo", 35., -1771., -2212.).buried);
+    assert!(sample("fogo", 0., -1771., -2212.).buried);
     assert!(sample("pico", 250., -1300., -2700.).deposit.is_some());
     assert!(sample("pico", 500., -1300., -2700.).deposit.is_none());
     assert_eq!(sample("maug", 0., 0., 0.).sea, Some(true));

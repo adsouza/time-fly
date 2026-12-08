@@ -10,7 +10,7 @@ append `&night` to a web region URL. Compare Present and 1929 at Erebus
 and approach Ijen from the south at Present. See the
 [modeling decisions and survey limits](rulings-for-review.md).
 
-All added relief profiles and coast, flow, collapse and burial outlines are schematic.
+All added relief profiles and coast, flow, collapse and burial outlines are schematic, apart from Fogo's 2014–15 lava and buried villages (Copernicus EMS).
 The modern Kilimanjaro and Mount Kenya ice margins are simplified survey outlines.
 Their historical reconstructions and all other local ice margins are approximate.
 These are owner playtest targets. Automated probes do not mark a flight complete.
