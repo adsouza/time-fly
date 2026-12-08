@@ -316,8 +316,7 @@ the airport milestone’s shoreline and approach clearances when placing nearby 
 ### 2.2 How to read the M6 priorities
 
 The 64 entries approved on 2026-12-03 and the 63 added on 2026-12-06 share one implementation
-order (2026-12-07). Battery Park City, added on 2026-12-08, takes rank 128 until the order is
-revisited. All three tiers are in scope. Read down the tables for global priority,
+order (2026-12-07). All three tiers are in scope. Read down the tables for global priority,
 or follow a category across tiers for the order within that category. Rank favors recognition
 from the air, visible changes between stops and landmarks that share a scene. For example,
 build the Aswan dams and Abu Simbel together so the rising lake and the temple move agree.
@@ -351,7 +350,7 @@ against sources before implementation. The wider canal and reservoir rules still
 | 17 | Mont-Saint-Michel, France | Ancient and medieval monuments | model the abbey, fortified village, tidal flats and changing mainland access together. |
 | 18 | Buddhas of Bamiyan | Giant statues | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
 | 19 | Statue of Liberty | Giant statues | 1886 |
-| 20 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. |
+| 20 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. Include the Battery Park City landfill along the Hudson, made from the towers' excavation about 1968–1976 *(to cite)*: the 1929 shoreline and piers, a partly built district on the fill in 1991 and the finished district at Present *(owner, 2026-12-08)*. |
 | 21 | Hoover Dam and Lake Mead | Canals, dams and reclaimed land | Built 1931–1936; the lake full by about 1941 |
 | 22 | Suez Canal | Canals, dams and reclaimed land | 1869 |
 | 23 | Machu Picchu | Ancient and medieval monuments | about 1450 CE |
@@ -429,7 +428,7 @@ against sources before implementation. The wider canal and reservoir rules still
 | 90 | Statue of Unity | Giant statues | 2018, the tallest statue |
 | 91 | FAST radio telescope, China | Bridges and engineering | — |
 
-#### P3 — Local landmarks and skyline details (ranks 92–128)
+#### P3 — Local landmarks and skyline details (ranks 92–127)
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
@@ -469,7 +468,6 @@ against sources before implementation. The wider canal and reservoir rules still
 | 125 | Burj Al Arab, Dubai | Modern structures | — |
 | 126 | London Eye, London | Modern structures | — |
 | 127 | Channel Tunnel terminals | Bridges and engineering | include both Folkestone and Coquelles and their surface rail approaches. |
-| 128 | Battery Park City, New York | Canals, dams and reclaimed land | Landfill along the Hudson from the World Trade Center excavation, about 1968–1976; first buildings from 1980; the World Financial Center 1985–1988; built out through the 2010s *(to cite)*. Show the 1929 shoreline and piers, a partly built district on the fill in 1991, and the finished district at Present. Share the shoreline with the World Trade Center entry (rank 20). Added by the owner on 2026-12-08 |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
 It is not on the list, because the owner ruled out new stops (2.4).
