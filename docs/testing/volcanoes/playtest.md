@@ -1,11 +1,13 @@
 # Volcano flight checklist
 
 Run `cargo run -p timefly --` followed by a launch argument below. Use the time bar
-to inspect the [stop pairs](../../superpowers/plans/2026-12-07-volcanoes.md#stop-pairs).
+to inspect the [stop pairs](../../superpowers/plans/2026-12-07-volcanoes.md#stop-pairs-to-check).
 The final number is years before 2026. For 1991, 1929, 1776, 1526 and 1026, use
 `35`, `97`, `250`, `500` and `1000`. At each site, descend to the rim, cross the
 floor and check that water, vegetation and the flight floor follow the same surface.
-Check plumes from upwind and downwind and inspect glow at dusk. See the
+Check plumes from upwind and downwind. Add `--night` to inspect glow, or
+append `&night` to a web region URL. Compare Present and 1929 at Erebus
+and approach Ijen from the south at Present. See the
 [modeling decisions and survey limits](rulings-for-review.md).
 
 All added relief profiles and coast, flow, collapse and burial outlines are schematic.

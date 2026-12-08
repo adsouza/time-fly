@@ -110,3 +110,10 @@ per radius for larger basins. Sub-cell channels still need a field check.
   and compare Cleveland's eastern coast against the connecting land.
 - The Fogo eruption footprint and the smaller buried area are schematic.
   Inspect the two former village locations north-west of the cone.
+
+## Regional night lighting
+
+The standard regional sun stays at 7,000 lux. Use an opt-in `--night` view
+to inspect the crater lights under a fixed cool 550 lux key light, a darkened
+sky and matching fog. This is an artistic lighting preset. It leaves the
+globe, historical stops and default afternoon unchanged.

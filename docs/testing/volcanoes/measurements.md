@@ -25,3 +25,27 @@ rendering and GPU upload. This is a local CPU timing check.
 
 All five median changes are below the 5% limit. The maximum increase was
 2.52% in Kamchatka. The flight frame-time gates are separate.
+
+## Collision and terrain checks
+
+On the Apple M4, the Metal compute test passed its 1 mm limit for 200
+and 300 mixed features. A separate Chrome WebGPU compute run on the same
+machine used the production `crater_height` function and the compiled Rust
+`Crater::height` from `186ebf7`. It sampled 300 features at 5,400 points
+on both sides of the 139,264 m bin boundary. Maximum absolute differences
+were 0.123 mm or less for each kind. The table gives one worst point per
+kind in region metres, with an input bed at 1,200 m.
+
+| Kind | x | z |
+|---|---:|---:|
+| Vent | 92,610 | 139,264.03125 |
+| Crater | 108,817 | 139,264.03125 |
+| Column | −137,030 | 139,264.03125 |
+| Dike | 83,340 | 139,264.03125 |
+
+These compute probes isolate analytic displacement. Complete rendered
+LOD transitions, overlapping features and the full browser flight paths
+still need separate checks. The shifted-region test compared shared
+terrain and water samples at ten sites at Present and 1776. All three
+real-tile tests passed on `186ebf7`. For the distinction between model
+reproduction and historical accuracy, see the [survey notes](rulings-for-review.md).

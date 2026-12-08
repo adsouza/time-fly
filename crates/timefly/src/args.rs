@@ -3,7 +3,7 @@
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`,
-//! `--keep-going`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--keep-going`, `--night`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
@@ -41,6 +41,8 @@ pub struct LaunchArgs {
     /// `--no-dunes` (web: `?no-dunes`): skip the terrain's dune shading, for slower machines.
     /// A bare flag: `--no-dunes=VALUE` is not it and goes to `unknown`.
     pub no_dunes: bool,
+    /// Fixed regional night lighting for flight inspection (web: `?night`).
+    pub night: bool,
     /// `--new-flight` (web: `?new-flight`): start at the usual opening instead of where the
     /// player last left off (`crate::resume`). The saved flight is kept until this one saves
     /// over it. A bare flag.
@@ -248,6 +250,10 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             parsed.keep_going = true;
             continue;
         }
+        if arg == "--night" {
+            parsed.night = true;
+            continue;
+        }
         if arg == NO_DUNES_FLAG {
             parsed.no_dunes = true;
             continue;
@@ -399,6 +405,14 @@ pub fn percent_decode(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn night_preview_is_opt_in_on_native_and_web() {
+        assert!(!parse_launch_args(args(&[])).night);
+        assert!(parse_launch_args(args(&["--night"])).night);
+        assert!(parse_query_args("?region=-8.058,114.242,0&night").night);
+        assert!(!parse_query_args("?night=0").night);
+    }
 
     #[test]
     fn no_dunes_is_a_bare_flag() {
