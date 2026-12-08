@@ -1,0 +1,570 @@
+//! Canals (landmark plan Task 11, D8; scope doc §2.5): navigation canals drawn as still water at
+//! a fixed level per pound, from their dated table (`data/landmarks/canals.json`) and their
+//! courses, baked from OpenStreetMap into a separate ODbL asset (`canals.tfc`, read by
+//! [`Courses::parse`]).
+//!
+//! - **Decide:** [`look_at`] gives a reach's state at a year (water, dry, or gone) and its width.
+//!   [`for_region`] cuts the reaches standing at the region's age into region-local pieces.
+//! - **Grade:** [`grade`] writes the pieces holding water into the inner field after the works
+//!   grade: each texel near the course takes the pound's level and a river texel with the
+//!   canal's true width and no flow, so the water shader draws it as a still river; texels within
+//!   a texel and a half of the course are lowered just under the level, so the water has
+//!   thickness everywhere across its width ([`CARVE_M`]). Pound levels follow the ground along
+//!   the course, a lock wherever the cut would grow deeper than [`MAX_CUT_M`] or the water would
+//!   come within [`MIN_CUT_M`] of the bank's top ([`levels`]).
+//!
+//! Texels that already hold water (rivers, lakes, the sea) are never written: a canal meets a
+//! river or a lake and yields to it, as the Grand Canal crosses the Yangtze and the Yellow River.
+
+use crate::deep_time::YearsBp;
+use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::region::REGION_SIZE_M;
+use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
+use bevy_math::DVec2;
+use serde::Deserialize;
+use std::sync::OnceLock;
+
+/// The baked courses' magic: "Time Fly canals", version 1.
+pub const MAGIC: &[u8; 4] = b"TFC1";
+
+/// A reach's course as baked: its id (the table's reach id) and `[lat, lon]` points.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Course {
+    pub id: String,
+    pub points: Vec<[f64; 2]>,
+}
+
+/// The baked courses ([`Courses::parse`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Courses {
+    courses: Vec<Course>,
+}
+
+/// Why a baked course file was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ParseError {
+    Magic,
+    Truncated,
+    Id(usize),
+    Short(usize),
+}
+
+impl Courses {
+    pub fn new(courses: Vec<Course>) -> Courses {
+        Courses { courses }
+    }
+
+    pub fn courses(&self) -> &[Course] {
+        &self.courses
+    }
+
+    /// The course of reach `id`.
+    pub fn get(&self, id: &str) -> Option<&Course> {
+        self.courses.iter().find(|c| c.id == id)
+    }
+
+    /// Parses the baked layout (little-endian): [`MAGIC`], a `u32` reach count, then per reach
+    /// a `u8` id length, the id in UTF-8, a `u32` point count and that many `i32` pairs of
+    /// latitude and longitude in millionths of a degree.
+    pub fn parse(bytes: &[u8]) -> Result<Courses, ParseError> {
+        let mut at = 0usize;
+        let mut take = |n: usize| -> Result<&[u8], ParseError> {
+            let s = bytes.get(at..at + n).ok_or(ParseError::Truncated)?;
+            at += n;
+            Ok(s)
+        };
+        if take(4)? != MAGIC {
+            return Err(ParseError::Magic);
+        }
+        let u32_of = |s: &[u8]| u32::from_le_bytes(s.try_into().expect("4 bytes"));
+        let count = u32_of(take(4)?) as usize;
+        let mut courses = Vec::with_capacity(count.min(1 << 12));
+        for k in 0..count {
+            let len = take(1)?[0] as usize;
+            let id = std::str::from_utf8(take(len)?)
+                .map_err(|_| ParseError::Id(k))?
+                .to_string();
+            let n = u32_of(take(4)?) as usize;
+            if n < 2 {
+                return Err(ParseError::Short(k));
+            }
+            let mut points = Vec::with_capacity(n.min(1 << 20));
+            for _ in 0..n {
+                let s = take(8)?;
+                let lat = i32::from_le_bytes(s[..4].try_into().expect("4 bytes"));
+                let lon = i32::from_le_bytes(s[4..].try_into().expect("4 bytes"));
+                points.push([f64::from(lat) * 1e-6, f64::from(lon) * 1e-6]);
+            }
+            courses.push(Course { id, points });
+        }
+        if at != bytes.len() {
+            return Err(ParseError::Truncated);
+        }
+        Ok(Courses { courses })
+    }
+
+    /// The baked layout of these courses, as [`Courses::parse`] reads it.
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut out = MAGIC.to_vec();
+        out.extend((self.courses.len() as u32).to_le_bytes());
+        for c in &self.courses {
+            out.push(c.id.len() as u8);
+            out.extend(c.id.as_bytes());
+            out.extend((c.points.len() as u32).to_le_bytes());
+            for [lat, lon] in &c.points {
+                out.extend(((lat * 1e6).round() as i32).to_le_bytes());
+                out.extend(((lon * 1e6).round() as i32).to_le_bytes());
+            }
+        }
+        out
+    }
+}
+
+/// What a reach holds at a stage.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum State {
+    /// In use: still water at its pounds' levels.
+    Water,
+    /// Silted or drained: its bed stays, without water.
+    Dry,
+    /// Filled in or ploughed over: nothing is drawn.
+    Gone,
+}
+
+/// A dated stage of a reach: from its calendar year (negative BCE) until the next.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Stage {
+    pub from: i32,
+    pub state: State,
+    /// The width (m) in this stage, where it differs from the reach's own (today's).
+    #[serde(default)]
+    pub width_m: Option<f64>,
+    pub caption: String,
+    pub sources: Vec<String>,
+}
+
+/// A reach of a canal: a stretch with one history, between two named places.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Reach {
+    pub id: String,
+    pub name: String,
+    pub width_m: f64,
+    pub depth_m: f64,
+    pub stages: Vec<Stage>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Canal {
+    pub id: String,
+    pub name: String,
+    /// Its rank among the landmarks (plan D1), if it is one.
+    #[serde(default)]
+    pub rank: Option<u32>,
+    pub reaches: Vec<Reach>,
+}
+
+/// The canal table (`data/landmarks/canals.json`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct Table {
+    pub version: u32,
+    pub canals: Vec<Canal>,
+}
+
+/// Why the canal table was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum TableError {
+    Json(String),
+    Version(u32),
+    DuplicateReach(String),
+    NoStages(String),
+    StagesOutOfOrder(String),
+    NoSources(String, i32),
+    BadSize(String),
+}
+
+impl Table {
+    pub fn parse(json: &str) -> Result<Table, TableError> {
+        let t: Table = serde_json::from_str(json).map_err(|e| TableError::Json(e.to_string()))?;
+        t.validate()?;
+        Ok(t)
+    }
+
+    fn validate(&self) -> Result<(), TableError> {
+        if self.version != 1 {
+            return Err(TableError::Version(self.version));
+        }
+        let mut seen = std::collections::HashSet::new();
+        for r in self.reaches() {
+            if !seen.insert(r.id.as_str()) {
+                return Err(TableError::DuplicateReach(r.id.clone()));
+            }
+            if r.stages.is_empty() {
+                return Err(TableError::NoStages(r.id.clone()));
+            }
+            if r.stages.windows(2).any(|w| w[0].from >= w[1].from) {
+                return Err(TableError::StagesOutOfOrder(r.id.clone()));
+            }
+            if let Some(s) = r.stages.iter().find(|s| s.sources.is_empty()) {
+                return Err(TableError::NoSources(r.id.clone(), s.from));
+            }
+            let sizes = [Some(r.width_m), Some(r.depth_m)]
+                .into_iter()
+                .chain(r.stages.iter().map(|s| s.width_m));
+            if sizes.flatten().any(|v| !(v > 0.0 && v < 1_000.0)) {
+                return Err(TableError::BadSize(r.id.clone()));
+            }
+        }
+        Ok(())
+    }
+
+    /// Every reach of every canal, with its canal.
+    pub fn reaches(&self) -> impl Iterator<Item = &Reach> {
+        self.canals.iter().flat_map(|c| c.reaches.iter())
+    }
+
+    /// The canal holding reach `id`, and the reach.
+    pub fn reach(&self, id: &str) -> Option<(&Canal, &Reach)> {
+        self.canals
+            .iter()
+            .find_map(|c| c.reaches.iter().find(|r| r.id == id).map(|r| (c, r)))
+    }
+}
+
+/// The shipped canal table.
+pub fn table() -> &'static Table {
+    static TABLE: OnceLock<Table> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        Table::parse(include_str!("../../../../data/landmarks/canals.json"))
+            .expect("the shipped canal table")
+    })
+}
+
+/// A reach as it stands at a year.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Look {
+    pub state: State,
+    pub width_m: f64,
+    pub depth_m: f64,
+    pub caption: String,
+}
+
+/// How `reach` stands in calendar year `year`: its last stage begun by then, or `None` before
+/// its first stage and once it is gone.
+pub fn look_at(reach: &Reach, year: i32) -> Option<Look> {
+    let stage = reach.stages.iter().take_while(|s| s.from <= year).last()?;
+    (stage.state != State::Gone).then(|| Look {
+        state: stage.state,
+        width_m: stage.width_m.unwrap_or(reach.width_m),
+        depth_m: reach.depth_m,
+        caption: stage.caption.clone(),
+    })
+}
+
+/// How far past the region's edge (m) a course is kept, so canals meet across regions.
+const EDGE_MARGIN_M: f64 = 2_000.0;
+
+/// A stretch of a reach in the region frame, unbroken, in one look.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Piece {
+    pub reach: String,
+    pub look: Look,
+    /// The course in region-local metres (`+x` east, `-z` north).
+    pub points: Vec<DVec2>,
+}
+
+/// The pieces of the reaches in `courses` that stand at the region's age, each an unbroken run
+/// of its course within the region (and a margin), in the table's order.
+pub fn for_region(courses: &Courses, spec: &RegionSpec) -> Vec<Piece> {
+    let year = spec.snapshot.calendar_year().round() as i32;
+    let basis = spec.frame().basis();
+    let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
+    let mut out = Vec::new();
+    for reach in table().reaches() {
+        let (Some(look), Some(course)) = (look_at(reach, year), courses.get(&reach.id)) else {
+            continue;
+        };
+        let mut run: Vec<DVec2> = Vec::new();
+        let flush = |run: &mut Vec<DVec2>, out: &mut Vec<Piece>| {
+            if run.len() >= 2 {
+                out.push(Piece {
+                    reach: reach.id.clone(),
+                    look: look.clone(),
+                    points: std::mem::take(run),
+                });
+            }
+            run.clear();
+        };
+        for &[lat, lon] in &course.points {
+            match basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon))) {
+                Some((x, z)) if x.abs().max(z.abs()) <= limit => run.push(DVec2::new(x, z)),
+                _ => flush(&mut run, &mut out),
+            }
+        }
+        flush(&mut run, &mut out);
+    }
+    out
+}
+
+/// How far (m) under its pound's level the texels near a canal are lowered, so its water has
+/// thickness across its whole width between them.
+pub const CARVE_M: f32 = 0.6;
+/// How far (m) under the ground beside it a pound is set where a lock starts it.
+pub const FREEBOARD_M: f64 = 1.0;
+/// The deepest (m) a pound is cut under the ground beside it before a lock lifts the next.
+pub const MAX_CUT_M: f64 = 4.0;
+/// The least (m) the ground stands over a pound before a lock drops the next.
+pub const MIN_CUT_M: f64 = 0.3;
+/// Coarser texels than this (m) are not written: the globe's own grid, where a canal is far
+/// under a texel.
+const MAX_STEP_M: f64 = 320.0;
+
+/// The level of the pound at each point of `ground` (the ground beside the course at evenly
+/// spaced points along it): the first pound [`FREEBOARD_M`] under the ground at the start, and a
+/// lock to a new pound at that freeboard wherever the ground rises more than [`MAX_CUT_M`] over
+/// the level or falls within [`MIN_CUT_M`] of it.
+pub fn levels(ground: &[f64]) -> Vec<f64> {
+    let mut level = match ground.first() {
+        Some(g) => g - FREEBOARD_M,
+        None => return Vec::new(),
+    };
+    ground
+        .iter()
+        .map(|&g| {
+            let cut = g - level;
+            if !(MIN_CUT_M..=MAX_CUT_M).contains(&cut) {
+                level = g - FREEBOARD_M;
+            }
+            level
+        })
+        .collect()
+}
+
+/// Sets each pound of `level` (a run of equal levels along the course) that `touch`es water
+/// (a river's or a lake's level at that point) to the first such level, where it lies within
+/// [`MAX_CUT_M`] of the pound's own.
+pub fn meet_water(level: &mut [f64], touch: &[Option<f64>]) {
+    let mut start = 0;
+    while start < level.len() {
+        let pound = level[start];
+        let end = (start..level.len())
+            .find(|&k| level[k].to_bits() != pound.to_bits())
+            .unwrap_or(level.len());
+        let water = touch[start..end]
+            .iter()
+            .flatten()
+            .find(|&&w| !pound.is_nan() && (w - pound).abs() <= MAX_CUT_M);
+        if let Some(&w) = water {
+            level[start..end].fill(w);
+        }
+        start = end;
+    }
+}
+
+/// The best claim on a texel: the nearest course point's signed offset (positive on the left
+/// looking along the course), its half-width and its pound's level.
+#[derive(Clone, Copy)]
+struct Claim {
+    offset: f64,
+    half: f64,
+    level: f64,
+    /// The course's direction there (unit, region-local).
+    along: DVec2,
+}
+
+/// Write the region's canals holding water into its inner field ([module docs](self)).
+pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
+    let pieces = for_region(courses, &grid.spec);
+    grade_pieces(&mut grid.inner, &pieces);
+}
+
+/// [`grade`] for given pieces.
+pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
+    let step = f.spacing_m();
+    if step > MAX_STEP_M || pieces.is_empty() {
+        return;
+    }
+    let n = f.res() as usize;
+    let half_size = f.size_m / 2.0;
+    let texel_of = |v: f64| (v + half_size) / step;
+    // What each texel held before any canal: a river's water or a lake is never written; a
+    // texel beside a river (outside its width) goes to the canal only where the canal's course
+    // is nearer than the river's centreline, so each texel describes its nearer channel.
+    let held: Vec<Option<f64>> = (0..n * n)
+        .map(|i| {
+            if f.is_river(i) {
+                match f.river().get(i).map(|&r| decode_river(r)) {
+                    Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
+                    _ => Some(-1.0),
+                }
+            } else if f.water_level_m()[i] > f.elevation_m()[i] {
+                Some(-1.0)
+            } else {
+                None
+            }
+        })
+        .collect();
+    let mut claims: Vec<Option<Claim>> = vec![None; n * n];
+    for piece in pieces.iter().filter(|p| p.look.state == State::Water) {
+        let half = piece.look.width_m / 2.0;
+        // The course resampled every half texel, and the ground beside it there.
+        let mut course = vec![piece.points[0]];
+        for w in piece.points.windows(2) {
+            let k = (w[0].distance(w[1]) / (step / 2.0)).ceil().max(1.0) as usize;
+            course.extend((1..=k).map(|j| w[0].lerp(w[1], j as f64 / k as f64)));
+        }
+        let ground: Vec<f64> = course
+            .iter()
+            .map(|p| f.height_at(p.x, p.y).map_or(f64::NAN, f64::from))
+            .collect();
+        // Levels per unbroken run on the field: off it, the run starts again.
+        let mut level = vec![f64::NAN; course.len()];
+        let mut i = 0;
+        while i < course.len() {
+            let j = (i..course.len())
+                .find(|&j| ground[j].is_nan())
+                .unwrap_or(course.len());
+            for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
+                level[i + k] = l;
+            }
+            i = j + 1;
+        }
+        // Where the course runs into a river or a lake, the pound meeting it takes the water's
+        // level, so the two join without a step (within a lock's rise; past it, the junction
+        // is a lock).
+        let touch: Vec<Option<f64>> = course
+            .iter()
+            .map(|p| {
+                let (c, r) = (texel_of(p.x).round(), texel_of(p.y).round());
+                if !(0.0..n as f64).contains(&c) || !(0.0..n as f64).contains(&r) {
+                    return None;
+                }
+                let i = r as usize * n + c as usize;
+                held[i]
+                    .is_some_and(|river| river < 0.0)
+                    .then(|| f64::from(f.water_level_m()[i]))
+            })
+            .collect();
+        meet_water(&mut level, &touch);
+        let reach = half + 1.5 * step;
+        for (k, w) in course.windows(2).enumerate() {
+            let pound = level[k];
+            if pound.is_nan() {
+                continue;
+            }
+            let (a, b) = (w[0], w[1]);
+            let d = b - a;
+            let len2 = d.length_squared().max(1e-12);
+            let lo = (a.min(b) - reach).map(texel_of);
+            let hi = (a.max(b) + reach).map(texel_of);
+            let span = |lo: f64, hi: f64| {
+                let first = lo.ceil().max(0.0);
+                let last = hi.floor().min((n - 1) as f64);
+                (first as usize)..=(last.max(first - 1.0) as usize)
+            };
+            if hi.x < 0.0 || hi.y < 0.0 || lo.x > (n - 1) as f64 || lo.y > (n - 1) as f64 {
+                continue;
+            }
+            for r in span(lo.y, hi.y) {
+                for c in span(lo.x, hi.x) {
+                    let i = r * n + c;
+                    if held[i].is_some_and(|river| river < 0.0) {
+                        continue;
+                    }
+                    let (x, z) = f.local_of(r as u32, c as u32);
+                    let p = DVec2::new(x, z);
+                    let t = ((p - a).dot(d) / len2).clamp(0.0, 1.0);
+                    let foot = a + d * t;
+                    let dist = p.distance(foot);
+                    if dist > reach || held[i].is_some_and(|river| river <= dist) {
+                        continue;
+                    }
+                    // Left of the course, looking along it (`-z` is north): `perp` of `d`
+                    // negated, as `+x` east and `+z` south turn the plane over.
+                    let left = -d.perp().dot(p - a).signum();
+                    let offset = if dist < 1e-9 { 0.0 } else { left * dist };
+                    if claims[i].is_none_or(|c| dist < c.offset.abs()) {
+                        claims[i] = Some(Claim {
+                            offset,
+                            half,
+                            level: pound,
+                            along: d / len2.sqrt(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    for (i, claim) in claims.into_iter().enumerate() {
+        let Some(c) = claim else {
+            continue;
+        };
+        let level = c.level as f32;
+        let ribbon = (c.half - c.offset.abs()) as f32;
+        f.water_level_m_mut()[i] = level;
+        // Region-local `+x` is east and `-z` north.
+        let flow = c.along * CANAL_FLOW_MPS;
+        f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
+        let h = &mut f.elevation_m_mut()[i];
+        *h = h.min(level - CARVE_M);
+    }
+}
+
+/// The speed (m/s) a canal's texels flow at along the course: slow enough to read as a canal's
+/// silty water, and a speed no river texel has (rivers run at `LOWLAND_SPEED_MS`'s 0.3 m/s or
+/// more, standing water at none), so the terrain's paint knows a canal's tap by it
+/// (`terrain_cdlod.wesl`'s `CANAL_TAP_SPEED_MPS`) and keeps its bank only damp.
+pub const CANAL_FLOW_MPS: f64 = 0.2;
+
+/// How far (m) from a canal its caption shows.
+pub const CAPTION_RADIUS_M: f64 = 600.0;
+
+/// The nearest canal reach holding water or a dry bed within `radius_m` of `[lat, lon]` at
+/// `age`: its canal, its caption ("Name · stage", ruling L3) and the distance (m).
+pub fn near(
+    courses: &Courses,
+    at: [f64; 2],
+    age: YearsBp,
+    radius_m: f64,
+) -> Option<(&'static Canal, String, f64)> {
+    let year = age.calendar_year().round() as i32;
+    let k = at[0].to_radians().cos();
+    let m = 111_195.0;
+    let to = |q: [f64; 2]| DVec2::new((q[1] - at[1]) * k * m, (q[0] - at[0]) * m);
+    let mut best: Option<(&'static Canal, &'static Reach, Look, f64)> = None;
+    for canal in &table().canals {
+        for reach in &canal.reaches {
+            let (Some(look), Some(course)) = (look_at(reach, year), courses.get(&reach.id)) else {
+                continue;
+            };
+            if look.caption.is_empty() {
+                continue;
+            }
+            for w in course.points.windows(2) {
+                let (a, b) = (to(w[0]), to(w[1]));
+                let span = a.distance(b) + radius_m;
+                if a.x.abs().min(b.x.abs()) > span || a.y.abs().min(b.y.abs()) > span {
+                    continue;
+                }
+                let d = b - a;
+                let t = (-a.dot(d) / d.length_squared().max(1e-9)).clamp(0.0, 1.0);
+                let dist = (a + d * t).length();
+                if dist <= radius_m && best.as_ref().is_none_or(|b| dist < b.3) {
+                    best = Some((canal, reach, look.clone(), dist));
+                }
+            }
+        }
+    }
+    best.map(|(canal, _, look, d)| (canal, format!("{} · {}", canal.name, look.caption), d))
+}
+
+/// A caption's code on the caption line: FNV-1a of its text.
+pub fn caption_code(text: &str) -> usize {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    }) as usize
+}
+
+#[cfg(test)]
+#[path = "canals_tests.rs"]
+mod tests;

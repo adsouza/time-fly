@@ -44,6 +44,7 @@ struct Fly {
     now: f64,
     state: CaptionState,
     wall: Option<crate::landmarks::lines::Sections>,
+    canals: Option<crate::landmarks::canals::Courses>,
 }
 
 impl Fly {
@@ -57,6 +58,7 @@ impl Fly {
             now: 0.0,
             state: CaptionState::new(age, 0),
             wall: None,
+            canals: None,
         }
     }
 
@@ -74,6 +76,7 @@ impl Fly {
             centred_line_busy: self.busy,
             now_s: self.now,
             wall: self.wall.as_ref(),
+            canals: self.canals.as_ref(),
         };
         let (change, state) = caption_step(&input, &self.state);
         self.state = state;
@@ -629,4 +632,36 @@ fn the_wall_captions_by_its_nearest_stretch() {
     // Beyond its reach, or before it was built, nothing.
     assert!(lines((40.40, 116.03), 1600.0).is_empty());
     assert!(lines((40.3560, 116.03), 1400.0).is_empty());
+}
+
+#[test]
+fn a_canal_captions_by_its_nearest_reach() {
+    use crate::landmarks::canals::{Course, Courses};
+    // The Li Canal north from Yangzhou, about 20 km.
+    let course = Course {
+        id: "li".into(),
+        points: (0..=20)
+            .map(|i| [32.40 + 0.01 * f64::from(i), 119.45])
+            .collect(),
+    };
+    let lines = |place: (f64, f64), year: f64| {
+        let mut fly = Fly::new(place, ce(year), true);
+        fly.canals = Some(Courses::new(vec![course.clone()]));
+        fly.shows_over(60.0)
+            .into_iter()
+            .filter(|c| matches!(c.subject, Subject::Landmark(id, _) if id == "grand-canal"))
+            .map(|c| c.text)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        lines((32.50, 119.452), 1776.0),
+        ["Grand Canal · rebuilt by the Sui from 605"]
+    );
+    assert_eq!(
+        lines((32.50, 119.452), 26.0),
+        ["Grand Canal · Hangou, dug from 486 BCE"]
+    );
+    // Beyond its reach, or before it was dug, nothing.
+    assert!(lines((32.50, 119.48), 1776.0).is_empty());
+    assert!(lines((32.50, 119.452), -600.0).is_empty());
 }

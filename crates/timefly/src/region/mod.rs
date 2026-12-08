@@ -36,6 +36,7 @@
 //! is a [`RegionPreloadFailed`] (never a return to the globe). [`RegionSwapRequested`] promotes
 //! it; whoever sends that gates it on an opaque cloud.
 
+pub mod canals;
 pub mod frames;
 pub mod generate;
 mod job;

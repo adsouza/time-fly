@@ -139,6 +139,13 @@ Great Wall course
   Changes include filtering to the wall's named ways, simplification to 8 m, and era and
   build classes from the names.
 
+Grand Canal course
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  The separate assets/landmarks/canals.tfc database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Changes include joining the canal's ways into reaches, simplification to 10 m and an
+  added hand-traced course for the vanished Sui Tongji canal.
+
 Today's river courses for rivers
   HydroRIVERS v1, HydroSHEDS, Lehner & Grill (2013). www.hydrosheds.org
   Estuaries (c) OpenStreetMap contributors, ODbL 1.0.

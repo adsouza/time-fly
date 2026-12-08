@@ -157,6 +157,7 @@ fn update_caption(
             centred_line_busy: busy,
             now_s,
             wall: wall.sections(),
+            canals: Some(crate::region::canals::courses()),
         };
         let (change, next) = caption_step(&input, &state);
         captions.state = Some(next);

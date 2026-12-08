@@ -156,6 +156,8 @@ pub struct CaptionInput<'a> {
     pub now_s: f64,
     /// The Great Wall's sections, once the shell has loaded them (landmark plan Task 10).
     pub wall: Option<&'a crate::landmarks::lines::Sections>,
+    /// The canals' courses, once the shell has them (landmark plan Task 11).
+    pub canals: Option<&'a crate::landmarks::canals::Courses>,
 }
 
 /// D5's kind order for ties: `Civilization`, `End`, `Admixture`, `Phase`, `Event`, `Technology`.
@@ -399,6 +401,27 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                     subject: Subject::Landmark(lines::GREAT_WALL_ID, look.code()),
                     wording: Wording::Entry,
                     text: lines::caption_text(&look),
+                },
+            ));
+        }
+        let canal = input.canals.and_then(|c| {
+            crate::landmarks::canals::near(
+                c,
+                [lat, lon],
+                age,
+                crate::landmarks::canals::CAPTION_RADIUS_M,
+            )
+        });
+        if let Some((canal, text, d)) = canal {
+            near.push((
+                d,
+                Caption {
+                    subject: Subject::Landmark(
+                        canal.id.as_str(),
+                        crate::landmarks::canals::caption_code(&text),
+                    ),
+                    wording: Wording::Entry,
+                    text,
                 },
             ));
         }
