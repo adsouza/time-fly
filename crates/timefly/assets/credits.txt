@@ -132,6 +132,13 @@ Railway tracks
   https://opendatacommons.org/licenses/odbl/1-0/
   Changes include filtering, year intervals, quantization and spatial indexing.
 
+Great Wall course
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  The separate assets/landmarks/great_wall.tfl database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Changes include filtering to the wall's named ways, simplification to 8 m, and era and
+  build classes from the names.
+
 Today's river courses for rivers
   HydroRIVERS v1, HydroSHEDS, Lehner & Grill (2013). www.hydrosheds.org
   Estuaries (c) OpenStreetMap contributors, ODbL 1.0.

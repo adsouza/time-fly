@@ -62,7 +62,7 @@ pub struct Model {
 }
 
 impl Model {
-    fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
+    pub(super) fn part(&mut self, colour: [u8; 3]) -> &mut Builder {
         self.parts.push((Builder::default(), colour, false));
         &mut self.parts.last_mut().expect("just pushed").0
     }
@@ -72,6 +72,12 @@ impl Model {
     fn smooth_part(&mut self, colour: [u8; 3]) -> &mut Builder {
         self.parts.push((Builder::default(), colour, true));
         &mut self.parts.last_mut().expect("just pushed").0
+    }
+
+    /// Take in `other`'s parts and colliders.
+    pub(super) fn extend(&mut self, other: Model) {
+        self.parts.extend(other.parts);
+        self.colliders.extend(other.colliders);
     }
 
     fn collide(&mut self, centre: Vec3, size: Vec3) {

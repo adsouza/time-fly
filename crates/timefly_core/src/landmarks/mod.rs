@@ -4,6 +4,7 @@
 //! This module decides, purely, which landmarks reach a region, in what stage, and where their
 //! footprints lie in the region frame (plan D1, D2). The shell draws them.
 
+pub mod lines;
 pub mod table;
 
 pub use table::{

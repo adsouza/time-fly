@@ -3959,7 +3959,7 @@ fn indus_bench_poses() {
     let grid = region.grid.clone();
     println!("hydrology: {:?}", generated(&app).hydrology);
     let steps = app.world().resource::<LandUse>().steps_for(age);
-    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps, None);
     let basis = grid.spec.frame().basis();
     let latlon = |x: f64, z: f64| geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
     let mut found = Vec::new();
@@ -4048,7 +4048,7 @@ fn kit_poses() {
         }
         let grid = active(&app).grid.clone();
         let steps = app.world().resource::<LandUse>().steps_for(age);
-        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps, None);
         let basis = grid.spec.frame().basis();
         let mut found = Vec::new();
         for iz in -6..6 {
@@ -4125,7 +4125,7 @@ fn dense_town_poses() {
         }
         let grid = active(&app).grid.clone();
         let steps = app.world().resource::<LandUse>().steps_for(age);
-        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps, None);
         let basis = grid.spec.frame().basis();
         let mut towns = Vec::new();
         let mut all: Vec<[f64; 2]> = Vec::new();
@@ -4236,7 +4236,7 @@ fn web_settlement_budget() {
         }
         let grid = active(&app).grid.clone();
         let steps = app.world().resource::<LandUse>().steps_for(age);
-        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps, None);
         // The region's own background work would time-share the steps (the web has no other
         // threads): drop it and let the pools drain.
         drop(app);
@@ -4369,7 +4369,7 @@ fn clearing_plants() {
     }
     let grid = active(&app).grid.clone();
     let steps = app.world().resource::<LandUse>().steps_for(age);
-    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps, None);
     let basis = grid.spec.frame().basis();
     let mut sites = Vec::new();
     for iz in -2..2 {
@@ -4477,7 +4477,7 @@ fn indus_town_low_path() {
         .map(|i| path.at(i as f32 / 4.0, |_, _| 0.0).pos_m)
         .collect();
     let steps = app.world().resource::<LandUse>().steps_for(age);
-    let source = SettlementSource::of(grid.clone(), settings, steps);
+    let source = SettlementSource::of(grid.clone(), settings, steps, None);
     let mut buildings: Vec<Obstacle> = Vec::new();
     for iz in -7..7 {
         for ix in -7..7 {

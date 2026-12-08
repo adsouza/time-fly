@@ -4,9 +4,11 @@
 //!
 //! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
 //! ground within their clearance of the centre line, water strips excepted. A landmark reserves
-//! its footprint and [`LANDMARK_MARGIN_M`] round it.
+//! its footprint and [`LANDMARK_MARGIN_M`] round it; a wall piece (the Great Wall), the ground
+//! within [`WALL_RESERVE_M`] of its course.
 
 use crate::aviation::{self, Strip};
+use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
 use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
@@ -17,6 +19,9 @@ pub use grade::{GRID_PAD_TEXELS, Pad, grade, grade_pad, grade_with};
 
 /// The margin (m) round a landmark's footprint that stays clear of plants and houses.
 pub const LANDMARK_MARGIN_M: f64 = 2.0;
+/// How far (m) from a wall's course no plant or house stands: half the widest base (a tower's
+/// 5 m) and a few metres more.
+pub const WALL_RESERVE_M: f64 = 8.0;
 /// The bucket side (m).
 const BUCKET_M: f64 = 500.0;
 
@@ -27,6 +32,8 @@ pub enum Work {
     Strip(Strip),
     /// A landmark's footprint at the region's age.
     Landmark(Placed),
+    /// A piece of a line landmark's course (the Great Wall) standing at the region's age.
+    Wall(Piece),
 }
 
 impl Work {
@@ -35,6 +42,7 @@ impl Work {
         match self {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.contains(p, LANDMARK_MARGIN_M + margin),
+            Work::Wall(w) => w.distance(p) < WALL_RESERVE_M + margin,
         }
     }
 
@@ -50,6 +58,7 @@ impl Work {
                 let r = DVec2::splat(l.half.length() + LANDMARK_MARGIN_M);
                 (l.centre - r, l.centre + r)
             }
+            Work::Wall(w) => w.bounds(WALL_RESERVE_M),
         }
     }
 }
@@ -71,11 +80,21 @@ fn bucket(p: DVec2) -> (i64, i64) {
 impl Works {
     /// The works of the region at its age: its airport strips and its landmarks.
     pub fn for_region(spec: &RegionSpec) -> Works {
+        Works::for_region_with(spec, None)
+    }
+
+    /// [`Works::for_region`] with the pieces of `walls` (the Great Wall, which the shell loads
+    /// as a separate asset) standing in the region.
+    pub fn for_region_with(spec: &RegionSpec, walls: Option<&Sections>) -> Works {
+        let pieces = walls
+            .map(|w| lines::for_region(w, spec))
+            .unwrap_or_default();
         Works::of(
             aviation::strips(spec)
                 .into_iter()
                 .map(Work::Strip)
-                .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark)),
+                .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark))
+                .chain(pieces.into_iter().map(Work::Wall)),
         )
     }
 
@@ -147,7 +166,7 @@ impl Works {
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
-            Work::Strip(_) => None,
+            Work::Strip(_) | Work::Wall(_) => None,
         })
     }
 }
@@ -167,6 +186,44 @@ mod tests {
             YearsBp::of_year(year),
             7,
         )
+    }
+
+    #[test]
+    fn walls_reserve_their_course() {
+        use crate::landmarks::lines::{Build, Era, Section};
+        // A Ming stretch east through Badaling: no house or plant on it or within the reserve.
+        let walls = Sections::new(vec![Section {
+            era: Era::Ming,
+            build: Build::Masonry,
+            built: 1474,
+            points: (0..=40)
+                .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
+                .collect(),
+        }]);
+        let s = spec(2026, 40.35, 116.0);
+        let works = Works::for_region_with(&s, Some(&walls));
+        let piece = works
+            .works()
+            .iter()
+            .find_map(|w| match w {
+                Work::Wall(p) => Some(p),
+                _ => None,
+            })
+            .expect("a piece");
+        let on = (piece.points[0] + piece.points[1]) / 2.0;
+        let across = (piece.points[1] - piece.points[0]).perp().normalize();
+        assert!(works.reserved(on.x, on.y));
+        let near = on + across * (WALL_RESERVE_M - 1.0);
+        assert!(works.reserved(near.x, near.y));
+        let off = on + across * (WALL_RESERVE_M + 2.0);
+        assert!(!works.reserved(off.x, off.y));
+        assert_eq!(
+            works.landmarks().count(),
+            Works::for_region(&s).landmarks().count()
+        );
+        // Before it was built, nothing.
+        let early = Works::for_region_with(&spec(1400, 40.35, 116.0), Some(&walls));
+        assert!(!early.reserved(on.x, on.y));
     }
 
     #[test]
