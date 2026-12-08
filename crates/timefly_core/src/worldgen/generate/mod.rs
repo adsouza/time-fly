@@ -153,6 +153,23 @@ fn ice_holds_land(h0: f64, ice: f64) -> bool {
     ice >= ICE_HOLDS_LAND && h0 > -ICE_EDGE_DEPTH_M
 }
 
+/// The most (m) [`Sampler::shelf_dir`] moves the point a bare shelf's coarse field is read at,
+/// where its noise peaks (it reaches about 0.85 of this).
+const SHELF_WARP_M: f64 = 6_000.0;
+/// The coarsest of the move's noise octaves (m): bays and headlands a few kilometres across.
+const SHELF_WARP_CELL_M: f64 = 16_000.0;
+/// Its octaves, each half the last, down to coves 500 m across.
+const SHELF_WARP_OCTAVES: u32 = 6;
+const SHELF_WARP_SALT: u32 = 0x5E1F_C0A5;
+/// The move fades in as the sea falls from the first to the second of these (m) below today's.
+const SHELF_SEA_FALL_M: [f64; 2] = [10.0, 30.0];
+/// ... and out as the coarse ground stands from the first to the second of these (m) above or
+/// below the era's sea.
+const SHELF_COAST_BAND_M: [f64; 2] = [20.0, 60.0];
+/// ... and in as today's sea floor there lies from the first to the second of these (m) deep,
+/// so today's land and its coast stay where they are.
+const SHELF_TODAY_DEPTH_M: [f64; 2] = [5.0, 15.0];
+
 /// Everything a field stores at one texel, as [`RegionGenerator::sample_texel_in`] gives it.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Texel {
@@ -1378,13 +1395,68 @@ impl<F: CoarseField> Sampler<'_, F> {
             && self.hydro.is_some_and(|h| !h.data_lakes)
     }
 
+    /// Where a fallen sea has laid a shelf bare, the direction the coarse field is read at
+    /// instead of `dir`: moved up to [`SHELF_WARP_M`] by fractal noise, so the era's coast bends
+    /// into bays and headlands. The one-arcminute DEM's sea floor is smooth (soundings
+    /// interpolated between survey lines), and its contour at the ice age's sea ran straight for
+    /// tens of kilometres, a ruled line with a beach (the owner's shot off Hainan at 21,000 years
+    /// ago, 2026-12-07). The move fades in as the sea falls by [`SHELF_SEA_FALL_M`], and out
+    /// away from the era's coast ([`SHELF_COAST_BAND_M`]) and over today's land, so the coasts
+    /// of today and of high seas are untouched. It is a smooth function of the direction alone,
+    /// so overlapping regions agree, and it moves the coast without folding it.
+    fn shelf_dir(&self, kind: FieldKind, dir: RenderDir) -> RenderDir {
+        let fall = -self.sea_level_anomaly_m;
+        if fall <= SHELF_SEA_FALL_M[0] || self.paleo_coast() {
+            return dir;
+        }
+        let lattice = &self.lattices[self.layers[kind.index()].lattice];
+        let e = lattice.elevation(self.field, dir);
+        let weight = smoothstep(SHELF_SEA_FALL_M[0], SHELF_SEA_FALL_M[1], fall)
+            * (1.0 - smoothstep(SHELF_COAST_BAND_M[0], SHELF_COAST_BAND_M[1], e.abs()))
+            * smoothstep(SHELF_TODAY_DEPTH_M[0], SHELF_TODAY_DEPTH_M[1], fall - e);
+        if weight <= 0.0 {
+            return dir;
+        }
+        let p = dir.0 * EARTH_RADIUS_M;
+        let warp = |seed| {
+            f64::from(crate::region::noise::fbm(
+                p,
+                SHELF_WARP_CELL_M,
+                SHELF_WARP_OCTAVES,
+                2.0,
+                0.5,
+                seed,
+            ))
+        };
+        let (north, east) = RegionFrame { center: dir }.north_east();
+        let shift = (east * warp(SHELF_WARP_SALT) + north * warp(SHELF_WARP_SALT ^ 0xA511_E9B3))
+            * (SHELF_WARP_M * weight / EARTH_RADIUS_M);
+        RenderDir((dir.0 + shift).normalize())
+    }
+
+    /// Whether the survey's water still stands at `dir` in this era: the survey (Natural Earth)
+    /// holds water there, and the sea has fallen no more than
+    /// [`coastmask::SURVEYED_WATER_DEPTH_M`](crate::hydrology::coastmask::SURVEYED_WATER_DEPTH_M)
+    /// since (the coast mask's own rule). On a shelf the ice age laid bare, today's water drew
+    /// the era's coast as the survey's: every texel with a corner below the sea was flattened to
+    /// the survey's bed at −5 m, and the coast ran ruler-straight along the coarse cells for
+    /// 15 km (the owner's shot off Hainan at 21,000 years ago, 2026-12-07).
+    fn survey_holds(&self, dir: RenderDir) -> bool {
+        crate::hydrology::coastmask::surveyed_water(dir)
+            && self
+                .field
+                .coast_shift_m(dir, self.sea_level_anomaly_m)
+                .is_none_or(|shift| shift <= crate::hydrology::coastmask::SURVEYED_WATER_DEPTH_M)
+    }
+
     fn terrain(
         &self,
         kind: FieldKind,
         dir: RenderDir,
     ) -> (Coarse, f64, bool, Option<crate::region::volcano::Stamp>) {
         let layer = self.layers[kind.index()];
-        let (coarse, c) = self.coarse_and_corners(kind, dir);
+        let read = self.shelf_dir(kind, dir);
+        let (coarse, c) = self.coarse_and_corners(kind, read);
         let s = self.spacing_m;
         let gx = ((c[0] + c[2]) - (c[1] + c[3])) / (2.0 * s);
         let gz = ((c[0] + c[1]) - (c[2] + c[3])) / (2.0 * s);
@@ -1404,7 +1476,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             && below_sea
             && coarse.kind != KeyKind::Geographic
             && self
-                .corner_dirs(dir)
+                .corner_dirs(read)
                 .into_iter()
                 .all(|d| self.field.sample_overview(d).elevation_m < 0.0)
         {
@@ -1470,7 +1542,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         // Water the survey cut into the DEM's land: half a texel across the line, or at a
         // neighbouring texel.
         let cut = |q: RenderDir| {
-            if !coastmask::surveyed_water(q) {
+            if !self.survey_holds(q) {
                 return false;
             }
             let (_, h0, below, _) = self.terrain(kind, q);
@@ -1564,7 +1636,8 @@ impl<F: CoarseField> Sampler<'_, F> {
                         && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1))
                     || (hydro.data_lakes
                         && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
-                        && water::surveyed_inlet(hydro, dir)));
+                        && water::surveyed_inlet(hydro, dir)
+                        && self.survey_holds(dir)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
@@ -1593,7 +1666,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Otherwise all-positive cells are flooded even on hills while neighbouring
             // mixed cells stay dry, cutting a rectangular channel behind the coast.
             let surveyed_water =
-                carved.sea && hydro.data_lakes && crate::hydrology::coastmask::surveyed_water(dir);
+                carved.sea && hydro.data_lakes && self.survey_holds(dir);
             let surveyed_sea =
                 surveyed_water && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
             if surveyed_sea {

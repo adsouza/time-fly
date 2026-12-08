@@ -3705,6 +3705,86 @@ fn volcanic_region_prep_times() {
     }
 }
 
+/// The owner's shot off Hainan at 21,000 years ago (18.83N 110.90E, 2026-12-07): on the shelf
+/// the ice age laid bare, the coast ran ruler-straight down one texel column for 15 km south of
+/// the camera, because today's surveyed water still flattened every texel with a corner below
+/// the sea to the survey's bed. Along the 30 km of coast south of the camera, the coast may
+/// keep to one column for no more than 3 km.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn the_bare_shelf_coast_off_hainan_is_not_ruled_straight() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let years = YearsBp(21_000.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let climate = baked_region_climate(21.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    // The shot's region and camera.
+    let centre = RenderDir(bevy_math::DVec3::new(
+        0.878842062585829,
+        0.3230000032127712,
+        -0.3511518573985278,
+    ));
+    let fly = (-92964.0, 1235.0);
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+        ..RegionSpec::new(centre, years, 0)
+    };
+    let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+        .finish()
+        .finish();
+    let f = &grid.inner;
+    let n = f.res() as usize;
+    let step = f.spacing_m();
+    let half = (n as f64 - 1.0) * 0.5;
+    let (hgt, level) = (f.elevation_m(), f.water_level_m());
+    let wet = |r: usize, c: usize| level[r * n + c] > hgt[r * n + c];
+    let at = |m: f64| (m / step + half).round() as usize;
+    let (c0, c1) = (at(fly.0 - 10_000.0), at(fly.0 + 10_000.0));
+    // Each row's coast: the first water east of the land on the row's west.
+    let coast: Vec<Option<usize>> = (at(fly.1)..at(fly.1 + 30_000.0))
+        .map(|r| (c0..c1).find(|&c| wet(r, c) && !wet(r, c - 1)))
+        .collect();
+    let mut longest = 0;
+    let mut run = 0;
+    for w in coast.windows(2) {
+        run = if w[0].is_some() && w[0] == w[1] { run + 1 } else { 0 };
+        longest = longest.max(run);
+    }
+    let found = coast.iter().filter(|c| c.is_some()).count();
+    println!(
+        "coast found on {found} of {} rows; longest straight run {longest} rows ({:.1} km)",
+        coast.len(),
+        longest as f64 * step / 1000.0
+    );
+    assert!(found > coast.len() / 2, "the coast is not where the shot saw it");
+    assert!(
+        longest as f64 * step <= 3_000.0,
+        "the coast keeps to one column for {:.1} km",
+        longest as f64 * step / 1000.0
+    );
+}
+
 /// The owner's shot over East Antarctica at 3,115 years ago (67.30S 58.62E, 2026-12-08): the
 /// globe drew the coast as ice, but the region flooded it as a wedge of shallow sand-coloured
 /// sea with teal pools, where the DEM reads the ice-covered coast a few metres either side of
