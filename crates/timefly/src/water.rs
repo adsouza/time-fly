@@ -24,7 +24,8 @@
 //!   (ribbon < 0), are discarded, so the shoreline is the fields' own zero contour, per pixel.
 //!   Then the depth tint ([`water_tint`] on standing water, [`river_tint`] on rivers), foam
 //!   where standing water is under 4 m thick (within [`FOAM_WIDTH_M`] of the edge on gentle
-//!   coasts, [`foam_band_depth_m`]) broken up by `noise.wesl`, Bevy PBR lighting, and a Schlick
+//!   coasts, [`foam_band_depth_m`]) broken up by `noise.wesl`, a thin line riding the swash's
+//!   edge ([`swash_line_depth_m`]), Bevy PBR lighting, and a Schlick
 //!   Fresnel blend (f0 = 0.02) toward the sky's colour along the reflected ray.
 //!
 //! Rivers (Task 8): their ripples and foam scroll downstream along the flow, the flow-map
@@ -112,13 +113,19 @@ pub fn water_pull_m(distance: f32, wet: f32) -> f32 {
 pub const FOAM_DEPTH_M: f32 = 4.0;
 /// The widest the shore's foam band gets on the ground (m): on a gentle shelf the
 /// [`FOAM_DEPTH_M`] band would be kilometres wide, a white field that hides the swash's line.
-pub const FOAM_WIDTH_M: f32 = 60.0;
+/// At 60 m the band, broken up by its noise, still lay along a gentle beach as a broad field of
+/// white blotches (the owner's shot of Bahia at 3,115 years ago, 2026-12-08); the owner asked for
+/// a thin line at the water's edge.
+pub const FOAM_WIDTH_M: f32 = 6.0;
 /// The thinnest water (m) the foam band ever ends at, so a flat floor still has one.
 pub const FOAM_MIN_DEPTH_M: f32 = 0.02;
-/// The swash's foam line is the water thinner than this fraction of the swash amplitude.
-pub const SWASH_LINE_FRACTION: f32 = 0.35;
-/// ... and never thinner than this (m), where the amplitude is tiny.
-pub const SWASH_LINE_MIN_M: f32 = 0.03;
+/// The swash's foam line is this wide on the ground (m) up close: the water within it of the
+/// moving edge.
+pub const SWASH_LINE_WIDTH_M: f32 = 2.0;
+/// ... and at least this many pixels wide farther off, so it stays a line rather than fading.
+pub const SWASH_LINE_PIXELS: f32 = 2.0;
+/// The thinnest water (m) the line ever ends at, so a flat floor still has one.
+pub const SWASH_LINE_MIN_DEPTH_M: f32 = 0.005;
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
 /// Where the water's thickness is below `−DRY_SINK_M` (dry ground), the mesh sits this far (m)
@@ -408,13 +415,19 @@ pub fn foam_band_depth_m(floor_slope: f32) -> f32 {
     (FOAM_WIDTH_M * floor_slope).clamp(FOAM_MIN_DEPTH_M, FOAM_DEPTH_M)
 }
 
-/// The swash foam line's width on the ground (m) on a floor of slope `floor_slope`: the water
-/// thinner than [`SWASH_LINE_FRACTION`] of the amplitude (at least [`SWASH_LINE_MIN_M`]),
-/// spread over the slope. About 9 m on a gentle beach; well under a metre on a steep one, where
-/// [`octave_weight`] fades it out before it can alias. Mirrored in `water.wesl`.
-pub fn swash_line_width_m(floor_slope: f32) -> f32 {
-    (SWASH_LINE_FRACTION * swash_amplitude_m(floor_slope)).max(SWASH_LINE_MIN_M)
-        / floor_slope.max(1e-4)
+/// The swash foam line's width on the ground (m) where a pixel is `footprint_m` across:
+/// [`SWASH_LINE_WIDTH_M`] up close, [`SWASH_LINE_PIXELS`] pixels farther off, on any slope.
+/// It was the water thinner than a third of the swash's amplitude, about 9 m wide on a gentle
+/// beach. Mirrored in `water.wesl`.
+pub fn swash_line_width_m(footprint_m: f32) -> f32 {
+    SWASH_LINE_WIDTH_M.max(SWASH_LINE_PIXELS * footprint_m)
+}
+
+/// The water thickness (m) at which the swash's foam line ends on a floor of slope
+/// `floor_slope`, where a pixel is `footprint_m` across: the depth [`swash_line_width_m`] from
+/// the edge, and never below [`SWASH_LINE_MIN_DEPTH_M`]. Mirrored in `water.wesl`.
+pub fn swash_line_depth_m(floor_slope: f32, footprint_m: f32) -> f32 {
+    (swash_line_width_m(footprint_m) * floor_slope).max(SWASH_LINE_MIN_DEPTH_M)
 }
 
 /// How much of a pattern `scale_m` across survives a pixel footprint of `footprint_m`: all of it
@@ -949,11 +962,11 @@ mod tests {
     #[test]
     fn foam_band_stays_narrow_on_flat_coasts() {
         // Steep coasts keep the M2 band: FOAM_DEPTH_M thick.
-        for slope in [FOAM_DEPTH_M / FOAM_WIDTH_M, 0.1, 0.5, 2.0] {
+        for slope in [FOAM_DEPTH_M / FOAM_WIDTH_M, 1.0, 2.0] {
             assert_eq!(foam_band_depth_m(slope), FOAM_DEPTH_M, "slope {slope}");
         }
         // Gentler ones: about FOAM_WIDTH_M wide on the ground, not kilometres.
-        for slope in [0.0005f32, 0.001, 0.003, 0.01, 0.03, 0.06] {
+        for slope in [0.005f32, 0.01, 0.03, 0.06, 0.1, 0.5] {
             let width = foam_band_depth_m(slope) / slope;
             assert!(
                 (width - FOAM_WIDTH_M).abs() < 1e-3 * FOAM_WIDTH_M,
@@ -981,36 +994,40 @@ mod tests {
     }
 
     #[test]
-    fn swash_line_fades_before_it_aliases() {
-        // About a third of the reach wide on a gentle beach...
-        let gentle = swash_line_width_m(0.01);
-        assert!(
-            (gentle - SWASH_LINE_FRACTION * SWASH_REACH_M).abs() < 1e-3,
-            "{gentle}"
-        );
-        // ...under 2 m on a steep coast, once the amplitude is capped.
-        assert!(swash_line_width_m(0.1) < 2.0);
-        assert!(swash_line_width_m(0.5) < 0.4);
-        // A flat floor never divides by zero.
-        assert!(swash_line_width_m(0.0).is_finite());
-        // Full strength while the footprint is under a quarter of the width; gone well before
-        // the pixel is as wide as the line, on any slope.
-        for slope in [0.0005f32, 0.005, 0.02, 0.1, 0.5, 1.0] {
-            let width = swash_line_width_m(slope);
-            assert_eq!(octave_weight(0.2 * width, width), 1.0, "slope {slope}");
-            assert_eq!(octave_weight(0.6 * width, width), 0.0, "slope {slope}");
-            assert_eq!(octave_weight(3.0 * width, width), 0.0, "slope {slope}");
+    fn swash_line_is_thin_at_any_slope() {
+        // A couple of metres up close, on a gentle beach or a steep one: the owner's Bahia shot
+        // (2026-12-08) had a band of blotches tens of metres wide.
+        for slope in [0.005f32, 0.01, 0.05, 0.3, 1.0] {
+            let depth = swash_line_depth_m(slope, 0.1);
+            assert!(
+                (depth / slope - SWASH_LINE_WIDTH_M).abs() < 1e-4,
+                "slope {slope}: {} m",
+                depth / slope
+            );
         }
-        assert_eq!(
-            wesl_const_f32(WATER_WESL, "SWASH_LINE_FRACTION"),
-            SWASH_LINE_FRACTION
+        // At least SWASH_LINE_PIXELS pixels wide farther off, so it neither aliases nor fades.
+        for footprint in [0.5f32, 1.0, 4.0] {
+            assert!(swash_line_width_m(footprint) >= SWASH_LINE_PIXELS * footprint);
+        }
+        assert_eq!(swash_line_width_m(0.0), SWASH_LINE_WIDTH_M);
+        // A flat floor never gives a zero-width smoothstep.
+        assert_eq!(swash_line_depth_m(0.0, 0.1), SWASH_LINE_MIN_DEPTH_M);
+        for (name, value) in [
+            ("SWASH_LINE_WIDTH_M", SWASH_LINE_WIDTH_M),
+            ("SWASH_LINE_PIXELS", SWASH_LINE_PIXELS),
+            ("SWASH_LINE_MIN_DEPTH_M", SWASH_LINE_MIN_DEPTH_M),
+        ] {
+            assert_eq!(wesl_const_f32(WATER_WESL, name), value, "{name}");
+        }
+        // The shader draws the line to this depth.
+        assert!(
+            WATER_WESL.contains(
+                "let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);"
+            )
         );
-        assert_eq!(
-            wesl_const_f32(WATER_WESL, "SWASH_LINE_MIN_M"),
-            SWASH_LINE_MIN_M
-        );
-        // The shader fades the line by this weight.
-        assert!(WATER_WESL.contains("octave_weight(footprint, line_width)"));
+        assert!(WATER_WESL.contains(
+            "let line_thickness = max(line_width * floor_slope_m, SWASH_LINE_MIN_DEPTH_M);"
+        ));
         assert!(WATER_WESL.contains("fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {\n    return 1.0 - smoothstep(0.25, 0.6, footprint_m / scale_m);"));
     }
 
@@ -1176,7 +1193,7 @@ mod tests {
         assert!((look.wind.truncate().truncate() - wind).length() < 1e-6);
         assert_eq!(look.waves, water_waves(wind));
         assert_eq!(look.swell, Vec4::new(0.5, 500.0, 1000.0, 4.0));
-        assert_eq!(look.swash, Vec4::new(8.0, 800.0, 3.0, 60.0));
+        assert_eq!(look.swash, Vec4::new(8.0, 800.0, 3.0, 6.0));
         assert_eq!(look.bands, Vec4::new(0.02, 6000.0, 2.0, 10.0));
         // Task 8's rivers: the flow map, and the river tints with the silt's speeds.
         assert_eq!(look.flow, Vec4::new(2.0, 6.0, RAPID_FOAM, RAPID_SCROLL));

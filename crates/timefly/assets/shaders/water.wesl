@@ -488,10 +488,12 @@ fn white_water_foam(
 
 // The thinnest water (m) the shore's foam band ends at (FOAM_MIN_DEPTH_M in water.rs).
 const FOAM_MIN_DEPTH_M: f32 = 0.02;
-// The swash's foam line: water thinner than this fraction of the amplitude, and never thinner
-// than SWASH_LINE_MIN_M (SWASH_LINE_FRACTION, SWASH_LINE_MIN_M in water.rs).
-const SWASH_LINE_FRACTION: f32 = 0.35;
-const SWASH_LINE_MIN_M: f32 = 0.03;
+// The swash's foam line: SWASH_LINE_WIDTH_M wide on the ground up close, SWASH_LINE_PIXELS
+// pixels farther off, and never ending at water thinner than SWASH_LINE_MIN_DEPTH_M (the same
+// names in water.rs).
+const SWASH_LINE_WIDTH_M: f32 = 2.0;
+const SWASH_LINE_PIXELS: f32 = 2.0;
+const SWASH_LINE_MIN_DEPTH_M: f32 = 0.005;
 
 // `octave_weight` in water.rs: fades a pattern out as it shrinks below a couple of pixels.
 fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {
@@ -634,18 +636,17 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
 
     // Foam: a band where the water is less than FOAM_DEPTH_M thick, kept within FOAM_WIDTH_M of
     // the edge on gentle coasts (`foam_band_depth_m`), broken up by noise, faded to nothing
-    // where its texture can't be resolved; and a line riding the swash's moving edge, where the
-    // water is thinnest (`swash_line_width_m`: about a third of the reach wide on a gentle
-    // beach), faded before it narrows below a couple of pixels on steep ones.
+    // where its texture can't be resolved; and a thin line riding the swash's moving edge, where
+    // the water is thinnest (`swash_line_depth_m`: a couple of metres or pixels wide).
     var shore_foam = 0.0;
     if river_w < 1.0 {
         let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
-        let line_thickness = max(SWASH_LINE_FRACTION * amplitude, SWASH_LINE_MIN_M);
+        let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);
+        let line_thickness = max(line_width * floor_slope_m, SWASH_LINE_MIN_DEPTH_M);
         let w25 = octave_weight(footprint, 25.0);
         if w25 > 0.0 && water < max(band_depth, line_thickness) {
             let band = 1.0 - smoothstep(0.075 * band_depth, band_depth, water);
-            let line_width = line_thickness / max(floor_slope_m, 1e-4);
-            let line = (1.0 - smoothstep(0.0, line_thickness, water)) * octave_weight(footprint, line_width);
+            let line = 1.0 - smoothstep(0.0, line_thickness, water);
             let w6 = octave_weight(footprint, 6.0);
             let n = brush(xz, 25.0, t * 0.15, 89u) * w25 + 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
             shore_foam = max(
