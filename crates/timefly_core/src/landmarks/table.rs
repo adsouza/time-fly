@@ -8,6 +8,12 @@ use std::sync::LazyLock;
 
 /// The highest rank in the catalog (scope doc §2.3).
 pub const MAX_RANK: u32 = 127;
+/// Whether a rank gets the detailed close-up (ruling L1): ranks 1–41 as ruled, widened by the
+/// owner on 2026-12-08 to P2 through the Arc de Triomphe (79) and P3 through Notre-Dame (99).
+pub fn detailed_rank(rank: u32) -> bool {
+    matches!(rank, 1..=79 | 92..=99)
+}
+
 /// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
 /// hold within the cultural stops (12 ka).
 pub const OLDEST_YEAR: i32 = -9974;
@@ -97,7 +103,8 @@ pub struct Entry {
     pub yaw_deg: f64,
     pub footprint: Footprint,
     pub ground: Ground,
-    /// The detail tier by rank (ruling L1): 1 for ranks 1–41, 2 for the rest.
+    /// The detail tier by rank (ruling L1, widened 2026-12-08): 1 for the detailed ranks
+    /// ([`detailed_rank`]), 2 for the rest.
     pub tier: u8,
     pub kind: Kind,
     /// In date order.
@@ -181,9 +188,9 @@ impl Table {
             if !(1..=MAX_RANK).contains(&e.rank) {
                 return bad("rank out of 1..=127");
             }
-            let expected_tier = if e.rank <= 41 { 1 } else { 2 };
+            let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
             if e.tier != expected_tier {
-                return bad("tier must be 1 for ranks 1-41 and 2 otherwise (ruling L1)");
+                return bad("tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)");
             }
             let [lat, lon] = e.anchor;
             if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {

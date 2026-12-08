@@ -387,39 +387,39 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 46 | Cahokia's Monks Mound | Earthworks and geoglyphs | about 900–1200 CE; Cahokia is already a city candidate |
 | 47 | Round City of Baghdad, Iraq | Landscapes and city plans | check which walls and streets survive at each supported stop. |
 | 48 | Hadrian's Wall | Ancient and medieval monuments | 122–128 CE |
-| 49 | Palm Jumeirah | Canals, dams and reclaimed land | 2001–2006 |
-| 50 | Palmanova, Italy | Landscapes and city plans | trace the nine-pointed fortifications and radial streets. |
-| 51 | Pont du Gard, France | Bridges and engineering | show the stacked arches crossing the Gardon. |
-| 52 | Burj Khalifa | Modern structures | 2010 |
-| 53 | Great Mosque of Mecca and the Kaaba, Saudi Arabia | Religious and monumental architecture | — |
-| 54 | Kremlin and St. Basil’s Cathedral, Moscow | Religious and monumental architecture | — |
-| 55 | Temple of Heaven, Beijing | Religious and monumental architecture | — |
-| 56 | Alhambra, Granada, Spain | Ancient and medieval monuments | — |
-| 57 | Tikal's temples | Ancient and medieval monuments | 8th century CE |
-| 58 | Great Pyramid of Cholula, Mexico | Ancient and medieval monuments | include the later hilltop church where dated. |
-| 59 | Rock-hewn churches of Lalibela, Ethiopia | Religious and monumental architecture | cut the courtyards into the terrain. |
-| 60 | Step Pyramid of Djoser | Ancient and medieval monuments | about 2670 BCE |
-| 61 | Himeji Castle, Japan | Ancient and medieval monuments | — |
-| 62 | Afsluitdijk and the IJsselmeer | Canals, dams and reclaimed land | 1932 |
-| 63 | Flevoland polders | Canals, dams and reclaimed land | 1942–1968 |
-| 64 | Karnak | Ancient and medieval monuments | from about 2000 BCE |
-| 65 | Borobudur | Ancient and medieval monuments | about 825 CE |
-| 66 | Serpent Mound | Earthworks and geoglyphs | date contested |
-| 67 | Banaue rice terraces, Philippines | Landscapes and city plans | coordinate with the M5 farmland layer. |
-| 68 | Brasília, Brazil | Landscapes and city plans | Monumental Axis and surrounding planned street pattern. |
-| 69 | Fort Bourtange, Netherlands | Landscapes and city plans | distinguish the historic fort from its reconstruction. |
-| 70 | Arecibo Observatory, Puerto Rico | Bridges and engineering | intact dish and platform in 1991, post-collapse site at Present. |
-| 71 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol and Washington Monument. |
-| 72 | Atacama Giant, Chile | Earthworks and geoglyphs | — |
-| 73 | Delta Works | Canals, dams and reclaimed land | 1950–1997 |
-| 74 | Kansai International Airport, Japan | Canals, dams and reclaimed land | reuse the Airports milestone’s island geometry and fill any missing reclamation stages. |
-| 75 | Bingham Canyon Mine | Landscapes and city plans | open pit from 1906 |
-| 76 | Mir mine, Russia | Landscapes and city plans | — |
-| 77 | Great Zimbabwe | Ancient and medieval monuments | about 1100–1450 CE |
-| 78 | Arc de Triomphe and radial avenues, Paris | Religious and monumental architecture | — |
-| 79 | Petra's Treasury | Ancient and medieval monuments | 1st century CE |
-| 80 | Ziggurat of Ur | Ancient and medieval monuments | about 2100 BCE |
-| 81 | Shwedagon Pagoda, Yangon, Myanmar | Religious and monumental architecture | — |
+| 49 | Burj Khalifa | Modern structures | 2010 |
+| 50 | Great Mosque of Mecca and the Kaaba, Saudi Arabia | Religious and monumental architecture | — |
+| 51 | Rock-hewn churches of Lalibela, Ethiopia | Religious and monumental architecture | cut the courtyards into the terrain. |
+| 52 | Kremlin and St. Basil’s Cathedral, Moscow | Religious and monumental architecture | — |
+| 53 | Temple of Heaven, Beijing | Religious and monumental architecture | — |
+| 54 | Alhambra, Granada, Spain | Ancient and medieval monuments | — |
+| 55 | Himeji Castle, Japan | Ancient and medieval monuments | — |
+| 56 | Tikal's temples | Ancient and medieval monuments | 8th century CE |
+| 57 | Great Pyramid of Cholula, Mexico | Ancient and medieval monuments | include the later hilltop church where dated. |
+| 58 | Step Pyramid of Djoser | Ancient and medieval monuments | about 2670 BCE |
+| 59 | Great Zimbabwe | Ancient and medieval monuments | about 1100–1450 CE |
+| 60 | Atacama Giant, Chile | Earthworks and geoglyphs | — |
+| 61 | Shwedagon Pagoda, Yangon, Myanmar | Religious and monumental architecture | — |
+| 62 | Petra's Treasury | Ancient and medieval monuments | 1st century CE |
+| 63 | Serpent Mound | Earthworks and geoglyphs | date contested |
+| 64 | Ziggurat of Ur | Ancient and medieval monuments | about 2100 BCE |
+| 65 | Pont du Gard, France | Bridges and engineering | show the stacked arches crossing the Gardon. |
+| 66 | Palm Jumeirah | Canals, dams and reclaimed land | 2001–2006 |
+| 67 | Palmanova, Italy | Landscapes and city plans | trace the nine-pointed fortifications and radial streets. |
+| 68 | Afsluitdijk and the IJsselmeer | Canals, dams and reclaimed land | 1932 |
+| 69 | Flevoland polders | Canals, dams and reclaimed land | 1942–1968 |
+| 70 | Karnak | Ancient and medieval monuments | from about 2000 BCE |
+| 71 | Borobudur | Ancient and medieval monuments | about 825 CE |
+| 72 | Banaue rice terraces, Philippines | Landscapes and city plans | coordinate with the M5 farmland layer. |
+| 73 | Brasília, Brazil | Landscapes and city plans | Monumental Axis and surrounding planned street pattern. |
+| 74 | Fort Bourtange, Netherlands | Landscapes and city plans | distinguish the historic fort from its reconstruction. |
+| 75 | Arecibo Observatory, Puerto Rico | Bridges and engineering | intact dish and platform in 1991, post-collapse site at Present. |
+| 76 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol and Washington Monument. |
+| 77 | Kansai International Airport, Japan | Canals, dams and reclaimed land | reuse the Airports milestone’s island geometry and fill any missing reclamation stages. |
+| 78 | Mir mine, Russia | Landscapes and city plans | — |
+| 79 | Arc de Triomphe and radial avenues, Paris | Religious and monumental architecture | — |
+| 80 | Delta Works | Canals, dams and reclaimed land | 1950–1997 |
+| 81 | Bingham Canyon Mine | Landscapes and city plans | open pit from 1906 |
 | 82 | Palace of Westminster and Elizabeth Tower (Big Ben), London | Religious and monumental architecture | — |
 | 83 | Garzweiler mine, Germany | Landscapes and city plans | match the pit boundary and surrounding settlements to each stop. |
 | 84 | Glen Canyon and Lake Powell | Canals, dams and reclaimed land | 1966 |
@@ -435,15 +435,15 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
-| 92 | Pantheon | Ancient and medieval monuments | about 125 CE |
-| 93 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
-| 94 | Notre-Dame de Paris | Religious and monumental architecture | — |
-| 95 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
-| 96 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
-| 97 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
-| 98 | Prambanan, Indonesia | Ancient and medieval monuments | — |
-| 99 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
-| 100 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 92 | Blue Mosque, Istanbul | Religious and monumental architecture | — |
+| 93 | Mound of Qin Shi Huang's tomb | Ancient and medieval monuments | about 208 BCE |
+| 94 | Golden Temple, Amritsar, India | Religious and monumental architecture | — |
+| 95 | Great Mosque of Djenné, Mali | Religious and monumental architecture | — |
+| 96 | Sacsayhuamán, Peru | Ancient and medieval monuments | — |
+| 97 | Prambanan, Indonesia | Ancient and medieval monuments | — |
+| 98 | Pantheon | Ancient and medieval monuments | about 125 CE |
+| 99 | Notre-Dame de Paris | Religious and monumental architecture | — |
+| 100 | Dome of the Rock, Jerusalem | Religious and monumental architecture | — |
 | 101 | Carnac stones | Ancient and medieval monuments | about 4500 BCE |
 | 102 | Newgrange | Ancient and medieval monuments | about 3200 BCE |
 | 103 | Uffington White Horse | Earthworks and geoglyphs | late Bronze Age |
