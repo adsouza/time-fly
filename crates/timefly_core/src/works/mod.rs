@@ -1,0 +1,231 @@
+//! The works index (landmark plan D3, B8): every built footprint in a region, airport strips and
+//! landmarks today and canals later, bucketed so that plants, boulders, crops, houses and rock ask
+//! one place whether a point is taken.
+//!
+//! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
+//! ground within their clearance of the centre line, water strips excepted. A landmark reserves
+//! its footprint and [`LANDMARK_MARGIN_M`] round it.
+
+use crate::aviation::{self, Strip};
+use crate::landmarks::{self, Placed};
+use crate::region::grid::RegionSpec;
+use bevy_math::DVec2;
+use std::collections::HashMap;
+
+mod grade;
+pub use grade::{GRID_PAD_TEXELS, Pad, grade, grade_pad, grade_with};
+
+/// The margin (m) round a landmark's footprint that stays clear of plants and houses.
+pub const LANDMARK_MARGIN_M: f64 = 2.0;
+/// The bucket side (m).
+const BUCKET_M: f64 = 500.0;
+
+/// What a work is.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Work {
+    /// An airport strip, reserved within its clearance of the centre line.
+    Strip(Strip),
+    /// A landmark's footprint at the region's age.
+    Landmark(Placed),
+}
+
+impl Work {
+    /// Whether region-local `p` is taken by the work, widened by `margin` metres.
+    fn holds(&self, p: DVec2, margin: f64) -> bool {
+        match self {
+            Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
+            Work::Landmark(l) => l.contains(p, LANDMARK_MARGIN_M + margin),
+        }
+    }
+
+    /// The square round the work's reach, region-local `(lo, hi)`.
+    fn bounds(&self) -> (DVec2, DVec2) {
+        match self {
+            Work::Strip(s) => {
+                let end = s.point(s.length, 0.0);
+                let r = DVec2::splat(s.clearance());
+                (s.a.min(end) - r, s.a.max(end) + r)
+            }
+            Work::Landmark(l) => {
+                let r = DVec2::splat(l.half.length() + LANDMARK_MARGIN_M);
+                (l.centre - r, l.centre + r)
+            }
+        }
+    }
+}
+
+/// A region's works, bucketed.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Works {
+    works: Vec<Work>,
+    buckets: HashMap<(i64, i64), Vec<u32>>,
+}
+
+fn bucket(p: DVec2) -> (i64, i64) {
+    (
+        (p.x / BUCKET_M).floor() as i64,
+        (p.y / BUCKET_M).floor() as i64,
+    )
+}
+
+impl Works {
+    /// The works of the region at its age: its airport strips and its landmarks.
+    pub fn for_region(spec: &RegionSpec) -> Works {
+        Works::of(
+            aviation::strips(spec)
+                .into_iter()
+                .map(Work::Strip)
+                .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark)),
+        )
+    }
+
+    /// An index of `works`, in the order given.
+    pub fn of(works: impl IntoIterator<Item = Work>) -> Works {
+        let mut out = Works::default();
+        for w in works {
+            let id = out.works.len() as u32;
+            let (lo, hi) = w.bounds();
+            let (i0, j0) = bucket(lo);
+            let (i1, j1) = bucket(hi);
+            for j in j0..=j1 {
+                for i in i0..=i1 {
+                    out.buckets.entry((i, j)).or_default().push(id);
+                }
+            }
+            out.works.push(w);
+        }
+        out
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.works.is_empty()
+    }
+
+    pub fn works(&self) -> &[Work] {
+        &self.works
+    }
+
+    /// Whether region-local `(x, z)` is taken by a work: no plant, boulder, crop or house there.
+    pub fn reserved(&self, x: f64, z: f64) -> bool {
+        self.within(x, z, 0.0)
+    }
+
+    /// Whether region-local `(x, z)` lies within `margin` metres of a work's reserved ground.
+    pub fn within(&self, x: f64, z: f64, margin: f64) -> bool {
+        let p = DVec2::new(x, z);
+        let mut ids: Vec<u32> = Vec::new();
+        let (i0, j0) = bucket(p - margin);
+        let (i1, j1) = bucket(p + margin);
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                if let Some(b) = self.buckets.get(&(i, j)) {
+                    ids.extend(b);
+                }
+            }
+        }
+        ids.iter().any(|&k| self.works[k as usize].holds(p, margin))
+    }
+
+    /// Whether any work reaches the region-local square `[lo, hi]`.
+    pub fn touches(&self, lo: DVec2, hi: DVec2) -> bool {
+        self.works.iter().any(|w| {
+            let (a, b) = w.bounds();
+            a.x <= hi.x && b.x >= lo.x && a.y <= hi.y && b.y >= lo.y
+        })
+    }
+
+    /// The landmarks among the works.
+    pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
+        self.works.iter().filter_map(|w| match w {
+            Work::Landmark(l) => Some(l),
+            Work::Strip(_) => None,
+        })
+    }
+}
+
+#[cfg(test)]
+mod grade_tests;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::deep_time::YearsBp;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+
+    fn spec(year: i32, lat: f64, lon: f64) -> RegionSpec {
+        RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(year),
+            7,
+        )
+    }
+
+    #[test]
+    fn airport_reservation_is_unchanged() {
+        // The index answers exactly as the strips' own reservation, on a 25 m lattice round
+        // Heathrow, Croydon, Kai Tak and Chek Lap Kok at every airport stop.
+        for (year, lat, lon) in [
+            (1929, 51.36, -0.12),
+            (1991, 51.47, -0.46),
+            (2026, 51.47, -0.46),
+            (1929, 22.32, 114.2),
+            (1991, 22.32, 114.2),
+            (2026, 22.31, 113.92),
+        ] {
+            let s = spec(year, lat, lon);
+            let strips = aviation::strips(&s);
+            assert!(!strips.is_empty(), "{year} {lat}");
+            let works = Works::for_region(&s);
+            let mut taken = 0;
+            for strip in &strips {
+                let end = strip.point(strip.length, 0.0);
+                let (lo, hi) = (strip.a.min(end) - 1200.0, strip.a.max(end) + 1200.0);
+                let mut z = lo.y;
+                while z <= hi.y {
+                    let mut x = lo.x;
+                    while x <= hi.x {
+                        let p = DVec2::new(x, z);
+                        let old = strips.iter().any(|r| r.reserve(p));
+                        assert_eq!(works.reserved(x, z), old, "{year} {x} {z}");
+                        taken += usize::from(old);
+                        x += 25.0;
+                    }
+                    z += 25.0;
+                }
+            }
+            assert!(taken > 100, "{year} {lat}: {taken}");
+        }
+    }
+
+    #[test]
+    fn landmarks_reserve_their_footprints() {
+        let s = spec(2026, 29.98, 31.13);
+        let works = Works::for_region(&s);
+        let khufu = works
+            .landmarks()
+            .find(|l| l.entry.id == "giza-khufu")
+            .expect("Khufu");
+        let inside = khufu.point(100.0, -100.0);
+        assert!(works.reserved(inside.x, inside.y));
+        let edge = khufu.point(khufu.half.x + LANDMARK_MARGIN_M - 0.1, 0.0);
+        assert!(works.reserved(edge.x, edge.y));
+        let out = khufu.point(khufu.half.x + LANDMARK_MARGIN_M + 0.1, 0.0);
+        assert!(!works.reserved(out.x, out.y));
+        assert!(works.within(out.x, out.y, 1.0));
+        // Before Khufu was built, its ground is free.
+        let early = Works::for_region(&spec(-3000, 29.98, 31.13));
+        assert!(!early.reserved(inside.x, inside.y));
+    }
+
+    #[test]
+    fn touches_finds_works_near_a_square() {
+        let works = Works::for_region(&spec(2026, 29.98, 31.13));
+        let khufu = works
+            .landmarks()
+            .find(|l| l.entry.id == "giza-khufu")
+            .unwrap();
+        let c = khufu.centre;
+        assert!(works.touches(c - 10.0, c + 10.0));
+        assert!(!works.touches(c + 5_000.0, c + 6_000.0));
+    }
+}

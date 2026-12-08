@@ -650,7 +650,9 @@ fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
                     assert!(bumps <= 1, "{o:?} at {dt} s: {bumps} bounces");
                     assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
                 }
-                Obstacle::OrientedBox { .. } => unreachable!("no boxes here"),
+                Obstacle::OrientedBox { .. } | Obstacle::Rock(_) => {
+                    unreachable!("no boxes or rock here")
+                }
             }
         }
     }

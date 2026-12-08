@@ -1129,3 +1129,35 @@ fn unknown_land_use_changes_nothing() {
         );
     }
 }
+
+#[test]
+fn nothing_grows_on_or_under_rock() {
+    // A steep rocky slope: ledges and overhangs stand on it, boulders and ground plants all round.
+    let steep = |x: f64, _: f64| (2_000.0 - 0.8 * x) as f32;
+    let g = grid_with(
+        dir(43.0, 5.0),
+        YearsBp(0.0),
+        BiomeClass::Mediterranean,
+        Continent::Eurasia,
+        150,
+        steep,
+    );
+    let f = field_of(&g);
+    let mut rocks_seen = 0;
+    for class in [SizeClass::Boulder, SizeClass::Ground] {
+        for k in 0..4 {
+            let t = tile(f64::from(k) * 1_024.0, 0.0, class);
+            let rocks = crate::voxel::place::features_near(&f.rocks(), t);
+            rocks_seen += rocks.len();
+            for p in place_tile(&f, class, t) {
+                assert!(
+                    !on_rock(&rocks, &p),
+                    "{:?} on rock at {}",
+                    p.kind,
+                    p.local_m
+                );
+            }
+        }
+    }
+    assert!(rocks_seen > 0, "no rock on the slope");
+}

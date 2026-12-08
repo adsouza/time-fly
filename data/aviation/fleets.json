@@ -1,0 +1,961 @@
+{
+ "note": "Fleet tables by year, site, region and field tier. Weights are shares of movements among modelled types; 'unsupported' records types the game does not draw. See README.",
+ "tables": [
+  {
+   "year": 1929,
+   "tier": "Small",
+   "weights": {
+    "JunkersF13": 60,
+    "FokkerF7": 40
+   },
+   "unsupported": {
+    "de Havilland DH.50": 10
+   },
+   "basis": "estimated: the F 13 and F.VII were the most widely exported airliners of the 1920s"
+  },
+  {
+   "year": 1929,
+   "region": "Europe",
+   "tier": "Small",
+   "weights": {
+    "JunkersF13": 50,
+    "FokkerF7": 50
+   },
+   "unsupported": {
+    "Junkers G 24": 10,
+    "Farman F.60 Goliath": 8,
+    "Fokker F.III": 5
+   },
+   "basis": "estimated: Lufthansa, KLM, Sabena and Deruluft fleets"
+  },
+  {
+   "year": 1929,
+   "region": "Oceania",
+   "tier": "Small",
+   "weights": {
+    "FokkerF7": 100
+   },
+   "unsupported": {
+    "de Havilland DH.50": 40,
+    "de Havilland DH.61": 15
+   },
+   "basis": "estimated: Australian National Airways' Avro 618 Ten was a licence-built F.VIIb/3m"
+  },
+  {
+   "year": 1929,
+   "tier": "Water",
+   "weights": {
+    "SikorskyS38": 100
+   },
+   "basis": "Pan American's S-38 amphibians at Dinner Key"
+  },
+  {
+   "year": 1929,
+   "site": "CROYDON",
+   "weights": {
+    "HandleyPageW10": 40,
+    "FokkerF7": 35,
+    "JunkersF13": 25
+   },
+   "unsupported": {
+    "Armstrong Whitworth Argosy": 20
+   },
+   "basis": "estimated: Imperial Airways (W.10, Argosy), KLM and Sabena (F.VII), Lufthansa (F 13)"
+  },
+  {
+   "year": 1929,
+   "site": "BOURGET",
+   "weights": {
+    "HandleyPageW10": 25,
+    "FokkerF7": 40,
+    "JunkersF13": 35
+   },
+   "unsupported": {
+    "Farman F.60 Goliath": 20,
+    "Lioré et Olivier LeO 21": 10
+   },
+   "basis": "estimated: Imperial's Paris service, KLM, Sabena, Lufthansa; Air Union types unsupported"
+  },
+  {
+   "year": 1929,
+   "site": "ANFA",
+   "weights": {
+    "Latecoere26": 100
+   },
+   "unsupported": {
+    "Latécoère 25": 30,
+    "Latécoère 28": 10
+   },
+   "basis": "Aéropostale's Latécoère mail line"
+  },
+  {
+   "year": 1929,
+   "site": "CAP-JUBY",
+   "weights": {
+    "Latecoere26": 100
+   },
+   "unsupported": {
+    "Latécoère 25": 30,
+    "Latécoère 28": 10
+   },
+   "basis": "Aéropostale's Latécoère mail line"
+  },
+  {
+   "year": 1929,
+   "site": "LATECOERE",
+   "weights": {
+    "Latecoere26": 100
+   },
+   "unsupported": {
+    "Latécoère 25": 30,
+    "Latécoère 28": 10
+   },
+   "basis": "Aéropostale's Latécoère mail line"
+  },
+  {
+   "year": 1991,
+   "tier": "Water",
+   "weights": {
+    "Beaver": 80,
+    "TwinOtter": 20
+   },
+   "basis": "estimated: float bases in Canada, Alaska and Scandinavia"
+  },
+  {
+   "year": 1991,
+   "tier": "Small",
+   "weights": {
+    "Cessna172": 70,
+    "Caravan": 12,
+    "Citation": 8,
+    "Dash8": 10
+   },
+   "unsupported": {
+    "Piper PA-28": 30,
+    "Beechcraft King Air": 10
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "tier": "Regional",
+   "weights": {
+    "Dash8": 25,
+    "Atr72": 20,
+    "B737Original": 25,
+    "Caravan": 10,
+    "Cessna172": 10,
+    "Md80": 5,
+    "An24": 5
+   },
+   "unsupported": {
+    "Fokker F27/F28": 15,
+    "Saab 340 and EMB 120": 10,
+    "BAe 146": 5,
+    "HS 748": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "tier": "Trunk",
+   "weights": {
+    "B737Original": 30,
+    "B737Classic": 18,
+    "B727": 15,
+    "Md80": 10,
+    "A320": 4,
+    "A300": 5,
+    "Atr72": 6,
+    "Dash8": 6,
+    "B757": 3,
+    "B767": 3
+   },
+   "unsupported": {
+    "Fokker 100/F28": 5,
+    "BAe 146": 4,
+    "BAC One-Eleven": 3,
+    "L-1011 TriStar": 1
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "tier": "Hub",
+   "weights": {
+    "B737Original": 15,
+    "B737Classic": 18,
+    "B727": 14,
+    "Md80": 12,
+    "A320": 6,
+    "B757": 6,
+    "B767": 6,
+    "A300": 7,
+    "B747": 9,
+    "Dc10": 5,
+    "Atr72": 1,
+    "Dash8": 1
+   },
+   "unsupported": {
+    "L-1011 TriStar": 3,
+    "A310": 3,
+    "MD-11": 1,
+    "Fokker 100": 2
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "NorthAmerica",
+   "tier": "Regional",
+   "weights": {
+    "Dash8": 35,
+    "Caravan": 15,
+    "Cessna172": 15,
+    "B737Original": 15,
+    "Md80": 12,
+    "B727": 8
+   },
+   "unsupported": {
+    "Saab 340": 15,
+    "EMB 120": 15,
+    "Jetstream 31": 10,
+    "Beech 1900": 10
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "NorthAmerica",
+   "tier": "Trunk",
+   "weights": {
+    "B737Original": 22,
+    "B737Classic": 20,
+    "B727": 20,
+    "Md80": 22,
+    "B757": 5,
+    "Dash8": 6,
+    "A320": 2,
+    "B767": 3
+   },
+   "unsupported": {
+    "Fokker 100": 3,
+    "BAe 146": 3,
+    "Saab 340": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "NorthAmerica",
+   "tier": "Hub",
+   "weights": {
+    "B727": 20,
+    "Md80": 22,
+    "B737Original": 12,
+    "B737Classic": 15,
+    "B757": 8,
+    "B767": 6,
+    "Dc10": 5,
+    "B747": 4,
+    "A320": 2,
+    "A300": 2,
+    "Dash8": 4
+   },
+   "unsupported": {
+    "L-1011 TriStar": 3,
+    "MD-11": 1,
+    "Saab 340": 2,
+    "EMB 120": 2
+   },
+   "basis": "estimated from the 1991 US airline fleets (727, DC-9/MD-80 and 737 dominant)"
+  },
+  {
+   "year": 1991,
+   "region": "Europe",
+   "tier": "Regional",
+   "weights": {
+    "Atr72": 30,
+    "Dash8": 10,
+    "B737Original": 12,
+    "B737Classic": 12,
+    "Cessna172": 10,
+    "Caravan": 6,
+    "Md80": 10,
+    "A320": 4,
+    "B727": 6
+   },
+   "unsupported": {
+    "Fokker 50/F27": 15,
+    "Saab 340": 10,
+    "BAe 146": 10,
+    "Shorts 360": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "Europe",
+   "tier": "Trunk",
+   "weights": {
+    "B737Classic": 25,
+    "B737Original": 15,
+    "Md80": 15,
+    "A320": 10,
+    "B727": 8,
+    "A300": 5,
+    "B757": 7,
+    "Atr72": 7,
+    "B767": 2,
+    "Dash8": 3,
+    "Tu154": 3
+   },
+   "unsupported": {
+    "BAe 146": 5,
+    "Fokker 100": 4,
+    "BAC One-Eleven": 4,
+    "A310": 3
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "Europe",
+   "tier": "Hub",
+   "weights": {
+    "B737Classic": 22,
+    "B737Original": 8,
+    "Md80": 14,
+    "A320": 12,
+    "B727": 7,
+    "B757": 8,
+    "A300": 6,
+    "B767": 6,
+    "B747": 10,
+    "Dc10": 4,
+    "Atr72": 2,
+    "Tu154": 1
+   },
+   "unsupported": {
+    "A310": 5,
+    "L-1011 TriStar": 2,
+    "BAe 146": 3,
+    "Fokker 100": 3
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "Eastern",
+   "tier": "Small",
+   "weights": {
+    "An24": 100
+   },
+   "unsupported": {
+    "Antonov An-2": 60,
+    "Let L-410": 20,
+    "Yakovlev Yak-40": 20
+   },
+   "basis": "estimated: Aeroflot local services"
+  },
+  {
+   "year": 1991,
+   "region": "Eastern",
+   "tier": "Regional",
+   "weights": {
+    "An24": 55,
+    "Tu134": 30,
+    "Yak42": 15
+   },
+   "unsupported": {
+    "Yakovlev Yak-40": 30,
+    "Antonov An-26": 5,
+    "Ilyushin Il-18": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "Eastern",
+   "tier": "Trunk",
+   "weights": {
+    "Tu154": 35,
+    "Tu134": 30,
+    "An24": 17,
+    "Yak42": 12,
+    "Il62": 3,
+    "B737Original": 3
+   },
+   "unsupported": {
+    "Ilyushin Il-86": 3,
+    "Ilyushin Il-18": 4,
+    "Yakovlev Yak-40": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "Eastern",
+   "tier": "Hub",
+   "weights": {
+    "Tu154": 40,
+    "Tu134": 20,
+    "Il62": 15,
+    "An24": 8,
+    "Yak42": 5,
+    "B737Original": 2,
+    "B767": 2,
+    "A300": 2
+   },
+   "unsupported": {
+    "Ilyushin Il-86": 10,
+    "Ilyushin Il-76": 2
+   },
+   "basis": "estimated from the Aeroflot fleet of 1991 plus Western carriers at Moscow, Prague and Budapest"
+  },
+  {
+   "year": 1991,
+   "region": "China",
+   "tier": "Regional",
+   "weights": {
+    "An24": 75,
+    "B737Original": 15,
+    "Tu154": 10
+   },
+   "unsupported": {
+    "BAe 146": 10,
+    "Shorts 360": 5,
+    "Harbin Y-12": 5
+   },
+   "basis": "estimated: CAAC regional fleet; the Y-7 is a licensed An-24"
+  },
+  {
+   "year": 1991,
+   "region": "China",
+   "tier": "Trunk",
+   "weights": {
+    "B737Original": 25,
+    "B737Classic": 10,
+    "Tu154": 20,
+    "Md80": 10,
+    "An24": 15,
+    "A300": 5,
+    "B757": 5
+   },
+   "unsupported": {
+    "Ilyushin Il-18": 5,
+    "BAe 146": 5,
+    "HS 121 Trident": 5,
+    "A310": 2
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "region": "China",
+   "tier": "Hub",
+   "weights": {
+    "B737Original": 15,
+    "B737Classic": 12,
+    "Tu154": 15,
+    "Md80": 12,
+    "B747": 10,
+    "B767": 8,
+    "A300": 7,
+    "B757": 6,
+    "An24": 3
+   },
+   "unsupported": {
+    "A310": 5,
+    "Ilyushin Il-18": 2,
+    "HS 121 Trident": 3,
+    "BAe 146": 2
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 1991,
+   "site": "EGLL",
+   "weights": {
+    "B747": 15,
+    "B757": 15,
+    "B737Original": 14,
+    "B737Classic": 10,
+    "A320": 9,
+    "Md80": 9,
+    "A300": 6,
+    "B767": 6,
+    "B727": 5,
+    "Dc10": 3,
+    "Tu154": 1.5,
+    "Il62": 0.5,
+    "Concorde": 0.6
+   },
+   "unsupported": {
+    "L-1011 TriStar": 4,
+    "BAC One-Eleven": 4,
+    "A310": 3,
+    "Ilyushin Il-86": 0.5
+   },
+   "basis": "estimated Heathrow 1991 mix: British Airways (747, 757, 737-200, A320, TriStar, Concorde), European short-haul (737, MD-80, A320, 727), long-haul widebodies; Concorde at 6 movements a day (BA001-004, Washington and Barbados services)"
+  },
+  {
+   "year": 1991,
+   "site": "KAI",
+   "weights": {
+    "B747": 40,
+    "A300": 15,
+    "B737Original": 12,
+    "B737Classic": 4,
+    "Dc10": 6,
+    "B767": 6,
+    "Md80": 4,
+    "B757": 3,
+    "Tu154": 1
+   },
+   "unsupported": {
+    "L-1011 TriStar": 12,
+    "A310": 3
+   },
+   "basis": "estimated Kai Tak 1991 mix: Cathay Pacific 747 and TriStar, JAL and Singapore 747s, Thai and China Eastern A300s, Dragonair 737s"
+  },
+  {
+   "year": 2026,
+   "tier": "Water",
+   "weights": {
+    "Beaver": 55,
+    "TwinOtter": 45
+   },
+   "basis": "estimated: Alaskan, Canadian and Maldivian float operators"
+  },
+  {
+   "year": 2026,
+   "tier": "Small",
+   "weights": {
+    "Cessna172": 60,
+    "Caravan": 20,
+    "Citation": 12,
+    "Atr72": 4,
+    "Dash8": 4
+   },
+   "unsupported": {
+    "Piper PA-28": 25,
+    "Cirrus SR22": 10,
+    "Beechcraft King Air": 10
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "tier": "Regional",
+   "weights": {
+    "Atr72": 30,
+    "Q400": 10,
+    "Dash8": 5,
+    "Caravan": 10,
+    "Cessna172": 5,
+    "A320": 10,
+    "B737Ng": 10,
+    "E175": 10,
+    "Crj900": 5,
+    "Citation": 5
+   },
+   "unsupported": {
+    "Beech 1900": 5,
+    "Twin Otter (wheels)": 5,
+    "Let L-410": 3,
+    "Saab 340": 3
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "tier": "Trunk",
+   "weights": {
+    "A320": 25,
+    "A320neo": 15,
+    "A321neo": 5,
+    "B737Ng": 25,
+    "B737Max": 10,
+    "Atr72": 8,
+    "E175": 5,
+    "A220": 2,
+    "Q400": 3,
+    "A330": 2
+   },
+   "unsupported": {
+    "E190/E195": 5,
+    "CRJ200": 2
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "tier": "Hub",
+   "weights": {
+    "A320": 15,
+    "A320neo": 14,
+    "A321neo": 10,
+    "B737Ng": 14,
+    "B737Max": 9,
+    "E175": 3,
+    "A220": 2,
+    "Atr72": 2,
+    "A330": 7,
+    "B777": 8,
+    "B787": 7,
+    "A350": 4,
+    "A380": 1,
+    "B767": 1.5,
+    "B747": 1,
+    "B757": 1,
+    "A300": 0.5
+   },
+   "unsupported": {
+    "E190/E195": 3
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "NorthAmerica",
+   "tier": "Regional",
+   "weights": {
+    "E175": 22,
+    "Crj900": 15,
+    "Q400": 5,
+    "Dash8": 5,
+    "Caravan": 15,
+    "Cessna172": 10,
+    "B737Ng": 8,
+    "A320": 5,
+    "A220": 3,
+    "Citation": 5
+   },
+   "unsupported": {
+    "CRJ200": 10,
+    "Beech 1900": 5,
+    "ERJ145": 5,
+    "King Air": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "NorthAmerica",
+   "tier": "Trunk",
+   "weights": {
+    "B737Ng": 22,
+    "B737Max": 14,
+    "A320": 14,
+    "A320neo": 4,
+    "A321neo": 6,
+    "E175": 14,
+    "Crj900": 10,
+    "A220": 4,
+    "Q400": 2,
+    "Citation": 2
+   },
+   "unsupported": {
+    "CRJ200": 4,
+    "ERJ145": 3,
+    "Boeing 717": 3
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "NorthAmerica",
+   "tier": "Hub",
+   "weights": {
+    "B737Ng": 17,
+    "B737Max": 12,
+    "A320": 11,
+    "A321neo": 9,
+    "A320neo": 3,
+    "E175": 12,
+    "Crj900": 8,
+    "A220": 4,
+    "B757": 2,
+    "B767": 2,
+    "B777": 4,
+    "B787": 4,
+    "A330": 2,
+    "A350": 1,
+    "B747": 1,
+    "A380": 0.3
+   },
+   "unsupported": {
+    "CRJ200": 3,
+    "Boeing 717": 2,
+    "ERJ145": 2,
+    "MD-11F": 1
+   },
+   "basis": "estimated from US mainline and regional fleets (737, A320 family, E175, CRJ900)"
+  },
+  {
+   "year": 2026,
+   "region": "Europe",
+   "tier": "Regional",
+   "weights": {
+    "Atr72": 30,
+    "Q400": 8,
+    "Dash8": 3,
+    "A320": 12,
+    "B737Ng": 10,
+    "E175": 5,
+    "A220": 5,
+    "Cessna172": 8,
+    "Caravan": 4,
+    "Citation": 5
+   },
+   "unsupported": {
+    "E190/E195": 10,
+    "Saab 340": 3,
+    "Dornier 328": 2
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Europe",
+   "tier": "Trunk",
+   "weights": {
+    "A320": 22,
+    "A320neo": 15,
+    "A321neo": 8,
+    "B737Ng": 18,
+    "B737Max": 10,
+    "Atr72": 8,
+    "A220": 4,
+    "E175": 2,
+    "Q400": 2
+   },
+   "unsupported": {
+    "E190/E195": 8
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Europe",
+   "tier": "Hub",
+   "weights": {
+    "A320": 17,
+    "A320neo": 15,
+    "A321neo": 12,
+    "B737Ng": 10,
+    "B737Max": 6,
+    "A220": 4,
+    "E175": 3,
+    "Atr72": 2,
+    "A330": 6,
+    "B777": 7,
+    "B787": 7,
+    "A350": 6,
+    "A380": 1.5,
+    "B767": 1,
+    "B747": 0.5
+   },
+   "unsupported": {
+    "E190/E195": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Eastern",
+   "tier": "Small",
+   "weights": {
+    "Cessna172": 35,
+    "An24": 30,
+    "Caravan": 35
+   },
+   "unsupported": {
+    "Antonov An-2": 15,
+    "Let L-410": 15
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Eastern",
+   "tier": "Regional",
+   "weights": {
+    "An24": 20,
+    "Superjet": 25,
+    "Atr72": 10,
+    "Q400": 5,
+    "A320": 10,
+    "B737Ng": 10,
+    "Yak42": 3
+   },
+   "unsupported": {
+    "Let L-410": 10,
+    "CRJ200": 10,
+    "Antonov An-148": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Eastern",
+   "tier": "Trunk",
+   "weights": {
+    "A320": 25,
+    "A321neo": 5,
+    "A320neo": 5,
+    "B737Ng": 25,
+    "B737Max": 3,
+    "Superjet": 25,
+    "An24": 3
+   },
+   "unsupported": {
+    "CRJ200": 4,
+    "Irkut MC-21": 1,
+    "Tupolev Tu-204": 1
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "Eastern",
+   "tier": "Hub",
+   "weights": {
+    "A320": 25,
+    "A321neo": 8,
+    "A320neo": 5,
+    "B737Ng": 25,
+    "Superjet": 15,
+    "B777": 6,
+    "A330": 5,
+    "A350": 3,
+    "B737Max": 3,
+    "B787": 1
+   },
+   "unsupported": {
+    "Tupolev Tu-214": 1,
+    "Irkut MC-21": 1
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "China",
+   "tier": "Regional",
+   "weights": {
+    "Arj21": 25,
+    "A320": 20,
+    "B737Ng": 25,
+    "Atr72": 10,
+    "Cessna172": 5,
+    "Caravan": 5
+   },
+   "unsupported": {
+    "E190": 10,
+    "Xian MA60": 10
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "China",
+   "tier": "Trunk",
+   "weights": {
+    "A320": 26,
+    "A320neo": 12,
+    "A321neo": 8,
+    "B737Ng": 25,
+    "B737Max": 8,
+    "Arj21": 10,
+    "C919": 3,
+    "A330": 3
+   },
+   "unsupported": {
+    "E190": 5
+   },
+   "basis": "estimated regional representative mix; see README"
+  },
+  {
+   "year": 2026,
+   "region": "China",
+   "tier": "Hub",
+   "weights": {
+    "A320": 20,
+    "A320neo": 12,
+    "A321neo": 12,
+    "B737Ng": 18,
+    "B737Max": 6,
+    "Arj21": 4,
+    "C919": 3,
+    "A330": 9,
+    "B777": 6,
+    "B787": 6,
+    "A350": 3,
+    "B747": 1,
+    "A380": 0.3
+   },
+   "basis": "estimated from Chinese airline fleets (A320 family and 737 dominant, ARJ21 and C919 entering)"
+  },
+  {
+   "year": 2026,
+   "region": "MiddleEast",
+   "tier": "Hub",
+   "weights": {
+    "A320": 14,
+    "A320neo": 10,
+    "A321neo": 10,
+    "B737Ng": 10,
+    "B737Max": 8,
+    "B777": 20,
+    "B787": 9,
+    "A350": 7,
+    "A380": 6,
+    "A330": 6
+   },
+   "basis": "estimated: Emirates, Qatar, Etihad and Saudia widebody hubs"
+  },
+  {
+   "year": 2026,
+   "site": "EGLL",
+   "weights": {
+    "A320": 12,
+    "A320neo": 14,
+    "A321neo": 16,
+    "B737Ng": 3,
+    "B737Max": 2,
+    "A220": 4,
+    "E175": 4,
+    "B777": 13,
+    "B787": 13,
+    "A350": 8,
+    "A380": 3.4,
+    "A330": 4,
+    "B767": 1,
+    "B747": 0.5
+   },
+   "unsupported": {
+    "E190/E195": 2
+   },
+   "basis": "estimated Heathrow 2025 mix: British Airways A319/A320/A321 short haul, 777, 787, A350 and A380 long haul; Emirates, Qatar, Singapore and Qantas A380s at about 44 movements a day"
+  },
+  {
+   "year": 2026,
+   "site": "VHHH",
+   "weights": {
+    "A320": 10,
+    "A320neo": 10,
+    "A321neo": 12,
+    "B737Max": 3,
+    "B737Ng": 3,
+    "B777": 22,
+    "A350": 18,
+    "A330": 10,
+    "B787": 6,
+    "B747": 5,
+    "A380": 1
+   },
+   "basis": "estimated Chek Lap Kok 2025 mix: Cathay Pacific A350, 777, A330 and A321neo, HK Express A320neo/A321neo, Cathay Cargo 747-8F"
+  }
+ ]
+}

@@ -85,6 +85,7 @@ use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
+use crate::voxel::RockStats;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
@@ -697,11 +698,17 @@ impl Plugin for RegionBenchPlugin {
         app.add_message::<TimeChanged>()
             .init_resource::<GlobeTime>()
             .insert_resource(RegionBench::new(self.0.clone()))
-            .add_systems(Startup, |tiles: Option<ResMut<PlantTiles>>| {
-                if let Some(mut tiles) = tiles {
-                    tiles.record_placement_times();
-                }
-            })
+            .add_systems(
+                Startup,
+                |tiles: Option<ResMut<PlantTiles>>, rock: Option<ResMut<RockStats>>| {
+                    if let Some(mut tiles) = tiles {
+                        tiles.record_placement_times();
+                    }
+                    if let Some(mut rock) = rock {
+                        rock.measure = true;
+                    }
+                },
+            )
             // The low path sweeps its own obstacles and advances the bounce in fly().
             .configure_sets(
                 Update,
@@ -851,6 +858,20 @@ struct PlantRun {
     last_settle: Option<PlantsChanged>,
     /// Each class's tile placement times (ms), read at the path's end.
     tile_ms: [Vec<f32>; 4],
+    /// The rock on top (voxel tier) while the path was flown.
+    rock: RockRun,
+}
+
+/// What the rock streaming did while a region's path was flown (voxel tier Task 5; reported,
+/// not gated): its peaks, each flight frame's streaming time and each feature's meshing time.
+#[derive(Clone, Debug, Default)]
+struct RockRun {
+    streamed: bool,
+    tiles_peak: usize,
+    features_peak: usize,
+    triangles_peak: usize,
+    stream_ms: Vec<f32>,
+    mesh_ms: Vec<f32>,
 }
 
 /// One enter/leave cycle.
@@ -1034,6 +1055,7 @@ struct Plants<'w, 's> {
     changed: MessageReader<'w, 's, PlantsChanged>,
     near: Option<Res<'w, NearObstacles>>,
     tops: Option<Res<'w, NearTreeTops>>,
+    rock: Option<Res<'w, RockStats>>,
     msaa: Query<'w, 's, &'static Msaa, With<RegionCamera>>,
 }
 
@@ -1480,6 +1502,17 @@ fn record_plants(
     frame_ms: f32,
     since_s: f64,
 ) {
+    if let Some(rock) = plants.rock.as_deref() {
+        let r = &mut run.rock;
+        r.streamed = true;
+        r.tiles_peak = r.tiles_peak.max(rock.tiles);
+        r.features_peak = r.features_peak.max(rock.features);
+        r.triangles_peak = r.triangles_peak.max(rock.triangles);
+        r.stream_ms.push(rock.stream_ms as f32);
+        if rock.mesh_ms.len() != r.mesh_ms.len() {
+            r.mesh_ms.clone_from(&rock.mesh_ms);
+        }
+    }
     let Some(tiles) = plants.tiles.as_deref() else {
         return;
     };
@@ -1787,6 +1820,25 @@ fn ms_stats(frames: &[f32]) -> (f32, f32, f32) {
     (at(0.5), at(0.95), sorted[sorted.len() - 1])
 }
 
+/// The block's `rock` line (voxel tier Task 5, reported): the window, the tiles, features and
+/// triangles shown at their peak, the main thread's streaming time over the flight's frames and
+/// each feature's meshing time.
+fn rock_line(run: &RockRun) -> String {
+    if !run.streamed {
+        return "rock: not streamed in this app".to_string();
+    }
+    let (s_med, s_p95, s_worst) = ms_stats(&run.stream_ms);
+    let (m_med, _, m_worst) = ms_stats(&run.mesh_ms);
+    format!(
+        "rock (window {:.0} m): tiles shown peak {}; features peak {}; triangles peak {}; streaming (main thread) median {s_med:.3} ms, p95 {s_p95:.3} ms, worst {s_worst:.3} ms; meshing {} features, median {m_med:.2} ms, worst {m_worst:.2} ms",
+        timefly_core::voxel::ROCK_WINDOW_M,
+        run.tiles_peak,
+        run.features_peak,
+        run.triangles_peak,
+        run.mesh_ms.len(),
+    )
+}
+
 /// The block's plant lines (M4 Task 13, reported): the `plants` line (the tier's ranges and
 /// caps, the tiles shown and each class's instances drawn at their peak, the caps hit and the
 /// main thread's placement time over the flight's frames), then the streaming's and the pools'
@@ -2054,6 +2106,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     }
     let tier = game.plants.settings.as_deref();
     out.extend(plants_lines(&r.plants, tier));
+    out.push(rock_line(&r.plants.rock));
     out.push(gpu_frame_line(
         spec.name,
         &r.gpu_ms,
@@ -3021,6 +3074,28 @@ mod tests {
         assert_eq!(
             msaa_line(Some(Msaa::Off)),
             "msaa: 1 sample (the plants' sample-mask dither assumes 4)"
+        );
+    }
+
+    /// The rock line shows its peaks, its streaming and its meshing, or says it isn't streamed
+    /// (voxel tier Task 5).
+    #[test]
+    fn the_rock_line_shows_its_peaks_and_times() {
+        let run = RockRun {
+            streamed: true,
+            tiles_peak: 9,
+            features_peak: 14,
+            triangles_peak: 21_000,
+            stream_ms: vec![0.1, 0.3, 2.0],
+            mesh_ms: vec![1.5, 4.0, 2.5],
+        };
+        assert_eq!(
+            rock_line(&run),
+            "rock (window 256 m): tiles shown peak 9; features peak 14; triangles peak 21000; streaming (main thread) median 0.300 ms, p95 2.000 ms, worst 2.000 ms; meshing 3 features, median 2.50 ms, worst 4.00 ms"
+        );
+        assert_eq!(
+            rock_line(&RockRun::default()),
+            "rock: not streamed in this app"
         );
     }
 

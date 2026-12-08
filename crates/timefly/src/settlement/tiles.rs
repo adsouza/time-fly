@@ -267,7 +267,8 @@ pub struct TileLayout {
 /// reads (HYDE's population density; empty where nothing is known).
 #[derive(Clone)]
 pub struct SettlementSource {
-    airfields: Arc<[timefly_core::aviation::Strip]>,
+    /// The region's built works (airport strips, landmarks), which houses keep off.
+    pub works: Arc<timefly_core::works::Works>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
     pub kits: &'static KitTable,
@@ -286,7 +287,7 @@ impl SettlementSource {
     ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         SettlementSource {
-            airfields: timefly_core::aviation::strips(&grid.spec).into(),
+            works: Arc::new(timefly_core::works::Works::for_region(&grid.spec)),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             grid,
@@ -480,10 +481,9 @@ impl TileJob {
                     .iter()
                     .filter_map(|b| seat.carry.building(&basis, b))
                 {
-                    if source
-                        .airfields
-                        .iter()
-                        .any(|r| r.reserve(DVec2::from_array(b.footprint.centre)))
+                    if std::iter::once(b.footprint.centre)
+                        .chain(b.footprint.corners())
+                        .any(|[x, z]| source.works.reserved(x, z))
                     {
                         continue;
                     }
@@ -673,11 +673,18 @@ impl SettlementTiles {
             let tile = self.shown.get(&key)?;
             sites.extend(tile.layout.sites.iter().cloned());
         }
-        if sites.is_empty() {
+        let lo = DVec2::from(rect.min_m);
+        let works = source.works.touches(lo - 20.0, lo + rect.size_m + 20.0);
+        if sites.is_empty() && !works {
             return Some(None);
         }
         let basis = source.grid.spec.frame().basis();
-        Some(Some(Arc::new(SettlementField::new(&basis, &sites))))
+        let field = SettlementField::new(&basis, &sites);
+        Some(Some(Arc::new(if works {
+            field.with_works(source.works.clone())
+        } else {
+            field
+        })))
     }
 
     /// Whether [`SettlementTiles::field_for`] would answer for `rect` (every settlement tile that
