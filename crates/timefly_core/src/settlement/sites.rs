@@ -268,6 +268,9 @@ pub fn decide_cell(
     let Some((x, z)) = basis.dir_to_local(cell.dir) else {
         return d;
     };
+    if inputs.grid.volcanic_at(x, z).excluded() {
+        return d;
+    }
     let lu = (inputs.landuse)(render_to_geo(cell.dir));
     d.inhabited = lu.inhabited;
     if lu.inhabited != Some(true) {
@@ -394,7 +397,13 @@ pub fn place_documented(
     else {
         return Some(dir);
     };
+    if inputs.grid.volcanic_at(x, z).excluded() {
+        return None;
+    }
     let ok = |px: f64, pz: f64| {
+        if inputs.grid.volcanic_at(px, pz).excluded() {
+            return None;
+        }
         let d = basis.local_to_dir(px, pz);
         let (g, wet) = ground_at(inputs, d, px, pz);
         g.refusal(wet, false).is_none().then_some(d)

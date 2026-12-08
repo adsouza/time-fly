@@ -2467,6 +2467,7 @@ mod water {
             ];
             let field = Field {
                 crater: Default::default(),
+                volcanic: vec![Default::default(); 4],
                 res: 2,
                 size_m: t,
                 elevation_m: corners.iter().map(|x| x.h).collect(),

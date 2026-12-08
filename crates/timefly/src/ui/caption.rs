@@ -105,6 +105,15 @@ fn spawn_caption(mut commands: Commands) {
         ));
 }
 
+// A wrapped control strip can reach above the nominal 70% anchor.
+// Use the previous layout's logical dimensions, including a multi-line caption.
+fn caption_top(viewport: f32, bottom: f32, strip: f32, line: f32) -> f32 {
+    (viewport * CAPTION_TOP_PERCENT / 100.)
+        .min(viewport - bottom - strip - line - 8.)
+        .max(0.)
+}
+
+type Controls = (With<super::key_strip::KeyStrip>, Without<CaptionLine>);
 type BusyLine = (
     Or<(With<DescendingCaption>, With<ReconstructLine>)>,
     Without<CaptionLine>,
@@ -119,7 +128,8 @@ fn update_caption(
     mut left: MessageReader<RegionLeft>,
     lines: Query<&Node, BusyLine>,
     mut captions: ResMut<Captions>,
-    mut node: Query<&mut Node, With<CaptionLine>>,
+    controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
+    mut node: Query<(&mut Node, &ComputedNode), With<CaptionLine>>,
     mut text: Query<(&mut Text, &mut TextColor), With<CaptionLineText>>,
 ) {
     let moves = entered.read().count() + left.read().count();
@@ -169,7 +179,25 @@ fn update_caption(
         .as_ref()
         .map_or(0.0, |(_, start)| caption_alpha(now_s - start));
     let shown = captions.showing.is_some();
-    if let Ok(mut node) = node.single_mut() {
+    if let Ok((mut node, layout)) = node.single_mut() {
+        let top = match controls.single() {
+            Ok((style, strip, target))
+                if style.display != Display::None && target.logical_size().y > 0. =>
+            {
+                let bottom = if let Val::Px(v) = style.bottom { v } else { 0. };
+                px(caption_top(
+                    target.logical_size().y,
+                    bottom,
+                    strip.size.y * strip.inverse_scale_factor,
+                    (layout.size.y * layout.inverse_scale_factor).max(CAPTION_FONT_PX * 1.3),
+                ))
+            }
+            _ => percent(CAPTION_TOP_PERCENT),
+        };
+        if node.top != top {
+            node.top = top;
+        }
+
         let display = if shown { Display::Flex } else { Display::None };
         if node.display != display {
             node.display = display;

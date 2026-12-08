@@ -29,18 +29,34 @@ at the usual boosted cruise speed.
 ## Full catalog checks
 
 Use `cargo test -p timefly_core --test real_bake_region volcano_catalog_on_real_tiles -- --ignored`
-to probe all 51 centers on the terrain bake. The test reads canonical directions,
+to probe all 99 group centers on the terrain bake. The test reads canonical directions,
 independent of grid alignment. The separate flight test samples the drawn mesh.
 
-The core checks also cover five coastal exceptions, nested cones, overlapping
+The core checks also cover five legacy and ten mapped coast sites, nested cones, overlapping
 Hawaiian shields, multiple summits in one region and each event’s stop.
 
-## Remaining milestone work
+## Expansion checks
 
-Check the four flights visually on Metal and WebGPU. Add
-volcanic surface materials, dated activity, plumes and crater glow. Verify
-performance and captures before Task 22. Check regional seams at the start of
-[M5 Task 22](../superpowers/plans/2026-12-02-milestone-5.md#task-22-verification-documentation-and-close-out).
+Use the [99-site flight list](volcanoes/playtest.md) and
+[reconstruction notes](volcanoes/rulings-for-review.md). For the four routes
+above use age 97 for the 1929 stop. Apply the same launch coordinates to
+`?region=LAT,LON,AGE` in the WebGPU build.
+
+- Run `cargo test -p timefly_core --test real_bake_region volcano_ -- --ignored --nocapture`
+  for the catalog, flight floors and before/after island transects.
+- Run `cargo test -p timefly --test region_gpu volcanic_feature_height_matches_collision -- --ignored --nocapture`
+  on a GPU host. The readback must agree with Rust within 1 mm.
+- Use `cargo test -p timefly_core --test real_bake_region volcanic_region_prep_times -- --ignored --nocapture`
+  for Auvergne, Kamchatka, Java, Etna and Fuji. Run the identical probe on
+  the baseline and candidate, alternate order and compare medians.
+- Run `tools/dev/tint-check.sh` before the WebGPU flights.
+
+## Validation boundaries
+
+Numerical center probes check model reproduction. They cannot establish
+historical shoreline accuracy, the shape of a dome, or legibility in flight.
+Keep the visual flight checks, including night views, and the low-flight
+frame-time gate separate from the terrain tests.
 
 ## Local terrain probe on 2026-12-05
 

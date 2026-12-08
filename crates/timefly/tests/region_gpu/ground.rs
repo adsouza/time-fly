@@ -806,6 +806,10 @@ fn wesl_normal_matches_rust() {
                 [r.x, r.z, 0.0, 0.0]
             })
             .collect();
+        let volcanic = storage(
+            "volcanic",
+            bytemuck::cast_slice(&timefly::terrain::material::volcanic_rows(grid.craters())),
+        );
         let terrain_buf = storage("terrain", &buffer_bytes);
         let query_buf = storage("queries", bytemuck::cast_slice(&render));
         let bytes = (queries.len() * 32) as u64;
@@ -825,6 +829,10 @@ fn wesl_normal_matches_rust() {
             label: None,
             layout: &pipeline.get_bind_group_layout(0),
             entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 7,
+                    resource: volcanic.as_entire_binding(),
+                },
                 wgpu::BindGroupEntry {
                     binding: 0,
                     resource: terrain_buf.as_entire_binding(),

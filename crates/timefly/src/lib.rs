@@ -49,6 +49,7 @@ pub mod terrain;
 pub mod textures;
 pub mod time;
 pub mod ui;
+mod volcano;
 pub mod water;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
@@ -266,6 +267,7 @@ pub fn app(session: &Session) -> App {
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
             airports::AirportsPlugin,
+            volcano::VolcanoPlugin,
             plants::PlantPlugin,
             settlement::SettlementPlugin,
             ships::ShipsPlugin,
@@ -293,6 +295,9 @@ pub fn app(session: &Session) -> App {
     };
     let target_fps = args.target_fps.unwrap_or(default_fps);
     let exit_when_done = !cfg!(target_arch = "wasm32");
+    if args.night {
+        app.insert_resource(sky::NightPreview);
+    }
     // `--no-dunes` reaches every region's look, in play and in the benches.
     app.insert_resource(terrain::TerrainOptions {
         dunes: !args.no_dunes,

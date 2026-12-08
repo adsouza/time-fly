@@ -18,6 +18,7 @@ RUN=(
   "timefly_core real_bake_region everest_tile_keeps_its_peak_in_f16"
   "timefly_core real_bake_region volcano_flight_floors_on_real_tiles"
   "timefly_core real_bake_region volcano_catalog_on_real_tiles"
+  "timefly_core real_bake_region volcano_island_reconstructions_on_real_tiles"
   "timefly_core real_bake_region dry_snowline_on_the_real_bake"
   "timefly_core real_bake_region grand_canyon_relief"
   "timefly_core real_bake_region desert_band_share"
@@ -40,6 +41,7 @@ RUN=(
 
 # Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
 MANUAL=(
+  "timefly_core real_bake_region volcanic_region_prep_times"
   "timefly_core real_bake_region ten_ma_channels"
   "timefly_core real_bake_region covered_land_fallback_survey"
   "timefly_core real_bake_region bench_region_candidates"

@@ -142,6 +142,7 @@ pub struct Texel {
     /// The stored (carved) height.
     pub h: f32,
     pub surface: [u8; 4],
+    pub volcanic: crate::region::volcano::VolcanicSurface,
     pub water_level_m: f32,
     pub river: [u16; 4],
     /// The continent of its crust (ecology byte 1). The other ecology bytes come from the
@@ -1020,6 +1021,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let count = (range.end - range.start) as usize * layer.res as usize;
         let mut out = FieldRows {
             elevation_m: Vec::with_capacity(count),
+            volcanic: Vec::with_capacity(count),
             surface: Vec::with_capacity(count),
             ecology: Vec::with_capacity(count),
             water_level_m: Vec::with_capacity(count),
@@ -1031,6 +1033,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 let t = self.point(kind, self.basis.local_to_dir(x, z));
                 out.elevation_m.push(t.h);
                 out.surface.push(t.surface);
+                out.volcanic.push(t.volcanic);
                 out.ecology.push([0, t.continent as u8, 0, 0]);
                 out.water_level_m.push(t.water_level_m);
                 out.river.push(t.river);
@@ -1070,6 +1073,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 res: layer.res,
                 size_m: layer.size_m,
                 elevation_m: Vec::with_capacity(total),
+                volcanic: Vec::with_capacity(total),
                 surface: Vec::with_capacity(total),
                 ecology: Vec::with_capacity(total),
                 landuse: vec![LANDUSE_NONE; total],
@@ -1095,6 +1099,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 );
                 field.elevation_m.extend(b.elevation_m);
                 field.surface.extend(b.surface);
+                field.volcanic.extend(b.volcanic);
                 field.ecology.extend(b.ecology);
                 field.water_level_m.extend(b.water_level_m);
                 field.river.extend(b.river);
@@ -1157,13 +1162,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let (carved, water) = self.sampler().texel(kind, era_dir);
         Texel {
             h: carved.h as f32,
-            surface: {
-                let mut surface = self.surface(carved.dir, carved.h, &carved.coarse, carved.sea);
-                if carved.bare {
-                    surface[0] = BiomeClass::Alpine as u8;
-                }
-                surface
-            },
+            volcanic: carved.volcanic,
+            surface: self.surface(carved.dir, carved.h, &carved.coarse, carved.sea),
             water_level_m: water.level_m,
             river: water.river,
             continent: continent_of_key(&self.field.lattice_key(carved.dir, carved.coarse.kind)),
@@ -1328,7 +1328,7 @@ struct Sampler<'s, F: CoarseField> {
 
 /// A texel's terrain after the lakes and rivers.
 struct Carved {
-    bare: bool,
+    volcanic: crate::region::volcano::VolcanicSurface,
     dir: RenderDir,
     /// The stored height: M3's `h0` without a pass.
     h: f64,
@@ -1489,7 +1489,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         // The ground before any river's carve.
         let mut ground = h0;
         let mut carved = Carved {
-            bare: stamp.as_ref().is_some_and(|s| s.bare),
+            volcanic: stamp
+                .as_ref()
+                .and_then(|s| {
+                    s.deposit.map(|(kind, years)| {
+                        kind.pack(years, matches!(coarse.koppen, Some(1 | 2)), s.buried)
+                    })
+                })
+                .unwrap_or_default(),
             dir,
             h: h0,
             coarse,

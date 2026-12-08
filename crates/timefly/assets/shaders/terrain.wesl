@@ -445,6 +445,51 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.
+// Same packed byte as RegionGrid::volcanic_at. Keep categorical placement
+// decisions discrete, then interpolate optical coverage across the four taps.
+fn volcanic_byte(params: TerrainParams, ij: vec2<i32>, outer: bool) -> u32 {
+    let column = ij.x + select(0, i32(params.inner.z), outer);
+    let at = vec2<i32>(i32(params.inner.z + params.apron.z) + column / 4, ij.y);
+    return u32(round(textureLoad(landuse, at, 0)[column % 4] * 255.0));
+}
+
+fn volcanic_uv(field: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
+    return clamp(xz / field.x + vec2<f32>(0.5), vec2<f32>(0.0), vec2<f32>(1.0)) * (field.z - 1.0);
+}
+
+fn volcanic_at(params: TerrainParams, xz: vec2<f32>) -> u32 {
+    let outer = max(abs(xz.x), abs(xz.y)) > params.inner.x * 0.5;
+    let uv = volcanic_uv(select(params.inner, params.apron, outer), xz);
+    return volcanic_byte(params, vec2<i32>(floor(uv + vec2<f32>(0.5))), outer);
+}
+
+fn deposit_tint(code: u32) -> vec4<f32> {
+    let deposit = code & 7u;
+    let stage = (code >> 3u) & 3u;
+    if deposit == 0u || (stage >= 2u && deposit != 7u) { return vec4<f32>(0.0); }
+        let colours = array<vec3<f32>, 8>(
+            vec3<f32>(0.0), vec3<f32>(0.024, 0.021, 0.020), vec3<f32>(0.15, 0.142, 0.137),
+            vec3<f32>(0.13, 0.108, 0.091), vec3<f32>(0.104, 0.079, 0.056),
+            vec3<f32>(0.63, 0.61, 0.55), vec3<f32>(0.69, 0.51, 0.067), vec3<f32>(0.59, 0.75, 0.85)
+        );
+    let opacity = select(1.0, 0.55, stage == 1u);
+    return vec4<f32>(colours[deposit] * opacity, opacity);
+}
+
+fn volcanic_tint(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
+    let outer = max(abs(xz.x), abs(xz.y)) > params.inner.x * 0.5;
+    let field = select(params.inner, params.apron, outer);
+    let uv = volcanic_uv(field, xz);
+    let corner = min(floor(uv), vec2<f32>(field.z - 2.0));
+    let i = vec2<i32>(corner);
+    let f = uv - corner;
+    let a = deposit_tint(volcanic_byte(params, i, outer));
+    let b = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 0), outer));
+    let c = deposit_tint(volcanic_byte(params, i + vec2<i32>(0, 1), outer));
+    let d = deposit_tint(volcanic_byte(params, i + vec2<i32>(1, 1), outer));
+    return mix(mix(a,b,f.x), mix(c,d,f.x), f.y);
+}
+
 fn landuse_texel(at: vec2<i32>) -> vec4<f32> {
     let v = textureLoad(landuse, at, 0) * 255.0;
     return select(v / 254.0, vec4<f32>(0.0), v > vec4<f32>(254.5));
@@ -1112,7 +1157,10 @@ fn paint(
     // wild ones between keep the forest.
     let district = settlement_clearing(xz);
     let land = district.cover;
-    let lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
+    var lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
+    if (volcanic_at(params, xz) & 32u) != 0u {
+        lu = vec4<f32>(0.0);
+    }
     let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
@@ -1575,6 +1623,15 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     var albedo = painted.albedo * detail_factor;
     if detail_roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = detail_roughness;
+    }
+    let tint = volcanic_tint(params, xz);
+    if tint.a > 0.0 {
+        let coverage = (1.0 - painted.snow) * tint.a;
+        albedo = albedo * (1.0 - coverage) + tint.rgb * detail_factor * (1.0 - painted.snow);
+        let ice = (volcanic_at(params, xz) & 7u) == 7u;
+        pbr_input.material.perceptual_roughness = mix(
+            pbr_input.material.perceptual_roughness, select(0.94, 0.48, ice), coverage,
+        );
     }
     let wet_bank = wet_bank_at(params, xz)
         * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);

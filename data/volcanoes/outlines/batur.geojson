@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "id": "village", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=264010", "from_years_ago": 100}, "geometry": {"type": "Polygon", "coordinates": [[[115.3720921, -8.2444282], [115.3618238, -8.2511731], [115.353191, -8.2580079], [115.3540997, -8.2626844], [115.3645499, -8.2599864], [115.3730008, -8.2479355], [115.3720921, -8.2444282]]]}},
+{"type": "Feature", "id": "southwest", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=264010", "from_years_ago": 63}, "geometry": {"type": "Polygon", "coordinates": [[[115.3710926, -8.245957], [115.3466484, -8.2547704], [115.3506467, -8.2652924], [115.3650042, -8.261875], [115.3710926, -8.245957]]]}}
+]}

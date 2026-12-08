@@ -315,6 +315,23 @@ pub fn sky_action(scene: Option<&Arc<RegionGrid>>, sky: Option<&Arc<RegionGrid>>
     }
 }
 
+/// Fixed lighting for checking the regional view at night without moving the time bar.
+#[derive(Resource)]
+pub(crate) struct NightPreview;
+
+fn regional_sky(era: VegetationEra, biome: BiomeClass, night: bool) -> SkyParams {
+    let mut p = sky_params(era, biome);
+    if night {
+        let tint = Vec4::new(0.045, 0.07, 0.13, 1.);
+        p.zenith *= tint;
+        p.horizon *= tint;
+        p.fog *= tint;
+        p.fog.w = 0.;
+        p.sun_color = Vec4::ZERO;
+    }
+    p
+}
+
 /// Gathers the scene and the sky, decides with [`sky_action`], and builds, retints or removes
 /// the dome, the fog and the ambient colour.
 fn sync_sky(
@@ -323,16 +340,27 @@ fn sync_sky(
     sky: Option<ResMut<RegionSky>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<SkyMaterial>>,
+    preview: Option<Res<NightPreview>>,
+    mut lights: Query<&mut DirectionalLight>,
 ) {
+    let night = preview.is_some();
     let action = sky_action(
         scene.as_ref().map(|s| &s.grid),
         sky.as_ref().map(|s| &s.grid),
     );
+    if night
+        && matches!(action, SkyAction::Build | SkyAction::Retint)
+        && let Some(scene) = &scene
+        && let Ok(mut light) = lights.get_mut(scene.sun)
+    {
+        light.illuminance = 550.;
+        light.color = Color::srgb(0.58, 0.72, 1.);
+    }
     match (action, scene, sky) {
         (SkyAction::Build, Some(scene), _) => {
             let (era, biome) = region_look(&scene.grid);
             let material = materials.add(SkyMaterial {
-                params: sky_params(era, biome),
+                params: regional_sky(era, biome, night),
             });
             let dome = commands
                 .spawn((
@@ -344,7 +372,7 @@ fn sync_sky(
                     RenderLayers::layer(TERRAIN_LAYER),
                 ))
                 .id();
-            tint_camera(&mut commands, scene.camera, era, biome);
+            tint_camera(&mut commands, scene.camera, era, biome, night);
             info!(?era, ?biome, "region sky built");
             commands.insert_resource(RegionSky {
                 grid: scene.grid.clone(),
@@ -357,9 +385,9 @@ fn sync_sky(
         (SkyAction::Retint, Some(scene), Some(mut sky)) => {
             let (era, biome) = region_look(&scene.grid);
             if let Some(mut m) = materials.get_mut(&sky.material) {
-                m.params = sky_params(era, biome);
+                m.params = regional_sky(era, biome, night);
             }
-            tint_camera(&mut commands, scene.camera, era, biome);
+            tint_camera(&mut commands, scene.camera, era, biome, night);
             info!(?era, ?biome, "region sky retinted");
             sky.grid = scene.grid.clone();
             sky.era = era;
@@ -376,14 +404,26 @@ fn sync_sky(
 
 /// The fog and the sky-coloured ambient light on the region camera.
 #[instrument(level = "debug", skip_all, fields(?camera, ?era, ?biome))]
-fn tint_camera(commands: &mut Commands, camera: Entity, era: VegetationEra, biome: BiomeClass) {
+fn tint_camera(
+    commands: &mut Commands,
+    camera: Entity,
+    era: VegetationEra,
+    biome: BiomeClass,
+    night: bool,
+) {
     let (zenith, _, _) = sky_tint(era, biome);
+    let mut fog = distance_fog(era, biome);
+    if night {
+        let rgb = regional_sky(era, biome, true).fog;
+        fog.color = Color::linear_rgb(rgb.x, rgb.y, rgb.z);
+        fog.directional_light_color = Color::NONE;
+    }
     if let Ok(mut camera) = commands.get_entity(camera) {
         camera.insert((
-            distance_fog(era, biome),
+            fog,
             AmbientLight {
                 color: zenith,
-                brightness: REGION_AMBIENT,
+                brightness: if night { 28. } else { REGION_AMBIENT },
                 ..default()
             },
         ));
@@ -397,6 +437,20 @@ mod tests {
 
     fn hsl(c: Color) -> Hsla {
         Hsla::from(c)
+    }
+
+    #[test]
+    fn night_preview_retains_default_days_and_darkens_every_era() {
+        for era in ALL_ERAS {
+            for biome in ALL_BIOMES {
+                let day = sky_params(era, biome);
+                assert_eq!(regional_sky(era, biome, false), day);
+                let night = regional_sky(era, biome, true);
+                assert_eq!(night.sun_color, Vec4::ZERO);
+                assert_eq!(night.fog.w, 0.);
+                assert!(night.zenith.truncate().length() < day.zenith.truncate().length());
+            }
+        }
     }
 
     #[test]

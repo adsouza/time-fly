@@ -38,7 +38,7 @@ is retained. Continental routing stays unchanged.
 
 ## Full catalog
 
-The 51 systems cover the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
+The 51 original systems form the migration fixture. The 48 additions complete the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
 Coordinates, summit references and event years were checked against the
 [Smithsonian GVP web services](https://volcano.si.edu/database/webservices.cfm)
 using the Holocene and Pleistocene volcano layers and the Holocene eruption
@@ -65,5 +65,59 @@ runtime network dependency on these services.
 - Small summit profiles use the shared flight and shader model. Wide basins,
   shields, domes, rifts and the St. Helens breach use the sampled grid. On
   Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant
-  where footprints overlap. The display model omits individual lava flows,
-  changing glacier outlines, plume particles and emissive lava.
+  where footprints overlap. The [flight list](../../docs/testing/volcanoes/playtest.md) covers 99 groups.
+
+## Composite relief
+
+The site frame uses metres east and south. The outer state is resolved first.
+Ordered `landforms` contain nested calderas, cones, domes, columns and dikes.
+A `collapse` uses a clockwise bearing from north, half-width, runout, floor
+and downhill grade. Each `vent_chains` segment includes both endpoints.
+The terrain and collision shaders share a spatial index of small craters,
+columns and dikes. Ordered `features` refer to WGS84 polygons by file stem
+and feature ID. Deposits stack in metres and the youngest exposed material
+governs recovery. Burial survives later deposits. At mapped coastal sites
+a polygon authorizes land and seabed changes. Outside the polygons the
+original bed and sea mask stand. The five original coast profiles retain
+their legacy boundaries.
+
+Coordinates, documented dates and summit references come from the linked
+site sources. The new polygons marked schematic, local offsets, depths,
+thicknesses, grades, extents and profile radii are modeling estimates unless
+the notes identify a measurement. `reference_bed_m` is the expected model
+height at the group origin for regression testing. See the
+[reconstruction notes](../../docs/testing/volcanoes/rulings-for-review.md)
+for survey gaps. Every GeoJSON file is embedded at build time.
+
+A feature is active at ages up to and including `from_years_ago` and ends
+when the next state takes over. In years before 2026 the predicate is
+`until_years_ago < age <= from_years_ago`, with a missing lower bound
+including Present. Activity intervals are calendar years. The rendering
+rule requires coverage of the whole ten-year window.
+
+## Kilimanjaro ice
+
+The [outlines](outlines/kilimanjaro.geojson) adapt the central estimate in
+Hinzmann, Mölg, Braun, Cullen, Hardy, Kaser and Prinz (2024),
+[Manual detection of glacier extents on Kilimanjaro, Mount Kenya, and in the
+Rwenzori Range in 2021/2022](https://doi.org/10.1594/PANGAEA.963210),
+PANGAEA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Present uses their 2021–22 observation as a proxy. Dissolve the Kili_Glacier_Extents
+polygons, simplify at 10 m and round to six decimal degrees.
+
+The 1929 and 1991 shapes are schematic. Buffer the dissolved geometry in local
+metres until it covers the [USGS historical areas](https://eros.usgs.gov/earthshots/the-glaciers-of-kilimanjaro)
+of 12.1 km² (1912) and 3.3 km² (1989) before simplification. Uniform buffering
+cannot recover individual vanished glaciers or the actual position of the ice front.
+Earlier stops use climate snow. Small fragments can fall between regional samples.
+
+## Mount Kenya ice
+
+[Mount Kenya](outlines/mount-kenya.geojson) uses the same Hinzmann et al.
+(2024) [PANGAEA dataset](https://doi.org/10.1594/PANGAEA.963210) and CC BY
+4.0 terms as Kilimanjaro. The central estimate comes from
+`Mount_Kenia_Glaciers.shp` (MD5 `8e126b39930f21e973a9fa41946da68e`).
+Dissolve and simplify as above. The schematic earlier buffers target the
+approximate [historical areas plotted by Kaser et al.](https://web-static-aws.seas.harvard.edu/climate/eli/Courses/global-change-debates/Sources/Mountain-glaciers/more/Older-debate-Kilimanjaro/Kaser-etal-2004-Kilimanjaro.pdf)
+of 1.6 km² around 1900 and 0.42 km² around 1993. These are proxies for 1929
+and 1991. Only the 2021–22 perimeter is survey-derived.

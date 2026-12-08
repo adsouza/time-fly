@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "id": "valley", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=312180", "from_years_ago": 114}, "geometry": {"type": "Polygon", "coordinates": [[[-155.158026, 58.2740469], [-155.1980401, 58.3155956], [-155.2493403, 58.3338518], [-155.3023505, 58.3914083], [-155.3673307, 58.4093948], [-155.4152108, 58.3851131], [-155.3348406, 58.3464423], [-155.2869604, 58.3086708], [-155.1775201, 58.2667624], [-155.158026, 58.2740469]]]}}
+]}

@@ -1,5 +1,8 @@
 //! Dated, region-scale volcanic landforms. Positions and dimensions are in the
 //! era frame, metres above modern sea level. Only the recent terrain is edited.
+mod basin;
+mod features;
+mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
 use crate::deep_time::YearsBp;
@@ -12,18 +15,43 @@ use std::sync::LazyLock;
 enum Form {
     Cone,
     Cinder,
+    #[cfg(test)]
     BreachNorth,
+    Collapse,
     Caldera,
     Plain,
     Shield,
     Dome,
     Plateau,
     Rift,
+    Terrain,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Collapse {
+    bearing_deg: f64,
+    half_width_m: f64,
+    runout_m: f64,
+    floor_m: f64,
+    grade: f64,
+}
+impl Collapse {
+    fn cut(&self, x: f64, z: f64, h: f64) -> f64 {
+        let (sin, cos) = self.bearing_deg.to_radians().sin_cos();
+        let along = x * sin - z * cos;
+        let across = (x * cos + z * sin).abs();
+        let cut = ramp(0., 600., along)
+            * (1. - ramp(self.half_width_m * (360. / 970.), self.half_width_m, across));
+        let run = 1. - ramp(self.runout_m, self.runout_m + 400., along);
+        h - cut * (h - (self.floor_m - self.grade * along.max(0.))).max(0.) * run
+    }
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct State {
+    collapse: Option<Collapse>,
     through_years_ago: f64,
     form: Form,
     rim_m: f64,
@@ -53,6 +81,17 @@ struct Site {
     states: Vec<State>,
     #[serde(default)]
     events: Vec<Eruption>,
+    #[serde(default)]
+    activity: Vec<Activity>,
+    #[serde(default)]
+    features: Vec<features::Feature>,
+    #[serde(default)]
+    landforms: Vec<basin::Landform>,
+    #[serde(default)]
+    vent_chains: Vec<features::Chain>,
+    #[cfg_attr(not(test), allow(dead_code))]
+    reference_bed_m: Option<f64>,
+    survey_year: Option<u16>,
     coast: Option<Coast>,
     sources: Vec<String>,
 }
@@ -63,6 +102,7 @@ enum Coast {
     Island,
     Pair,
     Isthmus,
+    Mapped,
 }
 
 #[derive(Deserialize)]
@@ -74,10 +114,108 @@ struct Eruption {
     text: String,
 }
 
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum ActivityKind {
+    Plume,
+    LavaLake,
+    Fumarole,
+    Sulfur,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Activity {
+    kind: ActivityKind,
+    from: i32,
+    to: i32,
+    source: String,
+    lat: Option<f64>,
+    lon: Option<f64>,
+}
+
+pub struct ActiveVent {
+    pub id: &'static str,
+    pub kind: ActivityKind,
+    pub x: f64,
+    pub z: f64,
+    pub radius: f32,
+}
+
+/// Require coverage of the entire decade. Present looks back ten years.
+pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
+    let end = (2026. - spec.snapshot.0 + 5.).min(2026.);
+    let frame = spec.frame();
+    let mut active = Vec::new();
+    for vent in VENTS.iter() {
+        let Some(state) = vent.state(spec.snapshot) else {
+            continue;
+        };
+        for interval in &vent.site.activity {
+            if interval.from as f64 > end - 10. || (interval.to as f64) < end {
+                continue;
+            }
+            let dir = match (interval.lat, interval.lon) {
+                (Some(lat), Some(lon)) => geo_to_render(latlon_to_geo(lat, lon)),
+                _ => vent.frame.center,
+            };
+            if let Some((x, z)) = frame.dir_to_local(dir)
+                && x.abs().max(z.abs()) < super::REGION_SIZE_M * 0.5
+            {
+                active.push(ActiveVent {
+                    id: &vent.site.id,
+                    kind: interval.kind,
+                    x,
+                    z,
+                    radius: (state.radius_m as f32 * 0.18).clamp(15., 90.),
+                });
+            }
+        }
+    }
+    active
+}
+
+/// Paired region-local footprints and linear water colours, in catalog order.
+/// The shader applies each tint to standing water within its basin only.
+pub fn lake_colours(spec: RegionSpec) -> [[f32; 4]; 8] {
+    let frame = spec.frame();
+    let mut rows = [[0.; 4]; 8];
+    let mut pairs = rows.as_chunks_mut::<2>().0.iter_mut();
+    for vent in VENTS.iter() {
+        if vent.state(spec.snapshot).is_none() {
+            continue;
+        }
+        for f in &vent.site.landforms {
+            if !f.active(spec.snapshot) {
+                continue;
+            }
+            let Some(c) = f
+                .water_colours
+                .iter()
+                .find(|c| spec.snapshot.0 <= c.through_years_ago)
+            else {
+                continue;
+            };
+            let [x, z] = f.center_m;
+            let Some((u, w)) = frame.dir_to_local(vent.frame.local_to_dir(x, z)) else {
+                continue;
+            };
+            if u.abs().max(w.abs()) > super::REGION_SIZE_M / 2. + f.radius_m {
+                continue;
+            }
+            let [r, g, b] = c.linear_rgb;
+            *pairs.next().expect("coloured basin capacity") =
+                [[u as f32, w as f32, f.radius_m as f32, 1.], [r, g, b, 1.]];
+        }
+    }
+    rows
+}
+
 struct Vent {
     site: Site,
     frame: RegionFrame,
     chord_sq: f64,
+    survey: std::sync::OnceLock<relief::Survey>,
 }
 
 static VENTS: LazyLock<Vec<Vent>> = LazyLock::new(|| {
@@ -96,12 +234,30 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
                 "missing provenance or states for {}",
                 site.name
             );
+            assert!(site.landforms.len() <= 64);
+            for form in &site.landforms {
+                form.validate();
+            }
+            for chain in &site.vent_chains {
+                chain.validate(&site);
+            }
+            for feature in &site.features {
+                feature.validate(&site);
+            }
+            for interval in &site.activity {
+                assert!(
+                    interval.from <= interval.to
+                        && interval.source.starts_with("https://")
+                        && interval.lat.is_some() == interval.lon.is_some()
+                );
+            }
             let center = geo_to_render(latlon_to_geo(site.lat, site.lon));
             let chord_sq = (site.radius_m / EARTH_RADIUS_M).powi(2);
             Vent {
                 site,
                 frame: RegionFrame { center },
                 chord_sq,
+                survey: Default::default(),
             }
         })
         .collect()
@@ -174,11 +330,143 @@ fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
     t * t * (3. - 2. * t)
 }
 
+#[derive(Deserialize)]
+struct IceCollection {
+    features: Vec<IceOutline>,
+}
+
+#[derive(Deserialize)]
+struct IceOutline {
+    properties: IceMetadata,
+    geometry: MultiPolygon,
+}
+
+#[derive(Deserialize)]
+struct IceMetadata {
+    through_years_ago: f64,
+    source: String,
+    licence: String,
+    kind: String,
+    observation: String,
+}
+
+#[derive(Deserialize)]
+struct MultiPolygon {
+    coordinates: Vec<Vec<Vec<[f64; 2]>>>,
+}
+
+impl IceCollection {
+    fn contains(&self, dir: RenderDir, age: YearsBp) -> bool {
+        let Some(outline) = self
+            .features
+            .iter()
+            .find(|o| age.0 <= o.properties.through_years_ago)
+        else {
+            return false;
+        };
+        let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+        // Even-odd crossing includes holes independently of ring orientation.
+        outline.geometry.coordinates.iter().any(|polygon| {
+            let mut inside = false;
+            for edge in polygon.iter().flat_map(|ring| ring.windows(2)) {
+                let [ax, ay] = edge[0];
+                let [bx, by] = edge[1];
+                if (ay > lat) != (by > lat) && lon < ax + (lat - ay) * (bx - ax) / (by - ay) {
+                    inside = !inside;
+                }
+            }
+            inside
+        })
+    }
+}
+
+static KENYA_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/volcanoes/outlines/mount-kenya.geojson"
+    ))
+    .expect("Mount Kenya survey")
+});
+static KILIMANJARO_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
+    let ice: IceCollection = serde_json::from_str(include_str!(
+        "../../../../data/volcanoes/outlines/kilimanjaro.geojson"
+    ))
+    .expect("compiled glacier outlines");
+    for outline in &ice.features {
+        let meta = &outline.properties;
+        assert!(
+            meta.source.starts_with("https://")
+                && !meta.licence.is_empty()
+                && !meta.observation.is_empty()
+        );
+        assert!(matches!(meta.kind.as_str(), "surveyed" | "schematic"));
+    }
+    assert!(
+        ice.features
+            .windows(2)
+            .all(|w| w[0].properties.through_years_ago < w[1].properties.through_years_ago)
+    );
+    ice
+});
+
+/// Low three bits of the surface byte shared with terrain.wesl.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum Deposit {
+    Lava = 1,
+    Ash,
+    Avalanche,
+    Lahar,
+    Carbonatite,
+    Sulfur,
+    Ice,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(transparent)]
+pub struct VolcanicSurface(pub u8);
+
+impl Deposit {
+    pub(crate) fn pack(self, years: f64, wet: bool, buried: bool) -> VolcanicSurface {
+        let recovery = if wet { years * 2. } else { years };
+        let stage = if recovery < 50. {
+            0
+        } else if recovery < 500. {
+            1
+        } else {
+            2
+        };
+        let excluded = buried || years < 30. || matches!(self, Self::Ice);
+        VolcanicSurface(self as u8 | stage << 3 | u8::from(excluded) << 5 | u8::from(buried) << 6)
+    }
+}
+
+impl VolcanicSurface {
+    pub fn excluded(self) -> bool {
+        self.0 & 32 != 0
+    }
+
+    pub fn plant_factor(self) -> f64 {
+        if self.0 == 0 {
+            return 1.;
+        }
+        if self.0 & 7 == Deposit::Ice as u8 {
+            return 0.;
+        }
+        match (self.0 >> 3) & 3 {
+            0 => 0.,
+            1 => 0.2,
+            _ => 1.,
+        }
+    }
+}
+
 pub(crate) struct Stamp {
     pub height: f64,
     pub sea: Option<bool>,
     pub lake: Option<f64>,
-    pub bare: bool,
+    pub deposit: Option<(Deposit, f64)>,
+    pub buried: bool,
     pub small_crater: bool,
     pub owns_water: bool,
 }
@@ -273,6 +561,11 @@ fn profile(
         let groove = (17. * angle + 0.65 * (7. * angle).sin()).sin();
         h -= 55. * groove.powi(4) * 4. * flank * (1. - flank);
     }
+    if let Some(scar) = &s.collapse {
+        h = scar.cut(x, z, h);
+    }
+    // Retain the legacy calculation solely for the immutable 51-site fixture.
+    #[cfg(test)]
     if s.form == Form::BreachNorth {
         let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
         h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
@@ -288,8 +581,15 @@ fn profile(
             h -= s.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim));
         }
     }
+    let mut lake = s.lake_m.filter(|_| d <= s.radius_m);
+    if !v.site.landforms.is_empty() {
+        (h, lake) = basin::apply(&v.site.landforms, age, x, z, h);
+    }
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
+        Some(Coast::Mapped) => {
+            h = features::shore(&v.site, dir, age, h)?;
+        }
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
             let radius = if age.0 <= 4. { 350. } else { 950. };
@@ -324,20 +624,88 @@ fn profile(
     } else {
         h + shift
     };
-    let height = target * (1. - blend) + original * blend;
+    let height = if v.site.coast == Some(Coast::Mapped) {
+        // These coastal reconstructions supply an absolute local reference bed.
+        relief::reconstruct(original, original, target, 1.)
+    } else {
+        target * (1. - blend) + original * blend
+    };
     let height = if coast || (s.lake_m.is_some() && d <= s.radius_m) {
         height
     } else {
         height.max(1.)
     };
-    Some(Stamp {
+    let mut stamp = Stamp {
+        buried: false,
         height,
         sea: coast.then_some(height < 0.),
-        lake: s.lake_m.filter(|_| d <= s.radius_m).map(|l| l + shift),
-        bare: matches!(s.form, Form::Cinder | Form::BreachNorth) && r < base * 0.58,
+        lake: lake.map(|l| l + shift),
+        deposit: if (v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age))
+            || (v.site.id == "mount-kenya" && r < 2000. && KENYA_ICE.contains(dir, age))
+            || (v.site.id == "redoubt" && r < 3000. && (x.abs() > 690. || z > 0.))
+            || (v.site.id == "mount-baker" && r < 2300. && (x - 260.).hypot(z - 810.) > 380.)
+            || (v.site.id == "nevado-del-ruiz"
+                && age.0 <= 97.
+                && r > 460.
+                && r < if age.0 <= 2. {
+                    1579.
+                } else if age.0 <= 41. {
+                    1940.
+                } else {
+                    2380.
+                }) {
+            Some((Deposit::Ice, 0.))
+        } else if r < extent * 0.58 && height > 0. {
+            let years = s.through_years_ago - age.0;
+            match s.form {
+                Form::Cinder => Some((Deposit::Ash, years)),
+                Form::Collapse if z < 0. => Some((Deposit::Avalanche, years)),
+                _ => None,
+            }
+        } else {
+            None
+        },
         small_crater: s.small() && r < 900.,
         owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
-    })
+    };
+    // A long runout envelope must not replace the surrounding valley with the
+    // edifice base. Preserve existing sites' legacy blend width.
+    if v.site.id == "nevado-del-ruiz"
+        || v.site.id == "tolbachik"
+        || v.site.id == "bandai"
+        || v.site.id == "novarupta-katmai"
+    {
+        let outer = extent.max(
+            v.site
+                .landforms
+                .iter()
+                .filter(|f| f.active(age))
+                .map(|f| f.center_m[0].hypot(f.center_m[1]) + f.extent_m)
+                .fold(0., f64::max),
+        );
+        let weight = 1. - ramp(outer, outer + 400., r);
+        stamp.height = original + (stamp.height - original) * weight;
+        stamp.owns_water &= weight > 0.;
+        if weight == 0. {
+            stamp.lake = None;
+        }
+    }
+    if s.form == Form::Terrain {
+        let survey_age =
+            2026. - f64::from(v.site.survey_year.expect("terrain deposit source epoch"));
+        let grid = v.survey.get_or_init(|| {
+            relief::Survey::new(v.site.lat, v.site.radius_m, |u, w| {
+                features::survey_delta(&v.site, v.frame.local_to_dir(u, w), survey_age)
+            })
+        });
+        // Leave the correction active even at stops before the eruption.
+        // The ordinary feature pass below adds the requested signed layers once.
+        stamp.height =
+            relief::reconstruct(original, grid.at(x, z), 0., 1. - ramp(0.95, 1., r / base)).max(1.);
+        stamp.owns_water = false;
+    }
+    features::deposits(&v.site, dir, age, &mut stamp);
+    Some(stamp)
 }
 
 impl State {
@@ -346,8 +714,6 @@ impl State {
     }
 }
 
-/// The catalog packing test bounds the number of small summits in a region.
-pub const MAX_CRATERS: usize = 3;
 /// Fine crater parameters for the CPU and WESL ground readers.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Crater {
@@ -366,13 +732,87 @@ impl Crater {
     pub(crate) fn for_region(
         spec: RegionSpec,
         floor: impl Fn(RenderDir) -> Option<f64>,
-    ) -> [Self; MAX_CRATERS] {
-        let mut out = [Self::default(); MAX_CRATERS];
-        let mut slots = out.iter_mut();
+    ) -> Vec<Self> {
+        let mut out = Vec::new();
         let frame = RegionFrame {
             center: spec.center,
         };
         for v in VENTS.iter() {
+            if v.state(spec.snapshot).is_none() {
+                continue;
+            }
+            // A negative fourth component marks a plug (-1) or dike (-2).
+            // Cache the line direction in the receiving region's tangent frame.
+            for form in v.site.landforms.iter().filter(|f| {
+                f.active(spec.snapshot)
+                    && matches!(f.kind, basin::Shape::Dike | basin::Shape::Column)
+            }) {
+                let [u, w] = form.center_m;
+                let dir = v.frame.local_to_dir(u, w);
+                let Some((x, z)) = frame.dir_to_local(dir) else {
+                    continue;
+                };
+                if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + form.extent_m + 400. {
+                    continue;
+                }
+                let Some(bed) = floor(dir) else { continue };
+                if form.kind == basin::Shape::Column {
+                    let base =
+                        floor(v.frame.local_to_dir(u + form.extent_m, w)).unwrap_or(v.site.base_m);
+                    out.push(Self {
+                        center_radius_rim: [x as f32, z as f32, form.radius_m as f32, bed as f32],
+                        depth_slope: [base as f32, 0., form.extent_m as f32, -1.],
+                    });
+                } else {
+                    let (sin, cos) = form.bearing_deg.to_radians().sin_cos();
+                    let Some((a, b)) =
+                        frame.dir_to_local(v.frame.local_to_dir(u + sin * 100., w - cos * 100.))
+                    else {
+                        continue;
+                    };
+                    let length = (a - x).hypot(b - z);
+                    out.push(Self {
+                        center_radius_rim: [x as f32, z as f32, form.extent_m as f32, bed as f32],
+                        depth_slope: [
+                            ((a - x) / length) as f32,
+                            ((b - z) / length) as f32,
+                            form.radius_m as f32,
+                            -2.,
+                        ],
+                    });
+                }
+            }
+            for chain in v
+                .site
+                .vent_chains
+                .iter()
+                .filter(|c| spec.snapshot.0 <= c.from_years_ago)
+            {
+                for [u, w] in chain.vents() {
+                    let dir = v.frame.local_to_dir(u, w);
+                    let Some((x, z)) = frame.dir_to_local(dir) else {
+                        continue;
+                    };
+                    if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + chain.extent_m {
+                        continue;
+                    }
+                    let Some(bed) = floor(dir) else { continue };
+                    out.push(Self {
+                        center_radius_rim: [
+                            x as f32,
+                            z as f32,
+                            chain.radius_m as f32,
+                            (bed + chain.height_m) as f32,
+                        ],
+                        depth_slope: [
+                            chain.depth_m as f32,
+                            (chain.height_m / (chain.extent_m - chain.radius_m)) as f32,
+                            chain.extent_m as f32,
+                            0.,
+                        ],
+                    });
+                }
+            }
             let Some(s) = v.state(spec.snapshot).filter(|s| s.small()) else {
                 continue;
             };
@@ -387,7 +827,7 @@ impl Crater {
             };
             let slope =
                 (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.radius_m) - s.radius_m);
-            *slots.next().expect("catalog crater packing") = Self {
+            out.push(Self {
                 center_radius_rim: [
                     x as f32,
                     z as f32,
@@ -395,13 +835,13 @@ impl Crater {
                     (bed + s.depth_m) as f32,
                 ],
                 depth_slope: [s.depth_m as f32, slope as f32, 0., 0.],
-            };
+            });
         }
         out
     }
 
     /// Mirrored by crater_height in terrain_cdlod.wesl.
-    pub(crate) fn height(self, x: f32, z: f32, h: f32) -> f32 {
+    pub fn height(self, x: f32, z: f32, h: f32) -> f32 {
         let [cx, cz, r, rim] = self.center_radius_rim;
         if r == 0. {
             return h;
@@ -410,10 +850,35 @@ impl Crater {
         if d >= r + 400. {
             return h;
         }
-        let [depth, slope, ..] = self.depth_slope;
+        let [depth, slope, edge, kind] = self.depth_slope;
+        if kind == -2. {
+            let dx = x - cx;
+            let dz = z - cz;
+            let along = (dx * depth + dz * slope).clamp(-r, r);
+            let distance = ((dx - depth * along).powi(2) + (dz - slope * along).powi(2)).sqrt();
+            if distance >= edge {
+                return h;
+            }
+            let t = distance / edge;
+            return rim + (h - rim) * (t * t * (3. - 2. * t));
+        }
+        if kind == -1. {
+            let t = ((d - r) / (edge - r)).clamp(0., 1.);
+            let wall = rim + (depth - rim) * (t * t * (3. - 2. * t));
+            let fade = ((d - edge) / 260.).clamp(0., 1.);
+            return wall + (h - wall) * (fade * fade * (3. - 2. * fade));
+        }
         let t = ((d / r - 0.32) / 0.68).clamp(0., 1.);
         let profile = rim - depth * (1. - t * t * (3. - 2. * t)) - slope * (d - r).max(0.);
-        let a = ((d - r - 100.) / 300.).clamp(0., 1.);
+        let reach = self.depth_slope[2];
+        let a = if reach > 0. {
+            if d >= reach {
+                return h;
+            }
+            ((d - r) / (reach - r)).clamp(0., 1.)
+        } else {
+            ((d - r - 100.) / 300.).clamp(0., 1.)
+        };
         profile + (h - profile) * (a * a * (3. - 2. * a))
     }
 }
@@ -460,6 +925,37 @@ mod tests {
                         );
                         let surface = |s: Stamp| (s.height, s.sea, s.lake);
                         let live = stamp(dir, YearsBp(age), |_| 0., 1500.);
+                        let added = nearby(dir)
+                            .filter(|n| {
+                                matches!(
+                                    n.site.id.as_str(),
+                                    "bezymianny" | "tolbachik" | "nyamuragira" | "tongariro"
+                                )
+                            })
+                            .collect::<Vec<_>>();
+                        // Only a named overlapping edifice can change this probe.
+                        // Check the migrated sources and then the ordered composite.
+                        let live = if added.is_empty() {
+                            live
+                        } else {
+                            let original = stamp_vents(
+                                nearby(dir).filter(|n| !added.iter().any(|a| std::ptr::eq(*a, *n))),
+                                dir,
+                                YearsBp(age),
+                                |_| 0.,
+                                1500.,
+                            );
+                            let mut expected = original.as_ref().map_or(1500., |s| s.height);
+                            for extra in added {
+                                if let Some(layer) =
+                                    profile(extra, dir, YearsBp(age), |_| 0., expected)
+                                {
+                                    expected = layer.height;
+                                }
+                            }
+                            assert_eq!(live.as_ref().map_or(1500., |s| s.height), expected);
+                            original
+                        };
                         assert_eq!(
                             live.map(surface),
                             sample.as_ref().map(|s| (s.height, s.sea, s.lake)),
@@ -512,10 +1008,16 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 51);
-        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 5);
+        assert_eq!(VENTS.len(), 99);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 15);
         for v in VENTS.iter() {
             let site = &v.site;
+            if let Some(target) = site.reference_bed_m {
+                let h = profile(v, v.frame.center, YearsBp(0.), |_| 0., 1500.)
+                    .unwrap()
+                    .height;
+                assert!((h - target).abs() < 3., "{} {h} vs {target}", site.id);
+            }
             assert!(site.sources.iter().all(|url| url.starts_with("https://")));
             assert!(
                 site.states
@@ -528,6 +1030,7 @@ mod tests {
                     .all(|e| e[0].years_ago > e[1].years_ago)
             );
             for s in &site.states {
+                assert_eq!(s.form == Form::Collapse, s.collapse.is_some());
                 assert_eq!(s.island_m.is_some(), s.island_radius_m.is_some());
                 assert!(s.extent_m.unwrap_or(site.radius_m) > s.radius_m);
                 assert!(s.aspect.unwrap_or(1.) >= 1.);
@@ -583,6 +1086,19 @@ mod tests {
                 )
                 .is_none()
             );
+            if v.site.coast == Some(Coast::Mapped) {
+                assert!(
+                    profile(
+                        v,
+                        v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
+                        YearsBp(0.),
+                        |_| 0.,
+                        1500.
+                    )
+                    .is_none()
+                );
+                continue;
+            }
             let foot = profile(
                 v,
                 v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
@@ -619,7 +1135,7 @@ mod tests {
             koppen: None,
         };
         let g = RegionGenerator::new(spec(vent(283030).frame.center, 0.), &ocean, None).finish();
-        assert_eq!(g.craters(), &[Crater::default(); MAX_CRATERS]);
+        assert_eq!(g.craters(), &[]);
         assert!(blended_surface_m(&g, 0., 0.) <= 0.);
     }
 
@@ -639,6 +1155,53 @@ mod tests {
         assert!(cone.water_level_m < cone.h);
     }
 
+    #[test]
+    fn volcano_ten_sites_agree_across_shifted_regions() {
+        let field = terrain();
+        for id in [
+            "batur",
+            "rinjani",
+            "paektu",
+            "bandai",
+            "laki",
+            "deception-island",
+            "rangitoto",
+            "eldfell",
+            "kelimutu",
+            "novarupta-katmai",
+        ] {
+            let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+            for age in [0., 250.] {
+                let a = RegionGenerator::new(
+                    spec(v.frame.local_to_dir(-25000., 0.), age),
+                    &field,
+                    None,
+                );
+                let b =
+                    RegionGenerator::new(spec(v.frame.local_to_dir(25000., 0.), age), &field, None);
+                let compare = |x, z| {
+                    let dir = v.frame.local_to_dir(x, z);
+                    let left = a.sample_texel_in(FieldKind::Inner, dir);
+                    let right = b.sample_texel_in(FieldKind::Inner, dir);
+                    assert_eq!(left, right, "{id} age {age} at {x},{z}");
+                    assert_eq!(left.h.to_bits(), right.h.to_bits());
+                    assert_eq!(left.water_level_m.to_bits(), right.water_level_m.to_bits());
+                };
+                for i in -40..=40 {
+                    let d = f64::from(i) * 125.;
+                    compare(d, 0.);
+                    compare(0., d);
+                }
+                for chain in &v.site.vent_chains {
+                    for [x, z] in chain.vents() {
+                        compare(x, z);
+                        compare(x + chain.radius_m, z);
+                    }
+                }
+            }
+        }
+    }
+
     fn grid(id: u32, age: f64) -> RegionGrid {
         RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
     }
@@ -654,10 +1217,7 @@ mod tests {
             assert!((blended_surface_m(&g, 0., 0.) - (rim - depth)).abs() < 1.);
             assert!(nearby_height_bound_m(&g, radius, 0., 10.) >= rim);
         }
-        assert_eq!(
-            grid(341060, 100.).craters(),
-            &[Crater::default(); MAX_CRATERS]
-        );
+        assert_eq!(grid(341060, 100.).craters(), &[]);
         assert_eq!(blended_surface_m(&grid(322160, 0.), 0., 0.), 1883.);
     }
 
@@ -711,25 +1271,7 @@ mod tests {
     }
 
     #[test]
-    fn volcano_crater_capacity_covers_every_region_and_both_summits_draw() {
-        // Any two craters intersecting the square must lie within its
-        // diagonal plus two margins. Count all possible neighbours.
-        let reach = (super::super::REGION_SIZE_M + 1800.) * 2_f64.sqrt() / EARTH_RADIUS_M;
-        let small: Vec<_> = VENTS
-            .iter()
-            .filter(|v| v.site.states.iter().any(State::small))
-            .collect();
-        for v in &small {
-            assert!(
-                small
-                    .iter()
-                    .filter(|u| u.frame.center.0.distance(v.frame.center.0) <= reach)
-                    .count()
-                    <= MAX_CRATERS,
-                "{}",
-                v.site.name
-            );
-        }
+    fn volcano_both_nearby_summits_draw() {
         let a = vent(352050).frame.center;
         let b = vent(352071).frame.center;
         let frame = RegionFrame {
@@ -817,4 +1359,307 @@ mod tests {
             last = Some(h);
         }
     }
+}
+
+#[test]
+fn volcano_surface_age_separates_placement_from_plant_recovery() {
+    for age in [0, 24, 25, 29, 30, 49, 50, 249, 250, 499, 500] {
+        for wet in [false, true] {
+            let material = Deposit::Lava.pack(age as f64, wet, false);
+            assert_eq!(material.excluded(), age < 30);
+            let effective = if wet { age * 2 } else { age };
+            assert_eq!(
+                material.plant_factor(),
+                if effective < 50 {
+                    0.
+                } else if effective < 500 {
+                    0.2
+                } else {
+                    1.
+                }
+            );
+            assert!(Deposit::Ash.pack(age as f64, wet, true).excluded());
+        }
+    }
+}
+
+#[test]
+fn volcano_kilimanjaro_ice_retreats_at_surveyed_stops() {
+    let ice = |lon, lat, age| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        matches!(
+            stamp(dir, YearsBp(age), |_| 0., 4800.).unwrap().deposit,
+            Some((Deposit::Ice, _))
+        )
+    };
+    assert!(ice(37.349638, -3.057952, 0.));
+    assert!(ice(37.339433, -3.061081, 35.));
+    assert!(!ice(37.339433, -3.061081, 0.));
+    assert!(ice(37.348244, -3.069212, 97.));
+    assert!(!ice(37.348244, -3.069212, 35.));
+    assert!(!ice(37.348244, -3.069212, 250.));
+}
+
+#[test]
+fn volcano_activity_requires_a_full_decade_inside_the_region() {
+    let has = |id: &str, age, kind| {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        activity(RegionSpec::new(v.frame.center, YearsBp(age), 7))
+            .iter()
+            .any(|a| a.id == id && a.kind == kind)
+    };
+    assert!(has("stromboli", 97., ActivityKind::Plume));
+    assert!(!has("kilauea", 97., ActivityKind::LavaLake));
+    assert!(has("erebus", 35., ActivityKind::LavaLake));
+    assert!(!has("erebus", 97., ActivityKind::LavaLake));
+    assert!(!has("nyiragongo", 0., ActivityKind::LavaLake));
+    let remote = RegionSpec::new(geo_to_render(latlon_to_geo(0., 0.)), YearsBp(0.), 7);
+    assert!(activity(remote).is_empty());
+}
+
+#[test]
+fn volcano_only_authorized_shores_change_and_restore() {
+    let v = VENTS.iter().find(|v| v.site.id == "eldfell").unwrap();
+    let probe = |x, z, years| profile(v, v.frame.local_to_dir(x, z), YearsBp(years), |_| 0., -60.);
+    assert!(probe(-1200., 0., 0.).is_none());
+    let harbour = |age| {
+        let h = probe(525., -850., age).unwrap();
+        (h.height, h.sea)
+    };
+    assert_eq!(harbour(97.), (-18., Some(true)));
+    assert_eq!(harbour(35.), (36., Some(false)));
+    assert_eq!(harbour(97.), (-18., Some(true)));
+}
+
+#[cfg(test)]
+mod composites {
+    use super::*;
+    fn at(id: &str, bp: f64, x: f64, z: f64) -> Stamp {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        profile(v, v.frame.local_to_dir(x, z), YearsBp(bp), |_| 0., 1300.).unwrap()
+    }
+
+    #[test]
+    fn batur_has_two_rims_a_lake_and_a_dry_cone() {
+        let b = |x, z| at("batur", 0., x, z);
+        assert!(b(220., 0.).height > 1700.);
+        assert!((b(0., 0.).height - 1622.).abs() < 0.01);
+        assert!(b(0., 0.).lake.is_none());
+        assert!(b(0., 6800.).height > b(0., 5450.).height);
+        assert!(b(0., 4250.).height > b(0., 3100.).height);
+        let floor = b(2200., 1000.);
+        assert_eq!(floor.lake, Some(1031.));
+        assert!(floor.height < 1031.);
+    }
+
+    #[test]
+    fn rinjani_before_1257_is_a_peak() {
+        assert!(at("rinjani", 1000., 0., 0.).height > 3900.);
+        assert_eq!(at("rinjani", 500., 0., 0.).lake, Some(2008.));
+        assert!(at("rinjani", 35., 1200., -650.).height > at("rinjani", 97., 1200., -650.).height);
+        assert!(at("rinjani", 0., 1800., -450.).height > at("rinjani", 35., 1800., -450.).height);
+    }
+
+    #[test]
+    fn paektu_before_946() {
+        assert!(at("paektu", 1500., 0., 0.).lake.is_none());
+        assert_eq!(at("paektu", 1000., 0., 0.).lake, Some(2189.));
+    }
+}
+
+#[test]
+fn volcano_laki_absent_in_1776_present_in_1929() {
+    let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+    let chain = |age| {
+        Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(age), 7), |_| {
+            Some(650.)
+        })
+    };
+    let prior = chain(250.);
+    let after = chain(97.);
+    assert!(after.len() >= prior.len() + 100);
+    for vent in after.iter().filter(|c| c.depth_slope[2] > 0.) {
+        let [x, z, r, _] = vent.center_radius_rim;
+        assert!(vent.height(x + r, z, 650.) > vent.height(x, z, 650.));
+        assert_eq!(vent.height(x + vent.depth_slope[2] + 1., z, 650.), 650.);
+    }
+}
+
+#[test]
+fn volcano_younger_flows_layer_over_older() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "piton-de-la-fournaise")
+        .unwrap();
+    let p = |age| {
+        profile(
+            v,
+            v.frame.local_to_dir(5500., 1450.),
+            YearsBp(age),
+            |_| 0.,
+            800.,
+        )
+        .unwrap()
+    };
+    assert!(p(0.).height > p(35.).height);
+    assert_eq!(p(0.).deposit.unwrap().1, 19.);
+    assert!(p(97.).deposit.is_none());
+}
+
+#[test]
+fn volcano_novarupta_and_katmai_change_at_separate_places() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "novarupta-katmai")
+        .unwrap();
+    let sample =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1300.).unwrap();
+    assert!(sample(0., 0., 97.).height > sample(0., 0., 250.).height);
+    assert!(sample(10500., -1000., 97.).height < sample(10500., -1000., 250.).height);
+    for (age, level) in [
+        (250., None),
+        (97., Some(1030.)),
+        (35., Some(1255.)),
+        (0., Some(1280.)),
+    ] {
+        assert_eq!(sample(10500., -1000., age).lake, level);
+    }
+}
+
+#[test]
+fn volcano_bandai_loses_its_north_flank_and_gains_lakes() {
+    let v = VENTS.iter().find(|v| v.site.id == "bandai").unwrap();
+    let p =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1400.).unwrap();
+    assert!(p(0., -1080., 97.).height + 200. < p(0., -1080., 250.).height);
+    for (x, z) in [(-1800., -8700.), (1900., -7900.), (5300., -5700.)] {
+        assert!(p(x, z, 250.).lake.is_none());
+        assert!(p(x, z, 97.).lake.is_some());
+    }
+}
+
+#[test]
+fn volcano_deception_is_open_to_the_sea_through_its_entrance() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "deception-island")
+        .unwrap();
+    let p =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., -160.).unwrap();
+    for k in 0..=60 {
+        let d = 100. * f64::from(k);
+        assert_eq!(p(0.6 * d, 0.8 * d, 0.).sea, Some(true));
+    }
+    assert_eq!(p(-3200., -2400., 97.).sea, Some(true));
+    assert_eq!(p(-3200., -2400., 35.).sea, Some(false));
+}
+
+#[test]
+fn volcano_a_collapse_facing_east_differs_from_west() {
+    let scar = |bearing_deg| Collapse {
+        bearing_deg,
+        half_width_m: 1000.,
+        runout_m: 2600.,
+        floor_m: 1400.,
+        grade: 0.1,
+    };
+    assert_eq!(scar(90.).cut(900., 0., 2100.), 1310.);
+    assert_eq!(scar(270.).cut(900., 0., 2100.), 2100.);
+    assert_eq!(scar(90.).cut(3200., 0., 2100.), 2100.);
+}
+
+#[test]
+fn volcano_second_tier_changes_at_the_documented_stops() {
+    for (id, x, z, older, younger) in [
+        ("capelinhos", 0., 0., 97., 35.),
+        ("nishinoshima", 650., 0., 35., 0.),
+        ("rabaul", -2900., 1300., 250., 97.),
+        ("unzen", 0., 0., 35., 0.),
+        ("bezymianny", 0., 0., 35., 0.),
+        ("santa-maria", -1700., 1900., 250., 97.),
+        ("anak-ranakah", 0., 0., 97., 35.),
+        ("tolbachik", 2200., 6700., 35., 0.),
+        ("arenal", -1600., 0., 97., 35.),
+        ("nevado-del-ruiz", 48000., -7400., 97., 35.),
+    ] {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        let p = |age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1300.).unwrap();
+        assert!((p(older).height - p(younger).height).abs() > 1., "{id}");
+        if id == "nevado-del-ruiz" {
+            assert!(!p(older).buried && p(younger).buried);
+        }
+    }
+}
+
+#[test]
+fn volcano_third_tier_stop_pairs() {
+    let sample = |id: &str, age, x, z| {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1650.).unwrap()
+    };
+    assert_eq!(sample("quilotoa", 1000., 0., 0.).lake, None);
+    assert_eq!(sample("quilotoa", 500., 0., 0.).lake, Some(3500.));
+    assert!(!sample("fogo", 35., -2100., -2650.).buried);
+    assert!(sample("fogo", 0., -2100., -2650.).buried);
+    assert!(sample("pico", 250., -1300., -2700.).deposit.is_some());
+    assert!(sample("pico", 500., -1300., -2700.).deposit.is_none());
+    assert_eq!(sample("maug", 0., 0., 0.).sea, Some(true));
+    assert_eq!(sample("maug", 0., 1100., 0.).sea, Some(false));
+    for x in [-570., 0., 470.] {
+        assert!(sample("kelimutu", 0., x, 0.).lake.is_some());
+    }
+}
+
+#[test]
+fn volcano_plugs_and_dikes_retain_subgrid_relief() {
+    for (id, expected) in [("devils-tower", 1558.), ("shiprock", 2188.)] {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        let shapes = Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(0.), 7), |dir| {
+            profile(v, dir, YearsBp(0.), |_| 0., 1500.).map(|s| s.height)
+        });
+        let read = |x, z| shapes.iter().fold(1500., |h, s| s.height(x, z, h));
+        assert!((read(0., 0.) - expected).abs() < 0.5);
+        if id == "shiprock" {
+            assert!(read(0., 2700.) > read(85., 2700.) + 20.);
+            assert_eq!(read(0., 5000.), 1500.);
+        } else {
+            assert_eq!(read(70., 0.), expected);
+            assert!(read(140., 0.) < 1310.);
+        }
+    }
+}
+
+#[test]
+fn volcano_colours_follow_the_dated_lakes() {
+    let center = VENTS
+        .iter()
+        .find(|v| v.site.id == "kelimutu")
+        .unwrap()
+        .frame
+        .center;
+    let palette = |age| lake_colours(RegionSpec::new(center, YearsBp(age), 7));
+    assert_ne!(palette(0.)[1], palette(35.)[1]);
+    assert_ne!(palette(0.)[1], palette(0.)[3]);
+    assert_ne!(palette(0.)[3], palette(0.)[5]);
+    assert_eq!(palette(97.), [[0.; 4]; 8]);
+}
+
+#[test]
+fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
+    let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+    let at = |age| {
+        profile(
+            v,
+            v.frame.local_to_dir(-11100., 21300.),
+            YearsBp(age),
+            |_| 0.,
+            612.,
+        )
+        .unwrap()
+    };
+    let before = at(250.);
+    let after = at(97.);
+    assert!((before.height - 600.).abs() < 0.5, "{}", before.height);
+    assert!((after.height - before.height - 12.).abs() < 0.001);
+    assert!(before.deposit.is_none());
 }

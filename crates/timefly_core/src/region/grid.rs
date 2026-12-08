@@ -219,12 +219,13 @@ impl RegionSpec {
 /// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
-    pub(crate) crater: [super::volcano::Crater; super::volcano::MAX_CRATERS],
+    pub(crate) crater: Vec<super::volcano::Crater>,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
     pub(crate) elevation_m: Vec<f32>,
     /// `[biome class, vegetation era, ice × 255, shore flag]`.
+    pub(crate) volcanic: Vec<super::volcano::VolcanicSurface>,
     pub(crate) surface: Vec<[u8; 4]>,
     /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
     /// time, the rest from the ecology post-pass (zero until it runs).
@@ -262,6 +263,7 @@ impl Field {
         let landuse = vec![LANDUSE_NONE; elevation_m.len()];
         let field = Field {
             crater: Default::default(),
+            volcanic: vec![Default::default(); elevation_m.len()],
             res,
             size_m,
             elevation_m,
@@ -286,6 +288,9 @@ impl Field {
     }
     pub fn elevation_m_mut(&mut self) -> &mut [f32] {
         &mut self.elevation_m
+    }
+    pub fn volcanic(&self) -> &[super::volcano::VolcanicSurface] {
+        &self.volcanic
     }
     pub fn surface(&self) -> &[[u8; 4]] {
         &self.surface
@@ -327,6 +332,7 @@ impl Field {
         if self.res < 2
             || [
                 self.elevation_m.len(),
+                self.volcanic.len(),
                 self.surface.len(),
                 self.ecology.len(),
                 self.landuse.len(),
@@ -480,7 +486,18 @@ pub struct RegionGrid {
 }
 
 impl RegionGrid {
-    pub fn craters(&self) -> &[super::volcano::Crater; super::volcano::MAX_CRATERS] {
+    pub fn volcanic_at(&self, x: f64, z: f64) -> super::volcano::VolcanicSurface {
+        let field = if x.abs().max(z.abs()) <= self.inner.size_m * 0.5 {
+            &self.inner
+        } else {
+            &self.apron
+        };
+        let last = f64::from(field.res - 1);
+        let index = |m: f64| ((m / field.size_m + 0.5) * last).round().clamp(0., last) as usize;
+        field.volcanic[index(z) * field.res as usize + index(x)]
+    }
+
+    pub fn craters(&self) -> &[super::volcano::Crater] {
         &self.inner.crater
     }
     /// The bytes its fields and boulders hold, by capacity.
@@ -488,7 +505,9 @@ impl RegionGrid {
         [&self.inner, &self.apron]
             .iter()
             .map(|f| {
-                f.elevation_m.capacity() * 4
+                f.crater.capacity() * std::mem::size_of::<super::volcano::Crater>()
+                    + f.elevation_m.capacity() * 4
+                    + f.volcanic.capacity()
                     + f.surface.capacity() * 4
                     + f.ecology.capacity() * 4
                     + f.landuse.capacity() * 4
@@ -523,6 +542,7 @@ impl FieldKind {
 pub struct FieldRows {
     pub elevation_m: Vec<f32>,
     pub surface: Vec<[u8; 4]>,
+    pub volcanic: Vec<super::volcano::VolcanicSurface>,
     /// The ecology bytes as texel time sets them: the continent only.
     pub ecology: Vec<[u8; 4]>,
     pub water_level_m: Vec<f32>,
@@ -533,6 +553,7 @@ impl FieldRows {
     /// The bytes its rows hold, by capacity.
     pub fn bytes(&self) -> usize {
         self.elevation_m.capacity() * 4
+            + self.volcanic.capacity()
             + self.surface.capacity() * 4
             + self.ecology.capacity() * 4
             + self.water_level_m.capacity() * 4

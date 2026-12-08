@@ -274,8 +274,69 @@ pub fn terrain_look(
 /// The terrain's material.
 pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
 
+// Match volcanic_range in terrain_cdlod.wesl. Power-of-two bins make edge
+// selection exact in region-local f32 coordinates, including negative xz.
+fn volcanic_bin(m: f32) -> usize {
+    (m / 8192. + 32.).floor().clamp(0., 63.) as usize
+}
+
+/// Static per-region storage. Each bin holds a half-open range of pairs of
+/// rows in catalog order. Duplicate boundary records to avoid indirect reads.
+pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f32; 4]> {
+    if vents.is_empty() {
+        return vec![[0.; 4]];
+    }
+    let mut bins = vec![Vec::new(); 64 * 64];
+    for vent in vents {
+        let [x, z, radius, _] = vent.center_radius_rim;
+        let reach = radius + 400.;
+        for row in volcanic_bin(z - reach)..=volcanic_bin(z + reach) {
+            for col in volcanic_bin(x - reach)..=volcanic_bin(x + reach) {
+                bins[row * 64 + col].push(vent);
+            }
+        }
+    }
+    let mut rows = vec![[0.; 4]; 1 + bins.len()];
+    rows[0][0] = 1.;
+    for (index, bin) in bins.into_iter().enumerate() {
+        let start = rows.len();
+        for vent in bin {
+            rows.push(vent.center_radius_rim);
+            rows.push(vent.depth_slope);
+        }
+        rows[index + 1] = [start as f32, rows.len() as f32, 0., 0.];
+    }
+    rows
+}
+
+#[cfg(test)]
+#[test]
+fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
+    use timefly_core::region::volcano::Crater;
+    let vents: Vec<_> = (0..300)
+        .map(|i| Crater {
+            center_radius_rim: [(i as f32 - 150.) * 900., 0., 32., 1000.],
+            depth_slope: [50., 0.1, 0., 0.],
+        })
+        .collect();
+    let rows = volcanic_rows(&vents);
+    for vent in &vents {
+        let [x, _, _, _] = vent.center_radius_rim;
+        for z in [-1., 1.] {
+            let [start, end, ..] = rows[1 + volcanic_bin(z) * 64 + volcanic_bin(x)];
+            assert!(
+                rows[start as usize..end as usize]
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .any(|r| r[0] == vent.center_radius_rim)
+            );
+        }
+    }
+}
+
 /// Bytes of [`TerrainParams`]: the patch array starts here.
-pub const TERRAIN_PARAMS_BYTES: usize = 192;
+pub const TERRAIN_PARAMS_BYTES: usize = 96;
 /// Bytes of one [`PatchInstance`] (the array stride).
 pub const PATCH_INSTANCE_BYTES: usize = 32;
 
@@ -317,8 +378,6 @@ pub struct TerrainParams {
     /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
     /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
-    pub crater: [[f32; 4]; 3],
-    pub crater_shape: [[f32; 4]; 3],
 }
 
 impl TerrainParams {
@@ -361,8 +420,6 @@ impl TerrainParams {
             apron: field(&grid.apron, e1),
             origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
-            crater: grid.craters().map(|c| c.center_radius_rim),
-            crater_shape: grid.craters().map(|c| c.depth_slope),
         }
         .with_origin([settings.centre_cells(); 2])
     }
@@ -542,7 +599,9 @@ pub fn ecology_image(field: &Field) -> Image {
 /// textures per stage.
 pub fn landuse_image(grid: &RegionGrid) -> Image {
     let (inner, apron) = (&grid.inner, &grid.apron);
-    let width = inner.res() + apron.res();
+    // Pack four volcanic surface bytes per RGBA texel after the two land-use fields.
+    let shares = inner.res() + apron.res();
+    let width = shares + shares.div_ceil(4);
     let height = inner.res().max(apron.res());
     let mut bytes = vec![0u8; (width * height * 4) as usize];
     for (field, x0) in [(inner, 0), (apron, inner.res())] {
@@ -550,6 +609,13 @@ pub fn landuse_image(grid: &RegionGrid) -> Image {
         for (row, texels) in field.landuse().chunks(res).enumerate() {
             let at = (row * width as usize + x0 as usize) * 4;
             bytes[at..at + res * 4].copy_from_slice(texels.as_flattened());
+            let start = (row * width as usize + shares as usize) * 4 + x0 as usize;
+            for (target, value) in bytes[start..start + res]
+                .iter_mut()
+                .zip(&field.volcanic()[row * res..(row + 1) * res])
+            {
+                *target = value.0;
+            }
         }
     }
     Image::new(
@@ -820,6 +886,8 @@ pub struct TerrainExtension {
     pub inner_water: Handle<Image>,
     #[storage(114, read_only, visibility(fragment))]
     pub rail_cuts: Handle<ShaderBuffer>,
+    #[storage(115, read_only)]
+    pub volcanic_features: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for TerrainExtension {
@@ -1262,8 +1330,6 @@ mod tests {
             (offset_of!(TerrainParams, apron), "apron"),
             (offset_of!(TerrainParams, origin), "origin"),
             (offset_of!(TerrainParams, shading), "shading"),
-            (offset_of!(TerrainParams, crater), "crater"),
-            (offset_of!(TerrainParams, crater_shape), "crater_shape"),
         ];
         // The shader declares the same fields, in the same order, as 16-byte vectors.
         let wesl = wesl_fields("TerrainParams");

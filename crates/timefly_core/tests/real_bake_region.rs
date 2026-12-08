@@ -3436,13 +3436,28 @@ fn volcano_catalog_on_real_tiles() {
         let generator = RegionGenerator::new(spec, &field, None);
         let state = &row["states"][0];
         let bed = generator.sample_point(center).0;
-        let target = state["island_m"]
-            .as_f64()
-            .map(|top| top - state["inner_depth_m"].as_f64().unwrap_or(0.))
-            .unwrap_or_else(|| {
-                state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
-            });
-        let ok = if state["form"] == "plateau" {
+        let target = row["reference_bed_m"].as_f64().unwrap_or_else(|| {
+            state["island_m"]
+                .as_f64()
+                .map(|top| top - state["inner_depth_m"].as_f64().unwrap_or(0.))
+                .unwrap_or_else(|| {
+                    state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
+                })
+        });
+        let ok = if state["form"] == "terrain" {
+            // Fissures retain the underlying Icelandic plateau. Check the dated
+            // deposit against the same generator just before emplacement.
+            let earlier = RegionGenerator::new(
+                RegionSpec {
+                    snapshot: YearsBp(250.),
+                    ..spec
+                },
+                &field,
+                None,
+            );
+            let pre = earlier.sample_point(center).0;
+            (bed - pre - 12.).abs() < 1.
+        } else if state["form"] == "plateau" {
             (1800.0..3300.).contains(&bed)
         } else {
             (f64::from(bed) - target).abs() < 3.
@@ -3452,4 +3467,55 @@ fn volcano_catalog_on_real_tiles() {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
+}
+
+#[test]
+#[ignore = "reads the real bake and tiles"]
+fn volcano_island_reconstructions_on_real_tiles() {
+    use timefly_core::terrain::{LodSettings, blended_water, drawn_ground_m};
+    for (name, lat, lon, before, after, rim, peak) in [
+        ("Eldfell", 63.4346, -20.2507, 97., 35., 105., 200.),
+        ("Rangitoto", -36.789, 174.86, 1000., 500., 125., 260.),
+    ] {
+        for age in [before, after, 0.] {
+            let (g, _, _) = climate_region_grid(lat, lon, age, None);
+            let bed = |x| drawn_ground_m(&g, &LodSettings::region(), x, 0., 0);
+            let transect = [-rim, 0., rim].map(bed);
+            eprintln!("{name} at {age} BP: {transect:?}");
+            if age == before {
+                if name == "Rangitoto" {
+                    assert!(blended_water(&g, 0., 0.).thickness_m > 0.);
+                    assert!(transect.iter().all(|h| (-40.0..0.).contains(h)));
+                } else {
+                    assert!(transect.iter().all(|h| (0.0..60.).contains(h)));
+                }
+            } else {
+                for h in [transect[0], transect[2]] {
+                    assert!(
+                        (h - peak).abs() < if age == 0. { 3. } else { 25. },
+                        "{name} {age} {h}"
+                    );
+                }
+                assert!(transect[1] < transect[0]);
+            }
+        }
+    }
+}
+
+/// Keep this probe identical on both sides of the volcano change. The
+/// returned duration measures RegionPrep and grid generation without tile I/O.
+#[test]
+#[ignore = "timing probe, needs the real bake"]
+fn volcanic_region_prep_times() {
+    for (name, lat, lon) in [
+        ("Auvergne", 45.775, 2.97),
+        ("Kamchatka", 56.056, 160.642),
+        ("Java", -7.54, 110.446),
+        ("Etna", 37.748, 14.999),
+        ("Fuji", 35.361, 138.728),
+    ] {
+        let (grid, _, duration) = climate_region_grid(lat, lon, 0., None);
+        std::hint::black_box(&grid);
+        eprintln!("prep {name} {} us", duration.as_micros());
+    }
 }

@@ -468,6 +468,7 @@ pub struct WaterLook {
     /// The six directional waves ([`water_waves`]): the three displaced swell components, then
     /// the three normal-only bands.
     pub waves: [Vec4; 6],
+    pub basins: [Vec4; 8],
 }
 
 /// The look for a region: the constants above and the region's sky.
@@ -477,6 +478,7 @@ pub fn water_look(grid: &RegionGrid) -> WaterLook {
     let v = |c: Color| Vec3::from_slice(&c.to_linear().to_f32_array()[..3]);
     let wind = wind_axis(&grid.spec.frame()).0.as_vec2();
     WaterLook {
+        basins: timefly_core::region::volcano::lake_colours(grid.spec).map(Vec4::from_array),
         shallow: v(WATER_SHALLOW).extend(WATER_DEPTH_SCALE_M),
         deep: v(WATER_DEEP).extend(FOAM_DEPTH_M),
         sky_zenith: v(zenith).extend(WATER_F0),
@@ -1203,7 +1205,8 @@ mod tests {
                 "flow",
                 "river_clear",
                 "river_silty",
-                "waves"
+                "waves",
+                "basins"
             ]
         );
     }

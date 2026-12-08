@@ -353,7 +353,10 @@ pub(crate) fn decide_cell(
     if mix.per_ha <= 0.0 {
         return d;
     }
-    let expected = f64::from(mix.per_ha) * cell.area_m2(class.cell_m()) / 1e4;
+    let expected = grid.volcanic_at(x, z).plant_factor()
+        * f64::from(mix.per_ha)
+        * cell.area_m2(class.cell_m())
+        / 1e4;
     // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`: most cells of a
     // sparse mix are decided before reading anything more.
     if !exact_p && d.keep >= expected * f64::from(1.0 + RIPARIAN_GAIN) {
@@ -491,6 +494,9 @@ fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
 /// The crop part of the painted fields, excluding pasture and the sea margin.
 /// Callers placing small ground details check slope and water at the plant.
 pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    if grid.volcanic_at(x, z).excluded() {
+        return false;
+    }
     let crop = land_share(grid, x, z, LANDUSE_CROPLAND);
     parcels::farmed([x as f32, z as f32], crop, 0.) && field_sea_margin(grid, x, z, crop) >= 0.5
 }

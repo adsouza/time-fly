@@ -2177,7 +2177,8 @@ fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
 
 fn main() -> AppExit {
     // The flags and `--from-shot <json>` may come anywhere; the rest are positional.
-    const FLAGS: [&str; 5] = [
+    const FLAGS: [&str; 6] = [
+        "--night",
         "--no-dunes",
         "--offscreen",
         "--no-rivers",
@@ -2335,7 +2336,7 @@ fn main() -> AppExit {
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -2424,6 +2425,7 @@ fn main() -> AppExit {
         // The dive starts on the globe.
         region: (!diving).then_some(region),
         no_dunes,
+        night: flags.iter().any(|f| f == "--night"),
         noise,
         render_scale,
         from_shot: shot_pose.is_some().then(|| from_shot.clone()).flatten(),

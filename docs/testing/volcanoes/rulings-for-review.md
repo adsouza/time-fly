@@ -7,3 +7,113 @@ The [milestone plan](../../superpowers/plans/2026-12-07-volcanoes.md) records ow
 Use the visible state at the first eligible stop for eruption captions. For example,
 the temporary 1927 Krakatau island had washed away by late 1929, and Hunga’s
 2015 land bridge was gone by Present. Retain both events in the historical data.
+
+## Deposit recovery and ice
+
+- Sparse vegetation uses 20% of normal density. Wet-tropical recovery applies in
+  Köppen Af and Am. Existing cinder and breached profiles use a schematic deposit
+  inside 58% of the dated extent, limited to the north side for St. Helens.
+- Compare Kilimanjaro at 1929, 1991 and Present. The earlier shapes approximate
+  1912 and 1989 areas, while Present uses the 2021–22 survey. Check small glacier
+  fragments from low altitude. See the [data notes](../../../data/volcanoes/README.md).
+
+## Two coastal reconstructions
+
+The Heimaey bake without stamps put the 1991 Eldfell rim at 41 m west and
+33 m east, with the centre at 37 m. The published cone rises to about 200 m.
+Use the mapped local bed fallback from D3 at Eldfell and Rangitoto. Laki uses the signed Gaussian correction on the local DEM, with the
+2022 dataset edition as a proxy for survey time. Its regression test checks
+that the correction is applied once before adding the dated vents. Neither site's
+earlier bed has an independently surveyed vertical error bound yet.
+
+- Eldfell uses a schematic 32 m pre-eruption terrace, a 105 m crater radius,
+  48 m depth and a 530 m cone radius. The harbour lobe replaces an estimated
+  18 m water depth with 36 m of land. Check the harbour entrance from the north.
+- Rangitoto uses a schematic 14 m water depth and a representative 1450 CE
+  transition. Check the summit depression and the passage east of the island.
+  The GNS width and elevation constrain the island. The crater and shoreline
+  are approximations.
+
+The real-tile LOD 0 east and west rim probes on 2026-12-07 differed from
+the authored summit by at most 0.38 m at Eldfell (1991 and Present) and
+0.24 m at Rangitoto (1526 and Present). The earlier centre heights were
+31.95 m and −14.36 m respectively. These measure reproduction of the authored
+model. Shoreline accuracy still needs a comparison with historical charts.
+
+## Composite basins
+
+The catalog uses ordered local landforms for the inner walls and cones. Offsets,
+slopes, wall profiles and depths without a survey are schematic. The water
+mask uses four neighbours with a midpoint bed check on each crossing. Sampling
+is at most 25 m apart for basins up to 9.6 km in radius, with 384 intervals
+per radius for larger basins. Sub-cell channels still need a field check.
+
+- Batur uses the 1,717 m rim and 686 m lake-to-summit difference. Compare
+  the two rims and fly south-east to the water.
+- Rinjani places the origin in the basin, west of the modern high point.
+  The 1944 Rombongan dome and the two later lake margins use schematic lobes.
+- Paektu keeps a smaller depression before 946. The earlier lake level is
+  unknown. The current reconstruction leaves that depression dry.
+- Ngorongoro uses a shallow seasonal lake at a single representative level.
+  Atitlán follows the basin authority's reported elevation. Aso uses a
+  schematic central cone group and a persistent fumarole.
+
+## Fissures and deposits
+
+- Laki represents the 27 km fissure with four schematic segments and 113
+  individual cones. The Skaftá field shows a representative valley corridor.
+  No surveyed vent coordinates or complete flow perimeter are implied.
+- Batur's 1926 and 1963 flows and Piton's eastern lava fields are schematic.
+  Their thicknesses, the 1912 valley deposit and the earlier Dolomieu floor
+  are estimates. Check that the newest exposed deposit controls plant recovery.
+- Katmai's 1929 lake is an estimate at 1,030 m after the reported 1923
+  drainage, bounded by the 1917 and 1951 surveys. For 1991 interpolate to
+  approximately 1,255 m. Present uses the 2010 proxy of about 1,280 m.
+  Compare the dome and the caldera 10 km east separately.
+
+## Collapse and coastal checks
+
+- The original St. Helens expression runs only in the frozen fixture. The
+  oriented collapse matches its entire probe grid exactly on the Mac.
+- Bandai's width comes from JMA. The three dammed lakes are schematic
+  basins with estimated beds and stages. Check the dam and outlet positions.
+- Deception's entry and Telefon Bay have schematic depths and margins.
+  The 1967 and 1970 changes share the 1991 stop.
+- Yasur uses the VMGD summit dimensions and historical activity interval.
+  The three vent sizes and spacing are schematic.
+
+## Regional sites
+
+- Capelinhos and Rabaul use schematic historical margins. Nishinoshima uses
+  a schematic interpretation of the GSI survey summary. No GSI map geometry
+  is redistributed. Check the surviving islet and the post-2013 shoreline.
+- Dome and lava margins are approximate. Unzen's partial dome is visible at
+  1991. The western flank of Arenal retains the separate reservoir work.
+- The full-decade filter hides Masaya's 2015–24 and Ambrym's 2000s–2018
+  lava lakes at Present. Short-lived eruptions have no additional stops.
+- The last measured Mount Kenya margin is the 2021–22 proxy. The Ruiz ice
+  cap uses a circular approximation with the summit crater excluded, sized
+  to IDEAM's 2024 area. Earlier margins and Baker's ice are schematic.
+  Check the Lagunilla corridor and the placement exclusion at Armero.
+
+## Plugs, necks and crater lakes
+
+- The column and dike approximations sharpen Devils Tower, Shiprock and
+  Salisbury Crags below the spacing of the height grid. Inspect steep faces
+  and the ends of the walls at low altitude.
+- The three Kelimutu palettes use representative colours. The November 1989
+  GVP account guides 1991. NASA's 2016 imagery illustrates variability for
+  the modern proxy. The RGB values are artistic estimates. Earlier stops use
+  ordinary lake water. The acid lake at Ijen has a steady turquoise tint.
+  The blue sulfur glow is visible after dusk.
+- Maug's three island outlines approximate a flooded rim. Check the passages,
+  and compare Cleveland's eastern coast against the connecting land.
+- The Fogo eruption footprint and the smaller buried area are schematic.
+  Inspect the two former village locations north-west of the cone.
+
+## Regional night lighting
+
+The standard regional sun stays at 7,000 lux. Use an opt-in `--night` view
+to inspect the crater lights under a fixed cool 550 lux key light, a darkened
+sky and matching fog. This is an artistic lighting preset. It leaves the
+globe, historical stops and default afternoon unchanged.

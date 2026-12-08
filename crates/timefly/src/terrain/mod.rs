@@ -578,9 +578,9 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::worldgen::generate::Field| (f.res() as usize).pow(2);
     let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     // The land use: both fields side by side, as tall as the larger (`material::landuse_image`).
-    let landuse = (grid.inner.res() + grid.apron.res()) as usize
-        * grid.inner.res().max(grid.apron.res()) as usize
-        * 4;
+    let shares = (grid.inner.res() + grid.apron.res()) as usize;
+    let landuse =
+        (shares + shares.div_ceil(4)) * grid.inner.res().max(grid.apron.res()) as usize * 4;
     // The heights' river-floor mips (`material::height_image`): (res >> j)² texels for j ≥ 1.
     let floors = |f: &timefly_core::worldgen::generate::Field| {
         (1..=f.res().max(1).ilog2())
@@ -686,7 +686,7 @@ fn sync_terrain_scene(
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
     if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending()) {
-        advance_replace(scene, &mut images, &mut materials, options);
+        advance_replace(scene, &mut images, &mut buffers, &mut materials, options);
     }
     let action = match scene_action(
         region.as_ref().map(|r| &r.grid),
@@ -752,6 +752,10 @@ fn build_scene(
         &palette,
         &buffer,
         buffers.add(crate::railways::empty_cuts()),
+        buffers.add(ShaderBuffer::new(
+            material::volcanic_rows(grid.craters()),
+            RenderAssetUsages::RENDER_WORLD,
+        )),
         look_for(grid, options),
     ));
     let (camera, sun) = spawn_region_view(commands, grid);
@@ -807,6 +811,7 @@ fn terrain_material(
     palette: &Handle<Image>,
     buffer: &Handle<ShaderBuffer>,
     rail_cuts: Handle<ShaderBuffer>,
+    volcanic_features: Handle<ShaderBuffer>,
     look: TerrainLook,
 ) -> TerrainMaterial {
     TerrainMaterial {
@@ -819,6 +824,7 @@ fn terrain_material(
         extension: TerrainExtension {
             patches: buffer.clone(),
             rail_cuts,
+            volcanic_features,
             inner_height: fields.inner_height.clone(),
             apron_height: fields.apron_height.clone(),
             inner_surface: fields.inner_surface.clone(),
@@ -872,6 +878,7 @@ fn begin_replace(
 fn advance_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
+    buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
 ) {
@@ -885,7 +892,7 @@ fn advance_replace(
             debug!("terrain water replaced; the heights follow in two frames");
         }
         Staged::Drain => scene.staged = Staged::Heights,
-        Staged::Heights => finish_replace(scene, images, materials, options),
+        Staged::Heights => finish_replace(scene, images, buffers, materials, options),
     }
 }
 
@@ -902,6 +909,7 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
+    buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
 ) {
@@ -933,6 +941,10 @@ fn finish_replace(
         m.extension.apron_surface = apron_surface.clone();
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
+        m.extension.volcanic_features = buffers.add(ShaderBuffer::new(
+            material::volcanic_rows(grid.craters()),
+            RenderAssetUsages::RENDER_WORLD,
+        ));
         m.extension.landuse = landuse.clone();
         m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);

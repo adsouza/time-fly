@@ -207,7 +207,8 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
                     continue 'sector;
                 };
                 let h = blended_height_m(grid, x, z);
-                if h < 1.5
+                if grid.volcanic_at(x, z).excluded()
+                    || h < 1.5
                     || blended_surface_m(grid, x, z) > h + 0.05
                     || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.1
                 {
