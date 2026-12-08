@@ -92,6 +92,14 @@ struct Site {
     landforms: Vec<basin::Landform>,
     #[serde(default)]
     vent_chains: Vec<features::Chain>,
+    /// Dated ice caps, youngest first. The first whose `through_years_ago`
+    /// covers the age applies.
+    #[serde(default)]
+    ice: Vec<IceCap>,
+    /// Long runout landforms fade back into the valley past their own reach
+    /// instead of the edifice base (lahars, avalanches, ignimbrite).
+    #[serde(default)]
+    runout: bool,
     #[cfg_attr(not(test), allow(dead_code))]
     reference_bed_m: Option<f64>,
     survey_year: Option<u16>,
@@ -272,6 +280,14 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
             for feature in &site.features {
                 feature.validate(&site);
             }
+            for cap in &site.ice {
+                cap.validate();
+            }
+            assert!(
+                site.ice
+                    .windows(2)
+                    .all(|w| w[0].through_years_ago < w[1].through_years_ago)
+            );
             for interval in &site.activity {
                 assert!(
                     interval.from <= interval.to
@@ -361,6 +377,87 @@ fn visible_events(
 fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
     let t = ((x - lo) / (hi - lo)).clamp(0., 1.);
     t * t * (3. - 2. * t)
+}
+
+/// A schematic cap in the site's tangent plane, or a mapped glacier
+/// collection clipped to `outer_m`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IceCap {
+    through_years_ago: f64,
+    outer_m: f64,
+    #[serde(default)]
+    inner_m: f64,
+    /// Glacier outlines in `data/volcanoes/outlines/<name>.geojson`.
+    glaciers: Option<String>,
+    /// Bare craters inside the cap.
+    #[serde(default)]
+    holes: Vec<IceHole>,
+    /// A breach with no ice, opening from the centre towards `bearing_deg`.
+    notch: Option<IceNotch>,
+    kind: String,
+    source: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IceHole {
+    center_m: [f64; 2],
+    radius_m: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IceNotch {
+    bearing_deg: f64,
+    half_width_m: f64,
+}
+
+impl IceCap {
+    fn validate(&self) {
+        assert!(self.source.starts_with("https://"));
+        assert!(matches!(self.kind.as_str(), "surveyed" | "schematic"));
+        assert!(self.outer_m > self.inner_m && self.inner_m >= 0.);
+        assert!(
+            self.glaciers
+                .as_deref()
+                .is_none_or(|g| glaciers(g).is_some())
+        );
+    }
+
+    fn covers(&self, dir: RenderDir, age: YearsBp, x: f64, z: f64) -> bool {
+        let r = x.hypot(z);
+        if r >= self.outer_m || r <= self.inner_m {
+            return false;
+        }
+        if self
+            .holes
+            .iter()
+            .any(|h| (x - h.center_m[0]).hypot(z - h.center_m[1]) <= h.radius_m)
+        {
+            return false;
+        }
+        if let Some(notch) = &self.notch {
+            // Bearing 0 opens north (local -z), 90 east (+x).
+            let (sin, cos) = notch.bearing_deg.to_radians().sin_cos();
+            let along = x * sin - z * cos;
+            let across = x * cos + z * sin;
+            if along >= 0. && across.abs() <= notch.half_width_m {
+                return false;
+            }
+        }
+        self.glaciers
+            .as_deref()
+            .is_none_or(|g| glaciers(g).is_some_and(|c| c.contains(dir, age)))
+    }
+}
+
+fn glaciers(name: &str) -> Option<&'static IceCollection> {
+    match name {
+        "kilimanjaro" => Some(&KILIMANJARO_ICE),
+        "mount-kenya" => Some(&KENYA_ICE),
+        _ => None,
+    }
 }
 
 #[derive(Deserialize)]
@@ -688,20 +785,13 @@ fn profile(
         height,
         sea: coast.then_some(height < 0.),
         lake: lake.map(|l| l + shift),
-        deposit: if (v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age))
-            || (v.site.id == "mount-kenya" && r < 2000. && KENYA_ICE.contains(dir, age))
-            || (v.site.id == "redoubt" && r < 3000. && (x.abs() > 690. || z > 0.))
-            || (v.site.id == "mount-baker" && r < 2300. && (x - 260.).hypot(z - 810.) > 380.)
-            || (v.site.id == "nevado-del-ruiz"
-                && age.0 <= 97.
-                && r > 460.
-                && r < if age.0 <= 2. {
-                    1579.
-                } else if age.0 <= 41. {
-                    1940.
-                } else {
-                    2380.
-                }) {
+        deposit: if v
+            .site
+            .ice
+            .iter()
+            .find(|c| age.0 <= c.through_years_ago)
+            .is_some_and(|c| c.covers(dir, age, x, z))
+        {
             Some((Deposit::Ice, 0.))
         } else if r < extent * 0.58 && height > 0. {
             let years = s.through_years_ago - age.0;
@@ -718,11 +808,7 @@ fn profile(
     };
     // A long runout envelope must not replace the surrounding valley with the
     // edifice base. Preserve existing sites' legacy blend width.
-    if v.site.id == "nevado-del-ruiz"
-        || v.site.id == "tolbachik"
-        || v.site.id == "bandai"
-        || v.site.id == "novarupta-katmai"
-    {
+    if v.site.runout {
         let outer = extent.max(
             v.site
                 .landforms
@@ -1499,6 +1585,38 @@ fn volcano_surface_age_separates_placement_from_plant_recovery() {
             );
             assert!(Deposit::Ash.pack(age as f64, wet, true).excluded());
         }
+    }
+}
+
+#[test]
+fn volcano_schematic_ice_caps_follow_the_catalog() {
+    let ice = |id: &str, age: f64, x: f64, z: f64| {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1500.)
+            .is_some_and(|s| matches!(s.deposit, Some((Deposit::Ice, _))))
+    };
+    // Redoubt's crater breaches north (local -z): no ice in the notch.
+    assert!(!ice("redoubt", 0., 0., -1500.));
+    assert!(ice("redoubt", 0., 0., 1500.));
+    assert!(ice("redoubt", 0., 1000., -1500.));
+    // Mount Baker's Sherman Crater lies south of the summit.
+    assert!(!ice("mount-baker", 0., 260., 810.));
+    assert!(ice("mount-baker", 0., -260., -810.));
+    // Ruiz shrinks across the recent stops and keeps a cap before 1929.
+    assert!(!ice("nevado-del-ruiz", 0., 300., 0.));
+    assert!(ice("nevado-del-ruiz", 0., 1500., 0.));
+    assert!(!ice("nevado-del-ruiz", 0., 1700., 0.));
+    assert!(ice("nevado-del-ruiz", 35., 1700., 0.));
+    assert!(ice("nevado-del-ruiz", 97., 2200., 0.));
+    assert!(ice("nevado-del-ruiz", 250., 2200., 0.));
+    for v in VENTS.iter() {
+        assert_eq!(
+            v.site.runout,
+            matches!(
+                v.site.id.as_str(),
+                "nevado-del-ruiz" | "tolbachik" | "bandai" | "novarupta-katmai"
+            )
+        );
     }
 }
 

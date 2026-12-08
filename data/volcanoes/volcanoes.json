@@ -812,6 +812,9 @@
     "states": [
       {"through_years_ago": 26000, "form": "cone", "rim_m": 5881, "radius_m": 1250, "depth_m": 320, "aspect": 1.5, "bearing_deg": 90}
     ],
+    "ice": [
+      {"through_years_ago": 97, "outer_m": 6000, "glaciers": "kilimanjaro", "kind": "surveyed", "source": "https://doi.org/10.1594/PANGAEA.963210"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=222150",
       "https://doi.org/10.1594/PANGAEA.963210",
@@ -1792,6 +1795,7 @@
       }
     ],
     "reference_bed_m": 841,
+    "runout": true,
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=312180",
       "https://www.usgs.gov/publications/katmai-volcanic-cluster-and-great-eruption-1912",
@@ -1898,6 +1902,7 @@
       }
     ],
     "reference_bed_m": 1606,
+    "runout": true,
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=283160",
       "https://www.data.jma.go.jp/vois/data/filing/souran_eng/volcanoes/036_bandaisan.pdf"
@@ -2550,6 +2555,7 @@
     ],
     "landforms": [],
     "reference_bed_m": 3396,
+    "runout": true,
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=300240"
     ],
@@ -2861,6 +2867,13 @@
     ],
     "landforms": [],
     "reference_bed_m": 5029,
+    "ice": [
+      {"through_years_ago": 2, "outer_m": 1579, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
+      {"through_years_ago": 41, "outer_m": 1940, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
+      {"through_years_ago": 97, "outer_m": 2380, "inner_m": 460, "kind": "schematic", "source": "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz"},
+      {"through_years_ago": 1000, "outer_m": 2380, "inner_m": 460, "kind": "schematic", "source": "https://www.usgs.gov/publications/perturbation-and-melting-snow-and-ice-13-november-1985-eruption-nevado-del-ruiz"}
+    ],
+    "runout": true,
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=351020",
       "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz",
@@ -2935,6 +2948,9 @@
       }
     ],
     "reference_bed_m": 5199,
+    "ice": [
+      {"through_years_ago": 97, "outer_m": 2000, "glaciers": "mount-kenya", "kind": "surveyed", "source": "https://doi.org/10.1594/PANGAEA.963210"}
+    ],
     "sources": [
       "https://whc.unesco.org/en/list/800/",
       "https://doi.org/10.1594/PANGAEA.963210"
@@ -2973,6 +2989,9 @@
       }
     ],
     "reference_bed_m": 3275,
+    "ice": [
+      {"through_years_ago": 26000, "outer_m": 2300, "holes": [{"center_m": [260, 810], "radius_m": 380}], "kind": "schematic", "source": "https://volcano.si.edu/volcano.cfm?vn=321010"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=321010"
     ],
@@ -3981,6 +4000,9 @@
     ],
     "landforms": [],
     "reference_bed_m": 2688,
+    "ice": [
+      {"through_years_ago": 26000, "outer_m": 3000, "notch": {"bearing_deg": 0, "half_width_m": 690}, "kind": "schematic", "source": "https://volcano.si.edu/volcano.cfm?vn=313030"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=313030"
     ],
