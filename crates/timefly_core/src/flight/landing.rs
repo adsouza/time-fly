@@ -12,10 +12,16 @@
 //!   marks where a descent at [`ASSUMED_DESCENT`] would land, keeping the current cruise
 //!   ([`descent_direction`]). With no cruise that is straight down. While it climbs there is no
 //!   ring (owner's ruling, 2026-12-08).
+//! - **Tilting the view to it** ([`landing_tilt_deg`], owner's request, 2026-12-08): while the
+//!   spot would sit low in the view (under the HUD's caption and controls), the chase camera
+//!   swings up over the fly and looks down by the same angle, just far enough to bring the spot
+//!   [`LANDING_VIEW_LOW_DEG`] below the view's centre (at most [`MAX_LANDING_TILT_DEG`]).
+//!   Swinging the eye about the fly keeps the fly where it is on screen; hovering high up it
+//!   takes the eye nearly overhead, the only place both the fly and the ground under it show.
 //! - **Looks** ([`mark_alpha`], [`mark_radius_m`]): a constant size on screen (an
-//!   [`MARK_ANGULAR_RADIUS_DEG`] ring seen from the eye), faint ([`MARK_MAX_ALPHA`]) high up,
-//!   fading out as the fly nears the ground (gone at [`MARK_GONE_AGL_M`]), where the ground is
-//!   close enough to judge by eye.
+//!   [`MARK_ANGULAR_RADIUS_DEG`] ring seen from the eye), faint ([`MARK_MAX_ALPHA`]) at every
+//!   height above the treetops, fading out below them (gone at [`MARK_GONE_AGL_M`]), where the
+//!   ground is close enough to judge by eye (owner's ruling, 2026-12-08).
 
 use bevy_math::{DVec2, DVec3};
 
@@ -28,10 +34,21 @@ pub const ASSUMED_DESCENT: f64 = 1.0;
 pub const MARK_ANGULAR_RADIUS_DEG: f64 = 1.5;
 /// The ring's opacity at full strength *(call)*: a slight mark, not a target.
 pub const MARK_MAX_ALPHA: f32 = 0.45;
-/// At and above this height above the surface (m) the ring is at full strength...
-pub const MARK_FULL_AGL_M: f64 = 300.0;
-/// ...and at and below this height it is gone, smooth between.
-pub const MARK_GONE_AGL_M: f64 = 30.0;
+/// At and above this height above the surface (m) the ring is at full strength *(call)*: about
+/// the top of a tall broadleaf or conifer canopy...
+pub const MARK_FULL_AGL_M: f64 = 30.0;
+/// ...and at and below this height it is gone, smooth between: below the treetops it fades
+/// (owner's ruling, 2026-12-08).
+pub const MARK_GONE_AGL_M: f64 = 5.0;
+/// The lowest the spot may sit in the view (degrees below its centre) before the chase camera
+/// tilts toward it ([`landing_tilt_deg`]) *(call)*: with the region's 60° view, about a fifth of
+/// the way up from the bottom edge, above the HUD's era caption and controls.
+pub const LANDING_VIEW_LOW_DEG: f64 = 16.0;
+/// The most the chase camera tilts toward the spot (degrees) *(call)*: from the chase's 20° that
+/// takes the eye up to 80°, nearly overhead.
+pub const MAX_LANDING_TILT_DEG: f64 = 60.0;
+/// The tilt's search step (degrees).
+const TILT_STEP_DEG: f64 = 0.25;
 /// The march along the ray steps this share of the height still to drop under the ray
 /// ([`landing_spot`]), so it slows as it nears the ground. Ground rising more steeply than
 /// about `1 / MARCH_SHARE` (2.5 in 1, 68°) across a step could slip between two samples.
@@ -119,6 +136,39 @@ pub fn landing_spot(
         left = g;
     }
     None
+}
+
+/// How far (degrees) the chase camera swings up over the fly at `fly`, looking down by as much
+/// more, to bring `spot` no lower than [`LANDING_VIEW_LOW_DEG`] below the view's centre: the
+/// least such tilt in [`TILT_STEP_DEG`] steps, up to [`MAX_LANDING_TILT_DEG`] (0 when the spot
+/// is already high enough). The chase eye is `chase_m` behind the fly along its heading
+/// `forward` (horizontal, `+y` up) at `elevation_deg` above its horizon, looking `look_deg`
+/// below the horizontal ([`crate::flight::chase::chase_pose_at`]'s rig, before any smoothing or
+/// lift). A spot behind the eye counts as far below the view.
+pub fn landing_tilt_deg(
+    fly: DVec3,
+    spot: DVec3,
+    forward: DVec3,
+    chase_m: f64,
+    elevation_deg: f64,
+    look_deg: f64,
+) -> f64 {
+    let fwd = DVec3::new(forward.x, 0.0, forward.z).normalize_or_zero();
+    if fwd == DVec3::ZERO || !fly.is_finite() || !spot.is_finite() || !chase_m.is_finite() {
+        return 0.0;
+    }
+    // The spot's angle below the view's centre with the rig swung up by `t` degrees.
+    let below = |t: f64| {
+        let e = (elevation_deg + t).to_radians();
+        let eye = fly - fwd * (chase_m * e.cos()) + DVec3::Y * (chase_m * e.sin());
+        let to = spot - eye;
+        (-to.y).atan2(to.dot(fwd)).to_degrees() - (look_deg + t)
+    };
+    let steps = (MAX_LANDING_TILT_DEG / TILT_STEP_DEG).round() as usize;
+    (0..=steps)
+        .map(|i| i as f64 * TILT_STEP_DEG)
+        .find(|&t| below(t) <= LANDING_VIEW_LOW_DEG)
+        .unwrap_or(MAX_LANDING_TILT_DEG)
 }
 
 /// The ring's opacity with the fly `agl_m` above the surface: [`MARK_MAX_ALPHA`] at and above
@@ -284,6 +334,45 @@ mod tests {
         let from = DVec3::new(0.0, 12_000.0, 0.0);
         let spot = landing_spot(from, DVec3::new(0.0, -0.25, -4.0), flat(0.0), 1.0e6).unwrap();
         assert!((spot.z + 192_000.0).abs() < 1.0, "{spot}");
+    }
+
+    /// The spot's angle below the view's centre for the rig swung up by `t`.
+    fn seen_below(fly: DVec3, spot: DVec3, d: f64, e: f64, look: f64, t: f64) -> f64 {
+        let er = (e + t).to_radians();
+        let eye = fly + DVec3::new(0.0, d * er.sin(), d * er.cos());
+        let to = spot - eye;
+        (-to.y).atan2(-to.z).to_degrees() - (look + t)
+    }
+
+    #[test]
+    fn the_view_tilts_just_enough_to_bring_a_low_spot_up() {
+        let fly = DVec3::new(0.0, 3_000.0, 0.0);
+        let north = DVec3::NEG_Z;
+        let (d, e, look) = (1_500.0, 20.0, 15.0);
+        // Far ahead (fast cruise): already high in the view, no tilt.
+        let far = DVec3::new(0.0, 0.0, -12_000.0);
+        assert_eq!(landing_tilt_deg(fly, far, north, d, e, look), 0.0);
+        // One height ahead (1x cruise): a little.
+        let ahead = DVec3::new(0.0, 0.0, -3_000.0);
+        let t = landing_tilt_deg(fly, ahead, north, d, e, look);
+        assert!(t > 0.0 && t < 15.0, "{t}");
+        assert!(seen_below(fly, ahead, d, e, look, t) <= LANDING_VIEW_LOW_DEG);
+        assert!(seen_below(fly, ahead, d, e, look, t - TILT_STEP_DEG) > LANDING_VIEW_LOW_DEG);
+        // Straight down (hovering): the eye swings nearly overhead, within the cap.
+        let under = DVec3::new(0.0, 0.0, 0.0);
+        let t = landing_tilt_deg(fly, under, north, d, e, look);
+        assert!(t > 40.0 && t < MAX_LANDING_TILT_DEG, "{t}");
+        assert!(seen_below(fly, under, d, e, look, t) <= LANDING_VIEW_LOW_DEG);
+        // Already looking down far enough: none.
+        assert_eq!(landing_tilt_deg(fly, ahead, north, d, e, 40.0), 0.0);
+        // Behind the eye (cruising backward): the cap.
+        let behind = DVec3::new(0.0, 0.0, 8_000.0);
+        assert_eq!(
+            landing_tilt_deg(fly, behind, north, d, e, look),
+            MAX_LANDING_TILT_DEG
+        );
+        // No heading: none.
+        assert_eq!(landing_tilt_deg(fly, under, DVec3::Y, d, e, look), 0.0);
     }
 
     #[test]

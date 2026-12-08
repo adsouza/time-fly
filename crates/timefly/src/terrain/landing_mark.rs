@@ -3,16 +3,8 @@
 //! ground they are heading for (owner's request, 2026-12-08). The rules are the core's
 //! [`timefly_core::flight::landing`]; this module gathers the fly and draws.
 //!
-//! - **Where.** The fly's own wished velocity this frame ([`fly_wish`], from the same flight
-//!   intent and navigation controls as its step) gives the descent's direction
-//!   ([`descent_direction`]: its own while it descends, else
-//!   [`ASSUMED_DESCENT`](timefly_core::flight::landing::ASSUMED_DESCENT) down with the
-//!   cruise kept, and none while it climbs), and [`landing_spot`] follows that ray to the drawn surface
-//!   ([`flight_surface_m`]). A ray that leaves the inner field (a hop would take the fly to the
-//!   neighbour first) marks nothing.
-//! - **When.** While the player flies the region with no transition on screen
-//!   (`NavPhase::is_flying`) and the region camera is active; faint high up and fading out near
-//!   the ground ([`mark_alpha`]).
+//! - **Where and when.** At the fly's [`LandingSpot`] (`crate::fly_camera`'s, which the chase
+//!   camera also tilts toward), with its strength, while the region camera is active.
 //! - **Drawing.** A gizmo line loop of its own group ([`LandingMarkGizmos`]) on the terrain's
 //!   layer, so only the region camera draws it: [`RING_POINTS`] points of an
 //!   [`mark_radius_m`] ring (a constant size on screen) draped on the drawn surface, lifted
@@ -21,16 +13,10 @@
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
-use timefly_core::flight::hop::EDGE_M;
-use timefly_core::flight::landing::{
-    descent_direction, draped_ring, landing_spot, mark_alpha, mark_radius_m,
-};
-use timefly_core::flight::speed::fly_speed;
+use timefly_core::flight::landing::{draped_ring, mark_radius_m};
 
 use super::{TERRAIN_LAYER, TerrainScene};
-use crate::flight_input::FlightIntent;
-use crate::fly_camera::{FlyInput, FlyState, FlySystems, flight_surface_m, fly_wish};
-use crate::region::navigate::Navigation;
+use crate::fly_camera::{FlySystems, LandingSpot, flight_surface_m};
 use crate::render_origin::RenderOrigin;
 
 /// The ring's colour: red, before [`mark_alpha`]'s faintness.
@@ -85,19 +71,18 @@ pub(crate) fn add_landing_mark_systems(app: &mut App) {
     );
 }
 
-/// Gathers the fly, its intent and the region camera, and writes [`LandingMark`].
+/// Gathers the landing spot and the region camera, and writes [`LandingMark`].
 pub(crate) fn decide_landing_mark(
-    nav: Option<Res<Navigation>>,
+    landing: Option<Res<LandingSpot>>,
     scene: Option<Res<TerrainScene>>,
-    fly: Res<FlyState>,
-    intent: Option<Res<FlightIntent>>,
     origin: Res<RenderOrigin>,
     cameras: Query<(&Camera, &Transform)>,
     mut mark: ResMut<LandingMark>,
 ) {
     let next = (|| {
-        let phase = nav.as_ref().map(|n| n.phase);
-        if phase.is_some_and(|p| !p.is_flying()) {
+        let landing = landing.as_deref()?;
+        let spot = landing.spot?;
+        if landing.alpha < MIN_ALPHA {
             return None;
         }
         let scene = scene.as_ref()?;
@@ -107,28 +92,12 @@ pub(crate) fn decide_landing_mark(
         }
         let (grid, settings) = (&scene.grid, scene.settings);
         let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
-        // The fly's own wish, as its step reckons it from the same intent and controls.
-        let controls = phase.map_or(Some(1.0), |p| p.fly_controls().map(|c| c.horizontal))?;
-        let m = intent
-            .as_ref()
-            .map_or(Vec3::ZERO, |i| i.movement.move_local);
-        let input = FlyInput {
-            move_local: Vec3::new(m.x * controls, m.y, m.z * controls),
-            ..default()
-        };
-        let wish = fly_wish(&fly, &input, &ground);
-        let alpha = mark_alpha(f64::from(wish.agl));
-        if alpha < MIN_ALPHA {
-            return None;
-        }
-        let dir = descent_direction(wish.velocity, f64::from(fly_speed(wish.agl)))?;
-        let spot = landing_spot(fly.pos_m, dir, ground, f64::from(EDGE_M))?;
         let eye_m = origin.to_local(eye.translation);
         let radius = mark_radius_m(eye_m.distance(spot));
         let ring = draped_ring(spot, radius, RING_LIFT_SHARE * radius, RING_POINTS, ground);
         Some(LandingMark {
             points: ring.into_iter().map(|p| origin.to_render(p)).collect(),
-            alpha,
+            alpha: landing.alpha,
         })
     })()
     .unwrap_or_default();
@@ -162,10 +131,11 @@ mod tests {
     use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
     use super::*;
-    use crate::flight_input::{FlightAxes, FlightInputSystems, Throttles};
-    use crate::fly_camera::FlyCameraPlugin;
+    use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent, Throttles};
+    use crate::fly_camera::{FlyCameraPlugin, FlyState};
     use crate::region::ActiveRegion;
     use crate::region::navigate::NavPhase;
+    use crate::region::navigate::Navigation;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;
     use crate::terrain::view::RegionCamera;
@@ -305,10 +275,63 @@ mod tests {
         );
     }
 
+    /// Runs `frames` frames with the region camera active and returns how far below the view's
+    /// centre (degrees, in the view's vertical plane) the ring's centre and the fly are seen.
+    fn seen_after(app: &mut App, frames: usize) -> (f64, f64) {
+        run(app);
+        for _ in 0..frames {
+            app.update();
+        }
+        let origin = *app.world().resource::<RenderOrigin>();
+        let world = app.world_mut();
+        let cam = *world
+            .query_filtered::<&Transform, With<RegionCamera>>()
+            .single(world)
+            .unwrap();
+        let mark = app.world().resource::<LandingMark>().clone();
+        let fly = app.world().resource::<FlyState>().pos_m;
+        let eye = origin.to_local(cam.translation);
+        let (fwd, up) = (cam.forward().as_dvec3(), cam.up().as_dvec3());
+        let below = |p: DVec3| {
+            let to = p - eye;
+            (-to.dot(up)).atan2(to.dot(fwd)).to_degrees()
+        };
+        let ring: Vec<DVec3> = mark.points.iter().map(|&p| origin.to_local(p)).collect();
+        assert!(!ring.is_empty());
+        (below(centre(&ring)), below(fly))
+    }
+
+    #[test]
+    fn hovering_high_up_the_view_tilts_until_the_ring_and_the_fly_both_show() {
+        use timefly_core::flight::landing::LANDING_VIEW_LOW_DEG;
+        let half_view = f64::from(crate::terrain::view::REGION_FOV_DEG) / 2.0;
+        let (ring, fly) = seen_after(&mut app(8_000.0, (0.0, 0.0), (0.0, 0.0)), 180);
+        assert!(
+            ring <= LANDING_VIEW_LOW_DEG + 1.0,
+            "ring {ring}° below the centre"
+        );
+        assert!(fly.abs() < half_view - 1.0, "fly {fly}° off the centre");
+    }
+
+    #[test]
+    fn cruising_fast_the_ring_is_already_in_view_and_the_view_does_not_tilt() {
+        use timefly_core::flight::chase::CHASE_FLY_BELOW_CENTRE_DEG;
+        let (ring, fly) = seen_after(&mut app(3_000.0, (0.0, 60_000.0), (4.0, 0.0)), 60);
+        // The fly where the untilted chase holds it, and the ring above the low line.
+        assert!(
+            (fly - CHASE_FLY_BELOW_CENTRE_DEG).abs() < 0.5,
+            "fly {fly}° below the centre"
+        );
+        assert!(
+            ring < 0.0,
+            "ring {ring}° below the centre: above it, far ahead"
+        );
+    }
+
     #[test]
     fn near_the_ground_past_the_edge_climbing_or_off_the_flight_it_is_hidden() {
-        // Low down: gone.
-        let (points, alpha, _) = run(&mut app(20.0, (0.0, 0.0), (0.0, 0.0)));
+        // Low down, below the treetops' fade: gone.
+        let (points, alpha, _) = run(&mut app(3.0, (0.0, 0.0), (0.0, 0.0)));
         assert!(points.is_empty());
         assert_eq!(alpha, 0.0);
         // Landing past the inner field's edge: nothing.
