@@ -253,7 +253,10 @@ pub fn app(session: &Session) -> App {
     // Bevy's web panic handler replaces the panic hook; ours chains console_error_panic_hook.
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
-    app.add_plugins(plugins).add_plugins((
+    app.add_plugins(plugins);
+    // After `DefaultPlugins`, whose clipboard the notice's copyable text would otherwise add first.
+    diagnostics::add_pending_in_game_notice(&mut app);
+    app.add_plugins((
         clusters::NoClusteringPlugin,
         time::TimePlugin,
         GlobeDataPlugin::default(),
