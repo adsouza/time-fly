@@ -406,6 +406,60 @@ fn plants_wait_for_their_own_grids_settlements() {
     assert!(!SettlementTiles::default().placed_for(rect, &grid));
 }
 
+/// The Great Wall's verge carries no field paint near the camera (Tony, 2026-12-08: field
+/// colours and lanes ran on under the wall), as far each side as the crops keep off; a wall
+/// past [`tiles::WALL_VERGE_RANGE_M`] hands the paint nothing.
+#[test]
+fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
+    use crate::terrain::clearings::{cleared_at, land_slots};
+    use timefly_core::landmarks::lines::{Build, Condition, Era, Look, Piece};
+    use timefly_core::works::{WALL_RESERVE_M, Work, Works};
+    let piece = |x0: f64| Piece {
+        section: 0,
+        era: Era::Ming,
+        build: Build::Masonry,
+        look: Look {
+            condition: Condition::Standing,
+            towers: true,
+            caption: String::new(),
+        },
+        points: vec![
+            DVec2::new(x0, 0.0),
+            DVec2::new(x0 + 100.0, 1.0),
+            DVec2::new(x0 + 200.0, 0.0),
+        ],
+        start_m: 0.0,
+        before: None,
+        after: None,
+    };
+    let works = Works::of([Work::Wall(piece(0.0)), Work::Wall(piece(20_000.0))]);
+    // Where the paint lays no field (the plain's desert), there is no verge to clear.
+    let bare = plain();
+    assert!(tiles::wall_verges(&works, &bare, [0.0, 0.0]).is_empty());
+    let mut farmed = (*bare).clone();
+    for l in farmed.inner.landuse_mut().iter_mut() {
+        *l = [120, 20, 0, 60];
+    }
+    let rects = tiles::wall_verges(&works, &farmed, [0.0, 0.0]);
+    assert_eq!(
+        rects.len(),
+        1,
+        "one straight run, and nothing from the far piece"
+    );
+    let slots = land_slots(&rects, 0, &[], [0.0, 0.0]);
+    for x in [0.0, 50.0, 100.0, 150.0, 200.0] {
+        for z in [
+            -(WALL_RESERVE_M as f32) + 2.0,
+            0.0,
+            WALL_RESERVE_M as f32 - 2.0,
+        ] {
+            assert_eq!(cleared_at(&slots, x, z), 1.0, "({x}, {z})");
+        }
+    }
+    assert_eq!(cleared_at(&slots, 100.0, 30.0), 0.0);
+    assert_eq!(cleared_at(&slots, 260.0, 0.0), 0.0);
+}
+
 /// The terrain paints every shown site's clearing without fields or forest (the bug shot of
 /// 2026-12-05: two Fenland villages stood on ploughed strips and forest floor): the clearings
 /// it is handed are the shown tiles' own, every building stands on fully cleared paint, and

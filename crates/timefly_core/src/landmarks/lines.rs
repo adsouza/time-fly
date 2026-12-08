@@ -19,6 +19,7 @@
 
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::landmarks::Area;
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
@@ -558,6 +559,50 @@ impl Piece {
     pub fn length(&self) -> f64 {
         self.points.windows(2).map(|w| w[0].distance(w[1])).sum()
     }
+
+    /// The ground within `reach` metres of the course as straight runs, each an [`Area`]
+    /// along its chord: a run carries on while the course strays no more than
+    /// [`VERGE_TOLERANCE_M`] from the chord, and its ends reach `reach` past its last points
+    /// so runs overlap at a bend. The terrain's paint lays no field under them (the verge the
+    /// crops already keep, `works::WALL_RESERVE_M`).
+    pub fn verges(&self, reach: f64) -> Vec<Area> {
+        let p = &self.points;
+        let mut out = Vec::new();
+        let mut start = 0;
+        while start + 1 < p.len() {
+            let mut end = start + 1;
+            while end + 1 < p.len() && straight(&p[start..=end + 1]) {
+                end += 1;
+            }
+            let (a, b) = (p[start], p[end]);
+            let length = a.distance(b);
+            if length > 1e-6 {
+                out.push(Area {
+                    centre: (a + b) / 2.0,
+                    axis: (b - a) / length,
+                    half: DVec2::new(length / 2.0 + reach, reach + VERGE_TOLERANCE_M),
+                });
+            }
+            start = end;
+        }
+        out
+    }
+}
+
+/// How far (m) a course may stray from a verge run's chord ([`Piece::verges`]).
+pub const VERGE_TOLERANCE_M: f64 = 3.0;
+
+/// Whether every point of `run` lies within [`VERGE_TOLERANCE_M`] of the chord between its ends.
+fn straight(run: &[DVec2]) -> bool {
+    let (a, b) = (run[0], run[run.len() - 1]);
+    let d = b - a;
+    let length = d.length();
+    if length < 1e-6 {
+        return false;
+    }
+    let across = d.perp() / length;
+    run.iter()
+        .all(|q| (*q - a).dot(across).abs() <= VERGE_TOLERANCE_M)
 }
 
 /// The pieces of `sections` standing in the region at its age, in section order then along
