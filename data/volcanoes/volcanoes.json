@@ -3584,7 +3584,7 @@
     "gvp": 241080,
     "lat": -39.1567,
     "lon": 175.632,
-    "radius_m": 8900,
+    "radius_m": 1000,
     "base_m": 1140,
     "states": [
       {
@@ -3596,53 +3596,15 @@
         "extent_m": 2340
       }
     ],
-    "landforms": [
-      {
-        "kind": "cone",
-        "center_m": [
-          100,
-          -3100
-        ],
-        "radius_m": 315,
-        "extent_m": 2170,
-        "rim_m": 1978,
-        "depth_m": 120,
-        "from_years_ago": 26000
-      },
-      {
-        "kind": "caldera",
-        "center_m": [
-          2050,
-          -4700
-        ],
-        "radius_m": 310,
-        "extent_m": 550,
-        "rim_m": 1780,
-        "depth_m": 86,
-        "from_years_ago": 26000,
-        "lake_m": 1724
-      },
-      {
-        "kind": "caldera",
-        "center_m": [
-          1170,
-          -5450
-        ],
-        "radius_m": 170,
-        "extent_m": 360,
-        "rim_m": 1650,
-        "depth_m": 103,
-        "from_years_ago": 14
-      }
-    ],
     "reference_bed_m": 2146,
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=241080"
+      "https://volcano.si.edu/volcano.cfm?vn=241080",
+      "https://gns.cri.nz/news/ngauruhoe-the-fiery-history-of-aotearoas-once-most-active-volcano"
     ],
     "events": [
       {
         "id": "tongariro-2012",
-        "changes_land": true,
+        "changes_land": false,
         "years_ago": 14,
         "text": "the 2012 eruptions opened new pits at Te Maari"
       }
