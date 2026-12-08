@@ -1,0 +1,338 @@
+use std::collections::BTreeSet;
+
+use super::*;
+use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use crate::region::grid::{Field, RegionSpec};
+
+/// What a synthetic region holds: heights, one biome, roughness, ice, and where the water stands.
+struct Ground {
+    biome: BiomeClass,
+    age: YearsBp,
+    roughness: u8,
+    ice: u8,
+    /// The water's level where it stands over the ground (`None`: dry everywhere).
+    water_m: Option<f32>,
+    centre: RenderDir,
+}
+
+impl Default for Ground {
+    fn default() -> Ground {
+        Ground {
+            biome: BiomeClass::Mediterranean,
+            age: YearsBp(0.0),
+            roughness: 120,
+            ice: 0,
+            water_m: Some(0.0),
+            centre: geo_to_render(latlon_to_geo(43.0, 5.0)),
+        }
+    }
+}
+
+/// A region at `g.centre`: an 8 km inner field of 257 texels (31 m), a 40 km apron of 65, heights
+/// `h(x, z)` (in local metres), the water at `g.water_m` wherever the ground lies below it.
+fn grid(g: &Ground, h: impl Fn(f64, f64) -> f32) -> RegionGrid {
+    let era = vegetation_era(g.age);
+    let field = |res: u32, size_m: f64| {
+        let step = size_m / f64::from(res - 1);
+        let mut elevation = Vec::new();
+        for row in 0..res {
+            for col in 0..res {
+                let x = -size_m / 2.0 + f64::from(col) * step;
+                let z = -size_m / 2.0 + f64::from(row) * step;
+                elevation.push(h(x, z));
+            }
+        }
+        let n = elevation.len();
+        let mut f = Field::dry(
+            res,
+            size_m,
+            elevation,
+            vec![[g.biome as u8, era as u8, g.ice, 0]; n],
+        );
+        for e in f.ecology_mut().iter_mut() {
+            *e = [0, 0, g.roughness, 255];
+        }
+        if let Some(level) = g.water_m {
+            for (w, &e) in f.water_level_m.iter_mut().zip(&f.elevation_m) {
+                if e < level {
+                    *w = level;
+                }
+            }
+        }
+        f
+    };
+    RegionGrid {
+        spec: RegionSpec {
+            inner_res: 257,
+            apron_res: 65,
+            ..RegionSpec::new(g.centre, g.age, 7)
+        },
+        inner: field(257, 8_000.0),
+        apron: field(65, 40_000.0),
+        boulders: Vec::new(),
+    }
+}
+
+/// A cliffed coast: sea 8 m deep west of `x = −50`, rising to `top` m by `x = 250`.
+fn coast(top: f32) -> impl Fn(f64, f64) -> f32 {
+    move |x, _| {
+        let t = ((x + 50.0) / 300.0).clamp(0.0, 1.0) as f32;
+        -8.0 + (top + 8.0) * t * t * (3.0 - 2.0 * t)
+    }
+}
+
+fn tile(x0: f64, z0: f64, size_m: f64) -> TileRect {
+    TileRect {
+        min_m: [x0, z0],
+        size_m,
+    }
+}
+
+fn place(grid: &RegionGrid, t: TileRect) -> Vec<RockFeature> {
+    features_in(&RockField::new(grid, LodSettings::region()), t)
+}
+
+fn of(fs: &[RockFeature], kind: RockKind) -> Vec<RockFeature> {
+    fs.iter().copied().filter(|f| f.kind == kind).collect()
+}
+
+fn keys(fs: &[RockFeature]) -> BTreeSet<(RockKind, u32)> {
+    fs.iter().map(|f| (f.kind, f.seed)).collect()
+}
+
+/// The province's strongest direction on a coarse scan of the globe.
+fn karst_centre() -> RenderDir {
+    let mut best = (0.0, geo_to_render(latlon_to_geo(0.0, 0.0)));
+    for lat in (-30..=30).step_by(1) {
+        for lon in (0..360).step_by(1) {
+            let d = geo_to_render(latlon_to_geo(f64::from(lat) * 0.5, f64::from(lon) * 0.5));
+            let p = carbonate_province(d.0);
+            if p > best.0 {
+                best = (p, d);
+            }
+            if p >= 0.999 {
+                return d;
+            }
+        }
+    }
+    best.1
+}
+
+#[test]
+fn a_tile_holds_the_features_of_its_quarters_and_placement_repeats() {
+    let g = grid(&Ground::default(), coast(45.0));
+    let whole = place(&g, tile(-512.0, -256.0, 512.0));
+    assert_eq!(whole, place(&g, tile(-512.0, -256.0, 512.0)));
+    let mut quarters = Vec::new();
+    for (dx, dz) in [(0.0, 0.0), (256.0, 0.0), (0.0, 256.0), (256.0, 256.0)] {
+        quarters.extend(place(&g, tile(-512.0 + dx, -256.0 + dz, 256.0)));
+    }
+    assert_eq!(keys(&whole), keys(&quarters));
+    assert!(!whole.is_empty());
+}
+
+#[test]
+fn sea_stacks_stand_off_cliffed_coasts_and_not_off_low_ones() {
+    let t = tile(-420.0, -2_000.0, 4_000.0);
+    let g = grid(&Ground::default(), coast(45.0));
+    let stacks = of(&place(&g, t), RockKind::SeaStack);
+    assert!(
+        stacks.len() >= 5,
+        "{} stacks off a 45 m cliff",
+        stacks.len()
+    );
+    for s in &stacks {
+        assert!(
+            coast(45.0)(s.seat_m.x, 0.0) < -0.5,
+            "stack on land at {}",
+            s.seat_m
+        );
+        assert_eq!(s.water_m, Some(0.0));
+        assert!(
+            s.seat_m.y < -0.4,
+            "stack seat {} not under the sea",
+            s.seat_m.y
+        );
+        let above = s.seat_m.y + f64::from(s.dims[2]);
+        assert!(above >= 4.0, "stack top {above} m");
+        assert!(s.dims[2] <= MAX_FEATURE_HEIGHT_M);
+    }
+    let low = grid(&Ground::default(), coast(6.0));
+    assert!(of(&place(&low, t), RockKind::SeaStack).is_empty());
+    // A lake at 300 m is no sea.
+    let lake = grid(
+        &Ground {
+            water_m: Some(300.0),
+            ..Ground::default()
+        },
+        |x, z| coast(45.0)(x, z) + 300.0,
+    );
+    assert!(of(&place(&lake, t), RockKind::SeaStack).is_empty());
+}
+
+#[test]
+fn coastal_arches_run_toward_the_land_with_the_hole_above_the_water() {
+    let g = grid(&Ground::default(), coast(45.0));
+    let arches = of(&place(&g, tile(-200.0, -3_000.0, 300.0)), RockKind::Arch);
+    // The land lies along +x: the ring's local +x must point there.
+    for a in &arches {
+        let x_axis = a.dir_to_region(bevy_math::Vec3::X);
+        assert!(x_axis.x > 0.9, "arch turned {x_axis}");
+        let hole_top = a.seat_m.y + f64::from(a.dims[3]);
+        assert!(hole_top >= 2.9, "hole top {hole_top}");
+    }
+}
+
+#[test]
+fn desert_arches_need_rough_desert_ground() {
+    let flat = |_: f64, _: f64| 900.0;
+    let t = tile(-2_000.0, -2_000.0, 4_000.0);
+    let desert = Ground {
+        biome: BiomeClass::HotDesert,
+        roughness: 220,
+        water_m: None,
+        ..Ground::default()
+    };
+    let arches = of(&place(&grid(&desert, flat), t), RockKind::Arch);
+    assert!(arches.len() >= 3, "{} desert arches", arches.len());
+    assert!(arches.iter().all(|a| a.water_m.is_none()));
+    let smooth = Ground {
+        roughness: 40,
+        ..desert
+    };
+    assert!(of(&place(&grid(&smooth, flat), t), RockKind::Arch).is_empty());
+    let wood = Ground {
+        biome: BiomeClass::TemperateBroadleaf,
+        ..desert
+    };
+    assert!(of(&place(&grid(&wood, flat), t), RockKind::Arch).is_empty());
+}
+
+#[test]
+fn overhangs_and_ledges_follow_steep_rocky_slopes_downhill() {
+    let rocky = Ground {
+        water_m: None,
+        ..Ground::default()
+    };
+    let steep = |x: f64, _: f64| (1_500.0 - 0.8 * x) as f32;
+    let t = tile(-1_000.0, -1_000.0, 2_000.0);
+    let steep_grid = grid(&rocky, steep);
+    let fs = place(&steep_grid, t);
+    let (over, ledges) = (of(&fs, RockKind::Overhang), of(&fs, RockKind::Ledges));
+    assert!(
+        over.len() >= 10 && ledges.len() >= 10,
+        "{} {}",
+        over.len(),
+        ledges.len()
+    );
+    for f in over.iter().chain(&ledges) {
+        // Downhill is +x here: local +z points there.
+        let z_axis = f.dir_to_region(bevy_math::Vec3::Z);
+        assert!(z_axis.x > 0.9, "{:?} faces {z_axis}", f.kind);
+    }
+    let field = RockField::new(&steep_grid, LodSettings::region());
+    for f in &ledges {
+        let n = f.dims[4] as usize;
+        assert!((2..=4).contains(&n));
+        for k in 1..n {
+            assert!(
+                f.dims[5 + k] < f.dims[4 + k],
+                "shelves step uphill: {:?}",
+                f.dims
+            );
+            // Each shelf sits where the ground has climbed its rise.
+            let z_axis = f.dir_to_region(bevy_math::Vec3::Z);
+            let p = f.seat_m + z_axis * f64::from(f.dims[5 + k]);
+            let g = drawn_ground_m(field.grid, &field.settings, p.x, p.z, 0);
+            let want = f.seat_m.y as f32 + k as f32 * f.dims[3];
+            assert!((g - want).abs() < 1.0, "shelf {k} ground {g} for {want}");
+        }
+    }
+    let gentle = |x: f64, _: f64| (900.0 - 0.1 * x) as f32;
+    let fs = place(&grid(&rocky, gentle), t);
+    assert!(of(&fs, RockKind::Overhang).is_empty() && of(&fs, RockKind::Ledges).is_empty());
+    let forest = Ground {
+        biome: BiomeClass::TropicalRainforest,
+        roughness: 0,
+        ..rocky
+    };
+    let fs = place(&grid(&forest, steep), t);
+    assert!(of(&fs, RockKind::Overhang).is_empty() && of(&fs, RockKind::Ledges).is_empty());
+}
+
+#[test]
+fn karst_towers_need_the_province_a_humid_biome_and_rooted_plants() {
+    let centre = karst_centre();
+    assert!(carbonate_province(centre.0) > 0.9);
+    let flat = |_: f64, _: f64| 120.0;
+    let t = tile(-1_500.0, -1_500.0, 3_000.0);
+    let karst = Ground {
+        biome: BiomeClass::TropicalRainforest,
+        roughness: 0,
+        water_m: None,
+        centre,
+        ..Ground::default()
+    };
+    let towers = of(&place(&grid(&karst, flat), t), RockKind::KarstTower);
+    assert!(towers.len() >= 40, "{} towers", towers.len());
+    for f in &towers {
+        assert!(f.dims[2] <= MAX_FEATURE_HEIGHT_M && f.dims[0] <= f.dims[2] / 2.2 + 1e-3);
+    }
+    for other in [
+        Ground {
+            age: YearsBp::from_myr(500.0),
+            ..karst
+        },
+        Ground {
+            biome: BiomeClass::HotDesert,
+            ..karst
+        },
+        Ground {
+            centre: geo_to_render(latlon_to_geo(43.0, 5.0)),
+            ..karst
+        },
+    ] {
+        if other.centre != centre && carbonate_province(other.centre.0) > 0.0 {
+            continue;
+        }
+        assert!(of(&place(&grid(&other, flat), t), RockKind::KarstTower).is_empty());
+    }
+}
+
+#[test]
+fn nothing_stands_on_ice_or_in_a_river_or_lake() {
+    let iced = Ground {
+        ice: 255,
+        ..Ground::default()
+    };
+    assert!(place(&grid(&iced, coast(45.0)), tile(-800.0, -800.0, 1_600.0)).is_empty());
+    let steep = |x: f64, _: f64| (1_500.0 - 0.8 * x) as f32;
+    let lake = Ground {
+        water_m: Some(3_000.0),
+        ..Ground::default()
+    };
+    assert!(place(&grid(&lake, steep), tile(-800.0, -800.0, 1_600.0)).is_empty());
+}
+
+#[test]
+fn features_near_finds_every_feature_over_a_tile() {
+    let g = grid(&Ground::default(), coast(45.0));
+    let field = RockField::new(&g, LodSettings::region());
+    let t = tile(-128.0, -512.0, 64.0);
+    let near = features_near(&field, t);
+    let all = place(&g, tile(-512.0, -900.0, 1_000.0));
+    for f in &all {
+        let over = (0..=8).any(|i| {
+            (0..=8).any(|j| {
+                f.covers(
+                    -128.0 + 8.0 * f64::from(i),
+                    -512.0 + 8.0 * f64::from(j),
+                    0.0,
+                )
+            })
+        });
+        if over {
+            assert!(near.contains(f), "{:?} at {} missed", f.kind, f.seat_m);
+        }
+    }
+}
