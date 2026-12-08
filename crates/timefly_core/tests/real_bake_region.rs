@@ -3034,6 +3034,99 @@ fn rivers_stop_at_the_coast() {
     assert!(failed.is_empty(), "rivers run out to sea in {failed:?}");
 }
 
+/// A river through surveyed land that the DEM puts below the sea keeps a channel its water
+/// stands in (2026-12-08, the owner's New Orleans shots at 100 years ago): the land is raised to
+/// a 1 m floor, and the floor had buried the dish of every river narrower than a texel, so a
+/// stream held at the sea's level ran 1 m under the ground. Its water never drew; only its wet
+/// bank did, a dark band half a kilometre wide from the city to Lake Pontchartrain. Counts the
+/// region's drawn sub-points (past a head's first) whose four nearest texels are all dry; none may
+/// be.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn rivers_through_raised_survey_land_keep_their_water() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let years = YearsBp(100.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    // The shot's region (29.96 N, 90.06 W).
+    let centre = RenderDir(bevy_math::DVec3::new(
+        -0.8664607596329947,
+        0.49924405997494986,
+        -0.001058582043333619,
+    ));
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+        ..RegionSpec::new(centre, years, 0)
+    };
+    let generator = RegionPrep::new(spec, &field, Some(&h), Some(&climate)).finish();
+    let points: Vec<(f64, f64)> = generator
+        .rivers(FieldKind::Inner)
+        .expect("a pass")
+        .subpoints()
+        .iter()
+        // A head's first point has no width yet.
+        .filter(|p| p.half_width_m > 0.0)
+        .filter_map(|p| frame.dir_to_local(RenderDir(p.dir)))
+        .filter(|&(x, z)| x.abs() < 20_000.0 && z.abs() < 20_000.0)
+        .collect();
+    let grid = generator.finish();
+    let f = &grid.inner;
+    let n = f.res() as usize;
+    let step = f.spacing_m();
+    let half = (n as f64 - 1.0) * 0.5;
+    let (hgt, level) = (f.elevation_m(), f.water_level_m());
+    let buried: Vec<_> = points
+        .iter()
+        .filter(|&&(x, z)| {
+            let (c, r) = (
+                (x / step + half).floor() as usize,
+                (z / step + half).floor() as usize,
+            );
+            [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
+                .iter()
+                .all(|&(r, c)| level[r * n + c] <= hgt[r * n + c])
+        })
+        .collect();
+    println!(
+        "{} of {} sub-points within 20 km on dry texels, first {:?}",
+        buried.len(),
+        points.len(),
+        buried.first()
+    );
+    assert!(
+        points.len() > 100,
+        "the region has few rivers ({})",
+        points.len()
+    );
+    assert!(
+        buried.is_empty(),
+        "rivers buried under the ground at {buried:?}"
+    );
+}
+
 /// Two streams that drain to the same node join where the smaller first reaches the larger's
 /// course (2026-12-04, the owner's Fens shot near King's Lynn at 100 years ago): on flat ground
 /// both had followed the same drain and run side by side, crossing twice, before the node.
