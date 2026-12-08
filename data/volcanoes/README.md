@@ -95,6 +95,22 @@ when the next state takes over. In years before 2026 the predicate is
 including Present. Activity intervals are calendar years. The rendering
 rule requires coverage of the whole ten-year window.
 
+## Ice caps and runouts
+
+A site's `ice` list holds dated caps, youngest first. The first cap whose
+`through_years_ago` covers the age applies. A cap is a ring in the site's
+tangent plane (`outer_m`, optional `inner_m`) less bare `holes` and a `notch`
+opening towards `bearing_deg` (0 is north). A cap with `glaciers` clips the
+named outline collection, which carries its own dates and survey kinds.
+
+- Ruiz's rings follow IDEAM's areas at Present, 1991 and 1929. Older stops
+  reuse the 1929 ring as a lower bound: Little Ice Age ice was larger.
+- Redoubt's notch is the north breach of its crater. Mount Baker's hole is
+  Sherman Crater. Both caps are schematic.
+
+`runout: true` fades long landforms back into the valley past their own
+reach rather than to the edifice base (Ruiz, Tolbachik, Bandai, Novarupta).
+
 ## Kilimanjaro ice
 
 The [outlines](outlines/kilimanjaro.geojson) adapt the central estimate in
