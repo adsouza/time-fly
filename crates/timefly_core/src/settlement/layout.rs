@@ -125,6 +125,8 @@ pub struct Path {
 pub struct FieldPatch {
     /// Zero on candidate plots. A fitted farm has a lane along its long axis.
     pub lane_m: f64,
+    /// The crop strips' pitch; zero on a field track (a lane alone, out from
+    /// the village into the painted fields).
     pub strip_m: f64,
     pub area: OrientedRect,
 }

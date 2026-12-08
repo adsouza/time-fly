@@ -3305,7 +3305,8 @@ fn farm_districts_follow_style_and_reserve_the_lane() {
         let mut l = layout(&site);
         let n = l.buildings.len();
         farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
-        assert_eq!(l.fields.len(), 1);
+        assert!(l.fields[0].strip_m > 0.);
+        assert!(l.fields[1..].iter().all(|f| f.strip_m == 0.));
         assert_eq!(l.fields[0].lane_m, lane);
         assert!(l.buildings[n..].iter().any(|b| b.form == store.form()));
         assert_eq!(
@@ -3330,6 +3331,104 @@ fn farm_districts_follow_style_and_reserve_the_lane() {
         let (x, z) = (x + 12. * s, z + 12. * c);
         assert!(f.cultivated(x, z) && !f.reserved(x, z) && !f.cleared(x, z));
     }
+}
+
+/// The far end of a fitted track, in its own frame.
+fn track_end(f: &FieldPatch) -> [f64; 2] {
+    let (s, c) = f.area.yaw.sin_cos();
+    let [x, z] = f.area.centre;
+    [x + c * f.area.half[0], z - s * f.area.half[0]]
+}
+
+/// Two to four tracks (hamlets two) run from the village's outer walls into
+/// its fields, spread round it and away from the farm's own lane, each a
+/// lane-only patch with no strips.
+#[test]
+fn farms_send_tracks_out_into_the_fields() {
+    let grid = plain();
+    let mut counts = std::collections::BTreeSet::new();
+    for (tier, seed, n) in [
+        (Tier::Hamlet, 11u32, 8u32),
+        (Tier::Village, 54, 18),
+        (Tier::Village, 55, 18),
+        (Tier::Village, 56, 18),
+        (Tier::Village, 57, 18),
+        (Tier::MarketTown, 58, 60),
+    ] {
+        let site = a_site(tier, seed, n, false);
+        let mut l = layout(&site);
+        farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
+        let farm = l.fields[0];
+        assert!(farm.strip_m > 0., "{tier:?} {seed}");
+        let tracks = &l.fields[1..];
+        if tier == Tier::Hamlet {
+            assert_eq!(tracks.len(), 2);
+        } else {
+            assert!((2..=4).contains(&tracks.len()), "{}", tracks.len());
+            counts.insert(tracks.len());
+        }
+        let spread = std::f64::consts::TAU / tracks.len() as f64;
+        let scale = if tier == Tier::Hamlet { 0.7 } else { 1. };
+        let [lo, hi] = farms::TRACK_LENGTH_M;
+        for t in tracks {
+            assert_eq!(t.strip_m, 0.);
+            assert_eq!(t.lane_m, farms::TRACK_WIDTH_M);
+            assert_eq!(t.area.half[1], t.lane_m);
+            // On open plain ground each runs its full seeded length.
+            let length = 2. * t.area.half[0] + farms::YARD_M;
+            assert!(
+                length > scale * lo - 1. && length < scale * hi + 1.,
+                "{length}"
+            );
+            // Away from the farm's lane: at least a fifth of the spread.
+            let off = (t.area.yaw - farm.area.yaw)
+                .sin()
+                .atan2((t.area.yaw - farm.area.yaw).cos());
+            assert!(off.abs() > 0.2 * spread, "{off}");
+            // It starts at the outermost wall (a house's or the farmyard's).
+            let (s, c) = t.area.yaw.sin_cos();
+            let along = |[x, z]: [f64; 2]| x * c - z * s;
+            let wall = l
+                .buildings
+                .iter()
+                .flat_map(|b| b.footprint.corners())
+                .map(along)
+                .fold(f64::MIN, f64::max);
+            let start = along(t.area.centre) - t.area.half[0] - farms::YARD_M;
+            assert!((start - wall).abs() < 1e-6, "{start} {wall}");
+        }
+        // The plants' field keeps them off a track.
+        let f = SettlementField::new(&grid.spec.frame().basis(), &[(site, l.clone())]);
+        for t in &f.farms()[1..] {
+            let [x, z] = t.area.centre;
+            assert!(f.cultivated(x, z));
+        }
+    }
+    assert!(counts.len() > 1, "{counts:?}");
+}
+
+/// A track ends where the land meets the sea.
+#[test]
+fn farm_tracks_stop_at_the_sea() {
+    let basis = RegionFrame { center: centre() }.basis();
+    // The coast is 1.2 km east of the village.
+    let grid = grid_at(centre(), BiomeClass::HotDesert, 0, |d| {
+        let (x, _) = basis.dir_to_local(d).unwrap();
+        61.5 - x as f32 * 0.05
+    });
+    let mut stopped = 0;
+    for seed in 54..62 {
+        let site = a_site(Tier::Village, seed, 18, false);
+        let mut l = layout(&site);
+        farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
+        let f = SettlementField::new(&grid.spec.frame().basis(), &[(site, l)]);
+        for t in f.farms().iter().skip(1) {
+            let [x, _] = track_end(t);
+            assert!(x < 1_200. + farms::YARD_M, "{x}");
+            stopped += usize::from(x > 900.);
+        }
+    }
+    assert!(stopped > 0);
 }
 
 #[test]

@@ -270,8 +270,103 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
                 lane_m: lane,
                 strip_m: strip,
             });
+            tracks(&carry, &basis, grid, site, layout, yaw);
             return;
         }
+    }
+}
+
+/// How far a track runs out from the village into its fields (m), before the
+/// seeded spread and the hamlet scale: the painted fields gather within a
+/// kilometre or two ([`crate::worldgen::generate::landuse::GATHER_REACH_M`]).
+pub const TRACK_LENGTH_M: [f64; 2] = [900., 1600.];
+
+/// A field track's width (m): a cart or a herd's way, wider than a farm's own
+/// footpath lane so it still reads from a few hundred metres up (the paint
+/// fades a lane once a pixel spans about 2 m).
+pub const TRACK_WIDTH_M: f64 = 4.;
+
+/// The track probe spacing (m).
+const TRACK_PROBE_M: f64 = 20.;
+
+/// A track ends where the ground climbs more than this share of a probe step.
+const TRACK_MAX_GRADE: f32 = 0.15;
+
+/// A track shorter than this (m) is left out.
+const TRACK_MIN_M: f64 = 150.;
+
+/// Two to four field tracks out from the village (hamlets two), spread round
+/// it away from the farm's own lane at `farm_yaw`: lane-only [`FieldPatch`]es
+/// (`strip_m` 0) that start at the outermost wall on their side. Each stops at
+/// water, the sea, volcanic ground, a steep rise or the region's edge.
+#[allow(clippy::too_many_arguments)]
+fn tracks(
+    carry: &SiteCarry,
+    basis: &crate::region::frame::FrameBasis,
+    grid: &crate::region::grid::RegionGrid,
+    site: &Site,
+    layout: &mut Layout,
+    farm_yaw: f64,
+) {
+    let width = TRACK_WIDTH_M;
+    let n = if site.tier == Tier::Hamlet {
+        2
+    } else {
+        2 + (sites::seed_unit_at(site.seed, 73, 0) * 3.).floor().min(2.) as usize
+    };
+    let scale = if site.tier == Tier::Hamlet { 0.7 } else { 1. };
+    let spread = std::f64::consts::TAU / n as f64;
+    for k in 0..n {
+        let jitter = (sites::seed_unit_at(site.seed, 74, k as u64) - 0.5) * 0.6 * spread;
+        let yaw = farm_yaw + spread * (k as f64 + 0.5) + jitter;
+        let (s, c) = yaw.sin_cos();
+        let along = |[x, z]: [f64; 2]| x * c - z * s;
+        let Some(edge) = layout
+            .buildings
+            .iter()
+            .flat_map(|b| b.footprint.corners())
+            .max_by(|a, b| along(*a).total_cmp(&along(*b)))
+        else {
+            return;
+        };
+        let at = |u: f64| [edge[0] + c * u, edge[1] - s * u];
+        let [lo, hi] = TRACK_LENGTH_M;
+        let want = scale * (lo + (hi - lo) * sites::seed_unit_at(site.seed, 75, k as u64));
+        let mut length = 0.;
+        let mut last = None;
+        let mut u = 0.;
+        while u < want {
+            let next = (u + TRACK_PROBE_M).min(want);
+            let Some((x, z)) = carry.point(basis, at(next)) else {
+                break;
+            };
+            let h = blended_height_m(grid, x, z);
+            if grid.volcanic_at(x, z).excluded()
+                || h < 1.5
+                || blended_surface_m(grid, x, z) > h + 0.05
+                || last.is_some_and(|l: f32| (h - l).abs() > TRACK_MAX_GRADE * (next - u) as f32)
+            {
+                break;
+            }
+            last = Some(h);
+            length = next;
+            u = next;
+        }
+        if length < TRACK_MIN_M {
+            continue;
+        }
+        // The lane paints from YARD_M behind the rect: start the rect there so
+        // the track meets the wall.
+        let span = length - YARD_M;
+        layout.fields.push(FieldPatch {
+            area: OrientedRect {
+                centre: at(YARD_M + span / 2.),
+                half: [span / 2., width],
+                yaw,
+            },
+            lane_m: width,
+            strip_m: 0.,
+        });
     }
 }
 

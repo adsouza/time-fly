@@ -202,6 +202,36 @@ pub fn lattice_tier(lu: &LandUseSample, density: f32, farming: bool, water_near:
     }
 }
 
+/// The chance a lattice cell of `area_km2` keeps a site of `tier` where `density_per_km2` people
+/// live (at most [`MAX_SITE_P`]).
+fn tier_chance(density_per_km2: f32, area_km2: f64, tier: Tier) -> f64 {
+    (f64::from(density_per_km2) * area_km2 / f64::from(people(tier))).min(MAX_SITE_P)
+}
+
+/// The chance a farming cell of `area_km2` keeps an outlying hamlet: where the village score
+/// leaves part of the population unplaced, farming households live in small outlying hamlets,
+/// bounded by the cultivated area (one hamlet per square kilometre of cropland).
+fn rural_chance(lu: &LandUseSample, farms: bool, area_km2: f64) -> f64 {
+    if !farms {
+        return 0.0;
+    }
+    let density = density_per_km2(lu, farms);
+    tier_chance(density, area_km2, Tier::Hamlet)
+        .min(area_km2 * f64::from(lu.cropland.unwrap_or_default().clamp(0., 1.)))
+}
+
+/// The most a lattice cell of `area_km2` with land use `lu` can keep a site with, read from the
+/// land use alone, before its ground: either its usual settlement, near water or not, or an
+/// agricultural hamlet. The land-use pass gathers the painted fields round the cells that pass
+/// it ([`crate::worldgen::generate::landuse`]), so the fields and the villages agree.
+pub fn keep_bound(lu: &LandUseSample, farms: bool, area_km2: f64) -> f64 {
+    let density = density_per_km2(lu, farms);
+    let chance = |tier: Tier| tier_chance(density, area_km2, tier);
+    chance(lattice_tier(lu, density, farms, true))
+        .max(chance(lattice_tier(lu, density, farms, false)))
+        .max(rural_chance(lu, farms, area_km2))
+}
+
 /// The people a lattice site of `tier` stands for.
 fn people(tier: Tier) -> f32 {
     match tier {
@@ -280,21 +310,9 @@ pub fn decide_cell(
     let farms = farming(&lu, age, inputs.first_farming);
     let density = density_per_km2(&lu, farms);
     let area_km2 = cell.area_m2(SITE_CELL_M) / 1e6;
-    let chance =
-        |tier: Tier| (f64::from(density) * area_km2 / f64::from(people(tier))).min(MAX_SITE_P);
-    // Where the village score leaves part of the population unplaced, let
-    // farming households live in small outlying hamlets. Bound their density
-    // by cultivated area (one hamlet per square kilometre of cropland).
-    let rural = if farms {
-        chance(Tier::Hamlet)
-            .min(area_km2 * f64::from(lu.cropland.unwrap_or_default().clamp(0., 1.)))
-    } else {
-        0.
-    };
-    // A cell can draw either its usual settlement or an agricultural hamlet.
-    let upper = chance(lattice_tier(&lu, density, farms, true))
-        .max(chance(lattice_tier(&lu, density, farms, false)))
-        .max(rural);
+    let chance = |tier: Tier| tier_chance(density, area_km2, tier);
+    let rural = rural_chance(&lu, farms, area_km2);
+    let upper = keep_bound(&lu, farms, area_km2);
     if d.keep >= upper {
         d.p = upper;
         return d;
