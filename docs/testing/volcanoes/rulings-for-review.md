@@ -89,8 +89,12 @@ per radius for larger basins. Sub-cell channels still need a field check.
   is redistributed. Check the surviving islet and the post-2013 shoreline.
 - Dome and lava margins are approximate. Unzen's partial dome is visible at
   1991. The western flank of Arenal retains the separate reservoir work.
-- The full-decade filter hides Masaya's 2015–24 and Ambrym's 2000s–2018
-  lava lakes at Present. Short-lived eruptions have no additional stops.
+- Plumes and lakes need six of the decade's ten years (owner, 2026-12-08).
+  Records of one kind at one vent add up, so Nyiragongo's lake counts the
+  spells before and after its 2021 drainage. Masaya's 2015–24 lake shows at
+  Present; Ambrym's lakes, which ended in 2018, don't. Kīlauea's summit plume
+  (2016–18 and 2020–25) shows at Present, its lake (five years) doesn't.
+  Villarrica's lake is too intermittent in the GVP record to count.
 - The last measured Mount Kenya margin is the 2021–22 proxy. The Ruiz ice
   cap uses a circular approximation with the summit crater excluded, sized
   to IDEAM's 2024 area. Earlier margins and Baker's ice are schematic.

@@ -68,7 +68,7 @@ recommended option on all four on 2026-12-07.
 | ID | Question | Default | Ruling |
 |---|---|---|---|
 | V1 | Eruption captions, given the 2026-12-04 ruling that events never caption | Caption an eruption only when it visibly changed the land at that stop | Default (2026-12-07) |
-| V2 | How often volcanoes show plumes and glow | Persistent activity in the decade around each stop | Default (2026-12-07) |
+| V2 | How often volcanoes show plumes and glow | Persistent activity in the decade around each stop | Default (2026-12-07); clarified 2026-12-08 as active in at least six of the ten years |
 | V3 | Outlines with no openly licensed map | Schematic shapes from published sizes, marked schematic and listed for the playtest | Default (2026-12-07) |
 | V4 | Moving eruptions | Steady plumes and glowing lava lakes only, nothing animated beyond drift | Default (2026-12-07) |
 
