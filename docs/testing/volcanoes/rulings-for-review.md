@@ -77,8 +77,9 @@ per radius for larger basins. Sub-cell channels still need a field check.
   oriented collapse matches its entire probe grid exactly on the Mac.
 - Bandai's width comes from JMA. The three dammed lakes are schematic
   basins with estimated beds and stages. Check the dam and outlet positions.
-- Deception's entry and Telefon Bay have schematic depths and margins.
-  The 1967 and 1970 changes share the 1991 stop.
+- Deception's coast is surveyed (SCAR ADD, see below). Its sea depths and
+  the Telefon Bay margin are schematic. The 1967 and 1970 changes share the
+  1991 stop.
 - Yasur uses the VMGD summit dimensions and historical activity interval.
   The three vent sizes and spacing are schematic.
 
@@ -167,3 +168,27 @@ globe, historical stops and default afternoon unchanged.
 - GNS dates Ngauruhoe's cone to about 9,000 years ago; the catalog still
   shows it back to 26,000. Removing it before then needs a reconstructed
   saddle and is left open.
+
+## Deception follows the surveyed coast (2026-12-08)
+
+- A bug shot 3,115 years ago showed Deception as a perfectly round ring with
+  a sawtooth island beside it. The round caldera was centred on the GVP
+  point, which lies on the island's south coast about 4.5 km from Port
+  Foster's centre, so the analytic ring, its entrance and Telefon Bay all
+  sat 4 to 5 km south of the real ones. The real north of the island showed
+  past the 7.8 km outline, cut along it texel by texel.
+- The site is now centred on Port Foster (62.960° S, 60.638° W). Its coast
+  is the SCAR Antarctic Digital Database high resolution polygon (v7.13,
+  CC BY 4.0), simplified to 30 m, with Neptune's Bellows as the 516 m gap
+  between its arms.
+- Heights come from the distance to that coast instead of the analytic
+  caldera: land rises 0.24 m per metre inland up to 540 m (Mount Pond is
+  542 m), and the sea deepens 0.12 m per metre to Port Foster's 160 m
+  floor. Past 2.7 km from the coast the sea bed fades into the DEM, which
+  it reaches at 4.5 km. Port Foster is never more than 2.3 km from shore,
+  so it stays wholly in the stamp.
+- The Telefon Bay patch keeps its schematic size and now sits on the real
+  bay, half over land the 1967–70 eruptions built. Before 1967 it is sea at
+  48 m; after, it keeps the surveyed coast.
+- The white blobs on the sea in the same shot are the sea ice floes and
+  bergs drawn for that latitude, not part of the volcano.

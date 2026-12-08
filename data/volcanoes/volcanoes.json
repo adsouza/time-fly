@@ -1929,9 +1929,9 @@
     "id": "deception-island",
     "name": "Deception Island",
     "gvp": 390030,
-    "lat": -63.001,
-    "lon": -60.652,
-    "radius_m": 8600,
+    "lat": -62.96,
+    "lon": -60.638,
+    "radius_m": 13500,
     "base_m": -130,
     "states": [
       {
@@ -1946,7 +1946,9 @@
     "landforms": [],
     "reference_bed_m": -160,
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=390030"
+      "https://volcano.si.edu/volcano.cfm?vn=390030",
+      "https://data.bas.ac.uk/items/1c81cf24-576f-43df-be72-a5c7dbb51ffb/",
+      "https://en.wikipedia.org/wiki/Port_Foster"
     ],
     "events": [
       {
@@ -1959,22 +1961,21 @@
     "coast": "mapped",
     "features": [
       {
-        "outline": "deception-island#caldera",
-        "from_years_ago": 26000,
-        "kind": "shore"
-      },
-      {
-        "outline": "deception-island#bellows",
+        "outline": "deception-island#coast",
         "from_years_ago": 26000,
         "kind": "shore",
-        "after_m": -32,
-        "before_m": -32
+        "relief": {
+          "crest_m": 540,
+          "rise": 0.24,
+          "floor_m": -160,
+          "fall": 0.12,
+          "reach_m": 4500
+        }
       },
       {
         "outline": "deception-island#telefon",
         "from_years_ago": 59,
         "kind": "shore",
-        "after_m": 32,
         "before_m": -48
       }
     ]

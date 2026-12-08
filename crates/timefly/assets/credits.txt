@@ -23,6 +23,11 @@ Volcanoes
   Tokyo Metropolitan Government and Universidad Michoacana de San Nicolas de Hidalgo.
   Time Fly reconstructs simplified terrain from these sources. Site references
   and model assumptions are in data/volcanoes/.
+  Deception Island's coast: SCAR Antarctic Digital Database, high resolution
+  vector polygons of the Antarctic coastline v7.13, British Antarctic Survey.
+  https://data.bas.ac.uk/items/1c81cf24-576f-43df-be72-a5c7dbb51ffb/
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+  Changes: simplified to 30 m; heights and sea depths modelled by Time Fly.
 
 Topography and plate model, 540 million years ago to the present
   Scotese, C.R. & Wright, N. (2018). PALEOMAP Paleodigital Elevation Models
