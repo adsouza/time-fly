@@ -4444,9 +4444,16 @@ mod water {
         (grid, fit.level_m(level), bare, fit)
     }
 
-    /// Lake texels (water at `level`) with a 4-neighbour that is dry with ground below
-    /// `level − 0.5 m`, over both fields, as `(field, row, col)`; and how many lake texels and
-    /// texels whose ground the pass raised above the bare region's there are.
+    /// Lake texels (water at `level`, standing over their ground) with a 4-neighbour that is dry
+    /// with ground below `level − 0.5 m`, over both fields, as `(field, row, col)`; and how many
+    /// lake texels and texels whose ground the pass raised above the bare region's there are.
+    ///
+    /// The level alone does not name a lake texel: a dry texel stores its ground less
+    /// `NO_WATER_DROP_M`, which can equal the level to the bit (2026-12-08, CI: an apron texel
+    /// 1,500 km from a 36 km lake, ground 1170.5248 m, the lake at 1106.5248 m). Water standing
+    /// over the ground does, since a dry texel's ground is above its stored level. A texel in
+    /// the lake's reach whose ground is above the level draws no water either, and neither does
+    /// the blend between it and a dry neighbour (both thicknesses are negative): no wall.
     fn lake_walls(
         grid: &RegionGrid,
         level: Option<f32>,
@@ -4464,7 +4471,7 @@ mod water {
                 for c in 0..n {
                     let i = at(r, c);
                     raised += usize::from(f.elevation_m[i] > b.elevation_m[i] + 0.25);
-                    if f.water_level_m[i] != level {
+                    if f.water_level_m[i] != level || level <= f.elevation_m[i] {
                         continue;
                     }
                     lake += 1;
@@ -4486,6 +4493,38 @@ mod water {
             }
         }
         (walls, lake, raised)
+    }
+
+    /// A dry texel whose marker (its ground less `NO_WATER_DROP_M`) equals the lake's level is
+    /// dry ground, not lake water, so lower dry ground beside it is no wall. The property test
+    /// below drew one by chance on CI (2026-12-08); here it is planted in the apron's corner,
+    /// 1,700 km from the lake.
+    #[test]
+    fn a_dry_texel_whose_marker_equals_the_level_is_no_lake_texel() {
+        let t = TiltedLake {
+            offset: (-20_000.0, 7_000.0),
+            radius_m: 60_000.0,
+            rise_m: 120.0,
+            slope: 0.003,
+            bearing: 0.2,
+            data: true,
+        };
+        let (mut grid, level, bare, _) = tilted_lake_region(t);
+        let level = level.expect("a mapped lake is drawn as planned");
+        let (walls, lake, _) = lake_walls(&grid, Some(level), &bare);
+        assert!(
+            walls.is_empty() && lake > 500,
+            "{lake} lake texels, {walls:?}"
+        );
+        let drop = NO_WATER_DROP_M as f32;
+        let f = &mut grid.apron;
+        assert!(f.water_level_m[0] != level && f.water_level_m[1] != level);
+        // The corner texel: ground `drop` above the level, so its dry marker is the level.
+        (f.elevation_m[0], f.water_level_m[0]) = (level + drop, level);
+        // Its neighbour: dry ground 10 m below the level.
+        (f.elevation_m[1], f.water_level_m[1]) = (level - 10.0, level - 10.0 - drop);
+        let (walls, planted, _) = lake_walls(&grid, Some(level), &bare);
+        assert_eq!((walls, planted), (vec![], lake));
     }
 
     #[test]

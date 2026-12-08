@@ -1,7 +1,9 @@
 //! The ground settlements take in a region (D7's reservation): every building's footprint and
 //! every path, in region-local metres, for plant placement to skip and the shell to draw; each
 //! town's or city's built-up ground, which field boulders keep off; and every site's clearing,
-//! which trees keep off.
+//! which trees keep off. The region's built works ([`crate::works::Works`]: airport strips and
+//! landmarks) ride along, so every reader of the reservation keeps off them too (landmark plan
+//! D3).
 
 use std::collections::HashMap;
 
@@ -67,6 +69,8 @@ pub struct SettlementField {
     /// [`CLEARING_MARGIN_M`], and the buckets each covers.
     clearings: Vec<OrientedRect>,
     clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
+    /// The region's built works, reserved like footprints.
+    works: Option<std::sync::Arc<crate::works::Works>>,
 }
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
@@ -192,6 +196,17 @@ impl SettlementField {
         f
     }
 
+    /// The same field with the region's built works reserved too (landmark plan D3).
+    pub fn with_works(mut self, works: std::sync::Arc<crate::works::Works>) -> SettlementField {
+        self.works = (!works.is_empty()).then_some(works);
+        self
+    }
+
+    /// The region's built works this field reserves, if any.
+    pub fn works(&self) -> Option<&crate::works::Works> {
+        self.works.as_deref()
+    }
+
     pub fn farms(&self) -> &[super::FieldPatch] {
         &self.farms
     }
@@ -247,6 +262,9 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies in a footprint or on a path, or within
     /// [`RESERVE_MARGIN_M`] of one.
     pub fn reserved(&self, x: f64, z: f64) -> bool {
+        if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
+            return true;
+        }
         let Some(ids) = self.buckets.get(&bucket(x, z)) else {
             return false;
         };
@@ -269,6 +287,9 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies in a site's clearing: within [`CLEARING_MARGIN_M`] of
     /// the bounds of its buildings, where trees were felled for timber, fuel and fields.
     pub fn cleared(&self, x: f64, z: f64) -> bool {
+        if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
+            return true;
+        }
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()
                 .any(|&k| self.clearings[k as usize].contains(x, z, 0.0))
@@ -278,6 +299,13 @@ impl SettlementField {
     /// Whether a tree standing at region-local `(x, z)` would reach a site's houses: within
     /// [`CROWN_CLEARANCE_M`] of its clearing (trees keep off this; shrubs only off the footprints).
     pub fn in_crown_reach(&self, x: f64, z: f64) -> bool {
+        if self
+            .works
+            .as_ref()
+            .is_some_and(|w| w.within(x, z, CROWN_CLEARANCE_M))
+        {
+            return true;
+        }
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()
                 .any(|&k| self.clearings[k as usize].contains(x, z, CROWN_CLEARANCE_M))
