@@ -3768,7 +3768,11 @@ fn the_bare_shelf_coast_off_hainan_is_not_ruled_straight() {
     let mut longest = 0;
     let mut run = 0;
     for w in coast.windows(2) {
-        run = if w[0].is_some() && w[0] == w[1] { run + 1 } else { 0 };
+        run = if w[0].is_some() && w[0] == w[1] {
+            run + 1
+        } else {
+            0
+        };
         longest = longest.max(run);
     }
     let found = coast.iter().filter(|c| c.is_some()).count();
@@ -3777,7 +3781,10 @@ fn the_bare_shelf_coast_off_hainan_is_not_ruled_straight() {
         coast.len(),
         longest as f64 * step / 1000.0
     );
-    assert!(found > coast.len() / 2, "the coast is not where the shot saw it");
+    assert!(
+        found > coast.len() / 2,
+        "the coast is not where the shot saw it"
+    );
     assert!(
         longest as f64 * step <= 3_000.0,
         "the coast keeps to one column for {:.1} km",

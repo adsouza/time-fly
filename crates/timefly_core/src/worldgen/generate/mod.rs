@@ -1665,8 +1665,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Apply the same height limit on both sides of a DEM corner sign change.
             // Otherwise all-positive cells are flooded even on hills while neighbouring
             // mixed cells stay dry, cutting a rectangular channel behind the coast.
-            let surveyed_water =
-                carved.sea && hydro.data_lakes && self.survey_holds(dir);
+            let surveyed_water = carved.sea && hydro.data_lakes && self.survey_holds(dir);
             let surveyed_sea =
                 surveyed_water && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
             if surveyed_sea {
