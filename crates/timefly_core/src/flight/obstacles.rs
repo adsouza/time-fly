@@ -11,6 +11,12 @@
 //! - A **building** or a **hull** is an [`Obstacle::OrientedBox`]: a box turned `yaw` about the
 //!   vertical (as `Quat::from_rotation_y`). A sphere outside it is pushed out from the nearest
 //!   point of the box; one whose centre is inside, out through the nearest face.
+//! - A **rock feature** of the voxel tier is an [`Obstacle::Rock`]: its signed distance
+//!   ([`RockFeature::distance_m`]), the same one its mesh is made from. A sphere is in contact
+//!   where the distance over its gradient's length (a first-order estimate of the true
+//!   distance) is less than its radius, and is pushed out along the gradient. A sweep traces
+//!   the sphere along the segment in steps of the distance over [`LIPSCHITZ`], which never
+//!   step through rock.
 //!
 //! [`Obstacle::contact`] gives the push-out of a sphere (the fly's, [`Obstacle::contact`]'s
 //! `radius_m`); [`sweep_share`] the first touch of a sphere moving along a segment (the chase
@@ -18,6 +24,17 @@
 //! (placement after a change).
 
 use bevy_math::{DVec2, DVec3, Vec3, Vec3Swizzles};
+
+use crate::voxel::RockFeature;
+use crate::voxel::shape::LIPSCHITZ;
+
+/// A rock's gradient is read this far (m) either side of the point.
+pub const ROCK_GRADIENT_EPS_M: f32 = 0.02;
+/// A rock sweep stops once the sphere's gap is under this (m)...
+pub const ROCK_SWEEP_TOL_M: f64 = 1e-3;
+/// ...or after this many steps, each at least [`ROCK_MIN_STEP_M`] long.
+pub const ROCK_SWEEP_STEPS: u32 = 256;
+pub const ROCK_MIN_STEP_M: f64 = 0.004;
 
 /// An obstacle: a trunk, a boulder, or a building or hull (module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -37,6 +54,32 @@ pub enum Obstacle {
         half_m: Vec3,
         yaw: f32,
     },
+    /// A rock feature of the voxel tier.
+    Rock(RockFeature),
+}
+
+/// A rock's bounding sphere: its local box's centre in region space and half diagonal (m).
+fn rock_sphere(f: &RockFeature) -> (DVec3, f64) {
+    let (lo, hi) = f.local_bounds();
+    let mid = (lo + hi) / 2.0;
+    let centre = f.seat_m + f.dir_to_region(mid);
+    (centre, f64::from((hi - lo).length() / 2.0))
+}
+
+/// A rock's distance estimate at `p`: the distance over its gradient's length (at least the
+/// distance over [`LIPSCHITZ`] outside), and the unit gradient in region axes.
+fn rock_estimate(f: &RockFeature, p: DVec3) -> (f64, DVec3) {
+    let q = f.to_local(p);
+    let d = crate::voxel::shape::distance(f, q);
+    let g = crate::voxel::shape::raw_gradient(f, q, ROCK_GRADIENT_EPS_M);
+    let len = g.length();
+    let est = if len > 1e-4 {
+        d / len.max(if d > 0.0 { 1.0 } else { 1e-4 }).min(LIPSCHITZ)
+    } else {
+        d / LIPSCHITZ
+    };
+    let n = f.dir_to_region(g).try_normalize().unwrap_or(DVec3::Y);
+    (f64::from(est), n)
 }
 
 /// `d` (an offset from a box's centre) in the axes of a box turned `yaw` about the vertical.
@@ -71,6 +114,7 @@ impl Obstacle {
             Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => {
                 centre_m.xz()
             }
+            Obstacle::Rock(f) => f.seat_m.xz(),
         }
     }
 
@@ -88,6 +132,7 @@ impl Obstacle {
                 let out = DVec2::new(l.x.abs() - h.x, l.z.abs() - h.z).max(DVec2::ZERO);
                 out.length()
             }
+            Obstacle::Rock(f) => f.ground_distance_m(at),
             _ => (self.xz() - at).length(),
         }
     }
@@ -100,14 +145,17 @@ impl Obstacle {
             } => f64::from(height_m) + f64::from(radius_m),
             Obstacle::Sphere { radius_m, .. } => f64::from(radius_m),
             Obstacle::OrientedBox { half_m, .. } => half_m.as_dvec3().length(),
+            Obstacle::Rock(f) => rock_sphere(&f).1,
         }
     }
 
-    /// A point inside it: a trunk's base, a boulder's or a box's centre.
+    /// The point [`Obstacle::extent_m`] is measured from: a trunk's base, a boulder's or a
+    /// box's centre (each inside it), a rock's bounding box's centre.
     pub fn anchor(&self) -> DVec3 {
         match *self {
             Obstacle::Capsule { base_m, .. } => base_m,
             Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => centre_m,
+            Obstacle::Rock(f) => rock_sphere(&f).0,
         }
     }
 
@@ -121,6 +169,7 @@ impl Obstacle {
             Obstacle::OrientedBox {
                 centre_m, half_m, ..
             } => centre_m.y + f64::from(half_m.y),
+            Obstacle::Rock(f) => f.top_m(),
         }
     }
 
@@ -194,6 +243,17 @@ impl Obstacle {
                 Some(Contact {
                     normal: box_world(axis * side, yaw),
                     depth_m: gap.dot(axis) + radius_m,
+                })
+            }
+            Obstacle::Rock(f) => {
+                let (centre, reach) = rock_sphere(&f);
+                if p.distance(centre) >= reach + radius_m {
+                    return None;
+                }
+                let (est, normal) = rock_estimate(&f, p);
+                (est < radius_m).then_some(Contact {
+                    normal,
+                    depth_m: radius_m - est,
                 })
             }
         }
@@ -309,6 +369,33 @@ impl Obstacle {
                 }
                 Some(out)
             }
+            Obstacle::Rock(f) => {
+                let (centre, reach) = rock_sphere(&f);
+                let len = d.length();
+                let o = from - centre;
+                let closest = if len > 0.0 {
+                    (-o.dot(d) / (len * len)).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                if (o + d * closest).length() >= reach + radius_m || len == 0.0 {
+                    return None;
+                }
+                // Sphere tracing: each step the distance over the bound less the radius.
+                let mut t = 0.0;
+                for _ in 0..ROCK_SWEEP_STEPS {
+                    let gap =
+                        f64::from(f.distance_m(from + d * t)) / f64::from(LIPSCHITZ) - radius_m;
+                    if gap <= ROCK_SWEEP_TOL_M {
+                        return Some(t);
+                    }
+                    t += gap.max(ROCK_MIN_STEP_M) / len;
+                    if t > 1.0 {
+                        return None;
+                    }
+                }
+                Some(t)
+            }
         }
     }
 }
@@ -363,6 +450,17 @@ pub fn clear_height_m(p: DVec3, radius_m: f64, obstacles: &[Obstacle]) -> f64 {
                     // the footprint, less beside it.
                     let h = o.ground_distance_m(at.xz());
                     o.top_m() + (radius_m * radius_m - h * h).max(0.0).sqrt() + 2.0 * CONTACT_SLOP_M
+                }
+                Obstacle::Rock(f) => {
+                    // Up in steps of the gap the bound allows, until the sphere is clear (at
+                    // the latest, its radius over the rock's top).
+                    let ceiling = f.top_m() + radius_m + 2.0 * CONTACT_SLOP_M;
+                    let mut q = at;
+                    while q.y < ceiling && o.holds(q, radius_m) {
+                        let d = f64::from(f.distance_m(q)) / f64::from(LIPSCHITZ);
+                        q.y += (radius_m - d).max(0.01);
+                    }
+                    q.y.min(ceiling) + 2.0 * CONTACT_SLOP_M
                 }
             })
             .fold(f64::NEG_INFINITY, f64::max);
@@ -621,6 +719,91 @@ mod tests {
                         proptest::prop_assert!(!o.holds(q, r), "{k}");
                     }
                 }
+            }
+        }
+    }
+
+    mod rock {
+        use super::*;
+        use crate::voxel::RockKind;
+        use crate::voxel::testkit::every_kind;
+
+        fn rocks() -> Vec<Obstacle> {
+            every_kind().into_iter().map(Obstacle::Rock).collect()
+        }
+
+        /// Whether a sphere of `r` at `p` is clear of the rock's drawn surface (its distance at
+        /// least `r` less the estimate's slack).
+        fn clear_of(o: &Obstacle, p: DVec3, r: f64) -> bool {
+            let Obstacle::Rock(f) = o else { unreachable!() };
+            f64::from(f.distance_m(p)) > 0.0 && !o.holds(p, r)
+        }
+
+        #[test]
+        fn a_rock_pushes_a_sphere_out_of_it() {
+            for o in rocks() {
+                let Obstacle::Rock(f) = o else { unreachable!() };
+                let (lo, hi) = f.local_bounds();
+                let mut pushed = 0;
+                for q in crate::voxel::testkit::sample_points(lo, hi, 9) {
+                    let mut p = f.seat_m + f.dir_to_region(q);
+                    let Some(first) = o.contact(p, 0.1) else {
+                        continue;
+                    };
+                    assert!(first.depth_m > 0.0 && (first.normal.length() - 1.0).abs() < 1e-9);
+                    // The fly's step pushes out up to four times a substep; deep inside, more.
+                    for _ in 0..200 {
+                        match o.contact(p, 0.1) {
+                            Some(c) => p += c.normal * (c.depth_m + CONTACT_SLOP_M),
+                            None => break,
+                        }
+                    }
+                    assert!(clear_of(&o, p, 0.1), "{:?} still in at {p}", f.kind);
+                    pushed += 1;
+                }
+                assert!(pushed > 0, "{:?} had no inside sample", f.kind);
+            }
+        }
+
+        #[test]
+        fn a_rock_sweep_stops_before_the_rock_and_misses_the_arch_hole() {
+            for o in rocks() {
+                let Obstacle::Rock(f) = o else { unreachable!() };
+                let (lo, hi) = f.local_bounds();
+                let mid = (lo + hi) / 2.0;
+                // From well outside on each side straight at its middle.
+                for dir in [Vec3::X, Vec3::NEG_X, Vec3::Z, Vec3::NEG_Z, Vec3::Y] {
+                    let target = f.seat_m + f.dir_to_region(mid);
+                    let from = target + f.dir_to_region(dir) * 60.0;
+                    if o.holds(from, 0.1) {
+                        continue;
+                    }
+                    let Some(t) = o.sweep(from, target, 0.1) else {
+                        continue;
+                    };
+                    for k in 0..=32 {
+                        let q = from + (target - from) * (t * f64::from(k) / 32.0);
+                        assert!(f.distance_m(q) > 0.09, "{:?} swept into rock", f.kind);
+                    }
+                }
+                if f.kind == RockKind::Arch {
+                    // Through the hole along its axis.
+                    let at =
+                        |z: f32| f.seat_m + f.dir_to_region(Vec3::new(0.0, 0.5 * f.dims[3], z));
+                    assert_eq!(o.sweep(at(-30.0), at(30.0), 0.1), None);
+                }
+            }
+        }
+
+        #[test]
+        fn clear_height_lifts_a_sphere_out_of_a_rock() {
+            for o in rocks() {
+                let Obstacle::Rock(f) = o else { unreachable!() };
+                let inside = f.seat_m + f.dir_to_region(Vec3::new(0.0, 0.3, 0.0));
+                let y = clear_height_m(inside, 0.1, &[o]);
+                let at = DVec3::new(inside.x, y, inside.z);
+                assert!(!o.holds(at, 0.1), "{:?} still held at {y}", f.kind);
+                assert!(y <= f.top_m() + 0.2 + 1e-6, "{:?} lifted to {y}", f.kind);
             }
         }
     }

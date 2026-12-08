@@ -1,7 +1,8 @@
 //! What the fly collides with low down (M4 design §5.5, plan Task 11): [`NearObstacles`], the
 //! trunks and boulders drawn near it, gathered from the placed plant tiles
 //! ([`crate::plants::tiles`]) and the region's rapids rocks ([`crate::boulders`]), and the
-//! buildings and hulls drawn near it ([`BoxObstacles`], M5 Task 11), as boxes.
+//! buildings and hulls drawn near it ([`BoxObstacles`], M5 Task 11), as boxes, and the voxel
+//! tier's rock drawn near it ([`RockObstacles`], voxel plan Task 4), as signed distances.
 //!
 //! **Only what is drawn and placed.** A tile still being placed, or placed but hidden (no
 //! longer needed, waiting in the cache), contributes nothing; nor does a plant past its class's
@@ -38,6 +39,7 @@ use crate::boulders::RegionBoulders;
 use crate::fly_camera::{FlyState, FlySystems};
 use crate::plants::tiles::{PlacedTile, PlantTiles};
 use crate::scatter::ScatterInstance;
+use crate::voxel::RockObstacles;
 
 /// Obstacles are kept within this far of the fly, along the ground (m).
 pub const OBSTACLE_REACH_M: f64 = 50.0;
@@ -251,7 +253,7 @@ fn fingerprint<'a>(
     tiles: impl Iterator<Item = &'a PlacedTile>,
     grid: Option<*const ()>,
     rocks: Option<*const ()>,
-    boxes: Option<*const ()>,
+    boxes: [Option<*const ()>; 2],
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -267,6 +269,13 @@ fn fingerprint<'a>(
     h.finish()
 }
 
+/// The obstacles other systems publish: moving hulls, airport aircraft and voxel rock.
+type OtherObstacles<'w> = (
+    Option<Res<'w, MovingObstacles>>,
+    Option<Res<'w, crate::airports::AirportObstacles>>,
+    Option<Res<'w, RockObstacles>>,
+);
+
 /// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
 /// changed (module docs); empties it with no fly or no tiles.
 fn update_near_obstacles(
@@ -274,10 +283,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     boxes: Option<Res<BoxObstacles>>,
-    (moving, aviation): (
-        Option<Res<MovingObstacles>>,
-        Option<Res<crate::airports::AirportObstacles>>,
-    ),
+    (moving, aviation, voxel): OtherObstacles,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -294,11 +300,15 @@ fn update_near_obstacles(
     let p = fly.pos_m;
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
     let box_set: &[Obstacle] = boxes.as_deref().map_or(&[], |b| &b.0);
+    let voxel_set: &[Obstacle] = voxel.as_deref().map_or(&[], |v| &v.0);
     let print = fingerprint(
         tiles.placed(),
         tiles.grid().map(|g| Arc::as_ptr(g).cast::<()>()),
         rocks.as_deref().map(|r| Arc::as_ptr(&r.rocks).cast::<()>()),
-        boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
+        [
+            boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
+            voxel.as_deref().map(|v| Arc::as_ptr(&v.0).cast::<()>()),
+        ],
         p.xz(),
     );
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
@@ -314,6 +324,13 @@ fn update_near_obstacles(
         .at
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
     if moved || print != build.fingerprint {
+        let shaped: Vec<Obstacle>;
+        let box_set = if voxel_set.is_empty() {
+            box_set
+        } else {
+            shaped = box_set.iter().chain(voxel_set).copied().collect();
+            &shaped[..]
+        };
         build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
         let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), p);
         if tops.0 != found {

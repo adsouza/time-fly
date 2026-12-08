@@ -142,7 +142,7 @@ struct ScatterVertexOutput {
     @location(4) local: vec2<f32>,
     // The instance's scale (a collar's: its boulder's radius, m).
     @location(5) @interpolate(flat) scale: f32,
-    // How much of the instance shows (1 but for field boulders, `field_fade`).
+    // How much of the instance shows (1 but for field boulders and capped looks, `field_fade`).
     @location(6) @interpolate(flat) fade: f32,
     @if(VISIBILITY_RANGE_DITHER)
     @location(7) @interpolate(flat) visibility_range_dither: i32,
@@ -230,7 +230,8 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     out.object = in.position * out.scale;
     out.object_normal = in.normal;
     out.fade = 1.0;
-    if field {
+    // Field boulders fade; so does any solid look with a cap (the voxel tier's rock in the sea).
+    if field || look.field.y > 0.0 {
         out.fade = field_fade(
             look.field,
             look.reach_radius,
