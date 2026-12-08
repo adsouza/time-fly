@@ -883,6 +883,11 @@ impl Crater {
         }
     }
 
+    /// Whether this record is a landmark's pad ([`Crater::pad`]).
+    pub fn is_pad(&self) -> bool {
+        self.depth_slope[3] == PAD_KIND
+    }
+
     /// Distance from the centre past which the record leaves the ground alone.
     /// A plug's wall fades out 260 m past its extent, which can lie beyond
     /// the usual 400 m margin (Shiprock); a pad reaches its corners and shoulder. Mirrored in

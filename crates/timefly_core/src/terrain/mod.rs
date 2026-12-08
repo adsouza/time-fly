@@ -63,11 +63,22 @@ pub const DRY_BELOW_M: f32 = -(NO_WATER_DROP_M as f32) / 2.0;
 /// So `h` is the inner field exactly for `a ≤ e0` and the apron (to f32 rounding) for `a ≥ e1`;
 /// beyond the apron it holds the apron's edge value.
 pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
+    height_with(grid, x_m, z_m, true)
+}
+
+/// [`blended_height_m`] without the landmark pads: the ground [`surface_normal`] lights, so a
+/// pad's bank is lit as the land it was cut from (`terrain_cdlod.wesl`'s `lit_height`).
+pub fn lit_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
+    height_with(grid, x_m, z_m, false)
+}
+
+fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
     let s = blend_weight(grid, x_m, z_m);
     let hi = sample_clamped(&grid.inner, x_m, z_m);
     let ha = sample_clamped(&grid.apron, x_m, z_m);
     grid.craters()
         .iter()
+        .filter(|c| pads || !c.is_pad())
         .fold(hi + (ha - hi) * s, |height, crater| {
             crater.height(x_m as f32, z_m as f32, height)
         })
@@ -340,23 +351,29 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 /// Exact formula (mirrored by `terrain_normal` in `terrain_cdlod.wesl`):
 /// - `e` is 8 m around a small crater. Else it is one texel of the field that dominates at `(x, z)`: the inner spacing where
 ///   `max(|x|, |z|) < e1` (the blend's end), the apron spacing elsewhere;
-/// - `west, east, north, south` are [`blended_height_m`] at `(x ∓ e, z)` and `(x, z ∓ e)`;
+/// - `west, east, north, south` are [`lit_height_m`] at `(x ∓ e, z)` and `(x, z ∓ e)`: the
+///   ground without the landmark pads, so a pad's bank is lit as the land it was cut from and
+///   never reads as a dark band (Giza from above); a pad alone never takes `e` to 8 m;
 /// - `(dx, dz) = (x, z) − camera_xz`, in f32;
 /// - `n = normalize(west − east + 2e·dx/R, 2e, north − south + 2e·dz/R)`: central differences
 ///   of `h − (dx² + dz²) / 2R`, whose slope is `−d/R` along the line from the camera.
 pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64) -> [f32; 3] {
     let e1 = grid.inner.size_m / 2.0;
-    let e = if grid.craters().iter().any(|c| c.near(x_m, z_m, 0.)) {
+    let e = if grid
+        .craters()
+        .iter()
+        .any(|c| !c.is_pad() && c.near(x_m, z_m, 0.))
+    {
         8.
     } else if x_m.abs().max(z_m.abs()) < e1 {
         grid.inner.spacing_m()
     } else {
         grid.apron.spacing_m()
     };
-    let west = blended_height_m(grid, x_m - e, z_m);
-    let east = blended_height_m(grid, x_m + e, z_m);
-    let north = blended_height_m(grid, x_m, z_m - e);
-    let south = blended_height_m(grid, x_m, z_m + e);
+    let west = lit_height_m(grid, x_m - e, z_m);
+    let east = lit_height_m(grid, x_m + e, z_m);
+    let north = lit_height_m(grid, x_m, z_m - e);
+    let south = lit_height_m(grid, x_m, z_m + e);
     let (e, r) = (e as f32, EARTH_RADIUS_M as f32);
     let dx = (x_m - camera_xz[0]) as f32;
     let dz = (z_m - camera_xz[1]) as f32;

@@ -47,7 +47,7 @@
 import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
-    grid_index_of, origin_cells, terrain_normal, to_local,
+    grid_index_of, lit_height, origin_cells, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -413,14 +413,15 @@ fn shore_near(params: TerrainParams, xz: vec2<f32>) -> bool {
 
 // How much of the fields stays at xz on the sea's shore (`parcels::sea_margin`): a smoothstep
 // over FIELD_SEA_CLEARANCE_M of the lowest blended ground at xz and FIELD_SEA_PROBE_M east,
-// west, north and south of it.
+// west, north and south of it. The landmark pads are left out (`lit_height`): they stand on dry
+// ground, never on the shore, and the five taps then skip their records.
 fn field_sea_margin(params: TerrainParams, xz: vec2<f32>) -> f32 {
     let r = FIELD_SEA_PROBE_M;
-    var low = blended_height(inner_height, apron_height, params, xz);
-    low = min(low, blended_height(inner_height, apron_height, params, xz + vec2<f32>(r, 0.0)));
-    low = min(low, blended_height(inner_height, apron_height, params, xz - vec2<f32>(r, 0.0)));
-    low = min(low, blended_height(inner_height, apron_height, params, xz + vec2<f32>(0.0, r)));
-    low = min(low, blended_height(inner_height, apron_height, params, xz - vec2<f32>(0.0, r)));
+    var low = lit_height(inner_height, apron_height, params, xz);
+    low = min(low, lit_height(inner_height, apron_height, params, xz + vec2<f32>(r, 0.0)));
+    low = min(low, lit_height(inner_height, apron_height, params, xz - vec2<f32>(r, 0.0)));
+    low = min(low, lit_height(inner_height, apron_height, params, xz + vec2<f32>(0.0, r)));
+    low = min(low, lit_height(inner_height, apron_height, params, xz - vec2<f32>(0.0, r)));
     return smoothstep(FIELD_SEA_CLEARANCE_M.x, FIELD_SEA_CLEARANCE_M.y, low);
 }
 
