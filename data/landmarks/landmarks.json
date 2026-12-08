@@ -787,7 +787,21 @@
             "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/conservation/ (the trilithon collapsed in 1797; an outer-circle stone fell in 1900; in 1958-59 the fallen trilithon was re-erected and an outer upright and lintel put back; an outer stone fell in 1963 and was re-erected in 1964)"
           ]
         }
-      ]
+      ],
+      "precinct": {
+        "anchor": [
+          51.178844,
+          -1.826189
+        ],
+        "rect": [
+          800.0,
+          700.0
+        ],
+        "yaw_deg": 49.9,
+        "sources": [
+          "Schematic (builder's estimate): open downland round the circle, 800 m along the solstice axis by 700 m across, the earthwork and the Avenue's first stretch inside it; the land round the stones was sheep pasture on Salisbury Plain for centuries and is grassland again today (https://en.wikipedia.org/wiki/Stonehenge,_Avebury_and_Associated_Sites; the National Trust returned the surrounding arable to grass from 2000)"
+        ]
+      }
     }
   ]
 }

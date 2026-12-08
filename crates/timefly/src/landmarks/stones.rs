@@ -18,10 +18,18 @@ use crate::geometry::Builder;
 const SARSEN: [u8; 3] = [150, 146, 134];
 /// The bluestones: dolerite and rhyolite, darker and cooler.
 const BLUESTONE: [u8; 3] = [104, 108, 112];
-/// The bank's turf.
-const TURF: [u8; 3] = [96, 118, 62];
-/// The ditch's deeper, damper turf.
-const DITCH: [u8; 3] = [74, 94, 50];
+/// The bank's turf: the downland's own dull grass (the renders' grass reads about 78, 85, 42
+/// under the sun; a lit bank face reads brighter, so the base sits a shade under it).
+const TURF: [u8; 3] = [86, 94, 67];
+/// The ditch's deeper, damper turf, a shade darker than the bank.
+const DITCH: [u8; 3] = [66, 74, 50];
+/// How far the bank's foot and the ditch band stand above the pad (m), and how far the bank's
+/// skirt reaches below it, so that neither sinks where the ground under them is not quite level.
+const BANK_LIFT_M: f32 = 0.25;
+const DITCH_LIFT_M: f32 = 0.2;
+const SKIRT_M: f32 = 1.0;
+/// A collider whose top rises past this (m) stands; a lying stone keeps clear of it.
+const STANDS_ABOVE_M: f32 = 1.3;
 
 /// The sarsen circle's radius (m) to the stones' centres: about 33 m across their outer faces
 /// (30 m inside), uprights 1.1 m thick.
@@ -70,6 +78,13 @@ const RUIN_FALLEN_LINTELS: [u32; 3] = [107, 112, 120];
 /// Altar Stone, and 59 (in three) with 160.
 const RUIN_FALLEN_TRILITHON: [u32; 4] = [55, 156, 59, 160];
 
+/// The standing stones are placed before the fallen ones, which keep clear of them.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Pass {
+    Standing,
+    Lying,
+}
+
 /// Which stones a stage shows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stones {
@@ -107,12 +122,16 @@ pub fn stone_circle(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         Stones::Complete => true,
         _ => !fallen.contains(&n),
     };
-    sarsen_circle(&mut m, stones, &up, &fallen, lod);
-    trilithons(&mut m, stones, &up, lod);
-    if lod != Lod::Far {
-        bluestones(&mut m, stones, lod);
+    // Every standing stone first, then the fallen ones, each laid where it clears the
+    // standing stones ([`lie`]).
+    for pass in [Pass::Standing, Pass::Lying] {
+        sarsen_circle(&mut m, pass, stones, &up, &fallen, lod);
+        trilithons(&mut m, pass, stones, &up, lod);
+        if lod != Lod::Far {
+            bluestones(&mut m, pass, stones, lod);
+        }
+        outliers(&mut m, pass, stones);
     }
-    outliers(&mut m, stones);
     Some(m)
 }
 
@@ -196,14 +215,46 @@ fn stand(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, facing: Vec3, size: V
     );
 }
 
-/// A stone lying on the ground at `at`, its length along `along`.
+/// A stone lying on the ground at `at`, its length along `along`: moved along its length or
+/// to either side, a metre and a half at a time, until it clears every standing stone placed
+/// so far, or left out where it can't (a stone down in a crowded spot is gone).
 fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3) {
     // Lying on its broad face: its height runs along the ground, its thickness up.
     let along = (along * Vec3::new(1.0, 0.0, 1.0)).normalize();
     let side = along.cross(Vec3::Y);
     let rot = Quat::from_rotation_y(0.2 * wobble(n, 5))
         * Quat::from_mat3(&Mat3::from_cols(side, along, Vec3::Y));
-    let base = at - rot * Vec3::Y * size.y / 2.0 + Vec3::Y * size.z / 2.0;
+    let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
+    // Anything that rises past a lying stone's top: uprights, lintels on them, the Heel Stone.
+    let standing: Vec<_> = m
+        .colliders
+        .iter()
+        .filter(|c| c.centre.y + c.half.y > STANDS_ABOVE_M)
+        .copied()
+        .collect();
+    let clear = |at: Vec3| {
+        (0..=8).all(|i| {
+            (-1..=1).all(|j| {
+                let p = at
+                    + length_dir * size.y * (i as f32 / 8.0 - 0.5)
+                    + width_dir * size.x * 0.5 * j as f32;
+                standing.iter().all(|c| {
+                    let d = (p - c.centre).abs();
+                    d.x > c.half.x + 0.15 || d.z > c.half.z + 0.15
+                })
+            })
+        })
+    };
+    let shifts = [0.0, 1.5, -1.5, 3.0, -3.0];
+    let Some(at) = shifts
+        .iter()
+        .flat_map(|&a| shifts.iter().map(move |&b| (a, b)))
+        .map(|(a, b)| at + length_dir * a + width_dir * b)
+        .find(|&p| clear(p))
+    else {
+        return;
+    };
+    let base = at - length_dir * size.y / 2.0 + Vec3::Y * size.z / 2.0;
     block(m.part(shade(colour, n)), base, rot, size, 0.9);
     m.collide(
         at + Vec3::Y * size.z / 2.0,
@@ -237,23 +288,26 @@ fn earthwork(m: &mut Model, bank: f32, lod: Lod) {
         a.abs() < 5.0 / DITCH_OUTER_M
     };
     let b = m.smooth_part(TURF);
+    let (foot, top, below) = (BANK_LIFT_M, BANK_LIFT_M + bank, -SKIRT_M);
+    let outer = inner + BANK_WIDTH_M;
     for k in (0..segments).filter(|&k| !gap(k)) {
         let j = k + 1;
-        // Inner slope up to the crest, outer slope down: two quads facing up and out, open
-        // beneath.
-        let [a0, a1] = [ring(inner, 0.0, k), ring(inner, 0.0, j)];
-        let [c0, c1] = [ring(crest, bank, k), ring(crest, bank, j)];
-        let [o0, o1] = [
-            ring(inner + BANK_WIDTH_M, 0.0, k),
-            ring(inner + BANK_WIDTH_M, 0.0, j),
-        ];
+        // Inner slope up to the crest, outer slope down: two quads facing up and out, and a
+        // skirt below each foot facing in and out, open beneath.
+        let [s0, s1] = [ring(inner, below, k), ring(inner, below, j)];
+        let [a0, a1] = [ring(inner, foot, k), ring(inner, foot, j)];
+        let [c0, c1] = [ring(crest, top, k), ring(crest, top, j)];
+        let [o0, o1] = [ring(outer, foot, k), ring(outer, foot, j)];
+        let [t0, t1] = [ring(outer, below, k), ring(outer, below, j)];
+        b.add(&[s0, s1, a1, a0], &[[0, 1, 2], [0, 2, 3]]);
         b.add(&[a0, a1, c1, c0], &[[0, 1, 2], [0, 2, 3]]);
         b.add(&[c0, c1, o1, o0], &[[0, 1, 2], [0, 2, 3]]);
+        b.add(&[o0, o1, t1, t0], &[[0, 1, 2], [0, 2, 3]]);
     }
     let d = m.part(DITCH);
     for k in (0..segments).filter(|&k| !gap(k)) {
         let j = k + 1;
-        let lift = 0.04;
+        let lift = DITCH_LIFT_M;
         let p = [
             ring(DITCH_OUTER_M - DITCH_WIDTH_M, lift, k),
             ring(DITCH_OUTER_M - DITCH_WIDTH_M, lift, j),
@@ -263,7 +317,7 @@ fn earthwork(m: &mut Model, bank: f32, lod: Lod) {
         d.add(&p, &[[0, 1, 2], [0, 2, 3]]);
     }
     for k in (0..12).filter(|&k| !gap(k * segments / 12)) {
-        let at = ring(crest, bank / 2.0, k * segments / 12);
+        let at = ring(crest, BANK_LIFT_M + bank / 2.0, k * segments / 12);
         m.collide(at, Vec3::new(BANK_WIDTH_M, bank.max(0.2), BANK_WIDTH_M));
     }
 }
@@ -275,6 +329,7 @@ fn upright_bearing(k: u32) -> f32 {
 
 fn sarsen_circle(
     m: &mut Model,
+    pass: Pass,
     stones: Stones,
     up: &impl Fn(u32) -> bool,
     fallen: &[u32],
@@ -295,21 +350,25 @@ fn sarsen_circle(
         let at = dir * SARSEN_RADIUS_M;
         let across = Vec3::new(-dir.z, 0.0, dir.x);
         if standing(k) {
-            stand(m, SARSEN, k, at, across, size(k), lod);
+            if pass == Pass::Standing {
+                stand(m, SARSEN, k, at, across, size(k), lod);
+            }
         } else if !complete
             && (RUIN_FALLEN_UPRIGHTS.contains(&k)
                 || (RUIN_UPRIGHTS.contains(&k) && fallen.contains(&k)))
         {
             // Fallen outward, as most did.
             let out = dir * (size(k).y / 2.0 + 0.6);
-            lie(
-                m,
-                SARSEN,
-                k,
-                at + out,
-                dir + across * 0.15 * wobble(k, 6),
-                size(k),
-            );
+            if pass == Pass::Lying {
+                lie(
+                    m,
+                    SARSEN,
+                    k,
+                    at + out,
+                    dir + across * 0.15 * wobble(k, 6),
+                    size(k),
+                );
+            }
         }
     }
     for k in 1..=30u32 {
@@ -327,15 +386,17 @@ fn sarsen_circle(
             let top = size(k).y.min(size(next).y);
             let rot = yaw_to(along);
             let length = along.length() + 0.9;
-            m.part(shade(SARSEN, n)).cuboid(
-                mid + Vec3::Y * (top + LINTEL_M.y / 2.0),
-                Vec3::new(length, LINTEL_M.y, LINTEL_M.x),
-                rot,
-            );
-            m.collide(
-                mid + Vec3::Y * (top + LINTEL_M.y / 2.0),
-                Vec3::new(length, LINTEL_M.y, length),
-            );
+            if pass == Pass::Standing {
+                m.part(shade(SARSEN, n)).cuboid(
+                    mid + Vec3::Y * (top + LINTEL_M.y / 2.0),
+                    Vec3::new(length, LINTEL_M.y, LINTEL_M.x),
+                    rot,
+                );
+                m.collide(
+                    mid + Vec3::Y * (top + LINTEL_M.y / 2.0),
+                    Vec3::new(length, LINTEL_M.y, length),
+                );
+            }
         } else if !complete
             && lod != Lod::Far
             && (RUIN_FALLEN_LINTELS.contains(&n)
@@ -344,19 +405,21 @@ fn sarsen_circle(
             let dir = mid.normalize();
             let at = mid * (1.0 + 2.5 / SARSEN_RADIUS_M);
             let along = Vec3::new(-dir.z, 0.0, dir.x);
-            lie(
-                m,
-                SARSEN,
-                n,
-                at,
-                along,
-                Vec3::new(LINTEL_M.x, 3.2, LINTEL_M.y),
-            );
+            if pass == Pass::Lying {
+                lie(
+                    m,
+                    SARSEN,
+                    n,
+                    at,
+                    along,
+                    Vec3::new(LINTEL_M.x, 3.2, LINTEL_M.y),
+                );
+            }
         }
     }
 }
 
-fn trilithons(m: &mut Model, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod) {
+fn trilithons(m: &mut Model, pass: Pass, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod) {
     let complete = stones == Stones::Complete;
     let centre = Vec3::X * HORSESHOE_CENTRE_M;
     let gap = 0.35;
@@ -373,15 +436,17 @@ fn trilithons(m: &mut Model, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod
             let down = !complete && (RUIN_FALLEN_TRILITHON.contains(&n) || !up(n));
             if !down {
                 standing[i] = true;
-                stand(
-                    m,
-                    SARSEN,
-                    n,
-                    at,
-                    across,
-                    Vec3::new(upright.x, height, upright.y),
-                    lod,
-                );
+                if pass == Pass::Standing {
+                    stand(
+                        m,
+                        SARSEN,
+                        n,
+                        at,
+                        across,
+                        Vec3::new(upright.x, height, upright.y),
+                        lod,
+                    );
+                }
             } else {
                 // Fallen inward across the horseshoe, broken where the record says so.
                 let pieces = match n {
@@ -393,14 +458,16 @@ fn trilithons(m: &mut Model, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod
                 let length = height / pieces as f32;
                 for p in 0..pieces {
                     let at = at + inward * (length * (p as f32 + 0.5) + 0.8 * p as f32 + 0.6);
-                    lie(
-                        m,
-                        SARSEN,
-                        n * 10 + p,
-                        at,
-                        inward + across * 0.2 * wobble(n, p),
-                        Vec3::new(upright.x, length, upright.y),
-                    );
+                    if pass == Pass::Lying {
+                        lie(
+                            m,
+                            SARSEN,
+                            n * 10 + p,
+                            at,
+                            inward + across * 0.2 * wobble(n, p),
+                            Vec3::new(upright.x, length, upright.y),
+                        );
+                    }
                 }
             }
         }
@@ -408,13 +475,15 @@ fn trilithons(m: &mut Model, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod
         let span = 2.0 * upright.x + gap + 0.4;
         if lintel_up && standing == [true, true] {
             let rot = yaw_to(across);
-            m.part(shade(SARSEN, lintel)).cuboid(
-                mid + Vec3::Y * (height + 0.55),
-                Vec3::new(span, 1.1, 1.0),
-                rot,
-            );
-            m.collide(mid + Vec3::Y * (height + 0.55), Vec3::new(span, 1.1, span));
-        } else if !complete && lod != Lod::Far {
+            if pass == Pass::Standing {
+                m.part(shade(SARSEN, lintel)).cuboid(
+                    mid + Vec3::Y * (height + 0.55),
+                    Vec3::new(span, 1.1, 1.0),
+                    rot,
+                );
+                m.collide(mid + Vec3::Y * (height + 0.55), Vec3::new(span, 1.1, span));
+            }
+        } else if !complete && lod != Lod::Far && pass == Pass::Lying {
             lie(
                 m,
                 SARSEN,
@@ -431,7 +500,7 @@ fn trilithons(m: &mut Model, stones: Stones, up: &impl Fn(u32) -> bool, lod: Lod
 /// horseshoe of 19 inside the trilithons. In the ruin six of the circle stand and about a dozen
 /// lie, and 14 of the horseshoe remain (the record names no single stone of them: a steady
 /// hash picks which).
-fn bluestones(m: &mut Model, stones: Stones, lod: Lod) {
+fn bluestones(m: &mut Model, pass: Pass, stones: Stones, lod: Lod) {
     let complete = stones == Stones::Complete;
     let size = Vec3::new(1.1, 2.0, 0.8);
     for i in 0..60u32 {
@@ -446,8 +515,10 @@ fn bluestones(m: &mut Model, stones: Stones, lod: Lod) {
         let across = Vec3::new(-dir.z, 0.0, dir.x);
         let pick = (wobble(n, 7) + 1.0) / 2.0;
         if complete || pick < 0.1 {
-            stand(m, BLUESTONE, n, at, across, size, lod);
-        } else if pick < 0.3 {
+            if pass == Pass::Standing {
+                stand(m, BLUESTONE, n, at, across, size, lod);
+            }
+        } else if pick < 0.3 && pass == Pass::Lying {
             lie(
                 m,
                 BLUESTONE,
@@ -468,7 +539,7 @@ fn bluestones(m: &mut Model, stones: Stones, lod: Lod) {
         // Rising to the south-west, as the trilithons do.
         let height = 1.8 + 0.6 * (1.0 - (deg - 180.0).abs() / 120.0);
         let keep = complete || (wobble(n, 9) + 1.0) / 2.0 < 0.74;
-        if keep {
+        if keep && pass == Pass::Standing {
             stand(
                 m,
                 BLUESTONE,
@@ -485,34 +556,42 @@ fn bluestones(m: &mut Model, stones: Stones, lod: Lod) {
 /// The Heel Stone out on the axis, leaning in, and the Slaughter Stone at the earthwork's
 /// entrance: raised with the sarsens, the Slaughter Stone lying in the ruin; and the Altar
 /// Stone under the fallen Great Trilithon.
-fn outliers(m: &mut Model, stones: Stones) {
+fn outliers(m: &mut Model, pass: Pass, stones: Stones) {
     let at = Vec3::X * HEEL_M;
     let lean = Quat::from_rotation_z(HEEL_LEAN_DEG.to_radians());
-    block(
-        m.part(shade(SARSEN, 96)),
-        at,
-        lean,
-        Vec3::new(2.4, HEEL_HEIGHT_M / HEEL_LEAN_DEG.to_radians().cos(), 2.1),
-        0.7,
-    );
-    m.collide(
-        at + Vec3::Y * HEEL_HEIGHT_M / 2.0,
-        Vec3::new(2.6, HEEL_HEIGHT_M, 2.6),
-    );
+    if pass == Pass::Standing {
+        block(
+            m.part(shade(SARSEN, 96)),
+            at,
+            lean,
+            Vec3::new(2.4, HEEL_HEIGHT_M / HEEL_LEAN_DEG.to_radians().cos(), 2.1),
+            0.7,
+        );
+        m.collide(
+            at + Vec3::Y * HEEL_HEIGHT_M / 2.0,
+            Vec3::new(2.6, HEEL_HEIGHT_M, 2.6),
+        );
+    }
     let slaughter = Vec3::new(DITCH_OUTER_M - DITCH_WIDTH_M - 3.0, 0.0, -3.0);
     let size = Vec3::new(2.1, 6.4, 0.8);
     if stones == Stones::Complete {
-        stand(m, SARSEN, 95, slaughter, Vec3::Z, size, Lod::Mid);
+        if pass == Pass::Standing {
+            stand(m, SARSEN, 95, slaughter, Vec3::Z, size, Lod::Mid);
+        }
     } else {
-        lie(m, SARSEN, 95, slaughter, Vec3::X, size);
-        lie(
-            m,
-            BLUESTONE,
-            80,
-            Vec3::new(HORSESHOE_CENTRE_M - 4.2, 0.0, 0.6),
-            Vec3::Z,
-            Vec3::new(1.0, 4.9, 0.5),
-        );
+        if pass == Pass::Lying {
+            lie(m, SARSEN, 95, slaughter, Vec3::X, size);
+        }
+        if pass == Pass::Lying {
+            lie(
+                m,
+                BLUESTONE,
+                80,
+                Vec3::new(HORSESHOE_CENTRE_M - 4.2, 0.0, 0.6),
+                Vec3::Z,
+                Vec3::new(1.0, 4.9, 0.5),
+            );
+        }
     }
 }
 
@@ -588,16 +667,49 @@ mod tests {
     }
 
     #[test]
+    fn fallen_stones_lie_clear_of_standing_ones() {
+        for fallen in [&[][..], &[57, 58, 158], &[57, 58, 158, 22, 122]] {
+            let m = stone_circle(&params("ruined", fallen), Lod::Full).unwrap();
+            let (standing, lying): (Vec<&crate::landmarks::models::Collider>, Vec<_>) = m
+                .colliders
+                .iter()
+                .filter(|c| c.centre.distance(Vec3::ZERO) < HEEL_M + 5.0 && c.half.x < 5.0)
+                .partition(|c| c.centre.y + c.half.y > STANDS_ABOVE_M);
+            assert!(lying.len() > 10, "{fallen:?}: {} lying", lying.len());
+            for l in &lying {
+                for s in &standing {
+                    let d = (l.centre - s.centre).abs();
+                    // A lying stone's collider is a loose square round it; its footprint
+                    // proper (half the square) must stay off every standing stone.
+                    let overlap =
+                        d.x < s.half.x + l.half.x / 2.0 && d.z < s.half.z + l.half.z / 2.0;
+                    assert!(!overlap, "{fallen:?}: {l:?} lies through {s:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn the_earthwork_alone_is_a_low_ring_open_on_the_axis() {
         let m = stone_circle(&params("none", &[]), Lod::Full).unwrap();
         let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
-        assert!((top - 0.6).abs() < 1e-4);
+        assert!((top - (BANK_LIFT_M + 0.6)).abs() < 1e-4);
         // Nothing within 4 m either side of the axis where it crosses the bank.
         assert!(!m.triangles().flatten().any(|p| {
             p.z.abs() < 2.0 && p.x > DITCH_OUTER_M - DITCH_WIDTH_M - BANK_WIDTH_M - 1.0
         }));
         assert!(!m.colliders.is_empty());
-        // Its faces turn up.
-        assert!(m.triangles().all(|[a, b, c]| (b - a).cross(c - a).y > 0.0));
+        // Its faces turn up, and its skirts face away from the bank's crest.
+        let crest = DITCH_OUTER_M - DITCH_WIDTH_M - BANK_WIDTH_M / 2.0;
+        assert!(m.triangles().all(|[a, b, c]| {
+            let n = (b - a).cross(c - a);
+            let mid = (a + b + c) / 3.0;
+            let out =
+                Vec3::new(mid.x, 0.0, mid.z).normalize() * (mid.xz().length() - crest).signum();
+            n.y > 0.0 || (n.y.abs() < 1e-4 && n.dot(out) > 0.0)
+        }));
+        // Every skirt reaches below the pad.
+        let low = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::min);
+        assert!((low + SKIRT_M).abs() < 1e-4);
     }
 }
