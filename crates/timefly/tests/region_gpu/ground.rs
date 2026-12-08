@@ -740,13 +740,24 @@ const NORMAL_TOLERANCE: f32 = 2.0e-4;
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_normal_matches_rust() {
-    let center = geo_to_render(latlon_to_geo(46.5, 10.0));
-    let grid = RegionGrid {
+    use timefly_core::terrain::lit_height_m;
+    // Giza, with its landmark pads laid as the region build lays them. The normal lights a pad
+    // as the land it was cut from and a pad alone never shortens its step to 8 m; a grid with
+    // no pad reaches neither rule, on either side.
+    let center = geo_to_render(latlon_to_geo(29.9792, 31.1342));
+    let mut grid = RegionGrid {
         spec: RegionSpec::new(center, YearsBp(0.0), 1),
         inner: rough_field(REGION_RES, REGION_SIZE_M, 3),
         apron: rough_field(APRON_RES, APRON_SIZE_M, 4),
         boulders: Vec::new(),
     };
+    timefly_core::works::grade(&mut grid);
+    let pads = grid.craters().to_vec();
+    assert!(
+        pads.len() >= 5 && pads.iter().all(|c| c.is_pad()),
+        "{} ground features at Giza",
+        pads.len()
+    );
     let settings = LodSettings::region();
     let camera = Vec3::new(-20_000.0, 3_000.0, 35_000.0);
 
@@ -758,6 +769,18 @@ fn wesl_normal_matches_rust() {
         let x = (rng.unit() * 2.0 - 1.0) * reach;
         let z = (rng.unit() * 2.0 - 1.0) * reach;
         queries.push([x.clamp(-1.19e6, 1.19e6), z.clamp(-1.19e6, 1.19e6), 0.0, 0.0]);
+    }
+    // Round every pad: half inside its reach, on it and across its bank; half out to where a
+    // tap one texel away reaches back onto it.
+    let texel = grid.inner.spacing_m();
+    for pad in &pads {
+        let [cx, cz, ..] = pad.center_radius_rim;
+        for k in 0..64 {
+            let span = pad.reach() + [0.0, 1.5 * texel as f32][k % 2];
+            let x = cx + (rng.unit() * 2.0 - 1.0) * span;
+            let z = cz + (rng.unit() * 2.0 - 1.0) * span;
+            queries.push([x, z, 0.0, 0.0]);
+        }
     }
 
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
@@ -884,6 +907,9 @@ fn wesl_normal_matches_rust() {
         let origin = render_origin(at);
         let got = run(&origin);
         let (mut worst, mut worst_tilt_deg, mut moved) = (0.0f32, 0.0f64, 0);
+        // Queries inside a pad's reach, where a pad must not shorten the step, and queries one
+        // of whose taps reads ground a pad has moved, which the normal must not see.
+        let (mut in_reach, mut tapped) = (0, 0);
         for (q, (g, local)) in queries.iter().zip(&got) {
             if at == [0.0, 0.0] {
                 assert_eq!(*local, [q[0], q[1]]);
@@ -897,12 +923,20 @@ fn wesl_normal_matches_rust() {
                     "to_local gave {local:?} for {q:?} from {at:?}"
                 );
             }
-            let want = surface_normal(
-                &grid,
-                [f64::from(camera.x), f64::from(camera.z)],
-                f64::from(local[0]),
-                f64::from(local[1]),
+            let (x, z) = (f64::from(local[0]), f64::from(local[1]));
+            in_reach += usize::from(pads.iter().any(|pad| {
+                let [cx, cz, ..] = pad.center_radius_rim;
+                (local[0] - cx).abs().max((local[1] - cz).abs()) <= pad.reach()
+            }));
+            tapped += usize::from(
+                [(-texel, 0.0), (texel, 0.0), (0.0, -texel), (0.0, texel)]
+                    .iter()
+                    .any(|(dx, dz)| {
+                        blended_height_m(&grid, x + dx, z + dz)
+                            != lit_height_m(&grid, x + dx, z + dz)
+                    }),
             );
+            let want = surface_normal(&grid, [f64::from(camera.x), f64::from(camera.z)], x, z);
             for c in 0..3 {
                 let diff = (g[c] - want[c]).abs();
                 worst = worst.max(diff);
@@ -921,10 +955,15 @@ fn wesl_normal_matches_rust() {
         }
         println!(
             "{} normals from origin {at:?}: worst component diff {worst:.2e}; largest curvature \
-             tilt checked {worst_tilt_deg:.1} deg; {moved} looked up an ulp off the query",
+             tilt checked {worst_tilt_deg:.1} deg; {moved} looked up an ulp off the query; \
+             {in_reach} inside a pad's reach, {tapped} with a tap on a pad's ground",
             queries.len()
         );
         assert!(worst_tilt_deg > 10.0);
+        assert!(
+            in_reach >= 100 && tapped >= 100,
+            "{in_reach} in reach, {tapped} tapped"
+        );
     }
 }
 

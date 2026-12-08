@@ -12,6 +12,7 @@ use super::{Work, Works};
 use crate::aviation;
 use crate::landmarks::{GroundKind, Placed};
 use crate::region::grid::{Field, RegionGrid};
+use crate::region::volcano::Crater;
 use bevy_math::DVec2;
 
 /// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
@@ -20,11 +21,66 @@ const MAX_GRADED_STEP_M: f64 = 320.0;
 /// The fewest texels a pad spans on its shorter side to be graded into the grid; smaller pads
 /// are the analytic ground features' (D4).
 pub const GRID_PAD_TEXELS: f64 = 2.0;
+/// The steepest mean grade (rise over run) of a pad's shoulder where it meets the land: the
+/// smoothstep's steepest point is 1.5 times this, about 7°. A steeper bank, cut into rising
+/// ground, faces away from the sun and reads from above as a dark band beside the footprint
+/// (Giza's pyramids, west and south).
+pub const SHOULDER_GRADE: f64 = 1.0 / 12.0;
+/// The widest (m) a shoulder grows to meet the land at [`SHOULDER_GRADE`].
+pub const MAX_SHOULDER_M: f64 = 160.0;
 
-/// Grade the region's works into its inner field.
+/// Grade the region's works into its inner field, and lay the analytic pads of the landmarks
+/// too small for the grid among its ground features.
 pub fn grade(grid: &mut RegionGrid) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
+    let pads = analytic_pads(&grid.inner, &works);
+    grid.inner.crater.extend(pads);
+}
+
+/// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,
+/// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
+/// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
+/// river or open water is left out, as the grid grade leaves those texels.
+pub fn analytic_pads(f: &Field, works: &Works) -> Vec<Crater> {
+    let step = step_m(f);
+    if step > MAX_GRADED_STEP_M {
+        return Vec::new();
+    }
+    works
+        .landmarks()
+        .filter_map(Pad::of)
+        .filter(|pad| !pad.grid_graded(step))
+        .filter_map(|pad| {
+            let wet = texel(f, pad.centre).is_none_or(|i| !dry(f, i));
+            let height = match pad.height_m {
+                _ if wet => None,
+                Some(h) => Some(h as f32),
+                None => pad.mean_ground(f),
+            }?;
+            Some(Crater::pad(
+                [pad.centre.x as f32, pad.centre.y as f32],
+                [pad.half.x as f32, pad.half.y as f32],
+                pad.axis.y.atan2(pad.axis.x) as f32,
+                height,
+                pad.shoulder_for(f, f64::from(height)) as f32,
+            ))
+        })
+        .collect()
+}
+
+/// The index of the texel nearest region-local `p`, if it lies on the field.
+fn texel(f: &Field, p: DVec2) -> Option<usize> {
+    let (step, last) = (step_m(f), f64::from(f.res() - 1));
+    let at = |v: f64| {
+        let t = ((v + f.size_m / 2.0) / step).round();
+        (0.0..=last).contains(&t).then_some(t as usize)
+    };
+    Some(at(p.y)? * f.res() as usize + at(p.x)?)
+}
+
+fn dry(f: &Field, i: usize) -> bool {
+    !f.is_river(i) && f.elevation_m()[i] > f.water_level_m()[i]
 }
 
 /// Grade `works` into `f`, strips first, in the order given.
@@ -81,6 +137,56 @@ impl Pad {
         2.0 * self.half.min_element() >= GRID_PAD_TEXELS * step
     }
 
+    /// The mean bilinear ground (m) over a 5 × 5 lattice spanning the footprint, or `None` if
+    /// it lies off the field.
+    pub fn mean_ground(&self, f: &Field) -> Option<f32> {
+        let steps = [-1.0, -0.5, 0.0, 0.5, 1.0];
+        let mut sum = 0.0f64;
+        for u in steps {
+            for v in steps {
+                let p = self.centre
+                    + self.axis * (u * self.half.x)
+                    + self.axis.perp() * (v * self.half.y);
+                sum += f64::from(f.height_at(p.x, p.y)?);
+            }
+        }
+        Some((sum / 25.0) as f32)
+    }
+
+    /// The shoulder (m) over which the pad at `height` meets the land round it no steeper than
+    /// [`SHOULDER_GRADE`]: the table's, widened by the largest step between `height` and the
+    /// ground where the bank ends, up to [`MAX_SHOULDER_M`]. The ground is read twice, at the
+    /// table's shoulder and again where the widened bank ends.
+    pub fn shoulder_for(&self, f: &Field, height: f64) -> f64 {
+        let mut shoulder = self.shoulder_m;
+        for _ in 0..2 {
+            let step = self
+                .ring(shoulder)
+                .filter_map(|p| f.height_at(p.x, p.y))
+                .fold(0.0f64, |m, g| m.max((f64::from(g) - height).abs()));
+            shoulder = shoulder.max((step / SHOULDER_GRADE).min(MAX_SHOULDER_M));
+        }
+        shoulder
+    }
+
+    /// Points `out` m outside the footprint, nine along each side.
+    fn ring(&self, out: f64) -> impl Iterator<Item = DVec2> + '_ {
+        let grown = self.half + out;
+        [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)]
+            .into_iter()
+            .flat_map(move |(a, c)| {
+                (0..9).map(move |k| {
+                    let s = f64::from(k) / 4.0 - 1.0;
+                    let (u, v) = if a == 0.0 {
+                        (s * self.half.x, c * grown.y)
+                    } else {
+                        (a * grown.x, s * self.half.y)
+                    };
+                    self.centre + self.axis * u + self.axis.perp() * v
+                })
+            })
+    }
+
     /// How far outside the footprint (m) region-local `p` lies; 0 inside.
     pub fn outside(&self, p: DVec2) -> f64 {
         let d = p - self.centre;
@@ -89,20 +195,18 @@ impl Pad {
     }
 }
 
-/// Flatten `pad`'s footprint to its height and feather it out over its shoulder plus a texel,
-/// so the blend shows at the grid's resolution. Without a surveyed height, the mean of the dry
+/// Flatten `pad`'s footprint to its height and feather it out over its shoulder
+/// ([`Pad::shoulder_for`]) plus a texel, so the blend shows at the grid's resolution. Without a surveyed height, the mean of the dry
 /// ground inside the footprint decides. Trees inside the footprint go; rivers and water stay.
 pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
     let n = f.res() as usize;
-    let feather = pad.shoulder_m + step;
-    let reach = pad.half.length() + feather;
+    let reach = pad.half.length() + MAX_SHOULDER_M.max(pad.shoulder_m) + step;
     let size = f.size_m;
     let idx = |v: f64| ((v + size / 2.0) / step).clamp(0.0, (n - 1) as f64) as usize;
     let (lo, hi) = (pad.centre - reach, pad.centre + reach);
     let texels = || {
         (idx(lo.y)..=idx(hi.y)).flat_map(move |row| (idx(lo.x)..=idx(hi.x)).map(move |c| (row, c)))
     };
-    let dry = |f: &Field, i: usize| !f.is_river(i) && f.elevation_m()[i] > f.water_level_m()[i];
     let height = match pad.height_m {
         Some(h) => h as f32,
         None => {
@@ -121,6 +225,7 @@ pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
             (sum / f64::from(count)) as f32
         }
     };
+    let feather = pad.shoulder_for(f, f64::from(height)) + step;
     for (row, col) in texels() {
         let i = row * n + col;
         let (x, z) = f.local_of(row as u32, col as u32);

@@ -54,10 +54,17 @@ struct TerrainParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
 
-fn volcanic_range(xz: vec2<f32>) -> vec2<u32> {
-    if volcanic_features[0].x == 0.0 { return vec2<u32>(0u); }
-    let bin = vec2<u32>(clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0)));
-    return vec2<u32>(volcanic_features[1u + bin.y * 64u + bin.x].xy);
+// The rows of the records near xz (`volcanic_rows` in terrain/material.rs): its 8192 m bin,
+// then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
+// The records at xz: `[start, end)`, with the landmark pads last, from z on (`[start, z)` holds
+// the craters alone).
+fn volcanic_range(xz: vec2<f32>) -> vec3<u32> {
+    if volcanic_features[0].x == 0.0 { return vec3<u32>(0u); }
+    let b = clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0));
+    let bin = volcanic_features[1u + u32(b.y) * 64u + u32(b.x)];
+    if bin.z == 0.0 { return vec3<u32>(0u); }
+    let sub = clamp(floor((xz - (b - vec2<f32>(32.0)) * 8192.0) / 512.0), vec2<f32>(0.0), vec2<f32>(15.0));
+    return vec3<u32>(volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)].xyz);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -199,19 +206,41 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
     return field_height_at(tex, field, field_uv(field, xz));
 }
 
-// Mirror Crater::height so the collision surface and the mesh agree between texels.
-fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
+// Crater::reach: past it the record leaves the ground alone. A plug's wall fades out 260 m past
+// its extent; a pad (kind -3) reaches its corners and its shoulder.
+fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
+    if shape.w == -3.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
+    if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
+    return vent.z + 400.0;
+}
+
+// Mirror Crater::height so the collision surface and the mesh agree between texels. Without
+// `pads`, landmark pads are left out: the ground the light sees (`terrain_normal`).
+fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f32 {
     var height = h;
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.y; i += 2u) {
+    let end = select(span.z, span.y, pads);
+    for (var i = span.x; i < end; i += 2u) {
+        let shape = volcanic_features[i + 1u];
         let vent = volcanic_features[i];
         let r = vent.z;
         let d = length(xz - vent.xy);
-        let shape = volcanic_features[i + 1u];
-        // Crater::reach: a plug's wall fades out 260 m past its extent.
-        var reach = r + 400.0;
-        if shape.w == -1.0 { reach = max(reach, shape.z + 260.0); }
-        if d >= reach { continue; }
+        if d >= crater_reach(vent, shape) { continue; }
+        if shape.w == -3.0 {
+            // A landmark's pad (Crater::pad): flat at vent.w over the rectangle, blending
+            // into the land over the shoulder (shape.y). shape.x is the yaw, shape.z the half
+            // width.
+            let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+            let delta = xz - vent.xy;
+            let u = abs(delta.x * cs.x + delta.y * cs.y) - r;
+            let v = abs(delta.y * cs.x - delta.x * cs.y) - shape.z;
+            let out = length(max(vec2<f32>(u, v), vec2<f32>(0.0)));
+            if out < shape.y {
+                let t = out / shape.y;
+                height = vent.w + (height - vent.w) * (t*t*(3.0 - 2.0*t));
+            }
+            continue;
+        }
         if shape.w == -2.0 {
             let delta = xz - vent.xy;
             let along = clamp(dot(delta, shape.xy), -r, r);
@@ -252,18 +281,19 @@ fn blend_fields(
     xz: vec2<f32>,
     inner_uv: vec2<f32>,
     apron_uv: vec2<f32>,
+    pads: bool,
 ) -> f32 {
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     if s <= 0.0 {
-        return crater_height(params, xz, field_height_at(inner, params.inner, inner_uv));
+        return crater_height(params, xz, field_height_at(inner, params.inner, inner_uv), pads);
     }
     let ha = field_height_at(apron, params.apron, apron_uv);
     if s >= 1.0 {
-        return crater_height(params, xz, ha);
+        return crater_height(params, xz, ha, pads);
     }
     let hi = field_height_at(inner, params.inner, inner_uv);
-    return crater_height(params, xz, hi + (ha - hi) * s);
+    return crater_height(params, xz, hi + (ha - hi) * s, pads);
 }
 
 // `blended_height_m`: the inner field, the apron, and the blend between them, at region-local
@@ -274,7 +304,21 @@ fn blended_height(
     params: TerrainParams,
     xz: vec2<f32>,
 ) -> f32 {
-    return blend_fields(inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz));
+    return blend_fields(
+        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), true,
+    );
+}
+
+// `lit_height_m`: `blended_height` without the landmark pads, the ground `terrain_normal` lights.
+fn lit_height(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    xz: vec2<f32>,
+) -> f32 {
+    return blend_fields(
+        inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz), false,
+    );
 }
 
 // A morphed vertex's region-local xz from its whole cells and its slide (`Morphed`), counted
@@ -300,6 +344,7 @@ fn vertex_height(
         inner, apron, params, xz,
         cell_uv(params, params.inner, cell, slide),
         cell_uv(params, params.apron, cell, slide),
+        true,
     );
 }
 
@@ -699,9 +744,12 @@ fn texel_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
 }
 
 // `surface_normal` at region-local xz: the normal of the drawn surface, the blended height minus
-// the curvature drop, by central differences over one texel. The drop's slope is -d/R along the
-// line from the camera, so far terrain tilts away from it (9 degrees at 1,000 km) and is lit as
-// the curved surface it is drawn as.
+// the curvature drop, by central differences over one texel (8 m near a crater). Landmark pads
+// are left out (`lit_height`): a pad's bank is lit as the land it was cut from, so a bank cut
+// into rising ground never reads as a dark band from above, and the normal's taps never read a
+// pad record (they stop where the pads begin, `volcanic_range`'s z).
+// The drop's slope is -d/R along the line from the camera, so far terrain tilts away from it
+// (9 degrees at 1,000 km) and is lit as the curved surface it is drawn as.
 fn terrain_normal(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
@@ -710,18 +758,19 @@ fn terrain_normal(
 ) -> vec3<f32> {
     var e = texel_step(params, xz);
     let span = volcanic_range(xz);
-    for (var i = span.x; i < span.y; i += 2u) {
+    for (var i = span.x; i < span.z; i += 2u) {
+        let shape = volcanic_features[i + 1u];
         let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
-        if max(offset.x, offset.y) <= vent.z + 400.0 {
+        if max(offset.x, offset.y) <= crater_reach(vent, shape) {
             e = 8.0;
             break;
         }
     }
-    let west = blended_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
-    let east = blended_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
-    let north = blended_height(inner, apron, params, xz - vec2<f32>(0.0, e));
-    let south = blended_height(inner, apron, params, xz + vec2<f32>(0.0, e));
+    let west = lit_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
+    let east = lit_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
+    let north = lit_height(inner, apron, params, xz - vec2<f32>(0.0, e));
+    let south = lit_height(inner, apron, params, xz + vec2<f32>(0.0, e));
     let d = xz - to_local(params, params.camera.xz);
     let r = params.lattice.z;
     return normalize(vec3<f32>(

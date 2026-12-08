@@ -280,33 +280,89 @@ fn volcanic_bin(m: f32) -> usize {
     (m / 8192. + 32.).floor().clamp(0., 63.) as usize
 }
 
-/// Static per-region storage. Each bin holds a half-open range of pairs of
-/// rows in catalog order. Duplicate boundary records to avoid indirect reads.
+/// The side (m) of the sub-bins a non-empty 8192 m bin splits into, 16 by 16.
+const VOLCANIC_SUB_M: f32 = 512.;
+
+/// The sub-bin of coordinate `m` within bin `bin` (clamped to the bin, as the bin is clamped to
+/// the table): mirrored by `volcanic_range` in `terrain_cdlod.wesl`.
+fn volcanic_sub_bin(m: f32, bin: usize) -> usize {
+    let origin = (bin as f32 - 32.) * 8192.;
+    ((m - origin) / VOLCANIC_SUB_M).floor().clamp(0., 15.) as usize
+}
+
+/// Static per-region storage, in two levels so a fragment walks only the records near it.
+/// Row 0 flags any records. Rows 1..=4096 are the 64 by 64 bins of 8192 m: an empty bin is
+/// `[0, 0, 0, 0]`; a non-empty one holds in `z` the row of its 16 by 16 table of 512 m sub-bins.
+/// Each sub-bin is `[start, end, pads_start, 0]`: the half-open range `[start, end)` of pairs of
+/// rows of the records whose reach touches it, the craters in catalog order and then the
+/// landmark pads from `pads_start` (the order the CPU folds them in, `blended_height_m`), so the
+/// lit ground (`lit_height`) walks `[start, pads_start)` and never reads a pad. Records are duplicated across sub-bins to avoid indirect
+/// reads. Pads cluster round a landmark: one 8192 m bin held all ten of Giza's, which every
+/// height tap of every fragment in the bin walked.
 pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f32; 4]> {
+    use timefly_core::region::volcano::Crater;
     if vents.is_empty() {
         return vec![[0.; 4]];
     }
-    let mut bins = vec![Vec::new(); 64 * 64];
+    let mut bins: Vec<Vec<Vec<&timefly_core::region::volcano::Crater>>> = vec![Vec::new(); 64 * 64];
     for vent in vents {
         let [x, z, ..] = vent.center_radius_rim;
         let reach = vent.reach();
         for row in volcanic_bin(z - reach)..=volcanic_bin(z + reach) {
             for col in volcanic_bin(x - reach)..=volcanic_bin(x + reach) {
-                bins[row * 64 + col].push(vent);
+                let subs = &mut bins[row * 64 + col];
+                if subs.is_empty() {
+                    *subs = vec![Vec::new(); 256];
+                }
+                for sr in volcanic_sub_bin(z - reach, row)..=volcanic_sub_bin(z + reach, row) {
+                    for sc in volcanic_sub_bin(x - reach, col)..=volcanic_sub_bin(x + reach, col) {
+                        subs[sr * 16 + sc].push(vent);
+                    }
+                }
             }
         }
     }
     let mut rows = vec![[0.; 4]; 1 + bins.len()];
     rows[0][0] = 1.;
-    for (index, bin) in bins.into_iter().enumerate() {
-        let start = rows.len();
-        for vent in bin {
-            rows.push(vent.center_radius_rim);
-            rows.push(vent.depth_slope);
+    for (index, subs) in bins.into_iter().enumerate() {
+        if subs.is_empty() {
+            continue;
         }
-        rows[index + 1] = [start as f32, rows.len() as f32, 0., 0.];
+        let table = rows.len();
+        rows[index + 1] = [0., 0., table as f32, 0.];
+        rows.extend(std::iter::repeat_n([0.; 4], 256));
+        for (k, sub) in subs.into_iter().enumerate() {
+            let start = rows.len();
+            let (pads, craters): (Vec<&Crater>, Vec<&Crater>) =
+                sub.into_iter().partition(|v| v.is_pad());
+            for vent in &craters {
+                rows.push(vent.center_radius_rim);
+                rows.push(vent.depth_slope);
+            }
+            let crater_end = rows.len();
+            for vent in &pads {
+                rows.push(vent.center_radius_rim);
+                rows.push(vent.depth_slope);
+            }
+            rows[table + k] = [start as f32, rows.len() as f32, crater_end as f32, 0.];
+        }
     }
     rows
+}
+
+/// The rows `[start, end)` the shader walks at region-local `(x, z)`: `volcanic_range`.
+#[cfg(test)]
+fn volcanic_span(rows: &[[f32; 4]], x: f32, z: f32) -> (usize, usize) {
+    if rows[0][0] == 0. {
+        return (0, 0);
+    }
+    let (col, row) = (volcanic_bin(x), volcanic_bin(z));
+    let bin = rows[1 + row * 64 + col];
+    if bin[2] == 0. {
+        return (0, 0);
+    }
+    let sub = rows[bin[2] as usize + volcanic_sub_bin(z, row) * 16 + volcanic_sub_bin(x, col)];
+    (sub[0] as usize, sub[1] as usize)
 }
 
 #[cfg(test)]
@@ -323,9 +379,9 @@ fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
     for vent in &vents {
         let [x, _, _, _] = vent.center_radius_rim;
         for z in [-1., 1.] {
-            let [start, end, ..] = rows[1 + volcanic_bin(z) * 64 + volcanic_bin(x)];
+            let (start, end) = volcanic_span(&rows, x, z);
             assert!(
-                rows[start as usize..end as usize]
+                rows[start..end]
                     .as_chunks::<2>()
                     .0
                     .iter()
@@ -333,6 +389,61 @@ fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
             );
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
+    use timefly_core::region::volcano::Crater;
+    // Ten pads round a plateau, as Giza's, and a crater near a bin corner.
+    let mut vents: Vec<Crater> = (0..10)
+        .map(|i| {
+            Crater::pad(
+                [1000. + 140. * i as f32, -500. + 90. * (i % 3) as f32],
+                [25., 25.],
+                0.3,
+                60.,
+                40.,
+            )
+        })
+        .collect();
+    vents.push(Crater {
+        center_radius_rim: [8192. - 30., 8192. + 20., 300., 1000.],
+        depth_slope: [50., 0.1, 0., 0.],
+    });
+    let rows = volcanic_rows(&vents);
+    for vent in &vents {
+        let [x, z, ..] = vent.center_radius_rim;
+        let reach = vent.reach() * 0.999;
+        for (dx, dz) in [
+            (0., 0.),
+            (reach, 0.),
+            (-reach, 0.),
+            (0., reach),
+            (0., -reach),
+        ] {
+            let (start, end) = volcanic_span(&rows, x + dx, z + dz);
+            assert!(
+                rows[start..end]
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .any(|r| r[0] == vent.center_radius_rim),
+                "{x} {z} {dx} {dz}"
+            );
+        }
+    }
+    // 3 km from the pads a fragment in their 8192 m bin walks nothing.
+    let (start, end) = volcanic_span(&rows, 1600., -3500.);
+    assert_eq!(start, end);
+    // Off the table's edge the clamped bins still find an edge crater.
+    let edge = [Crater {
+        center_radius_rim: [270_000., 0., 300., 1000.],
+        depth_slope: [50., 0.1, 0., 0.],
+    }];
+    let rows = volcanic_rows(&edge);
+    let (start, end) = volcanic_span(&rows, 270_000., 0.);
+    assert!(end > start);
 }
 
 /// Bytes of [`TerrainParams`]: the patch array starts here.
@@ -1583,4 +1694,25 @@ mod tests {
         assert_eq!(e.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(h.asset_usage, RenderAssetUsages::RENDER_WORLD);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn pads_come_last_in_each_sub_bin() {
+    use timefly_core::region::volcano::Crater;
+    // A pad listed before a crater at the same spot: the sub-bin keeps the crater first and
+    // marks where the pads begin, so the lit ground walks the crater alone.
+    let pad = Crater::pad([100., 100.], [40., 40.], 0., 30., 20.);
+    let crater = Crater {
+        center_radius_rim: [120., 90., 32., 60.],
+        depth_slope: [20., 0.1, 0., 0.],
+    };
+    let rows = volcanic_rows(&[pad, crater]);
+    let (col, row) = (volcanic_bin(110.), volcanic_bin(95.));
+    let table = rows[1 + row * 64 + col][2] as usize;
+    let sub = rows[table + volcanic_sub_bin(95., row) * 16 + volcanic_sub_bin(110., col)];
+    let (start, end, pads) = (sub[0] as usize, sub[1] as usize, sub[2] as usize);
+    assert_eq!((end - start, pads - start), (4, 2));
+    assert_eq!(rows[start], crater.center_radius_rim);
+    assert_eq!(rows[pads], pad.center_radius_rim);
 }
