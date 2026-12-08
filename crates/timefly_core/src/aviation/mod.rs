@@ -7,7 +7,7 @@ pub use schedule::{DAY, DaySchedule, Flight, Relation, Stand, Turnaround};
 
 use crate::{
     geo::{geo_to_render, latlon_to_geo},
-    region::grid::{RegionGrid, RegionSpec},
+    region::grid::{Field, RegionSpec},
 };
 use bevy_math::DVec2;
 use std::sync::OnceLock;
@@ -164,64 +164,59 @@ impl Strip {
         }
     }
 }
-/// Bake the grade into the same field read by CPU collision and GPU terrain.
-/// Preserve rivers and open water except for the two dated harbour runways.
-pub fn grade(grid: &mut RegionGrid) {
-    let f = &mut grid.inner;
-    let n = f.res() as usize;
-    let step = f.size_m / (n - 1) as f64;
-    if step > 320. {
+/// Grade one strip into `f`, the field CPU collision and GPU terrain both read; the works grade
+/// ([`crate::works::grade`]) calls it for each strip of the region in turn. Rivers and open water
+/// are kept, except under the two dated harbour runways. Water strips are not graded.
+pub(crate) fn grade_strip(f: &mut Field, r: &Strip) {
+    if r.surface == 2 {
         return;
     }
-    for r in strips(&grid.spec) {
-        if r.surface == 2 {
-            continue;
-        }
-        let end = r.point(r.length, 0.);
-        let size = f.size_m;
-        let idx = |v: f64| ((v + size / 2.) / step).clamp(0., (n - 1) as f64) as usize;
-        let extra = r.clearance() - 175.;
-        let lo = r.a.min(end) - DVec2::splat(900. + extra);
-        let hi = r.a.max(end) + DVec2::splat(900. + extra);
-        for row in idx(lo.y)..=idx(hi.y) {
-            for col in idx(lo.x)..=idx(hi.x) {
-                let i = row * n + col;
-                let (x, z) = f.local_of(row as u32, col as u32);
-                let d = (r.distance(DVec2::new(x, z)) - extra).max(0.);
-                if d > 850. || f.is_river(i) {
-                    continue;
-                }
-                // The historic Kai Tak runway projected into Kowloon Bay.
-                // The region DEM cannot resolve the water on both sides of
-                // its narrow embankment. Keep a graded strip plus a shoulder
-                // of one texel, then restore the harbour along its outer end.
-                if r.key == "KAI" && r.year == 1991 {
-                    let local = DVec2::new(x, z) - r.a;
-                    let along = local.dot(r.dir);
-                    let across = local.dot(r.dir.perp());
-                    let outer = if across > 0. { 835. } else { 690. };
-                    if along > 800. && d > 360. && d < outer {
-                        f.elevation_m_mut()[i] = -6.;
-                        f.water_level_m_mut()[i] = 0.;
-                        f.ecology_mut()[i][3] = 0;
-                        f.landuse_mut()[i] = [0; 4];
-                        f.surface_mut()[i][3] |= crate::region::grid::SURFACE_SHORE;
-                        continue;
-                    }
-                }
-                let h = f.elevation_m()[i];
-                let wet = h <= f.water_level_m()[i];
-                if wet && (!matches!(r.key, "VHHH" | "KAI") || d > 360.) {
-                    continue;
-                }
-                let w = ((850. - d) / 320.).min(1.) as f32;
-                f.elevation_m_mut()[i] = h + (r.height as f32 - h) * w;
-                if d < 530. {
+    let n = f.res() as usize;
+    let step = f.size_m / (n - 1) as f64;
+    let end = r.point(r.length, 0.);
+    let size = f.size_m;
+    let idx = |v: f64| ((v + size / 2.) / step).clamp(0., (n - 1) as f64) as usize;
+    let extra = r.clearance() - 175.;
+    let lo = r.a.min(end) - DVec2::splat(900. + extra);
+    let hi = r.a.max(end) + DVec2::splat(900. + extra);
+    for row in idx(lo.y)..=idx(hi.y) {
+        for col in idx(lo.x)..=idx(hi.x) {
+            let i = row * n + col;
+            let (x, z) = f.local_of(row as u32, col as u32);
+            let d = (r.distance(DVec2::new(x, z)) - extra).max(0.);
+            if d > 850. || f.is_river(i) {
+                continue;
+            }
+            // The historic Kai Tak runway projected into Kowloon Bay.
+            // The region DEM cannot resolve the water on both sides of
+            // its narrow embankment. Keep a graded strip plus a shoulder
+            // of one texel, then restore the harbour along its outer end.
+            if r.key == "KAI" && r.year == 1991 {
+                let local = DVec2::new(x, z) - r.a;
+                let along = local.dot(r.dir);
+                let across = local.dot(r.dir.perp());
+                let outer = if across > 0. { 835. } else { 690. };
+                if along > 800. && d > 360. && d < outer {
+                    f.elevation_m_mut()[i] = -6.;
+                    f.water_level_m_mut()[i] = 0.;
                     f.ecology_mut()[i][3] = 0;
+                    f.landuse_mut()[i] = [0; 4];
+                    f.surface_mut()[i][3] |= crate::region::grid::SURFACE_SHORE;
+                    continue;
                 }
-                if d < 220. {
-                    f.landuse_mut()[i] = [0, 0, 0, 255];
-                }
+            }
+            let h = f.elevation_m()[i];
+            let wet = h <= f.water_level_m()[i];
+            if wet && (!matches!(r.key, "VHHH" | "KAI") || d > 360.) {
+                continue;
+            }
+            let w = ((850. - d) / 320.).min(1.) as f32;
+            f.elevation_m_mut()[i] = h + (r.height as f32 - h) * w;
+            if d < 530. {
+                f.ecology_mut()[i][3] = 0;
+            }
+            if d < 220. {
+                f.landuse_mut()[i] = [0, 0, 0, 255];
             }
         }
     }
@@ -230,6 +225,7 @@ pub fn grade(grid: &mut RegionGrid) {
 mod tests {
     use super::*;
     use crate::deep_time::YearsBp;
+    use crate::region::grid::RegionGrid;
     fn spec(year: i32, lat: f64, lon: f64) -> RegionSpec {
         RegionSpec::new(
             geo_to_render(latlon_to_geo(lat, lon)),
@@ -533,7 +529,7 @@ mod tests {
                 apron: field(),
                 boulders: vec![],
             };
-            grade(&mut g);
+            crate::works::grade(&mut g);
             assert_eq!(g.inner.elevation_m()[32 * 65 + 32], expected);
             assert_eq!(g.inner.elevation_m()[0], 38.);
         }
@@ -587,7 +583,7 @@ mod tests {
             apron: field(),
             boulders: vec![],
         };
-        grade(&mut g);
+        crate::works::grade(&mut g);
         let r = strips(&g.spec)
             .into_iter()
             .find(|r| r.key == "KAI")
