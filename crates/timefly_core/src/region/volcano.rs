@@ -1441,6 +1441,36 @@ mod tests {
         }
     }
 
+    #[test]
+    fn volcano_landform_lakes_never_stand_on_a_spike() {
+        // A crater lake narrower than a few inner texels (293 m) is drawn by blending its
+        // texel with the ground beside it, so that ground must stand near the lake's level.
+        // Tongariro's Blue Lake once rose alone 640 m above a flattened massif, and its water
+        // spread into the air around the cone (bug shot, 2026-12-08).
+        let texel = crate::region::REGION_SIZE_M / f64::from(crate::region::REGION_RES - 1);
+        for v in VENTS.iter() {
+            for f in v.site.landforms.iter() {
+                let Some(level) = f.lake_m else { continue };
+                let age = YearsBp(f.until_years_ago.map_or(0., |u| u + 1.));
+                for k in 0..16 {
+                    let a = f64::from(k) * std::f64::consts::TAU / 16.;
+                    let d = f.extent_m + texel;
+                    let (x, z) = (f.center_m[0] + d * a.cos(), f.center_m[1] + d * a.sin());
+                    if x.hypot(z) >= v.site.edifice() * 0.68 {
+                        continue;
+                    }
+                    let h = profile(v, v.frame.local_to_dir(x, z), age, |_| 0., level)
+                        .map_or(level, |s| s.height);
+                    assert!(
+                        h > level - 300.,
+                        "{}: ground {h:.0} m a texel past a {level} m lake",
+                        v.site.id
+                    );
+                }
+            }
+        }
+    }
+
     fn grid(id: u32, age: f64) -> RegionGrid {
         RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
     }

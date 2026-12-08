@@ -149,3 +149,21 @@ globe, historical stops and default afternoon unchanged.
   with Eldgjá's tenth-century lava under one "historic" class, so it can't
   replace the schematic outlines. GSI (Nishinoshima) and USGS (Katmai) data
   remain to be fetched from a machine whose network reaches them.
+
+## Tongariro keeps its surveyed massif (2026-12-08)
+
+- A bug shot 3,115 years ago showed Blue Lake's water hanging in the air
+  beside a lone tan cone. Tongariro's stamp replaced the ground out to 6 km
+  with a flat 1,140 m base, so the Blue Lake crater stood as a 640 m spike
+  and its lake filled one 293 m texel beside 1,140 m ground. Blending the
+  water between those texels spread it past the rim.
+- Nothing on the massif changes within the timeline at the inner field's
+  resolution, so the site now covers only Ngauruhoe's summit crater
+  (1 km) and the DEM supplies the rest, Blue Lake and the Tongariro craters
+  included. The 2012 Te Maari pits are smaller than a texel, so that event
+  no longer counts as changing the land and has no caption.
+- A new check rejects any catalog crater lake whose ground one texel past
+  its rim stands more than 300 m below the lake.
+- GNS dates Ngauruhoe's cone to about 9,000 years ago; the catalog still
+  shows it back to 26,000. Removing it before then needs a reconstructed
+  saddle and is left open.
