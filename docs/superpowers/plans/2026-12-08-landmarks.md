@@ -87,14 +87,16 @@ owner answered all three on 2026-12-08.
 
 | ID | Question | Recommended | Ruling |
 |---|---|---|---|
-| L1 | Close-up detail | Tiered by rank: ranks 1–41 detailed close up (columns, windows, carved figures, worn stone); ranks 42–127 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08) |
+| L1 | Close-up detail | Tiered by rank: ranks 1–41 detailed close up (columns, windows, carved figures, worn stone); ranks 42–127 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08); widened by the owner the same day: ranks 42–79 (through the Arc de Triomphe) and 92–99 (through Notre-Dame) are detailed too |
 | L2 | Can the fly go inside? | Open-air spaces only: arenas, courtyards, arches, under bridges, through lattices. Roofed buildings are solid | **Add a few great interiors** (2026-12-08): open-air spaces as recommended, plus the insides of a few domed buildings such as the Pantheon, Hagia Sophia and St. Peter's, entered through doors, built after all 127 stand (Phase G) |
 | L3 | Caption wording | Name and the stage shown, for example "Great Pyramid of Khufu · built around 2560 BCE", "Parthenon · in ruins since 1687" | Recommended option (2026-12-08) |
 
 **L1 detail.** Every landmark is true size, cited, in the right stage, with collision and a far
-tier. The tiers differ only in close-up parts: a P1 landmark gets its secondary parts
-(colonnades, statues, windows, cable fans, carved relief) and surface wear; P2 and P3 get the
-massing and the parts that read from 200 m. Any landmark can be upgraded later without rework,
+tier. The tiers differ only in close-up parts: a detailed landmark (ranks 1–41, 42–79 and
+92–99) gets its secondary parts (colonnades, statues, windows, cable fans, carved relief) and
+surface wear; the rest (80–91 and 100–127) get the massing and the parts that read from 200 m.
+The owner widened the detailed set on 2026-12-08: P1 is built first, then P2 through the Arc de
+Triomphe (79), then P3 through Notre-Dame (99), each in rank order. Any landmark can be upgraded later without rework,
 because the parts come from the same kit.
 
 **L2 detail.** Until Phase G, every roofed building is solid and its doors are drawn shut.
@@ -477,22 +479,22 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 | Task | Ranks | Adds |
 |---|---|---|
 | 28 | 42, 43, 44, 45, 46 | Meroë, Potala Palace (ridge-fitted complex), Göbekli Tepe, Parthenon (1687), Monks Mound |
-| 29 | 47, 48, 49, 50, 51 | Round City of Baghdad, Hadrian's Wall (line), Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Pont du Gard (aqueduct tiers) |
-| 30 | 52, 53, 54, 55, 56 | Burj Khalifa, Mecca, Kremlin and St. Basil's, Temple of Heaven, Alhambra |
-| 31 | 57, 58, 59, 60, 61 | Tikal, Cholula, Lalibela (`cut`), Djoser, Himeji |
-| 32 | 62, 63, 73 | Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
-| 33 | 64, 65, 66, 67 | Karnak, Borobudur, Serpent Mound, Banaue terraces (with the farmland layer) |
-| 34 | 68, 69, 70, 71, 72 | Brasília, Fort Bourtange, Arecibo (collapse stage), National Mall, Atacama Giant |
-| 35 | 74, 75, 76, 83, 91 | Kansai (airport island), Bingham, Mir, Garzweiler (`pit`), The World |
-| 36 | 77, 78, 79, 80, 81, 82 | Great Zimbabwe, Arc de Triomphe, Petra, Ur, Shwedagon, Westminster |
+| 29 | 47, 48, 49, 50 | Round City of Baghdad, Hadrian's Wall (line), Burj Khalifa, Mecca |
+| 30 | 51, 52, 53, 54, 55 | Lalibela (`cut`), Kremlin and St. Basil's, Temple of Heaven, Alhambra, Himeji |
+| 31 | 56, 57, 58, 59, 60 | Tikal, Cholula, Djoser, Great Zimbabwe, Atacama Giant |
+| 32 | 61, 62, 63, 64, 65 | Shwedagon, Petra, Serpent Mound, Ur, Pont du Gard (aqueduct tiers) |
+| 33 | 66, 67, 68, 69, 80 | Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
+| 34 | 70, 71, 72, 73, 74 | Karnak, Borobudur, Banaue terraces (with the farmland layer), Brasília, Fort Bourtange |
+| 35 | 75, 76, 77, 78, 79 | Arecibo (collapse stage), National Mall, Kansai (airport island), Mir, Arc de Triomphe |
+| 36 | 81, 82, 83, 91 | Bingham, Westminster, Garzweiler (`pit`), The World |
 | 37 | 84–90 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
 
 ### Phase D: P3, ranks 92–127
 
 | Task | Ranks | Notes |
 |---|---|---|
-| 38 | 92–97 | Pantheon, Blue Mosque, Notre-Dame (2019 fire, 2024 reopening), Qin mound, Golden Temple, Djenné |
-| 39 | 98–104 | Prambanan, Dome of the Rock, Sacsayhuamán, Carnac, Newgrange, Uffington, Segovia |
+| 38 | 92–97 | Blue Mosque, Qin mound, Golden Temple, Djenné, Sacsayhuamán, Prambanan |
+| 39 | 98–104 | Pantheon, Notre-Dame (2019 fire, 2024 reopening), Dome of the Rock, Carnac, Newgrange, Uffington, Segovia |
 | 40 | 105–111 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
 | 41 | 112–119 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
 | 42 | 120–126 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |

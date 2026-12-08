@@ -49,7 +49,7 @@ fn the_validator_refuses_bad_tables() {
         (
             "\"tier\": 1,",
             "\"tier\": 2,",
-            "tier must be 1 for ranks 1-41 and 2 otherwise (ruling L1)",
+            "tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)",
         ),
         (
             "\"id\": \"giza-khafre\"",
@@ -281,4 +281,15 @@ fn parts_do_not_caption() {
     let near = near(latlon_to_geo(lat, lon), YearsBp(0.0));
     assert!(near.iter().all(|n| n.entry.part_of.is_none()));
     assert!(near.iter().any(|n| n.entry.id == "giza-menkaure"));
+}
+
+#[test]
+fn detailed_ranks_follow_the_owners_lines() {
+    use super::table::detailed_rank;
+    for r in [1, 41, 42, 79, 92, 99] {
+        assert!(detailed_rank(r), "{r}");
+    }
+    for r in [80, 91, 100, 127] {
+        assert!(!detailed_rank(r), "{r}");
+    }
 }
