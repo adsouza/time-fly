@@ -128,7 +128,12 @@
 //! Fitted lakes (water-fit Task 4): a river ending in a lake the fine check lowered
 //!   ([`super::lakefit`]) ends at its new level, and its down bed falls to it; one ending in a
 //!   dropped lake ends at the height the basin drains to, with no receiving water (−∞).
-//!   level = bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper).
+//! Sea floor (2026-12-08): end is the level of the water the river ends in (0 for the ocean, a
+//!   lake's fitted level, −∞ for a dropped lake's basin), so no level stands below it; the bed
+//!   (and so the slope) is left as it is. The fine floor finds a delta's
+//!   channel below the sea in the ground (the Mississippi at New Orleans), and the river stood
+//!   8 m below the sea in a trench through the banks.
+//!   level = max(bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper), end).
 //!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span of the bed without the fine floor (the
 //!   valley's gradient, not the steps the fine ground's pits leave), along the main branch
 //!   upstream, clamped at a source or a terminal end; speed and rapid by river_speed_mps.
@@ -1976,10 +1981,12 @@ impl<'a> RiverBuilder<'a> {
     fn sub_point(&self, s: usize, k: u32, key_at: &impl Fn(RenderDir) -> (DVec3, u32)) -> SubPoint {
         let seg = &self.segs[s];
         let m = seg.m_at(k);
-        let bed = self.bed_at(s, m, true);
         let t = t_of(k, seg.k_max) as f32;
         let (w, d) = hydraulic_geometry(seg.q_head + (seg.q - seg.q_head) * t);
-        let level = bed - LEVEL_BELOW_BED * f64::from(d);
+        let bed = self.bed_at(s, m, true);
+        // The water never stands below the water it ends in (module docs, Sea floor).
+        let level =
+            (bed - LEVEL_BELOW_BED * f64::from(d)).max(f64::from(self.path.end_level(seg.river)));
         let (speed, rapid) = river_speed_mps(d, self.slope_at(s, m) as f32);
         let dir = if seg.role == Role::Reach || k == 0 {
             self.meander(s, k, key_at)
@@ -3614,6 +3621,53 @@ mod tests {
                 .map(|k| b.sub_point(s, k, &key).bed_m)
                 .collect();
             assert!(beds.windows(2).all(|w| w[1] <= w[0]), "{fit:?}: {beds:?}");
+        }
+    }
+
+    /// The New Orleans shot (2026-12-08): the fine floor finds a delta's channel below the sea
+    /// in the ground and lowers the bed under it, but the water never stands below the sea the
+    /// river ends in; the level holds at 0 where the bed would put it lower.
+    #[test]
+    fn a_river_never_stands_below_the_sea_it_ends_in() {
+        let hydro = river_hydro(
+            LAT,
+            &[main_chain(
+                |_| 3000.0,
+                |x| 4.0 - (x - col_along(380)) * 1e-5,
+            )],
+            vec![],
+        );
+        let floor = |_: RenderDir| 3.0;
+        // A dredged channel 12 m below the sea along the river's course.
+        let fine = |d: RenderDir| {
+            if north_m(d.0).abs() < 600.0 {
+                -12.0
+            } else {
+                3.0
+            }
+        };
+        let mut b = RiverBuilder::new_fine(
+            &hydro,
+            &RegionFrame {
+                center: LAT.dir(eq(436)),
+            },
+            HALF,
+            SUBPOINT_M,
+            MIN_Q,
+            INNER_TEXEL_M,
+        );
+        while !b.step_fine(&floor, &key, &mut |d| Some(fine(d)), 4093) {}
+        let points: Vec<SubPoint> = all_points(&b).into_iter().flat_map(|(_, p)| p).collect();
+        let below = points
+            .iter()
+            .filter(|sp| f64::from(sp.bed_m) - LEVEL_BELOW_BED * f64::from(sp.depth_m) < -1.0)
+            .count();
+        assert!(
+            below > 10,
+            "the bed falls below the sea at {below} sub-points"
+        );
+        for sp in &points {
+            assert!(sp.level_m >= 0.0, "{sp:?}");
         }
     }
 
