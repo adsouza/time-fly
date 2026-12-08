@@ -154,6 +154,8 @@ pub struct CaptionInput<'a> {
     pub centred_line_busy: bool,
     /// The clock, in seconds.
     pub now_s: f64,
+    /// The Great Wall's sections, once the shell has loaded them (landmark plan Task 10).
+    pub wall: Option<&'a crate::landmarks::lines::Sections>,
 }
 
 /// D5's kind order for ties: `Civilization`, `End`, `Admixture`, `Phase`, `Event`, `Technology`.
@@ -371,16 +373,37 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     out.extend(rest.into_iter().map(|(_, id)| caption(id, Wording::Entry)));
     // Landmarks last, nearest first, so a culture's caption is never cut short (landmark plan
     // D7). They stand only in a region's close-up detail.
+    // The Great Wall, a line rather than a footprint, captions within its own reach of the
+    // nearest stretch, in the look there.
     if input.in_region {
-        out.extend(
-            crate::landmarks::near(geo, age)
-                .into_iter()
-                .map(|n| Caption {
+        use crate::landmarks::lines;
+        let mut near: Vec<(f64, Caption)> = crate::landmarks::near(geo, age)
+            .into_iter()
+            .map(|n| {
+                let caption = Caption {
                     subject: Subject::Landmark(n.entry.id.as_str(), n.stage),
                     wording: Wording::Entry,
                     text: crate::landmarks::caption_text(n.entry, &n.entry.stages[n.stage]),
-                }),
-        );
+                };
+                (n.distance_m, caption)
+            })
+            .collect();
+        let (lat, lon) = crate::geo::geo_to_latlon(geo);
+        let wall = input
+            .wall
+            .and_then(|w| lines::near(w, [lat, lon], age, lines::CAPTION_RADIUS_M));
+        if let Some((look, d)) = wall {
+            near.push((
+                d,
+                Caption {
+                    subject: Subject::Landmark(lines::GREAT_WALL_ID, look.code()),
+                    wording: Wording::Entry,
+                    text: lines::caption_text(&look),
+                },
+            ));
+        }
+        near.sort_by(|a, b| a.0.total_cmp(&b.0));
+        out.extend(near.into_iter().map(|(_, c)| c));
     }
     out
 }

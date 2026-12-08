@@ -131,6 +131,7 @@ fn update_caption(
     controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
     mut node: Query<(&mut Node, &ComputedNode), With<CaptionLine>>,
     mut text: Query<(&mut Text, &mut TextColor), With<CaptionLineText>>,
+    wall: crate::landmarks::wall_scene::WallData,
 ) {
     let moves = entered.read().count() + left.read().count();
     captions.stay = captions.stay.wrapping_add(moves as u32);
@@ -155,6 +156,7 @@ fn update_caption(
             in_region: place.world == ShotWorld::Region,
             centred_line_busy: busy,
             now_s,
+            wall: wall.sections(),
         };
         let (change, next) = caption_step(&input, &state);
         captions.state = Some(next);

@@ -22,6 +22,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Land use and population (HYDE 3.3) | HYDE 3.3, Klein Goldewijk et al., Utrecht University, doi:10.24416/UU01-94FNH0; see [Land use](#land-use-hyde-33) | CC BY 4.0; cite Klein Goldewijk et al. 2017 (ESSD 9, 927–953) | Milestone 5 Task 7 (`timefly_bake.landuse`), baked on the owner's machine and committed |
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
+| Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -745,6 +746,36 @@ byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
 cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit years
 (0/0 for modern, 9999 for an unknown end).
+
+## Great Wall course
+
+The [Great Wall database](../crates/timefly/assets/landmarks/great_wall.tfl) is distributed
+under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It
+holds the wall's course from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+from the Geofabrik China extract of 2026-12-07T21:21:35Z (replication sequence 4993): ways named
+for the wall (长城, 長城, 边墙, 邊牆, 界壕, "Great Wall") or in a collection, site or historic
+route so named, and mapped as a wall (`barrier=city_wall`, `wall` or `ditch`, or
+`historic=citywalls` or `ruins`), inside 30–50°N, 72–128°E. Roads, bus routes, districts and
+buildings that share the name are left out, as are closed rings (city and fort walls, towers)
+and ways under 50 m; courses are simplified to 8 m. The era comes from the dynasty named just
+before the word for the wall (汉长城, 北齐長城) or by the way's site (the Han and Jin sites),
+else Ming; the build is a trench for the Jin works and ditches, else the mapped `material`
+(stone, soil), else Ming masonry east of 111.5°E and rammed earth west of it. The decay rules
+and dated restorations are in `timefly_core::landmarks::lines` and the landmark rulings log.
+The 2026-12-08 bake: 8,174 sections, 6,642 km (Ming masonry 2,336, Ming earth 1,860, Jin trench
+1,861, Qin 296, Han 276, Warring States 11, Northern Qi 1).
+
+Rebuild on a machine with osmium-tool, from the repository root (the extract is 1.7 GB; only
+the filtered file is kept):
+
+```sh
+curl -O https://download.geofabrik.de/asia/china-latest.osm.pbf
+osmium tags-filter china-latest.osm.pbf 'wr/name,name:zh=*长城' 'wr/name,name:zh=*長城' \
+  'wr/name,name:zh=*边墙' 'wr/name,name:zh=*邊牆' 'wr/name,name:zh=*界壕' \
+  'wr/name:en=*Great Wall' -o wall.osm.pbf
+osmium cat wall.osm.pbf -o wall.opl
+python3 packaging/bake_great_wall.py wall.opl
+```
 
 ## Floating ice in ancient climates
 

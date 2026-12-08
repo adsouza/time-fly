@@ -285,10 +285,13 @@ impl SettlementSource {
         grid: Arc<RegionGrid>,
         settings: LodSettings,
         landuse: LandUseSteps,
+        walls: Option<&timefly_core::landmarks::lines::Sections>,
     ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         SettlementSource {
-            works: Arc::new(timefly_core::works::Works::for_region(&grid.spec)),
+            works: Arc::new(timefly_core::works::Works::for_region_with(
+                &grid.spec, walls,
+            )),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             grid,
@@ -821,7 +824,7 @@ pub(super) fn stream_settlement_tiles(
     mut tiles: ResMut<SettlementTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut ready: MessageWriter<SettlementsReady>,
-    landuse: Option<Res<LandUse>>,
+    (landuse, wall): (Option<Res<LandUse>>, crate::landmarks::wall_scene::WallData),
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -867,10 +870,13 @@ pub(super) fn stream_settlement_tiles(
         // failed (then the settlements, like the region, read no HYDE).
         let age = view.grid.spec.snapshot;
         let steps = landuse.map_or_else(Default::default, |l| l.steps_for(age));
+        // The Great Wall keeps houses off its course once it has loaded (it loads at start).
+        let wall_sections = wall.sections();
         tiles.source = Some(SettlementSource::of(
             view.grid.clone(),
             view.settings,
             steps,
+            wall_sections,
         ));
     }
     let Some(source) = tiles.source.clone() else {

@@ -43,6 +43,7 @@ struct Fly {
     busy: bool,
     now: f64,
     state: CaptionState,
+    wall: Option<crate::landmarks::lines::Sections>,
 }
 
 impl Fly {
@@ -55,6 +56,7 @@ impl Fly {
             busy: false,
             now: 0.0,
             state: CaptionState::new(age, 0),
+            wall: None,
         }
     }
 
@@ -71,6 +73,7 @@ impl Fly {
             in_region: self.in_region,
             centred_line_busy: self.busy,
             now_s: self.now,
+            wall: self.wall.as_ref(),
         };
         let (change, state) = caption_step(&input, &self.state);
         self.state = state;
@@ -592,4 +595,38 @@ fn landmark_captions_one_at_a_time() {
             "{starts:?}"
         );
     }
+}
+
+#[test]
+fn the_wall_captions_by_its_nearest_stretch() {
+    use crate::landmarks::lines::{Build, Era, Section, Sections};
+    // A Ming stretch east through Badaling, about 5 km.
+    let section = Section {
+        era: Era::Ming,
+        build: Build::Masonry,
+        built: 1474,
+        points: (0..=60)
+            .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
+            .collect(),
+    };
+    let lines = |place: (f64, f64), year: f64| {
+        let mut fly = Fly::new(place, ce(year), true);
+        fly.wall = Some(Sections::new(vec![section.clone()]));
+        fly.shows_over(60.0)
+            .into_iter()
+            .filter(|c| matches!(c.subject, Subject::Landmark(id, _) if id == "great-wall"))
+            .map(|c| c.text)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        lines((40.3560, 116.03), 1600.0),
+        ["Great Wall · Ming wall, built from 1474"]
+    );
+    assert_eq!(
+        lines((40.3545, 116.005), 2026.0),
+        ["Great Wall · Badaling, restored 1952–1957"]
+    );
+    // Beyond its reach, or before it was built, nothing.
+    assert!(lines((40.40, 116.03), 1600.0).is_empty());
+    assert!(lines((40.3560, 116.03), 1400.0).is_empty());
 }

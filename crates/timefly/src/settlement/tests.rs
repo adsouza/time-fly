@@ -780,7 +780,7 @@ fn a_citys_citadel_buildings_stand_on_its_mound() {
     use timefly_core::settlement::city::{MOUND_HEIGHT_M, stands_on};
     use timefly_core::settlement::layout::FORM_MOUND;
 
-    let source = SettlementSource::of(plain(), LodSettings::region(), Default::default());
+    let source = SettlementSource::of(plain(), LodSettings::region(), Default::default(), None);
     let tile = needed_settlement_tiles(DVec2::ZERO, 2_000.0)
         .into_iter()
         .map(|(key, _)| place_settlement_tile(&source, key))

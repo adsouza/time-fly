@@ -16,6 +16,8 @@
 //! flatten its ground.
 
 pub mod models;
+pub mod wall_scene;
+pub mod walls;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
@@ -48,7 +50,13 @@ pub struct LandmarksPlugin;
 impl Plugin for LandmarksPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<LandmarkObstacles>()
-            .add_systems(Update, sync.after(TerrainSceneSystems));
+            .init_asset::<wall_scene::WallAsset>()
+            .init_asset_loader::<wall_scene::WallLoader>()
+            .add_systems(Startup, wall_scene::load_wall)
+            .add_systems(
+                Update,
+                (sync, wall_scene::sync).chain().after(TerrainSceneSystems),
+            );
     }
 }
 

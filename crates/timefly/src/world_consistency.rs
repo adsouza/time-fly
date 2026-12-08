@@ -598,8 +598,12 @@ impl Reference {
         key: crate::settlement::tiles::SettlementTileKey,
     ) -> &Vec<String> {
         self.0.entry((k, key)).or_insert_with(|| {
-            let source =
-                SettlementSource::of(grid.clone(), LodSettings::region(), Default::default());
+            let source = SettlementSource::of(
+                grid.clone(),
+                LodSettings::region(),
+                Default::default(),
+                None,
+            );
             place_settlement_tile(&source, key)
                 .buildings
                 .iter()
