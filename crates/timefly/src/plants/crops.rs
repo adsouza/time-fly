@@ -100,6 +100,10 @@ fn farm_rows(
     farm: &FieldPatch,
     mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool),
 ) {
+    // A field track has no rows.
+    if farm.strip_m <= 0. {
+        return;
+    }
     let area = farm.area;
     let origin = DVec2::from_array(area.centre);
     let angle = -area.yaw;

@@ -30,6 +30,11 @@ use super::material::PatchInstance;
 
 /// The most clearings the paint knows at once (the nearest the window's centre are kept).
 pub const MAX_CLEARINGS: usize = 1024;
+
+/// How much farther a field track counts in the nearest-first budget (m): a track
+/// (`strip_m` 0) is the first rect left out, before any village or field nearer than this
+/// beyond it.
+pub const TRACK_DEFER_M: f64 = 6_000.0;
 /// Buckets along each side of the window.
 pub const CLEARING_BUCKETS: usize = 16;
 /// A bucket's side (m).
@@ -112,7 +117,7 @@ pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchIn
 }
 
 /// Farms share the same spatial index. Positive lane width distinguishes a
-/// field from a village. The lane reaches back through the yard to the wall. The first
+/// field from a village; a field track has a lane and no strips. The lane reaches back through the yard to the wall. The first
 /// `wandering` clearings are landmarks', marked so their wide edges wander, and reach their
 /// buckets that much farther.
 pub fn land_slots(
@@ -154,6 +159,11 @@ pub fn land_slots(
         .enumerate()
         .filter_map(|(i, r)| {
             let d = (r.centre[0] - centre_m[0]).hypot(r.centre[1] - centre_m[1]);
+            // Field tracks yield to villages and fields when the window is full.
+            let track = i
+                .checked_sub(clearings.len())
+                .is_some_and(|j| farms[j].strip_m <= 0.0);
+            let d = d + if track { TRACK_DEFER_M } else { 0.0 };
             reach(i, r).map(|b| (d, i, b))
         })
         .collect();
@@ -394,6 +404,30 @@ mod tests {
             let got = cleared_at(&slots, r.centre[0] as f32, r.centre[1] as f32);
             assert_eq!(got, if i < kept { 1.0 } else { 0.0 }, "rect {i}");
         }
+    }
+
+    /// A field track counts [`TRACK_DEFER_M`] farther in the budget, so a full window drops
+    /// tracks before the villages and fields beyond them.
+    #[test]
+    fn field_tracks_yield_to_villages_and_fields() {
+        let farm = |strip_m: f64, x: f64| FieldPatch {
+            area: rect(x, 0.0, 400.0, 2.0, 0.0),
+            lane_m: 2.0,
+            strip_m,
+        };
+        let village = rect(3_000.0, 0.0, 100.0, 100.0, 0.0);
+        let farms = [farm(0.0, 100.0), farm(40.0, 4_000.0)];
+        let slots = land_slots(&[village], 0, &farms, [0.0, 0.0]);
+        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let strips: Vec<f32> = (0..3)
+            .map(|k| f32::from_bits(slots[rect0 + k].cells[3]))
+            .collect();
+        let lanes: Vec<f32> = (0..3)
+            .map(|k| f32::from_bits(slots[rect0 + k].cells[2]))
+            .collect();
+        // The village, then the field, then the track nearest the centre.
+        assert_eq!(lanes, [0.0, 2.0, 2.0]);
+        assert_eq!(strips, [0.0, 40.0, 0.0]);
     }
 
     /// The window snaps to whole buckets and holds the settlements' block range round the

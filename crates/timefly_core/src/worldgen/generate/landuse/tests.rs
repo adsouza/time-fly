@@ -4,9 +4,11 @@ use proptest::prelude::*;
 
 use super::*;
 use crate::formats::{DType, Grid, GridKind};
+use crate::geo::RenderDir;
 use crate::landuse::DEFAULT_DENSITY_SCALE;
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND};
+use crate::spatial::lattice_cells_salted;
 use crate::worldgen::testkit::dir;
 
 /// A 0.25° land-use grid whose cropland swings smoothly (a 10° by 7.5° pattern), pasture a tenth,
@@ -160,4 +162,145 @@ proptest! {
             prop_assert!((va - vb).abs() <= 2.0, "byte {byte}: {va} against {vb}");
         }
     }
+}
+
+/// A thin land use everywhere (about 5% cropland, a few people per km²), as HYDE gives the upper
+/// Euphrates in 3400 BCE.
+fn thin_steps() -> &'static LandUseSteps {
+    static STEPS: OnceLock<LandUseSteps> = OnceLock::new();
+    STEPS.get_or_init(|| {
+        let (width, height) = (1440u32, 720u32);
+        let data = [40u8, 13, 6, 0].repeat((width * height) as usize);
+        let grid = Arc::new(Grid {
+            kind: GridKind::LatLon,
+            dtype: DType::U8,
+            channels: 4,
+            width,
+            height,
+            data,
+        });
+        let mut s = LandUseSteps::new(&[YearsBp(1000.0), YearsBp(2000.0)], DEFAULT_DENSITY_SCALE);
+        assert!(s.insert(YearsBp(1000.0), grid.clone()));
+        assert!(s.insert(YearsBp(2000.0), grid));
+        s
+    })
+}
+
+/// A field `size_m` across of `res` texels for `spec`, passed over `steps`.
+fn passed_small(spec: &RegionSpec, steps: &LandUseSteps, res: u32, size_m: f64) -> Field {
+    let n = (res * res) as usize;
+    let mut f = Field::dry(res, size_m, vec![0.0; n], vec![[0; 4]; n]);
+    landuse_pass(&mut f, spec, steps);
+    f
+}
+
+/// The settlement lattice cells within `tile` that could keep a site, found the plain way.
+fn anchors_in(spec: &RegionSpec, steps: &LandUseSteps, tile: TileRect) -> Vec<[f64; 2]> {
+    let basis = spec.frame().basis();
+    lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt())
+        .filter_map(|cell| {
+            let lu = values(steps, render_to_geo(cell.dir), spec.snapshot);
+            let area = cell.area_m2(SITE_CELL_M) / 1e6;
+            (lu.cropland.is_some_and(|c| c > 0.0)
+                && seed_unit(cell.seed, STREAM_KEEP) < keep_bound(&lu, true, area))
+            .then(|| basis.dir_to_local(cell.dir))
+            .flatten()
+            .map(|(x, z)| [x, z])
+        })
+        .collect()
+}
+
+/// Thin cropland gathers round the cells villages are drawn from (the owner's bug shot near
+/// Şanlıurfa at 5,435 years ago, 2026-12-08: a lone field kilometres from anyone), and the
+/// field's share over a wide area still follows the land use.
+#[test]
+fn thin_fields_gather_round_the_village_cells() {
+    let spec = spec_at(37.4, 38.0, 1500.0);
+    let (res, size) = (129u32, 40_000.0);
+    let f = passed_small(&spec, thin_steps(), res, size);
+    let reach = GATHER_REACH_M * GATHER_SEARCH_REACHES;
+    let anchors = anchors_in(
+        &spec,
+        thin_steps(),
+        TileRect {
+            min_m: [-size / 2.0 - reach, -size / 2.0 - reach],
+            size_m: size + 2.0 * reach,
+        },
+    );
+    assert!(anchors.len() > 20, "{} anchors", anchors.len());
+    let hyde = values(thin_steps(), render_to_geo(spec.center), spec.snapshot)
+        .cropland
+        .unwrap();
+    let (mut near, mut far, mut all) = ((0.0, 0), (0.0, 0), 0.0);
+    for (k, t) in f.landuse().iter().enumerate() {
+        let (x, z) = f.local_of(k as u32 / res, k as u32 % res);
+        let d = anchors
+            .iter()
+            .map(|a| (a[0] - x).hypot(a[1] - z))
+            .fold(f64::INFINITY, f64::min);
+        let crop = f64::from(t[LANDUSE_CROPLAND]) / 254.0;
+        all += crop;
+        if d < 600.0 {
+            near = (near.0 + crop, near.1 + 1);
+        } else if d > 2_500.0 {
+            far = (far.0 + crop, far.1 + 1);
+        }
+        // The clearing follows the cropland.
+        assert!(t[LANDUSE_CLEARING] >= t[LANDUSE_CROPLAND], "{t:?}");
+    }
+    let (near, far) = (near.0 / f64::from(near.1), far.0 / f64::from(far.1.max(1)));
+    let mean = all / f64::from(res * res);
+    assert!(near > 3.0 * f64::from(hyde), "near {near}, HYDE {hyde}");
+    assert!(far < 0.1 * f64::from(hyde), "far {far}, HYDE {hyde}");
+    assert!(
+        (mean - f64::from(hyde)).abs() < 0.25 * f64::from(hyde),
+        "mean {mean}, HYDE {hyde}"
+    );
+}
+
+/// The anchors are the lattice's, so two overlapping regions find the same ones, and the strip
+/// size doesn't change the gathered field.
+#[test]
+fn gathered_fields_agree_across_regions_and_strips() {
+    let a = spec_at(37.4, 38.0, 1500.0);
+    let b = RegionSpec::new(
+        a.frame().local_to_dir(7_000.0, -4_000.0),
+        YearsBp(1500.0),
+        1,
+    );
+    let (ba, bb) = (a.frame().basis(), b.frame().basis());
+    let (mut ga, mut gb) = (Gather::default(), Gather::default());
+    let mut found_a: Vec<RenderDir> = Vec::new();
+    for k in -2..2 {
+        for p in ga.band(k, &ba, 20_000.0, thin_steps(), a.snapshot) {
+            found_a.push(ba.local_to_dir(p[0], p[1]));
+        }
+    }
+    let mut found_b: Vec<RenderDir> = Vec::new();
+    for k in -4..4 {
+        for p in gb.band(k, &bb, 30_000.0, thin_steps(), b.snapshot) {
+            found_b.push(bb.local_to_dir(p[0], p[1]));
+        }
+    }
+    // Every anchor A found well inside B's search is one B found too.
+    let mut checked = 0;
+    for d in &found_a {
+        let (x, z) = bb.dir_to_local(*d).unwrap();
+        if x.abs() > 25_000.0 || z.abs() > 20_000.0 {
+            continue;
+        }
+        checked += 1;
+        assert!(
+            found_b.iter().any(|e| (e.0 - d.0).length() * 6.371e6 < 1.0),
+            "{x}, {z} missing from the other region"
+        );
+    }
+    assert!(checked > 20, "{checked}");
+    // Strips.
+    let whole = passed_small(&a, thin_steps(), 65, 20_000.0);
+    let n = 65u32;
+    let mut f = Field::dry(n, 20_000.0, vec![0.0; 65 * 65], vec![[0; 4]; 65 * 65]);
+    let mut pass = LandUsePass::new(&a, thin_steps());
+    while !pass.step(&mut f, thin_steps(), 7) {}
+    assert_eq!(f.landuse(), whole.landuse());
 }

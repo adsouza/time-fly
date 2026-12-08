@@ -588,7 +588,8 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         } else {
             let lane = bitcast<f32>(rect.cells.z);
             let strip = bitcast<f32>(rect.cells.w);
-            let field = 1.0 - smoothstep(-1.5, 0.0, dist);
+            // A field track (strip 0) is a lane alone, out across the painted fields.
+            let field = select(0.0, 1.0 - smoothstep(-1.5, 0.0, dist), strip > 0.0);
             if field > land.cover.y {
                 land.cover.y = field;
                 land.strip = vec3<f32>(uv.y, strip, floor(rect.morph.x / 10.0));

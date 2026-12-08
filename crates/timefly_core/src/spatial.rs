@@ -154,6 +154,18 @@ pub fn lattice_cells_salted(
     cell_m: f64,
     salt: u32,
 ) -> impl Iterator<Item = LatticeCell> + Send + Sync + use<> {
+    lattice_cells_seeded(basis, tile, cell_m, salt, |_| true)
+}
+
+/// [`lattice_cells_salted`], keeping only the cells whose seed passes `keep`, which is asked
+/// before a cell's point is found (a sparse pick from a wide tile skips most of the work).
+pub fn lattice_cells_seeded<K: Fn(u32) -> bool + Copy + Send + Sync + 'static>(
+    basis: &FrameBasis,
+    tile: TileRect,
+    cell_m: f64,
+    salt: u32,
+    keep: K,
+) -> impl Iterator<Item = LatticeCell> + Send + Sync + use<K> {
     let n = cells_per_face(cell_m);
     assert!(
         (1..i64::from(i32::MAX)).contains(&n) && tile.size_m.is_finite() && tile.size_m >= 0.0,
@@ -184,6 +196,9 @@ pub fn lattice_cells_salted(
         .flat_map(move |(face, [i0, i1, j0, j1])| {
             (j0..=j1).flat_map(move |j| {
                 (i0..=i1).filter_map(move |i| {
+                    if !keep(hash3([face as i32, i as i32, j as i32], salt)) {
+                        return None;
+                    }
                     let cell = cell_at(face, [i, j], n, salt);
                     let (x, z) = basis.dir_to_local(cell.dir)?;
                     tile.contains(x, z).then_some(cell)
