@@ -1,0 +1,179 @@
+use super::*;
+use crate::deep_time::YearsBp;
+use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
+use bevy_math::DVec2;
+
+const N: u32 = 129;
+const SIZE_M: f64 = 32_768.0;
+/// The column carrying a river in [`rolling`].
+const RIVER_COL: usize = 70;
+
+/// Rolling ground with a sea below 0 m and one river column: every branch of the grade.
+fn rolling() -> Field {
+    let n = N as usize;
+    let elevation = (0..n * n)
+        .map(|i| {
+            let (row, col) = ((i / n) as f32, (i % n) as f32);
+            18.0 + 22.0 * (col * 0.21).sin() * (row * 0.17).cos() - 0.08 * row
+        })
+        .collect();
+    let mut f = Field::dry(N, SIZE_M, elevation, vec![[0; 4]; n * n]);
+    f.water_level_m_mut().fill(0.0);
+    for i in 0..n * n {
+        f.ecology_mut()[i] = [9, 9, 9, 200];
+        f.landuse_mut()[i] = [40, 30, 20, 10];
+        if i % n == RIVER_COL {
+            f.river_mut()[i] = [RIVER_NONE[0] ^ 1, 0, 0, 1];
+        }
+    }
+    f
+}
+
+fn grid(year: i32, lat: f64, lon: f64) -> RegionGrid {
+    RegionGrid {
+        spec: RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(year),
+            7,
+        ),
+        inner: rolling(),
+        apron: rolling(),
+        boulders: vec![],
+    }
+}
+
+/// FNV-1a over every byte the grade may write.
+fn digest(f: &Field) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    let mut eat = |b: u8| h = (h ^ u64::from(b)).wrapping_mul(0x100000001b3);
+    for v in f.elevation_m().iter().chain(f.water_level_m()) {
+        v.to_bits().to_le_bytes().into_iter().for_each(&mut eat);
+    }
+    for v in f.ecology().iter().chain(f.landuse()).chain(f.surface()) {
+        v.iter().copied().for_each(&mut eat);
+    }
+    h
+}
+
+/// The fields the airport grade gave before it moved here (`aviation::grade`, main a540f9b).
+const AIRPORTS: [(i32, f64, f64, u64); 6] = [
+    (1929, 51.36, -0.12, 0xec864c8fd480cd59),
+    (1991, 51.4775, -0.4614, 0x5c0d4b690a2e40ea),
+    (2026, 51.4775, -0.4614, 0x6c579a6ab8a15140),
+    (1991, 22.31355, 114.2055, 0xe7448f7f20a7bb08),
+    (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
+    (1929, 40.69, -74.17, 0xcd7147665b5a91e4),
+];
+
+#[test]
+fn airport_grade_is_unchanged() {
+    for (year, lat, lon, want) in AIRPORTS {
+        let mut g = grid(year, lat, lon);
+        assert!(
+            !Works::for_region(&g.spec).works().is_empty(),
+            "{year} {lat}"
+        );
+        grade(&mut g);
+        assert_eq!(digest(&g.inner), want, "{year} {lat} {lon}");
+    }
+}
+
+/// A pad `l × w` m with a `shoulder` m feather, at `height` (or the ground's), turned `yaw`
+/// degrees clockwise from north.
+fn pad(l: f64, w: f64, shoulder: f64, height: Option<f64>, yaw: f64) -> Pad {
+    Pad {
+        centre: DVec2::new(-3_000.0, 4_000.0),
+        axis: DVec2::new(yaw.to_radians().sin(), -yaw.to_radians().cos()),
+        half: DVec2::new(l / 2.0, w / 2.0),
+        shoulder_m: shoulder,
+        height_m: height,
+    }
+}
+
+fn step() -> f64 {
+    SIZE_M / f64::from(N - 1)
+}
+
+fn point(p: &Pad, along: f64, across: f64) -> DVec2 {
+    p.centre + p.axis * along + p.axis.perp() * across
+}
+
+fn texel(f: &Field, x: f64, z: f64) -> usize {
+    let n = f.res() as usize;
+    let step = f.size_m / (n - 1) as f64;
+    let idx = |v: f64| ((v + f.size_m / 2.0) / step).round() as usize;
+    idx(z) * n + idx(x)
+}
+
+#[test]
+fn large_pads_grade_once() {
+    // Each pad is graded once, by one of the two: Khufu's pad is the analytic features' at the
+    // region grid's texel (the grid grade leaves it alone); a 1.2 km pad is the grid's.
+    let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
+    let works = Works::for_region(&giza);
+    let khufu = works
+        .landmarks()
+        .find(|l| l.entry.id == "giza-khufu")
+        .and_then(Pad::of)
+        .expect("Khufu");
+    assert!(!khufu.grid_graded(step()));
+    let mut f = rolling();
+    grade_with(&mut f, &works);
+    assert_eq!(digest(&f), digest(&rolling()));
+
+    let large = pad(1_200.0, 900.0, 200.0, Some(12.0), 30.0);
+    assert!(large.grid_graded(step()));
+    grade_pad(&mut f, &large, step());
+    let before = rolling();
+    let mut flat = 0;
+    for (along, across) in [
+        (0.0, 0.0),
+        (500.0, 350.0),
+        (-500.0, -350.0),
+        (300.0, -200.0),
+    ] {
+        let p = point(&large, along, across);
+        let i = texel(&f, p.x, p.y);
+        if before.is_river(i) || before.elevation_m()[i] <= before.water_level_m()[i] {
+            assert_eq!(
+                f.elevation_m()[i],
+                before.elevation_m()[i],
+                "{along} {across}"
+            );
+            continue;
+        }
+        assert_eq!(f.elevation_m()[i], 12.0, "{along} {across}");
+        assert_eq!(f.ecology()[i][3], 0);
+        flat += 1;
+    }
+    assert!(flat >= 2, "{flat}");
+    // Feathered: past the shoulder and a texel, the ground is as it was.
+    let far = point(&large, 600.0 + 200.0 + step() + 1.0, 0.0);
+    let i = texel(&f, far.x, far.y);
+    assert_eq!(f.elevation_m()[i], before.elevation_m()[i]);
+}
+
+#[test]
+fn grade_keeps_rivers() {
+    // A pad across the river column and into the sea: neither is graded over.
+    let before = rolling();
+    let mut f = rolling();
+    let p = pad(12_000.0, 12_000.0, 300.0, Some(40.0), 0.0);
+    grade_pad(&mut f, &p, step());
+    let n = N as usize;
+    let mut graded = 0;
+    let mut river_under = false;
+    for i in 0..n * n {
+        let wet = before.elevation_m()[i] <= before.water_level_m()[i];
+        if before.is_river(i) || wet {
+            assert_eq!(f.elevation_m()[i], before.elevation_m()[i], "{i}");
+            let (x, z) = before.local_of((i / n) as u32, (i % n) as u32);
+            river_under |= before.is_river(i) && p.outside(DVec2::new(x, z)) == 0.0;
+        } else {
+            graded += usize::from(f.elevation_m()[i] != before.elevation_m()[i]);
+        }
+    }
+    assert!(graded > 500, "{graded}");
+    assert!(river_under);
+}

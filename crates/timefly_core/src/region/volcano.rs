@@ -738,7 +738,8 @@ fn profile(
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
         Some(Coast::Mapped) => {
-            h = features::shore(&v.site, dir, age, h)?;
+            // The DEM already carries the displacement added to `h` below.
+            h = features::shore(&v.site, dir, age, h, original - shift)?;
         }
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
@@ -1364,6 +1365,113 @@ mod tests {
         }
     }
 
+    // Fold every analytic record over the bed, as the shader and the CPU
+    // ground reader do.
+    fn analytic(craters: &[Crater], x: f64, z: f64, bed: f32) -> f32 {
+        craters
+            .iter()
+            .fold(bed, |h, c| c.height(x as f32, z as f32, h))
+    }
+
+    #[test]
+    fn volcano_chain_across_a_region_boundary_agrees() {
+        // One region holds Laki's fissure near its east edge, another at its
+        // centre. Every cone's centre, rim and the saddle to its neighbour
+        // reads the same from both.
+        let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+        let bed = |_| Some(650.);
+        let near_edge = spec(v.frame.local_to_dir(-140_000., 0.), 97.);
+        let centred = spec(v.frame.center, 97.);
+        let (a, b) = (
+            Crater::for_region(near_edge, bed),
+            Crater::for_region(centred, bed),
+        );
+        assert_eq!(a.len(), b.len());
+        let mut worst = 0_f32;
+        for chain in &v.site.vent_chains {
+            let vents: Vec<_> = chain.vents().collect();
+            for (i, [x, z]) in vents.iter().copied().enumerate() {
+                let next = vents.get(i + 1).copied().unwrap_or([x, z]);
+                for [u, w] in [
+                    [x, z],
+                    [x + chain.radius_m, z],
+                    [(x + next[0]) / 2., (z + next[1]) / 2.],
+                ] {
+                    let dir = v.frame.local_to_dir(u, w);
+                    let (ax, az) = near_edge.frame().dir_to_local(dir).unwrap();
+                    let (bx, bz) = centred.frame().dir_to_local(dir).unwrap();
+                    assert!(ax.abs().max(az.abs()) > 120_000.);
+                    let d = (analytic(&a, ax, az, 650.) - analytic(&b, bx, bz, 650.)).abs();
+                    worst = worst.max(d);
+                }
+            }
+        }
+        // f32 region coordinates near the edge resolve about 8 mm.
+        assert!(worst < 0.05, "worst disagreement {worst} m");
+    }
+
+    #[test]
+    fn volcano_crater_rows_keep_their_gaps() {
+        // Each cone in a row keeps its own rim: the ground between two
+        // neighbours dips below both, and each crater floor below its rim.
+        for id in ["laki", "tolbachik", "puy-de-dome"] {
+            let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+            let craters = Crater::for_region(spec(v.frame.center, 0.), |_| Some(650.));
+            for chain in &v.site.vent_chains {
+                let vents: Vec<_> = chain.vents().collect();
+                let at = |[x, z]: [f64; 2]| analytic(&craters, x, z, 650.);
+                for pair in vents.windows(2) {
+                    let rim = |[x, z]: [f64; 2]| {
+                        let (dx, dz) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+                        let len = dx.hypot(dz);
+                        // The rim on the far side, away from the neighbour.
+                        at([x - dx / len * chain.radius_m, z - dz / len * chain.radius_m])
+                    };
+                    let saddle = at([
+                        (pair[0][0] + pair[1][0]) / 2.,
+                        (pair[0][1] + pair[1][1]) / 2.,
+                    ]);
+                    assert!(at(pair[0]) < rim(pair[0]), "{id} floor");
+                    assert!(
+                        saddle < rim(pair[0]).min(at(pair[1]) + chain.depth_m as f32),
+                        "{id}: saddle {saddle} m between cones at {:?}",
+                        pair
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn volcano_landform_lakes_never_stand_on_a_spike() {
+        // A crater lake narrower than a few inner texels (293 m) is drawn by blending its
+        // texel with the ground beside it, so that ground must stand near the lake's level.
+        // Tongariro's Blue Lake once rose alone 640 m above a flattened massif, and its water
+        // spread into the air around the cone (bug shot, 2026-12-08).
+        let texel = crate::region::REGION_SIZE_M / f64::from(crate::region::REGION_RES - 1);
+        for v in VENTS.iter() {
+            for f in v.site.landforms.iter() {
+                let Some(level) = f.lake_m else { continue };
+                let age = YearsBp(f.until_years_ago.map_or(0., |u| u + 1.));
+                for k in 0..16 {
+                    let a = f64::from(k) * std::f64::consts::TAU / 16.;
+                    let d = f.extent_m + texel;
+                    let (x, z) = (f.center_m[0] + d * a.cos(), f.center_m[1] + d * a.sin());
+                    if x.hypot(z) >= v.site.edifice() * 0.68 {
+                        continue;
+                    }
+                    let h = profile(v, v.frame.local_to_dir(x, z), age, |_| 0., level)
+                        .map_or(level, |s| s.height);
+                    assert!(
+                        h > level - 300.,
+                        "{}: ground {h:.0} m a texel past a {level} m lake",
+                        v.site.id
+                    );
+                }
+            }
+        }
+    }
+
     fn grid(id: u32, age: f64) -> RegionGrid {
         RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
     }
@@ -1796,14 +1904,64 @@ fn volcano_deception_is_open_to_the_sea_through_its_entrance() {
         .iter()
         .find(|v| v.site.id == "deception-island")
         .unwrap();
-    let p =
-        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., -160.).unwrap();
-    for k in 0..=60 {
-        let d = 100. * f64::from(k);
-        assert_eq!(p(0.6 * d, 0.8 * d, 0.).sea, Some(true));
+    let at = |lat: f64, lon: f64, age| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        profile(v, dir, YearsBp(age), |_| 0., -160.).unwrap()
+    };
+    // Port Foster's centre, Neptune's Bellows between the SCAR coast's two
+    // arms, then the open sea to the south-east.
+    let route = [
+        (-62.96, -60.638),
+        (-62.9923, -60.5735),
+        (-62.9949, -60.5634),
+        (-63.0, -60.545),
+    ];
+    for leg in route.windows(2) {
+        let [(a, b), (c, d)] = [leg[0], leg[1]];
+        for k in 0..=40 {
+            let t = f64::from(k) / 40.;
+            let s = at(a + (c - a) * t, b + (d - b) * t, 0.);
+            assert_eq!(
+                s.sea,
+                Some(true),
+                "land at step {k} of {leg:?}: {}",
+                s.height
+            );
+        }
     }
-    assert_eq!(p(-3200., -2400., 97.).sea, Some(true));
-    assert_eq!(p(-3200., -2400., 35.).sea, Some(false));
+    // The arms either side of the entrance stand above the sea.
+    assert_eq!(at(-62.9921, -60.5609, 0.).sea, Some(false));
+    assert_eq!(at(-62.99839, -60.56637, 0.).sea, Some(false));
+    // Port Foster is a deep flooded caldera; Mount Pond's block stands high.
+    assert!((at(-62.96, -60.638, 0.).height + 160.).abs() < 1.);
+    assert!(at(-62.93, -60.56, 0.).height > 400.);
+    // The 1967–70 eruptions built land in Telefon Bay.
+    assert_eq!(at(-62.9263, -60.6795, 97.).sea, Some(true));
+    assert_eq!(at(-62.9263, -60.6795, 35.).sea, Some(false));
+}
+
+#[test]
+fn volcano_deception_fades_into_the_survey_past_its_coast() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "deception-island")
+        .unwrap();
+    // West of the island the sea bed meets the DEM without a step.
+    let height = |lon: f64| {
+        let dir = geo_to_render(latlon_to_geo(-62.96, lon));
+        profile(v, dir, YearsBp(0.), |_| 0., -300.).map(|s| s.height)
+    };
+    let mut last = height(-60.76).unwrap();
+    for k in 1..=200 {
+        let lon = -60.76 - f64::from(k) * 0.0006;
+        let Some(h) = height(lon) else {
+            assert!((last + 300.).abs() < 0.5, "step to the DEM from {last}");
+            return;
+        };
+        assert!((h - last).abs() < 20., "{lon}: {last} then {h}");
+        last = h;
+    }
+    panic!("the stamp never handed back to the DEM");
 }
 
 #[test]
@@ -1851,8 +2009,8 @@ fn volcano_third_tier_stop_pairs() {
     };
     assert_eq!(sample("quilotoa", 1000., 0., 0.).lake, None);
     assert_eq!(sample("quilotoa", 500., 0., 0.).lake, Some(3500.));
-    assert!(!sample("fogo", 35., -2100., -2650.).buried);
-    assert!(sample("fogo", 0., -2100., -2650.).buried);
+    assert!(!sample("fogo", 35., -1771., -2212.).buried);
+    assert!(sample("fogo", 0., -1771., -2212.).buried);
     assert!(sample("pico", 250., -1300., -2700.).deposit.is_some());
     assert!(sample("pico", 500., -1300., -2700.).deposit.is_none());
     assert_eq!(sample("maug", 0., 0., 0.).sea, Some(true));

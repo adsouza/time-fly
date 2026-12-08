@@ -1929,9 +1929,9 @@
     "id": "deception-island",
     "name": "Deception Island",
     "gvp": 390030,
-    "lat": -63.001,
-    "lon": -60.652,
-    "radius_m": 8600,
+    "lat": -62.96,
+    "lon": -60.638,
+    "radius_m": 13500,
     "base_m": -130,
     "states": [
       {
@@ -1946,7 +1946,9 @@
     "landforms": [],
     "reference_bed_m": -160,
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=390030"
+      "https://volcano.si.edu/volcano.cfm?vn=390030",
+      "https://data.bas.ac.uk/items/1c81cf24-576f-43df-be72-a5c7dbb51ffb/",
+      "https://en.wikipedia.org/wiki/Port_Foster"
     ],
     "events": [
       {
@@ -1959,22 +1961,21 @@
     "coast": "mapped",
     "features": [
       {
-        "outline": "deception-island#caldera",
-        "from_years_ago": 26000,
-        "kind": "shore"
-      },
-      {
-        "outline": "deception-island#bellows",
+        "outline": "deception-island#coast",
         "from_years_ago": 26000,
         "kind": "shore",
-        "after_m": -32,
-        "before_m": -32
+        "relief": {
+          "crest_m": 540,
+          "rise": 0.24,
+          "floor_m": -160,
+          "fall": 0.12,
+          "reach_m": 4500
+        }
       },
       {
         "outline": "deception-island#telefon",
         "from_years_ago": 59,
         "kind": "shore",
-        "after_m": 32,
         "before_m": -48
       }
     ]
@@ -3584,7 +3585,7 @@
     "gvp": 241080,
     "lat": -39.1567,
     "lon": 175.632,
-    "radius_m": 8900,
+    "radius_m": 1000,
     "base_m": 1140,
     "states": [
       {
@@ -3596,53 +3597,15 @@
         "extent_m": 2340
       }
     ],
-    "landforms": [
-      {
-        "kind": "cone",
-        "center_m": [
-          100,
-          -3100
-        ],
-        "radius_m": 315,
-        "extent_m": 2170,
-        "rim_m": 1978,
-        "depth_m": 120,
-        "from_years_ago": 26000
-      },
-      {
-        "kind": "caldera",
-        "center_m": [
-          2050,
-          -4700
-        ],
-        "radius_m": 310,
-        "extent_m": 550,
-        "rim_m": 1780,
-        "depth_m": 86,
-        "from_years_ago": 26000,
-        "lake_m": 1724
-      },
-      {
-        "kind": "caldera",
-        "center_m": [
-          1170,
-          -5450
-        ],
-        "radius_m": 170,
-        "extent_m": 360,
-        "rim_m": 1650,
-        "depth_m": 103,
-        "from_years_ago": 14
-      }
-    ],
     "reference_bed_m": 2146,
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=241080"
+      "https://volcano.si.edu/volcano.cfm?vn=241080",
+      "https://gns.cri.nz/news/ngauruhoe-the-fiery-history-of-aotearoas-once-most-active-volcano"
     ],
     "events": [
       {
         "id": "tongariro-2012",
-        "changes_land": true,
+        "changes_land": false,
         "years_ago": 14,
         "text": "the 2012 eruptions opened new pits at Te Maari"
       }
