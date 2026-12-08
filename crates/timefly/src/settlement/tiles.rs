@@ -763,7 +763,9 @@ pub(super) fn paint_clearings(
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
     let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
     let rects = landmarks
-        .map(landmark_clearing)
+        .flat_map(|l| {
+            std::iter::once(landmark_clearing(l)).chain(l.precinct.map(|a| area_clearing(&a)))
+        })
         .chain(
             signature
                 .1
@@ -785,11 +787,22 @@ pub(super) fn landmark_clearing(
     l: &timefly_core::landmarks::Placed,
 ) -> timefly_core::settlement::OrientedRect {
     let shoulder = l.entry.ground.shoulder_m;
+    area_clearing(&timefly_core::landmarks::Area {
+        centre: l.centre,
+        axis: l.axis,
+        half: l.half + shoulder,
+    })
+}
+
+/// A region-frame rectangle (a precinct, or a pad widened by its shoulder) as a clearing.
+pub(super) fn area_clearing(
+    a: &timefly_core::landmarks::Area,
+) -> timefly_core::settlement::OrientedRect {
     timefly_core::settlement::OrientedRect {
-        centre: l.centre.to_array(),
-        half: (l.half + shoulder).to_array(),
-        // `OrientedRect::to_local`'s first axis is the footprint's length axis.
-        yaw: (-l.axis.y).atan2(l.axis.x),
+        centre: a.centre.to_array(),
+        half: a.half.to_array(),
+        // `OrientedRect::to_local`'s first axis is the rectangle's length axis.
+        yaw: (-a.axis.y).atan2(a.axis.x),
     }
 }
 

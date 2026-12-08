@@ -802,3 +802,24 @@ fn landmark_pads_clear_the_paint() {
         }
     }
 }
+
+#[test]
+fn the_giza_plateau_carries_no_fields() {
+    let spec = RegionSpec::new(
+        geo_to_render(latlon_to_geo(29.98, 31.13)),
+        timefly_core::deep_time::YearsBp(0.0),
+        7,
+    );
+    let placed = timefly_core::landmarks::for_region(&spec);
+    let khufu = placed.iter().find(|l| l.entry.id == "giza-khufu").unwrap();
+    let rect = super::tiles::area_clearing(&khufu.precinct.expect("precinct"));
+    // The field between Khufu's and Khafre's pyramids in the first renders lies on it.
+    let khafre = placed.iter().find(|l| l.entry.id == "giza-khafre").unwrap();
+    let between = (khufu.centre + khafre.centre) / 2.0;
+    let [u, v] = rect.to_local(between.x, between.y);
+    assert!(u.abs() <= rect.half[0] && v.abs() <= rect.half[1]);
+    // The farmland two kilometres east, past the Sphinx, does not.
+    let east = khufu.centre + DVec2::new(2_000.0, 0.0);
+    let [u, v] = rect.to_local(east.x, east.y);
+    assert!(u.abs() > rect.half[0] || v.abs() > rect.half[1]);
+}
