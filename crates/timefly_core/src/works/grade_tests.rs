@@ -2,6 +2,8 @@ use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
+use crate::region::volcano::Crater;
+use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE};
 use bevy_math::DVec2;
 
 const N: u32 = 129;
@@ -237,4 +239,54 @@ fn analytic_pads_keep_off_water() {
     let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
     assert!(analytic_pads(&f, &Works::for_region(&giza)).is_empty());
     assert!(!analytic_pads(&plateau(), &Works::for_region(&giza)).is_empty());
+}
+
+/// Ground rising `grade` m per m toward -x (west), level along z.
+fn slope(grade: f32) -> Field {
+    let n = N as usize;
+    let step = (SIZE_M / f64::from(N - 1)) as f32;
+    let elevation = (0..n * n)
+        .map(|i| 100.0 - grade * ((i % n) as f32 * step - SIZE_M as f32 / 2.0))
+        .collect();
+    let mut f = Field::dry(N, SIZE_M, elevation, vec![[0; 4]; n * n]);
+    f.water_level_m_mut().fill(-1_000.0);
+    f
+}
+
+#[test]
+fn shoulders_widen_to_meet_rising_ground_gently() {
+    // Giza from above: a 40 m shoulder cut into ground rising west left a steep bank facing
+    // away from the sun, a dark band beside each pyramid. The shoulder widens until its mean
+    // grade is at most SHOULDER_GRADE, up to MAX_SHOULDER_M.
+    let mut p = pad(230.0, 230.0, 40.0, None, 0.0);
+    p.centre = DVec2::ZERO;
+    let gentle = slope(0.001);
+    assert_eq!(
+        p.shoulder_for(&gentle, 100.0),
+        40.0,
+        "level ground keeps the table's"
+    );
+    let f = slope(0.04);
+    let height = f64::from(p.mean_ground(&f).expect("on the field"));
+    let shoulder = p.shoulder_for(&f, height);
+    assert!(shoulder > 40.0 && shoulder < MAX_SHOULDER_M, "{shoulder}");
+    let crater = Crater::pad(
+        [0.0, 0.0],
+        [115.0, 115.0],
+        p.axis.y.atan2(p.axis.x) as f32,
+        height as f32,
+        shoulder as f32,
+    );
+    // The steepest grade across the west bank, sampled every metre.
+    let ground = |x: f64| {
+        let g = f.height_at(x, 0.0).expect("on the field");
+        f64::from(crater.height(x as f32, 0.0, g))
+    };
+    let steepest = (115..(115 + shoulder as i32 + 2))
+        .map(|d| (ground(-f64::from(d) - 1.0) - ground(-f64::from(d))).abs())
+        .fold(0.0, f64::max);
+    // The land's own 0.04 adds to the bank's.
+    assert!(steepest <= 1.5 * SHOULDER_GRADE + 0.04 + 0.01, "{steepest}");
+    // Far ground is never the reason: a steep wall caps at MAX_SHOULDER_M.
+    assert_eq!(p.shoulder_for(&slope(0.5), 100.0), MAX_SHOULDER_M);
 }

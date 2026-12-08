@@ -54,10 +54,15 @@ struct TerrainParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
 
+// The rows of the records near xz (`volcanic_rows` in terrain/material.rs): its 8192 m bin,
+// then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
 fn volcanic_range(xz: vec2<f32>) -> vec2<u32> {
     if volcanic_features[0].x == 0.0 { return vec2<u32>(0u); }
-    let bin = vec2<u32>(clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0)));
-    return vec2<u32>(volcanic_features[1u + bin.y * 64u + bin.x].xy);
+    let b = clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0));
+    let bin = volcanic_features[1u + u32(b.y) * 64u + u32(b.x)];
+    if bin.z == 0.0 { return vec2<u32>(bin.xy); }
+    let sub = clamp(floor((xz - (b - vec2<f32>(32.0)) * 8192.0) / 512.0), vec2<f32>(0.0), vec2<f32>(15.0));
+    return vec2<u32>(volcanic_features[u32(bin.z) + u32(sub.y) * 16u + u32(sub.x)].xy);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
