@@ -153,7 +153,12 @@ fn every_stop_resolves_giza_deterministically() {
         assert_eq!(ids, sorted);
         // Every Giza landmark stands from 2500 BCE on.
         let built = stop.age.calendar_year() >= -2499.0;
-        assert_eq!(ids.len() == 4, built, "{:?} {ids:?}", stop.age);
+        let giza = table::shipped()
+            .entries
+            .iter()
+            .filter(|e| e.group == "giza")
+            .count();
+        assert_eq!(ids.len() == giza, built, "{:?} {ids:?}", stop.age);
     }
 }
 
@@ -236,4 +241,44 @@ fn caption_radius_scales_with_size() {
         near(latlon_to_geo(lat, lon), YearsBp(0.0))[0].entry.id,
         "giza-sphinx"
     );
+}
+
+#[test]
+fn parts_belong_to_a_whole_and_precincts_place() {
+    let t = table::shipped();
+    for e in t.entries.iter().filter(|e| e.part_of.is_some()) {
+        let whole = entry(e.part_of.as_deref().unwrap());
+        assert_eq!((whole.rank, &whole.group), (e.rank, &e.group), "{}", e.id);
+    }
+    assert_eq!(entry("giza-g1a").part_of.as_deref(), Some("giza-khufu"));
+    // Khufu's precinct holds every Giza footprint.
+    let s = spec(29.98, 31.13, 2026);
+    let placed = for_region(&s);
+    let khufu = placed.iter().find(|p| p.entry.id == "giza-khufu").unwrap();
+    let area = khufu.precinct.expect("the Giza plateau");
+    for p in placed.iter().filter(|p| p.entry.group == "giza") {
+        for (a, c) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+            let q = p.point(a * p.half.x, c * p.half.y) - area.centre;
+            assert!(q.dot(area.axis).abs() <= area.half.x, "{}", p.entry.id);
+            assert!(
+                q.dot(area.axis.perp()).abs() <= area.half.y,
+                "{}",
+                p.entry.id
+            );
+        }
+    }
+    // A part must name a whole of its own rank and group.
+    let bad = table::shipped_text().replace(
+        "\"part_of\": \"giza-menkaure\"",
+        "\"part_of\": \"giza-nowhere\"",
+    );
+    assert!(Table::parse(&bad).is_err());
+}
+
+#[test]
+fn parts_do_not_caption() {
+    let [lat, lon] = entry("giza-g3c").anchor;
+    let near = near(latlon_to_geo(lat, lon), YearsBp(0.0));
+    assert!(near.iter().all(|n| n.entry.part_of.is_none()));
+    assert!(near.iter().any(|n| n.entry.id == "giza-menkaure"));
 }

@@ -54,7 +54,21 @@
             "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (casing stripped after the 14th-century earthquakes, carted to Cairo by Sultan an-Nasir Hasan in 1356)"
           ]
         }
-      ]
+      ],
+      "precinct": {
+        "anchor": [
+          29.97583,
+          31.132
+        ],
+        "rect": [
+          1274.0,
+          1239.0
+        ],
+        "yaw_deg": 0.0,
+        "sources": [
+          "Schematic: the rectangle round the Giza entries' footprints (Menkaure's queens to the west and south, Khufu to the north, the Sphinx to the east) with 150 m of margin, 60 m east of the Sphinx where the village meets it; the plateau is desert, the cultivation begins at its east foot"
+        ]
+      }
     },
     {
       "id": "giza-khafre",
@@ -166,6 +180,315 @@
           ]
         }
       ]
+    },
+    {
+      "id": "giza-g1a",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G1-a",
+      "category": "ancient",
+      "anchor": [
+        29.97884,
+        31.13626
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          49.5,
+          49.5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2560,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 49.5,
+            "height_m": 30.25,
+            "casing": "smooth"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G1-a (29.9788361 N 31.1362611 E; base 49.5 m, height 30.25 m)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 49.5,
+            "height_m": 10.1,
+            "casing": "stripped"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "Stand-in year: casing taken with Khufu's for Cairo (1356, see giza-khufu); logged in CORRECTIONS.md",
+            "https://en.wikipedia.org/wiki/Pyramid_G1-a (lost about two-thirds of its height: 10.1 m)"
+          ]
+        }
+      ],
+      "part_of": "giza-khufu"
+    },
+    {
+      "id": "giza-g1b",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G1-b",
+      "category": "ancient",
+      "anchor": [
+        29.97833,
+        31.13611
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          50.0,
+          50.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2560,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 50.0,
+            "height_m": 30.0,
+            "casing": "smooth"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G1-b (29.97833 N 31.13611 E; base 50 m, height 30 m)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 50.0,
+            "height_m": 12.0,
+            "casing": "stripped"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "Stand-in year: casing taken with Khufu's for Cairo (1356, see giza-khufu); logged in CORRECTIONS.md",
+            "https://www.ancientegyptonline.co.uk/queens (very poor condition; present height not published there: 12 m is an estimate for the playtest list)"
+          ]
+        }
+      ],
+      "part_of": "giza-khufu"
+    },
+    {
+      "id": "giza-g1c",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G1-c",
+      "category": "ancient",
+      "anchor": [
+        29.97785,
+        31.13626
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          46.25,
+          46.25
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2560,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 46.25,
+            "height_m": 29.6,
+            "casing": "smooth"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G1-c (base 46.25 m, height 29.6 m; coordinate line 29.97785 N 31.1362556 E)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 46.25,
+            "height_m": 21.0,
+            "casing": "stripped"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "Stand-in year: casing taken with Khufu's for Cairo (1356, see giza-khufu); logged in CORRECTIONS.md",
+            "https://www.ancientegyptonline.co.uk/queens (the most complete of the three; present height not published there: 21 m is an estimate for the playtest list)"
+          ]
+        }
+      ],
+      "part_of": "giza-khufu"
+    },
+    {
+      "id": "giza-g3a",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G3-a",
+      "category": "ancient",
+      "anchor": [
+        29.97167,
+        31.12833
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          44.0,
+          44.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2510,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 44.0,
+            "height_m": 28.4,
+            "casing": "smooth"
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G3-a (29.97167 N 31.12833 E; base 44 m, height 28.4 m; a true pyramid)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 44.0,
+            "height_m": 20.0,
+            "casing": "stripped"
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "Stand-in year: casing taken with Khufu's for Cairo (1356, see giza-khufu); logged in CORRECTIONS.md",
+            "https://en.wikipedia.org/wiki/Pyramid_G3-a (present height not given: 20 m is an estimate for the playtest list)"
+          ]
+        }
+      ],
+      "part_of": "giza-menkaure"
+    },
+    {
+      "id": "giza-g3b",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G3-b",
+      "category": "ancient",
+      "anchor": [
+        29.97167,
+        31.12778
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          31.24,
+          31.24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2510,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 31.24,
+            "height_m": 21.2,
+            "casing": "steps",
+            "steps": 4
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G3-b (29.97167 N 31.12778 E; base 31.24 m; stepped, four platforms)",
+            "https://en.wikipedia.org/wiki/Pyramid_G3-c (height 21.2 m for its twin; G3-b's own height not given)"
+          ]
+        }
+      ],
+      "part_of": "giza-menkaure"
+    },
+    {
+      "id": "giza-g3c",
+      "rank": 1,
+      "group": "giza",
+      "name": "Queens' pyramid G3-c",
+      "category": "ancient",
+      "anchor": [
+        29.9716,
+        31.1273
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          31.24,
+          31.24
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2510,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 31.24,
+            "height_m": 21.2,
+            "casing": "steps",
+            "steps": 4
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_G3-c (29.9716 N 31.1273 E; base 31.24 m, height 21.2 m; stepped, four platforms)"
+          ]
+        }
+      ],
+      "part_of": "giza-menkaure"
     },
     {
       "id": "giza-sphinx",

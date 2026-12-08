@@ -6,7 +6,9 @@
 
 pub mod table;
 
-pub use table::{Entry, Footprint, Ground, GroundKind, Kind, Stage, State, Table, TableError};
+pub use table::{
+    Entry, Footprint, Ground, GroundKind, Kind, Precinct, Stage, State, Table, TableError,
+};
 
 use crate::deep_time::YearsBp;
 use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo};
@@ -36,6 +38,16 @@ pub struct Placed {
     /// The unit direction of the footprint's length axis in the region frame.
     pub axis: DVec2,
     /// Half the footprint's length and width (m).
+    pub half: DVec2,
+    /// The entry's precinct in the region frame, if it has one.
+    pub precinct: Option<Area>,
+}
+
+/// A rectangle in the region frame: its centre, unit length axis and half sizes (m).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Area {
+    pub centre: DVec2,
+    pub axis: DVec2,
     pub half: DVec2,
 }
 
@@ -74,22 +86,34 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
         if centre.abs().max_element() > half_region + entry.reach_m() {
             continue;
         }
-        // North at the anchor, in the region frame: a point 100 m north of it.
-        let Some(north_of) = local(lat + 100.0 / 111_195.0, lon) else {
+        // A rectangle centred at `[lat, lon]`, its length `yaw` degrees clockwise from north.
+        let area = |[lat, lon]: [f64; 2], [l, w]: [f64; 2], yaw: f64| {
+            let centre = local(lat, lon)?;
+            // North at the anchor, in the region frame: a point 100 m north of it.
+            let north = (local(lat + 100.0 / 111_195.0, lon)? - centre).normalize();
+            // Clockwise from north seen from above: north is -z, east is +x.
+            let (sin, cos) = yaw.to_radians().sin_cos();
+            let east = DVec2::new(-north.y, north.x);
+            Some(Area {
+                centre,
+                axis: (north * cos + east * sin).normalize(),
+                half: DVec2::new(l / 2.0, w / 2.0),
+            })
+        };
+        let Some(footprint) = area(entry.anchor, entry.footprint.rect, entry.yaw_deg) else {
             continue;
         };
-        let north = (north_of - centre).normalize();
-        // Clockwise from north seen from above: north is -z, east is +x.
-        let (sin, cos) = entry.yaw_deg.to_radians().sin_cos();
-        let east = DVec2::new(-north.y, north.x);
-        let axis = (north * cos + east * sin).normalize();
-        let [l, w] = entry.footprint.rect;
+        let precinct = entry
+            .precinct
+            .as_ref()
+            .and_then(|p| area(p.anchor, p.rect, p.yaw_deg));
         out.push(Placed {
             entry,
             stage,
-            centre,
-            axis,
-            half: DVec2::new(l / 2.0, w / 2.0),
+            centre: footprint.centre,
+            axis: footprint.axis,
+            half: footprint.half,
+            precinct,
         });
     }
     out.sort_by(|a, b| a.entry.id.cmp(&b.entry.id));
@@ -130,11 +154,12 @@ pub struct Near {
 }
 
 /// The landmarks of `table` standing at `age` whose caption radius holds `geo`, nearest first
-/// (ties by ID).
+/// (ties by ID). Parts of another landmark's scene ([`Entry::part_of`]) don't caption.
 pub fn near_in(table: &'static Table, geo: GeoDir, age: YearsBp) -> Vec<Near> {
     let mut out: Vec<Near> = table
         .entries
         .iter()
+        .filter(|entry| entry.part_of.is_none())
         .filter_map(|entry| {
             let stage = stage_at(entry, age)?;
             let index = entry.stages.iter().position(|s| std::ptr::eq(s, stage))?;
