@@ -96,7 +96,7 @@
     ],
     "coast": "isthmus",
     "activity": [
-      {"kind": "plume", "from": 1955, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=282080"}
+      {"kind": "plume", "ash": true, "from": 1955, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=282080"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=282080"
@@ -505,7 +505,7 @@
       {"through_years_ago": 26000, "form": "cone", "rim_m": 5393, "radius_m": 400, "depth_m": 230}
     ],
     "activity": [
-      {"kind": "plume", "from": 1994, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=341090"}
+      {"kind": "plume", "ash": true, "from": 1994, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=341090"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=341090"
@@ -2006,6 +2006,7 @@
     "activity": [
       {
         "kind": "plume",
+        "ash": true,
         "source": "https://volcano.si.edu/volcano.cfm?vn=257100",
         "from": 1774,
         "to": 2026
@@ -2462,7 +2463,7 @@
     ],
     "reference_bed_m": 3720,
     "activity": [
-      {"kind": "plume", "from": 1922, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=342030", "lat": 14.745, "lon": -91.567}
+      {"kind": "plume", "ash": true, "from": 1922, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=342030", "lat": 14.745, "lon": -91.567}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=342030"
@@ -2711,6 +2712,7 @@
     "activity": [
       {
         "kind": "plume",
+        "ash": true,
         "source": "https://volcano.si.edu/volcano.cfm?vn=342090",
         "from": 2002,
         "to": 2026

@@ -140,6 +140,9 @@ struct Activity {
     kind: ActivityKind,
     from: i32,
     to: i32,
+    /// Ash-grey rather than steam-white (D5).
+    #[serde(default)]
+    ash: bool,
     source: String,
     lat: Option<f64>,
     lon: Option<f64>,
@@ -148,6 +151,7 @@ struct Activity {
 pub struct ActiveVent {
     pub id: &'static str,
     pub kind: ActivityKind,
+    pub ash: bool,
     pub x: f64,
     pub z: f64,
     pub radius: f32,
@@ -196,6 +200,7 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
                 active.push(ActiveVent {
                     id: &vent.site.id,
                     kind: interval.kind,
+                    ash: interval.ash,
                     x,
                     z,
                     radius: (state.radius_m as f32 * 0.18).clamp(15., 90.),
