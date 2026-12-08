@@ -10,7 +10,7 @@ use crate::time::GlobeTime;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::chase::{globe_look_offset_range, globe_look_pitch_deg};
+use timefly_core::flight::chase::{globe_look_offset_range, globe_view_pitches_deg};
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::position::{compass_bearing_deg, region_bearing_deg};
 use timefly_core::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_latlon, render_to_geo};
@@ -136,7 +136,7 @@ pub fn globe_place(flight: &GlobeFlight, look_offset_deg: f64, era: YearsBp) -> 
         lon_deg,
         altitude_m: flight.altitude_km * 1000.0,
         heading_deg: compass_bearing_deg(flight.dir, flight.heading),
-        look_pitch_deg: globe_look_pitch_deg(flight.altitude_km) + look_offset_deg.clamp(lo, hi),
+        look_pitch_deg: globe_view_pitches_deg(flight.altitude_km, look_offset_deg.clamp(lo, hi)).1,
         era_years: era.0,
     }
 }

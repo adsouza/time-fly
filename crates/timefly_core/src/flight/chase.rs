@@ -39,6 +39,13 @@ pub const GLOBE_CHASE_MAX_ELEVATION_DEG: f64 = 75.0;
 /// The steepest the globe's chase may look (degrees below the fly's horizon): 5° short of
 /// straight down, so the camera's up (the fly's) stays well defined.
 pub const GLOBE_CHASE_MAX_LOOK_DEG: f64 = 85.0;
+/// Half the globe view's vertical field of view in landscape (degrees): Bevy's default 45°,
+/// which `fit_globe_projection` keeps across the shorter axis (portrait sees more).
+pub const GLOBE_VIEW_HALF_FOV_DEG: f64 = 22.5;
+/// The highest the globe chase may show the fly, as a share of the view's height from the
+/// bottom, when a drag up slides the eye down behind it ([`globe_view_pitches_deg`]): a little
+/// above where the top of the globe's range already shows it (15° above the centre).
+pub const GLOBE_FLY_HIGHEST_IN_VIEW: f64 = 0.85;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChasePose {
@@ -164,9 +171,74 @@ pub fn globe_chase_distance_km(altitude_km: f64) -> f64 {
     (CHASE_MIN_DISTANCE_M / 1000.0).max(CHASE_DISTANCE_PER_AGL * altitude_km)
 }
 
+/// How far below the fly's horizon (degrees) the globe's upper limb lies, seen from the
+/// chase eye at `elevation_deg` above the horizon of a fly `altitude_km` up, along the heading
+/// (the plane the view tilts in). Relief is left out: the sphere is [`EARTH_RADIUS_KM`].
+pub fn globe_limb_below_horizon_deg(altitude_km: f64, elevation_deg: f64) -> f64 {
+    let r = EARTH_RADIUS_KM + altitude_km.max(0.0);
+    let d = globe_chase_distance_km(altitude_km);
+    let e = elevation_deg.to_radians();
+    // The eye in the fly's vertical plane: `back` behind it, `up` from the globe's centre.
+    let (back, up) = (d * e.cos(), r + d * e.sin());
+    let eye_r = back.hypot(up);
+    // The eye's own vertical leans back from the fly's by the arc between them; its horizon
+    // dips to the limb by acos(R / eye_r).
+    let lean = back.atan2(up);
+    ((EARTH_RADIUS_KM / eye_r).clamp(-1.0, 1.0).acos() - lean).to_degrees()
+}
+
+/// The most the globe chase may show the fly above the view's centre (degrees):
+/// [`GLOBE_FLY_HIGHEST_IN_VIEW`] of the landscape view's height.
+pub fn globe_fly_max_above_centre_deg() -> f64 {
+    ((2.0 * GLOBE_FLY_HIGHEST_IN_VIEW - 1.0) * GLOBE_VIEW_HALF_FOV_DEG.to_radians().tan())
+        .atan()
+        .to_degrees()
+}
+
+/// The globe chase eye's elevation and look pitch (degrees) at `altitude_km` for a drag
+/// `offset_deg` within [`globe_look_offset_range`]. The drag moves the eye and the look
+/// together, except that the look never rises past the globe's upper limb
+/// ([`globe_limb_below_horizon_deg`]): dragged up past that, the eye keeps sliding down behind
+/// the fly while the view stays on the globe, which then fills at least the lower half of the
+/// view (owner, 2026-12-08: "slide the camera so that the globe remains in view").
+pub fn globe_view_pitches_deg(altitude_km: f64, offset_deg: f64) -> (f64, f64) {
+    let elevation = globe_chase_elevation_deg(altitude_km) + offset_deg;
+    let look = (globe_look_pitch_deg(altitude_km) + offset_deg)
+        .max(globe_limb_below_horizon_deg(altitude_km, elevation))
+        .min(GLOBE_CHASE_MAX_LOOK_DEG);
+    (elevation, look)
+}
+
+/// The lowest the globe's chase eye may sit at `altitude_km` (degrees above the fly's
+/// horizon): [`GLOBE_CHASE_MIN_ELEVATION_DEG`], or higher where a view held on the globe's limb
+/// would otherwise show the fly more than [`globe_fly_max_above_centre_deg`] above the view's
+/// centre (the higher the fly, the further the globe falls below it). Low down this is the
+/// region's 15°; it rises to about 42° at the top.
+pub fn globe_chase_lowest_elevation_deg(altitude_km: f64) -> f64 {
+    let room = globe_fly_max_above_centre_deg();
+    let fits = |e: f64| globe_limb_below_horizon_deg(altitude_km, e) - e <= room;
+    let (mut lo, mut hi) = (
+        GLOBE_CHASE_MIN_ELEVATION_DEG,
+        globe_chase_elevation_deg(altitude_km),
+    );
+    if fits(lo) || !fits(hi) {
+        return if fits(lo) { lo } else { hi };
+    }
+    // The limb's dip less the eye's elevation falls as the eye rises: bisect for the edge.
+    for _ in 0..48 {
+        let mid = 0.5 * (lo + hi);
+        if fits(mid) {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    hi
+}
+
 /// The range of the view drag's offset (degrees, added to both the look pitch and the eye's
 /// elevation; positive looks further down) at `altitude_km`: the eye stays between
-/// [`GLOBE_CHASE_MIN_ELEVATION_DEG`] and [`GLOBE_CHASE_MAX_ELEVATION_DEG`] above the fly's
+/// [`globe_chase_lowest_elevation_deg`] and [`GLOBE_CHASE_MAX_ELEVATION_DEG`] above the fly's
 /// horizon and within [`GLOBE_MAX_CAMERA_DISTANCE_KM`] of the centre, and the look no steeper
 /// than [`GLOBE_CHASE_MAX_LOOK_DEG`] (at the top, where the look centres the globe, that leaves
 /// a drag down little room).
@@ -186,24 +258,24 @@ pub fn globe_look_offset_range(altitude_km: f64) -> (f64, f64) {
     let base = globe_chase_elevation_deg(altitude_km);
     let steepest = GLOBE_CHASE_MAX_LOOK_DEG - globe_look_pitch_deg(altitude_km);
     (
-        GLOBE_CHASE_MIN_ELEVATION_DEG - base,
+        globe_chase_lowest_elevation_deg(altitude_km) - base,
         (top - base).min(steepest),
     )
 }
 
 /// The globe chase pose for `flight` (km, render frame) with the view drag's `look_offset_deg`
-/// (clamped to [`globe_look_offset_range`]).
+/// (clamped to [`globe_look_offset_range`], then [`globe_view_pitches_deg`]).
 pub fn globe_chase_pose(flight: &GlobeFlight, look_offset_deg: f64) -> ChasePose {
     let alt = flight.altitude_km;
     let (lo, hi) = globe_look_offset_range(alt);
-    let offset = look_offset_deg.clamp(lo, hi);
+    let (elevation, look) = globe_view_pitches_deg(alt, look_offset_deg.clamp(lo, hi));
     chase_pose_with_elevation(
         flight.position_km(),
         flight.heading,
         flight.up(),
         alt,
-        globe_chase_elevation_deg(alt) + offset,
-        globe_look_pitch_deg(alt) + offset,
+        elevation,
+        look,
         CHASE_MIN_DISTANCE_M / 1000.0,
     )
 }
@@ -611,7 +683,7 @@ mod tests {
             let (lo, hi) = globe_look_offset_range(alt);
             let base = globe_chase_elevation_deg(alt);
             assert!(
-                (base + lo - GLOBE_CHASE_MIN_ELEVATION_DEG).abs() < 1e-9,
+                (base + lo - globe_chase_lowest_elevation_deg(alt)).abs() < 1e-9,
                 "{alt}"
             );
             assert!(base + hi <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9, "{alt}");
@@ -619,8 +691,9 @@ mod tests {
                 globe_look_pitch_deg(alt) + hi <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-9,
                 "{alt}"
             );
-            // At the limits the fly still sits where the altitude puts it in the view (the drag
-            // moves the eye and the look together).
+            // At the bottom of the drag the fly sits where the altitude puts it in the view (the
+            // drag moves the eye and the look together); at the top the look may have stopped
+            // at the globe's limb, which leaves the fly higher, but no higher than GLOBE_FLY_HIGHEST_IN_VIEW.
             let fly_below = globe_fly_below_centre_deg(alt);
             let f = GlobeFlight {
                 altitude_km: alt,
@@ -632,7 +705,14 @@ mod tests {
                 let to_fly = (f.position_km() - p.eye).normalize();
                 let below = v.angle_between(to_fly).to_degrees();
                 // The view angle is unsigned: the fly may sit above the centre.
-                assert!((below - fly_below.abs()).abs() < 1e-6, "{alt}: {below}");
+                if offset == hi {
+                    assert!((below - fly_below.abs()).abs() < 1e-6, "{alt}: {below}");
+                } else {
+                    assert!(
+                        below <= globe_fly_max_above_centre_deg() + 1e-6,
+                        "{alt}: {below}"
+                    );
+                }
                 let back = p.eye - f.position_km();
                 let rise = back.dot(f.up()).atan2(-back.dot(f.heading)).to_degrees();
                 assert!((rise - (base + offset)).abs() < 1e-6, "{alt}: {rise}");
@@ -640,6 +720,118 @@ mod tests {
             // Past the limits the pose clamps.
             assert_eq!(globe_chase_pose(&f, hi + 30.0), globe_chase_pose(&f, hi));
             assert_eq!(globe_chase_pose(&f, lo - 30.0), globe_chase_pose(&f, lo));
+        }
+    }
+
+    /// The view's centre ray from `p` meets the globe (the limb at or above the centre: the
+    /// globe fills at least the lower half of the view), and how far above the view's centre
+    /// the fly is seen (degrees, negative below).
+    fn globe_view_framing(p: &ChasePose, f: &GlobeFlight) -> (bool, f64) {
+        let v = (p.target - p.eye).normalize();
+        // Closest approach of the centre ray to the globe's centre.
+        let along = -p.eye.dot(v);
+        let miss = (p.eye + v * along.max(0.0)).length();
+        let hits = along > 0.0 && miss <= EARTH_RADIUS_KM * (1.0 + 1e-9);
+        let to_fly = (f.position_km() - p.eye).normalize();
+        let side = v.cross(f.up()).normalize();
+        let view_up = side.cross(v);
+        let above = to_fly.dot(view_up).atan2(to_fly.dot(v)).to_degrees();
+        (hits, above)
+    }
+
+    #[test]
+    fn dragged_up_the_globe_keeps_the_lower_half_of_the_view() {
+        // Owner, 2026-12-08: tilting up on the globe slid most of it out of the view. Now, at
+        // every altitude and every drag across the range (and past it, which the pose clamps),
+        // the view's centre ray still meets the globe and the fly stays in the view, no higher
+        // than GLOBE_FLY_HIGHEST_IN_VIEW of its height.
+        let room = globe_fly_max_above_centre_deg();
+        let (lo, hi) = (GLOBE_MIN_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
+        for i in 0..=24 {
+            let alt = (lo + (hi - lo) * f64::from(i) / 24.0).exp();
+            let (low, high) = globe_look_offset_range(alt);
+            for f in flights().into_iter().step_by(7) {
+                let f = GlobeFlight {
+                    altitude_km: alt,
+                    ..f
+                };
+                for k in -4..=44 {
+                    let offset = low + (high - low) * f64::from(k) / 40.0;
+                    let p = globe_chase_pose(&f, offset);
+                    let (hits, above) = globe_view_framing(&p, &f);
+                    assert!(
+                        hits,
+                        "{alt:.0} km, drag {offset:.1}: the view misses the globe"
+                    );
+                    assert!(
+                        above <= room + 1e-6,
+                        "{alt:.0} km, drag {offset:.1}: the fly {above:.2}° above centre"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn near_the_dive_the_drag_up_keeps_its_whole_range() {
+        // The slide replaces the cap low down: at the dive the eye still drags down to the
+        // region's 15°, as before; only higher up does the fly's place in the view stop it, at
+        // about 42° at the top.
+        for alt in [GLOBE_MIN_ALTITUDE_KM, DIVE_ALTITUDE_KM, 1_000.0] {
+            let low = globe_chase_lowest_elevation_deg(alt);
+            assert!(
+                (low - GLOBE_CHASE_MIN_ELEVATION_DEG).abs() < 1e-9,
+                "{alt}: {low}"
+            );
+        }
+        let top = globe_chase_lowest_elevation_deg(GLOBE_MAX_ALTITUDE_KM);
+        assert!((40.0..50.0).contains(&top), "{top}");
+        // Rising with altitude, so a climb only ever lifts a dragged-down eye.
+        let mut last = 0.0;
+        for i in 0..=60 {
+            let alt = GLOBE_MIN_ALTITUDE_KM
+                + (GLOBE_MAX_ALTITUDE_KM - GLOBE_MIN_ALTITUDE_KM) * f64::from(i) / 60.0;
+            let low = globe_chase_lowest_elevation_deg(alt);
+            assert!(low >= last - 1e-9, "{alt}: {low} < {last}");
+            last = low;
+        }
+    }
+
+    #[test]
+    fn the_look_follows_the_drag_until_the_limb_then_the_eye_slides() {
+        // Small drags move the eye and the look together, as before; past the limb the look
+        // holds the globe's limb at the view's centre while the eye keeps going down. Both
+        // stay continuous in the drag.
+        for alt in [DIVE_ALTITUDE_KM, 2_000.0, 4_289.0, GLOBE_MAX_ALTITUDE_KM] {
+            let (lo, hi) = globe_look_offset_range(alt);
+            let (e0, l0) = globe_view_pitches_deg(alt, 0.0);
+            assert!((e0 - globe_chase_elevation_deg(alt)).abs() < 1e-12);
+            assert!((l0 - globe_look_pitch_deg(alt)).abs() < 1e-12);
+            let (mut last_e, mut last_l) = globe_view_pitches_deg(alt, lo);
+            let mut slid = false;
+            for k in 1..=400 {
+                let offset = lo + (hi - lo) * f64::from(k) / 400.0;
+                let (e, l) = globe_view_pitches_deg(alt, offset);
+                let step = (hi - lo) / 400.0;
+                assert!(
+                    (e - last_e - step).abs() < 1e-9,
+                    "{alt}: eye {last_e} -> {e}"
+                );
+                assert!(
+                    l >= last_l - 1e-9 && l - last_l <= step + 1e-6,
+                    "{alt}: {last_l} -> {l}"
+                );
+                let limb = globe_limb_below_horizon_deg(alt, e);
+                assert!(
+                    l >= limb - 1e-9,
+                    "{alt}, {offset}: look {l} above the limb {limb}"
+                );
+                if (l - limb).abs() < 1e-9 && offset < 0.0 {
+                    slid = true;
+                }
+                (last_e, last_l) = (e, l);
+            }
+            assert!(slid, "{alt}: the look never stopped at the limb");
         }
     }
 
@@ -783,7 +975,7 @@ mod properties {
             prop_assert!((d - want).abs() <= 1e-9 * want, "{d} vs {want}");
         }
 
-        /// At the bottom of the drag the eye sits at the lowest elevation the globe allows; at
+        /// At the bottom of the drag the eye sits at the lowest elevation the altitude allows; at
         /// the top it is no higher than the highest, the look no steeper than the steepest, and
         /// one of those limits or the camera distance cap stops it.
         #[test]
@@ -792,7 +984,14 @@ mod properties {
         ) {
             let (lo, hi) = globe_look_offset_range(altitude_km);
             let base = globe_chase_elevation_deg(altitude_km);
-            prop_assert!((base + lo - GLOBE_CHASE_MIN_ELEVATION_DEG).abs() < 1e-9, "{lo}");
+            prop_assert!(
+                (base + lo - globe_chase_lowest_elevation_deg(altitude_km)).abs() < 1e-9,
+                "{lo}"
+            );
+            prop_assert!(
+                globe_chase_lowest_elevation_deg(altitude_km) >= GLOBE_CHASE_MIN_ELEVATION_DEG,
+                "{lo}"
+            );
             prop_assert!(base + hi <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9, "{hi}");
             let look = globe_look_pitch_deg(altitude_km) + hi;
             prop_assert!(look <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-9, "{look}");
