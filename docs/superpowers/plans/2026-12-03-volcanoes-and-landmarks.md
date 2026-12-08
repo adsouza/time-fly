@@ -279,7 +279,8 @@ overlap, resolve their footprints before placing buildings, roads or vegetation.
 Start M6 with one chosen site. Build its culture and era kit, graded streets, simplified distant
 blocks and selected interiors visible through doors and windows. Check the flight from regional
 detail down a street and through a doorway before expanding to more sites. The first site is
-still open. A monument inside a street site shares the regional landmark’s ID and dated stage.
+still open. Venice joined the candidates on 2026-12-08 (spec §12). A monument inside a street
+site shares the regional landmark’s ID and dated stage.
 Check that the transition never shows two copies or changes the monument’s position.
 
 Use Hong Kong as a shared test for dated reclamation. In 1991, Kai Tak’s runway should meet
@@ -349,7 +350,7 @@ against sources before implementation. The wider canal and reservoir rules still
 | 17 | Mont-Saint-Michel, France | Ancient and medieval monuments | model the abbey, fortified village, tidal flats and changing mainland access together. |
 | 18 | Buddhas of Bamiyan | Giant statues | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
 | 19 | Statue of Liberty | Giant statues | 1886 |
-| 20 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. |
+| 20 | World Trade Center, New York | Modern structures | compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present. Include the Battery Park City landfill along the Hudson, made from the towers' excavation about 1968–1976 *(to cite)*: the 1929 shoreline and piers, a partly built district on the fill in 1991 and the finished district at Present *(owner, 2026-12-08)*. |
 | 21 | Hoover Dam and Lake Mead | Canals, dams and reclaimed land | Built 1931–1936; the lake full by about 1941 |
 | 22 | Suez Canal | Canals, dams and reclaimed land | 1869 |
 | 23 | Machu Picchu | Ancient and medieval monuments | about 1450 CE |
@@ -543,6 +544,8 @@ than a landmark entry each.
   M5's Indus slice).
 - **City canals** (Venice, Amsterdam, Suzhou, Bangkok's khlongs, Tenochtitlan) belong to
   chosen sites, so each site's layout places them, as with landmarks inside a site (Part 2).
+  Venice is a chosen site *(owner, 2026-12-08)*, so its canals and lagoon come with it. Date the
+  canal network, the 1846 rail causeway and the 1933 road bridge separately.
 
 **How canals look and behave:**
 

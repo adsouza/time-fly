@@ -282,7 +282,7 @@ Moving between levels uses altitude, with no menu *(call)*:
 
 ## 12. Chosen city sites
 
-The initial candidates come from the CSV: Göbekli Tepe (~9400 BCE), Çatalhöyük (~7000 BCE), Jericho, Uruk (~3300 BCE), Harappa / Mohenjo-daro (~2600 BCE), Giza (~2490 BCE), Caral, Rome (~100 CE), Teotihuacán (~150 CE), Tang Chang'an (~618 CE), Cahokia (~1000 CE), plus one present-day city.
+The initial candidates come from the CSV: Göbekli Tepe (~9400 BCE), Çatalhöyük (~7000 BCE), Jericho, Uruk (~3300 BCE), Harappa / Mohenjo-daro (~2600 BCE), Giza (~2490 BCE), Caral, Rome (~100 CE), Teotihuacán (~150 CE), Tang Chang'an (~618 CE), Cahokia (~1000 CE), Venice (from the 9th century CE, with its canals and lagoon) *(owner, 2026-12-08)*, plus one present-day city.
 
 The owner picks the final list and the first site at milestone 6. Until then, nothing depends on it.
 
