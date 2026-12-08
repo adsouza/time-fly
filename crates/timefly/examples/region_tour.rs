@@ -71,6 +71,12 @@
 //! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
 //! other faces (`bugshot` keeps its own heading).
 //!
+//! `--pitch=DEG`, anywhere among the arguments, starts the fly with the view pitch `DEG`
+//! degrees (the game's `FlyState::pitch`, negative looks down) instead of the start pitch
+//! (−20°, the chase looking 15° down), within [`MIN_PITCH_DEG`] (−50°, looking 45° down) and
+//! [`MAX_PITCH_DEG`] (0°, looking 5° up): views as the player has tilted them, such as looking
+//! up while hovering (2026-12-08). `high` mode still sets the steepest pitch for its down shot.
+//!
 //! `--drift=M`, anywhere among the arguments, moves the fly `M` metres along its heading halfway
 //! between the `high` burst's shots (a teleport, so the pose is exact), for a flip-book of what
 //! moves with the camera, such as the rivers that bounced with the old camera-centred water mesh
@@ -229,7 +235,8 @@ use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
 use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::flight_surface_m;
 use timefly::fly_camera::{
-    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
+    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MAX_PITCH_DEG,
+    MIN_PITCH_DEG, Obstacle,
 };
 use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
@@ -475,6 +482,8 @@ struct Tour {
     drifted: bool,
     /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
     heading_deg: Option<f32>,
+    /// `--pitch=DEG`: the fly starts with this view pitch (degrees, negative looks down).
+    pitch_deg: Option<f32>,
     /// When the shaded shot was requested.
     shot_at: f32,
     step: Step,
@@ -803,6 +812,9 @@ fn tour(
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
             } else if let Some(heading) = tour.heading_deg {
                 fly.yaw = -heading.to_radians();
+            }
+            if let Some(pitch) = tour.pitch_deg {
+                fly.pitch = pitch.to_radians();
             }
         }
     }
@@ -2228,6 +2240,20 @@ fn main() -> AppExit {
             }
         }
     }
+    let mut pitch_deg = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--pitch=")) {
+        let flag = argv.remove(i);
+        match flag["--pitch=".len()..].parse::<f32>() {
+            Ok(v) if (MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&v) => pitch_deg = Some(v),
+            _ => {
+                eprintln!(
+                    "bad {flag:?}: want --pitch=<degrees from {MIN_PITCH_DEG} (looking down) \
+                     to {MAX_PITCH_DEG} (looking up)>"
+                );
+                return AppExit::error();
+            }
+        }
+    }
     let mut boat_follow = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--boat=")) {
         let flag = argv.remove(i);
@@ -2355,7 +2381,7 @@ fn main() -> AppExit {
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -2573,6 +2599,7 @@ fn main() -> AppExit {
         burst: 0,
         drift_m,
         heading_deg,
+        pitch_deg,
         drifted: false,
         shot_at: 0.0,
         step: Step::WaitRegion,
@@ -2674,6 +2701,7 @@ mod tests {
                 burst: 0,
                 drift_m: None,
                 heading_deg: None,
+                pitch_deg: None,
                 drifted: false,
                 shot_at: 0.0,
                 step: Step::Timing,
