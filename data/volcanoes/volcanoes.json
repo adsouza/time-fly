@@ -181,7 +181,7 @@
     "events": [
       {"id": "krakatau-143bp", "changes_land": true, "years_ago": 143, "text": "the 1883 eruption destroyed much of the island"},
       {"id": "krakatau-99bp", "changes_land": false, "years_ago": 99, "text": "Anak Krakatau began to rise in 1927"},
-      {"id": "krakatau-8bp", "changes_land": true, "years_ago": 8, "text": "a flank collapse triggered a tsunami in 2018"}
+      {"id": "krakatau-8bp", "changes_land": true, "years_ago": 8, "text": "a flank collapse cut Anak Krakatau down in 2018"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=262000",
@@ -205,7 +205,7 @@
       "https://eol.jsc.nasa.gov/Collections/EarthFromSpace/printinfo.pl?PHOTO=STS049-97-54"
     ],
     "events": [
-      {"id": "tambora-211bp", "changes_land": true, "years_ago": 211, "text": "the 1815 eruption preceded the Year Without a Summer"}
+      {"id": "tambora-211bp", "changes_land": true, "years_ago": 211, "text": "the 1815 eruption collapsed the summit into a caldera"}
     ]
   },
   {
@@ -397,7 +397,7 @@
       "https://en.wikipedia.org/wiki/Mount_Tarawera"
     ],
     "events": [
-      {"id": "tarawera-140bp", "changes_land": true, "years_ago": 140, "text": "the 1886 eruption destroyed the Pink and White Terraces"}
+      {"id": "tarawera-140bp", "changes_land": true, "years_ago": 140, "text": "the 1886 eruption tore a line of craters across the mountain"}
     ]
   },
   {
@@ -416,7 +416,7 @@
     "coast": "pair",
     "events": [
       {"id": "hunga-tongahunga-haapai-11bp", "changes_land": false, "years_ago": 11, "text": "an eruption joined two islands in 2015"},
-      {"id": "hunga-tongahunga-haapai-4bp", "changes_land": true, "years_ago": 4, "text": "the 2022 eruption removed most of the joined island"}
+      {"id": "hunga-tongahunga-haapai-4bp", "changes_land": true, "years_ago": 4, "text": "the 2022 eruption left only slivers of the two islands"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=243040"
@@ -612,17 +612,22 @@
     "gvp": 360050,
     "lat": 16.72,
     "lon": -62.18,
-    "radius_m": 3800,
+    "radius_m": 5200,
+    "edifice_m": 3800,
     "base_m": 110,
     "states": [
       {"through_years_ago": 31, "form": "dome", "rim_m": 915, "radius_m": 165, "depth_m": 45},
       {"through_years_ago": 26000, "form": "dome", "rim_m": 915, "radius_m": 500, "depth_m": 180}
     ],
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=360050"
+      "https://volcano.si.edu/volcano.cfm?vn=360050",
+      "https://www.mvo.ms/"
+    ],
+    "features": [
+      {"kind": "deposit", "outline": "soufriere-hills#plymouth", "from_years_ago": 29, "class": "ash", "buried": true}
     ],
     "events": [
-      {"id": "soufriere-hills-31bp", "changes_land": true, "years_ago": 31, "text": "the eruption that began in 1995 forced Plymouth’s evacuation"}
+      {"id": "soufriere-hills-31bp", "changes_land": true, "years_ago": 31, "text": "the eruption that began in 1995 buried Plymouth"}
     ]
   },
   {

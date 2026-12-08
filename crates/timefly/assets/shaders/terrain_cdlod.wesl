@@ -207,8 +207,11 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
         let vent = volcanic_features[i];
         let r = vent.z;
         let d = length(xz - vent.xy);
-        if d >= r + 400.0 { continue; }
         let shape = volcanic_features[i + 1u];
+        // Crater::reach: a plug's wall fades out 260 m past its extent.
+        var reach = r + 400.0;
+        if shape.w == -1.0 { reach = max(reach, shape.z + 260.0); }
+        if d >= reach { continue; }
         if shape.w == -2.0 {
             let delta = xz - vent.xy;
             let along = clamp(dot(delta, shape.xy), -r, r);

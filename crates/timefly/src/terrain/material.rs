@@ -288,8 +288,8 @@ pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f3
     }
     let mut bins = vec![Vec::new(); 64 * 64];
     for vent in vents {
-        let [x, z, radius, _] = vent.center_radius_rim;
-        let reach = radius + 400.;
+        let [x, z, ..] = vent.center_radius_rim;
+        let reach = vent.reach();
         for row in volcanic_bin(z - reach)..=volcanic_bin(z + reach) {
             for col in volcanic_bin(x - reach)..=volcanic_bin(x + reach) {
                 bins[row * 64 + col].push(vent);

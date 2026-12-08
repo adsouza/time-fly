@@ -77,6 +77,9 @@ struct Site {
     lat: f64,
     lon: f64,
     radius_m: f64,
+    /// The edifice's own footprint when dated deposits reach past it (Plymouth
+    /// beyond Soufrière Hills). Defaults to `radius_m`.
+    edifice_m: Option<f64>,
     base_m: f64,
     states: Vec<State>,
     #[serde(default)]
@@ -204,8 +207,13 @@ pub fn lake_colours(spec: RegionSpec) -> [[f32; 4]; 8] {
                 continue;
             }
             let [r, g, b] = c.linear_rgb;
-            *pairs.next().expect("coloured basin capacity") =
-                [[u as f32, w as f32, f.radius_m as f32, 1.], [r, g, b, 1.]];
+            // The shader has room for four tinted basins. Further ones keep
+            // ordinary water rather than stopping the region.
+            let Some(pair) = pairs.next() else {
+                tracing::warn!("more than four coloured crater lakes in one region");
+                return rows;
+            };
+            *pair = [[u as f32, w as f32, f.radius_m as f32, 1.], [r, g, b, 1.]];
         }
     }
     rows
@@ -308,21 +316,26 @@ pub(crate) fn eruptions(
     nearby(dir).flat_map(move |v| visible_events(&v.site, age, older))
 }
 
+/// At most one line per site and stop: events that share a stop (Pico's 1718
+/// and 1720 flows) join in date order and key on the oldest.
 fn visible_events(
     site: &Site,
     age: YearsBp,
     older: YearsBp,
 ) -> impl Iterator<Item = (&str, &str, String)> {
-    site.events
+    let mut shown = site
+        .events
         .iter()
         .filter(move |e| e.changes_land && (age.0..older.0).contains(&f64::from(e.years_ago)))
-        .map(move |e| {
-            (
-                site.id.as_str(),
-                e.id.as_str(),
-                format!("{} · {}", site.name, e.text),
-            )
-        })
+        .peekable();
+    let first = shown.peek().map(|e| e.id.as_str());
+    let text = shown
+        .map(|e| e.text.as_str())
+        .collect::<Vec<_>>()
+        .join("; ");
+    first
+        .map(|id| (site.id.as_str(), id, format!("{} · {text}", site.name)))
+        .into_iter()
 }
 
 fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
@@ -529,9 +542,24 @@ fn profile(
     let shift = shift_at(v.frame.center);
     let (x, z) = v.frame.dir_to_local(dir)?;
     let r = x.hypot(z);
-    let base = v.site.radius_m;
-    if r >= base {
+    if r >= v.site.radius_m {
         return None;
+    }
+    let base = v.site.edifice();
+    if r >= base {
+        // Past the edifice only a dated deposit changes the ground, and it
+        // keeps the DEM's height: the survey already holds today's deposit.
+        let mut stamp = Stamp {
+            buried: false,
+            height: original,
+            sea: None,
+            lake: None,
+            deposit: None,
+            small_crater: false,
+            owns_water: false,
+        };
+        features::deposits(&v.site, dir, age, &mut stamp);
+        return (stamp.deposit.is_some() || stamp.buried).then_some(stamp);
     }
     let d = if let Some(aspect) = s.aspect {
         let (sin, cos) = s.bearing_deg.unwrap_or(0.).to_radians().sin_cos();
@@ -708,6 +736,12 @@ fn profile(
     Some(stamp)
 }
 
+impl Site {
+    fn edifice(&self) -> f64 {
+        self.edifice_m.unwrap_or(self.radius_m)
+    }
+}
+
 impl State {
     fn small(&self) -> bool {
         self.radius_m > 0. && self.radius_m <= 450. && self.lake_m.is_none()
@@ -722,11 +756,23 @@ pub struct Crater {
 }
 
 impl Crater {
+    /// Distance from the centre past which the record leaves the ground alone.
+    /// A plug's wall fades out 260 m past its extent, which can lie beyond
+    /// the usual 400 m margin (Shiprock). Mirrored in terrain_cdlod.wesl.
+    pub fn reach(&self) -> f32 {
+        let r = self.center_radius_rim[2];
+        if self.depth_slope[3] == -1. {
+            (r + 400.).max(self.depth_slope[2] + 260.)
+        } else {
+            r + 400.
+        }
+    }
+
     pub(crate) fn near(&self, x: f64, z: f64, margin: f64) -> bool {
         let [cx, cz, r, _] = self.center_radius_rim;
         r > 0.
             && (x - f64::from(cx)).abs().max((z - f64::from(cz)).abs())
-                <= f64::from(r) + 400. + margin
+                <= f64::from(self.reach()) + margin
     }
 
     pub(crate) fn for_region(
@@ -826,7 +872,7 @@ impl Crater {
                 continue;
             };
             let slope =
-                (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.radius_m) - s.radius_m);
+                (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.edifice()) - s.radius_m);
             out.push(Self {
                 center_radius_rim: [
                     x as f32,
@@ -847,7 +893,7 @@ impl Crater {
             return h;
         }
         let d = ((x - cx).powi(2) + (z - cz).powi(2)).sqrt();
-        if d >= r + 400. {
+        if d >= self.reach() {
             return h;
         }
         let [depth, slope, edge, kind] = self.depth_slope;
@@ -956,9 +1002,13 @@ mod tests {
                             assert_eq!(live.as_ref().map_or(1500., |s| s.height), expected);
                             original
                         };
+                        // No stamp leaves the DEM in place, like a stamp of the
+                        // original height with no water of its own.
                         assert_eq!(
-                            live.map(surface),
-                            sample.as_ref().map(|s| (s.height, s.sea, s.lake)),
+                            live.map_or((1500., None, None), surface),
+                            sample
+                                .as_ref()
+                                .map_or((1500., None, None), |s| (s.height, s.sea, s.lake)),
                             "{} at {age} BP, probe ({x}, {z})",
                             v.site.id
                         );
@@ -1032,7 +1082,7 @@ mod tests {
             for s in &site.states {
                 assert_eq!(s.form == Form::Collapse, s.collapse.is_some());
                 assert_eq!(s.island_m.is_some(), s.island_radius_m.is_some());
-                assert!(s.extent_m.unwrap_or(site.radius_m) > s.radius_m);
+                assert!(s.extent_m.unwrap_or(site.edifice()) > s.radius_m);
                 assert!(s.aspect.unwrap_or(1.) >= 1.);
                 assert!(s.inner_radius_m.unwrap_or(0.) < s.island_radius_m.unwrap_or(1.));
                 assert!(
@@ -1041,7 +1091,8 @@ mod tests {
                         .height
                         .is_finite()
                 );
-                assert!(s.radius_m < site.radius_m * 0.68 && s.depth_m >= 0.);
+                assert!(s.radius_m < site.edifice() * 0.68 && s.depth_m >= 0.);
+                assert!(site.edifice() <= site.radius_m);
                 if let Some(l) = s.lake_m {
                     assert!(s.rim_m - s.depth_m < l && l < s.rim_m);
                 }
@@ -1101,7 +1152,7 @@ mod tests {
             }
             let foot = profile(
                 v,
-                v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
+                v.frame.local_to_dir(v.site.edifice() - 0.1, 0.),
                 YearsBp(0.),
                 |_| 0.,
                 1500.,
@@ -1324,19 +1375,67 @@ mod tests {
                 .flat_map(|stop| eruptions(v.frame.center, stop.age, catalog.next(stop.age)))
                 .filter(|e| e.0 == v.site.id)
                 .collect();
-            assert_eq!(
-                seen.len(),
-                v.site.events.iter().filter(|e| e.changes_land).count(),
-                "{}",
-                v.site.name
-            );
+            let stops_with_events = catalog
+                .stops()
+                .iter()
+                .filter(|stop| {
+                    let older = catalog.next(stop.age).0;
+                    v.site.events.iter().any(|e| {
+                        e.changes_land && (stop.age.0..older).contains(&f64::from(e.years_ago))
+                    })
+                })
+                .count();
+            assert_eq!(seen.len(), stops_with_events, "{}", v.site.name);
             for e in &v.site.events {
                 assert_eq!(
-                    seen.iter().filter(|row| row.1 == e.id).count(),
-                    usize::from(e.changes_land)
+                    seen.iter().filter(|row| row.2.contains(&e.text)).count(),
+                    usize::from(e.changes_land),
+                    "{}",
+                    e.id
                 );
             }
         }
+    }
+
+    #[test]
+    fn volcano_plug_wall_fades_out_without_a_step() {
+        // Shiprock's column: the wall's fade ends past the usual 400 m margin.
+        let plug = Crater {
+            center_radius_rim: [0., 0., 112., 1980.],
+            depth_slope: [1500., 0., 412., -1.],
+        };
+        let mut last = plug.height(0., 0., 1520.);
+        for step in 1..=1600 {
+            let d = step as f32 * 0.5;
+            let h = plug.height(d, 0., 1520.);
+            assert!((h - last).abs() < 2., "step of {} m at {d} m", h - last);
+            last = h;
+        }
+        assert_eq!(plug.height(672., 0., 1520.), 1520.);
+        assert!(plug.near(0., 600., 0.));
+    }
+
+    #[test]
+    fn volcano_one_caption_line_per_site_and_stop() {
+        let pico = VENTS.iter().find(|v| v.site.id == "pico").unwrap();
+        let rows: Vec<_> = eruptions(pico.frame.center, YearsBp(250.), YearsBp(500.)).collect();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].1, "pico-1718");
+        assert!(rows[0].2.contains("1718") && rows[0].2.contains("1720"));
+    }
+
+    #[test]
+    fn volcano_plymouth_is_buried_past_the_edifice() {
+        let v = VENTS
+            .iter()
+            .find(|v| v.site.id == "soufriere-hills")
+            .unwrap();
+        let plymouth = geo_to_render(latlon_to_geo(16.7064, -62.2140));
+        let today = profile(v, plymouth, YearsBp(0.), |_| 0., 20.).unwrap();
+        assert!(today.buried && today.height == 20.);
+        assert!(profile(v, plymouth, YearsBp(35.), |_| 0., 20.).is_none());
+        // Land just past the edifice, outside the town, keeps the DEM.
+        assert!(profile(v, v.frame.local_to_dir(4000., 0.), YearsBp(0.), |_| 0., 20.).is_none());
     }
 
     #[test]
