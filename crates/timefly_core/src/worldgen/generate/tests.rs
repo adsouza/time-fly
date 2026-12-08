@@ -4444,9 +4444,12 @@ mod water {
         (grid, fit.level_m(level), bare, fit)
     }
 
-    /// Lake texels (water at `level`) with a 4-neighbour that is dry with ground below
-    /// `level − 0.5 m`, over both fields, as `(field, row, col)`; and how many lake texels and
-    /// texels whose ground the pass raised above the bare region's there are.
+    /// Lake texels (water at `level`, standing over their ground) with a 4-neighbour that is dry
+    /// with ground below `level − 0.5 m`, over both fields, as `(field, row, col)`; and how many
+    /// lake texels and texels whose ground the pass raised above the bare region's there are.
+    /// A texel inside a lake's reach whose ground is above the level draws no water, and neither
+    /// does the blend between it and a dry neighbour (both thicknesses are negative), so it is no
+    /// wall (2026-12-08: an apron edge texel of a 36 km lake, ground 64 m over its level).
     fn lake_walls(
         grid: &RegionGrid,
         level: Option<f32>,
@@ -4464,7 +4467,7 @@ mod water {
                 for c in 0..n {
                     let i = at(r, c);
                     raised += usize::from(f.elevation_m[i] > b.elevation_m[i] + 0.25);
-                    if f.water_level_m[i] != level {
+                    if f.water_level_m[i] != level || level <= f.elevation_m[i] {
                         continue;
                     }
                     lake += 1;
