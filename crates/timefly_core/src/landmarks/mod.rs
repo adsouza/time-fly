@@ -9,7 +9,7 @@ pub mod table;
 pub use table::{Entry, Footprint, Ground, GroundKind, Kind, Stage, State, Table, TableError};
 
 use crate::deep_time::YearsBp;
-use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::geo::{EARTH_RADIUS_KM, GeoDir, geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
@@ -99,6 +99,66 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
 /// The shipped landmarks that reach the region at its age (plan D2).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     for_region_in(table::shipped(), spec)
+}
+
+/// The fewest metres a landmark captions from (plan D7): the Sphinx's own shoulder.
+pub const CAPTION_RADIUS_MIN_M: f64 = 400.0;
+/// The most: a long dam or a city of canals still captions only from nearby.
+pub const CAPTION_RADIUS_MAX_M: f64 = 5_000.0;
+/// The caption radius as a multiple of the footprint's reach.
+const CAPTION_REACH_FACTOR: f64 = 4.0;
+
+/// How far from its anchor (m) a landmark captions (plan D7): scaled by its size.
+pub fn caption_radius_m(entry: &Entry) -> f64 {
+    (CAPTION_REACH_FACTOR * entry.reach_m()).clamp(CAPTION_RADIUS_MIN_M, CAPTION_RADIUS_MAX_M)
+}
+
+/// The caption line for `entry` in `stage` (ruling L3): the name and the stage shown, *Great
+/// Pyramid of Khufu · built around 2560 BCE*.
+pub fn caption_text(entry: &Entry, stage: &Stage) -> String {
+    format!("{} · {}", entry.name, stage.caption)
+}
+
+/// One landmark the ground point is within captioning reach of.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Near {
+    pub entry: &'static Entry,
+    /// The index of the stage in force in `entry.stages`.
+    pub stage: usize,
+    /// Metres from the ground point to the anchor, along the surface.
+    pub distance_m: f64,
+}
+
+/// The landmarks of `table` standing at `age` whose caption radius holds `geo`, nearest first
+/// (ties by ID).
+pub fn near_in(table: &'static Table, geo: GeoDir, age: YearsBp) -> Vec<Near> {
+    let mut out: Vec<Near> = table
+        .entries
+        .iter()
+        .filter_map(|entry| {
+            let stage = stage_at(entry, age)?;
+            let index = entry.stages.iter().position(|s| std::ptr::eq(s, stage))?;
+            let [lat, lon] = entry.anchor;
+            let cos = latlon_to_geo(lat, lon).0.dot(geo.0).clamp(-1.0, 1.0);
+            let distance_m = cos.acos() * EARTH_RADIUS_KM * 1_000.0;
+            (distance_m <= caption_radius_m(entry)).then_some(Near {
+                entry,
+                stage: index,
+                distance_m,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        a.distance_m
+            .total_cmp(&b.distance_m)
+            .then_with(|| a.entry.id.cmp(&b.entry.id))
+    });
+    out
+}
+
+/// The shipped landmarks within captioning reach of `geo` at `age`, nearest first (plan D7).
+pub fn near(geo: GeoDir, age: YearsBp) -> Vec<Near> {
+    near_in(table::shipped(), geo, age)
 }
 
 #[cfg(test)]

@@ -32,7 +32,7 @@ CONTEXTS = {
     "aviation": SHARED | {"region"},
     "landmarks": SHARED | {"region"},
     "works": SHARED | {"aviation", "landmarks", "region"},
-    "culture": SHARED | {"globe", "region"},
+    "culture": SHARED | {"globe", "landmarks", "region"},
     "flight": SHARED | {"globe", "region", "voxel"},
     "hydrology": SHARED | {"formats", "region", "surface"},
     "terrain": SHARED | {"hydrology", "region"},
@@ -128,7 +128,7 @@ WRITERS = {
 # the seams below, each with its reason. The list only shrinks.
 STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region")
 PRESENTATION = ("ui", "terrain", "water", "sky", "plants", "settlement", "ships", "wildlife",
-                "boulders", "cloud", "creature", "railways", "airports", "globe", "voxel")
+                "boulders", "cloud", "creature", "railways", "airports", "globe", "voxel", "landmarks")
 LAYER_SEAMS = {
     # The place shown is the scene's region, which differs from the active one during a replace.
     "application/position.rs": {"terrain"},

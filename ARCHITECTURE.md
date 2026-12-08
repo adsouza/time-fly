@@ -145,7 +145,7 @@ may not import presentation.
 |---|---|
 | State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), the flight systems `fly_camera`, `globe_flight` and `flight_input` |
 | Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `resume` |
-| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `globe` |
+| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe` |
 
 The checker's `LAYER_SEAMS` lists the places where state still reads what is drawn, each with
 its reason: the flies collide with the drawn terrain, trunks and creature, navigation holds a swap
