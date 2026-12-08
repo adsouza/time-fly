@@ -1,6 +1,6 @@
 //! Where the region fly would land if it descended from here ([`LandingSpot`]): the rules are
 //! the core's [`timefly_core::flight::landing`]; this gathers the fly once a frame after its step,
-//! for the chase camera's tilt toward the spot ([`super::chase`]) and the ring the terrain draws
+//! for the chase camera's room for the spot ([`super::chase`]) and the ring the terrain draws
 //! there (`crate::terrain::landing_mark`).
 //!
 //! The fly's own wished velocity ([`fly_wish`], from the same flight intent and navigation
@@ -24,8 +24,8 @@ use crate::region::ActiveRegion;
 use crate::region::navigate::Navigation;
 
 /// Below this share of its full strength the fading ring no longer shows to the eye, so there
-/// is no spot: the ring goes and the chase lets its tilt go (about 10 m up) rather than
-/// holding the view down over an invisible ring until 5 m.
+/// is no spot: the ring goes and the chase eye returns (about 10 m up) rather than
+/// holding its place for an invisible ring until 5 m.
 pub const SHOWN_SHARE: f32 = 0.1;
 
 /// This frame's landing spot (region-local metres, on the drawn surface) and how strongly it

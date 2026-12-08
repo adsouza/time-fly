@@ -65,11 +65,11 @@
 //! on the line between them (and eases it back out), and the result is lifted again to
 //! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
 //! The near plane follows the eye's distance to the fly ([`region_near_m`]). While the fly's
-//! landing spot ([`LandingSpot`], found after the step) would sit low in the view, the whole
-//! rig swings up over the fly and looks down by the same angle
-//! ([`timefly_core::flight::landing::landing_tilt_deg`], eased over [`LANDING_TILT_EASE_S`]),
-//! so the spot's ring stays in sight above the HUD (owner's request, 2026-12-08). The same set writes
-//! the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
+//! landing spot ([`LandingSpot`], found after the step) would sit low in the view, the eye drops
+//! lower relative to the fly and then pulls further back
+//! ([`timefly_core::flight::landing::landing_rig`], eased over [`LANDING_RIG_EASE_S`]), leaving
+//! the view's pitch alone, so the spot's ring stays in sight above the HUD (owner's requests,
+//! 2026-12-08). The same set writes the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
 //! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
 //!
@@ -86,9 +86,9 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 pub use chase::{
     CHASE_ARM_EASE_S, CHASE_ARM_RADIUS_M, CHASE_LOOK_MARGIN_DEG, CHASE_LOOK_MAX_DEG,
-    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, LANDING_TILT_EASE_S,
+    CHASE_LOOK_MIN_DEG, CHASE_SMOOTHING_S, CHASE_SNAP_DISTANCES, LANDING_RIG_EASE_S,
     chase_look_pitch_deg, critically_damped, pitch_for_look_deg, region_chase_pose,
-    region_chase_pose_tilted, region_near_m,
+    region_chase_pose_rigged, region_near_m,
 };
 pub(crate) use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use landing::LandingSpot;
