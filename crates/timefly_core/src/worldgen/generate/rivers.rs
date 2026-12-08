@@ -59,6 +59,15 @@
 //!   beside it: the Ohio below Portsmouth (38.67 N, 83.56 W) ran 3.7 km off its course, on
 //!   ground 80 m over its level, once the pass seated it on the valley floor
 //!   ([`crate::hydrology::course_floor`]).
+//!   Necks and crossings (2026-12-08): before the steps, a loop of the line whose neck is
+//!   narrower than COURSE_CORRIDOR_M is cut at the neck: from each point kept, the farthest
+//!   later point within COURSE_CORRIDOR_M whose path from it is longer than both 3 × that
+//!   distance and 2 × COURSE_CORRIDOR_M. After the moves, a course that crosses itself has
+//!   each loop cut out at its crossing (first crossings first), and the K + 1 points are laid
+//!   again at equal steps along what is left. Both legs of a narrow loop fall in one search,
+//!   and moves across a sharply turning line overtake each other, so the channel folded back
+//!   over itself: a knot of loops, a parallel strand and blunt stubs in the Niger delta at
+//!   100 years ago (4.59 N, 7.91 E), where the mapped line makes a 4 km out-and-back spur.
 //! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
 //!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
 //!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
@@ -763,6 +772,20 @@ fn course_points(
     search: bool,
     floor_at: &impl Fn(RenderDir) -> f64,
 ) -> Vec<DVec3> {
+    let path = &cut_necks(path);
+    let points = moved_course_points(path, subpoint_m, search, floor_at);
+    match cut_crossings(&points) {
+        Some(cut) => even_points(&cut, subpoint_m),
+        None => points,
+    }
+}
+
+fn moved_course_points(
+    path: &[DVec3],
+    subpoint_m: f64,
+    search: bool,
+    floor_at: &impl Fn(RenderDir) -> f64,
+) -> Vec<DVec3> {
     let lens: Vec<f64> = path
         .windows(2)
         .map(|w| angle(w[0], w[1]) * EARTH_RADIUS_M)
@@ -811,6 +834,135 @@ fn course_points(
             } else {
                 offset_point(c, across(c, normal), s)
             }
+        })
+        .collect()
+}
+
+/// The course line with its narrow loops cut at the neck (module docs, Course line): from each
+/// point kept, the farthest later point of the line within [`COURSE_CORRIDOR_M`] whose path
+/// from it is longer than both 3 × that distance and 2 × [`COURSE_CORRIDOR_M`] replaces the
+/// loop between them. The same line where it has none.
+fn cut_necks(path: &[DVec3]) -> Vec<DVec3> {
+    let mut out = vec![path[0]];
+    // The last point kept, and the index of the next vertex after it.
+    let (mut p, mut next) = (path[0], 1usize);
+    while next < path.len() {
+        let mut hit: Option<(usize, f64)> = None;
+        let (mut from, mut walked) = (p, 0.0);
+        for (m, &b) in path.iter().enumerate().skip(next) {
+            let len = angle(from, b) * EARTH_RADIUS_M;
+            let (d, u, _) = arc_distance(p, from, b);
+            let along = walked + u * len;
+            if d < COURSE_CORRIDOR_M && along > (3.0 * d).max(2.0 * COURSE_CORRIDOR_M) {
+                hit = Some((m, u));
+            }
+            walked += len;
+            from = b;
+        }
+        match hit {
+            Some((m, u)) if u < 1.0 => {
+                let a = if m == next { p } else { path[m - 1] };
+                let q = chord_point(a, path[m], u);
+                if q != p {
+                    out.push(q);
+                }
+                p = q;
+                next = m;
+            }
+            Some((m, _)) => {
+                out.push(path[m]);
+                p = path[m];
+                next = m + 1;
+            }
+            None => {
+                out.push(path[next]);
+                p = path[next];
+                next += 1;
+            }
+        }
+    }
+    out
+}
+
+/// `points` with each loop where the line crosses itself cut out at the crossing, first
+/// crossings first; `None` where it never crosses. The ends are kept.
+fn cut_crossings(points: &[DVec3]) -> Option<Vec<DVec3>> {
+    if points.len() < 4 {
+        return None;
+    }
+    let o = points[0];
+    let east = DVec3::Z.cross(o);
+    let east = if east.length() > 1e-9 {
+        east.normalize()
+    } else {
+        DVec3::X
+    };
+    let north = o.cross(east);
+    let flat = |p: DVec3| [p.dot(east), p.dot(north)];
+    let mut pts = points.to_vec();
+    let mut cut = false;
+    let mut a = 0;
+    while a + 3 < pts.len() {
+        let (p0, p1) = (flat(pts[a]), flat(pts[a + 1]));
+        let crossing = (a + 2..pts.len() - 1)
+            .rev()
+            .find_map(|b| crossing_at(p0, p1, flat(pts[b]), flat(pts[b + 1])).map(|t| (b, t)));
+        match crossing {
+            Some((b, t)) => {
+                let x = chord_point(pts[a], pts[a + 1], t);
+                pts.splice(a + 1..=b, [x]);
+                cut = true;
+            }
+            None => a += 1,
+        }
+    }
+    cut.then_some(pts)
+}
+
+/// Where the plane segments `a0`–`a1` and `b0`–`b1` cross, as the fraction along the first;
+/// `None` if they do not (parallel or touching at an end counts as not).
+fn crossing_at(a0: [f64; 2], a1: [f64; 2], b0: [f64; 2], b1: [f64; 2]) -> Option<f64> {
+    let r = [a1[0] - a0[0], a1[1] - a0[1]];
+    let s = [b1[0] - b0[0], b1[1] - b0[1]];
+    let den = r[0] * s[1] - r[1] * s[0];
+    if den == 0.0 {
+        return None;
+    }
+    let q = [b0[0] - a0[0], b0[1] - a0[1]];
+    let t = (q[0] * s[1] - q[1] * s[0]) / den;
+    let u = (q[0] * r[1] - q[1] * r[0]) / den;
+    (t > 0.0 && t < 1.0 && u > 0.0 && u < 1.0).then_some(t)
+}
+
+/// `K + 1` points at equal steps along the polyline `line`, `K = ceil(length / subpoint_m)`,
+/// its ends exactly.
+fn even_points(line: &[DVec3], subpoint_m: f64) -> Vec<DVec3> {
+    let lens: Vec<f64> = line
+        .windows(2)
+        .map(|w| angle(w[0], w[1]) * EARTH_RADIUS_M)
+        .collect();
+    let total: f64 = lens.iter().sum();
+    let k_max = sub_count(total, subpoint_m);
+    let (mut seg, mut before) = (0usize, 0.0);
+    (0..=k_max)
+        .map(|k| {
+            if k == 0 {
+                return line[0];
+            }
+            if k == k_max {
+                return line[line.len() - 1];
+            }
+            let m = total * t_of(k, k_max);
+            while seg + 1 < lens.len() && before + lens[seg] < m {
+                before += lens[seg];
+                seg += 1;
+            }
+            let t = if lens[seg] > 0.0 {
+                ((m - before) / lens[seg]).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            chord_point(line[seg], line[seg + 1], t)
         })
         .collect()
 }
@@ -2669,6 +2821,77 @@ mod tests {
     fn at_m(east_m: f64, north_m: f64) -> DVec3 {
         let (lon, lat) = (east_m / EARTH_RADIUS_M, north_m / EARTH_RADIUS_M);
         DVec3::new(lat.cos() * lon.cos(), lat.sin(), -lat.cos() * lon.sin())
+    }
+
+    /// Whether the plane polyline of `points` (east, north in metres) crosses itself.
+    fn crosses_itself(points: &[DVec3]) -> bool {
+        let flat: Vec<[f64; 2]> = points.iter().map(|&p| [along_m(p), north_m(p)]).collect();
+        (0..flat.len() - 1).any(|a| {
+            (a + 2..flat.len() - 1)
+                .any(|b| crossing_at(flat[a], flat[a + 1], flat[b], flat[b + 1]).is_some())
+        })
+    }
+
+    #[test]
+    fn a_course_line_never_folds_back_over_itself() {
+        // The Niger delta's spur (2026-12-08): south 6 km, then 4 km west and back 1 km
+        // further south, then on south. The loop is cut at its 1 km neck.
+        let path = [
+            at_m(0.0, 0.0),
+            at_m(0.0, -6_000.0),
+            at_m(-4_000.0, -6_000.0),
+            at_m(-4_000.0, -7_000.0),
+            at_m(0.0, -7_000.0),
+            at_m(0.0, -13_000.0),
+        ];
+        let flat = |_: RenderDir| 100.0;
+        let points = course_points(&path, 250.0, true, &flat);
+        let k_max = points.len() - 1;
+        assert_eq!((points[0], points[k_max]), (path[0], path[5]));
+        assert!(
+            points.iter().all(|&p| along_m(p) > -1.0),
+            "the spur is gone: {:?}",
+            points.iter().map(|&p| along_m(p)).fold(0.0, f64::min)
+        );
+        assert!(points.len() < 60, "{} points for about 13 km", points.len());
+        // A wide bend (neck wider than the corridor) is kept.
+        let path = [
+            at_m(0.0, 0.0),
+            at_m(0.0, -6_000.0),
+            at_m(-4_000.0, -6_000.0),
+            at_m(-4_000.0, -9_000.0),
+            at_m(0.0, -9_000.0),
+        ];
+        let points = course_points(&path, 250.0, true, &flat);
+        assert!(points.iter().any(|&p| along_m(p) < -3_999.0));
+        // Valleys that pull the moved points across each other on a zigzag line: the course
+        // is cut where it crosses itself and laid again at even steps.
+        let path = [
+            at_m(0.0, 0.0),
+            at_m(1_500.0, -1_500.0),
+            at_m(0.0, -3_000.0),
+            at_m(1_500.0, -4_500.0),
+            at_m(0.0, -6_000.0),
+        ];
+        let ridge = |d: RenderDir| (along_m(d.0) - 2_500.0).abs().max(0.0);
+        let raw = moved_course_points(&path, 250.0, true, &ridge);
+        let points = course_points(&path, 250.0, true, &ridge);
+        assert_eq!(points[0], path[0]);
+        assert_eq!(points[points.len() - 1], path[4]);
+        assert!(!crosses_itself(&points), "the course crosses itself");
+        assert!(crosses_itself(&raw), "the valleys fold the moved points");
+        // Equal steps along the cut line: no chord between neighbours is longer than a step.
+        assert!(
+            points
+                .windows(2)
+                .all(|w| (100.0..=250.0).contains(&metres_between(w[0], w[1])))
+        );
+        // A line that does not fold keeps its points exactly.
+        let path = [at_m(0.0, 0.0), at_m(6_000.0, 0.0), at_m(9_000.0, 4_000.0)];
+        assert_eq!(
+            course_points(&path, 250.0, true, &flat),
+            moved_course_points(&path, 250.0, true, &flat)
+        );
     }
 
     #[test]

@@ -3034,6 +3034,98 @@ fn rivers_stop_at_the_coast() {
     assert!(failed.is_empty(), "rivers run out to sea in {failed:?}");
 }
 
+/// A river never folds back over itself (2026-12-08, the owner's Niger delta shot at 100 years
+/// ago, 4.55 N 7.90 E): the mapped course of a small river near Eket makes a 4 km out-and-back
+/// spur, and the course's moves onto its valley overtook each other round the turns, so the
+/// channel crossed itself in a knot of loops with a parallel strand and blunt stubs. Counts,
+/// per river, the pieces between its sub-points in the inner square that cross another piece of
+/// the same river; none may.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn rivers_do_not_cross_themselves_in_the_niger_delta() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let years = YearsBp(100.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    // The shot's region.
+    let centre = RenderDir(bevy_math::DVec3::new(
+        0.14342447144255763,
+        0.06569452565855054,
+        0.9874784302909715,
+    ));
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+        ..RegionSpec::new(centre, years, 0)
+    };
+    let generator = RegionPrep::new(spec, &field, Some(&h), Some(&climate)).finish();
+    let mut by_river: std::collections::BTreeMap<u32, Vec<(u32, f64, f64)>> = Default::default();
+    for p in generator
+        .rivers(FieldKind::Inner)
+        .expect("a pass")
+        .subpoints()
+    {
+        if let Some((x, z)) = frame.dir_to_local(RenderDir(p.dir)) {
+            by_river.entry(p.river).or_default().push((p.k, x, z));
+        }
+    }
+    let crosses = |a0: (f64, f64), a1: (f64, f64), b0: (f64, f64), b1: (f64, f64)| {
+        let r = (a1.0 - a0.0, a1.1 - a0.1);
+        let s = (b1.0 - b0.0, b1.1 - b0.1);
+        let den = r.0 * s.1 - r.1 * s.0;
+        if den == 0.0 {
+            return false;
+        }
+        let q = (b0.0 - a0.0, b0.1 - a0.1);
+        let t = (q.0 * s.1 - q.1 * s.0) / den;
+        let u = (q.0 * r.1 - q.1 * r.0) / den;
+        t > 0.0 && t < 1.0 && u > 0.0 && u < 1.0
+    };
+    let inside = |&(_, x, z): &(u32, f64, f64)| x.abs() < 150_000.0 && z.abs() < 150_000.0;
+    let mut folded = Vec::new();
+    for (river, mut pts) in by_river {
+        pts.sort_by_key(|p| p.0);
+        let line: Vec<(f64, f64)> = pts
+            .iter()
+            .filter(|p| inside(p))
+            .map(|p| (p.1, p.2))
+            .collect();
+        let n = line.len();
+        let hit = (0..n.saturating_sub(1)).find_map(|a| {
+            (a + 2..n - 1)
+                .find(|&b| crosses(line[a], line[a + 1], line[b], line[b + 1]))
+                .map(|_| line[a])
+        });
+        if let Some(at) = hit {
+            folded.push((river, at));
+        }
+    }
+    println!("{} rivers cross themselves: {folded:?}", folded.len());
+    assert!(folded.is_empty(), "rivers cross themselves at {folded:?}");
+}
+
 /// A river through surveyed land that the DEM puts below the sea keeps a channel its water
 /// stands in (2026-12-08, the owner's New Orleans shots at 100 years ago): the land is raised to
 /// a 1 m floor, and the floor had buried the dish of every river narrower than a texel, so a
