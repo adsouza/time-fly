@@ -7,4 +7,4 @@
 cc 5796397762a93863c22ecf5f43ff3f3703cd1eb2dbb2b7ae5b87faa4b4747ba1 # shrinks to lat = 0.0, lon = -55.304381709474654, ma = 2.0, seed = 0, (freq, relief, sea_m) = (33.788198310480475, 1207.594914694619, -891.9217205668996), (east, north) = (0.0, -77328.31982654512)
 cc 673a0bbd3b46c66b7889acf6728c60b4bfff94314a87d60a8cb75262dba7f6b5 # shrinks to ox = 0.0, oz = 18397.38966115061, radius_m = 95374.65672825256, rise_m = 0.0, slope = 0.0005, bearing = 0.0, data = false
 cc 9308f262c658fa9e9e1262710e2544d63742287bf62fcb3b6b71e5f208c21a17 # overlapping deep regions at the ice-cap threshold, 2 Ma
-cc 0bfe7c45a15d1937725602e620229d44b9742eff3edf197926a1779da65e714b # shrinks to ox = -28911.58, oz = 18069.08, radius_m = 36000.0, rise_m = 23.57, slope = 0.00556, bearing = 2.32, data = true (apron edge texel above its level, 2026-12-08)
+cc 0bfe7c45a15d1937725602e620229d44b9742eff3edf197926a1779da65e714b # shrinks to ox = -28911.58, oz = 18069.08, radius_m = 36000.0, rise_m = 23.57, slope = 0.00556, bearing = 2.32, data = true (a dry apron texel whose marker, its ground less 64 m, equals the lake's level to the bit, 2026-12-08)
