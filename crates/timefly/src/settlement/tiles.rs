@@ -607,6 +607,8 @@ pub struct ShownTile {
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
+    /// Its buildings' colliders, one chunk of [`crate::plants::obstacles::BoxObstacles`].
+    pub obstacles: Arc<[timefly_core::flight::obstacles::Obstacle]>,
     pub entity: Entity,
     /// Each building's full and block entities, in the layout's order: only while drawn in that
     /// tier (`super::pools::apply_caps`).
