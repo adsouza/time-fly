@@ -21,12 +21,9 @@ const BLUESTONE: [u8; 3] = [104, 108, 112];
 /// The bank's turf: the downland's own dull grass (the renders' grass reads about 78, 85, 42
 /// under the sun; a lit bank face reads brighter, so the base sits a shade under it).
 const TURF: [u8; 3] = [86, 94, 67];
-/// The ditch's deeper, damper turf, a shade darker than the bank.
-const DITCH: [u8; 3] = [66, 74, 50];
-/// How far the bank's foot and the ditch band stand above the pad (m), and how far the bank's
-/// skirt reaches below it, so that neither sinks where the ground under them is not quite level.
+/// How far the bank's foot stands above the model's base (m), and how far its skirt reaches
+/// below it, so that it doesn't sink where the ground under it is not quite level.
 const BANK_LIFT_M: f32 = 0.25;
-const DITCH_LIFT_M: f32 = 0.2;
 const SKIRT_M: f32 = 1.0;
 /// A collider whose top rises past this (m) stands; a lying stone keeps clear of it.
 const STANDS_ABOVE_M: f32 = 1.3;
@@ -222,8 +219,8 @@ fn stand(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, facing: Vec3, size: V
 
 /// A stone lying on the ground at `at`, its length along `along`: moved up to LIE_SEARCH_M and
 /// turned a little until it clears every stone placed so far; failing that, every standing
-/// one (it then lies across a fallen stone); left out only where nothing within reach clears
-/// the standing stones.
+/// one, resting on top of the fallen stones it crosses; left out only where nothing within
+/// reach clears the standing stones.
 fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3) {
     // Lying on its broad face: its height runs along the ground, its thickness up.
     let along = (along * Vec3::new(1.0, 0.0, 1.0)).normalize();
@@ -231,8 +228,7 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
     let base_rot = Quat::from_rotation_y(0.2 * wobble(n, 5))
         * Quat::from_mat3(&Mat3::from_cols(side, along, Vec3::Y));
     // Anything that rises past a lying stone's top: uprights, lintels on them, the Heel Stone;
-    // and the stones already lying inside the earthwork (a lying stone's collider is the box
-    // round it, loose where it lies askew, so half of it counts).
+    // and the stones already lying inside the earthwork.
     let (standing, lying): (Vec<Collider>, Vec<Collider>) = m
         .colliders
         .iter()
@@ -241,19 +237,22 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
             c.centre.y + c.half.y > STANDS_ABOVE_M || c.centre.xz().length() < LYING_WITHIN_M
         })
         .partition(|c| c.centre.y + c.half.y > STANDS_ABOVE_M);
-    let clear = |at: Vec3, rot: Quat, against: &[Collider], share: f32| {
+    // The points along and across the stone at `at`, turned `rot`.
+    let samples = |at: Vec3, rot: Quat| {
         let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
-        (0..=8).all(|i| {
-            (-1..=1).all(|j| {
-                let p = at
-                    + length_dir * size.y * (i as f32 / 8.0 - 0.5)
-                    + width_dir * size.x * 0.5 * j as f32;
-                against.iter().all(|c| {
-                    let d = (p - c.centre).abs();
-                    d.x > c.half.x * share + 0.15 || d.z > c.half.z * share + 0.15
-                })
+        (0..=8).flat_map(move |i| {
+            (-1..=1).map(move |j| {
+                at + length_dir * size.y * (i as f32 / 8.0 - 0.5)
+                    + width_dir * size.x * 0.5 * j as f32
             })
         })
+    };
+    let hits = |p: Vec3, c: &Collider, share: f32| {
+        let d = (p - c.centre).abs();
+        d.x <= c.half.x * share + 0.15 && d.z <= c.half.z * share + 0.15
+    };
+    let clear = |at: Vec3, rot: Quat, against: &[Collider]| {
+        samples(at, rot).all(|p| against.iter().all(|c| !hits(p, c, 1.0)))
     };
     // Nearest first: rings out to LIE_SEARCH_M, each tried at the fall's own bearing and turned a
     // little either way, or square across.
@@ -273,14 +272,21 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
                 .map(move |&t| (p, Quat::from_rotation_y(t) * base_rot))
         })
         .collect();
-    // Clear of every stone if it can; else clear of the standing ones, across a fallen one.
+    // Clear of every stone if it can (the lying ones' boxes whole, loose as they are where a
+    // stone lies askew); else clear of the standing ones, resting on the fallen ones it crosses,
+    // as the Great Trilithon's pieces lie on each other and on the Altar Stone.
     let Some(&(at, rot)) = spots
         .iter()
-        .find(|&&(p, r)| clear(p, r, &standing, 1.0) && clear(p, r, &lying, 0.5))
-        .or_else(|| spots.iter().find(|&&(p, r)| clear(p, r, &standing, 1.0)))
+        .find(|&&(p, r)| clear(p, r, &standing) && clear(p, r, &lying))
+        .or_else(|| spots.iter().find(|&&(p, r)| clear(p, r, &standing)))
     else {
         return;
     };
+    let rest = samples(at, rot)
+        .flat_map(|p| lying.iter().filter(move |c| hits(p, c, 0.5)))
+        .map(|c| c.centre.y + c.half.y)
+        .fold(0.0, f32::max);
+    let at = at + Vec3::Y * rest;
     let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
     let base = at - length_dir * size.y / 2.0 + Vec3::Y * size.z / 2.0;
     block(m.part(shade(colour, n)), base, rot, size, 0.9);
@@ -292,9 +298,9 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
     );
 }
 
-/// The bank and ditch round the site, dug about 3000 BCE: the bank a low turf ring inside the
-/// ditch, the ditch a darker band (the ground's own grid is too coarse to cut it: a ditch
-/// ground feature is the plan's D4 work).
+/// The bank round the site, dug about 3000 BCE: a low turf ring, open on the axis. The ditch
+/// outside it is not drawn: a flat band can't follow ground the coarse grid leaves sloping
+/// across the site (it showed on the low side only), so it waits for a ground paint.
 fn earthwork(m: &mut Model, bank: f32, lod: Lod) {
     let segments = match lod {
         Lod::Full => 96,
@@ -333,25 +339,6 @@ fn earthwork(m: &mut Model, bank: f32, lod: Lod) {
         b.add(&[a0, a1, c1, c0], &[[0, 1, 2], [0, 2, 3]]);
         b.add(&[c0, c1, o1, o0], &[[0, 1, 2], [0, 2, 3]]);
         b.add(&[o0, o1, t1, t0], &[[0, 1, 2], [0, 2, 3]]);
-    }
-    let d = m.part(DITCH);
-    for k in (0..segments).filter(|&k| !gap(k)) {
-        let j = k + 1;
-        let lift = DITCH_LIFT_M;
-        let p = [
-            ring(DITCH_OUTER_M - DITCH_WIDTH_M, lift, k),
-            ring(DITCH_OUTER_M - DITCH_WIDTH_M, lift, j),
-            ring(DITCH_OUTER_M, lift, j),
-            ring(DITCH_OUTER_M, lift, k),
-        ];
-        d.add(&p, &[[0, 1, 2], [0, 2, 3]]);
-        // A skirt below the outer edge, so the band never shows a floating lip where the
-        // ground falls away (its inner edge meets the bank's outer skirt).
-        let below = [
-            ring(DITCH_OUTER_M, -SKIRT_M, j),
-            ring(DITCH_OUTER_M, -SKIRT_M, k),
-        ];
-        d.add(&[p[3], p[2], below[0], below[1]], &[[0, 1, 2], [0, 2, 3]]);
     }
     for k in (0..12).filter(|&k| !gap(k * segments / 12)) {
         let at = ring(crest, BANK_LIFT_M + bank / 2.0, k * segments / 12);
@@ -716,7 +703,12 @@ mod tests {
                 .colliders
                 .iter()
                 .filter(|c| c.centre.distance(Vec3::ZERO) < HEEL_M + 5.0 && c.half.x < 5.0)
-                .partition(|c| c.centre.y + c.half.y > STANDS_ABOVE_M);
+                // Lying: on the ground no higher than a lying stone's top, or resting on fallen
+                // ones (a lintel up on its uprights starts far higher).
+                .partition(|c| {
+                    let (bottom, top) = (c.centre.y - c.half.y, c.centre.y + c.half.y);
+                    !(top <= STANDS_ABOVE_M || (0.1..2.5).contains(&bottom))
+                });
             let inside = |c: &&&Collider| c.centre.xz().length() < LYING_WITHIN_M;
             assert_eq!(lying.iter().filter(inside).count(), down, "{fallen:?}");
             for l in &lying {
