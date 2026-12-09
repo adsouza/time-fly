@@ -102,9 +102,9 @@
 //!       UNMAPPED_LAKE_MIN_NODES footprint nodes: no lake, and the lowest node (ties: the lowest
 //!       id) is the only sink (a pit in the lattice: a ridge node or a gorge it cannot see).
 //!       Data lakes, no mapped node, and at least half the non-ice nodes with e ≤ e_g on a
-//!       reservoir yet to fill in the era (today's reservoir map, before its dam year; none at
-//!       the present day; water-fit Task 8): no lake, breached as above (Q_in passes through
-//!       the spill). This comes first.
+//!       reservoir yet to fill in the era (a listed reservoir before its fill year, else today's
+//!       reservoir map before its dam year; none at the present day; water-fit Task 8): no
+//!       lake, breached as above (Q_in passes through the spill). This comes first.
 //! Routing inside a basin, always local: sources are, for a basin that passes water on (Open,
 //!   Data lake with outflow, an Open table lake, a flat, no lake), its footprint plus its exit (a
 //!   lake with outflow adds the exit to its footprint unless ice); for any other basin

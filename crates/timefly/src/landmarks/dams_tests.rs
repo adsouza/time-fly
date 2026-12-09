@@ -147,4 +147,38 @@ fn bad_parameters_make_no_dam() {
     assert!(with(&|p| {
         p.insert("footing_m".into(), json!(-1.0));
     }));
+    assert!(with(&|p| {
+        p.insert("material".into(), json!("marble"));
+    }));
+}
+
+/// Every generated wall (Task 21) makes a dam at every level of detail, its body inside its
+/// footprint and its crest at the table's height over the riverbed; a concrete wall is grey.
+#[test]
+fn every_generated_wall_draws() {
+    use timefly_core::landmarks::dam_walls;
+    let walls = dam_walls::shipped();
+    assert!(walls.entries.len() > 300);
+    let mut concrete = 0;
+    for e in &walls.entries {
+        let p = &e.stages[0].params;
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let m = dam(p, lod).unwrap_or_else(|| panic!("{}: no dam", e.id));
+            let (lo, hi) = bounds(&m);
+            let [l, w] = e.footprint.rect;
+            assert!(hi.x - lo.x <= l as f32 + 1.0, "{}: {lo} {hi}", e.id);
+            assert!(hi.z - lo.z <= w as f32 + 1.0, "{}: {lo} {hi}", e.id);
+            assert!(
+                (hi.y - p["height_m"].as_f64().unwrap() as f32).abs() < 1.5,
+                "{}",
+                e.id
+            );
+        }
+        let d = Dam::from_params(p).unwrap();
+        if p.get("material").is_some() {
+            assert_eq!(d.stone, CONCRETE);
+            concrete += 1;
+        }
+    }
+    assert!(concrete > 20, "{concrete} concrete walls");
 }
