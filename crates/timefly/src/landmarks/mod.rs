@@ -25,6 +25,7 @@ pub mod locks;
 pub mod moai;
 pub mod models;
 pub mod parts;
+pub mod shells;
 pub mod statues;
 pub mod stones;
 pub mod temples;

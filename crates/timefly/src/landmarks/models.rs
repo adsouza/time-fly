@@ -214,6 +214,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "lock_flight" => super::locks::lock_flight(params, lod),
         "liberty" => super::statues::liberty(params, lod),
         "setback_tower" => super::towers::setback_tower(params, lod),
+        "shell_house" => super::shells::shell_house(params, lod),
         _ => None,
     }
 }
