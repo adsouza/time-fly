@@ -145,7 +145,10 @@ pub(super) fn reservoir_water(
 }
 
 /// How far (lattice spacings) [`reservoir_water`] looks for a reservoir's lake.
-pub(super) const RESERVOIR_WATER_REACH_SPACINGS: f64 = 1.5;
+///
+/// The shore box bounds the water, so the reach only needs to find the lake: in 1991 Lake
+/// Nasser's nearest cell lay 1.6 spacings from the High Dam (Aswan round 4).
+pub(super) const RESERVOIR_WATER_REACH_SPACINGS: f64 = 2.5;
 
 /// How far (m) a reservoir's surveyed land stands above its lake at the shore
 /// ([`reservoir_shore_m`]).

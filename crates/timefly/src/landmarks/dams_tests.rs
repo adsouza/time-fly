@@ -34,7 +34,7 @@ fn bounds(m: &Model) -> (Vec3, Vec3) {
 #[test]
 fn the_high_dam_stands_196_m_over_the_sea_inside_its_footprint() {
     let e = entry("aswan-high-dam");
-    let base = e.ground.height_m.expect("a pad at the tailwater");
+    let base = e.ground.height_m.expect("a fixed height");
     let d = Dam::from_params(&stage("aswan-high-dam", 1970)).unwrap();
     assert!((base + f64::from(d.height) - 196.0).abs() < 0.5);
     // Its crest bows upstream (+z) of the line between its ends.
@@ -53,7 +53,7 @@ fn the_high_dam_stands_196_m_over_the_sea_inside_its_footprint() {
     let m = dam(&stage("aswan-high-dam", 1970), Lod::Mid).unwrap();
     let mid = d.crest[d.crest.len() / 2];
     assert!(hits(&m, Vec3::new(mid.x, d.height - 1.0, mid.y)));
-    assert!(hits(&m, Vec3::new(mid.x, 5.0, mid.y - 250.0)));
+    assert!(hits(&m, Vec3::new(mid.x, 5.0, mid.y - 300.0)));
     assert!(!hits(&m, Vec3::new(mid.x, d.height + 30.0, mid.y)));
 }
 
