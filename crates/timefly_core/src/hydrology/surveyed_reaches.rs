@@ -221,8 +221,8 @@ mod tests {
         let (p, q) = (pts[i], pts[i + 1]);
         let foot = (p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1));
         assert!(foot.0 > 48.85826 && foot.1 < 2.29451, "{foot:?}");
-        // Held on the channel at Pont d'Iena, not at the tower 300 m off it, nor in the box
-        // where the river loops back past Boulogne, nor in London.
+        // Held on the channel at Pont d'Iena, not at the tower 300 m off it, nor inside the
+        // Boulogne loop, nor in London.
         let held = |lat, lon| holds(geo_to_render(latlon_to_geo(lat, lon)).0);
         assert!(held(foot.0, foot.1));
         assert!(!held(48.85826, 2.29451));

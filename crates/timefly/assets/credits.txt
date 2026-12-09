@@ -161,7 +161,7 @@ Seine through Paris
   https://overturemaps.org
   The separate data/hydrology/surveyed_reaches.json database is available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
-  Changes include merging the river's centreline ways, clipping them to a box and
+  Changes include merging the river's centreline ways from Ivry to Clichy, clipping and
   simplification to 8 m.
 
 Skyline building heights
