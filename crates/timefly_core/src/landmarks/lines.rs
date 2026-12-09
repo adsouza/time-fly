@@ -100,11 +100,14 @@ pub enum Build {
     Earth,
     /// A ditch with its bank (the Jin border trenches).
     Trench,
+    /// A Chinese city wall: rammed earth faced in brick, about 12 m high and 15 m thick at
+    /// the foot, crenellated, with solid bastions (the Ming walls of Beijing and Xi'an).
+    Rampart,
 }
 
 impl Build {
     fn from_u8(v: u8) -> Option<Build> {
-        [Build::Masonry, Build::Earth, Build::Trench]
+        [Build::Masonry, Build::Earth, Build::Trench, Build::Rampart]
             .get(usize::from(v))
             .copied()
     }
@@ -182,7 +185,7 @@ pub const RESTORATIONS: &[Restoration] = &[
 /// The year a [`Build`] of a section built in `built` turns worn, and a ruin.
 fn decay_years(build: Build, built: i32) -> (i32, i32) {
     match build {
-        Build::Masonry => (1700.max(built + 150), 1900.max(built + 300)),
+        Build::Masonry | Build::Rampart => (1700.max(built + 150), 1900.max(built + 300)),
         Build::Earth => (built + 150, built + 600),
         Build::Trench => (1234.max(built), 1234.max(built)),
     }
@@ -475,6 +478,7 @@ impl Sections {
                 Build::Masonry => 0,
                 Build::Earth => 1,
                 Build::Trench => 2,
+                Build::Rampart => 3,
             });
             out.extend((s.built.clamp(-32768, 32767) as i16).to_le_bytes());
             out.extend((s.points.len() as u32).to_le_bytes());

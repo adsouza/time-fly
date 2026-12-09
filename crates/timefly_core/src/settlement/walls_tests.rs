@@ -163,7 +163,7 @@ fn beijing_in_1776_has_its_rectangular_wall() {
             ws.iter().map(|w| &w.name).collect::<Vec<_>>()
         )
     });
-    assert_eq!(beijing.build, Build::Masonry);
+    assert_eq!(beijing.build, Build::Rampart);
     assert_eq!(beijing.built, 1626);
     assert!(beijing.runs.len() >= MIN_GATES, "{}", beijing.runs.len());
     // A rectangle square to the compass: every run's points share a latitude or a longitude

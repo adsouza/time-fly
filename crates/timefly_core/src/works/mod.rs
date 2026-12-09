@@ -22,6 +22,17 @@ pub const LANDMARK_MARGIN_M: f64 = 2.0;
 /// How far (m) from a wall's course no plant or house stands: half the widest base (a tower's
 /// 5 m) and a few metres more.
 pub const WALL_RESERVE_M: f64 = 8.0;
+/// [`WALL_RESERVE_M`] for a Chinese city wall ([`lines::Build::Rampart`]): half its 15 m foot
+/// and its bastions' 10 m, and a few metres more.
+pub const RAMPART_RESERVE_M: f64 = 13.0;
+
+/// How far (m) from the course of a wall of `build` no plant or house stands.
+pub fn wall_reserve_m(build: lines::Build) -> f64 {
+    match build {
+        lines::Build::Rampart => RAMPART_RESERVE_M,
+        _ => WALL_RESERVE_M,
+    }
+}
 /// The bucket side (m).
 const BUCKET_M: f64 = 500.0;
 
@@ -45,7 +56,7 @@ impl Work {
         match self {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.in_clearing(p, LANDMARK_MARGIN_M + margin),
-            Work::Wall(w) => w.distance(p) < WALL_RESERVE_M + margin,
+            Work::Wall(w) => w.distance(p) < wall_reserve_m(w.build) + margin,
             Work::Open(a) => {
                 let d = p - a.centre;
                 d.dot(a.axis).abs() <= a.half.x + margin
@@ -75,7 +86,7 @@ impl Work {
                     None => (lo, hi),
                 }
             }
-            Work::Wall(w) => w.bounds(WALL_RESERVE_M),
+            Work::Wall(w) => w.bounds(wall_reserve_m(w.build)),
             Work::Open(a) => {
                 let r = DVec2::splat(a.half.length());
                 (a.centre - r, a.centre + r)

@@ -290,3 +290,29 @@ fn pieces_meeting_at_a_bend_share_a_mitred_cross_section() {
     // A free end stays square.
     assert!((sa[0].n.length() - 1.0).abs() < 1e-12);
 }
+
+#[test]
+fn a_city_rampart_stands_twelve_metres_with_wide_bastions() {
+    let p = Piece {
+        era: Era::City,
+        ..piece(Build::Rampart, Condition::Standing, false)
+    };
+    let origin = DVec3::new(100.0, 50.0, 0.0);
+    let (m, boxes) = piece_model(&p, Lod::Mid, origin, &flat);
+    let top = triangles(&m)
+        .iter()
+        .flatten()
+        .map(|v| v.y)
+        .fold(f32::MIN, f32::max);
+    // The parapet stands on the 12 m walkway; the bastions rise a metre past it.
+    assert!((13.0..15.5).contains(&top), "{top}");
+    // The bastions' boxes are 20 m square, wider than the 15 m foot.
+    assert!(boxes.iter().any(|b| matches!(
+        b,
+        timefly_core::flight::obstacles::Obstacle::OrientedBox { half_m, .. } if half_m.x >= 9.0 && half_m.z >= 9.0
+    )));
+    assert_eq!(
+        timefly_core::works::wall_reserve_m(Build::Rampart),
+        timefly_core::works::RAMPART_RESERVE_M
+    );
+}

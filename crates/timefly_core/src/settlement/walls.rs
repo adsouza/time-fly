@@ -3,7 +3,8 @@
 //!
 //! - **Which cities** ([`wall_rule`]): a city keeps a wall while its style at the region's age
 //!   ([`super::style_at`]) walled its towns, within that style's years: the Chinese capitals'
-//!   wards ([`Style::Wards`]) in brick-faced earth until the walls came down in the 1950s; the
+//!   wards ([`Style::Wards`]) in brick-faced earth 12 m high ([`Build::Rampart`]) until the
+//!   walls came down in the 1950s; the
 //!   medieval European town in stone from 1000 until about 1800, when most came down for
 //!   boulevards; Greek and Roman towns in stone; the Islamic town in mud brick until about 1900;
 //!   the tell towns of the Near East in mud brick. Other styles (villages, the colonial grid,
@@ -69,7 +70,7 @@ pub struct WallRule {
 pub fn wall_rule(style: Style) -> Option<WallRule> {
     let rule = |build, from, until| Some(WallRule { build, from, until });
     match style {
-        Style::Wards => rule(Build::Masonry, -1000.0, 1950.0),
+        Style::Wards => rule(Build::Rampart, -1000.0, 1950.0),
         Style::Medieval => rule(Build::Masonry, 1000.0, 1800.0),
         Style::Castrum | Style::Hippodamian => rule(Build::Masonry, -800.0, 1800.0),
         Style::Medina => rule(Build::Earth, 600.0, 1900.0),
