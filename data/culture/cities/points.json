@@ -4,6 +4,7 @@
   {"name": "Dayton", "country": "United States of America", "from": [39.11284, -84.47272], "to": [39.7589, -84.1916], "why": "Dayton, Kentucky, across from Cincinnati; the figures (938,000 in 1975) are Dayton, Ohio."},
   {"name": "Diu", "country": "India", "from": [21.08155, 76.0914], "to": [20.7144, 70.9874], "why": "530 km inland in Maharashtra; Diu is the Portuguese island fort off Saurashtra."},
   {"name": "El Tajin", "country": "Mexico", "from": [20.4481, 97.3782], "to": [20.4481, -97.3782], "why": "Longitude lost its minus sign (the point fell in Myanmar)."},
+  {"name": "Fez", "country": "Morocco", "from": [34.03333, -5.01], "to": [34.0646, -4.9735], "why": "In the French Ville Nouvelle, 5 km south-west; Fes el-Bali, the walled medina, centres on the Qarawiyyin."},
   {"name": "Hamilton", "country": "Canada", "from": [43.25, 79.866], "to": [43.2557, -79.8711], "why": "Longitude lost its minus sign (the point fell in Kazakhstan)."},
   {"name": "Jilin", "country": "China", "from": [43.89654, 125.32599], "to": [43.8378, 126.5494], "why": "The point is Changchun's (the province's capital); Jilin city stands 98 km east on the Songhua."},
   {"name": "Lagos", "country": "Nigeria", "from": [6.52438, 3.37921], "to": [6.4541, 3.3947], "why": "Mainland Yaba; the town of 1900 (38,000) was Lagos Island."},

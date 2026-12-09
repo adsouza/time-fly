@@ -262,3 +262,154 @@ fn print_walls() {
         }
     }
 }
+
+#[test]
+fn every_traced_section_belongs_to_a_wall_in_the_table() {
+    let (walls, sections) = traced();
+    assert_eq!(walls.len(), 30);
+    let all = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
+        .expect("baked walls");
+    assert_eq!(sections.len(), all.sections().len());
+    for (i, w) in walls.iter().enumerate() {
+        assert!(
+            sections.iter().any(|(j, _)| *j == i),
+            "{} has no sections",
+            w.id
+        );
+    }
+    assert!(sections.iter().all(|(_, s)| s.era == Era::City));
+}
+
+#[test]
+fn rome_in_1500_keeps_its_aurelian_wall_and_lays_no_rule_wall() {
+    let grid = flat_grid(41.9, 12.5, 1500);
+    assert!(
+        !walls(&grid).iter().any(|w| w.name == "Rome"),
+        "Rome's rule wall gives way to its traced one"
+    );
+    let rome = traced().0.iter().find(|w| w.id == "rome").expect("rome");
+    let secs = region_walls(&grid);
+    let traced_here = secs
+        .sections()
+        .iter()
+        .filter(|s| rome.holds(s.points[0]))
+        .count();
+    assert!(traced_here > 0);
+    assert!(
+        secs.sections()
+            .iter()
+            .filter(|s| rome.holds(s.points[0]))
+            .all(|s| s.build == Build::Masonry && s.built == 271)
+    );
+}
+
+#[test]
+fn traced_walls_stand_from_their_building_and_only_near_the_region() {
+    let xian = traced().0.iter().find(|w| w.id == "xian").expect("xian");
+    let near = |year: f64, at: [f64; 2]| {
+        traced_standing(year, at, REGION_SIZE_M)
+            .filter(|s| xian.holds(s.points[0]))
+            .count()
+    };
+    assert!(near(2020.0, [34.26, 108.94]) > 0);
+    assert_eq!(near(1300.0, [34.26, 108.94]), 0, "built 1370");
+    assert_eq!(near(2020.0, [51.5, -0.1]), 0, "far from London");
+}
+
+#[test]
+fn the_wall_table_parses_and_rejects_a_bad_build() {
+    let text = r#"{"walls": [{"id": "x", "city": null, "at": [1.0, 2.0], "half_km": [1.5, 2],
+        "built": 1200, "until": 1800, "build": "masonry"}]}"#;
+    let w = &traced_from_json(text).expect("parses")[0];
+    assert_eq!(w.half_m, [1500.0, 2000.0]);
+    assert!(w.stands(1500.0) && !w.stands(1800.0) && !w.stands(1100.0));
+    assert!(w.holds([1.0, 2.0]) && !w.holds([1.1, 2.0]));
+    let bad = text.replace("masonry", "glass");
+    assert!(traced_from_json(&bad).is_err());
+}
+
+#[test]
+fn every_named_city_of_the_wall_table_is_a_recorded_city_in_its_box() {
+    for w in &traced().0 {
+        let Some(name) = &w.city else { continue };
+        assert!(
+            shipped_cities()
+                .iter()
+                .any(|c| &c.name == name && w.holds([c.lat_deg, c.lon_deg])),
+            "{}: no recorded {name} in its box",
+            w.id
+        );
+    }
+}
+
+/// The share of `name`'s footprint at `[lat, lon]` in `year` that its traced wall encloses,
+/// and the share of the enclosure it fills.
+fn walled_shares(name: &str, lat: f64, lon: f64, year: i32) -> (f64, f64) {
+    let grid = flat_grid(lat, lon, year);
+    let fps = region_footprints(&grid);
+    let fp = fps.iter().find(|f| f.name == name).expect(name);
+    let city = city_of(fp).expect("recorded");
+    let wall = traced_standing_for(city, f64::from(year)).expect("a traced wall");
+    let reach = traced_reach_m(city, wall);
+    let dry = vec![false; fp.cells.len()];
+    let inside =
+        traced_interior(wall, &fp.frame, fp.cell_m, fp.half, reach, &dry).expect("enclosed");
+    let built: Vec<bool> = fp.cells.iter().map(|c| *c > 0).collect();
+    let both = built
+        .iter()
+        .zip(&inside)
+        .filter(|(b, i)| **b && **i)
+        .count() as f64;
+    let n_built = built.iter().filter(|b| **b).count() as f64;
+    let n_inside = inside.iter().filter(|i| **i).count() as f64;
+    eprintln!("{name} {year}: {n_built} built, {n_inside} enclosed, {both} both");
+    (both / n_built, both / n_inside)
+}
+
+#[test]
+fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
+    // Xi'an in 1500 and Rome (its Aurelian Wall far bigger than the town) keep inside.
+    let (xian_in, _) = walled_shares("Xian", 34.261, 108.9423, 1500);
+    assert!(xian_in > 0.9, "{xian_in}");
+    let (rome_in, _) = walled_shares("Rome", 41.9, 12.48, 1500);
+    assert!(rome_in > 0.9, "{rome_in}");
+    // Fez in 1500 outgrows Fes el-Bali: it fills the walls before the suburbs.
+    let (_, fez_filled) = walled_shares("Fez", 34.0646, -4.9735, 1500);
+    assert!(fez_filled > 0.8, "{fez_filled}");
+}
+
+#[test]
+fn seoul_fills_its_circuit_over_the_gaps_where_it_fell() {
+    let (seoul_in, _) = walled_shares("Seoul", 37.57, 126.98, 1500);
+    assert!(seoul_in > 0.75, "{seoul_in}");
+}
+
+#[test]
+fn a_walled_shore_closes_against_the_water() {
+    // Istanbul's land wall and its broken sea walls enclose the old city only with the sea
+    // that bounds it: here the Marmara to the south and the Bosporus and Golden Horn to the
+    // east and north, drawn coarsely.
+    let grid = flat_grid(41.01, 28.97, 1500);
+    let fps = region_footprints(&grid);
+    let fp = fps.iter().find(|f| f.name == "Istanbul").expect("Istanbul");
+    let city = city_of(fp).expect("recorded");
+    let wall = traced_standing_for(city, 1500.0).expect("traced");
+    let reach = traced_reach_m(city, wall);
+    let side = fp.side();
+    let sea: Vec<bool> = (0..side * side)
+        .map(|k| {
+            let (x, z) = fp.cell_centre(k % side, k / side);
+            let (lat, lon) = geo_to_latlon(render_to_geo(fp.frame.local_to_dir(x, z)));
+            lat < 41.0 || lon > 28.985 || (lat > 41.022 && lon > 28.94)
+        })
+        .collect();
+    let dry = vec![false; sea.len()];
+    let count = |m: Option<Vec<bool>>| m.map_or(0, |m| m.iter().filter(|c| **c).count());
+    let open = count(traced_interior(
+        wall, &fp.frame, fp.cell_m, fp.half, reach, &dry,
+    ));
+    let shut = count(traced_interior(
+        wall, &fp.frame, fp.cell_m, fp.half, reach, &sea,
+    ));
+    assert!(shut > open * 2 && shut > 800, "{open} → {shut}");
+}
