@@ -450,7 +450,7 @@
     {
       "id": "north-american",
       "name": "North American longhouse, pueblo and earth lodge",
-      "cultures": [],
+      "cultures": ["Mississippian"],
       "era_bce": [4000, -1950],
       "region": "North America, the Pacific Northwest, the Southwest, the Ohio and Mississippi valleys, and the Guaraní longhouses that fall back to it (coverage table)",
       "climate": "every climate, each with its own house: the Plains and the north, the eastern woods, the desert Southwest",
@@ -858,6 +858,106 @@
         "Gottmann, J. (1961). Megalopolis: The Urbanized Northeastern Seaboard of the United States. Twentieth Century Fund.",
         "Willis, C. (1995). Form Follows Finance: Skyscrapers and Skylines in New York and Chicago. Princeton Architectural Press.",
         "Urban, F. (2012). Tower and Slab: Histories of Global Mass Housing. Routledge."
+      ]
+    },
+    {
+      "id": "eastern-woodlands",
+      "name": "Eastern Woodlands bark longhouses and wigwams",
+      "cultures": [
+        "Lenape"
+      ],
+      "era_bce": [-1000, -1850],
+      "region": "The Eastern Woodlands from the Chesapeake to the St Lawrence and the Great Lakes, from 1500 CE until each area's settlers (contact table)",
+      "climate": "temperate and cool forest",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.92, 0.9, 0.9],
+          "roof_tint": [0.86, 0.84, 0.84],
+          "note": "A council house or chief's longhouse, sheathed in elm and chestnut bark like the rest."
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.96, 0.92, 0.88],
+          "roof_tint": [0.9, 0.86, 0.82],
+          "note": "Wigwams: domes of bent saplings under sheets of bark or mats of cattail."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.92, 0.9, 0.9],
+          "roof_tint": [0.86, 0.84, 0.84],
+          "note": "Longhouses of saplings under slabs of elm bark, grey-brown, the roof and walls one skin."
+        }
+      },
+      "forms": {
+        "house": "A wigwam: a low dome of bent saplings under bark or mats (the Lenape, Ojibwe and Shawnee).",
+        "shelter": "A longhouse: low walls under an arched roof of bark, 20–60 m long and 6–7 m wide, doors at the ends, the families' hearths down the middle (the Haudenosaunee, Wendat, Lenape and Powhatan).",
+        "courtyard_house": "A council longhouse, the same."
+      },
+      "meshes": {
+        "house": "brush_hut",
+        "shelter": "bark_longhouse",
+        "courtyard_house": "bark_longhouse"
+      },
+      "streets": "Longhouses side by side in a palisade on a rise above the fields (Iroquoian towns of 30–150 longhouses), smaller hamlets of longhouses and wigwams along rivers and the shore (the Lenape), wigwams in clusters round the Great Lakes.",
+      "not_yet_drawn": "Palisades, smoke holes, the longhouses' end porches, drying racks, the fields' hills of corn, beans and squash, canoes drawn up on the shore.",
+      "references": [
+        "Snow, D. R. (1994). The Iroquois. Blackwell.",
+        "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+        "Kraft, H. C. (2001). The Lenape-Delaware Indian Heritage: 10,000 BC to AD 2000. Lenape Books.",
+        "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+      ]
+    },
+    {
+      "id": "plains",
+      "name": "Plains earth lodges and tipis",
+      "cultures": [],
+      "era_bce": [-1000, -1880],
+      "region": "The Great Plains, and the Pampas and Patagonia's camps of hide toldos, from 1500 CE until each area's settlers (contact table)",
+      "climate": "steppe and prairie, cold winters",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.86, 0.82, 0.7],
+          "roof_tint": [0.84, 0.82, 0.66],
+          "note": "A large earth lodge, the village's ceremonial lodge, the same as the rest."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.86, 0.82, 0.7],
+          "roof_tint": [0.84, 0.82, 0.66],
+          "note": "Earth lodges: domes of timber under willow, grass and sod, grown over with grass, an entry passage on one side."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "hide",
+          "wall_tint": [1.14, 1.08, 0.98],
+          "roof_tint": [1.14, 1.08, 0.98],
+          "note": "Tipis of tanned buffalo hide on a cone of poles; in the Pampas, toldos of guanaco hide."
+        }
+      },
+      "forms": {
+        "house": "An earth lodge: a dome of earth over a timber frame, 10–15 m across, its entry passage to one side (the Mandan, Hidatsa, Arikara and Pawnee villages).",
+        "shelter": "A tipi: a cone of hide on poles, its door to the east (the hunting camps).",
+        "courtyard_house": "A ceremonial earth lodge, the same."
+      },
+      "meshes": {
+        "house": "earth_lodge",
+        "shelter": "hide_tent",
+        "courtyard_house": "earth_lodge"
+      },
+      "streets": "Earth lodges crowded on a bluff over the river, a few metres apart round an open plaza, in a ditch and palisade (the Middle Missouri villages); tipis in a camp circle open to the east.",
+      "not_yet_drawn": "Palisades and ditches, the plaza's shrine, drying racks, bull boats, horses, travois, the tipis' painted covers and smoke flaps.",
+      "references": [
+        "Wilson, G. L. (1934). The Hidatsa Earthlodge. Anthropological Papers of the American Museum of Natural History 33(5).",
+        "Wood, W. R. (ed.) (1998). Archaeology on the Great Plains. University Press of Kansas.",
+        "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+        "Laubin, R. & Laubin, G. (1957). The Indian Tipi: Its History, Construction, and Use. University of Oklahoma Press."
       ]
     }
   ]
