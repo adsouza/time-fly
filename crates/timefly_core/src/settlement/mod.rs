@@ -11,6 +11,8 @@
 //!   clear of documented sites, with probability and tier from the population density.
 //!   Before farming there are only camps. A site whose layout would come within [`SITE_GAP_M`]
 //!   of a neighbouring cell's larger one stands down, so layouts never meet.
+//! - **Chosen skylines** ([`skyline`]): a present-day city drawn on its own street grid from
+//!   today's building heights (Manhattan), one site per district; lattice sites keep off it.
 //! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
 //!   overlapping regions agree on every footprint. The site's [`Setting`], read from the ground
 //!   where it is placed, lines a lattice site up along the shore or bank of water nearby, the
@@ -33,6 +35,7 @@ pub mod field;
 pub mod layout;
 pub mod params;
 pub mod sites;
+pub mod skyline;
 pub mod styles;
 
 #[cfg(test)]
@@ -164,6 +167,8 @@ pub enum SiteOrigin {
     Lattice(LatticeCell),
     /// The index of a documented site in [`SiteInputs::documented`].
     Documented(usize),
+    /// A district of a chosen skyline ([`skyline`]).
+    Skyline(skyline::District),
 }
 
 /// One settlement.

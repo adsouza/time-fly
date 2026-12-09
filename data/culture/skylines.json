@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "note": "Chosen cities drawn from today's buildings (timefly_core::settlement::skyline). Each plan's frame is the tangent plane at `origin` (azimuthal equidistant, as a region's), turned `yaw_deg` east of north: v runs along the avenues, u across them to the east-south-east. Avenue centre lines and the open ground are hand calls read off the footprints (2026-12-09); the heights come from the bake (packaging/bake_skylines.py) into skylines/<id>.json.",
+  "skylines": [
+    {
+      "id": "manhattan",
+      "name": "Manhattan",
+      "from_year": 2000,
+      "bbox": [-74.03, 40.69, -73.9, 40.89],
+      "division": { "name": "New York County", "subtype": "county", "part": "largest" },
+      "origin": [40.76445, -73.97302],
+      "origin_note": "Fifth Avenue at 59th Street, the south-east corner of Central Park.",
+      "yaw_deg": 29.0,
+      "cell_m": 100.0,
+      "avenues_u_m": [-1938.0, -1668.0, -1392.0, -1120.0, -855.0, -580.0, -305.0, 5.0, 165.0, 320.0, 475.0, 630.0, 850.0, 1070.0, 1290.0],
+      "avenues_note": "Twelfth (by the West Side Highway) to York Avenue across Midtown: the gaps in the footprints along 34th to 57th Street and 116th to 135th Street. Past either end, more at avenue_pitch_out_m.",
+      "avenue_width_m": 30.0,
+      "avenue_pitch_out_m": 260.0,
+      "street_pitch_m": 80.45,
+      "street_width_m": 18.3,
+      "wide_street_width_m": 30.5,
+      "street_at_origin": 59,
+      "wide_streets": [14, 23, 34, 42, 57, 72, 79, 86, 96, 106, 110, 116, 125, 135, 145, 155, 165, 181],
+      "district_m": [830.0, 1025.0],
+      "district_origin_m": [-15.0, 10.0],
+      "district_note": "Districts are each one site; their edges run along Central Park's, so no district's built ground spans the park.",
+      "open": [
+        { "name": "Central Park", "u_m": [-845.0, -15.0], "v_m": [10.0, 4110.0] }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Commissioners%27_Plan_of_1811 (grid 29 degrees east of true north; 200 ft blocks, 60 ft streets, 100 ft wide streets)",
+        "https://en.wikipedia.org/wiki/Central_Park (59th to 110th Street, Fifth Avenue to Central Park West; 2.5 mi by 0.5 mi)",
+        "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, Microsoft ML Buildings, USGS lidar heights)"
+      ]
+    }
+  ]
+}

@@ -485,9 +485,15 @@ impl TileJob {
                     .iter()
                     .filter_map(|b| seat.carry.building(&basis, b))
                 {
-                    if std::iter::once(b.footprint.centre)
-                        .chain(b.footprint.corners())
+                    let f = &b.footprint;
+                    if std::iter::once(f.centre)
+                        .chain(f.corners())
                         .any(|[x, z]| source.works.reserved(x, z) || source.works.in_precinct(x, z))
+                        || source.works.overlaps_landmark(
+                            DVec2::from(f.centre),
+                            DVec2::new(f.yaw.cos(), -f.yaw.sin()),
+                            DVec2::from(f.half),
+                        )
                     {
                         continue;
                     }

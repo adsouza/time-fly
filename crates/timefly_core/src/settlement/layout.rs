@@ -724,6 +724,9 @@ fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>,
 
 /// The layout of `site` (module docs).
 pub fn layout(site: &Site) -> Layout {
+    if let super::SiteOrigin::Skyline(d) = site.origin {
+        return super::skyline::layout(d, site.centre);
+    }
     if site.tier == Tier::Camp {
         return camp(site);
     }

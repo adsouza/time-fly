@@ -84,6 +84,18 @@ impl Work {
     }
 }
 
+/// Whether two rectangles, each `(centre, unit axis of its first side, half sizes)`, overlap
+/// (separating axes).
+fn rects_overlap(a: (DVec2, DVec2, DVec2), b: (DVec2, DVec2, DVec2)) -> bool {
+    let d = b.0 - a.0;
+    let reach = |(_, axis, half): (DVec2, DVec2, DVec2), n: DVec2| {
+        half.x * axis.dot(n).abs() + half.y * axis.perp().dot(n).abs()
+    };
+    [a.1, a.1.perp(), b.1, b.1.perp()]
+        .into_iter()
+        .all(|n| d.dot(n).abs() <= reach(a, n) + reach(b, n))
+}
+
 /// A region's works, bucketed.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Works {
@@ -169,6 +181,33 @@ impl Works {
             }
         }
         ids.iter().any(|&k| self.works[k as usize].holds(p, margin))
+    }
+
+    /// Whether a rectangle (region-local `centre`, unit `axis` of its first side, `half` sizes)
+    /// overlaps a landmark's footprint widened by [`LANDMARK_MARGIN_M`]: a building larger than
+    /// a landmark can straddle it with no corner on it (a city block over the Empire State
+    /// Building's lot).
+    pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        let r = half.length();
+        let (i0, j0) = bucket(centre - r);
+        let (i1, j1) = bucket(centre + r);
+        let mut ids: Vec<u32> = Vec::new();
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                if let Some(b) = self.buckets.get(&(i, j)) {
+                    ids.extend(b);
+                }
+            }
+        }
+        ids.sort_unstable();
+        ids.dedup();
+        ids.iter().any(|&k| match &self.works[k as usize] {
+            Work::Landmark(l) => rects_overlap(
+                (centre, axis, half),
+                (l.centre, l.axis, l.half + DVec2::splat(LANDMARK_MARGIN_M)),
+            ),
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) => false,
+        })
     }
 
     /// Whether any work reaches the region-local square `[lo, hi]`.
@@ -324,6 +363,25 @@ mod tests {
         // Before Khufu was built, its ground is free.
         let early = Works::for_region(&spec(-3000, 29.98, 31.13));
         assert!(!early.reserved(inside.x, inside.y));
+    }
+
+    #[test]
+    fn a_block_straddling_the_empire_state_building_overlaps_it() {
+        let s = spec(2026, 40.7484, -73.9857);
+        let works = Works::for_region(&s);
+        let esb = works
+            .landmarks()
+            .find(|l| l.entry.id == "empire-state-building")
+            .expect("the Empire State Building");
+        // A block of flats wider and longer than the lot, centred on it: no corner on it.
+        let half = esb.half + DVec2::splat(30.0);
+        assert!(works.overlaps_landmark(esb.centre, esb.axis, half));
+        // Turned 45 degrees and moved off along the lot's axis until clear.
+        let turned = DVec2::from_angle(std::f64::consts::FRAC_PI_4).rotate(esb.axis);
+        let r = DVec2::splat(10.0);
+        let clear = esb.half.x + LANDMARK_MARGIN_M + r.length() + 0.5;
+        assert!(!works.overlaps_landmark(esb.point(clear, 0.0), turned, r));
+        assert!(works.overlaps_landmark(esb.point(clear - 3.0, 0.0), turned, r));
     }
 
     #[test]
