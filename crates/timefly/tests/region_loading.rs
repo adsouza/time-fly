@@ -3668,10 +3668,29 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
     use timefly_core::region::grid::{RIVER_NONE, SURFACE_RAISE_STEPS, SURFACE_SHORE};
     use timefly_core::worldgen::generate::{FieldKind, RegionGenerator, Texel};
 
-    const STOPS: [(&str, f64, f64, f64); 3] = [
-        ("Mohenjo-daro, 2260 BCE", 27.33, 68.14, 4285.0),
-        ("Uruk, 3410 BCE", 31.32, 45.64, 5435.0),
-        ("Ecuador coast, 850 CE", -0.95, -80.72, 1176.0),
+    // The last field is a volcano (latitude, longitude) the overlap must carry (M5 Task 22,
+    // spec §15: volcanic terrain in the overlap checks). The dive is 50 km west of it, so the
+    // cone stands in the middle of the overlap, 50 km inside both regions.
+    type Stop = (&'static str, f64, f64, f64, Option<(f64, f64)>);
+    let west_of = |lat: f64, lon: f64| lon - 50.0 / (111.32 * lat.to_radians().cos());
+    let stops: [Stop; 5] = [
+        ("Mohenjo-daro, 2260 BCE", 27.33, 68.14, 4285.0, None),
+        ("Uruk, 3410 BCE", 31.32, 45.64, 5435.0, None),
+        ("Ecuador coast, 850 CE", -0.95, -80.72, 1176.0, None),
+        (
+            "Mount St. Helens, 1991",
+            46.2,
+            west_of(46.2, -122.18),
+            35.0,
+            Some((46.2, -122.18)),
+        ),
+        (
+            "Parícutin, 1991",
+            19.49306,
+            west_of(19.49306, -102.25139),
+            35.0,
+            Some((19.49306, -102.25139)),
+        ),
     ];
     // A real pass and a full-size region take seconds each in the unoptimized test build.
     const DEADLINE: Duration = Duration::from_secs(300);
@@ -3699,7 +3718,7 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
             std::thread::sleep(Duration::from_millis(1));
         }
     };
-    for (name, lat, lon, years) in STOPS {
+    for (name, lat, lon, years, volcano) in stops {
         let age = YearsBp(years);
         // The globe settles on the stop and runs its pass.
         app.insert_resource(GlobeTime::at(age));
@@ -3804,7 +3823,38 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
             }
         }
         println!("    {rivers} overlap probes on a river");
-        assert!(rivers > 0, "{name}: no river in the overlap to compare");
+        if let Some((vlat, vlon)) = volcano {
+            // A line of probes 100 m apart across the cone, east-west and north-south: both
+            // regions read the same stamped ground, and the line does climb the edifice.
+            let v = dir(vlat, vlon);
+            let (vx, vz) = RegionFrame { center: a }.dir_to_local(v).unwrap();
+            assert!(
+                (vx - 50_000.0).abs() < 2_000.0 && vz.abs() < 2_000.0,
+                "{name}: {vx}, {vz}"
+            );
+            let (mut low, mut high) = (f32::INFINITY, f32::NEG_INFINITY);
+            for k in -50..=50 {
+                let d = 100.0 * f64::from(k);
+                for (x, z) in [(vx + d, vz), (vx, vz + d)] {
+                    let p = RegionFrame { center: a }.local_to_dir(x, z);
+                    let (ta, tb) = (
+                        ga.sample_texel_in(FieldKind::Inner, p),
+                        gb.sample_texel_in(FieldKind::Inner, p),
+                    );
+                    let bits = |t: &Texel| (t.h.to_bits(), t.water_level_m.to_bits(), t.river);
+                    assert_eq!(bits(&ta), bits(&tb), "{name}: volcano probe {x}, {z}");
+                    low = low.min(ta.h);
+                    high = high.max(ta.h);
+                }
+            }
+            println!("    volcano line: {low:.0} to {high:.0} m");
+            assert!(
+                high - low > 150.0,
+                "{name}: the line misses the cone ({low} to {high} m)"
+            );
+        } else {
+            assert!(rivers > 0, "{name}: no river in the overlap to compare");
+        }
         app.world_mut().write_message(RegionLeaveRequested);
         app.update();
     }
