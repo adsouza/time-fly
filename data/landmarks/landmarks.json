@@ -1049,7 +1049,7 @@
     },
     {
       "id": "statue-of-liberty",
-      "rank": 19,
+      "rank": 20,
       "group": "new-york",
       "name": "Statue of Liberty",
       "category": "statue",
@@ -1420,7 +1420,7 @@
     },
     {
       "id": "world-trade-center",
-      "rank": 22,
+      "rank": 23,
       "group": "new-york",
       "name": "World Trade Center",
       "category": "skyscraper",
@@ -1564,7 +1564,7 @@
     },
     {
       "id": "empire-state-building",
-      "rank": 26,
+      "rank": 27,
       "group": "new-york",
       "name": "Empire State Building",
       "category": "skyscraper",
@@ -3660,7 +3660,7 @@
     },
     {
       "id": "mount-rushmore",
-      "rank": 35,
+      "rank": 36,
       "group": "mount-rushmore",
       "name": "Mount Rushmore",
       "category": "statue",
