@@ -22,6 +22,7 @@ pub mod models;
 pub mod parts;
 pub mod statues;
 pub mod stones;
+pub mod towers;
 pub mod wall_scene;
 pub mod walls;
 

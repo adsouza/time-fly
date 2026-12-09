@@ -1253,6 +1253,132 @@
           ]
         }
       ]
+    },
+    {
+      "id": "empire-state-building",
+      "rank": 26,
+      "group": "new-york",
+      "name": "Empire State Building",
+      "category": "skyscraper",
+      "anchor": [40.748442, -73.985658],
+      "yaw_deg": 29.0,
+      "footprint": {
+        "rect": [59.4, 129.4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 0.8, -42.0, 64.7, 0, 60, 9]
+            ],
+            "facade": "red_brick",
+            "bay_m": 4.0,
+            "floor_m": 4.6
+          },
+          "caption": "the Waldorf Hotel on the site from 1893",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Waldorf-Astoria_(1893%E2%80%931929) (Henry J. Hardenbergh; the Waldorf, 13 stories and 225 ft / 69 m, 100 ft on Fifth Avenue at 33rd Street, red sandstone, brick and terracotta under gabled, tiled roofs, opened 13 March 1893; the Astoria, 16 stories and about 270 ft / 82 m to its roofline, 99 by 350 ft at 34th Street, with mansard towers and copper-roofed pavilions, opened 1 November 1897; closed 3 May 1929, demolished from 1 October 1929)",
+            "Builder's estimates (to cite): the blocks drawn solid 350 ft deep from Fifth Avenue, their roofs as hips (9 and 12 m), Astor Court behind them left open, the window bays (4 m) and floors (4.6 m, the Waldorf's 69 m over its 13 stories and roof)"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 0.8, -42.0, 64.7, 0, 60, 9],
+              [0.8, 29.7, -42.0, 64.7, 0, 70, 12]
+            ],
+            "facade": "red_brick",
+            "bay_m": 4.0,
+            "floor_m": 4.6
+          },
+          "caption": "the Waldorf-Astoria Hotel on the site, 1897–1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Waldorf-Astoria_(1893%E2%80%931929) (Henry J. Hardenbergh; the Waldorf, 13 stories and 225 ft / 69 m, 100 ft on Fifth Avenue at 33rd Street, red sandstone, brick and terracotta under gabled, tiled roofs, opened 13 March 1893; the Astoria, 16 stories and about 270 ft / 82 m to its roofline, 99 by 350 ft at 34th Street, with mansard towers and copper-roofed pavilions, opened 1 November 1897; closed 3 May 1929, demolished from 1 October 1929)",
+            "Builder's estimates (to cite): the blocks drawn solid 350 ft deep from Fifth Avenue, their roofs as hips (9 and 12 m), Astor Court behind them left open, the window bays (4 m) and floors (4.6 m, the Waldorf's 69 m over its 13 stories and roof)"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 29.7, -64.7, 64.7, 0, 24],
+              [-27.8, 22.5, -47.0, 47.3, 24, 75],
+              [-27.8, 22.5, -35.7, 35.5, 75, 90],
+              [-23.1, 18.0, -34.1, 33.8, 90, 115],
+              [-23.1, 18.0, -28.2, 27.8, 115, 255],
+              [-21.1, 16.0, -26.1, 25.7, 255, 290],
+              [-17.0, 11.8, -22.5, 22.7, 290, 310],
+              [-16.0, 10.8, -21.5, 21.7, 310, 320],
+              [-13.0, 7.8, -18.5, 18.7, 320, 330],
+              [-9.1, 4.0, -6.2, 7.0, 330, 343],
+              [-8.05, 2.95, -5.1, 5.9, 343, 353],
+              [-7.05, 1.95, -4.1, 4.9, 353, 361],
+              [-6.05, 0.95, -3.1, 3.9, 361, 367]
+            ],
+            "spires": [
+              [-2.55, 0.4, 367, 377, 2.6, 2.6],
+              [-2.55, 0.4, 377, 381, 2.6, 0.4]
+            ],
+            "facade": "limestone",
+            "bay_m": 2.9
+          },
+          "caption": "opened 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",
+            "Builder's estimates (to cite): the base's height (24 m), the mast's four tiers (13, 11, 9 and 7 m square, from 330 to 367 m), its cylinder and pinnacle (to 381 m), and the window bays (2.9 m)"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 29.7, -64.7, 64.7, 0, 24],
+              [-27.8, 22.5, -47.0, 47.3, 24, 75],
+              [-27.8, 22.5, -35.7, 35.5, 75, 90],
+              [-23.1, 18.0, -34.1, 33.8, 90, 115],
+              [-23.1, 18.0, -28.2, 27.8, 115, 255],
+              [-21.1, 16.0, -26.1, 25.7, 255, 290],
+              [-17.0, 11.8, -22.5, 22.7, 290, 310],
+              [-16.0, 10.8, -21.5, 21.7, 310, 320],
+              [-13.0, 7.8, -18.5, 18.7, 320, 330],
+              [-9.1, 4.0, -6.2, 7.0, 330, 343],
+              [-8.05, 2.95, -5.1, 5.9, 343, 353],
+              [-7.05, 1.95, -4.1, 4.9, 353, 361],
+              [-6.05, 0.95, -3.1, 3.9, 361, 367]
+            ],
+            "spires": [
+              [-2.55, 0.4, 367, 377, 2.6, 2.6],
+              [-2.55, 0.4, 377, 381, 2.6, 0.4],
+              [-2.55, 0.4, 381, 443.2, 1.4, 0.15]
+            ],
+            "facade": "limestone",
+            "bay_m": 2.9
+          },
+          "caption": "opened 1931, broadcast tower 1953",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931); the broadcast tower begun 27 July 1950 and finished 1953, its antenna 204 ft / 62.2 m",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",
+            "Builder's estimates (to cite): the base's height (24 m), the mast's four tiers (13, 11, 9 and 7 m square, from 330 to 367 m), its cylinder and pinnacle (to 381 m), and the window bays (2.9 m)"
+          ]
+        }
+      ]
     }
   ]
 }
