@@ -301,6 +301,10 @@ pub fn decide_cell(
     if inputs.grid.volcanic_at(x, z).excluded() {
         return d;
     }
+    // A chosen skyline draws its own ground.
+    if super::skyline::claims(cell.dir, inputs.age()) {
+        return d;
+    }
     let lu = (inputs.landuse)(render_to_geo(cell.dir));
     d.inhabited = lu.inhabited;
     if lu.inhabited != Some(true) {
@@ -546,6 +550,12 @@ impl SiteScan {
                 let (x, z) = basis.dir_to_local(c)?;
                 tile.contains(x, z).then(|| documented_site(inputs, i, c))
             })
+            .chain(super::skyline::sites_in(
+                inputs.kits,
+                &basis,
+                tile,
+                inputs.age(),
+            ))
             .collect();
         let placed: Vec<(DVec3, f64)> = documented
             .iter()
@@ -767,6 +777,8 @@ pub fn fit_to_water(inputs: &SiteInputs, site: &Site, layout: Layout) -> Option<
 #[derive(Clone)]
 pub struct WaterFit {
     local: FrameBasis,
+    /// Never dropped for its wet share (a skyline's district: its shore lots alone stay out).
+    keep: bool,
     total: usize,
     buildings: std::vec::IntoIter<Building>,
     kept: Vec<Building>,
@@ -787,6 +799,7 @@ impl WaterFit {
                 center: site.centre,
             }
             .basis(),
+            keep: matches!(site.origin, SiteOrigin::Skyline(_)),
             total: layout.buildings.len(),
             buildings: layout.buildings.into_iter(),
             kept: Vec::new(),
@@ -811,7 +824,8 @@ impl WaterFit {
                 .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
         };
         let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
-        let too_wet = |w: usize| self.total > 0 && w as f64 > MAX_WET_SHARE * self.total as f64;
+        let too_wet =
+            |w: usize| !self.keep && self.total > 0 && w as f64 > MAX_WET_SHARE * self.total as f64;
         if self.buildings.len() > 0 {
             for b in self.buildings.by_ref().take(n) {
                 if wet_rect(&b.footprint) {
@@ -907,7 +921,7 @@ pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     use super::berths_for;
     use crate::maritime::drawn::DrawnWater;
     use crate::maritime::harbours::{drawn_water_depth, shore};
-    if berths_for(site.tier) == 0 {
+    if berths_for(site.tier) == 0 || matches!(site.origin, SiteOrigin::Skyline(_)) {
         return;
     }
     let grid = inputs.grid;

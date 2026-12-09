@@ -13,6 +13,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
+| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
 | Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/dev/hybrid/README.md) |
@@ -384,6 +385,28 @@ stores land spans with endpoints at 20-arcsecond longitude precision. The
 lookup interpolates the shore between adjacent parallels. At runtime, relative sea-level changes can flood low land or expose
 shelves. River discharge and a direct ocean receiver distinguish estuary
 channels from tidal water on the continental lattice.
+
+## Skylines
+
+The [skyline heights](culture/skylines/) are distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. For each
+plan of [`culture/skylines.json`](culture/skylines.json) (Manhattan so far) they hold, on the
+plan's grid of 100 m cells turned along its streets, the share of each cell under buildings and
+the footprint-weighted median, 90th-percentile and highest building height. The footprints and
+heights are today's from the [Overture Maps](https://overturemaps.org) buildings theme (release
+2026-11-18.0): [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)' buildings,
+with heights from Microsoft ML Buildings (ODbL) and USGS 3DEP lidar (public domain) where OSM
+has none, inside the plan's division (New York County's largest piece, so Liberty and Ellis
+Islands stay out). The game draws its own generic blocks and towers on the plan's street grid
+from these numbers, not the buildings themselves. Run from the repository root:
+
+```sh
+uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines
+```
+
+It reads only the Parquet row groups whose bounding boxes meet the plan's (about 2 minutes over
+HTTPS). Manhattan held 46,288 buildings; the 75,650-byte output had SHA-256
+`745807145fb236fa84bd6300a06841394235f942daf166e8b20f8e4650edbe4f`.
 
 ## Harbour shores
 
