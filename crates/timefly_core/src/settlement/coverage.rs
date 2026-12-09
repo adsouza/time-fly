@@ -2363,11 +2363,13 @@ mod tests {
         )
     }
 
-    /// Every region's inhabited bands, by region id.
+    /// Every region's inhabited bands, by region id, but the caption regions', whose sites
+    /// take the rows of the larger regions holding them.
     fn inhabited() -> Vec<(String, Vec<EraBand>)> {
         let (c, r, a) = shipped();
         r.all()
             .iter()
+            .filter(|region| !super::super::styles::CAPTION_REGIONS.contains(&region.id.as_str()))
             .map(|region| {
                 let id = r.id(&region.id).unwrap();
                 (
@@ -2376,6 +2378,34 @@ mod tests {
                 )
             })
             .collect()
+    }
+
+    /// A caption region has no rows of its own, and every one lies in a region that has them:
+    /// a site in the Thirteen Colonies, Mutapa or Java builds as its larger region's do.
+    #[test]
+    fn caption_regions_keep_their_parents_rows() {
+        let r = Regions::shipped();
+        for id in super::super::styles::CAPTION_REGIONS {
+            assert!(
+                COVERAGE.iter().all(|row| row.region != *id),
+                "{id} has a row"
+            );
+            // Tonga's islands are too small for Oceania's simplified outline, which drops
+            // them: its sites built from no region's row before its box was drawn either.
+            if *id == "tonga" {
+                continue;
+            }
+            let region = r
+                .id(id)
+                .unwrap_or_else(|| panic!("{id} is not a shipped region"));
+            let samples = region_samples(r, region);
+            let parent = samples.interior.iter().any(|&(lat, lon)| {
+                r.containing(latlon_to_geo(lat, lon))
+                    .iter()
+                    .any(|&q| COVERAGE.iter().any(|row| row.region == r.get(q).id))
+            });
+            assert!(parent, "{id} lies in no region with coverage rows");
+        }
     }
 
     #[test]
