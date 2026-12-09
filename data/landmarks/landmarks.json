@@ -2309,6 +2309,119 @@
           ]
         }
       ]
+    },
+    {
+      "id": "bamiyan-buddhas",
+      "rank": 13,
+      "group": "bamiyan",
+      "name": "Buddhas of Bamiyan",
+      "category": "statue",
+      "anchor": [34.83051, 67.822338],
+      "yaw_deg": 72.8,
+      "footprint": {
+        "rect": [1300.0, 240.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 570,
+          "state": "begun",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["uncut", "faced"],
+            "robes": ["stone", "lapis"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "the Eastern Buddha carved",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the Eastern Buddha's stage at 570, the middle of its radiocarbon range"
+          ]
+        },
+        {
+          "from": 618,
+          "state": "built",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["faced", "faced"],
+            "robes": ["carmine", "lapis"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "both Buddhas carved",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the Western Buddha's stage at 618, the middle of its radiocarbon range"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["faceless", "faceless"],
+            "robes": ["worn", "worn"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "faces long lost",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the masks gone and the paint worn by 1000"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "destroyed",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["gone", "gone"],
+            "robes": ["stone", "stone"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right",
+            "rubble_m": 6.0
+          },
+          "caption": "destroyed March 2001",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the rubble 6 m deep in each niche"
+          ]
+        }
+      ]
     }
   ]
 }
