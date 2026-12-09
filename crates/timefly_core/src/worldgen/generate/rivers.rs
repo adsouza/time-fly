@@ -53,7 +53,7 @@
 //!   subpoint) points at equal steps along it, each moved across the line (its polyline
 //!   segment's plane) onto the interior minimum nearest the last within ±COURSE_CORRIDOR_M
 //!   (13 samples, the corridor's rule) where the floor's spacing is at most COURSE_CORRIDOR_M,
-//!   except inside a surveyed reach's box ([`crate::hydrology::surveyed_reaches`]), where the
+//!   except near a surveyed reach's centreline ([`crate::hydrology::surveyed_reaches`]), where the
 //!   point stays on the line (2026-12-09: the Seine moved onto the coarse valley floor ran
 //!   south-east of the Eiffel Tower); then tapered at both ends, limited and smoothed as below. K counts the line's length, and
 //!   m, B, τ and the rest follow as for any segment. Between anchors 10 km apart the corridor

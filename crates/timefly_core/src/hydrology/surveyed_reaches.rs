@@ -13,8 +13,9 @@
 //! and the historical baseline) whose polyline passes within [`SPLICE_REACH_M`] of both of
 //! the reach's ends, the first end's nearest point before the second's, takes the reach in
 //! place of its stretch between those two points ([`splice`]): the pass burns it, anchors its
-//! nodes on it and the regions follow it. Inside a box the region keeps a course line where
-//! it lies ([`holds`]): it does not move it onto the terrain's valley floor.
+//! nodes on it and the regions follow it. Within [`HOLD_M`] of a reach's centreline the
+//! region keeps a course line where it lies ([`holds`]): it does not move it onto the
+//! terrain's valley floor.
 //!
 //! The survey is a separate database (OpenStreetMap, ODbL), joined to the tables only here,
 //! as they are read. A reach moves its course by far less than a lattice spacing, so the
@@ -38,6 +39,10 @@ pub const SURVEYED_REACHES_JSON: &str =
 pub const SPLICE_REACH_M: f64 = 2_500.0;
 
 const METRES_PER_DEG: f64 = 111_195.0;
+
+/// How near (m) a reach's centreline a course point keeps its place ([`holds`]): a spliced
+/// course lies on it, so this only has to span the sub-points' rounding and the reach's ends.
+pub const HOLD_M: f64 = 200.0;
 
 /// One surveyed reach.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -65,6 +70,18 @@ impl Reach {
     pub fn contains(&self, lat: f64, lon: f64) -> bool {
         let [w, s, e, n] = self.bbox;
         (w..=e).contains(&lon) && (s..=n).contains(&lat)
+    }
+
+    /// Whether `(lat, lon)` lies within `reach_m` of the centreline.
+    pub fn near_line(&self, lat: f64, lon: f64, reach_m: f64) -> bool {
+        if !self
+            .widened(reach_m / METRES_PER_DEG * 2.0)
+            .contains(lat, lon)
+        {
+            return false;
+        }
+        let pts: Vec<(f64, f64)> = self.points.iter().map(|&[a, b]| (a, b)).collect();
+        locate(&pts, (lat, lon)).2 <= reach_m
     }
 
     fn check(&self) -> Result<(), String> {
@@ -110,11 +127,13 @@ pub fn shipped() -> &'static [Reach] {
     REACHES.get_or_init(|| parse(SURVEYED_REACHES_JSON).expect("the shipped reaches parse"))
 }
 
-/// Whether render direction `d` lies in a shipped reach's box: there the region keeps a
-/// course line where it lies.
+/// Whether render direction `d` lies within [`HOLD_M`] of a shipped reach's centreline: there
+/// the region keeps a course line where it lies. Only near the line, not across its box: the
+/// Seine loops back into the Paris box past Boulogne, and a course held there on the mapped
+/// line kinked against its moved neighbours (2026-12-09 renders).
 pub fn holds(d: DVec3) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
-    shipped().iter().any(|r| r.contains(lat, lon))
+    shipped().iter().any(|r| r.near_line(lat, lon, HOLD_M))
 }
 
 /// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
@@ -202,8 +221,13 @@ mod tests {
         let (p, q) = (pts[i], pts[i + 1]);
         let foot = (p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1));
         assert!(foot.0 > 48.85826 && foot.1 < 2.29451, "{foot:?}");
-        assert!(holds(geo_to_render(latlon_to_geo(48.85826, 2.29451)).0));
-        assert!(!holds(geo_to_render(latlon_to_geo(51.5, -0.12)).0));
+        // Held on the channel at Pont d'Iena, not at the tower 300 m off it, nor in the box
+        // where the river loops back past Boulogne, nor in London.
+        let held = |lat, lon| holds(geo_to_render(latlon_to_geo(lat, lon)).0);
+        assert!(held(foot.0, foot.1));
+        assert!(!held(48.85826, 2.29451));
+        assert!(!held(48.835, 2.25));
+        assert!(!held(51.5, -0.12));
     }
 
     #[test]
