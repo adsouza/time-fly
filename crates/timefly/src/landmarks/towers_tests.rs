@@ -101,7 +101,7 @@ fn a_hipped_roof_closes_over_its_block() {
 #[test]
 fn a_bad_stage_builds_nothing() {
     for (key, value) in [
-        ("tiers", serde_json::json!([])),
+        ("tiers", serde_json::json!("none")),
         ("tiers", serde_json::json!([[1.0, 0.0, 0.0, 1.0, 0.0, 1.0]])),
         ("tiers", serde_json::json!([[0.0, 1.0, 0.0, 1.0, 0.0]])),
         (
@@ -135,4 +135,72 @@ fn punched_windows_sit_one_per_bay_and_floor() {
         .unwrap();
     // Three bays on each of four faces, four floors, two triangles of three vertices each.
     assert_eq!(windows, 3 * 4 * 4 * 6);
+}
+
+fn wtc(i: usize) -> Map<String, Value> {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "world-trade-center")
+        .expect("the World Trade Center entry")
+        .stages[i]
+        .params
+        .clone()
+}
+
+#[test]
+fn the_twin_towers_rise_then_fall_and_one_world_trade_center_follows() {
+    let tops: Vec<f32> = (0..6)
+        .map(|i| top(&setback_tower(&wtc(i), Lod::Mid).unwrap()))
+        .collect();
+    let want = [417.0, 526.7, 12.0, 2.4, POOL_RIM_M.1, 541.3];
+    for (got, want) in tops.iter().zip(want) {
+        assert!((got - want).abs() < 0.01, "{tops:?}");
+    }
+}
+
+#[test]
+fn one_world_trade_center_twists_into_eight_outward_triangles() {
+    let p = wtc(5);
+    let m = setback_tower(&p, Lod::Full).unwrap();
+    let axis = Vec2::new(93.8, -57.2);
+    let glass: Vec<[Vec3; 3]> = {
+        let mut only = Model::default();
+        let t = rows::<8>(&p, "twists", |_| true).unwrap();
+        twist(only.part(GLASS), &t[1]);
+        only.triangles().collect()
+    };
+    // Eight triangles on the sides and two closing the top.
+    assert_eq!(glass.len(), 10);
+    for [a, b, c] in &glass {
+        let n = (*b - *a).cross(*c - *a);
+        let mid = (*a + *b + *c) / 3.0;
+        let out = Vec3::new(mid.x - axis.x, 0.0, mid.z - axis.y);
+        assert!(n.dot(out) > 0.0 || n.y > 0.0, "a face turned in at {mid}");
+    }
+    // Halfway up, the section is an octagon: wider across its flats than the base's half
+    // turn would give, narrower than the base.
+    let inside = |q: Vec3| {
+        m.colliders
+            .iter()
+            .any(|c| ((q - c.centre).abs() - c.half).max_element() <= 0.0)
+    };
+    assert!(inside(Vec3::new(axis.x + 15.0, 240.0, axis.y)));
+    assert!(!inside(Vec3::new(axis.x + 35.0, 240.0, axis.y)));
+    assert!(inside(Vec3::new(axis.x, 500.0, axis.y)), "the spire");
+}
+
+#[test]
+fn the_memorial_pools_lie_flat_in_the_towers_footprints() {
+    let pools = setback_tower(&wtc(4), Lod::Full).unwrap();
+    let towers = setback_tower(&wtc(1), Lod::Mid).unwrap();
+    let colours: Vec<[u8; 3]> = pools.meshes().into_iter().map(|(c, _)| c).collect();
+    assert_eq!(colours, vec![BLACK_GRANITE, POOL_WATER, POOL_VOID]);
+    // Each pool sits inside a tower's collider, as the pools keep the footprints.
+    for c in pools.colliders.iter() {
+        assert!(towers.colliders.iter().any(|t| {
+            ((Vec3::new(c.centre.x, 100.0, c.centre.z) - t.centre).abs() - t.half).max_element()
+                <= 0.0
+        }));
+    }
 }

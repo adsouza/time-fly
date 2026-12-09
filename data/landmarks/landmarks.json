@@ -1255,6 +1255,147 @@
       ]
     },
     {
+      "id": "world-trade-center",
+      "rank": 22,
+      "group": "new-york",
+      "name": "World Trade Center",
+      "category": "skyscraper",
+      "anchor": [40.712008, -74.013136],
+      "yaw_deg": 29.0,
+      "footprint": {
+        "rect": [260.0, 190.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-20.7, 42.7, -41.7, 21.7, 0, 417.0],
+              [-124.1, -60.7, 24.8, 88.2, 0, 415.1]
+            ],
+            "facade": "aluminium",
+            "bay_m": 1.075
+          },
+          "caption": "opened 1973",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): each tower centred on its pool, the antenna's taper (2.2 to 0.3 m)"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-20.7, 42.7, -41.7, 21.7, 0, 417.0],
+              [-124.1, -60.7, 24.8, 88.2, 0, 415.1]
+            ],
+            "facade": "aluminium",
+            "bay_m": 1.075,
+            "spires": [
+              [11.0, -10.0, 417.0, 526.7, 2.2, 0.3]
+            ]
+          },
+          "caption": "opened 1973, North Tower antenna 1979",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): each tower centred on its pool, the antenna's taper (2.2 to 0.3 m)"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "destroyed",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-25.0, 47.0, -46.0, 26.0, 0, 12],
+              [-128.4, -56.4, 20.5, 92.5, 0, 12]
+            ],
+            "facade": "rubble"
+          },
+          "caption": "destroyed 11 September 2001",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the piles drawn as two 12 m mounds over the towers' footprints and their plaza"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "destroyed",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-130, 130, -95, -94.6, 0, 2.4],
+              [-130, 130, 94.6, 95, 0, 2.4],
+              [-130, -129.6, -95, 95, 0, 2.4],
+              [129.6, 130, -95, 95, 0, 2.4]
+            ],
+            "facade": "hoarding"
+          },
+          "caption": "destroyed 2001, cleared 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "Builder's estimates (to cite): the cleared site drawn as a 2.4 m hoarding round the entry's footprint until the memorial opened"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "pools": [
+              [11.0, -10.0, 54.1, 18.0],
+              [-92.4, 56.5, 54.1, 18.0]
+            ]
+          },
+          "caption": "memorial opened 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_September_11_Memorial_%26_Museum (the memorial's two pools in the towers' footprints, opened 11 September 2011)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the pools' granite parapets (1.5 m wide, 0.9 m high) and their central voids (18 m square)"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "pools": [
+              [11.0, -10.0, 54.1, 18.0],
+              [-92.4, 56.5, 54.1, 18.0]
+            ],
+            "twists": [
+              [93.8, -57.2, 0, 56.4, 61.0, 61.0, -1.4, -1.4],
+              [93.8, -57.2, 56.4, 417.0, 61.0, 46.4, -1.4, 43.6],
+              [93.8, -57.2, 417.0, 420.0, 46.4, 46.4, 43.6, 43.6]
+            ],
+            "spires": [
+              [93.8, -57.2, 420.0, 541.3, 2.9, 0.3]
+            ]
+          },
+          "caption": "memorial 2011, One World Trade Center 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_September_11_Memorial_%26_Museum (the memorial's two pools in the towers' footprints, opened 11 September 2011)",
+            "https://en.wikipedia.org/wiki/One_World_Trade_Center (roof 1,368 ft / 417.0 m, spire to 1,776 ft / 541.3 m, 408 ft / 124.3 m long; a 200 ft / 61 m square footprint; a 185 ft / 56 m base clad in glass fins; chamfered from the 20th floor into eight isosceles triangles, a square antiprism, under a glass parapet turned 45 degrees from the base; opened 3 November 2014)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the pools' granite parapets (1.5 m wide, 0.9 m high) and their central voids (18 m square)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "empire-state-building",
       "rank": 26,
       "group": "new-york",
