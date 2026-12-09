@@ -567,10 +567,19 @@ impl TileJob {
                         height_m: b.height_m * height_scale(mesh),
                         ..b
                     };
+                    // A street block's box carries its houses' grain in its seed.
+                    let seed = match band {
+                        Band::CityBlock => {
+                            let g = timefly_core::settlement::fabric::grain(site.style);
+                            let packed = g.fill == timefly_core::settlement::fabric::Fill::Packed;
+                            super::material::city_block_seed(building_seed(&b), g.house_m, packed)
+                        }
+                        _ => building_seed(&b),
+                    };
                     self.buildings.push(PlacedBuilding {
                         building: b,
                         ground_m,
-                        seed: building_seed(&b),
+                        seed,
                         kit: site.kit,
                         mesh,
                         platform_base_m,

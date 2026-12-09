@@ -1008,3 +1008,31 @@ fn a_city_districts_houses_hand_over_to_its_block_boxes() {
     assert!(mass_block.end_margin == any_block.end_margin);
     assert!(!Band::CityBlock.full() && Band::CityHouse.full() && Band::Any.full());
 }
+
+#[test]
+fn a_city_blocks_box_marks_only_its_top_for_roofs() {
+    use bevy::mesh::VertexAttributeValues;
+    let mesh = super::meshes::city_block_mesh();
+    let (
+        Some(VertexAttributeValues::Float32x4(colours)),
+        Some(VertexAttributeValues::Float32x3(normals)),
+    ) = (
+        mesh.attribute(Mesh::ATTRIBUTE_COLOR),
+        mesh.attribute(Mesh::ATTRIBUTE_NORMAL),
+    )
+    else {
+        panic!("no colours or normals");
+    };
+    let code = super::meshes::Openings::CityBlock as u8 as f32 / 255.0;
+    for (c, n) in colours.iter().zip(normals) {
+        // Every face is the block tier's; only the top carries the roofs.
+        assert_eq!(c[1], 1.0);
+        assert_eq!(c[2] == code, n[1] > 0.5, "{c:?} {n:?}");
+    }
+    // The seed packs depth, frontage and fill as `city_roofs` reads them.
+    let seed = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], true);
+    assert_eq!(seed & 0xFF, 48);
+    assert_eq!(seed >> 8 & 0xFF, 34);
+    assert_eq!(seed >> 16 & 1, 1);
+    assert!(seed < 1 << 24);
+}

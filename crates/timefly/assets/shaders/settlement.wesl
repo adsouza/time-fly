@@ -75,7 +75,8 @@ struct SettlementVertexOutput {
     @location(7) @interpolate(flat) visibility_range_dither: i32,
     // Metres on the face: across it from its centre, and up from the ground.
     @location(8) face_m: vec2<f32>,
-    // x: the face's openings; y: its half width (m); z: the building's height (m).
+    // x: the face's openings; y: its half width (m); z: the building's height (m), or on a city
+    // block's top its half depth (m).
     @location(9) @interpolate(flat) openings: vec3<f32>,
 }
 
@@ -116,6 +117,12 @@ const GLASS_VARY: f32 = 0.35;
 const GLASS_ROUGHNESS: f32 = 0.12;
 // The value of `opening`'s x on glass.
 const GLASS_CODE: f32 = 2.0;
+// `Openings::CityBlock`: a city street block's top.
+const OPENINGS_CITY_BLOCK: u32 = 7u;
+// A city block's yards and gardens seen from above (linear), and a packed house's courtyard's
+// half side as a share of its plot.
+const CITY_YARD: vec3<f32> = vec3<f32>(0.05, 0.06, 0.03);
+const CITY_COURT: f32 = 0.2;
 // The block tier's facades (a wall entry's `look.means` w, `Facade`): windows, and glass
 // curtain walls on buildings at least this tall (m; the skyline's towers); and how far a
 // building's brick or panels shift in hue (red to brown to buff, or blue-grey steel to bronze),
@@ -326,6 +333,49 @@ fn unit(seed: u32) -> f32 {
     return f32(pcg(seed) >> 8u) / 16777216.0;
 }
 
+// A city street block's top (`Openings::CityBlock`, city fabric's middle band): its houses'
+// roofs and yards seen from above, at `p` (m from its centre) on a top `half` (m) on a side.
+// The seed carries the block's grain (`city_block_seed`): its houses' depth and frontage
+// (quarter metres) and whether they fill it (packed round their own courtyards) or stand in rows
+// along its sides with gardens behind. Each house's roof takes its own tone, and the slope
+// facing the street is lit apart from the one facing the yard; as the pixel outgrows a house
+// the top fades to the mean of roofs and yards, so nothing shimmers.
+fn city_roofs(p: vec2<f32>, half: vec2<f32>, seed: u32, roof: vec3<f32>, pixel: f32) -> vec3<f32> {
+    let depth = max(f32(seed & 0xffu) * 0.25, 4.0);
+    let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
+    let packed = ((seed >> 16u) & 1u) == 1u;
+    var tone = 1.0;
+    var yard = 0.0;
+    var yard_share = 0.0;
+    if packed {
+        let cell = vec2<f32>(front, depth);
+        let q = (p + half) / cell;
+        let id = vec2<i32>(floor(q));
+        let f = fract(q) - 0.5;
+        yard = step(abs(f.x), CITY_COURT) * step(abs(f.y), CITY_COURT);
+        yard_share = 4.0 * CITY_COURT * CITY_COURT;
+        let house = pcg(seed ^ (bitcast<u32>(id.x) * 73856093u) ^ (bitcast<u32>(id.y) * 19349663u));
+        tone = (0.85 + 0.3 * unit(house)) * select(0.92, 1.06, abs(f.x) > abs(f.y));
+    } else {
+        let inner = half - abs(p);
+        let across_x = inner.x < inner.y;
+        let e = min(inner.x, inner.y);
+        let along = select(p.x, p.y, across_x);
+        let side = select(select(2u, 3u, p.y > 0.0), select(0u, 1u, p.x > 0.0), across_x);
+        yard = step(depth, e);
+        let open = max(2.0 * half - 2.0 * depth, vec2<f32>(0.0));
+        yard_share = open.x * open.y / max(4.0 * half.x * half.y, 1.0);
+        let id = i32(floor(along / front));
+        let house = pcg(seed ^ (side * 2654435761u) ^ (bitcast<u32>(id) * 73856093u));
+        tone = (0.85 + 0.3 * unit(house)) * select(0.9, 1.08, e < 0.5 * depth);
+    }
+    let detail = mix(roof * tone, CITY_YARD, yard);
+    let mean = mix(roof, CITY_YARD, yard_share);
+    let small = min(front, depth);
+    let seen = 1.0 - smoothstep(0.15 * small, 0.6 * small, pixel);
+    return mix(mean, detail, seen);
+}
+
 // A lattice point's value in [0, 1) for value noise, on the building of `seed`.
 fn corner(i: vec2<f32>, seed: u32) -> f32 {
     let c = vec2<i32>(i);
@@ -466,7 +516,12 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     out.instance_index = in.instance_index;
     out.part = vec2<f32>(round(in.color.r * 255.0), in.color.g);
     out.face_m = metres;
-    out.openings = vec3<f32>(round(in.color.b * 255.0), in.color.a * dot(axis_a, scale), scale.y);
+    let code = round(in.color.b * 255.0);
+    out.openings = vec3<f32>(
+        code,
+        in.color.a * dot(axis_a, scale),
+        select(scale.y, 0.5 * dot(axis_b, scale), u32(code) == OPENINGS_CITY_BLOCK),
+    );
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
@@ -545,6 +600,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             albedo = mix(albedo, tower_glass(seed, tower), cover);
             block_glass = cover * select(0.5, 1.0, tower);
         }
+    }
+    // A city street block's top: its houses' roofs and yards.
+    if block && u32(in.openings.x) == OPENINGS_CITY_BLOCK && face.y > 0.5 {
+        let roof = look.means[material * 2u + 1u].rgb * jitter;
+        albedo = city_roofs(in.face_m, in.openings.yz, seed, roof, pixel);
     }
     // Surface layers: baked brick, whitewash and stone.
     let masonry = layer == 0 || layer == 2 || layer == 6;

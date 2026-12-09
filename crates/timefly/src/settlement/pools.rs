@@ -35,7 +35,7 @@ use timefly_core::settlement::{KitId, SettlementField};
 
 use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
-use super::meshes::{block_mesh, building_transform, form_meshes, platform_mesh};
+use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
     Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
@@ -64,6 +64,8 @@ pub struct SettlementAssets {
     /// Every mesh, in [`super::meshes::MESHES`] order.
     pub forms: Vec<Handle<Mesh>>,
     pub block: Handle<Mesh>,
+    /// A city street block's box ([`city_block_mesh`]).
+    pub city_block: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
@@ -92,6 +94,7 @@ pub(super) fn load_settlement_assets(
     commands.insert_resource(SettlementAssets {
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
+        city_block: meshes.add(city_block_mesh()),
         platform: meshes.add(platform_mesh()),
         finishes: Finish::ALL
             .into_iter()
@@ -149,7 +152,9 @@ pub fn spawn_building(
     let finish = Design::from_form(b.building.form)
         .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
-    let (mesh, range) = if block {
+    let (mesh, range) = if block && b.band == Band::CityBlock {
+        (assets.city_block.clone(), block_range)
+    } else if block {
         (assets.block.clone(), block_range)
     } else {
         (assets.forms[usize::from(b.mesh)].clone(), full_range)

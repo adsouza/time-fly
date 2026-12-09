@@ -33,6 +33,14 @@ pub fn building_tag(material: u16, seed: u32, temperate: bool) -> u32 {
     u32::from(temperate) << 31 | u32::from(material.min(127)) << 24 | seed & 0xFF_FFFF
 }
 
+/// A city street block's seed (its tag's low 24 bits; `settlement.wesl`'s `city_roofs`): its
+/// houses' depth and frontage in quarter metres (bits 0 to 7 and 8 to 15), whether they fill the block
+/// (bit 16), and seven bits of `seed` for its colour's jitter.
+pub fn city_block_seed(seed: u32, house_m: [f64; 2], packed: bool) -> u32 {
+    let quarter = |m: f64| (m * 4.0).round().clamp(0.0, 255.0) as u32;
+    quarter(house_m[1]) | quarter(house_m[0]) << 8 | u32::from(packed) << 16 | (seed & 0x7F) << 17
+}
+
 /// What `settlement.wesl` reads besides the textures.
 #[derive(Clone, Copy, Debug, Default, PartialEq, ShaderType, Reflect)]
 pub struct SettlementLook {

@@ -65,6 +65,9 @@ pub enum Openings {
     Curtain = 5,
     /// A present-day block of flats: a glazed window to each room on every floor.
     Flats = 6,
+    /// A city street block's top (the block tier's [`city_block_mesh`]): its houses' roofs and
+    /// yards seen from above (`settlement.wesl`'s `city_roofs`).
+    CityBlock = 7,
 }
 
 /// A face's part, for its surface.
@@ -1314,6 +1317,25 @@ pub fn block_mesh() -> Mesh {
         Part::Roof,
         true,
     );
+    b.mesh()
+}
+
+/// A city street block's box (city fabric, the middle band): [`block_mesh`] with its top
+/// flagged [`Openings::CityBlock`], so the shader draws its houses' roofs and yards there.
+pub fn city_block_mesh() -> Mesh {
+    let mut b = Builder::default();
+    b.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, 0.5),
+        Part::Roof,
+        Part::Roof,
+        true,
+    );
+    // The top is the cuboid's fifth face: four corners after the four walls'.
+    let top = 4 * 4;
+    for c in &mut b.colours[top..top + 4] {
+        c[2] = Openings::CityBlock as u8 as f32 / 255.0;
+    }
     b.mesh()
 }
 
