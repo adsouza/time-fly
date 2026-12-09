@@ -1548,6 +1548,18 @@ mod tests {
             );
         }
         assert!(!models.contains_key("modern_clawing_Polar"));
+        // A polar bear sprawls, its hind legs stretched out behind it: its rearmost point is a
+        // hind foot down on the ice, not its rump.
+        let rearmost = models["modern_Polar"]
+            .iter()
+            .filter_map(|(Painted(mesh, ..), _)| {
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()
+            })
+            .flatten()
+            .map(|&v| Vec3::from(v))
+            .min_by(|a, b| a.x.total_cmp(&b.x))
+            .unwrap();
+        assert!(rearmost.y < 0.25, "polar rearmost {rearmost}");
         for s in [modern::Animal::Grizzly] {
             for name in [format!("modern_{s:?}"), format!("modern_clawing_{s:?}")] {
                 let model = &models[&name];

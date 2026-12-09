@@ -1213,7 +1213,7 @@ fn elephant_details(body: &mut Builder, trim: &mut Builder) {
 }
 fn finish(
     s: Animal,
-    [mut body, ink, mut trim]: [Builder; 3],
+    [mut body, mut ink, mut trim]: [Builder; 3],
     colors: [[u8; 3]; 3],
     [l, h, r, w, _, _, _, leg]: [f32; 8],
     stance: Stance,
@@ -1225,6 +1225,10 @@ fn finish(
         }
         Stance::Draped => {
             draped_legs(&mut body, [l, h, r, w, leg]);
+            return model_parts([body, ink, trim].into_iter().zip(colors));
+        }
+        Stance::Lying if s == Polar => {
+            sprawled_legs(&mut body, &mut ink, [l, h, r, w, leg]);
             return model_parts([body, ink, trim].into_iter().zip(colors));
         }
         Stance::Lying => {
@@ -1282,6 +1286,37 @@ fn lying_legs(body: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
         let foot = V::new(-0.42 * l, leg * 0.62, d * 0.95 * w);
         taper(body, hock, foot, leg * 0.95, leg * 0.8);
         oval(body, foot, V::new(leg * 1.3, leg * 0.62, leg));
+    }
+}
+
+/// A polar bear sprawled flat on the ice: fore legs out in front as a cat's, the hind legs
+/// stretched straight out behind it along the ground, its black soles turned up.
+fn sprawled_legs(body: &mut Builder, soles: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
+    for d in [-1., 1.] {
+        let shoulder = V::new(0.55 * l, h - 0.35 * r, d * 0.5 * w);
+        let elbow = V::new(0.5 * l, leg, d * 0.62 * w);
+        let paw = V::new(1.08 * l, leg * 0.62, d * 0.5 * w);
+        taper(body, shoulder, elbow, leg * 1.6, leg);
+        taper(body, elbow, paw, leg, leg * 0.8);
+        oval(body, paw, V::new(leg * 1.3, leg * 0.62, leg));
+        // Hind: a slimmer haunch, the thigh and shin laid back past the rump, the foot's sole
+        // turned up to the sky.
+        oval(
+            body,
+            V::new(-0.6 * l, 0.5 * r, d * 0.6 * w),
+            V::new(0.34 * l, 0.5 * r, 0.3 * w),
+        );
+        let hip = V::new(-0.7 * l, 0.55 * r, d * 0.58 * w);
+        let knee = V::new(-l, leg * 0.95, d * 0.6 * w);
+        let foot = V::new(-1.28 * l, leg * 0.7, d * 0.55 * w);
+        taper(body, hip, knee, leg * 1.5, leg * 1.05);
+        taper(body, knee, foot, leg * 1.05, leg * 0.85);
+        oval(body, foot, V::new(leg * 1.4, leg * 0.55, leg * 1.05));
+        oval(
+            soles,
+            foot + V::new(-0.15 * leg, 0.42 * leg, 0.),
+            V::new(leg * 1.05, leg * 0.2, leg * 0.8),
+        );
     }
 }
 
