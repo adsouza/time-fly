@@ -103,14 +103,6 @@ pub(super) fn reservoir_shore_m(dir: RenderDir, h0: f64, h1: f64, lake: &LakeTap
     h1 + weight * (surveyed - h1)
 }
 
-/// The weight (over a half: the lake's tap goes) with which a texel lies below a generated
-/// dam wall on its shore box's land ([`reservoir_shores::below_wall`]): there the ground is the
-/// terrain before the lake's bed, and no lake.
-pub(super) fn below_wall(dir: RenderDir, lake: &LakeTap) -> Option<f64> {
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    reservoir_shores::below_wall(lat, lon, lake.level_m)
-}
-
 /// A reservoir lake's tap where one of the reservoir's shore boxes holds surveyed water (box
 /// weight over a half), for a texel no lake reaches, on a lake's dam, or under a lower lake's
 /// tap (the caller keeps the higher): the nearest lake

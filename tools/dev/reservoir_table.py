@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the worldwide reservoir table (M6 landmarks Task 21): the rows of
-``data/hydrology/reservoir_lakes.json`` after Lake Nasser, and ``data/landmarks/dam_walls.json``.
+``data/hydrology/reservoir_lakes.json`` after Lake Nasser.
 
 Inputs: the Global Dam Watch v1.0 shapefile zip (figshare file 47913754, ~70 MB) and a folder of
 Copernicus GLO-90 tiles (``Copernicus_DSM_COG_30_<N|S>yy_00_<E|W>xxx_00_DEM.tif`` from
@@ -15,22 +15,7 @@ Level: the GLO-90 value most cells inside the outline share, where it holds 40% 
 elevation data flattens water); else the lower quartile of the elevation along the outline, 1.5 km
 or more from the dam (a reservoir filled after the survey, or a sloping run-of-river pool).
 
-Walls: at the GDW dam point, square to the reservoir (the outline's centroid within 3 km), then
-turned (±45°) and slid (±300 m) onto the line whose ground stands highest above the water.
-
-Then each wall moves onto the outline's end above its tailwater (:func:`refit`): GDW's barrier
-points lie inside the reservoir, often a few hundred metres up it, and the ridge fit put Hoover's
-wall on the canyon's rim.
-
-Shores: each wall gets a fine-shore box (``shores``, source ``outline``) reaching
-:data:`SHORE_UP_M` up the reservoir and :data:`SHORE_DOWN_M` below the wall. Then
-``timefly-bake reservoir-shores`` draws the shore there from the GDW outline and the GLO-90
-flat at 3″, so the lake reaches the wall where the game's 1′ terrain has no gorge, and the game
-keeps the lake off the land below the wall.
-
-Usage: ``python3 -I tools/dev/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``;
-``--shores-only`` recomputes the shore boxes from ``dam_walls.json`` alone, and
-``--refit-walls --zip ZIP --dem DIR`` moves the walls first (the GLO-90 tiles round the walls).
+Usage: ``python3 -I tools/dev/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``.
 """
 
 from __future__ import annotations
@@ -206,268 +191,6 @@ def level_of(dem: Dem, rings, dam):
     return level, f"GLO-90 shore, lower quartile {level:g} m (the elevation data holds no flat surface: {share:.0%})"
 
 
-def wall(dem: Dem, rings, dam, level, attrs, fill_year, name):
-    lat0, lon0 = dam
-    c = math.cos(math.radians(lat0))
-    e = edges(rings)
-    # The reservoir's side: the outline's centroid within 3 km.
-    grid = np.arange(-3000, 3001, 60)
-    nn, ee = np.meshgrid(grid, grid, indexing="ij")
-    disk = nn ** 2 + ee ** 2 <= 3000 ** 2
-    lat, lon = lat0 + nn[disk] / M_PER_DEG, lon0 + ee[disk] / (M_PER_DEG * c)
-    inside = np.zeros(lat.shape, bool)
-    for y in np.unique(lat):
-        sel = lat == y
-        inside[sel] = np.searchsorted(crossings(e, y), lon[sel]) % 2 == 1
-    if inside.sum() < 5:
-        return None
-    u = np.array([ee[disk][inside].mean(), nn[disk][inside].mean()])
-    u /= np.linalg.norm(u)
-    num = lambda k: float(attrs[k]) if float(attrs[k]) > 0 else None  # noqa: E731
-    hgt = num("DAM_HGT_M") or num("ALT_HGT_M")
-    length = min(4000.0, num("DAM_LEN_M") or num("ALT_LEN_M") or 600.0)
-    crest = level + min(8.0, max(2.0, 0.05 * (hgt or 40.0)))
-    ground = lambda x, y: dem.at(lat0 + y / M_PER_DEG, lon0 + x / (M_PER_DEG * c))  # noqa: E731
-    if hgt is None:
-        bed = min(ground(-u[0] * t - u[1] * s, -u[1] * t + u[0] * s)
-                  for t in range(100, 801, 50) for s in range(-200, 201, 50))
-        hgt = max(10.0, crest - bed)
-    best = None
-    for turn in range(-45, 46, 3):
-        th = math.atan2(u[1], u[0]) + math.pi / 2 + math.radians(turn)
-        t = np.array([math.cos(th), math.sin(th)])
-        for off in range(-300, 301, 50):
-            o = u * off
-            hs = np.array([ground(*(o + d * t)) for d in np.linspace(-length / 2, length / 2, 41)])
-            key = (-float(np.mean(hs >= level + 0.5)), abs(turn), abs(off))
-            if best is None or key < best[0]:
-                best = (key, t, o)
-    _, t, o = best
-    yaw = math.degrees(math.atan2(t[0], t[1])) % 360
-    if (math.degrees(math.atan2(u[0], u[1])) - yaw) % 360 > 180:
-        yaw = (yaw + 180) % 360  # the reservoir on the right
-    return {
-        "gdw_id": int(float(attrs["GDW_ID"])), "dam": name,
-        "anchor": [round(lat0 + o[1] / M_PER_DEG, 6), round(lon0 + o[0] / (M_PER_DEG * c), 6)],
-        "yaw_deg": round(yaw, 1), "length_m": round(length), "crest_m": round(crest, 1),
-        "height_m": round(hgt, 1),
-        "style": "concrete" if hgt >= 60 and length / hgt < 8 else "embankment",
-        "built": fill_year,
-    }
-
-
-# The wall's place: GDW's barrier points lie inside the outline, a few hundred metres up the
-# reservoir from the dam. The dam stands where the outline ends above its tailwater: ground well
-# below the level (FIT_DROP_SHARE of the dam's height, at least FIT_DROP_M) within FIT_GAP_M of
-# the water, nearest the barrier point. Searched on a FIT_GRID_M grid ±FIT_HALF_M round it.
-FIT_GRID_M = 30.0
-FIT_HALF_M = 3000.0
-FIT_DROP_M = 5.0
-FIT_DROP_SHARE = 0.3
-FIT_GAP_M = 400.0
-# How far (m) the wall's centre stands from the water's end, at most: the dam's face.
-FIT_STEP_M = 150.0
-
-
-def _fit_grid(lat0):
-    n = int(2 * FIT_HALF_M / FIT_GRID_M) + 1
-    c = math.cos(math.radians(lat0))
-    return n, c
-
-
-def local_water(rings, lat0, lon0):
-    """The outline's water on the fit grid round (lat0, lon0), rows south to north."""
-    n, c = _fit_grid(lat0)
-    dlat = FIT_GRID_M / M_PER_DEG
-    dlon = FIT_GRID_M / (M_PER_DEG * c)
-    north = lat0 + FIT_HALF_M / M_PER_DEG + dlat / 2
-    west = lon0 - FIT_HALF_M / (M_PER_DEG * c) - dlon / 2
-    # _cells_inside wants square cells: stretch longitudes by cos(lat).
-    stretched = [np.stack([(r[:, 0] - west) * c + west, r[:, 1]], 1) for r in rings]
-    mask = np.zeros((n, n), bool)
-    for row, c0, c1 in lakemap._cells_inside(stretched, north, west, dlat, n, n):
-        mask[n - 1 - row, c0:c1] = True
-    return mask
-
-
-def local_dem(dem: Dem, lat0, lon0):
-    """GLO-90 heights on the fit grid round (lat0, lon0), rows south to north."""
-    n, c = _fit_grid(lat0)
-    off = np.arange(n) * FIT_GRID_M - FIT_HALF_M
-    lats, lons = lat0 + off / M_PER_DEG, lon0 + off / (M_PER_DEG * c)
-    return np.array([[dem.at(y, x) for x in lons] for y in lats], np.float32)
-
-
-def tailwater_fit(water, heights, level, height_m):
-    """The wall across the outline's end above its tailwater, on the fit grid: its centre
-    (east, north m from the grid's centre) and yaw (the reservoir at yaw + 90°); None where no
-    ground below the dam lies near the water."""
-    from scipy import ndimage
-
-    n = water.shape[0]
-    mid = n // 2
-    low = ~water & (heights < level - max(FIT_DROP_M, FIT_DROP_SHARE * height_m))
-    gap, (wj, wi) = ndimage.distance_transform_edt(~water, return_indices=True)
-    near = low & (gap * FIT_GRID_M <= FIT_GAP_M)
-    if not near.any():
-        return None
-    jj, ii = np.nonzero(near)
-    k = int(np.argmin(np.hypot(jj - mid, ii - mid)))
-    qj, qi = int(jj[k]), int(ii[k])
-    j0, i0 = int(wj[qj, qi]), int(wi[qj, qi])
-    dx, dy = (qi - i0) * FIT_GRID_M, (qj - j0) * FIT_GRID_M
-    d = math.hypot(dx, dy)
-    ux, uy = dx / d, dy / d  # downstream
-    step = min(d / 2, FIT_STEP_M)
-    east, north = (i0 - mid) * FIT_GRID_M + ux * step, (j0 - mid) * FIT_GRID_M + uy * step
-    up = math.degrees(math.atan2(-ux, -uy)) % 360
-    return east, north, round((up - 90) % 360, 1)
-
-
-# The wall spans only the crossing: the run along its line where the ground CROSS_PROBE_M above
-# it is water and CROSS_PROBE_M below it is not, plus CROSS_ABUTMENT_M at each end, at most the
-# published length (Itaipu's 4 km and Mangla's 3 km walls stood in open water, round 3).
-CROSS_PROBE_M = 90.0
-CROSS_ABUTMENT_M = 120.0
-CROSS_MIN_M = 100.0
-# How far (m) from the fitted centre the crossing's nearest point may lie.
-CROSS_REACH_M = 300.0
-
-
-def crossing(water, east, north, yaw, length_m):
-    """The crossing of the wall at (east, north) on the fit grid with ``yaw`` (reservoir at yaw
-    + 90°): its centre (east, north) and length, or None where the line crosses no water's end
-    within :data:`CROSS_REACH_M` of the centre."""
-    n = water.shape[0]
-    mid = n // 2
-    t = (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))
-    u = (math.sin(math.radians(yaw + 90)), math.cos(math.radians(yaw + 90)))
-    half = length_m / 2 + CROSS_REACH_M
-    s = np.arange(-half, half + 1e-9, FIT_GRID_M)
-
-    def wet(k):
-        x = east + s * t[0] + k * u[0]
-        y = north + s * t[1] + k * u[1]
-        i = np.rint(x / FIT_GRID_M).astype(int) + mid
-        j = np.rint(y / FIT_GRID_M).astype(int) + mid
-        ok = (i >= 0) & (i < n) & (j >= 0) & (j < n)
-        out = np.zeros(len(s), bool)
-        out[ok] = water[j[ok], i[ok]]
-        return out
-
-    dam = wet(CROSS_PROBE_M) & ~wet(-CROSS_PROBE_M)
-    if not dam.any():
-        return None
-    k = int(np.argmin(np.where(dam, np.abs(s), np.inf)))
-    if abs(s[k]) > CROSS_REACH_M:
-        return None
-    a = b = k
-    while a > 0 and dam[a - 1]:
-        a -= 1
-    while b < len(s) - 1 and dam[b + 1]:
-        b += 1
-    centre = (s[a] + s[b]) / 2
-    span = s[b] - s[a] + FIT_GRID_M + 2 * CROSS_ABUTMENT_M
-    span = max(CROSS_MIN_M, min(length_m, span))
-    return east + centre * t[0], north + centre * t[1], span
-
-
-def flat_water(water, heights, level):
-    """The outline's water and the GLO-90 cells within FLAT_TOL_M of ``level`` that touch it."""
-    from scipy import ndimage
-
-    flat = np.abs(heights - level) <= FLAT_TOL_M
-    flat = ndimage.binary_opening(flat)
-    both = water | flat
-    labels, _ = ndimage.label(both)
-    keep = np.unique(labels[water & (labels > 0)])
-    return np.isin(labels, keep) & both
-
-
-FLAT_TOL_M = 0.5
-
-
-def refit(w, rings, point, dem: Dem, level):
-    """Wall ``w`` moved onto the outline's end above its tailwater (:func:`tailwater_fit`) and
-    cut to its crossing (:func:`crossing`), or unchanged where no tailwater is found."""
-    lat0, lon0 = point
-    water = local_water(rings, lat0, lon0)
-    heights = local_dem(dem, lat0, lon0)
-    f = tailwater_fit(water, heights, level, w["height_m"])
-    if f is None:
-        return w
-    east, north, yaw = f
-    length = w["length_m"]
-    cross = crossing(flat_water(water, heights, level), east, north, yaw, length)
-    if cross is not None:
-        east, north, length = cross
-    c = math.cos(math.radians(lat0))
-    anchor = [round(lat0 + north / M_PER_DEG, 6), round(lon0 + east / (M_PER_DEG * c), 6)]
-    style = "concrete" if w["height_m"] >= 60 and length / w["height_m"] < 8 else "embankment"
-    return {**w, "anchor": anchor, "yaw_deg": yaw, "length_m": round(length), "style": style}
-
-
-# A wall's fine-shore box: the bounds of a rectangle reaching SHORE_UP_M up the reservoir from
-# the wall and SHORE_DOWN_M below it, SHORE_HALF_M to either side, blended in over
-# SHORE_BLEND_M. Below the wall the game drops the lake where the box holds land.
-SHORE_UP_M = 12000.0
-SHORE_DOWN_M = 4000.0
-SHORE_HALF_M = 4000.0
-SHORE_BLEND_M = 800.0
-SHORE_CELL_ARCSEC = 3
-
-
-def shore_box(w):
-    """The fine-shore box for wall ``w`` (a ``dam_walls.json`` row): [west, south, east, north]
-    on whole multiples of :data:`SHORE_CELL_ARCSEC`, holding the wall."""
-    lat0, lon0 = w["anchor"]
-    c = math.cos(math.radians(lat0))
-    up = math.radians(w["yaw_deg"] + 90.0)
-    ue, un = math.sin(up), math.cos(up)
-    corners = [(ue * a + un * b, un * a - ue * b)
-               for a in (-SHORE_DOWN_M, SHORE_UP_M) for b in (-SHORE_HALF_M, SHORE_HALF_M)]
-    xs, ys = [p[0] for p in corners], [p[1] for p in corners]
-    q = 3600 / SHORE_CELL_ARCSEC
-    snap = lambda v, f: f(v * q) / q  # noqa: E731
-    return [
-        round(snap(lon0 + min(xs) / (M_PER_DEG * c), math.floor), 6),
-        round(snap(lat0 + min(ys) / M_PER_DEG, math.floor), 6),
-        round(snap(lon0 + max(xs) / (M_PER_DEG * c), math.ceil), 6),
-        round(snap(lat0 + max(ys) / M_PER_DEG, math.ceil), 6),
-    ]
-
-
-def shores_of(w):
-    return [{"id": f"dam-gdw-{w['gdw_id']}", "box": shore_box(w), "source": "outline",
-             "cell_arcsec": SHORE_CELL_ARCSEC, "blend_m": SHORE_BLEND_M,
-             "wall": [w["anchor"][0], w["anchor"][1], w["yaw_deg"], w["length_m"]]}]
-
-
-def shores_only(refit_from=None) -> int:
-    """Recomputes every generated row's ``shores`` from ``dam_walls.json``; with
-    ``refit_from`` = (GDW zip, GLO-90 folder), first moves each wall (:func:`refit`)."""
-    table = json.loads((ROOT / "data" / "hydrology" / "reservoir_lakes.json").read_text("utf-8"))
-    walls = json.loads((ROOT / "data" / "landmarks" / "dam_walls.json").read_text("utf-8"))["walls"]
-    if refit_from is not None:
-        zip_path, dem_dir = refit_from
-        with zipfile.ZipFile(zip_path) as zf:
-            points = dam_points(zf)
-        feats = rl.gdw_features(zip_path, [w["gdw_id"] for w in walls])
-        levels = {r["gdw_id"]: r["level_m"] for r in table["reservoirs"]}
-        dem = Dem(dem_dir)
-        walls = [refit(w, feats[w["gdw_id"]][1], points[w["gdw_id"]], dem, levels[w["gdw_id"]])
-                 for w in walls]
-    by_id = {w["gdw_id"]: w for w in walls}
-    rows = [r for r in table["reservoirs"] if r["gdw_id"] != NASSER]
-    for r in rows:
-        r.pop("shores", None)
-        if r["gdw_id"] in by_id:
-            r["shores"] = shores_of(by_id[r["gdw_id"]])
-    write_tables(rows, walls)
-    print(f"{sum('shores' in r for r in rows)} shore boxes")
-    return 0
-
-
 def dam_points(zf):
     """GDW id -> (lat, lon) of each barrier point."""
     stem = "GDW_v1_0_shp/GDW_barriers_v1_0"
@@ -484,20 +207,10 @@ def dam_points(zf):
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--zip", type=Path)
-    p.add_argument("--dem", type=Path)
+    p.add_argument("--zip", type=Path, required=True)
+    p.add_argument("--dem", type=Path, required=True)
     p.add_argument("--fetch", action="store_true")
-    p.add_argument("--shores-only", action="store_true")
-    p.add_argument("--refit-walls", action="store_true")
     args = p.parse_args()
-    if args.shores_only:
-        return shores_only()
-    if args.refit_walls:
-        if args.zip is None or args.dem is None:
-            p.error("--refit-walls needs --zip and --dem")
-        return shores_only((args.zip, args.dem))
-    if args.zip is None or args.dem is None:
-        p.error("--zip and --dem are required")
     with zipfile.ZipFile(args.zip) as zf:
         recs = lakemap._read_dbf(rl._member(zf, "dbf"))
         shx, shp = rl._member(zf, "shx"), rl._member(zf, "shp")
@@ -528,7 +241,7 @@ def main() -> int:
         args.dem.mkdir(parents=True, exist_ok=True)
         fetch(args.dem, tiles)
     dem = Dem(args.dem)
-    rows, walls = [], []
+    rows = []
     for g, a, rings in sorted(chosen, key=lambda c: c[0]):
         level, level_source = level_of(dem, rings, points[g])
         year = int(float(a["YEAR_DAM"]))
@@ -540,33 +253,27 @@ def main() -> int:
         if g in REPLACE:
             row["replaces_lake_map"] = True
         rows.append(row)
-        w = wall(dem, rings, points[g], level, a, fill_year, row["dam"])
-        if w:
-            w = refit(w, rings, points[g], dem, level)
-            walls.append(w)
-            row["shores"] = shores_of(w)
-    write_tables(rows, walls)
-    print(f"{len(rows)} reservoirs, {len(walls)} walls")
+    write_tables(rows)
+    print(f"{len(rows)} reservoirs")
     return 0
 
 
-def write_tables(rows, walls):
+def write_tables(rows):
     path = ROOT / "data" / "hydrology" / "reservoir_lakes.json"
     text = path.read_text(encoding="utf-8")
     table = json.loads(text)
     nasser = table["reservoirs"][0]
     assert nasser["gdw_id"] == NASSER
     # Keep the hand-written Nasser entry's text; one line per generated row after it.
-    head = text[: text.index('\n    },\n    {"gdw_id"') + 6] if '\n    },\n    {"gdw_id"' in text else text[: text.rstrip().rfind("]")].rstrip()
-    out = head + ",\n" + ",\n".join("    " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n  ]\n}\n"
+    marker = '\n    },\n    {"gdw_id"'
+    if marker in text:
+        head = text[: text.index(marker) + 6]
+    else:
+        head = text[: text.rstrip().rfind("]")].rstrip()
+    out = head + ",\n" + ",\n".join("    " + json.dumps(r, ensure_ascii=False) for r in rows)
+    out += "\n  ]\n}\n"
     json.loads(out)
     path.write_text(out, encoding="utf-8")
-    wpath = ROOT / "data" / "landmarks" / "dam_walls.json"
-    wtext = wpath.read_text(encoding="utf-8")
-    whead = wtext[: wtext.index('  "walls": [')]
-    wout = whead + '  "walls": [\n' + ",\n".join("    " + json.dumps(w, ensure_ascii=False) for w in walls) + "\n  ]\n}\n"
-    json.loads(wout)
-    wpath.write_text(wout, encoding="utf-8")
 
 
 if __name__ == "__main__":

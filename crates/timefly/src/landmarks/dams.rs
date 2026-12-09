@@ -23,10 +23,8 @@ const RIP_RAP: [u8; 3] = [128, 118, 104];
 const ROCKFILL: [u8; 3] = [168, 142, 108];
 /// The berms across a rockfill face, drawn as paler bands.
 const BERM: [u8; 3] = [186, 164, 128];
-/// Red Aswan granite ashlar, weathered concrete (the generated walls, Task 21), and the dark
-/// steel of the sluice gates.
+/// Red Aswan granite ashlar, and the dark steel of the sluice gates.
 const ASHLAR: [u8; 3] = [156, 106, 90];
-const CONCRETE: [u8; 3] = [178, 174, 164];
 const GATE: [u8; 3] = [54, 52, 50];
 
 /// The parapets' height and thickness (m).
@@ -54,8 +52,6 @@ struct Dam {
     style: Style,
     /// How far (m) the faces reach plumb below the riverbed.
     footing: f32,
-    /// A masonry wall's face: `material` granite (the default) or concrete.
-    stone: [u8; 3],
 }
 
 impl Dam {
@@ -72,11 +68,6 @@ impl Dam {
         let height = num(params, "height_m")?;
         let width = num(params, "crest_width_m")?;
         let footing = num(params, "footing_m").unwrap_or(0.0);
-        let stone = match params.get("material").map(|v| v.as_str()) {
-            None | Some(Some("granite")) => ASHLAR,
-            Some(Some("concrete")) => CONCRETE,
-            _ => return None,
-        };
         let style = match text(params, "style")? {
             "embankment" => {
                 let [up, down] = pair(params, "slopes")?;
@@ -109,7 +100,6 @@ impl Dam {
             width,
             style,
             footing,
-            stone,
         })
     }
 
@@ -183,8 +173,7 @@ fn strip(
 /// A dam: `crest_m` (`[x, z]` points), `height_m` (the crest over the riverbed),
 /// `crest_width_m`, and `style`: `embankment` with `slopes` (`[upstream, downstream]` run per
 /// rise) or `masonry` with `base_width_m` and `sluices` (`[count, width, height, sill]`);
-/// `footing_m` (default 0) carries the faces plumb below the riverbed; a masonry wall's
-/// `material` is `granite` (the default) or `concrete`.
+/// `footing_m` (default 0) carries the faces plumb below the riverbed.
 pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let d = Dam::from_params(params)?;
     let frames = d.frames();
@@ -216,7 +205,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             }
         }
         Style::Masonry { sluices, .. } => {
-            let stone = m.part(d.stone);
+            let stone = m.part(ASHLAR);
             // The plumb upstream face and the battered downstream one.
             strip(stone, &frames, (half, h), (half, 0.0), 1.0);
             strip(stone, &frames, (-half, h), (-down0, 0.0), -1.0);
@@ -230,7 +219,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     if d.footing > 0.0 {
         let (upstream, downstream) = match d.style {
             Style::Embankment { .. } => (RIP_RAP, ROCKFILL),
-            Style::Masonry { .. } => (d.stone, d.stone),
+            Style::Masonry { .. } => (ASHLAR, ASHLAR),
         };
         strip(
             m.part(upstream),
@@ -254,7 +243,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     ];
     let stone = m.part(match d.style {
         Style::Embankment { .. } => ROCKFILL,
-        Style::Masonry { .. } => d.stone,
+        Style::Masonry { .. } => ASHLAR,
     });
     for ((p, across), sign) in ends {
         let along = Vec2::new(across.y, -across.x).normalize() * sign;

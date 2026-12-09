@@ -480,8 +480,7 @@ era) in 21,833 cells and occupies 33,004 bytes.
 `reservoir_lakes.json` lists reservoirs drawn as lakes from their fill year (M6 Task 20: Lake
 Nasser; Task 21: every other Global Dam Watch reservoir of 100 km² or more that is not a
 natural lake a dam regulates, 366 of them). `python3 -I tools/dev/reservoir_table.py --zip
-<GDW_v1_0_shp.zip> --dem <tiles> --fetch` writes the Task 21 rows after Nasser's and
-`data/landmarks/dam_walls.json` (one simple wall per reservoir): it fetches the ~1,200 Copernicus
+<GDW_v1_0_shp.zip> --dem <tiles> --fetch` writes the Task 21 rows after Nasser's: it fetches the ~1,200 Copernicus
 GLO-90 tiles the outlines touch (about 5 GB, from `copernicus-dem-90m.s3.amazonaws.com`), takes
 each level from the elevation most cells inside the outline share (the DEM flattens water) or,
 where none holds 40%, the lower quartile along the shore, and keeps its exclusion and fill-year
@@ -493,18 +492,8 @@ shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --de
 --out ../../data/hydrology/reservoir_shores.bin` reads the GLO-30 tiles the boxes touch (from
 `copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
 DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
-shores' layout (magic `TFR1`). Each generated wall has a box too (`source: "outline"`, reaching
-12 km up the reservoir and 4 km below the wall, 4 km to either side, blended in over its own
-800 m): its water is the Global Dam Watch outline of every listed reservoir within 5 m of its
-level plus the GLO-90 cells within 0.5 m of the level near them, at three arc-seconds, with
-gorges narrower than three cells widened by two, none below the wall, and only water joined to
-the wall's upstream face (`--gdw-zip
-<GDW_v1_0_shp.zip> --glo90-dir <tiles>`). Below the wall the game keeps the lake off the box's
-land. `reservoir_table.py --refit-walls --zip <zip> --dem <GLO-90 tiles>` moves each wall onto
-the outline's end above its tailwater, cuts it to the crossing (water above, none below, plus
-120 m abutments) and recomputes the boxes (`--shores-only` recomputes the
-boxes alone; the fit needs SciPy). The 368 boxes (Abu Simbel and the High Dam's neck 45,218
-bytes, the walls' about 4 KB each) occupy 1,477,157 bytes. The 367 outlines occupy 40,180 bytes.
+shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
+bytes. The 367 outlines occupy 40,180 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
