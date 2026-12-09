@@ -1691,6 +1691,229 @@
       ]
     },
     {
+      "id": "panama-gatun-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Gatun Locks",
+      "category": "canal",
+      "anchor": [9.274525, -79.922754],
+      "yaw_deg": 187.75,
+      "footprint": {
+        "rect": [1445.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [300.0, 120.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers, 1,023 m from the lower gates to the upper on a bearing of 187.8 degrees, their centres 52 m apart (ways 472165627, 472165629-472165631, 472165634, 472165636, 472165639-472165641 and 472165643)",
+            "https://en.wikipedia.org/wiki/Culebra_Cut (the water level 26 m / 85 ft above sea level)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-pedro-miguel-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Pedro Miguel Locks",
+      "category": "canal",
+      "anchor": [9.016786, -79.61248],
+      "yaw_deg": 311.96,
+      "footprint": {
+        "rect": [660.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": 15.5
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 10.8],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [150.0, 150.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers on a bearing of 312.0 degrees, their centres 52 m apart (ways 472165622 and 472165625)",
+            "https://en.wikipedia.org/wiki/Miraflores_Locks (vessels lifted 54 ft / 16.5 m in two stages, so Miraflores Lake, between these locks and Pedro Miguel, stands 16.5 m above mean sea level)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-miraflores-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Miraflores Locks",
+      "category": "canal",
+      "anchor": [8.996466, -79.591483],
+      "yaw_deg": 316.09,
+      "footprint": {
+        "rect": [1013.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 9.55, 17.8],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [200.0, 120.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers, 690 m from the lower gates to the upper on a bearing of 316.1 degrees, their centres 52 m apart (ways 472165610-472165613 and 472165616-472165619)",
+            "https://en.wikipedia.org/wiki/Miraflores_Locks (vessels lifted 54 ft / 16.5 m in two stages from the Pacific to Miraflores Lake)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-agua-clara-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Agua Clara Locks",
+      "category": "canal",
+      "anchor": [9.271145, -79.912328],
+      "yaw_deg": 171.5,
+      "footprint": {
+        "rect": [1597.0, 622.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 1,
+            "chamber_m": [427.0, 55.0],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 44.0,
+            "side_wall_m": 20.0,
+            "depth_m": 18.3,
+            "freeboard_m": 4.0,
+            "approach_m": [110.0, 30.0],
+            "gates": "rolling",
+            "basins_m": [88.0, 74.0, 3]
+          },
+          "caption": "opened 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (each new lock three chambers 427 m long, 55 m wide and 18.3 m deep, with rolling gates and three lateral water-saving basins per chamber, nine a lock; commercial operation from 26 June 2016; Gatun Lake's maximum operating level 27.1 m)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the lock's water, 1,600 m by 60 m on a bearing of 171.5 degrees, and its nine basins on the west side, each about 74 m wide and 425 m long, side by side from 88 m off the axis, their chamber groups centred 470 m apart (ways 424799335, 427557393, 427557395, 444543146 and 899509899-899509904)",
+            "Builder's estimates (to cite): the walls' top 4 m over each chamber's upper level, the heads 44 m long between chambers (from the basins' spacing), the walls 20 m wide on top, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-cocoli-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Cocolí Locks",
+      "category": "canal",
+      "anchor": [8.980731, -79.588267],
+      "yaw_deg": 322.0,
+      "footprint": {
+        "rect": [1552.0, 622.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 1,
+            "chamber_m": [427.0, 55.0],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 44.0,
+            "side_wall_m": 20.0,
+            "depth_m": 18.3,
+            "freeboard_m": 4.0,
+            "approach_m": [95.0, 0.0],
+            "gates": "rolling",
+            "basins_m": [86.0, 74.0, 3]
+          },
+          "caption": "opened 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (each new lock three chambers 427 m long, 55 m wide and 18.3 m deep, with rolling gates and three lateral water-saving basins per chamber, nine a lock; commercial operation from 26 June 2016; Gatun Lake's maximum operating level 27.1 m)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the lock's water, 1,524 m by 59 m on a bearing of 142 degrees, and its nine basins on the east side, each about 74 m wide and 410 m long, side by side from 86 m off the axis, their chamber groups centred 475 m apart (ways 424792996 and 819143595-819143597, 819667747-819667752)",
+            "Builder's estimates (to cite): the walls' top 4 m over each chamber's upper level, the heads 44 m long between chambers (from the basins' spacing), the walls 20 m wide on top, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
       "id": "abu-simbel",
       "rank": 11,
       "group": "abu-simbel",
