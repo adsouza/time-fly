@@ -314,6 +314,38 @@ adds four contexts to the core. Each is pure and reads committed tables compiled
   `motion` a boat's place, bob, roll and sway at a clock, and `harbours` where a settlement at
   water moors boats.
 
+### Nature, works and landforms
+
+Later work in M5 and the start of M6 add more pure contexts on the same pattern: committed
+tables, compiled in, and answers that depend only on the place and the age.
+
+- **Fauna** (`timefly_core::fauna`): which land animal turns up at a place and date. Where and
+  when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
+  The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
+  assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
+  Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water.
+- **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
+  (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
+  (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
+  accessible side, laid out in site metres after water fitting.
+- **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas for the recent
+  stops, their strips, the real aircraft types and fleets that use them, and a representative
+  operating day's schedule, with one scheduler across all of a field's runways.
+- **Landmarks** (`timefly_core::landmarks`, `data/landmarks/`): the M6 catalog of large
+  human-made features, each with dated stages (built, altered, in ruins). The context decides
+  which landmarks reach a region, in what stage and where their footprints lie; captions read
+  "Name · stage".
+- **The works index** (`timefly_core::works`): every built footprint in a region (airport strips,
+  landmarks, wall courses, canals) in one bucketed index, so plants, boulders, crops, houses and
+  rock ask one place whether a point is taken. `works::grade` is the one pass that bakes works
+  into the region grid after the post pass, so CPU collision and GPU terrain read the same ground.
+- **Volcanoes** (`region::volcano`, `data/volcanoes/`): dated, cited, region-scale volcanic
+  landforms (cones, calderas, flows) that edit the recent terrain at the stops where they stood.
+- **Voxel rock** (`timefly_core::voxel`): real 3D rock where the height field can't show it: sea
+  stacks, arches, overhangs, ledges and karst towers. Every feature stands on the drawn ground
+  or seabed and nothing is carved out of it (owner ruling V-R1), so the fly's floor stays the
+  drawn ground. Each feature is a signed-distance shape in its own frame, placed purely.
+
 ## Data pipeline
 
 The bake tool is documented in detail in [`data/README.md`](data/README.md). In short:
@@ -361,10 +393,14 @@ argv and the query string into one `LaunchArgs`.
 | `RegionPlugin`, `HydroPlugin`, `LandUsePlugin` | `region`, `hydro`, `landuse` | Region generation jobs, the per-era continental water pass, and the land-use steps a region's age reads. |
 | `TerrainCdlodPlugin` | `terrain` | Draws the active region's terrain with CDLOD patches. |
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
-| `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly. |
+| `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly; the plant plugin also hosts land wildlife. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance and builds bridges over drawn water. |
-| `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. |
+| `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
+| `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
+| `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
+| `VolcanoPlugin` | `volcano` | Dated volcanic activity (eruption plumes, fumarole steam, lava lakes, sulfur glow) that follows the region grid across stop changes. |
+| `VoxelRockPlugin` | `voxel` | Streams rock tiles near the camera and meshes each feature off the main thread. |
 | `RegionWarmupPlugin` | `terrain::warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
 | `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
 | `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
@@ -521,6 +557,8 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Wildlife** (`wildlife/`) owns animal models and animation. The plant plugin registers land
   encounters and perched birds because vegetation tiles determine their lifetime. The ship
   plugin registers aquatic encounters, which share the boats’ water surface and wake assets.
+  Animals take poses suited to them: grazers swish their tails, cats lie down or rest on
+  boughs, grizzlies rear against trees, herds gather and penguins crowd ice-shelf edges.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
   and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only
@@ -537,6 +575,23 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   kits have their own arrays (`settlement::textures`). All of it fits a 12 MB budget.
 - **Farmland** (`terrain.wesl`): where land use says people farmed, the terrain paints field
   parcels, cropland and grazing at HYDE's shares, matching `landuse::parcels` on the CPU.
+  Fields gather round village sites with field tracks out to them; the crop and livestock in
+  them come from `landuse::crops`; livestock stand in farm stockyards owned by the pen's
+  building (`settlement::livestock`).
+- **Works on the ground** (terrain patch buffer): landmark pads, verges and clearings are cut
+  into the terrain as clearing slots, and ground paint (Nazca's lines, field verges) as mark
+  strokes, both read by the terrain shader.
+- **Landmarks** (`landmarks/`): each landmark stage's model is generated in code
+  (`landmarks::models`) in three levels of detail, seated on the drawn ground, lowered by the
+  Earth's curvature as seen from the fly, with boxes the fly bounces off.
+- **Airfields** (`airports.rs`): dated strips graded into the ground by the works pass, with
+  aircraft of the era's real types taking off and landing on the field's schedule.
+- **Volcanoes** (`volcano.rs`): the dated landform is already in the terrain; the shell adds the
+  activity of the stop (at most eight plumes per region, plus lava lakes and sulfur glow) and
+  swaps it with the grid.
+- **Voxel rock** (`voxel.rs`): rock tiles within a window of the camera are placed from the core,
+  wait for the settlements' reservation as plants do, and are meshed one feature at a time on
+  a task pool, then fade out with height.
 - **Settlements** (`settlement/`): tiles of sites stream around the camera, placed by the pure
   `timefly_core::settlement`, and drawn as instanced building forms generated in code with the
   culture's kit material. `settlement::architecture::regional_layout` assigns dated forms
@@ -547,8 +602,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).
 - **Boats** (`ships/`): once the era's continental water pass is in, each vessel sailing at that
-  age gets a route; the part entering the region is traced along the drawn river, offshore along
-  the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
+  age gets a route; the part entering the region is traced along every stretch of the drawn
+  river the hull fits (`maritime::drawn::trace_all`) and on out through its estuary, offshore
+  along the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
   Settlements at water moor the craft of the nearest route (`ships::harbour`). A date or region
   change despawns every boat before the new world shows, and `world_consistency.rs` tests that
   settlements and boats always follow the grid on screen.
