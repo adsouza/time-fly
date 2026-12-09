@@ -540,6 +540,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         platform_top_m: None,
         setting: timefly_core::settlement::Setting::OPEN,
         style: timefly_core::settlement::Style::Grid,
+        room_m: None,
     };
     // (site, centre (x, z)): the town south of the camera, villages either side, a camp near,
     // and villages ahead out to 12 km.

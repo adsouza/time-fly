@@ -245,9 +245,10 @@ pub(super) fn ocean_near(hydro: &EraHydrology, dir: RenderDir) -> bool {
 /// as the Hudson beside Manhattan. The caller asks only where the ground stands less than
 /// [`SURVEYED_CHANNEL_GROUND_M`](crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M)
 /// above the sea: a channel averaged with its banks, not a hill the survey and the DEM
-/// disagree about.
-pub(super) fn surveyed_inlet(hydro: &EraHydrology, dir: RenderDir) -> bool {
-    crate::hydrology::coastmask::surveyed_water(dir)
+/// disagree about. `surveyed`: whether the survey holds water at `dir` (or a harbour's water
+/// is joined across it).
+pub(super) fn surveyed_inlet(hydro: &EraHydrology, dir: RenderDir, surveyed: bool) -> bool {
+    surveyed
         && hydro
             .lattice
             .taps(dir)

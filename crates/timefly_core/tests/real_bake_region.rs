@@ -3930,7 +3930,7 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
     /// Water that must be drawn: name, latitude, longitude.
     type Probe = (&'static str, f64, f64);
     // Region centre, then the water that must be drawn there.
-    let sites: [((f64, f64), &[Probe]); 3] = [
+    let sites: [((f64, f64), &[Probe]); 4] = [
         (
             (-33.855, 151.21),
             &[
@@ -3948,6 +3948,15 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         ),
         (
             (51.505, -0.09),
+            &[
+                ("the Thames under Tower Bridge", 51.5055, -0.0754),
+                ("the Thames at Westminster Bridge", 51.5008, -0.1216),
+            ],
+        ),
+        // The grid of the renders' London run 1.3 km south of Tower Bridge, whose Thames met
+        // only at a texel's corner 600 m west of the bridge (2026-12-09).
+        (
+            (51.4938, -0.0754),
             &[
                 ("the Thames under Tower Bridge", 51.5055, -0.0754),
                 ("the Thames at Westminster Bridge", 51.5008, -0.1216),
@@ -3995,6 +4004,8 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         let step = f.spacing_m();
         let half = (n as f64 - 1.0) * 0.5;
         let (hgt, level) = (f.elevation_m(), f.water_level_m());
+        let is_wet = |(r, c): (usize, usize)| level[r * n + c] > hgt[r * n + c];
+        let mut wet_by_probe = Vec::new();
         for &(name, la, lo) in water {
             let (x, z) = frame
                 .dir_to_local(geo_to_render(latlon_to_geo(la, lo)))
@@ -4003,13 +4014,39 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
                 (x / step + half).floor() as usize,
                 (z / step + half).floor() as usize,
             );
-            let wet = [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
-                .iter()
-                .filter(|&&(r, c)| level[r * n + c] > hgt[r * n + c])
-                .count();
+            let wet: Vec<(usize, usize)> = [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
+                .into_iter()
+                .filter(|&t| is_wet(t))
+                .collect();
             assert!(
-                wet >= 2,
-                "{name}: {wet} of the 4 texels around it hold water"
+                wet.len() >= 2,
+                "{name}: {} of the 4 texels around it hold water",
+                wet.len()
+            );
+            wet_by_probe.push(wet);
+        }
+        if lat > 51.0 {
+            // The Thames joins Westminster Bridge to Tower Bridge along texel sides: two wet
+            // texels meeting only at a corner draw a land neck between them.
+            let (start, goal) = (wet_by_probe[1][0], &wet_by_probe[0]);
+            let mut seen = std::collections::HashSet::from([start]);
+            let mut queue = std::collections::VecDeque::from([start]);
+            let mut joined = false;
+            while let Some((r, c)) = queue.pop_front() {
+                if goal.contains(&(r, c)) {
+                    joined = true;
+                    break;
+                }
+                for t in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)] {
+                    let near = t.0.abs_diff(start.0) < 30 && t.1.abs_diff(start.1) < 30;
+                    if near && is_wet(t) && seen.insert(t) {
+                        queue.push_back(t);
+                    }
+                }
+            }
+            assert!(
+                joined,
+                "the Thames at ({lat}, {lon}) breaks between Westminster and Tower Bridge"
             );
         }
     }

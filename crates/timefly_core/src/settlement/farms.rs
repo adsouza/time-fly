@@ -308,7 +308,9 @@ const TRACK_TURNS: usize = 8;
 /// [`FieldPatch`]es (`strip_m` 0) that start at the outermost wall on their
 /// side. A track that would cross the farm's field, verges and all, turns
 /// away from it until it clears it, or is left out. Each stops at water, the
-/// sea, volcanic ground, a steep rise or the region's edge.
+/// sea, volcanic ground, a steep rise, the region's edge, or at the site's
+/// [`Site::room_m`] from its centre (halfway to its nearest neighbour, so
+/// neighbours' tracks never cross); a site with no room lays none.
 #[allow(clippy::too_many_arguments)]
 fn tracks(
     carry: &SiteCarry,
@@ -318,6 +320,10 @@ fn tracks(
     layout: &mut Layout,
     farm: &OrientedRect,
 ) {
+    // Room to its nearest neighbour's half of the way (Site::room_m); none, no tracks.
+    let Some(room) = site.room_m else {
+        return;
+    };
     let width = TRACK_WIDTH_M;
     let farm_yaw = farm.yaw;
     let n = if site.tier == Tier::Hamlet {
@@ -362,6 +368,10 @@ fn tracks(
         let mut u = 0.;
         while u < want {
             let next = (u + TRACK_PROBE_M).min(want);
+            let [ex, ez] = at(next);
+            if ex.hypot(ez) > room {
+                break;
+            }
             let Some((x, z)) = carry.point(basis, at(next)) else {
                 break;
             };

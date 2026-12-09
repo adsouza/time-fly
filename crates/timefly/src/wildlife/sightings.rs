@@ -56,22 +56,42 @@ impl Sightings {
     }
 }
 
-/// How each rare animal's dots look: a herd of walruses or a caravan as a few, a bear as two (a
-/// mother and cub, or a pair), a turtle or scorpion as one, each until it draws itself.
+/// How each rare animal's marks look, in its own colour: cream polar bears, brown walruses and
+/// tan camels as dashes along their heading (long large animals), olive turtles and amber
+/// scorpions as dots. A herd of walruses or a caravan is a few marks, a bear two (a mother and
+/// cub, or a pair), a turtle or scorpion one. Each swells to its animal's size and fades as the
+/// animal draws: within 110 m, or 8 m for a scorpion.
 pub fn look(sight: Sight) -> marks::Look {
-    let (dots, floor_m, near_m) = match sight {
-        Sight::Shore(Animal::Walrus) => (6, 6.0, 110.0),
-        Sight::Shore(Animal::Turtle) => (1, 0.0, 90.0),
-        Sight::Shore(_) => (2, 3.0, 110.0),
-        Sight::Caravan(_) => (4, 10.0, 130.0),
-        Sight::Scorpion => (1, 0.0, 6.0),
+    let (dots, floor_m, color, half_len_m, half_width_m) = match sight {
+        Sight::Shore(Animal::Walrus) => (6, 6.0, WALRUS, 1.6, 0.65),
+        Sight::Shore(Animal::Turtle) => (1, 0.0, TURTLE, 0.5, 0.5),
+        Sight::Shore(_) => (2, 3.0, POLAR_BEAR, 1.2, 0.5),
+        Sight::Caravan(_) => (4, 10.0, CAMEL, 1.5, 0.45),
+        Sight::Scorpion => (1, 0.0, SCORPION, 0.05, 0.05),
+    };
+    let (near_m, fade_m) = if sight == Sight::Scorpion {
+        (5.5, 8.0)
+    } else {
+        (marks::ANIMAL_NEAR_M, marks::ANIMAL_FADE_M)
     };
     marks::Look {
         dots,
         floor_m,
+        color,
+        body: marks::Body {
+            half_len_m,
+            half_width_m,
+        },
         near_m,
+        fade_m,
     }
 }
+
+const POLAR_BEAR: Srgba = Srgba::new(0.95, 0.92, 0.8, 0.95);
+const WALRUS: Srgba = Srgba::new(0.55, 0.36, 0.25, 0.95);
+const CAMEL: Srgba = Srgba::new(0.78, 0.62, 0.4, 0.95);
+const TURTLE: Srgba = Srgba::new(0.4, 0.47, 0.2, 0.95);
+const SCORPION: Srgba = Srgba::new(0.88, 0.62, 0.16, 0.95);
 
 /// How many new cells are looked at per frame, nearest first.
 const CELLS_PER_FRAME: usize = 24;
@@ -289,16 +309,41 @@ mod tests {
 
     #[test]
     fn lone_animals_are_one_dot_and_herds_several() {
+        // Every animal its own colour, none the colonies' black or the shadows' grey.
+        let all = [
+            Sight::Shore(Animal::Polar),
+            Sight::Shore(Animal::Walrus),
+            Sight::Shore(Animal::Turtle),
+            Sight::Caravan(timefly_core::fauna::Camel::Bactrian),
+            Sight::Scorpion,
+        ];
+        for (i, a) in all.iter().enumerate() {
+            assert_ne!(look(*a).color, marks::COLONY.color);
+            assert_ne!(look(*a).color, marks::SHADOW);
+            for b in &all[i + 1..] {
+                assert_ne!(look(*a).color, look(*b).color, "{a:?} {b:?}");
+            }
+        }
+        // Long large animals are dashes; small ones dots.
+        assert!(
+            look(Sight::Caravan(timefly_core::fauna::Camel::Dromedary))
+                .body
+                .dash()
+        );
+        assert!(look(Sight::Shore(Animal::Walrus)).body.dash());
+        assert!(
+            !look(Sight::Scorpion).body.dash() && !look(Sight::Shore(Animal::Turtle)).body.dash()
+        );
         assert_eq!(look(Sight::Scorpion).dots, 1);
         assert_eq!(look(Sight::Shore(Animal::Turtle)).dots, 1);
         assert!(look(Sight::Shore(Animal::Walrus)).dots > look(Sight::Shore(Animal::Polar)).dots);
-        assert!(look(Sight::Scorpion).near_m < 8.0);
+        assert!(look(Sight::Scorpion).fade_m <= 8.0);
         for sight in [
             Sight::Shore(Animal::Polar),
             Sight::Shore(Animal::Walrus),
             Sight::Caravan(timefly_core::fauna::Camel::Dromedary),
         ] {
-            assert!(look(sight).near_m >= 100.0, "{sight:?}");
+            assert_eq!(look(sight).fade_m, marks::ANIMAL_FADE_M, "{sight:?}");
         }
     }
 }

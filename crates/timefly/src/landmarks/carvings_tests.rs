@@ -252,3 +252,25 @@ fn rushmore_s_mountain_is_knobs_of_granite_cut_into_an_escarpment() {
     assert!(ms.face_top(ms.face_half + 60.0) < 1.0);
     assert!(ms.height(ms.half * 0.98, 0.0) < 0.0);
 }
+
+#[test]
+fn no_painted_field_reaches_under_rushmore_s_foot() {
+    // The precinct's clearing keeps the field paint off the hill's foot, even where its edge
+    // swings in (Tony, 2026-12-09: cropland showed partly under the mountain).
+    let e = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "mount-rushmore")
+        .expect("the Mount Rushmore entry");
+    let p = e.precinct.as_ref().expect("a precinct round the mountain");
+    assert_eq!(p.anchor, e.anchor);
+    assert_eq!(p.yaw_deg, e.yaw_deg);
+    let swing = f64::from(crate::terrain::clearings::CLEARING_SWING_M);
+    for k in 0..2 {
+        assert!(
+            p.rect[k] >= e.footprint.rect[k] + 2.0 * (swing + 50.0),
+            "{:?}",
+            p.rect
+        );
+    }
+}
