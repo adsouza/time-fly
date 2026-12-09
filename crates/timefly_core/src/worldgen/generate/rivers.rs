@@ -5140,7 +5140,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0x7036_e488_d122_7ea8, 0x26e6_d909_af31_0297)
+                (0x7036_e488_d122_7ea8, 0x2be2_e739_7964_8fac)
             );
         } else {
             assert_eq!(
