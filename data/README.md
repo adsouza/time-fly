@@ -30,6 +30,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
+| Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -695,6 +696,30 @@ matched by name, country and point and refused if it matches nothing; Chandler's
 its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
 Natural Earth 5.1.2's populated places and countries. The committed table holds 1,722 cities and 10,258 figures; the core compiles it in
 (`settlement::recorded`). The game's dense city fabric sizes each city from it.
+
+## Modern city outlines
+
+[`culture/cities/ghsl_E1990.bin`](culture/cities/ghsl_E1990.bin) and
+[`culture/cities/ghsl_E2020.bin`](culture/cities/ghsl_E2020.bin) hold the built-up outlines of the
+recorded cities still recorded from 1800 on, from the European Commission Joint Research
+Centre's Global Human Settlement Layer: GHS-BUILT-S R2023A (Pesaresi, M., Politis, P. (2023):
+GHS-BUILT-S R2023A, GHS built-up surface grid, derived from Sentinel-2 composite and Landsat,
+multitemporal (1975-2030). European Commission, Joint Research Centre,
+doi:10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA), reused under the Commission's reuse notice (CC BY 4.0) with this acknowledgement. The bake reads the 3-arcsecond
+WGS84 tiles of each epoch within 25 km of each city, bins each pixel's built share into 100 m
+cells of the city's frame, gives each cell to the nearest city, keeps cells at least 15 %
+built in pieces of 25 ha or more that come within 8 km of the point (or reach 300 ha), and
+gathers them into the game's footprint cells (100 m, or a whole multiple for the biggest
+cities) with a coreness from their mean share. Run from the repository root (each epoch
+fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
+
+```sh
+uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
+uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
+```
+
+The game lays the 1990 outline from 1950 (where the population tables' footprints stop) to
+2005 and the 2020 outline after (`settlement::ghsl`).
 
 ## City walls
 
