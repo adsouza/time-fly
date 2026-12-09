@@ -25,6 +25,7 @@ mod pass;
 pub mod ridged;
 mod route;
 pub mod straits;
+pub mod surveyed_reaches;
 mod today;
 pub mod today_rivers;
 

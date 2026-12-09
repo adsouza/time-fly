@@ -155,6 +155,15 @@ Harbour and strait shores
   Changes include joining water areas to the sea, leaving out water and land narrower than
   60 m, and a signed distance to the shore on a 2-arcsecond grid.
 
+Seine through Paris
+  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+  Read from the Overture Maps Foundation base theme (release 2026-11-18.0).
+  https://overturemaps.org
+  The separate data/hydrology/surveyed_reaches.json database is available under ODbL 1.0.
+  https://opendatacommons.org/licenses/odbl/1-0/
+  Changes include merging the river's centreline ways from Ivry to Clichy, clipping and
+  simplification to 8 m.
+
 Skyline building heights
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
   Heights also from Microsoft ML Buildings (ODbL) and USGS 3DEP lidar (public domain).

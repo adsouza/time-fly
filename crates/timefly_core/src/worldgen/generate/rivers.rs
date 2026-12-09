@@ -52,8 +52,10 @@
 //!   circle between them, follows that line instead of the corridor: K = ceil(line length /
 //!   subpoint) points at equal steps along it, each moved across the line (its polyline
 //!   segment's plane) onto the interior minimum nearest the last within ±COURSE_CORRIDOR_M
-//!   (13 samples, the corridor's rule) where the floor's spacing is at most COURSE_CORRIDOR_M;
-//!   then tapered at both ends, limited and smoothed as below. K counts the line's length, and
+//!   (13 samples, the corridor's rule) where the floor's spacing is at most COURSE_CORRIDOR_M,
+//!   except near a surveyed reach's centreline ([`crate::hydrology::surveyed_reaches`]), where the
+//!   point stays on the line (2026-12-09: the Seine moved onto the coarse valley floor ran
+//!   south-east of the Eiffel Tower); then tapered at both ends, limited and smoothed as below. K counts the line's length, and
 //!   m, B, τ and the rest follow as for any segment. Between anchors 10 km apart the corridor
 //!   (±C about the chord) could not hold a meandering valley, so the river crossed the hills
 //!   beside it: the Ohio below Portsmouth (38.67 N, 83.56 W) ran 3.7 km off its course, on
@@ -200,6 +202,7 @@ use crate::hydrology::params::{
     VALLEY_HALF_WIDTH_PER_WIDTH, VALLEY_WALL_SLOPE, WOBBLE_AMPLITUDE_FRACTION,
     WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
 };
+use crate::hydrology::surveyed_reaches;
 use crate::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, RiverNode};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::noise::fbm;
@@ -618,15 +621,30 @@ const MAX_SIDESTEP_PER_M: f64 = 1.0;
 /// before, then backward from the end within `max_step` of the one after. The backward pass
 /// keeps every forward bound, so no step exceeds `max_step` (up to rounding) and the ends stay 0.
 fn limit_sidesteps(raw: &mut [f64], max_step: f64) {
+    limit_sidesteps_held(raw, max_step, &[]);
+}
+
+/// [`limit_sidesteps`] with the sub-points `held` (by index; missing ones are not) kept at 0
+/// (a surveyed reach): the offsets beside them step down to meet them.
+fn limit_sidesteps_held(raw: &mut [f64], max_step: f64, held: &[bool]) {
     let k_max = raw.len() - 1;
+    let held = |k: usize| held.get(k).copied().unwrap_or(false);
     for k in 1..=k_max {
         let previous = raw[k - 1];
-        raw[k] = raw[k].clamp(previous - max_step, previous + max_step);
+        raw[k] = if held(k) {
+            0.0
+        } else {
+            raw[k].clamp(previous - max_step, previous + max_step)
+        };
     }
     raw[k_max] = 0.0;
     for k in (1..k_max).rev() {
         let next = raw[k + 1];
-        raw[k] = raw[k].clamp(next - max_step, next + max_step);
+        raw[k] = if held(k) {
+            0.0
+        } else {
+            raw[k].clamp(next - max_step, next + max_step)
+        };
     }
 }
 
@@ -685,7 +703,7 @@ pub fn relaxed_centreline(
         return grid.centreline(&grid.read_all(floor_at), subpoint_m);
     }
     if let Some(path) = course_line(hydro, n) {
-        return course_points(&path, subpoint_m, true, floor_at);
+        return course_points(&path, subpoint_m, true, floor_at, &surveyed_reaches::holds);
     }
     let points = corridor_points(hydro, river, (p0, p1, normal), subpoint_m, floor_at);
     if may_reroute(hydro, n) {
@@ -771,9 +789,10 @@ fn course_points(
     subpoint_m: f64,
     search: bool,
     floor_at: &impl Fn(RenderDir) -> f64,
+    held: &impl Fn(DVec3) -> bool,
 ) -> Vec<DVec3> {
     let path = &cut_necks(path);
-    let points = moved_course_points(path, subpoint_m, search, floor_at);
+    let points = moved_course_points(path, subpoint_m, search, floor_at, held);
     match cut_crossings(&points) {
         Some(cut) => even_points(&cut, subpoint_m),
         None => points,
@@ -785,6 +804,7 @@ fn moved_course_points(
     subpoint_m: f64,
     search: bool,
     floor_at: &impl Fn(RenderDir) -> f64,
+    held: &impl Fn(DVec3) -> bool,
 ) -> Vec<DVec3> {
     let lens: Vec<f64> = path
         .windows(2)
@@ -813,19 +833,28 @@ fn moved_course_points(
         base.push((p, a.cross(b).normalize()));
     }
     let mut raw = vec![0.0; k_max as usize + 1];
+    // A surveyed reach stays where the survey puts it.
+    let kept: Vec<bool> = base.iter().map(|&(c, _)| held(c)).collect();
     if search {
         for k in 1..k_max as usize {
             let (c, normal) = base[k];
-            raw[k] = raw_offset(c, normal, COURSE_CORRIDOR_M, raw[k - 1], floor_at)
-                .unwrap_or(raw[k - 1]);
+            raw[k] = if kept[k] {
+                0.0
+            } else {
+                raw_offset(c, normal, COURSE_CORRIDOR_M, raw[k - 1], floor_at).unwrap_or(raw[k - 1])
+            };
         }
     }
     taper(&mut raw, true, true);
-    limit_sidesteps(&mut raw, MAX_SIDESTEP_PER_M * total / f64::from(k_max));
+    limit_sidesteps_held(
+        &mut raw,
+        MAX_SIDESTEP_PER_M * total / f64::from(k_max),
+        &kept,
+    );
     (0..=k_max as usize)
         .map(|k| {
             let (c, normal) = base[k];
-            if k == 0 || k == k_max as usize {
+            if k == 0 || k == k_max as usize || kept[k] {
                 return c;
             }
             let s = (raw[k - 1] + 2.0 * raw[k] + raw[k + 1]) * 0.25;
@@ -1711,7 +1740,13 @@ impl<'a> RiverBuilder<'a> {
             })
             .flatten()
         {
-            let points = course_points(&path, self.subpoint_m, self.search_course, floor_at);
+            let points = course_points(
+                &path,
+                self.subpoint_m,
+                self.search_course,
+                floor_at,
+                &surveyed_reaches::holds,
+            );
             let k_max = (points.len() - 1) as u32;
             self.segs[s].k_max = k_max;
             // One unit per sub-point, as the corridor takes.
@@ -2890,7 +2925,7 @@ mod tests {
             at_m(0.0, -13_000.0),
         ];
         let flat = |_: RenderDir| 100.0;
-        let points = course_points(&path, 250.0, true, &flat);
+        let points = course_points(&path, 250.0, true, &flat, &|_| false);
         let k_max = points.len() - 1;
         assert_eq!((points[0], points[k_max]), (path[0], path[5]));
         assert!(
@@ -2907,7 +2942,7 @@ mod tests {
             at_m(-4_000.0, -9_000.0),
             at_m(0.0, -9_000.0),
         ];
-        let points = course_points(&path, 250.0, true, &flat);
+        let points = course_points(&path, 250.0, true, &flat, &|_| false);
         assert!(points.iter().any(|&p| along_m(p) < -3_999.0));
         // Valleys that pull the moved points across each other on a zigzag line: the course
         // is cut where it crosses itself and laid again at even steps.
@@ -2919,8 +2954,8 @@ mod tests {
             at_m(0.0, -6_000.0),
         ];
         let ridge = |d: RenderDir| (along_m(d.0) - 2_500.0).abs().max(0.0);
-        let raw = moved_course_points(&path, 250.0, true, &ridge);
-        let points = course_points(&path, 250.0, true, &ridge);
+        let raw = moved_course_points(&path, 250.0, true, &ridge, &|_| false);
+        let points = course_points(&path, 250.0, true, &ridge, &|_| false);
         assert_eq!(points[0], path[0]);
         assert_eq!(points[points.len() - 1], path[4]);
         assert!(!crosses_itself(&points), "the course crosses itself");
@@ -2934,8 +2969,8 @@ mod tests {
         // A line that does not fold keeps its points exactly.
         let path = [at_m(0.0, 0.0), at_m(6_000.0, 0.0), at_m(9_000.0, 4_000.0)];
         assert_eq!(
-            course_points(&path, 250.0, true, &flat),
-            moved_course_points(&path, 250.0, true, &flat)
+            course_points(&path, 250.0, true, &flat, &|_| false),
+            moved_course_points(&path, 250.0, true, &flat, &|_| false)
         );
     }
 
@@ -2944,7 +2979,7 @@ mod tests {
         // On a plain: the line itself, its bend kept, at equal steps.
         let path = [at_m(0.0, 0.0), at_m(6_000.0, 0.0), at_m(9_000.0, 4_000.0)];
         let flat = |_: RenderDir| 100.0;
-        let points = course_points(&path, 250.0, true, &flat);
+        let points = course_points(&path, 250.0, true, &flat, &|_| false);
         assert_eq!(points.len(), 45, "11 km at 250 m");
         assert_eq!((points[0], points[44]), (path[0], path[2]));
         for &p in &points {
@@ -2958,7 +2993,7 @@ mod tests {
         // anchored ends, and only where the floor resolves the corridor.
         let path = [at_m(0.0, 0.0), at_m(10_000.0, 0.0)];
         let valley = |d: RenderDir| (north_m(d.0) - 1_000.0).abs();
-        let points = course_points(&path, 250.0, true, &valley);
+        let points = course_points(&path, 250.0, true, &valley, &|_| false);
         let k_max = points.len() - 1;
         assert_eq!((points[0], points[k_max]), (path[0], path[1]));
         for &p in &points[8..k_max - 8] {
@@ -2969,8 +3004,21 @@ mod tests {
                 .windows(2)
                 .all(|w| metres_between(w[0], w[1]) < 400.0)
         );
-        let blind = course_points(&path, 250.0, false, &valley);
+        let blind = course_points(&path, 250.0, false, &valley, &|_| false);
         assert!(blind.iter().all(|&p| north_m(p).abs() < 0.01));
+        // Through a surveyed reach (the middle 4 km here) the course stays on its line,
+        // whatever the floor: the Seine past the Eiffel Tower (2026-12-09).
+        let held = |d: DVec3| (3_000.0..7_000.0).contains(&along_m(d));
+        let kept = course_points(&path, 250.0, true, &valley, &held);
+        for &p in &kept {
+            let along = along_m(p);
+            if (3_000.0..7_000.0).contains(&along) {
+                assert!(north_m(p).abs() < 0.01, "{} m north at {along}", north_m(p));
+            }
+            if (500.0..1_500.0).contains(&along) || (8_500.0..9_500.0).contains(&along) {
+                assert!(north_m(p) > 500.0, "{} m north at {along}", north_m(p));
+            }
+        }
     }
 
     fn col_along(col: u32) -> f64 {
