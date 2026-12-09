@@ -11,7 +11,8 @@
 //!   Puebloan room blocks.
 //! - **Longhouses:** the Linear Pottery houses, 20–40 m long and parallel (Bickle & Whittle
 //!   2013); Bell Beaker, Hallstatt and La Tène farmsteads; Frankish and Viking halls; the
-//!   Haida and Makah plank houses in rows along the beach.
+//!   Haida and Makah plank houses in rows along the beach; the Iroquoian, Lenape and Powhatan
+//!   bark longhouses and the Guaraní longhouses (Snow 1994; [`super::contact`]).
 //! - **Ring:** Trypillia's concentric rings round an empty centre (Müller et al. 2016); the
 //!   Central Cattle Pattern of Bantu, Schroda and Toutswe homesteads (Huffman 2001); Valdivia,
 //!   Saladoid and Marajoara villages round a plaza; Yangshao's Banpo and Jiangzhai round a
@@ -205,6 +206,9 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
+/// - **Wards** in China from the Song (960) until the modern blocks: the chronology's China column
+///   ends with the Song, but Yuan Dadu, Ming and Qing Beijing, Xi'an and the provincial capitals
+///   kept the walled, compass-square plan with the palace or yamen to the north.
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("frangistan", METRO_FROM, true, Style::Metro),
     ("north-america", METRO_FROM, true, Style::Metro),
@@ -294,6 +298,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("maghreb", 1356.0, false, Style::Medina),
     ("central-asia", 1314.0, false, Style::Medina),
     ("anatolia", 955.0, false, Style::Medina),
+    ("china", 1066.0, false, Style::Wards),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
@@ -373,7 +378,9 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
 }
 
 /// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s
-/// [`STYLE_CELL_DEG`] cell: a [`REGION_ERA_STYLES`] rule's if one holds, else that of the
+/// [`STYLE_CELL_DEG`] cell: while a contact area's own people still build there
+/// ([`super::contact`]) the area's style if it names one; else a [`REGION_ERA_STYLES`] rule's
+/// if one holds, else that of the
 /// culture of the smallest region with a covering span ([`culture_at`] in the shipped
 /// chronology), else [`Style::Grid`].
 pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
@@ -390,13 +397,21 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
     let chron = Chronology::shipped();
     let regions = Regions::shipped();
     let (centre, holding) = style_regions(regions, cell);
-    let by_region = holding.into_iter().find_map(|r| {
-        let id = &regions.get(r).id;
-        REGION_ERA_STYLES
-            .iter()
-            .find(|&&(rid, from, towns, _)| rid == id && age.0 <= from && (town || !towns))
-            .map(|&(_, _, _, s)| s)
-    });
+    // Where the area's own people still build, its style or its culture's, never the
+    // region's colonial grid (`super::contact`).
+    let native = super::contact::native_area(geo, age);
+    let by_region = native.map_or_else(
+        || {
+            holding.into_iter().find_map(|r| {
+                let id = &regions.get(r).id;
+                REGION_ERA_STYLES
+                    .iter()
+                    .find(|&&(rid, from, towns, _)| rid == id && age.0 <= from && (town || !towns))
+                    .map(|&(_, _, _, s)| s)
+            })
+        },
+        |a| a.style,
+    );
     let style = by_region.unwrap_or_else(|| {
         culture_at(chron, regions, centre, age)
             .first()

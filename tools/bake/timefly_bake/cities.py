@@ -1,0 +1,223 @@
+"""``timefly-bake cities``: the recorded cities and their populations by year.
+
+Reads the historical city tables of Reba, Reitsma and Seto (2016, *Scientific Data* 3:160034,
+doi:10.1038/sdata.2016.34), which digitise Chandler (1987) and Modelski (2003), and writes the
+table the core compiles in (``data/culture/cities/cities.json``). The raw files are fetched by
+``timefly-fetch`` (``data/sources.json``, ``cities/``):
+
+- ``chandlerV2.csv``: 1,597 cities, 2250 BCE to 1975 CE.
+- ``modelskiAncientV2.csv``: 154 cities, 3700 BCE to 1000 CE.
+- ``modelskiModernV2.csv``: 293 cities in 2000 CE.
+
+Each row is ``City, OtherName, Country, Latitude, Longitude, Certainty`` then one column per
+recorded year, ``BC_n`` or ``AD_n``, holding the population where the source gives one (0 where
+the city stood empty, as Aleppo after the Mongol sack). Files are Latin-1.
+
+Rows of different tables are one city when their names match (either name, compared without
+case, accents, spaces or hyphens) within ``SAME_CITY_KM``, or when they lie within
+``SAME_POINT_KM`` whatever their names (Al Ahsa and Al-Hasa). Where two tables give the same
+year, Chandler's figure stands. Within one table every row is its own city (Chandler's two
+Londons are in England and Ontario). Years are written astronomically: ``BC_n`` is ``1 - n``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import logging
+import math
+import sys
+import unicodedata
+from pathlib import Path
+
+from timefly_bake import log
+from timefly_bake.log import traced
+
+_log = logging.getLogger(__name__)
+
+CITIES_VERSION = 1
+# Raw tables, in order of precedence: an earlier table's figure for a year stands.
+TABLES = ("chandlerV2.csv", "modelskiAncientV2.csv", "modelskiModernV2.csv")
+SOURCE_KEYS = {
+    "chandlerV2.csv": "chandler1987",
+    "modelskiAncientV2.csv": "modelski2003",
+    "modelskiModernV2.csv": "modelski2003",
+}
+HEAD = ("City", "OtherName", "Country", "Latitude", "Longitude", "Certainty")
+# Rows of two tables with matching names this close (km) are one city.
+SAME_CITY_KM = 15.0
+# Rows of two tables this close (km) are one city whatever their names.
+SAME_POINT_KM = 1.0
+EARTH_RADIUS_KM = 6371.0
+
+
+class CitiesError(ValueError):
+    """A raw table is malformed (wrong header, bad coordinates, a bad year or population)."""
+
+
+def year_of(column: str) -> int:
+    """The astronomical year of a ``BC_n`` or ``AD_n`` column (``BC_1`` is 0)."""
+    era, _, n = column.partition("_")
+    try:
+        value = int(n)
+    except ValueError as exc:
+        raise CitiesError(f"column {column!r} is not a year") from exc
+    if era == "BC":
+        return 1 - value
+    if era == "AD":
+        return value
+    raise CitiesError(f"column {column!r} is not a year")
+
+
+def name_key(name: str) -> str:
+    """A name compared without case, accents, spaces, hyphens or apostrophes."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return "".join(ch for ch in plain.lower() if ch.isalnum())
+
+
+def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Great-circle distance between two (lat, lon) points in degrees."""
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = (
+        math.sin((la2 - la1) / 2) ** 2
+        + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    )
+    return 2 * EARTH_RADIUS_KM * math.asin(min(1.0, math.sqrt(h)))
+
+
+@traced
+def read_table(text: str, source: str) -> list[dict]:
+    """The rows of one raw table as cities: name, other names, country, point, certainty and
+    ``pop`` as ``[year, people]`` pairs in year order."""
+    reader = csv.reader(io.StringIO(text))
+    header = next(reader, None)
+    if header is None or tuple(header[: len(HEAD)]) != HEAD:
+        raise CitiesError(f"{source}: header {header[:6] if header else None} is not {list(HEAD)}")
+    years = [year_of(c) for c in header[len(HEAD) :]]
+    cities = []
+    for row_no, row in enumerate(reader, start=2):
+        if not any(cell.strip() for cell in row):
+            continue
+        name = row[0].strip()
+        where = f"{source} row {row_no} ({name or 'unnamed'})"
+        if not name:
+            raise CitiesError(f"{where}: no name")
+        try:
+            lat, lon = float(row[3]), float(row[4])
+        except (IndexError, ValueError) as exc:
+            raise CitiesError(f"{where}: coordinates") from exc
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            raise CitiesError(f"{where}: coordinates out of range")
+        try:
+            certainty = int(row[5])
+        except ValueError as exc:
+            raise CitiesError(f"{where}: certainty") from exc
+        pop = []
+        for year, cell in zip(years, row[len(HEAD) :]):
+            cell = cell.strip()
+            if not cell:
+                continue
+            try:
+                people = float(cell)
+            except ValueError as exc:
+                raise CitiesError(f"{where}: population {cell!r} in {year}") from exc
+            if not people >= 0.0:
+                raise CitiesError(f"{where}: population {cell!r} in {year}")
+            pop.append([year, round(people)])
+        if not pop:
+            continue
+        pop.sort()
+        others = [o.strip() for o in row[1].split(",") if o.strip()]
+        cities.append(
+            {
+                "name": name,
+                "other": others,
+                "country": row[2].strip(),
+                "lat": round(lat, 5),
+                "lon": round(lon, 5),
+                "certainty": certainty,
+                "pop": pop,
+                "source": [SOURCE_KEYS.get(source, source)],
+            }
+        )
+    return cities
+
+
+def _same(a: dict, b: dict) -> bool:
+    d = distance_km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
+    if d <= SAME_POINT_KM:
+        return True
+    if d > SAME_CITY_KM:
+        return False
+    names_a = {name_key(n) for n in [a["name"], *a["other"]]}
+    names_b = {name_key(n) for n in [b["name"], *b["other"]]}
+    return bool(names_a & names_b)
+
+
+@traced
+def merge(tables: list[list[dict]]) -> list[dict]:
+    """One list of cities from tables in order of precedence: a later table's row joins the
+    first earlier city it matches, adding the years that city lacks; else it is a new city."""
+    merged: list[dict] = []
+    for t, table in enumerate(tables):
+        earlier = list(merged)
+        for city in table:
+            match = next((c for c in earlier if _same(c, city)), None) if t else None
+            if match is None:
+                merged.append({**city, "pop": [list(p) for p in city["pop"]]})
+                continue
+            have = {y for y, _ in match["pop"]}
+            match["pop"] = sorted(match["pop"] + [p for p in city["pop"] if p[0] not in have])
+            for other in [city["name"], *city["other"]]:
+                if name_key(other) not in {name_key(n) for n in [match["name"], *match["other"]]}:
+                    match["other"].append(other)
+            for key in city["source"]:
+                if key not in match["source"]:
+                    match["source"].append(key)
+    merged.sort(key=lambda c: (c["name"], c["lat"], c["lon"]))
+    return merged
+
+
+@traced
+def cities_json(cities: list[dict]) -> str:
+    """The committed file's text: one city per line, stable key order, UTF-8."""
+    keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
+    lines = [json.dumps({k: c[k] for k in keys}, ensure_ascii=False) for c in cities]
+    body = ",\n  ".join(lines)
+    return f'{{"version": {CITIES_VERSION}, "cities": [\n  {body}\n]}}\n'
+
+
+@traced
+def bake_cities(raw: Path, out: Path) -> list[dict]:
+    """Reads the raw tables under ``raw`` and writes the compiled city table."""
+    tables = [read_table((raw / name).read_text(encoding="latin-1"), name) for name in TABLES]
+    cities = merge(tables)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(cities_json(cities), encoding="utf-8")
+    _log.info("cities: %d cities from %s to %s", len(cities), raw, out)
+    return cities
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="timefly-bake cities", description=__doc__.splitlines()[0]
+    )
+    parser.add_argument("--raw", type=Path, required=True, help="the fetched cities/ directory")
+    parser.add_argument("--out", type=Path, required=True, help="the compiled JSON to write")
+    parser.add_argument("--log-level", default="INFO")
+    return parser
+
+
+@traced
+def main(argv=None) -> int:
+    """``timefly-bake cities --raw ... --out ...``."""
+    args = _parser().parse_args(sys.argv[1:] if argv is None else argv)
+    log.configure(None, args.log_level)
+    try:
+        bake_cities(args.raw, args.out)
+    except CitiesError as exc:
+        _log.error("cities: %s", exc)
+        return 1
+    return 0

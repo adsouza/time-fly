@@ -1,0 +1,699 @@
+//! City footprints (the dense city fabric's second step): the ground each recorded city of
+//! [`CITY_FABRIC_MIN_PEOPLE`] or more covers at the region's age, and that ground written into the
+//! region's land use as built over.
+//!
+//! - **Area from people.** A city covers its people ([`super::recorded`]) at its style's density
+//!   ([`density_per_ha`]): about 200 people a hectare in a medieval European town, 150 in a
+//!   Chinese walled capital with its gardens and open ground, 250 in an Islamic town, 120 in an
+//!   industrial city. Tuned on the known walled areas: Beijing's Ming walls held about 62 km² and a
+//!   million people, Rome's Aurelian walls and Constantinople's Theodosian walls about 14 km² each.
+//! - **Shape from the ground.** The footprint is a grid of [`CELL_M`] cells in the city's own
+//!   tangent frame (east and north at its recorded point), so every region lays the same cells.
+//!   It grows from the centre outward, cheapest first ([`grow`]): over dry ground it costs the
+//!   distance; along a shore or bank it costs less ([`BANK_FACTOR`], so cities string along their
+//!   water); steep ground costs more, and water costs [`WATER_FACTOR`] a cell and is never built
+//!   (the main streets cross a river on bridges, so the city takes both banks). A slow noise
+//!   ([`EDGE_NOISE`]) makes the edge ragged. It stops once it holds the city's area.
+//! - **Planned capitals** of the walled-ward style ([`Style::Wards`]) take a rectangle square to
+//!   the compass instead, [`WARDS_ASPECT`] times wider east to west than north to south, its dry
+//!   cells built.
+//! - **Coreness**: each cell keeps how near the core it lies (255 at the centre, falling to 1 at
+//!   the edge), which later steps read for the houses' height and the streets' grain.
+//! - **Land use** ([`paint_landuse`]): each inner texel takes the share of its area the cells
+//!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
+//!   no longer show between the houses.
+//!
+//! Like a layout, a footprint is a function of the city, the age and the drawn ground, so
+//! overlapping regions agree to their ground's interpolation.
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+use std::sync::Arc;
+
+use super::params::CITY_FABRIC_MIN_PEOPLE;
+use super::recorded::{RecordedCity, cities_near};
+use super::sites::seed_unit_at;
+use super::styles::style_at;
+use super::{Style, Tier};
+use crate::deep_time::YearsBp;
+use crate::geo::{RenderDir, geo_to_render, render_to_geo};
+use crate::region::frame::{FrameBasis, RegionFrame};
+use crate::region::grid::{
+    LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
+    RegionGrid, decode_landuse_share, encode_landuse_share,
+};
+use crate::terrain::{blended_height_m, blended_surface_m};
+
+/// A footprint cell's side (m): a hectare.
+pub const CELL_M: f64 = 100.0;
+/// The most cells a footprint grows to; bigger cities take bigger cells ([`cell_m_for`]).
+pub const MAX_CELLS: usize = 10_000;
+/// Footprints are laid before this year (CE); the modern stops will take theirs from GHSL's
+/// built-up surface (plan step 7), and until then keep the land use HYDE gives them.
+pub const FOOTPRINTS_UNTIL_CE: f64 = 1950.0;
+/// A cell is water where the drawn surface stands this far (m) over the ground.
+const WET_M: f32 = 0.05;
+/// Ground steeper than this takes houses only at a cost.
+pub const MAX_BUILT_SLOPE: f32 = 0.08;
+/// The slope is read over this baseline (m) either side of a cell's centre.
+const SLOPE_BASELINE_M: f64 = 50.0;
+/// Each unit of slope beyond [`MAX_BUILT_SLOPE`] multiplies a step's cost by this much more.
+const SLOPE_COST: f64 = 25.0;
+/// Crossing a water cell costs this many times a dry one (bridges, ferries).
+pub const WATER_FACTOR: f64 = 25.0;
+/// Dry ground within [`BANK_REACH_M`] of water costs this share of the distance.
+pub const BANK_FACTOR: f64 = 0.55;
+const BANK_REACH_M: f64 = 500.0;
+/// The edge noise's strength (a step costs between `1 − n` and `1 + n` of its distance) and its
+/// cell (m).
+pub const EDGE_NOISE: f64 = 0.35;
+const EDGE_NOISE_CELL_M: f64 = 700.0;
+/// Planned capitals' rectangles are this many times wider (east–west) than deep.
+pub const WARDS_ASPECT: f64 = 1.2;
+/// The growth looks no farther (m) than this from the centre.
+pub const MAX_REACH_M: f64 = 25_000.0;
+/// Cities whose centre lies this far (m) outside the inner square still lay their footprint.
+const OUTSIDE_REACH_M: f64 = 15_000.0;
+const NOISE_SALT: u32 = 0xC17F_0071;
+
+/// People a hectare at a city's style (module docs).
+pub fn density_per_ha(style: Style) -> f64 {
+    match style {
+        Style::Medina | Style::Tell | Style::Packed => 250.0,
+        Style::Medieval | Style::Castrum | Style::Hippodamian | Style::Grid => 200.0,
+        Style::Wards | Style::Plaza => 150.0,
+        Style::Colonial | Style::Modern => 120.0,
+        Style::Metro => 100.0,
+        Style::Longhouses | Style::Ring | Style::Spheres | Style::Terraces => 100.0,
+    }
+}
+
+/// One city's footprint in a region.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CityFootprint {
+    pub name: String,
+    pub people: f64,
+    pub style: Style,
+    /// The city's own frame (east and north at its recorded point).
+    pub frame: FrameBasis,
+    /// Its cells' side (m): [`CELL_M`], or more for the biggest cities ([`cell_m_for`]).
+    pub cell_m: f64,
+    /// The grid's half-width in cells: cell `(i, j)` (east, south) has its centre at
+    /// `((i − half + 0.5) × cell_m, (j − half + 0.5) × cell_m)` in the city's frame.
+    pub half: u32,
+    /// Each cell's coreness, row by row (`j × side + i`): 0 outside the city.
+    pub cells: Vec<u8>,
+}
+
+impl CityFootprint {
+    pub fn side(&self) -> u32 {
+        self.half * 2
+    }
+
+    /// The city-frame `(x, z)` of cell `(i, j)`'s centre.
+    pub fn cell_centre(&self, i: u32, j: u32) -> (f64, f64) {
+        cell_centre(self.cell_m, self.half, i, j)
+    }
+
+    /// The built cells as `(i, j, coreness)`.
+    pub fn built(&self) -> impl Iterator<Item = (u32, u32, u8)> + '_ {
+        let side = self.side();
+        self.cells
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| **c > 0)
+            .map(move |(k, &c)| (k as u32 % side, k as u32 / side, c))
+    }
+
+    /// How many hectares it covers.
+    pub fn area_ha(&self) -> f64 {
+        self.cells.iter().filter(|c| **c > 0).count() as f64 * self.cell_m * self.cell_m / 1e4
+    }
+
+    /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, is built.
+    pub fn covers_local(&self, x: f64, z: f64, margin_m: f64) -> bool {
+        let side = i64::from(self.side());
+        let reach = (margin_m / self.cell_m).ceil() as i64;
+        let ci = (x / self.cell_m + f64::from(self.half)).floor() as i64;
+        let cj = (z / self.cell_m + f64::from(self.half)).floor() as i64;
+        (cj - reach..=cj + reach).any(|j| {
+            (ci - reach..=ci + reach).any(|i| {
+                (0..side).contains(&i)
+                    && (0..side).contains(&j)
+                    && self.cells[(j * side + i) as usize] > 0
+            })
+        })
+    }
+}
+
+fn cell_centre(cell_m: f64, half: u32, i: u32, j: u32) -> (f64, f64) {
+    (
+        (f64::from(i) - f64::from(half) + 0.5) * cell_m,
+        (f64::from(j) - f64::from(half) + 0.5) * cell_m,
+    )
+}
+
+/// The cell side (m) for a city of `hectares`: [`CELL_M`], or a whole multiple of it for the
+/// biggest cities, so no city's growth takes more than about [`MAX_CELLS`] cells.
+pub fn cell_m_for(hectares: f64) -> f64 {
+    CELL_M
+        * (hectares * (CELL_M * CELL_M / 1e4) / MAX_CELLS as f64)
+            .sqrt()
+            .ceil()
+            .max(1.0)
+}
+
+/// What a cell of ground is, as the growth reads it.
+#[derive(Copy, Clone, Debug, PartialEq)]
+enum Ground {
+    Water,
+    /// Dry: its slope and whether it lies on a bank.
+    Dry {
+        slope: f32,
+        bank: bool,
+    },
+    /// Outside the region's fields.
+    Off,
+}
+
+/// Reads the drawn ground at city-frame points.
+struct Probe<'a> {
+    grid: &'a RegionGrid,
+    region: FrameBasis,
+    city: FrameBasis,
+    half_extent_m: f64,
+}
+
+impl Probe<'_> {
+    fn local(&self, x: f64, z: f64) -> Option<(f64, f64)> {
+        let (rx, rz) = self.region.dir_to_local(self.city.local_to_dir(x, z))?;
+        (rx.abs() < self.half_extent_m && rz.abs() < self.half_extent_m).then_some((rx, rz))
+    }
+
+    fn wet_at(&self, rx: f64, rz: f64) -> bool {
+        blended_surface_m(self.grid, rx, rz) > blended_height_m(self.grid, rx, rz) + WET_M
+    }
+
+    fn ground(&self, x: f64, z: f64) -> Ground {
+        let Some((rx, rz)) = self.local(x, z) else {
+            return Ground::Off;
+        };
+        if self.wet_at(rx, rz) {
+            return Ground::Water;
+        }
+        let e = SLOPE_BASELINE_M;
+        let h = |dx: f64, dz: f64| blended_height_m(self.grid, rx + dx, rz + dz);
+        let slope = (h(e, 0.0) - h(-e, 0.0)).hypot(h(0.0, e) - h(0.0, -e)) / (2.0 * e as f32);
+        let r = BANK_REACH_M;
+        let bank = [(r, 0.0), (-r, 0.0), (0.0, r), (0.0, -r)]
+            .iter()
+            .any(|&(dx, dz)| self.wet_at(rx + dx, rz + dz));
+        Ground::Dry { slope, bank }
+    }
+}
+
+/// A smooth noise in `[-1, 1]` at city-frame `(x, z)`: bilinear between hashed lattice values.
+fn edge_noise(seed: u32, x: f64, z: f64) -> f64 {
+    let (u, v) = (x / EDGE_NOISE_CELL_M, z / EDGE_NOISE_CELL_M);
+    let (i, j) = (u.floor(), v.floor());
+    let (fu, fv) = (u - i, v - j);
+    let at = |di: f64, dj: f64| {
+        seed_unit_at(
+            seed ^ NOISE_SALT,
+            (i + di) as i64 as u32,
+            (j + dj) as i64 as u64,
+        ) * 2.0
+            - 1.0
+    };
+    let s = |t: f64| t * t * (3.0 - 2.0 * t);
+    let (su, sv) = (s(fu), s(fv));
+    let top = at(0.0, 0.0) + (at(1.0, 0.0) - at(0.0, 0.0)) * su;
+    let bottom = at(0.0, 1.0) + (at(1.0, 1.0) - at(0.0, 1.0)) * su;
+    top + (bottom - top) * sv
+}
+
+/// A stable seed from a city's name and point.
+fn city_seed(city: &RecordedCity) -> u32 {
+    let mut h = 0x811C_9DC5u32;
+    for b in city.name.bytes() {
+        h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
+    }
+    h ^ ((city.lat_deg * 1e4) as i32 as u32).rotate_left(7) ^ ((city.lon_deg * 1e4) as i32 as u32)
+}
+
+/// Grows a footprint of `cells_wanted` hectares from the centre over `ground` (module docs);
+/// returns each cell's coreness, row by row over a grid `2 × half` cells wide.
+fn grow(
+    cell_m: f64,
+    half: u32,
+    cells_wanted: usize,
+    seed: u32,
+    mut ground: impl FnMut(f64, f64) -> Ground,
+) -> Vec<u8> {
+    let side = half * 2;
+    let n = (side * side) as usize;
+    let mut cells = vec![0u8; n];
+    let mut kind: Vec<Option<Ground>> = vec![None; n];
+    let mut cost = vec![f64::INFINITY; n];
+    let mut taken = Vec::with_capacity(cells_wanted);
+    let mut heap = BinaryHeap::new();
+    let mut ground_of = |k: usize, kind: &mut Vec<Option<Ground>>| {
+        *kind[k].get_or_insert_with(|| {
+            let (x, z) = cell_centre(cell_m, half, k as u32 % side, k as u32 / side);
+            ground(x, z)
+        })
+    };
+    // Start from the centre's four cells; the growth itself finds dry ground near them.
+    for (i, j) in [
+        (half - 1, half - 1),
+        (half, half - 1),
+        (half - 1, half),
+        (half, half),
+    ] {
+        let k = (j * side + i) as usize;
+        cost[k] = 0.0;
+        heap.push(Reverse((0u64, k)));
+    }
+    let mut done = vec![false; n];
+    while let Some(Reverse((_, k))) = heap.pop() {
+        if done[k] {
+            continue;
+        }
+        done[k] = true;
+        let here = ground_of(k, &mut kind);
+        if matches!(here, Ground::Off) {
+            continue;
+        }
+        if let Ground::Dry { slope, .. } = here
+            && slope <= MAX_BUILT_SLOPE * 2.0
+        {
+            taken.push(k);
+            if taken.len() >= cells_wanted {
+                break;
+            }
+        }
+        let (i, j) = ((k as u32 % side) as i64, (k as u32 / side) as i64);
+        for (di, dj) in [
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (1, -1),
+            (-1, 1),
+            (-1, -1),
+        ] {
+            let (ni, nj) = (i + di, j + dj);
+            if ni < 0 || nj < 0 || ni >= i64::from(side) || nj >= i64::from(side) {
+                continue;
+            }
+            let m = (nj as u32 * side + ni as u32) as usize;
+            if done[m] {
+                continue;
+            }
+            let step = if di != 0 && dj != 0 {
+                std::f64::consts::SQRT_2
+            } else {
+                1.0
+            };
+            let (x, z) = cell_centre(cell_m, half, ni as u32, nj as u32);
+            // A diagonal step past a water cell crosses the water: a river one cell wide
+            // running diagonally leaves no dry gap at its corners.
+            let corner_wet = di != 0 && dj != 0 && {
+                let a = (j as u32 * side + ni as u32) as usize;
+                let b = (nj as u32 * side + i as u32) as usize;
+                matches!(ground_of(a, &mut kind), Ground::Water)
+                    || matches!(ground_of(b, &mut kind), Ground::Water)
+            };
+            let factor = match ground_of(m, &mut kind) {
+                Ground::Off => continue,
+                Ground::Water => WATER_FACTOR,
+                Ground::Dry { .. } if corner_wet => WATER_FACTOR,
+                Ground::Dry { slope, bank } => {
+                    let steep = 1.0 + f64::from((slope - MAX_BUILT_SLOPE).max(0.0)) * SLOPE_COST;
+                    let bank = if bank { BANK_FACTOR } else { 1.0 };
+                    steep * bank * (1.0 + EDGE_NOISE * edge_noise(seed, x, z))
+                }
+            };
+            let c = cost[k] + step * factor;
+            if c < cost[m] {
+                cost[m] = c;
+                // Costs are positive, so their bits order as the values do.
+                heap.push(Reverse((c.to_bits(), m)));
+            }
+        }
+    }
+    let total = taken.len().max(1) as f64;
+    for (rank, &k) in taken.iter().enumerate() {
+        cells[k] = (255.0 * (1.0 - rank as f64 / total))
+            .round()
+            .clamp(1.0, 255.0) as u8;
+    }
+    cells
+}
+
+/// A planned capital's rectangle (module docs) of `cells_wanted` hectares: its dry cells, with
+/// their coreness by how far toward the rectangle's edge they lie.
+fn rectangle(
+    cell_m: f64,
+    half: u32,
+    cells_wanted: usize,
+    mut ground: impl FnMut(f64, f64) -> Ground,
+) -> Vec<u8> {
+    let side = half * 2;
+    let area_m2 = cells_wanted as f64 * cell_m * cell_m;
+    let depth = (area_m2 / WARDS_ASPECT).sqrt();
+    let (hx, hz) = (depth * WARDS_ASPECT / 2.0, depth / 2.0);
+    let mut cells = vec![0u8; (side * side) as usize];
+    for j in 0..side {
+        for i in 0..side {
+            let (x, z) = cell_centre(cell_m, half, i, j);
+            let edge = (x.abs() / hx).max(z.abs() / hz);
+            if edge > 1.0 {
+                continue;
+            }
+            if let Ground::Dry { slope, .. } = ground(x, z)
+                && slope <= MAX_BUILT_SLOPE * 2.0
+            {
+                cells[(j * side + i) as usize] =
+                    (255.0 * (1.0 - edge)).round().clamp(1.0, 255.0) as u8;
+            }
+        }
+    }
+    cells
+}
+
+/// The footprints of the recorded cities of [`CITY_FABRIC_MIN_PEOPLE`] or more at the region's
+/// age whose ground reaches its inner square.
+pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootprint> {
+    let spec = &grid.spec;
+    let age: YearsBp = spec.snapshot;
+    let region = spec.frame().basis();
+    let inner_half = grid.inner.size_m / 2.0;
+    let half_extent_m = grid.apron.size_m / 2.0;
+    let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
+    if age.calendar_year() >= FOOTPRINTS_UNTIL_CE {
+        return Vec::new();
+    }
+    let centre = render_to_geo(RenderDir(region.center));
+    cities_near(cities, centre, reach, age, CITY_FABRIC_MIN_PEOPLE)
+        .into_iter()
+        .filter(|(c, _)| {
+            region
+                .dir_to_local(geo_to_render(c.centre))
+                .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
+        })
+        .map(|(city, people)| {
+            let style = style_at(city.centre, age, Tier::Town);
+            let hectares = people / density_per_ha(style);
+            let cell_m = cell_m_for(hectares);
+            let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
+            let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
+            let half =
+                ((radius_m * 2.5 / cell_m).ceil() as u32 + 4).min((MAX_REACH_M / cell_m) as u32);
+            let frame = RegionFrame {
+                center: geo_to_render(city.centre),
+            }
+            .basis();
+            let probe = Probe {
+                grid,
+                region,
+                city: frame,
+                half_extent_m,
+            };
+            let ground = |x: f64, z: f64| probe.ground(x, z);
+            let cells = if style == Style::Wards {
+                rectangle(cell_m, half, wanted, ground)
+            } else {
+                grow(cell_m, half, wanted, city_seed(city), ground)
+            };
+            CityFootprint {
+                name: city.name.clone(),
+                people,
+                style,
+                frame,
+                cell_m,
+                half,
+                cells,
+            }
+        })
+        .collect()
+}
+
+/// Lattice sites keep this far (m) off a city's built cells: the city draws its own houses.
+pub const CITY_CLEARANCE_M: f64 = 300.0;
+
+/// Regions whose footprints [`region_footprints`] keeps.
+const KEPT_REGIONS: usize = 4;
+
+type RegionKey = ([u64; 3], u64, u32, u32, u64);
+
+/// A region's key: its frame, age, resolution and seed, and a digest of its drawn ground and
+/// water (every 97th inner texel), so two grids of one spec but different ground (a test's)
+/// never share footprints.
+fn region_key(grid: &RegionGrid) -> RegionKey {
+    let c = grid.spec.frame().basis().center;
+    let f = &grid.inner;
+    let digest = f
+        .elevation_m()
+        .iter()
+        .zip(f.water_level_m())
+        .step_by(97)
+        .fold(0xCBF2_9CE4_8422_2325u64, |h, (e, w)| {
+            let v = u64::from(e.to_bits()) << 32 | u64::from(w.to_bits());
+            (h ^ v).wrapping_mul(0x0100_0000_01B3)
+        });
+    (
+        [c.x.to_bits(), c.y.to_bits(), c.z.to_bits()],
+        grid.spec.snapshot.0.to_bits(),
+        grid.inner.res(),
+        grid.spec.seed,
+        digest,
+    )
+}
+
+thread_local! {
+    static KEPT: std::cell::RefCell<Vec<(RegionKey, Arc<Vec<CityFootprint>>)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn keep(key: RegionKey, fps: Arc<Vec<CityFootprint>>) {
+    KEPT.with(|kept| {
+        let mut kept = kept.borrow_mut();
+        kept.retain(|(k, _)| *k != key);
+        kept.push((key, fps));
+        if kept.len() > KEPT_REGIONS {
+            kept.remove(0);
+        }
+    });
+}
+
+/// The recorded cities' footprints in the region `grid` ([`footprints`] of the shipped table),
+/// found once per region and thread: [`lay`] keeps them as it writes them, and a thread that
+/// hasn't seen the region finds them here on first use. A footprint reads the drawn ground, not the land use, so
+/// before and after [`paint_landuse`] alike give the same.
+pub fn region_footprints(grid: &RegionGrid) -> Arc<Vec<CityFootprint>> {
+    let key = region_key(grid);
+    let found = KEPT.with(|kept| {
+        kept.borrow()
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, fps)| fps.clone())
+    });
+    if let Some(fps) = found {
+        return fps;
+    }
+    let fps = Arc::new(footprints(grid, super::recorded::shipped_cities()));
+    keep(key, fps.clone());
+    fps
+}
+
+/// Whether any footprint's built cells lie within `margin_m` of direction `dir`.
+pub fn covers(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> bool {
+    fps.iter().any(|fp| {
+        fp.frame
+            .dir_to_local(dir)
+            .is_some_and(|(x, z)| fp.covers_local(x, z, margin_m))
+    })
+}
+
+/// Writes the footprints into the inner field's land use (module docs).
+pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
+    let region = grid.spec.frame().basis();
+    let field = &mut grid.inner;
+    let res = field.res();
+    let size_m = field.size_m;
+    let last = f64::from(res - 1);
+    let texel_m = size_m / last;
+    let mut covered = vec![0.0f64; (res * res) as usize];
+    for fp in footprints {
+        for (i, j, _) in fp.built() {
+            let (x, z) = fp.cell_centre(i, j);
+            let Some((rx, rz)) = region.dir_to_local(fp.frame.local_to_dir(x, z)) else {
+                continue;
+            };
+            let col = ((rx / size_m + 0.5) * last).round();
+            let row = ((rz / size_m + 0.5) * last).round();
+            if (0.0..=last).contains(&col) && (0.0..=last).contains(&row) {
+                covered[(row as u32 * res + col as u32) as usize] +=
+                    fp.cell_m * fp.cell_m / (texel_m * texel_m);
+            }
+        }
+    }
+    for (texel, &n) in field.landuse_mut().iter_mut().zip(&covered) {
+        if n <= 0.0 {
+            continue;
+        }
+        let share = n.min(1.0) as f32;
+        let keep = |byte: u8| decode_landuse_share(byte).map_or(0.0, |v| v * (1.0 - share));
+        let raise = |byte: u8| decode_landuse_share(byte).map_or(share, |v| v.max(share));
+        let unknown = texel.iter().all(|&b| b == LANDUSE_UNKNOWN);
+        let mut out = *texel;
+        out[LANDUSE_CROPLAND] = encode_landuse_share(Some(if unknown {
+            0.0
+        } else {
+            keep(texel[LANDUSE_CROPLAND])
+        }));
+        out[LANDUSE_PASTURE] = encode_landuse_share(Some(if unknown {
+            0.0
+        } else {
+            keep(texel[LANDUSE_PASTURE])
+        }));
+        out[LANDUSE_BUILT] = encode_landuse_share(Some(raise(texel[LANDUSE_BUILT])));
+        out[LANDUSE_CLEARING] = encode_landuse_share(Some(raise(texel[LANDUSE_CLEARING])));
+        *texel = out;
+    }
+}
+
+/// The recorded cities' footprints at the region's age, written into its land use and kept
+/// for [`region_footprints`]; returns them.
+pub fn lay(grid: &mut RegionGrid, cities: &[RecordedCity]) -> Arc<Vec<CityFootprint>> {
+    let fps = Arc::new(footprints(grid, cities));
+    paint_landuse(grid, &fps);
+    keep(region_key(grid), fps.clone());
+    fps
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn flat(_: f64, _: f64) -> Ground {
+        Ground::Dry {
+            slope: 0.0,
+            bank: false,
+        }
+    }
+
+    #[test]
+    fn growth_on_open_ground_takes_its_area_round_the_centre() {
+        let cells = grow(CELL_M, 40, 1_000, 7, flat);
+        let built = cells.iter().filter(|c| **c > 0).count();
+        assert_eq!(built, 1_000);
+        // Round-ish: nothing farther than twice the disc's radius.
+        let r = (1_000.0 / std::f64::consts::PI).sqrt() * CELL_M;
+        for (k, &c) in cells.iter().enumerate() {
+            if c > 0 {
+                let (x, z) = cell_centre(CELL_M, 40, k as u32 % 80, k as u32 / 80);
+                assert!(x.hypot(z) < 2.0 * r, "{x} {z}");
+            }
+        }
+        // The centre is the core.
+        let centre = cells[(40 * 80 + 40) as usize];
+        assert!(centre > 240, "{centre}");
+    }
+
+    #[test]
+    fn growth_crosses_a_river_but_never_builds_on_it() {
+        // A river 300 m wide running north–south through the centre.
+        let river = |x: f64, _z: f64| {
+            if x.abs() < 150.0 {
+                Ground::Water
+            } else {
+                Ground::Dry {
+                    slope: 0.0,
+                    bank: x.abs() < 450.0,
+                }
+            }
+        };
+        let cells = grow(CELL_M, 40, 800, 3, river);
+        let mut east = 0;
+        let mut west = 0;
+        for (k, &c) in cells.iter().enumerate() {
+            if c == 0 {
+                continue;
+            }
+            let (x, _) = cell_centre(CELL_M, 40, k as u32 % 80, k as u32 / 80);
+            assert!(x.abs() >= 150.0, "built on the river at {x}");
+            if x > 0.0 {
+                east += 1;
+            } else {
+                west += 1;
+            }
+        }
+        assert!(east > 200 && west > 200, "{east} {west}");
+    }
+
+    #[test]
+    fn growth_strings_along_a_bank() {
+        // A shore along z = 0 (sea to the south); the bank is cheaper than inland.
+        let shore = |_x: f64, z: f64| {
+            if z > 0.0 {
+                Ground::Water
+            } else {
+                Ground::Dry {
+                    slope: 0.0,
+                    bank: z > -300.0,
+                }
+            }
+        };
+        let cells = grow(CELL_M, 60, 600, 5, shore);
+        let (mut wide, mut deep) = (0.0f64, 0.0f64);
+        for (k, &c) in cells.iter().enumerate() {
+            if c > 0 {
+                let (x, z) = cell_centre(CELL_M, 60, k as u32 % 120, k as u32 / 120);
+                wide = wide.max(x.abs());
+                deep = deep.max(-z);
+            }
+        }
+        assert!(wide > deep * 1.25, "{wide} {deep}");
+    }
+
+    #[test]
+    fn steep_ground_is_left_out() {
+        let hill = |x: f64, _z: f64| Ground::Dry {
+            slope: if x > 500.0 { 0.4 } else { 0.0 },
+            bank: false,
+        };
+        let cells = grow(CELL_M, 40, 400, 1, hill);
+        for (k, &c) in cells.iter().enumerate() {
+            if c > 0 {
+                let (x, _) = cell_centre(CELL_M, 40, k as u32 % 80, k as u32 / 80);
+                assert!(x <= 500.0, "{x}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_planned_capital_is_a_rectangle_wider_than_deep() {
+        let cells = rectangle(CELL_M, 60, 6_200, flat);
+        let built = cells.iter().filter(|c| **c > 0).count();
+        assert!((6_000..6_500).contains(&built), "{built}");
+        let (mut wide, mut deep) = (0.0f64, 0.0f64);
+        for (k, &c) in cells.iter().enumerate() {
+            if c > 0 {
+                let (x, z) = cell_centre(CELL_M, 60, k as u32 % 120, k as u32 / 120);
+                wide = wide.max(x.abs());
+                deep = deep.max(z.abs());
+            }
+        }
+        assert!((wide / deep - WARDS_ASPECT).abs() < 0.1, "{wide} {deep}");
+    }
+
+    #[test]
+    fn densities_put_beijing_near_its_walled_area() {
+        // About a million people in 1776 at the walled capitals' density: about 62 km².
+        let ha = 1_000_000.0 / density_per_ha(Style::Wards);
+        assert!((5_500.0..7_500.0).contains(&ha), "{ha}");
+    }
+}

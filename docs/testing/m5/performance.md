@@ -473,9 +473,45 @@ failed on hop memory alone.
 - **Continental passes** took 590–2103 ms wall, the Indus date steps about 1.69 s each (reported
   against 1000 ms).
 
+### The Mt Fuji hop and the collider chunks (#311)
+
+**Cause.** vmmap during the Mt Fuji hop found 92 freed large blocks of exactly 2.75 MiB and 45 of
+exactly 5.5 MiB, 403 MiB dirty at the peak, while live malloc rose about 70 MiB. `Obstacle` is
+88 bytes, and 32,768 × 88 B = 2.75 MiB, 65,536 × 88 B = 5.5 MiB. Every settlement tile install
+rebuilt `BoxObstacles` as one list of every building's colliders, growing by doubling, and
+macOS's malloc kept each freed size dirty until it took the pages back about 12 s later. #311
+keeps one exact-size chunk per tile, made once at install, and reuses `apply_caps`' scratch
+lists. After it, the hop's freed large blocks stop growing at all (29 regions at swap + 6.5 s,
+against 173, and none of 2.75 or 5.5 MiB).
+
+**A/B, back to back** (2026-12-09 14:1x UTC): journey bench at 2560 × 1440 (the 4K monitor on),
+the screen locked for both runs, so both display-paced (flight medians 16.6 ms, GPU medians
+1.8–3.1 ms). It compares the two builds; its frame times say nothing about the 16.67 ms gate.
+No build or capture ran during either; swap 3.4 GB before and after, 7 GB free disk.
+
+| | 64bb871 (before #311) | 0a68ac7 (#311) |
+|---|---|---|
+| Hop memory, worst (gate +64 MiB) | **+278.0 MiB** (Mt Fuji hop 1; 5 of 12 over) | +51.6 MiB (Andes hop 2); Mt Fuji hop 1 +50 |
+| Memory cycles (gate +10%) | +3.0% | +1.2% |
+| Swap worst frame (gate 100 ms) | 45.3 ms (Indus dive) | 79.8 ms (Indus dive) |
+| First Andes dive, worst frame | 42.3 ms | 45.5 ms |
+| Flight median / p95 / worst | 16.63 / 18.26 / 54.2 ms | 16.65 / 18.19 / 78.7 ms |
+| Dive holds | 534–1000 ms | 534–1019 ms |
+| Result | FAIL (hop memory) | **PASS** |
+
+**The swap-frame spikes.** An uncapped journey run on 0a68ac7 earlier that morning (screen
+unlocked, the Mac compressing 128 MiB before it) had a 139.6 ms frame at the first Andes dive:
+the second frame after the swap, behind the full cloud, with nothing logged during it while the
+graphics footprint rose about 320 MiB as the region's field textures went up (20 → 29 fields).
+The A/B's 79.8 ms Indus frame has the same signature (field textures 79 → 131 MB, graphics +105
+then +147 MiB over two frames). It is the frame that uploads a new region's terrain textures,
+and it grows with memory pressure. Each dive's GPU uploads grew about 55 MiB between 64bb871 and
+0a68ac7 (field textures 131 against 116 MB), from main's commits in between, not #311.
+
 ### Still to do
 
-- The three benches at 2560 × 1440, with the monitor on.
+- The three benches at 2560 × 1440 with the screen unlocked (a release build of `4534cc6` is
+  kept on the Mac for them).
 - What stalls Indus tributaries' low pass, the plants' streaming at the Ganges town, the GPU's
-  cost at Fuji crater and in the dry regions, and the hop peak at Mt Fuji. None was looked into
-  here.
+  cost at Fuji crater and in the dry regions, and the field-texture upload frame. None was
+  looked into here.

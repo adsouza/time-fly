@@ -87,6 +87,7 @@ MEMOS = {
     "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
     "settlement/styles.rs": "style per site cell, capped at 4,096",
     "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
+    "settlement/footprint.rs": "city footprints per region (frame, age, seed, ground digest), the last 4",
     "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")

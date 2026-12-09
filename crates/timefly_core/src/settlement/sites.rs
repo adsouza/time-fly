@@ -305,6 +305,11 @@ pub fn decide_cell(
     if super::skyline::claims(cell.dir, inputs.age()) {
         return d;
     }
+    // A recorded city draws its own houses over its footprint.
+    let cities = super::footprint::region_footprints(inputs.grid);
+    if super::footprint::covers(&cities, cell.dir, super::footprint::CITY_CLEARANCE_M) {
+        return d;
+    }
     let lu = (inputs.landuse)(render_to_geo(cell.dir));
     d.inhabited = lu.inhabited;
     if lu.inhabited != Some(true) {
@@ -463,7 +468,11 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         platform_top_m: None,
         // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
         setting: Setting::OPEN,
-        style: style_for_culture(&s.culture),
+        // A site whose people's area still builds their own way (the contact table: the Lenape
+        // villages' longhouses) takes the area's style, else its culture's.
+        style: super::contact::native_area(s.centre, inputs.age())
+            .and_then(|a| a.style)
+            .unwrap_or_else(|| style_for_culture(&s.culture)),
         room_m: None,
     }
 }

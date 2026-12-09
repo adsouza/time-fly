@@ -4627,6 +4627,64 @@
       "citations": ["Contract, Work, and Resistance: Boatmen in Early Colonial Eastern India, 1760s–1850s. https://www.cambridge.org/core/journals/international-review-of-social-history/article/contract-work-and-resistance-boatmen-in-early-colonial-eastern-india-1760s1850s/F839EA9C4FFBB04A9DC2F6A9145CD0E8"]
     },
     {
+      "id": "lenape-harbour-dugout",
+      "type": "dugout-canoe",
+      "culture": "Lenape",
+      "water": {
+        "kind": "coast",
+        "name": "New York Bay",
+        "points": [
+          [
+            40.67,
+            -74.035
+          ],
+          [
+            40.64,
+            -74.05
+          ],
+          [
+            40.58,
+            -74.045
+          ]
+        ],
+        "note": "from the Upper Bay off Manhattan's tip down through the Narrows, between the Lenape villages of Manhattan, Brooklyn and Staten Island; the Hudson along Manhattan's west shore is hudson-dugout's (the era's continental pass draws that narrow water as land, so no waypoint can sit in it); until the Dutch town (1624) and its sloops"
+      },
+      "era": [
+        "1000 CE",
+        "1624 CE"
+      ],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Van der Donck, A. (1655, trans. 1841). A Description of the New Netherlands. Collections of the New-York Historical Society, 2nd series, vol. 1. (The Lenape's dugouts of tulip tree and chestnut, some carrying twelve to fifteen people, on the bay and the river.)",
+        "Kraft, H. C. (2001). The Lenape-Delaware Indian Heritage: 10,000 BC to AD 2000. Lenape Books. (Lenape dugouts, fishing camps and the shore villages round New York Bay.)"
+      ]
+    },
+    {
+      "id": "hudson-dugout",
+      "type": "dugout-canoe",
+      "culture": "Lenape and Mahican",
+      "water": {
+        "kind": "river",
+        "river": "Hudson",
+        "from": [
+          42.65,
+          -73.75
+        ],
+        "from_note": "Albany, the Mahican country",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": [
+        "1000 CE",
+        "1624 CE"
+      ],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Van der Donck, A. (1655, trans. 1841). A Description of the New Netherlands. Collections of the New-York Historical Society, 2nd series, vol. 1. (The Lenape's dugouts of tulip tree and chestnut, some carrying twelve to fifteen people, on the bay and the river.)",
+        "Kraft, H. C. (2001). The Lenape-Delaware Indian Heritage: 10,000 BC to AD 2000. Lenape Books. (Lenape dugouts, fishing camps and the shore villages round New York Bay.)"
+      ]
+    },
+    {
       "id": "louisiana-pirogue-1776",
       "type": "dugout-canoe",
       "culture": "Louisiana",
