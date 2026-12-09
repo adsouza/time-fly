@@ -561,6 +561,60 @@ mod harbour_tests {
         assert!(!water(40.6990, -73.9950, 1526.0));
     }
 
+    /// The Zuiderzee polders are sea until they fell dry ([`super::super::made_land`]): the
+    /// Wieringermeer in 1930, the Noordoostpolder in 1942, East Flevoland in 1957 and South
+    /// Flevoland in 1968; Urk, an island until then, and the old shore stay land.
+    #[test]
+    fn the_zuiderzee_polders_are_sea_until_they_fell_dry() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        let polders = [
+            ("Wieringerwerf", 52.85, 5.03, 1930.0),
+            ("Emmeloord", 52.71, 5.75, 1942.0),
+            ("Dronten", 52.525, 5.72, 1957.0),
+            ("Lelystad", 52.51, 5.47, 1957.0),
+            ("Almere", 52.37, 5.22, 1968.0),
+        ];
+        for (town, lat, lon, dry) in polders {
+            for year in [1526.0, 1929.0, dry - 1.0] {
+                assert!(water(lat, lon, year), "{town} in {year}");
+            }
+            for year in [dry, 1991.0, TODAY_CE] {
+                assert!(!water(lat, lon, year), "{town} in {year}");
+            }
+        }
+        let old_land = [
+            ("Urk", 52.664, 5.605),
+            ("Lemmer", 52.845, 5.71),
+            ("Kampen", 52.555, 5.91),
+            ("Medemblik", 52.77, 5.10),
+            ("Den Oever", 52.935, 5.03),
+            ("Harderwijk", 52.35, 5.62),
+        ];
+        for (town, lat, lon) in old_land {
+            assert!(!water(lat, lon, 1929.0), "{town}");
+        }
+        // The IJsselmeer and the Markermeer are water at every stop (OpenStreetMap's lakes in
+        // the `ijsselmeer` harbour box); their dikes and islands are sea before they were built.
+        for (lake, lat, lon) in [
+            ("the IJsselmeer", 52.80, 5.30),
+            ("the Markermeer", 52.55, 5.25),
+        ] {
+            for year in [1526.0, 1929.0, 1991.0, TODAY_CE] {
+                assert!(water(lat, lon, year), "{lake} in {year}");
+            }
+        }
+        for (work, lat, lon, built) in [
+            ("the Afsluitdijk", 53.0039, 5.1744, 1932.0),
+            ("the Houtribdijk", 52.6200, 5.4289, 1975.0),
+            ("the Marker Wadden", 52.5783, 5.3944, 2018.0),
+        ] {
+            assert!(water(lat, lon, built - 1.0), "{work} before {built}");
+            assert!(!water(lat, lon, TODAY_CE), "{work} today");
+        }
+    }
+
     /// Cities that filled their harbours draw today's shore from OpenStreetMap: the coast mask
     /// filled in Victoria Harbour, the Charles River basin and Mumbai's Back Bay, and drowned
     /// Chek Lap Kok, Logan Airport and Haneda's fill under the sea.

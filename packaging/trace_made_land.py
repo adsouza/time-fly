@@ -222,17 +222,18 @@ def trace(area, harbours_path):
 
 
 COMMENT = (
-    "Made land: ground filled out of a harbour, drawn as water before made_ce (the year the fill "
-    "reached the outline's seaward edge). Rings are [lat, lon] degrees, their seaward side drawn "
-    "out past today's shore; traced along the streets that marked each old shore (OpenStreetMap "
-    f"via Overture Maps {RELEASE}; ODbL 1.0, see data/README.md \"Made land\") and clipped to "
-    f"today's shore {REACH_M:.0f} m out by packaging/trace_made_land.py. Read by "
-    "timefly_core::hydrology::made_land."
+    "Made land: ground filled out of a harbour or drained out of the sea, drawn as water before "
+    "made_ce (the year the fill reached the outline's seaward edge, or the polder fell dry). Rings "
+    "are [lat, lon] degrees, their seaward side drawn out past today's shore (OpenStreetMap via "
+    f"Overture Maps {RELEASE}; ODbL 1.0, see data/README.md \"Made land\"): harbour fill traced "
+    "along the streets that marked each old shore and clipped to today's shore "
+    f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
+    "less water by packaging/trace_polders.py. Read by timefly_core::hydrology::made_land."
 )
 
 
-def main(harbours_path, out_path):
-    pieces = [p for area in AREAS for p in trace(area, harbours_path)]
+def write(out_path, pieces):
+    """Writes `pieces` as the made land table, one piece to a few lines."""
     lines = ["{", f"  \"comment\": {json.dumps(COMMENT)},", "  \"pieces\": ["]
     for k, p in enumerate(pieces):
         ring = ", ".join(f"[{a:.6f}, {b:.6f}]" for a, b in p["ring"])
@@ -244,6 +245,15 @@ def main(harbours_path, out_path):
     lines += ["  ]", "}"]
     with open(out_path, "w") as f:
         f.write("\n".join(lines) + "\n")
+
+
+def main(harbours_path, out_path):
+    """Traces AREAS' pieces, keeping the table's other pieces (packaging/trace_polders.py's)."""
+    pieces = [p for area in AREAS for p in trace(area, harbours_path)]
+    ours = {p["id"] for p in pieces}
+    with open(out_path) as f:
+        others = [p for p in json.load(f)["pieces"] if p["id"] not in ours]
+    write(out_path, pieces + others)
 
 
 if __name__ == "__main__":

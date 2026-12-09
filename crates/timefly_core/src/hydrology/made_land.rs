@@ -1,5 +1,6 @@
-//! Made land: ground a city filled out of its harbour, water before the year it was made
-//! (2026-12-09, the owner: the shore of New York harbour was today's at every stop).
+//! Made land: ground a city filled out of its harbour, or a polder drained out of the sea, water
+//! before the year it was made (2026-12-09, the owner: the shore of New York harbour was today's
+//! at every stop; then harbours and big reclamations, starting with the Zuiderzee polders).
 //!
 //! **Why.** The survey's shore ([`coastmask`](super::coastmask), OpenStreetMap's inside the
 //! harbour boxes) is today's. Lower Manhattan's East River shore ran along Pearl Street until
@@ -16,7 +17,13 @@
 //! the survey's water over the made ground as it floods any channel the DEM reads as ground.
 //! Pieces may nest (Water Street's inside Front Street's); each counts on its own.
 //!
-//! The outlines are traced by hand from the sources each names.
+//! The Zuiderzee polders (the Wieringermeer 1930, the Noordoostpolder 1942, East Flevoland 1957,
+//! South Flevoland 1968) are pieces too: the coast mask holds the IJsselmeer as land, so before
+//! its year a polder is the survey's water and floods to sea level over its ground 3 to 5 m below
+//! it. Urk, an island until 1939, is cut out of the Noordoostpolder.
+//!
+//! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
+//! harbour fill, `packaging/trace_polders.py` for the polders).
 
 use std::sync::OnceLock;
 
