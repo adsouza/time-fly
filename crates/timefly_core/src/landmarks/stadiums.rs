@@ -10,7 +10,9 @@
 //! A stadium that a named landmark already stands on or beside (the Colosseum, Wembley, the
 //! Maracanã) is left to the landmark ([`covered_by`]), so that ground never holds both.
 
-use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, Stage, State};
+use super::table::{
+    self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State,
+};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
@@ -195,6 +197,7 @@ pub fn entry(r: &Row) -> Entry {
         rect: r.rect.map(|s| s * FORECOURT_SCALE),
         yaw_deg: r.yaw_deg,
         sources: r.sources.clone(),
+        ground: PrecinctGround::Open,
     });
     Entry {
         id: format!("stadium-{}", r.id),
@@ -204,7 +207,10 @@ pub fn entry(r: &Row) -> Entry {
         category: "stadium".into(),
         anchor: r.anchor,
         yaw_deg: r.yaw_deg,
-        footprint: Footprint { rect: r.rect },
+        footprint: Footprint {
+            rect: r.rect,
+            clear_m: None,
+        },
         ground: Ground {
             kind: GroundKind::Pad,
             shoulder_m: SHOULDER_M,
@@ -215,6 +221,7 @@ pub fn entry(r: &Row) -> Entry {
         stages,
         part_of: None,
         precinct,
+        relief: None,
     }
 }
 

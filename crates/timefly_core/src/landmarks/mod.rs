@@ -11,7 +11,8 @@ pub mod stadiums;
 pub mod table;
 
 pub use table::{
-    Entry, Footprint, Ground, GroundKind, Kind, Precinct, Stage, State, Table, TableError,
+    Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State, Table,
+    TableError,
 };
 
 use crate::deep_time::YearsBp;
@@ -71,9 +72,37 @@ impl Area {
 }
 
 impl Placed {
+    /// Whether the precinct, if any, is left wild ([`table::PrecinctGround::Wild`]): no house
+    /// or field there, but the land's own trees.
+    pub fn wild_precinct(&self) -> bool {
+        self.entry
+            .precinct
+            .as_ref()
+            .is_some_and(|p| p.ground == table::PrecinctGround::Wild)
+    }
+
+    /// North at the anchor, as a unit direction in the region frame: the length axis turned
+    /// back by the entry's yaw.
+    pub fn north(&self) -> DVec2 {
+        let (sin, cos) = self.entry.yaw_deg.to_radians().sin_cos();
+        (self.axis * cos - self.axis.perp() * sin).normalize()
+    }
+
     /// A footprint-relative point `(along, across)` metres in region-local metres.
     pub fn point(&self, along: f64, across: f64) -> DVec2 {
         self.centre + self.axis * along + self.axis.perp() * across
+    }
+
+    /// Half the cleared ground's length and width (m): [`table::Footprint::cleared`].
+    pub fn clear_half(&self) -> DVec2 {
+        DVec2::from(self.entry.footprint.cleared()) / 2.0
+    }
+
+    /// Whether region-local `p` lies on the cleared ground, widened by `margin` metres.
+    pub fn in_clearing(&self, p: DVec2, margin: f64) -> bool {
+        let (d, half) = (p - self.centre, self.clear_half());
+        d.dot(self.axis).abs() <= half.x + margin
+            && d.dot(self.axis.perp()).abs() <= half.y + margin
     }
 
     /// Whether region-local `p` lies inside the footprint, widened by `margin` metres.

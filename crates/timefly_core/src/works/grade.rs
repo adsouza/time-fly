@@ -35,7 +35,53 @@ pub fn grade(grid: &mut RegionGrid) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works);
+    let knobs = relief_knobs(&grid.inner, &works);
+    grid.inner.crater.extend(knobs);
     grid.inner.crater.extend(pads);
+}
+
+/// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
+/// ([`Crater::knob`]), in the region frame. A knob whose inner half reaches a river or open
+/// water is left out, so no rock rises over the water the pass drew.
+pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
+    if step_m(f) > MAX_GRADED_STEP_M {
+        return Vec::new();
+    }
+    works
+        .landmarks()
+        .filter_map(|l| Some((l, l.entry.relief.as_ref()?)))
+        .flat_map(|(l, relief)| {
+            let north = l.north();
+            let east = north.perp();
+            relief
+                .knobs_m
+                .iter()
+                .map(move |&[e, n, top, radius]| (l.centre + east * e + north * n, top, radius))
+        })
+        .filter(|&(at, _, radius)| !wet_within(f, at, radius / 2.0))
+        .map(|(at, top, radius)| {
+            Crater::knob([at.x as f32, at.y as f32], radius as f32, top as f32)
+        })
+        .collect()
+}
+
+/// Whether any texel within `radius` metres of region-local `p` is a river or open water, or
+/// `p` lies off the field.
+fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
+    let step = step_m(f);
+    let reach = (radius / step).ceil() as i64;
+    let Some(centre) = texel(f, p) else {
+        return true;
+    };
+    let n = f.res() as i64;
+    let (row, col) = ((centre as i64) / n, (centre as i64) % n);
+    (-reach..=reach).any(|dr| {
+        (-reach..=reach).any(|dc| {
+            let (r, c) = (row + dr, col + dc);
+            let near = ((dr * dr + dc * dc) as f64).sqrt() * step <= radius + step;
+            near && (0..n).contains(&r) && (0..n).contains(&c) && !dry(f, (r * n + c) as usize)
+        })
+    })
 }
 
 /// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,
@@ -97,6 +143,42 @@ pub fn grade_with(f: &mut Field, works: &Works) {
     for pad in works.landmarks().filter_map(Pad::of) {
         if pad.grid_graded(step) {
             grade_pad(f, &pad, step);
+        }
+    }
+    for area in works
+        .landmarks()
+        .filter(|l| l.wild_precinct())
+        .filter_map(|l| l.precinct)
+    {
+        leave_wild(f, &area, step);
+    }
+}
+
+/// Clears the land use (fields, pasture, built ground and felled clearing) from every texel
+/// within a texel of a wild precinct ([`crate::landmarks::table::PrecinctGround::Wild`]), so
+/// neither the painted fields nor the plants' clearing reach into it and the land's own cover
+/// stands there. Unknown land use stays unknown.
+pub fn leave_wild(f: &mut Field, area: &crate::landmarks::Area, step: f64) {
+    let n = f.res() as usize;
+    let reach = area.half.length() + step;
+    let size = f.size_m;
+    let idx = |v: f64| ((v + size / 2.0) / step).clamp(0.0, (n - 1) as f64) as usize;
+    let (lo, hi) = (area.centre - reach, area.centre + reach);
+    let widened = crate::landmarks::Area {
+        half: area.half + step,
+        ..*area
+    };
+    for row in idx(lo.y)..=idx(hi.y) {
+        for col in idx(lo.x)..=idx(hi.x) {
+            let (x, z) = f.local_of(row as u32, col as u32);
+            if !widened.contains(DVec2::new(x, z)) {
+                continue;
+            }
+            for share in &mut f.landuse_mut()[row * n + col] {
+                if *share != crate::region::grid::LANDUSE_UNKNOWN {
+                    *share = 0;
+                }
+            }
         }
     }
 }
