@@ -52,6 +52,11 @@ fn the_validator_refuses_bad_tables() {
             "tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)",
         ),
         (
+            "\"shoulder_m\": 0.0,\n        \"height_m\": 0.0",
+            "\"shoulder_m\": 0.0",
+            "fixed ground needs its height",
+        ),
+        (
             "\"id\": \"giza-khafre\"",
             "\"id\": \"giza-khufu\"",
             "duplicate id",
