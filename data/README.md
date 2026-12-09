@@ -507,7 +507,13 @@ pass breaches a closed basin that lies on the reservoir instead of filling it (L
 era) in 21,833 cells and occupies 33,004 bytes.
 
 `reservoir_lakes.json` lists reservoirs drawn as lakes from their fill year (M6 Task 20: Lake
-Nasser). `cd tools/bake && uv run timefly-bake reservoir-lakes --zip <GDW_v1_0_shp.zip> --out
+Nasser; Task 21: every other Global Dam Watch reservoir of 100 km² or more that is not a
+natural lake a dam regulates, 366 of them). `python3 -I tools/dev/reservoir_table.py --zip
+<GDW_v1_0_shp.zip> --dem <tiles> --fetch` writes the Task 21 rows after Nasser's: it fetches the ~1,200 Copernicus
+GLO-90 tiles the outlines touch (about 5 GB, from `copernicus-dem-90m.s3.amazonaws.com`), takes
+each level from the elevation most cells inside the outline share (the DEM flattens water) or,
+where none holds 40%, the lower quartile along the shore, and keeps its exclusion and fill-year
+tables in the script (plan B9). `cd tools/bake && uv run timefly-bake reservoir-lakes --zip <GDW_v1_0_shp.zip> --out
 ../../data/hydrology/reservoir_lakes.bin` rasterises their Global Dam Watch v1.0 outlines (CC BY
 4.0; figshare file 47913754, about 70 MB, read in place) onto the lake map's grid and format,
 with each one's table level. Beside landmarks, the boxes under a reservoir's `shores` take the
@@ -516,7 +522,7 @@ shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --de
 `copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
 DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
 shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
-bytes.
+bytes. The 367 outlines occupy 40,180 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
