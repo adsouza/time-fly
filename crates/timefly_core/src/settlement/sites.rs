@@ -9,7 +9,7 @@ use super::styles::{style_at, style_for_culture};
 use super::{
     Climate, DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Style, Tier,
 };
-use crate::deep_time::YearsBp;
+use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
 use crate::landuse::LandUseSample;
@@ -383,6 +383,8 @@ pub fn decide_cell(
         platform_top_m,
         setting: setting_at(inputs, RenderDir(here), tier),
         style,
+        // Found by the scan, from its neighbours (SiteScan::step).
+        room_m: None,
     });
     d
 }
@@ -458,6 +460,7 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
         setting: Setting::OPEN,
         style: style_for_culture(&s.culture),
+        room_m: None,
     }
 }
 
@@ -525,13 +528,15 @@ pub struct SiteScan {
 type Decided = (Option<Site>, Option<f64>);
 
 /// A kept lattice site, its layout's radius, and the neighbouring cells within its reach left
-/// to test.
+/// to test; for a site that lays field tracks, the cells out to [`ROOM_REACH_M`] too, and the
+/// nearest neighbour found so far (m).
 #[derive(Clone)]
 struct CrowdCheck {
     site: Site,
     radius: f64,
     neighbours: Vec<LatticeCell>,
     next: usize,
+    nearest_m: Option<f64>,
 }
 
 impl SiteScan {
@@ -590,19 +595,28 @@ impl SiteScan {
     pub fn step(&mut self, inputs: &SiteInputs) -> bool {
         if let Some(mut check) = self.checking.take() {
             let Some(cell) = check.neighbours.get(check.next).copied() else {
-                // No neighbour it gives way to stands near enough: it stays.
-                self.out.push(check.site);
+                // No neighbour it gives way to stands near enough: it stays, with half the way
+                // to its nearest neighbour for its tracks.
+                let mut site = check.site;
+                site.room_m = check.nearest_m.map(|d| 0.5 * d);
+                self.out.push(site);
                 return false;
             };
             check.next += 1;
             let here = check.site.centre.0;
-            if let Some(other) = self.site_of(inputs, &cell)
-                && gives_way(&check.site, &other)
-                && angle_m(here, other.centre.0)
-                    < check.radius + self.radius_of(&cell, &other) + SITE_GAP_M
-            {
-                // Crowded: it stands down.
-                return false;
+            if let Some(other) = self.site_of(inputs, &cell) {
+                let d = angle_m(here, other.centre.0);
+                if let Some(nearest) = check.nearest_m.as_mut() {
+                    *nearest = nearest.min(d);
+                }
+                // Crowding reads only the cells within its own reach, as without tracks.
+                if angle_m(here, cell.dir.0) < check.radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M
+                    && gives_way(&check.site, &other)
+                    && d < check.radius + self.radius_of(&cell, &other) + SITE_GAP_M
+                {
+                    // Crowded: it stands down.
+                    return false;
+                }
             }
             self.checking = Some(check);
             return false;
@@ -622,7 +636,25 @@ impl SiteScan {
             return false;
         };
         let radius = self.radius_of(&cell, &site);
-        let reach = radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M;
+        let crowd = radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M;
+        // A farming site that lays tracks also finds its nearest neighbour within
+        // ROOM_REACH_M (each decided crowding aside, as for crowding, so two neighbours agree
+        // and their tracks keep to their own halves), and never nearer than a documented
+        // site's edge.
+        let tracks = site.farming
+            && site.tier != Tier::Camp
+            && PRESENT_YEAR_CE as f64 - inputs.age().0 < TRACKS_UNTIL_CE;
+        let nearest_m = tracks.then(|| {
+            self.placed
+                .iter()
+                .map(|&(c, r)| 2.0 * (angle_m(site.centre.0, c) - r).max(0.0))
+                .fold(ROOM_REACH_M, f64::min)
+        });
+        let reach = if tracks {
+            crowd.max(ROOM_REACH_M)
+        } else {
+            crowd
+        };
         let around = SiteTile {
             min_m: [x - reach, z - reach],
             size_m: 2.0 * reach,
@@ -636,6 +668,7 @@ impl SiteScan {
             radius,
             neighbours,
             next: 0,
+            nearest_m,
         });
         false
     }
