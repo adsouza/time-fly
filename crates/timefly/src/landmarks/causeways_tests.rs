@@ -1,0 +1,80 @@
+use super::*;
+
+fn entry() -> &'static timefly_core::landmarks::table::Entry {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "mont-saint-michel-causeway")
+        .expect("the causeway entry")
+}
+
+fn stage(year: i32) -> Map<String, Value> {
+    entry()
+        .stages
+        .iter()
+        .find(|s| s.from == year)
+        .expect("a stage from that year")
+        .params
+        .clone()
+}
+
+fn hits(m: &Model, p: Vec3) -> bool {
+    m.colliders
+        .iter()
+        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
+}
+
+#[test]
+fn the_causeway_runs_from_the_mount_to_the_mainland_and_ramps_to_its_ground() {
+    let [l, _] = entry().footprint.rect;
+    for year in [1879, 2014] {
+        let mut p = stage(year);
+        p.insert("approach_end_m".into(), serde_json::json!([0.5, 7.0]));
+        let c = Causeway::from_params(&p).unwrap();
+        let (first, last) = (c.course[0], *c.course.last().unwrap());
+        assert!(f64::from(first.x) <= -l / 2.0 + 20.0 && f64::from(last.x) >= l / 2.0 - 5.0);
+        // Ends on the footprint's centre line, where the shell samples the drawn ground.
+        assert!(last.z.abs() < 1.0, "{last}");
+        assert!((last.y - 7.0).abs() < 1e-3);
+        let m = causeway(&p, Lod::Mid).unwrap();
+        assert!(hits(&m, last - Vec3::Y));
+        assert!(m.colliders.len() < 450, "{}", m.colliders.len());
+    }
+}
+
+#[test]
+fn the_2014_road_crosses_on_a_bridge_of_piles_east_of_the_old_line() {
+    let c = Causeway::from_params(&stage(2014)).unwrap();
+    let (a, b) = c.jetty.unwrap();
+    let length: f32 = c.course[a..=b]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).xz().length())
+        .sum();
+    assert!((700.0..800.0).contains(&length), "{length}");
+    // It bends east (−z at a yaw of 180°) of the straight 1879 road.
+    assert!(c.course.iter().any(|p| p.z < -300.0));
+    // Water flows under the deck: no collider between the piles' tops and the water.
+    let m = causeway(&stage(2014), Lod::Full).unwrap();
+    let mid = c.course[(a + b) / 2];
+    assert!(hits(&m, mid.with_y(mid.y - 0.3)));
+}
+
+#[test]
+fn bad_parameters_make_no_causeway() {
+    use serde_json::json;
+    let with = |f: &dyn Fn(&mut Map<String, Value>)| {
+        let mut p = stage(2014);
+        f(&mut p);
+        causeway(&p, Lod::Far).is_none()
+    };
+    assert!(with(&|p| {
+        p.insert("road".into(), json!("cobbles"));
+    }));
+    assert!(with(&|p| {
+        p.insert("jetty".into(), json!([5, 2]));
+    }));
+    assert!(with(&|p| {
+        p.insert("course_m".into(), json!([[0.0, 0.0, 3.0]]));
+    }));
+    assert!(!with(&|_| {}));
+}

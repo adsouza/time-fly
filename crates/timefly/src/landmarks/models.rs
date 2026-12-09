@@ -218,6 +218,9 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "setback_tower" => super::towers::setback_tower(params, lod),
         "shell_house" => super::shells::shell_house(params, lod),
         "park" => super::park::park(params, lod),
+        "lattice_tower" => super::lattice::lattice_tower(params, lod),
+        "abbey_mount" => super::abbey::abbey_mount(params, lod),
+        "causeway" => super::causeways::causeway(params, lod),
         _ => None,
     }
 }
