@@ -117,20 +117,26 @@ const GLASS_ROUGHNESS: f32 = 0.12;
 // The value of `opening`'s x on glass.
 const GLASS_CODE: f32 = 2.0;
 // The block tier's facades (a wall entry's `look.means` w, `Facade`): windows, and glass
-// curtain walls on buildings at least this tall (m; the skyline's towers); how much of a
-// curtain wall and of a block of flats' wall is glass, which the pattern fades to as its floors
-// shrink under a few pixels; and how far a building's brick or panels shift in hue (red to
-// brown to buff, or blue-grey steel to bronze), one building to the next.
+// curtain walls on buildings at least this tall (m; the skyline's towers); and how far a
+// building's brick or panels shift in hue (red to brown to buff, or blue-grey steel to bronze),
+// one building to the next.
 const FACADE_WINDOWS: u32 = 1u;
 const FACADE_GLAZED: u32 = 2u;
 const FACADE_TOWER_M: f32 = 45.0;
-const CURTAIN_GLASS_SHARE: f32 = 0.7;
-const FLATS_GLASS_SHARE: f32 = 0.22;
 const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.0, 1.0, 1.0),
     vec3<f32>(0.78, 0.74, 0.74),
     vec3<f32>(1.28, 1.22, 1.08),
     vec3<f32>(1.1, 0.92, 0.84),
+);
+
+// The block tier's tower glass, building by building: blue-grey, green, silver and bronze
+// (multiplying GLASS, then lightened by up to about three times for the more reflective).
+const TOWER_GLASS_TINTS: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
+    vec3<f32>(1.0, 1.0, 1.15),
+    vec3<f32>(0.8, 1.2, 1.05),
+    vec3<f32>(1.9, 1.55, 1.35),
+    vec3<f32>(1.5, 1.05, 0.65),
 );
 
 // Weathering on walls: the tone wanders by up to this share over a few metres, and the foot of
@@ -260,6 +266,53 @@ fn glass(p: vec2<f32>, seed: u32) -> vec3<f32> {
     let hue = unit(seed ^ 0x165667b1u);
     let tint = mix(vec3<f32>(0.85, 1.0, 1.15), vec3<f32>(1.2, 1.0, 0.8), hue);
     return GLASS * tint * (1.0 + (pane * 2.0 - 1.0) * GLASS_VARY);
+}
+
+// The share of [x - w/2, x + w/2] lying in [lo, hi) of each period `period` (lo < hi <= period):
+// a band pattern box-filtered over a pixel `w` wide.
+fn filtered_band(x: f32, w: f32, period: f32, lo: f32, hi: f32) -> f32 {
+    let a = band_integral(x - 0.5 * w, period, lo, hi);
+    let b = band_integral(x + 0.5 * w, period, lo, hi);
+    return clamp((b - a) / w, 0.0, 1.0);
+}
+
+// How much of [0, x) lies in [lo, hi) of each period.
+fn band_integral(x: f32, period: f32, lo: f32, hi: f32) -> f32 {
+    let k = floor(x / period);
+    let r = x - k * period;
+    return k * (hi - lo) + clamp(r - lo, 0.0, hi - lo);
+}
+
+// The block tier's curtain wall at `p` (as `curtain`), box-filtered over footprint `w`: the
+// glass's share, between the floors' spandrels and slabs and the mullions.
+fn curtain_cover(p: vec2<f32>, half: f32, w: vec2<f32>) -> f32 {
+    let across = p.x + half + 0.5 * MULLION;
+    let mullion = filtered_band(across, w.x, MULLION_PITCH, 0.0, MULLION);
+    let up = p.y - CURTAIN_LOBBY_M;
+    let floors = filtered_band(up, w.y, CURTAIN_FLOOR_M, CURTAIN_SPANDREL, CURTAIN_FLOOR_M - CURTAIN_SLAB);
+    let lobby = filtered_band(p.y, w.y, 1e6, 0.15, CURTAIN_LOBBY_M - 0.5);
+    return (1.0 - mullion) * (floors + lobby);
+}
+
+// The block tier's flats at `p` (as `flats`), box-filtered over footprint `w`: the windows'
+// share, a window to each room on every floor.
+fn flats_cover(p: vec2<f32>, half: f32, w: vec2<f32>) -> f32 {
+    let cells = floor(2.0 * half / FLATS_PITCH);
+    let x0 = -0.5 * cells * FLATS_PITCH;
+    let margin = 0.5 * (FLATS_PITCH - FLATS_WINDOW.x);
+    let across = filtered_band(p.x - x0, w.x, FLATS_PITCH, margin, FLATS_PITCH - margin);
+    let up = filtered_band(p.y, w.y, FLATS_FLOOR_M, FLATS_SILL, FLATS_SILL + FLATS_WINDOW.y);
+    let inside = select(0.0, 1.0, cells >= 1.0 && abs(p.x) < -x0);
+    return across * up * inside;
+}
+
+// A building's glass on the block tier, one colour for the whole building: a tower's from
+// dark blue-grey to green, silver or bronze; a block of flats' windows dark.
+fn tower_glass(seed: u32, tower: bool) -> vec3<f32> {
+    let kind = pcg(seed ^ 0x3c6ef372u) & 3u;
+    let lift = mix(1.0, 3.2, unit(seed ^ 0x1b873593u));
+    let tint = TOWER_GLASS_TINTS[kind];
+    return select(GLASS, GLASS * tint * lift, tower);
 }
 
 fn pcg(v: u32) -> u32 {
@@ -464,7 +517,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let hue = select(
         vec3<f32>(1.0),
         FACADE_HUES[pcg(seed ^ 0x2545f491u) & 3u],
-        facade > 0u && u32(in.part.x) == 0u,
+        facade > 0u && (u32(in.part.x) == 0u || block),
     );
     var albedo = select(
         select(texel * surface.yzw * jitter * weather * hue, opening_colour, painted),
@@ -473,22 +526,22 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     );
     let pixel = length(fwidth(in.face_m));
     // The block tier's sides take the wall's colour, not the roof's, and a facade material's
-    // its windows or glass, fading to their mean as the floors shrink under a few pixels.
+    // its windows or glass. The pattern is box-filtered over the pixel's footprint
+    // (`filtered_band`), so floors and mullions show while they span a pixel or two and blend
+    // to their glass share beyond, with no shimmer and no flat fade.
+    var block_glass = 0.0;
     if block && abs(face.y) < 0.5 {
         albedo = look.means[material * 2u].rgb * jitter * hue;
         if facade > 0u {
             let tower = facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
-            let pane = select(
-                flats(in.face_m, in.openings.y, in.openings.z),
-                curtain(in.face_m, in.openings.y, in.openings.z),
+            let w = max(fwidth(in.face_m), vec2<f32>(1e-3));
+            let cover = select(
+                flats_cover(in.face_m, in.openings.y, w),
+                curtain_cover(in.face_m, in.openings.y, w),
                 tower,
             );
-            let glass_colour = glass(in.face_m, seed);
-            let near = select(albedo, glass_colour, pane.x > 1.5);
-            let share = select(FLATS_GLASS_SHARE, CURTAIN_GLASS_SHARE, tower);
-            let far = mix(albedo, GLASS, share);
-            let floor_m = select(FLATS_FLOOR_M, CURTAIN_FLOOR_M, tower);
-            albedo = mix(near, far, smoothstep(0.12, 0.4, pixel / floor_m));
+            albedo = mix(albedo, tower_glass(seed, tower), cover);
+            block_glass = cover * select(0.5, 1.0, tower);
         }
     }
     // Surface layers: baked brick, whitewash and stone.
@@ -498,7 +551,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
     }
     let normal = select(bent, face, block || painted);
-    let roughness = select(select(nr.w, 0.95, block || painted), GLASS_ROUGHNESS, glazed);
+    let roughness = mix(
+        select(select(nr.w, 0.95, block || painted), GLASS_ROUGHNESS, glazed),
+        GLASS_ROUGHNESS,
+        block_glass,
+    );
 
     var mesh: VertexOutput;
     mesh.position = in.position;

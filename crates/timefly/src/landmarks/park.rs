@@ -32,9 +32,13 @@ const MEADOW: [u8; 3] = [104, 150, 70];
 const CROWN: [u8; 3] = [58, 92, 46];
 /// Trunks.
 const TRUNK: [u8; 3] = [72, 58, 46];
-/// How high (m) the water and the meadows lie over the pad.
-const WATER_Y: f32 = 0.12;
-const MEADOW_Y: f32 = 0.06;
+/// How high (m) the water and the meadows lie over the pad, and how far (m) their sides, the
+/// rims and the trunks reach down under it. The terrain draws a relief of up to about 1.2 m on
+/// smooth ground near the camera (`terrain_cdlod.wesl`'s `DETAIL_SOFT_M`, summed) and none far
+/// off, so water laid just over the pad showed from 2.5 km and was buried at 600 m.
+const WATER_Y: f32 = 1.8;
+const MEADOW_Y: f32 = 1.5;
+const SINK_M: f32 = 2.0;
 /// A reservoir's rim: its height (m) over the water and its width.
 const RIM_M: [f32; 2] = [1.2, 3.0];
 /// The sides of an oval.
@@ -161,20 +165,20 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         let power = if square > 0.5 { 8.0 } else { 2.0 };
         let ring = outline(centre, h, turn, power);
         flat(m.part(WATER), &ring, WATER_Y);
-        band(m.part(WATER), &ring, 0.0, WATER_Y);
+        band(m.part(WATER), &ring, -SINK_M, WATER_Y);
         if square > 0.5 && lod != Lod::Far {
             let outer = outline(centre, h + RIM_M[1], turn, power);
             let rim = m.part(RIM);
-            band(rim, &outer, 0.0, RIM_M[0]);
+            let top = WATER_Y + RIM_M[0];
+            band(rim, &outer, -SINK_M, top);
             // The rim's top, a ring of quads between the water's edge and the outer wall.
             let n = ring.len();
             for k in 0..n {
                 let j = (k + 1) % n;
-                let p =
-                    [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, RIM_M[0], p.y));
+                let p = [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, top, p.y));
                 rim.add(&p, &[[0, 1, 2], [0, 2, 3]]);
             }
-            band(rim, &ring, RIM_M[0], WATER_Y);
+            band(rim, &ring, top, WATER_Y);
         }
         wet.push((centre, h + WATER_CLEAR_M, turn));
     }
@@ -182,6 +186,7 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         for &[x, z, l, w] in &lawns {
             let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
             flat(m.part(MEADOW), &ring, MEADOW_Y);
+            band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
         }
     }
     let dry = |p: Vec2| {
@@ -259,8 +264,8 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         if lod == Lod::Full {
             let top = TRUNK_M + 0.3 * r;
             m.part(TRUNK).cuboid(
-                Vec3::new(p.x, top / 2.0, p.y),
-                Vec3::new(0.6, top, 0.6),
+                Vec3::new(p.x, (top - SINK_M) / 2.0, p.y),
+                Vec3::new(0.6, top + SINK_M, 0.6),
                 Quat::IDENTITY,
             );
         }
@@ -300,7 +305,7 @@ mod tests {
         for t in &tris {
             for p in t {
                 assert!(p.x.abs() <= 2050.0 && p.z.abs() <= 415.0, "{p:?}");
-                assert!(p.y >= 0.0 && p.y < 20.0, "{p:?}");
+                assert!(p.y >= -SINK_M && p.y < 20.0, "{p:?}");
             }
         }
         let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
