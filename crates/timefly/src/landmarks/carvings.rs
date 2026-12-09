@@ -1,11 +1,16 @@
-//! Carvings in rock faces (landmark plan D5, Task 17): figures cut into a cliff's niches.
+//! Carvings in rock faces (landmark plan D5, Task 17): figures cut into a cliff's niches, and
+//! heads carved out of a mountain's crag.
 //!
 //! - `cliff_niches`: the Bamiyan Buddhas. Two standing figures in tall arched niches cut into
 //!   the valley's conglomerate cliff, its face pocked with the monks' caves. Each niche is
 //!   uncut, holds its figure with its face (the upper face a wooden mask, long lost), without
 //!   it, or stands empty over the rubble of 2001.
+//! - `summit_heads`: Mount Rushmore. Rounded granite knobs crowded into a massif, the biggest
+//!   cut at its front into an escarpment whose flat middle holds heads at their stage of
+//!   carving (from a roughed-out mass to the finished face, in relief and shaded in their own
+//!   hollows so they read in any light), over the talus of the rock blasted off it.
 //!
-//! The terrain grid (293 m texels) cannot hold a cliff, so it is drawn in the
+//! The terrain grid (293 m texels) cannot hold a cliff or a crag, so each is drawn in the
 //! model, as Abu Simbel's hill is. Model space as [`super::models`]: `+x` along the face (the
 //! entry's yaw), the face looking `-z` or `+z` (`face`), `+y` up from the model's base; `z = 0`
 //! is the face's foot.
@@ -30,11 +35,25 @@ const RUBBLE: [u8; 3] = [150, 128, 104];
 const CARMINE: [u8; 3] = [150, 52, 42];
 const LAPIS: [u8; 3] = [72, 88, 128];
 const WORN: [u8; 3] = [158, 120, 96];
+/// Mount Rushmore's granite: weathered (dark in its cracks, pale on its humps), fresh-cut on
+/// the escarpment and the heads (pale on their humps, shaded in their hollows), and the talus
+/// blasted off it; scrub and pines rooted on its ledges.
+const GRANITE_DARK: [u8; 3] = [112, 108, 100];
+const GRANITE: [u8; 3] = [150, 145, 136];
+const GRANITE_LIGHT: [u8; 3] = [176, 170, 158];
+const CUT_GRANITE: [u8; 3] = [208, 201, 188];
+const HEAD_LIGHT: [u8; 3] = [232, 226, 214];
+const HEAD_SHADOW: [u8; 3] = [104, 99, 92];
+const TALUS: [u8; 3] = [190, 184, 172];
+const SCRUB: [u8; 3] = [104, 106, 82];
+const PINES: [u8; 3] = [62, 76, 54];
 
 /// The cliff's and the crag's tops fall over this share of their length at each end.
 const END_RAMP: f32 = 0.18;
 /// How far (m) apart the cliff's and the crag's colliders are along the face.
 const COLLIDER_STEP_M: f32 = 30.0;
+/// The mountain's colliders are cells this wide (m).
+const MOUNTAIN_CELL_M: f32 = 32.0;
 
 fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
     params
@@ -594,6 +613,716 @@ fn caves(m: &mut Model, cliff: &Cliff, to: &dyn Fn(Vec3) -> Vec3) {
         face(b, &quad.map(to), to(Vec3::Z) - to(Vec3::ZERO));
         placed += 1;
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mount Rushmore: heads carved from a granite massif.
+
+/// One head: where along the face its middle stands, its chin's height, its face's height
+/// (chin to crown), its turn (degrees, positive toward `+x`), how far the face is cut back
+/// round it (m), how far its carving has gone (0 untouched, under 0.5 roughed out, 1
+/// finished), and whether it is bearded.
+struct Head {
+    x: f32,
+    chin: f32,
+    size: f32,
+    turn: f32,
+    recess: f32,
+    carved: f32,
+    beard: bool,
+}
+
+impl Head {
+    /// The skull's half-width.
+    fn half(&self) -> f32 {
+        0.36 * self.size
+    }
+}
+
+/// A rounded granite knob: its middle, its half-reach along `x` and `z`, its top's height
+/// over the base, and how gently its foot runs out (1 a steep-sided dome, 3 a broad hill).
+#[derive(Clone, Copy, Debug)]
+struct Knob {
+    x: f32,
+    z: f32,
+    ax: f32,
+    az: f32,
+    top: f32,
+    spread: f32,
+}
+
+/// The mountain: rounded granite knobs crowded together, the biggest cut at its front into an
+/// escarpment leaning back over a steep rock slope and a fan of talus. The escarpment runs flat
+/// across the carving and swings out at either side until it leaves the rock, so the knobs
+/// beyond keep their own shapes.
+struct Massif {
+    /// The grid's half-length along the face, and its reach behind and in front of the face.
+    half: f32,
+    back: f32,
+    front: f32,
+    /// How far under the base the knobs' feet lie.
+    skirt: f32,
+    knobs: Vec<Knob>,
+    /// The broad forested hill the knobs break out of (never cut by the carving).
+    hill: Knob,
+    /// The carved face's half-width (where the escarpment runs flat), and its lean back from the
+    /// vertical (radians).
+    face_half: f32,
+    tilt: f32,
+    /// Each head's middle, half-width and how far the face is cut back round it.
+    recesses: Vec<(f32, f32, f32)>,
+    /// The talus's height against the face's foot, and its half-width there.
+    talus: f32,
+    talus_half: f32,
+    seed: u32,
+}
+
+/// How sharply the escarpment swings out beyond the carving (m: the radius of the bend).
+const BEND_M: f32 = 25.0;
+/// The bumps on the knobs (m), and how wide the clefts where knobs meet are rounded (m).
+const BUMPS_M: f32 = 6.0;
+const BLEND_M: f32 = 14.0;
+/// How far the hill rolls up and down (m).
+const HILL_ROLL_M: f32 = 14.0;
+/// The rock slope under the face's foot falls this much per metre out.
+const SHELF_SLOPE: f32 = 1.2;
+const SHELF_ROUGH_M: f32 = 9.0;
+/// The talus falls this much per metre out (about 37°), and its roughness (m).
+const TALUS_SLOPE: f32 = 0.75;
+const TALUS_ROUGH_M: f32 = 2.0;
+/// How much faster the talus falls to its sides, and behind the face's foot, than out.
+const TALUS_SIDE: f32 = 2.0;
+const TALUS_BEHIND: f32 = 8.0;
+/// A hollow or a hump deeper than this (m), against the ground round it, darkens or lightens
+/// The forest's upper edge (m over the base), wandering 25 m either way.
+const TREELINE_M: f32 = 45.0;
+
+fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+impl Massif {
+    /// Bumps in `[-1, 1]`.
+    fn bumps(&self, x: f32, z: f32) -> f32 {
+        let p = |k: u32| std::f32::consts::PI * wobble(self.seed, k);
+        ((x / 37.0 + p(4)).sin() * (z / 31.0 + p(5)).cos() * 0.45
+            + (x / 17.0 + z / 23.0 + p(6)).sin() * 0.3
+            + (x / 7.0 + p(7)).sin() * (z / 9.0 + p(8)).sin() * 0.25)
+            .clamp(-1.0, 1.0)
+    }
+
+    /// One knob's height at `(x, z)`, unbumped.
+    fn knob(&self, k: &Knob, x: f32, z: f32) -> f32 {
+        let r2 = ((x - k.x) / k.ax).powi(2) + ((z - k.z) / k.az).powi(2);
+        if r2 >= 1.0 {
+            // Under the floor, so the smooth union doesn't lift the ground between knobs.
+            -self.skirt - BLEND_M
+        } else {
+            -self.skirt + (k.top + self.skirt) * (1.0 - r2 * r2).powf(k.spread)
+        }
+    }
+
+    /// The hill's height at `(x, z)`, rolling.
+    fn hill(&self, x: f32, z: f32) -> f32 {
+        let h = self.knob(&self.hill, x, z).max(-self.skirt);
+        let lift = ((h + self.skirt) / 40.0).clamp(0.0, 1.0);
+        h + HILL_ROLL_M * lift * self.bumps(x / 3.0 - 200.0, z / 3.0)
+    }
+
+    /// The knobs' height at `(x, z)`: the highest of them, bumped.
+    fn knobs(&self, x: f32, z: f32) -> f32 {
+        let h = self
+            .knobs
+            .iter()
+            .map(|k| self.knob(k, x, z))
+            .fold(f32::NEG_INFINITY, |a, b| {
+                // A smooth union, so neighbouring knobs meet in rounded clefts.
+                let k = (BLEND_M - (a - b).abs()).max(0.0) / BLEND_M;
+                a.max(b) + k * k * BLEND_M / 4.0
+            })
+            .max(-self.skirt);
+        let lift = ((h + self.skirt) / 40.0).clamp(0.0, 1.0);
+        h + BUMPS_M * lift * self.bumps(x, z)
+    }
+
+    /// Where the face's foot stands along `x`: swung out beyond the carving, cut back round
+    /// each head.
+    fn foot_z(&self, x: f32) -> f32 {
+        let out = (x.abs() - self.face_half).max(0.0);
+        let recess = self
+            .recesses
+            .iter()
+            .map(|&(hx, half, depth)| {
+                depth * (1.0 - smoothstep(0.6 * half, 1.6 * half, (x - hx).abs()))
+            })
+            .fold(0.0, f32::max);
+        out * out / (2.0 * BEND_M) - recess
+    }
+
+    /// Where the face stands at height `y` along `x`.
+    fn face_z(&self, x: f32, y: f32) -> f32 {
+        self.foot_z(x) - y * self.tilt.tan()
+    }
+
+    /// The most rock the carving leaves at `(x, z)`: the escarpment behind the face's foot,
+    /// the steep slope in front of it.
+    fn cap(&self, x: f32, z: f32) -> f32 {
+        let d = z - self.foot_z(x);
+        if d <= 0.0 {
+            -d / self.tilt.tan()
+        } else {
+            // Broken rock, not a plane.
+            -d * SHELF_SLOPE + SHELF_ROUGH_M * (d / 20.0).min(1.0) * self.bumps(x + 900.0, z)
+        }
+    }
+
+    /// The talus heaped against the face's foot.
+    fn talus(&self, x: f32, z: f32) -> f32 {
+        if self.talus <= 0.0 {
+            return f32::NEG_INFINITY;
+        }
+        // A fan: falling gently out from the face, steeply to the sides, and ending at once
+        // behind the face's foot.
+        let half = 0.6 * self.talus_half;
+        let side = TALUS_SIDE * (x.abs() - half).max(0.0);
+        let d = z - self.foot_z(x.clamp(-half, half));
+        let out = d.max(0.0) + TALUS_BEHIND * (-d).max(0.0);
+        let rough = TALUS_ROUGH_M * self.bumps(3.0 * x + 500.0, 3.0 * z);
+        self.talus - TALUS_SLOPE * (side * side + out * out).sqrt() + rough
+    }
+
+    /// The mountain's height at `(x, z)` (`z` out of the face).
+    fn height(&self, x: f32, z: f32) -> f32 {
+        self.knobs(x, z)
+            .min(self.cap(x, z))
+            .max(self.hill(x, z))
+            .max(self.talus(x, z))
+            .max(-self.skirt)
+    }
+
+    /// How high the escarpment reaches along `x` (0 where the knobs never reach the face).
+    fn face_top(&self, x: f32) -> f32 {
+        let above = |y: f32| self.knobs(x, self.face_z(x, y)) - y;
+        if above(0.0) <= 0.0 {
+            return 0.0;
+        }
+        let top = self.knobs.iter().map(|k| k.top).fold(0.0, f32::max) + BUMPS_M;
+        if above(top) > 0.0 {
+            return top;
+        }
+        let (mut lo, mut hi) = (0.0, top);
+        for _ in 0..24 {
+            let mid = (lo + hi) / 2.0;
+            if above(mid) > 0.0 {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    }
+
+    fn valid(&self) -> bool {
+        [self.half, self.back, self.front, self.face_half]
+            .iter()
+            .all(|v| v.is_finite() && *v > 1.0)
+            && self.skirt.is_finite()
+            && self.skirt >= 0.0
+            && self.face_half < self.half * 0.6
+            && (0.0..0.6).contains(&self.tilt)
+            && (1..=24).contains(&self.knobs.len())
+            && self.knobs.iter().chain([&self.hill]).all(|k| {
+                [k.x, k.z, k.ax, k.az, k.top].iter().all(|v| v.is_finite())
+                    && (1.0..=4.0).contains(&k.spread)
+                    && k.ax > 1.0
+                    && k.az > 1.0
+                    && k.top > -self.skirt
+                    && k.x.abs() + k.ax <= self.half + 0.5
+                    && k.z - k.az >= -self.back - 0.5
+                    && k.z + k.az <= self.front + 0.5
+            })
+    }
+}
+
+struct Crag {
+    massif: Massif,
+    heads: Vec<Head>,
+    facing: f32,
+}
+
+impl Crag {
+    fn from_params(params: &Map<String, Value>) -> Option<Crag> {
+        let [half, back, front]: [f32; 3] = floats(params, "massif_m")?.try_into().ok()?;
+        let [face_half, tilt]: [f32; 2] = floats(params, "face_m")?.try_into().ok()?;
+        let knobs: Vec<Knob> = rows(params, "knobs_m", 6)?
+            .iter()
+            .map(|k| Knob {
+                x: k[0],
+                z: k[1],
+                ax: k[2],
+                az: k[3],
+                top: k[4],
+                spread: k[5],
+            })
+            .collect();
+        let [hx, hz, hax, haz, htop, hspread]: [f32; 6] =
+            floats(params, "hill_m")?.try_into().ok()?;
+        let hill = Knob {
+            x: hx,
+            z: hz,
+            ax: hax,
+            az: haz,
+            top: htop,
+            spread: hspread,
+        };
+        let shapes = rows(params, "heads_m", 5)?;
+        let carved = floats(params, "carved")?;
+        let beards: Vec<usize> = match params.get("beard") {
+            None => Vec::new(),
+            Some(v) => v
+                .as_array()?
+                .iter()
+                .map(|i| i.as_u64().map(|i| i as usize))
+                .collect::<Option<_>>()?,
+        };
+        if carved.len() != shapes.len() || shapes.is_empty() || shapes.len() > 6 {
+            return None;
+        }
+        let heads: Vec<Head> = shapes
+            .iter()
+            .zip(&carved)
+            .enumerate()
+            .map(|(i, (s, &c))| Head {
+                x: s[0],
+                chin: s[1],
+                size: s[2],
+                turn: s[3],
+                recess: s[4],
+                carved: c,
+                beard: beards.contains(&i),
+            })
+            .collect();
+        let talus_half = heads
+            .iter()
+            .map(|h| h.x.abs() + h.half())
+            .fold(0.0, f32::max);
+        let massif = Massif {
+            half,
+            back,
+            front,
+            skirt: num(params, "skirt_m").unwrap_or(0.0),
+            knobs,
+            hill,
+            face_half,
+            tilt: tilt.to_radians(),
+            recesses: heads.iter().map(|h| (h.x, h.half(), h.recess)).collect(),
+            talus: num(params, "talus_m").unwrap_or(0.0),
+            talus_half,
+            seed: num(params, "seed").unwrap_or(0.0) as u32,
+        };
+        let m = &massif;
+        let valid = m.valid()
+            && beards.iter().all(|&i| i < heads.len())
+            && m.talus.is_finite()
+            && m.talus >= 0.0
+            && heads.iter().all(|h| {
+                let crown = h.chin + h.size;
+                (0.0..=1.0).contains(&h.carved)
+                    && h.size > 2.0
+                    && h.size < 60.0
+                    && h.chin > m.talus + h.size
+                    && h.x.abs() + h.half() <= m.face_half
+                    && h.turn.abs() <= 60.0
+                    && (0.0..20.0).contains(&h.recess)
+                    // The escarpment stands over each head's crown across its width.
+                    && [-1.0, 0.0, 1.0]
+                        .iter()
+                        .all(|s| m.face_top(h.x + s * h.half()) >= crown + 1.0)
+            });
+        valid.then_some(Crag {
+            massif,
+            heads,
+            facing: facing(params)?,
+        })
+    }
+}
+
+/// The samples along one side of the mountain's grid: close over `fine` (the face), at
+/// `step` elsewhere, both ends included.
+fn spaced(lo: f32, hi: f32, step: f32, fine: (f32, f32, f32)) -> Vec<f32> {
+    let (f0, f1, fstep) = fine;
+    let mut out = vec![lo];
+    let mut x = lo;
+    while x < hi {
+        let s = if x >= f0 - 1e-3 && x < f1 {
+            fstep
+        } else {
+            step
+        };
+        let mut next = (x + s).min(hi);
+        // Land on the fine band's edges.
+        if x < f0 && next > f0 {
+            next = f0;
+        } else if x < f1 && next > f1 {
+            next = f1;
+        }
+        out.push(next);
+        x = next;
+    }
+    out
+}
+
+/// Heads carved from a mountain from the parameters ([module docs](self)).
+pub fn summit_heads(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let crag = Crag::from_params(params)?;
+    let f = crag.facing;
+    let to = move |p: Vec3| Vec3::new(p.x, p.y, p.z * f);
+    let mut m = Model::default();
+    let ms = &crag.massif;
+    mountain(&mut m, ms, lod, &to);
+    for h in crag.heads.iter().filter(|h| h.carved > 0.0) {
+        head(&mut m, ms, h, lod, &to);
+    }
+    mountain_colliders(&mut m, ms, &to);
+    Some(m)
+}
+
+/// The `z` of each of a column's rows, front to back. Across the carving they run down the
+/// slope in front to the face's foot, up the escarpment to its top edge (so the rows follow
+/// the face's edges and never cut across them), then back over the knobs; beyond it they are
+/// evenly spaced, and between the two they blend.
+fn column(ms: &Massif, x: f32, counts: (usize, usize, usize)) -> Vec<f32> {
+    let (n_front, n_face, n_back) = counts;
+    let lo = -ms.back;
+    let n = n_front + n_face + n_back;
+    let even = (0..=n).map(|i| ms.front + (lo - ms.front) * i as f32 / n as f32);
+    let w = 1.0 - smoothstep(ms.face_half + 20.0, ms.face_half + 110.0, x.abs());
+    if w <= 0.0 {
+        return even.collect();
+    }
+    let foot = ms.foot_z(x).clamp(lo + 1.0, ms.front - 1.0);
+    let top = ms.face_top(x);
+    let edge = ms.face_z(x, top).clamp(lo + 1.0, foot);
+    let mut zs: Vec<f32> = (0..n_front)
+        .map(|i| ms.front + (foot - ms.front) * i as f32 / n_front as f32)
+        .collect();
+    zs.extend((0..=n_face).map(|i| {
+        let y = top * i as f32 / n_face as f32;
+        ms.face_z(x, y).clamp(edge, foot)
+    }));
+    zs.extend((1..=n_back).map(|i| edge + (lo - edge) * i as f32 / n_back as f32));
+    zs.iter().zip(even).map(|(a, b)| b + (a - b) * w).collect()
+}
+
+/// The mountain as a grid of heights, each triangle coloured by what covers it: fresh-cut
+/// granite on the escarpment, the talus under it, weathered granite (dark in the cracks,
+/// pale on the humps), and scrub and pines on the gentler ledges.
+fn mountain(m: &mut Model, ms: &Massif, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
+    let (step, counts) = match lod {
+        Lod::Full => (10.0, (40, 24, 90)),
+        Lod::Mid => (20.0, (20, 12, 45)),
+        Lod::Far => (45.0, (8, 6, 18)),
+    };
+    let band = ms.face_half + 30.0;
+    let xs = spaced(-ms.half, ms.half, step, (-band, band, step / 2.0));
+    let grid: Vec<Vec<Vec3>> = xs
+        .iter()
+        .map(|&x| {
+            column(ms, x, counts)
+                .into_iter()
+                .map(|z| Vec3::new(x, ms.height(x, z), z))
+                .collect()
+        })
+        .collect();
+    let palette = [
+        CUT_GRANITE,
+        TALUS,
+        GRANITE_DARK,
+        GRANITE,
+        GRANITE_LIGHT,
+        SCRUB,
+        PINES,
+    ];
+    let mut parts: Vec<Vec<[Vec3; 3]>> = vec![Vec::new(); palette.len()];
+    let floor = -ms.skirt + 0.01;
+    for pair in grid.windows(2) {
+        let (a, b) = (&pair[0], &pair[1]);
+        for k in 0..a.len() - 1 {
+            let q = [a[k], b[k], b[k + 1], a[k + 1]];
+            for t in [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] {
+                let n = (t[1] - t[0]).cross(t[2] - t[0]);
+                if n.length_squared() < 1e-6 || t.iter().all(|p| p.y <= floor) {
+                    continue;
+                }
+                let n = n.normalize();
+                let n = if n.y < 0.0 { -n } else { n };
+                let mid = (t[0] + t[1] + t[2]) / 3.0;
+                parts[cover(ms, mid, n)].push(t);
+            }
+        }
+    }
+    for (colour, tris) in palette.into_iter().zip(parts) {
+        if tris.is_empty() {
+            continue;
+        }
+        let b = m.smooth_part(colour);
+        for t in tris {
+            let mid = (t[0] + t[1] + t[2]) / 3.0;
+            let n = (t[1] - t[0]).cross(t[2] - t[0]);
+            let up = if n.y < 0.0 { -n } else { n };
+            face(b, &t.map(to), to(mid + up) - to(mid));
+        }
+    }
+}
+
+/// Which of the mountain's covers (an index into its palette) a triangle with middle `mid`
+/// and upward normal `n` takes. Every choice reads slow fields over the ground, never the
+/// triangle itself, so neighbouring triangles agree and covers come in patches.
+fn cover(ms: &Massif, mid: Vec3, n: Vec3) -> usize {
+    let (x, z) = (mid.x, mid.z);
+    let rock = ms.knobs(x, z).min(ms.cap(x, z));
+    let talus = ms.talus(x, z);
+    let patch = ms.bumps(0.4 * x + 300.0, 0.4 * z);
+    let clearing = ms.bumps(0.25 * z - 700.0, 0.25 * x);
+    let forest = if clearing > -0.55 { 6 } else { 5 };
+    if talus >= rock.max(ms.hill(x, z)) - 0.1 && talus > -ms.skirt + 0.5 {
+        // Pines root on the talus's old lower reaches.
+        return if mid.y < ms.talus - 40.0 + 15.0 * patch {
+            forest
+        } else {
+            1
+        };
+    }
+    if ms.hill(x, z) >= rock - 0.1 {
+        // The hill is forest, bare only where it is steep.
+        return if n.y > 0.5 { forest } else { 2 };
+    }
+    let carved = z <= ms.foot_z(x) + 0.5 && ms.cap(x, z) < ms.knobs(x, z) - 0.3;
+    if carved && n.y < 0.75 && mid.y > -1.0 {
+        return 0;
+    }
+    // Forest climbs the knobs' lower slopes wherever they aren't too steep, and scrub holds
+    // the gentler tops.
+    if n.y > 0.55 && mid.y < TREELINE_M + 25.0 * patch {
+        return forest;
+    }
+    if n.y > 0.85 && patch > 0.3 {
+        return 5;
+    }
+    // Weathered granite in broad streaks of tone, darker low down where the forest's shade
+    // and the wet stain it.
+    let tone = ms.bumps(0.15 * x - 40.0, 0.6 * mid.y) + 0.012 * (mid.y - TREELINE_M);
+    if tone < -0.35 {
+        2
+    } else if tone > 0.4 {
+        4
+    } else {
+        3
+    }
+}
+
+/// Boxes under the mountain's surface: a grid of cells, each topped between its lowest and
+/// its mean height, and columns behind the carved face.
+fn mountain_colliders(m: &mut Model, ms: &Massif, to: &dyn Fn(Vec3) -> Vec3) {
+    // Cells wide enough that the whole mountain takes a few hundred.
+    let cell = MOUNTAIN_CELL_M.max((2.0 * ms.half * (ms.back + ms.front) / 320.0).sqrt());
+    let nx = ((2.0 * ms.half) / cell).ceil() as usize;
+    let nz = ((ms.back + ms.front) / cell).ceil() as usize;
+    for i in 0..nx {
+        for k in 0..nz {
+            let (x0, z0) = (-ms.half + cell * i as f32, -ms.back + cell * k as f32);
+            let (x1, z1) = ((x0 + cell).min(ms.half), (z0 + cell).min(ms.front));
+            let hs: Vec<f32> = (0..3)
+                .flat_map(|a| {
+                    (0..3).map(move |c| {
+                        (
+                            x0 + (x1 - x0) * a as f32 / 2.0,
+                            z0 + (z1 - z0) * c as f32 / 2.0,
+                        )
+                    })
+                })
+                .map(|(x, z)| ms.height(x, z))
+                .collect();
+            let lo = hs.iter().copied().fold(f32::INFINITY, f32::min);
+            let mean = hs.iter().sum::<f32>() / hs.len() as f32;
+            let top = lo + 0.5 * (mean - lo);
+            if top > -ms.skirt + 1.0 {
+                collide(
+                    m,
+                    Vec3::new(x0, -ms.skirt - 1.0, z0),
+                    Vec3::new(x1, top, z1),
+                    to,
+                );
+            }
+        }
+    }
+    let n = (2.0 * ms.face_half / COLLIDER_STEP_M).ceil() as usize;
+    for i in 0..n {
+        let x0 = -ms.face_half + 2.0 * ms.face_half * i as f32 / n as f32;
+        let x1 = -ms.face_half + 2.0 * ms.face_half * (i + 1) as f32 / n as f32;
+        let xm = (x0 + x1) / 2.0;
+        let crest = ms.face_top(xm);
+        if crest > 1.0 {
+            let front = ms.face_z(xm, crest / 2.0);
+            collide(
+                m,
+                Vec3::new(x0, 0.0, front - MOUNTAIN_CELL_M),
+                Vec3::new(x1, crest, front),
+                to,
+            );
+        }
+    }
+}
+
+/// How far a head stands out of the face at `(u, v)` (`u` across as a share of the skull's
+/// half-width, `v` up from the chin as a share of its height), in shares of its height:
+/// the skull and the jaw as rounded masses with the neck under them, and the face's
+/// features carved `t` of the way (0 a rough mass, 1 finished).
+fn relief(u: f32, v: f32, t: f32, beard: bool) -> f32 {
+    let dome = |cu: f32, cv: f32, ru: f32, rv: f32, depth: f32| {
+        let r2 = ((u - cu) / ru).powi(2) + ((v - cv) / rv).powi(2);
+        depth * (1.0 - r2).max(0.0).sqrt()
+    };
+    let swell = |cu: f32, cv: f32, ru: f32, rv: f32, depth: f32| {
+        let r2 = ((u - cu) / ru).powi(2) + ((v - cv) / rv).powi(2);
+        depth * (1.0 - r2).max(0.0).powi(2)
+    };
+    let bump = |cu: f32, cv: f32, su: f32, sv: f32| {
+        (-((u - cu) / su).powi(2) - ((v - cv) / sv).powi(2)).exp()
+    };
+    let skull = dome(0.0, 0.58, 1.0, 0.5, 0.36);
+    let jaw = dome(0.0, 0.26, 0.66, 0.3, 0.4);
+    // The neck running down into the face, and the rock round the head, so it rises out of
+    // the mountain rather than sitting on it.
+    let neck = dome(0.0, 0.0, 0.6, 0.42, 0.24);
+    let rock = swell(0.0, 0.4, 1.12, 0.9, 0.1);
+    let mass = skull.max(jaw).max(neck).max(rock);
+    if t <= 0.0 {
+        return mass;
+    }
+    // The nose: a wedge from the brow to its tip, standing out more toward the tip.
+    let down = ((0.66 - v) / 0.28).clamp(0.0, 1.0);
+    let nose =
+        0.13 * down * (1.0 - u.abs() / (0.07 + 0.12 * down)).max(0.0) * smoothstep(0.35, 0.41, v);
+    let mut features = nose + 0.07 * bump(0.0, 0.67, 0.6, 0.045)
+        - 0.1 * (bump(-0.33, 0.6, 0.15, 0.06) + bump(0.33, 0.6, 0.15, 0.06))
+        - 0.045 * bump(0.0, 0.27, 0.33, 0.025)
+        + 0.05 * bump(0.0, 0.1, 0.3, 0.07)
+        + 0.035 * (bump(-0.45, 0.47, 0.2, 0.08) + bump(0.45, 0.47, 0.2, 0.08));
+    if beard {
+        features += 0.06 * bump(0.0, 0.14, 0.6, 0.14);
+    }
+    let shaped = mass + t * features * (mass > 0.02) as u8 as f32;
+    shaped.max(0.0)
+}
+
+/// One head as a relief standing out of the face (`u` across, `v` up from the chin), turned
+/// and coloured by its own hollows and humps: pale on the brow, the nose and the cheeks,
+/// shaded in the eyes' sockets, under the brow, the nose and the chin.
+fn head(m: &mut Model, ms: &Massif, h: &Head, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
+    let cell = match lod {
+        Lod::Full => 0.5,
+        Lod::Mid => 1.0,
+        Lod::Far => 2.5,
+    } * h.size
+        / 18.0;
+    let t = ((h.carved - 0.5) / 0.5).clamp(0.0, 1.0) * (h.carved >= 0.5) as u8 as f32;
+    let out = if h.carved < 0.5 { h.carved / 0.5 } else { 1.0 };
+    let w = h.half();
+    let nu = ((2.3 * w) / cell).ceil() as usize;
+    let nv = ((2.0 * h.size) / cell).ceil() as usize;
+    let (sin, cos) = h.turn.to_radians().sin_cos();
+    let mut depth = vec![vec![0.0f32; nv + 1]; nu + 1];
+    let mut pts = vec![vec![Vec3::ZERO; nv + 1]; nu + 1];
+    for (i, (drow, prow)) in depth.iter_mut().zip(pts.iter_mut()).enumerate() {
+        let u = -1.15 + 2.3 * i as f32 / nu as f32;
+        for (k, (d, p)) in drow.iter_mut().zip(prow.iter_mut()).enumerate() {
+            let v = -0.95 + 2.0 * k as f32 / nv as f32;
+            let rough = if t < 1.0 {
+                0.012 * (1.0 - t) * wobble(ms.seed, (i * 977 + k) as u32 + 7)
+            } else {
+                0.0
+            };
+            *d = (out * relief(u, v, t, h.beard) + rough).max(0.0) * h.size;
+            let x = h.x + u * w;
+            let y = h.chin + v * h.size;
+            *p = Vec3::new(x + *d * sin, y, ms.face_z(x, y) + *d * cos);
+        }
+    }
+    // Each point's depth against its neighbours' (blurred over a couple of metres).
+    let r = ((2.0 * h.size / 18.0) / cell).round().max(1.0) as isize;
+    let blurred = |i: usize, k: usize| {
+        let (mut sum, mut n) = (0.0, 0.0);
+        for di in -r..=r {
+            for dk in -r..=r {
+                let (a, b) = (i as isize + di, k as isize + dk);
+                if a >= 0 && b >= 0 && (a as usize) <= nu && (b as usize) <= nv {
+                    sum += depth[a as usize][b as usize];
+                    n += 1.0;
+                }
+            }
+        }
+        sum / n
+    };
+    let shade = 0.012 * h.size;
+    let palette = if t > 0.0 {
+        [HEAD_SHADOW, CUT_GRANITE, HEAD_LIGHT]
+    } else {
+        [GRANITE_DARK, GRANITE_LIGHT, GRANITE_LIGHT]
+    };
+    let mut parts: Vec<Vec<[Vec3; 3]>> = vec![Vec::new(); 3];
+    for i in 0..nu {
+        for k in 0..nv {
+            let ids = [(i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1)];
+            if ids.iter().all(|&(a, b)| depth[a][b] < 0.02 * h.size) {
+                continue;
+            }
+            let q = ids.map(|(a, b)| pts[a][b]);
+            let crease = depth[i][k] - blurred(i, k);
+            // The relief's outline, where it leaves the face, keeps the face's own tone.
+            let rim = ids.iter().any(|&(a, b)| depth[a][b] < 0.03 * h.size);
+            for tri in [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] {
+                let n = (tri[1] - tri[0]).cross(tri[2] - tri[0]);
+                if n.length_squared() < 1e-8 {
+                    continue;
+                }
+                let n = n.normalize();
+                let n = if n.z < 0.0 { -n } else { n };
+                let tone = if rim {
+                    1
+                } else if n.y < -0.35 || crease < -shade {
+                    0
+                } else if crease > shade || n.y > 0.55 {
+                    2
+                } else {
+                    1
+                };
+                parts[tone].push(tri);
+            }
+        }
+    }
+    for (colour, tris) in palette.into_iter().zip(parts) {
+        if tris.is_empty() {
+            continue;
+        }
+        let b = m.smooth_part(colour);
+        for tri in tris {
+            let mid = (tri[0] + tri[1] + tri[2]) / 3.0;
+            let n = (tri[1] - tri[0]).cross(tri[2] - tri[0]);
+            let out = if n.z < 0.0 { -n } else { n };
+            face(b, &tri.map(to), to(mid + out) - to(mid));
+        }
+    }
+    let lo = Vec3::new(h.x - w, h.chin - 0.3 * h.size, 0.0);
+    let hi = Vec3::new(h.x + w, h.chin + h.size, 0.0);
+    let back = ms.face_z(h.x, h.chin);
+    collide(
+        m,
+        Vec3::new(lo.x, lo.y, back - 4.0),
+        Vec3::new(hi.x, hi.y, back + 0.4 * h.size),
+        to,
+    );
 }
 
 #[cfg(test)]
