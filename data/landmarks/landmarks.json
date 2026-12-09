@@ -3669,6 +3669,14 @@
       "footprint": {
         "rect": [842, 962]
       },
+      "precinct": {
+        "anchor": [43.878944, -103.458921],
+        "rect": [1142.0, 1262.0],
+        "yaw_deg": 19.0,
+        "sources": [
+          "Schematic: the footprint with 150 m of margin all round, so no painted field reaches under the mountain's foot where the clearing's edge swings in (Tony, 2026-12-09: cropland showed partly under the mountain); the slopes round the carving are Black Hills pine forest and park land, not farmland"
+        ]
+      },
       "ground": {
         "kind": "fixed",
         "shoulder_m": 0.0,
