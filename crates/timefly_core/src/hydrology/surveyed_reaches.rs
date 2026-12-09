@@ -1,0 +1,282 @@
+//! Surveyed river reaches: a river's real channel through a landmark city, in place of the
+//! mapped course there (2026-12-09, the owner: the Seine ran south-east of the Eiffel Tower).
+//!
+//! **Why.** Today's courses are Natural Earth's (simplified to 1 km) and HydroRIVERS' 15″
+//! lines; either strays hundreds of metres off the channel, and the region then moves a
+//! course line onto the coarse terrain's valley floor, up to
+//! [`COURSE_CORRIDOR_M`](super::params::COURSE_CORRIDOR_M) off. Away from landmarks that is
+//! out of sight; past the Eiffel Tower the river ran on the wrong side of it.
+//!
+//! **The rule.** `data/hydrology/surveyed_reaches.json` holds, per reach, a box (`[west,
+//! south, east, north]` degrees) and a surveyed centreline across it (`[lat, lon]`, upstream
+//! first, from one edge of the box to another). A course of today's tables (both the hybrid
+//! and the historical baseline) whose polyline passes within [`SPLICE_REACH_M`] of both of
+//! the reach's ends, the first end's nearest point before the second's, takes the reach in
+//! place of its stretch between those two points ([`splice`]): the pass burns it, anchors its
+//! nodes on it and the regions follow it. Inside a box the region keeps a course line where
+//! it lies ([`holds`]): it does not move it onto the terrain's valley floor.
+//!
+//! The survey is a separate database (OpenStreetMap, ODbL), joined to the tables only here,
+//! as they are read. A reach moves its course by far less than a lattice spacing, so the
+//! ridged steps and course floors baked from the table (stamped with its text's hash) still
+//! hold.
+
+use std::sync::OnceLock;
+
+use bevy_math::DVec3;
+use serde::Deserialize;
+
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+
+/// The shipped reaches' JSON.
+pub const SURVEYED_REACHES_JSON: &str =
+    include_str!("../../../../data/hydrology/surveyed_reaches.json");
+
+/// A course takes a reach when it passes this close (m) to both of the reach's ends: a
+/// Natural Earth course's vertices lie up to a few kilometres apart, and its chords cut the
+/// bends by up to about 2 km.
+pub const SPLICE_REACH_M: f64 = 2_500.0;
+
+const METRES_PER_DEG: f64 = 111_195.0;
+
+/// One surveyed reach.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Reach {
+    pub id: String,
+    pub name: String,
+    /// `[west, south, east, north]` degrees.
+    pub bbox: [f64; 4],
+    pub source: String,
+    /// `[lat, lon]` degrees, upstream first.
+    pub points: Vec<[f64; 2]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Table {
+    #[allow(dead_code)]
+    comment: String,
+    reaches: Vec<Reach>,
+}
+
+impl Reach {
+    /// Whether `(lat, lon)` lies in the box.
+    pub fn contains(&self, lat: f64, lon: f64) -> bool {
+        let [w, s, e, n] = self.bbox;
+        (w..=e).contains(&lon) && (s..=n).contains(&lat)
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let [w, s, e, n] = self.bbox;
+        if !(w < e && s < n && (-180.0..=180.0).contains(&w) && (-90.0..=90.0).contains(&s)) {
+            return Err(format!("{}: a bad box", self.id));
+        }
+        if self.points.len() < 2 || self.source.trim().is_empty() {
+            return Err(format!("{}: needs two points and a source", self.id));
+        }
+        // Every point in the box (a little rounding at its edges allowed).
+        if let Some(p) = self
+            .points
+            .iter()
+            .find(|[lat, lon]| !self.widened(1e-4).contains(*lat, *lon))
+        {
+            return Err(format!("{}: {p:?} lies outside the box", self.id));
+        }
+        Ok(())
+    }
+
+    fn widened(&self, by: f64) -> Reach {
+        let [w, s, e, n] = self.bbox;
+        Reach {
+            bbox: [w - by, s - by, e + by, n + by],
+            ..self.clone()
+        }
+    }
+}
+
+/// Parses `{ "comment", "reaches": [{ "id", "name", "bbox", "source", "points" }] }`.
+pub fn parse(json: &str) -> Result<Vec<Reach>, String> {
+    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    for r in &t.reaches {
+        r.check()?;
+    }
+    Ok(t.reaches)
+}
+
+/// The shipped reaches, parsed once. Their tests guarantee they parse.
+pub fn shipped() -> &'static [Reach] {
+    static REACHES: OnceLock<Vec<Reach>> = OnceLock::new();
+    REACHES.get_or_init(|| parse(SURVEYED_REACHES_JSON).expect("the shipped reaches parse"))
+}
+
+/// Whether render direction `d` lies in a shipped reach's box: there the region keeps a
+/// course line where it lies.
+pub fn holds(d: DVec3) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d)));
+    shipped().iter().any(|r| r.contains(lat, lon))
+}
+
+/// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
+/// distance (m), in a plane about the point (a reach is a few tens of kilometres across).
+fn locate(points: &[(f64, f64)], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
+    let k = lat.to_radians().cos();
+    let xy = |(a, b): (f64, f64)| ((b - lon) * k * METRES_PER_DEG, (a - lat) * METRES_PER_DEG);
+    let mut best = (0, 0.0, f64::INFINITY);
+    for (i, w) in points.windows(2).enumerate() {
+        let (a, b) = (xy(w[0]), xy(w[1]));
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let len2 = dx * dx + dy * dy;
+        let t = if len2 > 0.0 {
+            (-(a.0 * dx + a.1 * dy) / len2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let d = (a.0 + t * dx).hypot(a.1 + t * dy);
+        if d < best.2 {
+            best = (i, t, d);
+        }
+    }
+    best
+}
+
+/// Splices `reaches` into a course's `points` (`(lat, lon)`, upstream first) where it takes
+/// them ([module docs](self)): the course up to the segment where the reach's first end
+/// falls, the reach, then the course from the segment after the one where its last end
+/// falls. Whether any was spliced.
+pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
+    let mut any = false;
+    for r in reaches {
+        // A cheap test first: the course's vertices near the box at all.
+        let near = r.widened(SPLICE_REACH_M / METRES_PER_DEG * 2.0);
+        if points.windows(2).all(|w| {
+            let (lo_lat, hi_lat) = (w[0].0.min(w[1].0), w[0].0.max(w[1].0));
+            let (lo_lon, hi_lon) = (w[0].1.min(w[1].1), w[0].1.max(w[1].1));
+            let [west, south, east, north] = near.bbox;
+            hi_lat < south || lo_lat > north || hi_lon < west || lo_lon > east
+        }) {
+            continue;
+        }
+        let first = r.points[0];
+        let last = r.points[r.points.len() - 1];
+        let a = locate(points, (first[0], first[1]));
+        let b = locate(points, (last[0], last[1]));
+        if a.2 > SPLICE_REACH_M || b.2 > SPLICE_REACH_M || (a.0, a.1) >= (b.0, b.1) {
+            continue;
+        }
+        let mut out: Vec<(f64, f64)> = points[..=a.0].to_vec();
+        out.extend(r.points.iter().map(|&[lat, lon]| (lat, lon)));
+        out.extend_from_slice(&points[b.0 + 1..]);
+        // A course vertex the reach's first point lands on is not repeated.
+        out.dedup();
+        *points = out;
+        any = true;
+    }
+    any
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+
+    fn reach() -> Reach {
+        Reach {
+            id: "t".into(),
+            name: "test".into(),
+            bbox: [2.0, 48.0, 2.2, 48.2],
+            source: "test".into(),
+            points: vec![[48.0, 2.1], [48.1, 2.15], [48.2, 2.1]],
+        }
+    }
+
+    #[test]
+    fn the_shipped_reaches_parse_and_the_seine_passes_north_west_of_the_eiffel_tower() {
+        let reaches = shipped();
+        let paris = reaches.iter().find(|r| r.id == "paris").expect("Paris");
+        // The tower's centre (48.85826 N, 2.29451 E) lies on the left bank: the channel's
+        // nearest point lies north-west of it, about 300 m off (Pont d'Iena).
+        let pts: Vec<(f64, f64)> = paris.points.iter().map(|&[a, b]| (a, b)).collect();
+        let (i, t, d) = locate(&pts, (48.85826, 2.29451));
+        assert!((250.0..350.0).contains(&d), "{d} m");
+        let (p, q) = (pts[i], pts[i + 1]);
+        let foot = (p.0 + t * (q.0 - p.0), p.1 + t * (q.1 - p.1));
+        assert!(foot.0 > 48.85826 && foot.1 < 2.29451, "{foot:?}");
+        assert!(holds(geo_to_render(latlon_to_geo(48.85826, 2.29451)).0));
+        assert!(!holds(geo_to_render(latlon_to_geo(51.5, -0.12)).0));
+    }
+
+    #[test]
+    fn both_course_tables_carry_the_seine_through_paris() {
+        // The hybrid table (through 250 years BP) and the historical baseline each have one
+        // course that takes the Paris reach whole.
+        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        let paris: Vec<(f64, f64)> = shipped()
+            .iter()
+            .find(|r| r.id == "paris")
+            .expect("Paris")
+            .points
+            .iter()
+            .map(|&[a, b]| (a, b))
+            .collect();
+        for json in [
+            TODAY_RIVERS_JSON,
+            include_str!("../../../../data/hydrology/rivers_today.json"),
+        ] {
+            let rivers = parse_today_rivers(json).expect("the table parses");
+            let taking: Vec<_> = rivers
+                .iter()
+                .filter(|r| r.points.windows(paris.len()).any(|w| w == paris.as_slice()))
+                .collect();
+            assert_eq!(
+                taking.len(),
+                1,
+                "{:?}",
+                taking.iter().map(|r| &r.name).collect::<Vec<_>>()
+            );
+        }
+    }
+
+    #[test]
+    fn a_course_through_the_box_takes_the_reach_and_keeps_the_rest() {
+        // A straight course south to north, 2 km west of the reach.
+        let mut course = vec![(47.8, 2.08), (48.05, 2.08), (48.15, 2.08), (48.4, 2.08)];
+        assert!(splice(&mut course, &[reach()]));
+        assert_eq!(
+            course,
+            vec![
+                (47.8, 2.08),
+                (48.0, 2.1),
+                (48.1, 2.15),
+                (48.2, 2.1),
+                (48.4, 2.08)
+            ]
+        );
+        // Run the other way (downstream is south), the reach's ends fall out of order: no
+        // splice.
+        let mut back = vec![(48.4, 2.08), (47.8, 2.08)];
+        assert!(!splice(&mut back, &[reach()]));
+        // A course 10 km away takes nothing.
+        let mut far = vec![(47.8, 1.95), (48.4, 1.95)];
+        let before = far.clone();
+        assert!(!splice(&mut far, &[reach()]));
+        assert_eq!(far, before);
+        // One passing near only one end takes nothing.
+        let mut tributary = vec![(47.9, 2.3), (48.0, 2.11)];
+        assert!(!splice(&mut tributary, &[reach()]));
+    }
+
+    #[test]
+    fn a_reach_must_lie_in_its_box_and_cite_its_source() {
+        let mut r = reach();
+        r.points.push([48.5, 2.1]);
+        assert!(r.check().is_err());
+        let mut r = reach();
+        r.source = " ".into();
+        assert!(r.check().is_err());
+        let mut r = reach();
+        r.bbox = [2.2, 48.0, 2.0, 48.2];
+        assert!(r.check().is_err());
+        assert!(reach().check().is_ok());
+    }
+}
