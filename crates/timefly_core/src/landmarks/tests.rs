@@ -61,6 +61,16 @@ fn the_validator_refuses_bad_tables() {
             "\"id\": \"giza-khufu\"",
             "duplicate id",
         ),
+        (
+            "[-700.0, 860.0, 1709.4, 400.0]",
+            "[-700.0, 860.0, 1709.4, 4.0]",
+            "a relief knob lies too far, or its top or radius is out of range",
+        ),
+        (
+            "[-700.0, 860.0, 1709.4, 400.0]",
+            "[-7000.0, 860.0, 1709.4, 400.0]",
+            "a relief knob lies too far, or its top or radius is out of range",
+        ),
     ];
     for (from, to, why) in cases {
         let bad = good.replacen(from, to, 1);

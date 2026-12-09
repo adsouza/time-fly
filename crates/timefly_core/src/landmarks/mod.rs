@@ -71,6 +71,13 @@ impl Area {
 }
 
 impl Placed {
+    /// North at the anchor, as a unit direction in the region frame: the length axis turned
+    /// back by the entry's yaw.
+    pub fn north(&self) -> DVec2 {
+        let (sin, cos) = self.entry.yaw_deg.to_radians().sin_cos();
+        (self.axis * cos - self.axis.perp() * sin).normalize()
+    }
+
     /// A footprint-relative point `(along, across)` metres in region-local metres.
     pub fn point(&self, along: f64, across: f64) -> DVec2 {
         self.centre + self.axis * along + self.axis.perp() * across

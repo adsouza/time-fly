@@ -207,8 +207,10 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 }
 
 // Crater::reach: past it the record leaves the ground alone. A plug's wall fades out 260 m past
-// its extent; a pad (kind -3) reaches its corners and its shoulder.
+// its extent; a pad (kind -3) reaches its corners and its shoulder; a relief knob (kind -4)
+// its radius.
 fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
+    if shape.w == -4.0 { return vent.z; }
     if shape.w == -3.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
     if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
     return vent.z + 400.0;
@@ -226,6 +228,14 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
         let r = vent.z;
         let d = length(xz - vent.xy);
         if d >= crater_reach(vent, shape) { continue; }
+        if shape.w == -4.0 {
+            // A relief knob (Crater::knob): the ground rises toward the top vent.w by the
+            // weight (1 - (d/r)^2)^2, and is never lowered.
+            let u = d / r;
+            let w = (1.0 - u*u) * (1.0 - u*u);
+            height = height + max(vent.w - height, 0.0) * w;
+            continue;
+        }
         if shape.w == -3.0 {
             // A landmark's pad (Crater::pad): flat at vent.w over the rectangle, blending
             // into the land over the shoulder (shape.y). shape.x is the yaw, shape.z the half

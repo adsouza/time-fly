@@ -35,7 +35,53 @@ pub fn grade(grid: &mut RegionGrid) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works);
+    let knobs = relief_knobs(&grid.inner, &works);
+    grid.inner.crater.extend(knobs);
     grid.inner.crater.extend(pads);
+}
+
+/// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
+/// ([`Crater::knob`]), in the region frame. A knob whose inner half reaches a river or open
+/// water is left out, so no rock rises over the water the pass drew.
+pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
+    if step_m(f) > MAX_GRADED_STEP_M {
+        return Vec::new();
+    }
+    works
+        .landmarks()
+        .filter_map(|l| Some((l, l.entry.relief.as_ref()?)))
+        .flat_map(|(l, relief)| {
+            let north = l.north();
+            let east = north.perp();
+            relief
+                .knobs_m
+                .iter()
+                .map(move |&[e, n, top, radius]| (l.centre + east * e + north * n, top, radius))
+        })
+        .filter(|&(at, _, radius)| !wet_within(f, at, radius / 2.0))
+        .map(|(at, top, radius)| {
+            Crater::knob([at.x as f32, at.y as f32], radius as f32, top as f32)
+        })
+        .collect()
+}
+
+/// Whether any texel within `radius` metres of region-local `p` is a river or open water, or
+/// `p` lies off the field.
+fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
+    let step = step_m(f);
+    let reach = (radius / step).ceil() as i64;
+    let Some(centre) = texel(f, p) else {
+        return true;
+    };
+    let n = f.res() as i64;
+    let (row, col) = ((centre as i64) / n, (centre as i64) % n);
+    (-reach..=reach).any(|dr| {
+        (-reach..=reach).any(|dc| {
+            let (r, c) = (row + dr, col + dc);
+            let near = ((dr * dr + dc * dc) as f64).sqrt() * step <= radius + step;
+            near && (0..n).contains(&r) && (0..n).contains(&c) && !dry(f, (r * n + c) as usize)
+        })
+    })
 }
 
 /// The analytic ground features (D4) of the landmark pads that the grid grade leaves alone,

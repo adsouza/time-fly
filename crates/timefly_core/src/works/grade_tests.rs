@@ -251,6 +251,60 @@ fn analytic_pads_keep_off_water() {
     assert!(!analytic_pads(&plateau(), &Works::for_region(&giza)).is_empty());
 }
 
+#[test]
+fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
+    // Mount Rushmore's neighbouring granite knobs (Tony, 2026-12-09: the mountain stood alone
+    // on a plain): each a record among the craters, raising the ground toward its surveyed top
+    // and leaving the land past its radius alone.
+    let mut g = grid(2026, 43.878944, -103.458921);
+    g.inner = plateau();
+    g.apron = plateau();
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .expect("Mount Rushmore stands at present");
+    let relief = rushmore.entry.relief.as_ref().expect("its relief");
+    let knobs = relief_knobs(&g.inner, &works);
+    assert_eq!(knobs.len(), relief.knobs_m.len());
+    assert!(knobs.iter().all(|k| !k.is_pad()));
+    // North and east at the anchor: the first knob lies where its offsets say.
+    let [e, n, top, radius] = relief.knobs_m[0];
+    let at = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
+    let [x, z, r, t] = knobs[0].center_radius_rim;
+    assert!((f64::from(x) - at.x).abs() < 0.01 && (f64::from(z) - at.y).abs() < 0.01);
+    assert_eq!((r, t), (radius as f32, top as f32));
+    // North is -z near the region's centre.
+    assert!(rushmore.north().y < -0.99, "{}", rushmore.north());
+    // No knob rises inside the carving's footprint: the mountain's model draws that.
+    for &[e, n, _, radius] in &relief.knobs_m {
+        let p = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
+        assert!(!rushmore.contains(p, radius), "{e} {n} {radius}");
+    }
+    // The ground under a knob's centre reaches its top; far off it is untouched.
+    g.inner.crater.extend(knobs.iter().copied());
+    let blended = |g: &RegionGrid, x: f32, z: f32| {
+        let h = g
+            .inner
+            .height_at(f64::from(x), f64::from(z))
+            .expect("on the field");
+        g.craters().iter().fold(h, |h, c| c.height(x, z, h))
+    };
+    let tallest = knobs
+        .iter()
+        .max_by(|a, b| a.center_radius_rim[3].total_cmp(&b.center_radius_rim[3]))
+        .unwrap();
+    let [x, z, _, top] = tallest.center_radius_rim;
+    assert!(blended(&g, x, z) >= top - 0.01);
+    let far = rushmore.centre + DVec2::new(9_000.0, 0.0);
+    let flat = g.inner.height_at(far.x, far.y).unwrap();
+    assert_eq!(blended(&g, far.x as f32, far.y as f32), flat);
+    // Over water, none.
+    let mut sea = plateau();
+    sea.water_level_m_mut().fill(5_000.0);
+    assert!(relief_knobs(&sea, &works).is_empty());
+}
+
 /// Ground rising `grade` m per m toward -x (west), level along z.
 fn slope(grade: f32) -> Field {
     let n = N as usize;
