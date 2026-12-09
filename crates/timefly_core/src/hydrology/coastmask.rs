@@ -561,6 +561,39 @@ mod harbour_tests {
         assert!(!water(40.6990, -73.9950, 1526.0));
     }
 
+    /// Cities that filled their harbours draw today's shore from OpenStreetMap: the coast mask
+    /// filled in Victoria Harbour, the Charles River basin and Mumbai's Back Bay, and drowned
+    /// Chek Lap Kok, Logan Airport and Haneda's fill under the sea.
+    #[test]
+    fn reclaiming_cities_draw_todays_shore() {
+        let water =
+            |lat: f64, lon: f64| surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), TODAY_CE);
+        for (place, lat, lon) in [
+            ("Victoria Harbour", 22.290, 114.170),
+            ("the Charles River basin", 42.356, -71.090),
+            ("Boston Harbor", 42.345, -71.020),
+            ("Mumbai's Back Bay", 18.940, 72.815),
+            ("Mumbai harbour", 18.950, 72.880),
+            ("the Gulf off the Palm Jumeirah", 25.120, 55.100),
+            ("Tokyo Bay", 35.550, 139.900),
+        ] {
+            assert!(water(lat, lon), "{place}");
+        }
+        for (place, lat, lon) in [
+            ("Kowloon", 22.310, 114.170),
+            ("Central, Hong Kong", 22.282, 114.158),
+            ("Chek Lap Kok", 22.310, 113.920),
+            ("Back Bay, Boston", 42.350, -71.080),
+            ("Logan Airport", 42.365, -71.010),
+            ("Nariman Point", 18.926, 72.822),
+            ("the Palm Jumeirah's trunk", 25.110, 55.140),
+            ("Odaiba", 35.625, 139.775),
+            ("Haneda", 35.550, 139.780),
+        ] {
+            assert!(!water(lat, lon), "{place}");
+        }
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).
