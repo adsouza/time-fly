@@ -8,7 +8,12 @@
 //! - **The berths** ([`berths`]): along the shore (across the ray), one hull length and a third
 //!   apart and centred on the shore point, each moved out from the shore point until its hull lies
 //!   in water deep and wide enough for it ([`berth_fits`]), and dropped where no point within
-//!   [`MAX_BERTH_OUT_M`] fits. Each lies along the shore, bow alternating.
+//!   [`MAX_BERTH_OUT_M`] fits. Each lies along the shore, bow alternating. A hull no deeper
+//!   than [`BEACHED_DRAFT_M`] (canoes, skiffs, reed boats, quffas) is then brought back in
+//!   toward the land while it still floats (water at least its draft deep, no clearance), as
+//!   far as [`MAX_BEACH_IN_M`]: such boats were run up to the water's edge, not anchored out
+//!   where the shore search first finds [`MIN_STANDING_M`] of water (Lenape dugouts at
+//!   Sapohanikan lay 50–100 m off the beach).
 
 use bevy_math::DVec2;
 
@@ -33,6 +38,10 @@ pub const MAX_BERTH_OUT_M: f64 = 2_000.0;
 pub const BERTH_CLEARANCE_M: f64 = 0.5;
 /// A berth is searched outward this often (m).
 const BERTH_STEP_M: f64 = 5.0;
+/// A hull drawing no more than this (m) lies in at the water's edge (module docs), at most
+/// this far (m) in from where it first fit.
+pub const BEACHED_DRAFT_M: f64 = 0.4;
+pub const MAX_BEACH_IN_M: f64 = 300.0;
 
 /// The drawn water at a point as a berth reads it: its kind and its depth (m), the water's
 /// thickness over the ground (no more than zero where the ground rises through it, as at a
@@ -107,15 +116,21 @@ pub fn shore(water: WaterAt, centre: DVec2, radius_m: f64) -> Option<Shore> {
 /// river's ribbon the bank still rises through the shallows (a 3.5 m-draught ship moored in
 /// under a metre at Nanjing looked beached, the waterline hidden behind its hull).
 pub fn berth_fits(water: WaterAt, hull: &Hull, at: DVec2, along: DVec2) -> bool {
+    fits_with(water, hull, at, along, BERTH_CLEARANCE_M)
+}
+
+/// Whether `hull` at `at` along `along` lies on water at least its draft plus `clearance` deep
+/// ([`berth_fits`]).
+fn fits_with(water: WaterAt, hull: &Hull, at: DVec2, along: DVec2, clearance: f64) -> bool {
     let half_l = along * (hull.length_m / 2.0);
     let half_b = along.perp() * (hull.beam_m / 2.0 + 1.0);
     [at, at + half_l, at - half_l, at + half_b, at - half_b]
         .iter()
         .all(|&p| match water(p) {
             (DrawnWater::River { ribbon_m }, depth) => {
-                ribbon_m >= 0.0 && depth >= hull.draft_m + BERTH_CLEARANCE_M
+                ribbon_m >= 0.0 && depth >= hull.draft_m + clearance
             }
-            (DrawnWater::Standing, depth) => depth >= hull.draft_m + BERTH_CLEARANCE_M,
+            (DrawnWater::Standing, depth) => depth >= hull.draft_m + clearance,
             (DrawnWater::Dry, _) => false,
         })
 }
@@ -136,9 +151,16 @@ pub fn berths(water: WaterAt, shore: &Shore, hull: &Hull, count: u32) -> Vec<Ber
         .filter_map(|k| {
             let offset = (f64::from(k) - f64::from(count - 1) / 2.0) * spacing;
             let base = shore.at_m + along * offset;
-            let at = (0..=steps)
+            let mut at = (0..=steps)
                 .map(|s| base + shore.out * (s as f64 * BERTH_STEP_M))
                 .find(|&p| berth_fits(water, hull, p, along))?;
+            if hull.draft_m <= BEACHED_DRAFT_M {
+                at = (1..=(MAX_BEACH_IN_M / BERTH_STEP_M) as usize)
+                    .map(|s| at - shore.out * (s as f64 * BERTH_STEP_M))
+                    .take_while(|&p| fits_with(water, hull, p, along, 0.0))
+                    .last()
+                    .unwrap_or(at);
+            }
             let heading = if k % 2 == 0 { along } else { -along };
             Some(Berth { at_m: at, heading })
         })
@@ -194,6 +216,28 @@ mod tests {
             ..BOAT
         };
         assert!(berths(&sea, &s, &deep, 2).is_empty());
+    }
+
+    #[test]
+    fn a_canoe_lies_in_at_the_waters_edge() {
+        let canoe = Hull {
+            length_m: 7.0,
+            beam_m: 0.7,
+            draft_m: 0.25,
+        };
+        let s = shore(&sea, DVec2::ZERO, 100.0).unwrap();
+        let b = berths(&sea, &s, &canoe, 2);
+        assert_eq!(b.len(), 2);
+        for berth in &b {
+            // Afloat (0.25 m of water from x = 305 m, its landward side 1.35 m in) within a
+            // step of the edge, and well in from the shore point (340 m), where a ship anchors.
+            let x = berth.at_m.x;
+            assert!((306.0..=311.0).contains(&x), "{x}");
+            assert!(sea(berth.at_m).1 >= canoe.draft_m);
+        }
+        // A ship still keeps its clearance out at the shore point.
+        let ship = berths(&sea, &s, &BOAT, 1);
+        assert!(ship[0].at_m.x >= 340.0 - 1e-9, "{:?}", ship[0]);
     }
 
     #[test]
