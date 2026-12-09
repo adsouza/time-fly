@@ -17,7 +17,7 @@ Rock streams only when the fly is under 600 m above the ground, so descend first
 | --- | --- | --- |
 | Sea stacks | `-38.665,143.105,0` (Twelve Apostles coast) | Stacks stand off the cliffed coast in shallow sea, wet and darker below the waterline, their feet hidden in the water. Fly round one at water level and through the gap between two. |
 | Desert arch | `38.733,-109.592,0` (Arches, Utah) | Arches stand on dry ground, opening across the ground. Fly through the hole: no bounce while it is clear. |
-| Karst pinnacles | `24.82,103.33,0` (Shilin, Yunnan) | Grey fluted pinnacles 10–40 m tall in the green. Karst needs the invented carbonate province (call C7), so this is the place most likely to show none. |
+| Karst pinnacles | `24.82,103.33,0` (Shilin, Yunnan) | Grey fluted pinnacles 10–40 m tall in the green. Shilin lies in the South China tower-karst district (`voxel::karst::AREAS`), so towers stand at least at the district floor. Also check `40.737,-74.009,500` (Sapohanikan, 1526 Manhattan): no tower in the oak forest. |
 | Overhangs and ledges | `46.5,8.0,0` (the low-flight bench's Alps scree) | Overhangs lean out downhill over steep rocky slopes; ledges step down the slope in shelves. No plants or boulders under or on them. |
 | Era change | the sea-stack place at `20000` | The ice-age coast stands well out, so the stacks move with it (or are gone where the shelf is dry). |
 

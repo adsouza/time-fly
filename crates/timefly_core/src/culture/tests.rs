@@ -395,7 +395,7 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 282);
+    assert_eq!(c.entries().len(), 283);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
@@ -582,4 +582,15 @@ fn phases_renew_their_span() {
         cultures(baghdad.0, baghdad.1, bce(1500.0)),
         vec!["Assyrians".to_string()]
     );
+}
+
+/// Tony, 2026-12-09: Cusco in 1526 captioned the Manteños Guancavilcas; the sheet's rows stop
+/// at 960 CE. The Inca hold the Andes from 1438 to the Spanish taking of Cusco in 1533.
+#[test]
+fn cusco_is_inca_in_1526() {
+    let (lat, lon) = (-13.5163, -71.9786);
+    let at = |year: f64| cultures(lat, lon, YearsBp(2026.0 - year));
+    assert_eq!(at(1526.0)[0], "Inca");
+    assert!(at(1430.0).iter().all(|c| c != "Inca"));
+    assert!(at(1600.0).iter().all(|c| c != "Inca"));
 }

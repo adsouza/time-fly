@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "id": "wickquasgeck-trail",
+      "name": "Wickquasgeck Trail",
+      "rank": 0,
+      "from": 1000,
+      "until": 1624,
+      "caption": "Lenape trail, walked until 1624",
+      "sources": [
+        "Shorto, R. (2004). The Island at the Center of the World. Doubleday. (The trail's course: Broadway north from the Customs House, east along Park Row, the Bowery to 23rd Street, up the east side, west across the top of today's Central Park, and Broadway's line to the top of the island.)",
+        "Bolton, R. P. (1922). Indian Paths in the Great Metropolis. Museum of the American Indian, Heye Foundation.",
+        "de Vries, D. P. (1655). Korte Historiael ende Journaels Aenteyckeninge. (1642: 'the Wickquasgeck Road over which the Indians passed daily'.)",
+        "Wikipedia, Broadway (Manhattan): https://en.wikipedia.org/wiki/Broadway_(Manhattan) (the trail into the Bronx, followed by U.S. Route 9)."
+      ],
+      "figures": [],
+      "fields": [],
+      "lines": [],
+      "trapezoids": [],
+      "paths": [
+        {
+          "name": "Wickquasgeck Trail",
+          "width_m": 3.0,
+          "clear_m": 4.0,
+          "points": [
+            [40.7049, -74.0136],
+            [40.7090, -74.0105],
+            [40.7118, -74.0078],
+            [40.7120, -74.0048],
+            [40.7137, -73.9983],
+            [40.7170, -73.9958],
+            [40.7243, -73.9922],
+            [40.7287, -73.9910],
+            [40.7339, -73.9894],
+            [40.7401, -73.9862],
+            [40.7500, -73.9775],
+            [40.7600, -73.9700],
+            [40.7700, -73.9610],
+            [40.7800, -73.9540],
+            [40.7890, -73.9500],
+            [40.7960, -73.9525],
+            [40.7985, -73.9575],
+            [40.8040, -73.9560],
+            [40.8120, -73.9500],
+            [40.8230, -73.9440],
+            [40.8340, -73.9415],
+            [40.8432, -73.9390],
+            [40.8560, -73.9320],
+            [40.8650, -73.9245],
+            [40.8705, -73.9165],
+            [40.8745, -73.9110],
+            [40.8780, -73.9065],
+            [40.8840, -73.9020],
+            [40.8890, -73.8990]
+          ]
+        }
+      ]
+    }
+  ]
+}

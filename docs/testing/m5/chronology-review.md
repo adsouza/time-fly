@@ -289,3 +289,4 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 162 | 900 | 900 CE | 1,126 | amazonia-and-caribbean | Tairona | Civilization | sierra-nevada | until 1,600 CE |  |
 | 163 | 950 | 950 CE | 1,076 | mesoamerica | Toltecs | Civilization | central-mexico | until 1,150 CE |  |
 | 164 | 960 | 960 CE | 1,066 | china | Song | Civilization | china | until 1,279 CE | large region |
+| 165 | 1438 | 1,438 CE | 588 | andes | Inca | Civilization | andes | until 1,533 CE |  |

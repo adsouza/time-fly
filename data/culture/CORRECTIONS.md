@@ -412,6 +412,19 @@ free; no later End in them can close these spans.
 | `amazonia-and-caribbean-diquis-ce500` | 1519 CE | As for Gran Coclé: Southern Costa Rica lies in Lower Central America, whose towns turn colonial in 1519, though the Spanish reached the Diquís only in the 1560s. |
 | `amazonia-and-caribbean-tairona-ce900` | 1600 CE | The Sierra Nevada's settlements turn colonial when the Spanish put down the Tairona's last rising, 1599 to 1600 (Reichel-Dolmatoff 1951); their descendants, the Kogi and Arhuaco, still live in the Sierra. |
 
+## The Inca (2026-12-09)
+
+The sheet's rows stop at 960 CE, so the Andes captioned the Manteños Guancavilcas over Cusco in
+1526 CE. The owner asked for the Inca (2026-12-09, reviewing the 1526 renders).
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Inca | Andes | 1438 CE | D'Altroy, T. N. (2015). *The Incas* (2nd ed.). Wiley-Blackwell. (Pachacuti's expansion from Cusco from about 1438.) |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `andes-inca-ce1438` | 1533 CE | Pizarro took Cusco in November 1533, after Atahualpa's execution (Hemming, J. 1970, *The Conquest of the Incas*); the contact table's `andes` area builds the Andes as their own until 1533 too. |
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).

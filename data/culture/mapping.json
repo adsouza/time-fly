@@ -3,7 +3,7 @@
  "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast, the Great Lakes, the Ethiopian Highlands and labels the 2026-12-04 label fixes.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
-  {"rows": [132, 164], "convention": "ce"}
+  {"rows": [132, 165], "convention": "ce"}
  ],
  "kinds": {
   "frangistan-greek-dark-age-bce1100": "Civilization",
@@ -199,6 +199,7 @@
   "southern-africa-schroda-ce900": "1000 CE",
   "north-america-mississippian-ce900": "1600 CE",
   "andes-chimu-ce900": "1470 CE",
+  "andes-inca-ce1438": "1533 CE",
   "mesoamerica-toltecs-ce950": "1150 CE",
   "china-song-ce960": "1279 CE",
   "maghreb-berbers-bce9670": "670 CE",
