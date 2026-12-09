@@ -20,6 +20,7 @@ pub mod lakemap;
 mod lakes;
 mod lattice;
 pub mod levels;
+pub mod made_land;
 pub mod params;
 mod pass;
 pub mod ridged;

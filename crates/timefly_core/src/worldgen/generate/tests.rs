@@ -5175,17 +5175,17 @@ fn the_survey_bed_ramps_without_steps() {
     use crate::geo::{geo_to_render, latlon_to_geo};
     // The synthetic shelf off Bioko used to shoal back to 25 cm deep.
     let offshore = geo_to_render(latlon_to_geo(3.77, 8.90));
-    assert!(crate::hydrology::coastmask::surveyed_water(offshore));
-    assert!(survey_bed_m(offshore) < -4.0);
+    assert!(crate::hydrology::coastmask::surveyed_water(offshore, TODAY));
+    assert!(survey_bed_m(offshore, TODAY) < -4.0);
     let mut last = f64::NAN;
     for i in 0..400 {
         let lat = 36.06 - f64::from(i) * 0.0001;
         let dir = geo_to_render(latlon_to_geo(lat, -5.50));
-        if !crate::hydrology::coastmask::surveyed_water(dir) {
+        if !crate::hydrology::coastmask::surveyed_water(dir, TODAY) {
             last = f64::NAN;
             continue;
         }
-        let bed = survey_bed_m(dir);
+        let bed = survey_bed_m(dir, TODAY);
         assert!(
             (-SURVEY_RAMP_DEPTH_M - 1e-9..=-0.25).contains(&bed),
             "bed {bed} at {lat}"
@@ -5199,3 +5199,6 @@ fn the_survey_bed_ramps_without_steps() {
         last = bed;
     }
 }
+
+/// Today's survey: every piece of made land made.
+const TODAY: f64 = crate::hydrology::coastmask::TODAY_CE;

@@ -2,7 +2,9 @@
 //!
 //! Harbours and straits narrower than its rows (1.85 km apart) take OpenStreetMap's shore
 //! instead ([`harbours`]): Port Jackson under the Sydney Harbour Bridge, the East River, the
-//! Golden Horn and the Bosporus, the tidal Thames, the Venetian Lagoon.
+//! Golden Horn and the Bosporus, the tidal Thames, the Venetian Lagoon. Both are today's shore;
+//! ground filled out of a harbour is water before the year it was made ([`super::made_land`]),
+//! so the survey's functions that a region reads take the year (CE) it stands in.
 use bevy_math::{DVec2, DVec3};
 use std::io::Read;
 use std::sync::OnceLock;
@@ -80,25 +82,43 @@ fn land_units(lat: f64, lon: f64) -> f64 {
     a + (b - a) * y.fract()
 }
 
+/// Whether today's survey holds land at a point.
 pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
-    land_metres(lat, lon) > 0.0
+    land_metres(lat, lon, TODAY_CE) > 0.0
 }
+
+/// The year (CE) of today's shore: every piece of made land made.
+pub(crate) const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
 /// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
-/// box holds the point ([`harbours::shore_m`]), blended across the box's edge.
-fn land_metres(lat: f64, lon: f64) -> f64 {
+/// box holds the point ([`harbours::shore_m`]), blended across the box's edge; in `year_ce`,
+/// no more than minus the distance into made land not yet made ([`super::made_land`]).
+fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
     let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
-    match harbours::shore_m(lat, lon) {
+    let today = match harbours::shore_m(lat, lon) {
         Some((fine, weight)) => coarse + (fine - coarse) * weight,
         None => coarse,
+    };
+    unmade(today, lat, lon, year_ce)
+}
+
+/// The land function `land` at a point, in `year_ce`: no more than minus the distance into
+/// made land not yet made there.
+fn unmade(land: f64, lat: f64, lon: f64, year_ce: f64) -> f64 {
+    if year_ce >= TODAY_CE {
+        return land;
+    }
+    match super::made_land::unmade_m(super::made_land::shipped(), lat, lon, year_ce) {
+        Some(inside) => land.min(-inside),
+        None => land,
     }
 }
 
 /// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).
-fn land_m(dir: DVec3) -> f64 {
+fn land_m(dir: DVec3, year_ce: f64) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(dir)));
-    land_metres(lat, lon)
+    land_metres(lat, lon, year_ce)
 }
 
 /// Fine shores for harbours and straits (`data/hydrology/harbours.bin`, baked from
@@ -255,9 +275,9 @@ const MARGIN_STEP_M: f64 = 50.0;
 /// function divided by its gradient, so a distance to the line wherever the line is straight
 /// over a step, whichever way it runs (the function itself measures east-west, and between
 /// scanlines a coast running east-west reads a few times its distance). `None` farther off.
-pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64) -> Option<SurveyedCoast> {
+pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64, year_ce: f64) -> Option<SurveyedCoast> {
     let p = dir.0.normalize();
-    let f = land_m(p);
+    let f = land_m(p, year_ce);
     // The function rises at most about five times faster than the distance (a coast running
     // east-west between scanlines a minute apart, its crossings clamped to four units).
     if f.abs() > 6.0 * reach_m {
@@ -265,7 +285,7 @@ pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64) -> Option<SurveyedCoa
     }
     let (north, east) = crate::region::frame::RegionFrame { center: dir }.north_east();
     let step = MARGIN_STEP_M / crate::region::frame::EARTH_RADIUS_M;
-    let at = |t: DVec3| land_m((p + t * step).normalize());
+    let at = |t: DVec3| land_m((p + t * step).normalize(), year_ce);
     let gradient = DVec2::new(at(east) - f, at(north) - f) / MARGIN_STEP_M;
     let g = gradient.length();
     if g < 1e-3 {
@@ -282,10 +302,10 @@ pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64) -> Option<SurveyedCoa
     })
 }
 
-/// Whether the survey (Natural Earth's land) holds water at `dir`.
-pub(crate) fn surveyed_water(dir: RenderDir) -> bool {
+/// Whether the survey (Natural Earth's land) holds water at `dir` in `year_ce`.
+pub(crate) fn surveyed_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    !land_at(lat, lon)
+    land_metres(lat, lon, year_ce) <= 0.0
 }
 
 /// How deep surveyed water stands where the one-arcminute DEM reads it as ground. A channel
@@ -310,10 +330,11 @@ pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 
 /// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
 /// a half (inside its edge band's middle): where a region's rivers end (the river builder's
-/// `end_in_harbours`).
-pub(crate) fn harbour_water(dir: RenderDir) -> bool {
+/// `end_in_harbours`), in `year_ce`.
+pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| weight > 0.5 && fine < 0.0)
+    harbours::shore_m(lat, lon)
+        .is_some_and(|(fine, weight)| weight > 0.5 && unmade(fine, lat, lon, year_ce) < 0.0)
 }
 
 /// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
@@ -327,16 +348,20 @@ pub(crate) fn harbour_water(dir: RenderDir) -> bool {
 /// on from the next row up (renders, 2026-12-09). Of the two dry texels beside such a corner,
 /// the one nearer the water (less [`land_metres`], both if equal) is water too. Both texels
 /// read the same four points, so they agree on which one it is.
-pub(crate) fn harbour_bridge(dir: RenderDir, neighbour: impl Fn(i32, i32) -> RenderDir) -> bool {
+pub(crate) fn harbour_bridge(
+    dir: RenderDir,
+    year_ce: f64,
+    neighbour: impl Fn(i32, i32) -> RenderDir,
+) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     if !harbours::shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5) {
         return false;
     }
-    let here = land_metres(lat, lon);
+    let here = land_metres(lat, lon, year_ce);
     if here <= 0.0 {
         return false;
     }
-    let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0);
+    let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0, year_ce);
     // East, south, west, north: each with the next is a corner's two sides.
     const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
     let wet = SIDES.map(|(dx, dz)| land(dx, dz) <= 0.0);
@@ -367,13 +392,15 @@ pub(crate) const SURVEYED_LAND_RISE_M: f64 = 1.0;
 
 /// Reconcile a surveyed coastline with DEM sign. Preserve flooding where relative sea
 /// level has risen by more than [`SURVEYED_LAND_RISE_M`], and exposed shelves where it has
-/// fallen since the survey by more than [`SURVEYED_WATER_DEPTH_M`].
+/// fallen since the survey by more than [`SURVEYED_WATER_DEPTH_M`]. The survey's shore is the
+/// one of `year_ce` ([`surveyed_water`]).
 pub(crate) fn water(
     dir: RenderDir,
+    year_ce: f64,
     below: bool,
     shift: impl FnOnce() -> Option<f64>,
 ) -> Option<bool> {
-    water_if(surveyed_water(dir), below, shift)
+    water_if(surveyed_water(dir, year_ce), below, shift)
 }
 
 /// [`water`] where the survey holds water if `surveyed`.
@@ -410,34 +437,34 @@ mod tests {
         assert!(land_at(35.448, 140.405));
         let sea = geo_to_render(latlon_to_geo(29.0, -89.0));
         let polder = geo_to_render(latlon_to_geo(52.50, 5.48));
-        assert_eq!(water(polder, true, || Some(0.0)), Some(false));
-        assert_eq!(water(polder, true, || Some(-10.0)), None);
+        assert_eq!(water(polder, TODAY_CE, true, || Some(0.0)), Some(false));
+        assert_eq!(water(polder, TODAY_CE, true, || Some(-10.0)), None);
         // A rise of millimetres (the Indus delta at 100 years ago) keeps the survey's land.
-        assert_eq!(water(polder, true, || Some(-0.006)), Some(false));
+        assert_eq!(water(polder, TODAY_CE, true, || Some(-0.006)), Some(false));
         assert_eq!(
-            water(polder, true, || Some(-SURVEYED_LAND_RISE_M)),
+            water(polder, TODAY_CE, true, || Some(-SURVEYED_LAND_RISE_M)),
             Some(false)
         );
         assert_eq!(
-            water(polder, true, || Some(-SURVEYED_LAND_RISE_M - 0.1)),
+            water(polder, TODAY_CE, true, || Some(-SURVEYED_LAND_RISE_M - 0.1)),
             None
         );
-        assert_eq!(water(sea, false, || Some(0.0)), Some(true));
+        assert_eq!(water(sea, TODAY_CE, false, || Some(0.0)), Some(true));
         // A few metres of fall keep a channel the DEM averaged away; a shelf-scale fall
         // exposes it.
-        assert_eq!(water(sea, false, || Some(3.0)), Some(true));
+        assert_eq!(water(sea, TODAY_CE, false, || Some(3.0)), Some(true));
         assert_eq!(
-            water(sea, false, || Some(SURVEYED_WATER_DEPTH_M)),
+            water(sea, TODAY_CE, false, || Some(SURVEYED_WATER_DEPTH_M)),
             Some(true)
         );
         assert_eq!(
-            water(sea, false, || Some(SURVEYED_WATER_DEPTH_M + 0.5)),
+            water(sea, TODAY_CE, false, || Some(SURVEYED_WATER_DEPTH_M + 0.5)),
             None
         );
-        assert_eq!(water(sea, false, || Some(120.0)), None);
+        assert_eq!(water(sea, TODAY_CE, false, || Some(120.0)), None);
         // The Hudson beside Manhattan, which the DEM reads as ground.
         let hudson = geo_to_render(latlon_to_geo(40.75, -74.015));
-        assert_eq!(water(hudson, false, || Some(3.0)), Some(true));
+        assert_eq!(water(hudson, TODAY_CE, false, || Some(3.0)), Some(true));
         assert_eq!(land_at(-16.4, 179.3), land_at(-16.4, -180.7));
     }
 }
@@ -458,7 +485,7 @@ mod coast_tests {
         for i in 0..400 {
             let lat = 36.06 - f64::from(i) * 0.0001;
             let dir = geo_to_render(latlon_to_geo(lat, lon));
-            let Some(coast) = surveyed_coast(dir, 600.0) else {
+            let Some(coast) = surveyed_coast(dir, 600.0, TODAY_CE) else {
                 last = None;
                 continue;
             };
@@ -482,20 +509,57 @@ mod coast_tests {
             }
             let ahead = (dir.0.normalize() + coast.seaward * (30.0 / 6_371_000.0)).normalize();
             assert!(
-                land_m(ahead) < land_m(dir.0.normalize()),
+                land_m(ahead, TODAY_CE) < land_m(dir.0.normalize(), TODAY_CE),
                 "seaward climbs at {lat}"
             );
             last = Some(coast.margin_m);
         }
         assert!(crossed, "the line never crossed the coast");
         let inland = geo_to_render(latlon_to_geo(37.5, -4.0));
-        assert_eq!(surveyed_coast(inland, 600.0), None);
+        assert_eq!(surveyed_coast(inland, 600.0, TODAY_CE), None);
     }
 }
 
 #[cfg(test)]
 mod harbour_tests {
     use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+
+    /// Lower Manhattan's waterfront by date ([`super::super::made_land`]): the East River shore on
+    /// Pearl Street until 1730, Water Street until 1780, Front Street until 1800; the Hudson
+    /// shore on Greenwich Street until the 19th century's fill out to West Street, and Battery
+    /// Park City river until 1976.
+    #[test]
+    fn lower_manhattan_stands_on_its_old_shore_before_the_fill() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        // Along 74.006° W: Pearl Street at 40.7071° N, Water 40.7062, Front 40.7054, South
+        // 40.7043 (today's shore).
+        let (pearl_to_water, front_to_south, inland) = (40.7066, 40.7049, 40.7080);
+        let lon = -74.006;
+        for year in [1526.0, 1700.0] {
+            assert!(water(pearl_to_water, lon, year), "{year}");
+            assert!(!water(inland, lon, year), "{year}");
+        }
+        assert!(!water(pearl_to_water, lon, 1776.0));
+        assert!(water(front_to_south, lon, 1776.0));
+        for year in [1929.0, TODAY_CE] {
+            assert!(!water(front_to_south, lon, year), "{year}");
+            assert!(!water(pearl_to_water, lon, year), "{year}");
+        }
+        // Along 40.7095° N: Greenwich Street at 74.0130° W, West Street 74.0154; Battery Park
+        // City out to today's shore.
+        let (greenwich_to_west, battery_park_city) = (-74.0142, -74.0165);
+        assert!(water(40.7095, greenwich_to_west, 1776.0));
+        assert!(!water(40.7095, greenwich_to_west, 1929.0));
+        assert!(water(40.7095, battery_park_city, 1929.0));
+        for year in [1991.0, TODAY_CE] {
+            assert!(!water(40.7095, battery_park_city, year), "{year}");
+        }
+        // The far bank never floods: Brooklyn Heights in 1526.
+        assert!(!water(40.6990, -73.9950, 1526.0));
+    }
 
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
@@ -528,7 +592,7 @@ mod harbour_tests {
             assert!(
                 !land_at(lat, lon),
                 "{name} ({lat}, {lon}) reads as land: {}",
-                land_metres(lat, lon)
+                land_metres(lat, lon, TODAY_CE)
             );
         }
         let land = [
@@ -542,7 +606,7 @@ mod harbour_tests {
             assert!(
                 land_at(lat, lon),
                 "{name} ({lat}, {lon}) reads as water: {}",
-                land_metres(lat, lon)
+                land_metres(lat, lon, TODAY_CE)
             );
         }
     }
@@ -583,7 +647,8 @@ mod harbour_tests {
             };
             let wet = |i: i32, j: i32| {
                 let d = at(i, j);
-                surveyed_water(d) || harbour_bridge(d, |dx, dz| at(i + dx, j + dz))
+                surveyed_water(d, TODAY_CE)
+                    || harbour_bridge(d, TODAY_CE, |dx, dz| at(i + dx, j + dz))
             };
             let grid: Vec<bool> = (0..rows * cols).map(|n| wet(n % cols, n / cols)).collect();
             let wet_near = |(x, z): (f64, f64)| {
@@ -634,8 +699,8 @@ mod harbour_tests {
                 let mut prev_y: Option<f64> = None;
                 for i in -200..200 {
                     let t = f64::from(i) * step;
-                    let x = land_metres(lat, w + t / lat.to_radians().cos());
-                    let y = land_metres(s + t, lon);
+                    let x = land_metres(lat, w + t / lat.to_radians().cos(), TODAY_CE);
+                    let y = land_metres(s + t, lon, TODAY_CE);
                     for (p, v, what) in [(&mut prev_x, x, "west"), (&mut prev_y, y, "south")] {
                         if let Some(q) = *p {
                             assert!(

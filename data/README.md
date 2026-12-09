@@ -13,6 +13,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
+| Made land (old harbour shores) | Street lines of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation theme, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -436,8 +437,28 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
 over HTTPS). The 441,258-byte output had SHA-256 `3a423a0c76b16233a1268a9a33e73340fd5a1adf0c31eba21b6d4d7b2a449751`.
-The shore is today's: piers, reclaimed land and dredged channels stand at every stop, as Natural
-Earth's coastline does.
+The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
+coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
+
+## Made land
+
+The [made land database](hydrology/made_land.json) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. Each piece
+is ground filled out of a harbour, with the year the fill reached its outer edge (`made_ce`)
+and the source of that date; before that year the game draws it as water. Its landward side
+follows the street that marked the old shore, a centreline of
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)' street segments read
+from the [Overture Maps](https://overturemaps.org) transportation theme (release 2026-11-18.0);
+its seaward side is today's land from [Harbour shores](#harbour-shores) widened by 80 m. Lower
+Manhattan's East River shore stood on Pearl and Cherry streets until the waterfront moved out
+to Water Street (1730), Front Street (1780) and South Street (1800); its Hudson shore on
+Greenwich Street, with the Battery (from 1855) and Battery Park City (1976) still river. Run
+from the repository root:
+
+```sh
+uv run --script packaging/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
 
 ## Present-day lake map: Natural Earth
 

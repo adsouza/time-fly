@@ -236,7 +236,7 @@ impl NodeSource for SnapshotSource<'_> {
         if !self.data_lakes() {
             return None;
         }
-        super::coastmask::water(dir, elevation < 0.0, || {
+        super::coastmask::water(dir, self.year_ce, elevation < 0.0, || {
             let (lat, lon) = geo_to_latlon(render_to_geo(dir));
             let (present, _) = self.tiles.sample_overview(lat, lon)?;
             Some(f64::from(elevation - present))
@@ -927,7 +927,7 @@ impl HydroPrep {
             .collect();
         mouths.extend(ends.iter().copied().filter(outside).filter(|&v| {
             self.elevation[v as usize] < 0.0
-                && super::coastmask::surveyed_water(self.lattice.dir(v))
+                && super::coastmask::surveyed_water(self.lattice.dir(v), self.age.calendar_year())
         }));
         mouths.sort_unstable();
         mouths.dedup();

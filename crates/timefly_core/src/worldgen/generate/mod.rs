@@ -128,9 +128,9 @@ const SURVEY_HILL_M: f64 = 70.0;
 
 /// Continue the beach slope underwater. Returning to a shallow shelf offshore
 /// made the foam shader draw a second shoreline across open water.
-fn survey_bed_m(dir: RenderDir) -> f64 {
+fn survey_bed_m(dir: RenderDir, year_ce: f64) -> f64 {
     let reach = SURVEY_RAMP_DEPTH_M / SURVEY_RAMP;
-    let away = crate::hydrology::coastmask::surveyed_coast(dir, reach)
+    let away = crate::hydrology::coastmask::surveyed_coast(dir, reach, year_ce)
         .map_or(reach, |coast| -coast.margin_m);
     (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25)
 }
@@ -794,8 +794,9 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             let mut builder = self.builders[k].take().expect("a builder ran");
             if hydro.data_lakes {
                 let (field, anomaly) = (self.field, self.spec.sea_level_anomaly_m);
+                let year_ce = self.spec.snapshot.calendar_year();
                 builder.end_in_harbours(|d| {
-                    crate::hydrology::coastmask::harbour_water(d)
+                    crate::hydrology::coastmask::harbour_water(d, year_ce)
                         && field.coast_shift_m(d, anomaly).is_none_or(|shift| {
                             shift <= crate::hydrology::coastmask::SURVEYED_WATER_DEPTH_M
                         })
@@ -1459,7 +1460,10 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// the survey's bed at −5 m, and the coast ran ruler-straight along the coarse cells for
     /// 15 km (the owner's shot off Hainan at 21,000 years ago, 2026-12-07).
     fn survey_holds(&self, dir: RenderDir) -> bool {
-        self.survey_holds_if(dir, crate::hydrology::coastmask::surveyed_water(dir))
+        self.survey_holds_if(
+            dir,
+            crate::hydrology::coastmask::surveyed_water(dir, self.snapshot.calendar_year()),
+        )
     }
 
     /// [`survey_holds`](Self::survey_holds) where the survey holds water if `surveyed`.
@@ -1556,7 +1560,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         texel_m: f64,
     ) -> Option<f64> {
         use crate::hydrology::coastmask;
-        let coast = coastmask::surveyed_coast(dir, SURVEY_RAMP_M)?;
+        let coast = coastmask::surveyed_coast(dir, SURVEY_RAMP_M, self.snapshot.calendar_year())?;
         let m = coast.margin_m;
         if !(0.0..SURVEY_RAMP_M).contains(&m) {
             return None;
@@ -1571,7 +1575,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             if h0 <= -0.25 {
                 return false;
             }
-            let correction = coastmask::water(q, below, || {
+            let correction = coastmask::water(q, self.snapshot.calendar_year(), below, || {
                 self.field.coast_shift_m(q, self.sea_level_anomaly_m)
             });
             let surveyed =
@@ -1643,15 +1647,16 @@ impl<F: CoarseField> Sampler<'_, F> {
             );
         }
         if let Some(hydro) = self.hydro {
+            let year_ce = self.snapshot.calendar_year();
             let level = |l: u16| self.lake_level(hydro, l);
             carved.lake = hydro.lake_tap_at_levels(dir, level);
             // A harbour's water joined across this texel, where it would meet only at a corner.
             let bridged = hydro.data_lakes
                 && !below_sea
-                && crate::hydrology::coastmask::harbour_bridge(dir, |dx, dz| {
+                && crate::hydrology::coastmask::harbour_bridge(dir, year_ce, |dx, dz| {
                     self.grid_neighbour(dir, layer.texel_m, dx, dz)
                 });
-            let surveyed = bridged || crate::hydrology::coastmask::surveyed_water(dir);
+            let surveyed = bridged || crate::hydrology::coastmask::surveyed_water(dir, year_ce);
             let correction = if hydro.data_lakes {
                 crate::hydrology::coastmask::water_if(surveyed, below_sea, || {
                     self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
@@ -1734,7 +1739,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 } else {
                     // Deeper away from the surveyed line, as the land beside it rises
                     // (survey_ramp_m), so the drawn shore follows the line, not the texels.
-                    ground = ground.min(survey_bed_m(dir));
+                    ground = ground.min(survey_bed_m(dir, year_ce));
                     carved.h = carved.h.min(ground);
                 }
             } else if surveyed_water
@@ -1752,7 +1757,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                         - crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M,
                     h0,
                 );
-                let lowered = ground.min(survey_bed_m(dir));
+                let lowered = ground.min(survey_bed_m(dir, year_ce));
                 // Start with the DEM's own gradient. Blending directly from a flat
                 // bed to the full hill over 10 m amplified slopes into cliffs.
                 let rise = h0 - channel_m;
