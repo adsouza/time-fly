@@ -1,8 +1,10 @@
-//! Marks on the ground that show rare animals from the air: penguin colonies
-//! ([`super::colonies`]) and the rare animals on snow, ice and sand ([`super::sightings`]).
+//! Marks that show rare animals and boats from the air: penguin colonies ([`super::colonies`]),
+//! the rare animals on snow, ice and sand ([`super::sightings`]), the sea's animals
+//! ([`super::aquatic`]) and the boats on coasts and sea lanes ([`crate::ships`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
-//! 110 m, so from the air these animals are invisible. Their marks ([`draw`]) are gizmos of their
+//! 110 m (sea animals 1.4 km, boats 8 km), so from the air they are invisible or lost on the
+//! even ground or water around them. Their marks ([`draw`]) are gizmos of their
 //! own on the terrain's layer: a cluster of dots, or dashes along the heading for long large
 //! animals, in each animal's own colour with a grey shadow cast away from the sun. Far off they
 //! keep a constant size on screen ([`SPREAD_DEG`], [`DOT_DEG`]) out to [`FAR_M`]; over the last
@@ -11,7 +13,11 @@
 //! colony from a herd from a lone animal.
 
 use super::*;
+use crate::ships::{SHIP_FADE_M, SHIP_RANGE_M, Ship, Ships, boat_pose, kits};
 use crate::terrain::view::{REGION_SUN_DIRECTION, TerrainSun};
+use std::sync::Arc;
+use timefly_core::maritime::{Water, shipped_vessels};
+use timefly_core::worldgen::generate::RegionGrid;
 
 /// An animal's size on the ground, as its blob ends: half its length and half its width (m). A
 /// body longer than it is wide is a dash.
@@ -56,6 +62,55 @@ pub const COLONY: Look = Look {
     near_m: ANIMAL_NEAR_M,
     fade_m: ANIMAL_FADE_M,
 };
+
+/// How a boat at sea looks from the air, by its index into [`shipped_vessels`]: a dash along its
+/// heading the length and beam of its hull, in the colour that covers most of it seen from
+/// above (its sails if it has any, else its largest deckhouse, else its hull), fading out as the
+/// boat fades in at [`SHIP_RANGE_M`]. None for river and lake boats, and types without a kit.
+pub fn ship_look(vessel: usize) -> Option<Look> {
+    static LOOKS: std::sync::OnceLock<Vec<Option<Look>>> = std::sync::OnceLock::new();
+    LOOKS
+        .get_or_init(|| {
+            shipped_vessels()
+                .iter()
+                .map(|v| {
+                    if !matches!(v.water, Water::Coast { .. } | Water::SeaLane { .. }) {
+                        return None;
+                    }
+                    let kit = kits::kit(&v.type_id)?;
+                    let rigged = kit.masts.iter().any(|m| m.rig != kits::Rig::None);
+                    let deckhouse = kit
+                        .cabins
+                        .iter()
+                        .max_by(|a, b| {
+                            (a.length_share * a.beam_share)
+                                .total_cmp(&(b.length_share * b.beam_share))
+                        })
+                        .map(|c| c.colour);
+                    let paint = if rigged {
+                        kit.sail_colour
+                    } else {
+                        deckhouse.unwrap_or(kit.hull_colour)
+                    };
+                    let [r, g, b] = kit.colours[paint].srgb;
+                    Some(Look {
+                        dots: 1,
+                        floor_m: 0.0,
+                        color: Srgba::new(r, g, b, 0.95),
+                        body: Body {
+                            half_len_m: v.hull.length_m / 2.0,
+                            half_width_m: v.hull.beam_m / 2.0,
+                        },
+                        near_m: f64::from(SHIP_RANGE_M - SHIP_FADE_M),
+                        fade_m: f64::from(SHIP_RANGE_M),
+                    })
+                })
+                .collect()
+        })
+        .get(vessel)
+        .copied()
+        .flatten()
+}
 
 /// A far dash runs this many dot radii either side of its centre: two dots long.
 const DASH_HALF_RADII: f64 = 2.0;
@@ -209,11 +264,9 @@ pub fn strokes(
         let side = DVec3::new(-dir.z, 0.0, dir.x);
         let lines = (((2.0 * half_w) / step).floor() as usize + 1).min(MAX_FILL);
         for k in 0..lines {
-            let o = if lines == 1 {
-                0.0
-            } else {
-                -half_w + 2.0 * half_w * k as f64 / (lines - 1) as f64
-            };
+            // Each line in the middle of its strip across the body, so two or three lines
+            // still run most of its length (on its very edges they were stubs).
+            let o = half_w * ((2 * k + 1) as f64 / lines as f64 - 1.0);
             let along = if half_w > 0.0 {
                 half_len * (1.0 - (o / half_w).powi(2)).max(0.0).sqrt().max(0.3)
             } else {
@@ -267,10 +320,109 @@ fn put<G: GizmoConfigGroup>(
     }
 }
 
-/// Draws every colony's and rare animal's marks for the region camera.
+/// The things marked this frame: the colonies, the rare animals, the sea's animals and the boats
+/// at sea, read together so the mark system keeps few parameters.
+#[derive(bevy::ecs::system::SystemParam)]
+struct Marked<'w, 's> {
+    colonies: Res<'w, colonies::Colonies>,
+    sightings: Res<'w, sightings::Sightings>,
+    sea: Option<Res<'w, aquatic::SeaSightings>>,
+    ships: Option<Res<'w, Ships>>,
+    boats: Query<'w, 's, &'static Ship>,
+    time: Res<'w, Time<Virtual>>,
+}
+
+/// One mark: its spot (region-local m), look and heading, the level it lies at on water (on
+/// land it follows the ground), and its opacity: the look's own fade with distance, or a set
+/// opacity and no shadow (a diving animal's shape under the water).
+struct Mark {
+    at: DVec3,
+    look: Look,
+    yaw: f32,
+    level: Option<f64>,
+    under: Option<f64>,
+}
+
+impl Mark {
+    fn on_land(at: DVec3, look: Look, yaw: f32) -> Self {
+        Mark {
+            at,
+            look,
+            yaw,
+            level: None,
+            under: None,
+        }
+    }
+
+    fn on_water(at: DVec3, look: Look, yaw: f32) -> Self {
+        Mark {
+            level: Some(at.y),
+            ..Mark::on_land(at, look, yaw)
+        }
+    }
+}
+
+impl Marked<'_, '_> {
+    /// Every mark on `grid` (the shown region) seen from `eye`.
+    fn all(&self, grid: &Arc<RegionGrid>, eye: DVec3) -> Vec<Mark> {
+        let elapsed = self.time.elapsed_secs_f64();
+        let mut marks: Vec<Mark> = self
+            .colonies
+            .spots
+            .iter()
+            .map(|&s| Mark::on_land(s, COLONY, 0.0))
+            .collect();
+        marks.extend(
+            self.sightings
+                .all()
+                .map(|s| Mark::on_land(s.at, sightings::look(s.sight), s.yaw)),
+        );
+        if let Some(sea) = &self.sea {
+            for &(e, level) in sea.on(grid) {
+                let p = e.pose(elapsed);
+                let at = DVec3::new(p.position.x, level, p.position.y);
+                let yaw = (-p.heading.y).atan2(p.heading.x) as f32;
+                let look = aquatic::look(e.animal);
+                // Where the dash has faded for the animal, its shape shows under the water
+                // while it is down.
+                if let Some(shape) = aquatic::under(e.animal) {
+                    let shown = (1.0 - opacity(look, eye.distance(at)))
+                        * aquatic::submerged(e.animal, p.height);
+                    if shown > 0.01 {
+                        marks.push(Mark {
+                            under: Some(shown),
+                            ..Mark::on_water(at, shape, yaw)
+                        });
+                    }
+                }
+                marks.push(Mark::on_water(at, look, yaw));
+            }
+        }
+        if let Some(ships) = self
+            .ships
+            .as_deref()
+            .filter(|s| s.grid().is_some_and(|g| Arc::ptr_eq(g, grid)))
+        {
+            let vessels = shipped_vessels();
+            for ship in &self.boats {
+                let Some(shown) = ships.shown().get(ship.route) else {
+                    continue;
+                };
+                let Some(look) = ship_look(shown.vessel) else {
+                    continue;
+                };
+                let pose = boat_pose(grid, &shown.path, &vessels[shown.vessel], ship, elapsed);
+                let at = pose.at_m.with_y(f64::from(pose.level_m));
+                marks.push(Mark::on_water(at, look, pose.yaw()));
+            }
+        }
+        marks
+    }
+}
+
+/// Draws every mark for the region camera.
 fn draw(
-    colonies: Res<colonies::Colonies>,
-    sightings: Res<sightings::Sightings>,
+    marked: Marked,
     view: Option<Res<PlantView>>,
     origin: Res<RenderOrigin>,
     suns: Query<&GlobalTransform, With<TerrainSun>>,
@@ -288,27 +440,29 @@ fn draw(
         .iter()
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
-    let marks = (colonies.spots.iter().map(|&s| (s, COLONY, 0.0))).chain(
-        sightings
-            .all()
-            .map(|s| (s.at, sightings::look(s.sight), s.yaw)),
-    );
-    for (spot, look, yaw) in marks {
-        let (strokes, opacity) = strokes(spot, eye, look, yaw, ground);
+    for mark in marked.all(&view.grid, eye) {
+        let (spot, look, yaw) = (mark.at, mark.look, mark.yaw);
+        let (strokes, opacity) = match mark.level {
+            Some(level) => strokes(spot, eye, look, yaw, |_, _| level),
+            None => strokes(spot, eye, look, yaw, ground),
+        };
         if strokes.is_empty() {
             continue;
         }
-        let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+        let opacity = mark.under.unwrap_or(opacity);
         let fade = |c: Srgba| c.with_alpha(c.alpha * opacity as f32);
-        let away = shadow_offset(sun, px);
-        for &stroke in &strokes {
-            put(
-                &mut shadows,
-                &origin,
-                eye_render,
-                stroke.moved(away),
-                fade(SHADOW),
-            );
+        if mark.under.is_none() {
+            let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+            let away = shadow_offset(sun, px);
+            for &stroke in &strokes {
+                put(
+                    &mut shadows,
+                    &origin,
+                    eye_render,
+                    stroke.moved(away),
+                    fade(SHADOW),
+                );
+            }
         }
         for &stroke in &strokes {
             put(&mut gizmos, &origin, eye_render, stroke, fade(look.color));
@@ -427,5 +581,53 @@ mod tests {
         assert!(off.x > 0. && off.z < 0.);
         assert!((off.length() - SHADOW_PX).abs() < 1e-9);
         assert!(shadow_offset(Vec3::Y, 1.0).z > 0.);
+    }
+
+    #[test]
+    fn boats_at_sea_are_dashes_in_the_colour_seen_from_above() {
+        let vessels = shipped_vessels();
+        let mut sea = 0;
+        for (i, v) in vessels.iter().enumerate() {
+            let at_sea = matches!(v.water, Water::Coast { .. } | Water::SeaLane { .. });
+            let Some(look) = ship_look(i) else {
+                assert!(!at_sea || kits::kit(&v.type_id).is_none(), "{}", v.type_id);
+                continue;
+            };
+            assert!(at_sea, "{} is marked off the sea", v.type_id);
+            sea += 1;
+            assert!(look.body.dash(), "{}", v.type_id);
+            assert_eq!(look.body.half_len_m, v.hull.length_m / 2.);
+            assert_eq!(look.fade_m, f64::from(SHIP_RANGE_M));
+            assert!(look.near_m < look.fade_m);
+            // A rigged boat shows its sails.
+            let kit = kits::kit(&v.type_id).unwrap();
+            if kit.masts.iter().any(|m| m.rig != kits::Rig::None) {
+                let [r, g, b] = kit.colours[kit.sail_colour].srgb;
+                assert_eq!(look.color, Srgba::new(r, g, b, 0.95), "{}", v.type_id);
+            }
+        }
+        assert!(sea > 20, "{sea}");
+    }
+
+    #[test]
+    fn marks_on_water_lie_at_its_level() {
+        let level = -0.4;
+        let spot = DVec3::new(0., level, 0.);
+        let whale = aquatic::look(timefly_core::maritime::wildlife::Animal::Whale);
+        let (lines, a) = strokes(
+            spot,
+            spot + DVec3::new(0., 3_000., 0.),
+            whale,
+            0.,
+            |_, _| level,
+        );
+        assert_eq!(a, 1.);
+        for s in lines {
+            let Stroke::Line { a, b } = s else {
+                panic!("a whale is a dash");
+            };
+            assert!(a.y > level && a.y < level + 20., "{}", a.y);
+            assert_eq!(a.y, b.y);
+        }
     }
 }

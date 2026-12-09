@@ -176,21 +176,62 @@ pub fn nearby(grid: &RegionGrid, era: &EraHydrology, camera: DVec2) -> Vec<Encou
     })
 }
 
+/// How far around the camera sea animals are sought ahead, so they can be marked from the air
+/// (m).
+pub const SIGHT_REACH_M: f64 = 12_000.;
+
+/// Every animal whose encounter centre lies in `tile` (its lower edges in, its upper out), each
+/// pod member on its own: the animals [`nearby`] gives when the camera comes near them, sought
+/// ahead of it in tiles so they can be marked from the air.
+pub fn sighted(grid: &RegionGrid, era: &EraHydrology, tile: TileRect) -> Vec<Encounter> {
+    let [x0, z0] = tile.min_m;
+    let inside =
+        |c: DVec2| (x0..x0 + tile.size_m).contains(&c.x) && (z0..z0 + tile.size_m).contains(&c.y);
+    leaders(
+        grid,
+        tile,
+        |dir| era.ocean_tap(dir) && era.lake_tap(dir).is_none(),
+        inside,
+    )
+    .into_iter()
+    .flat_map(|leader| (0..leader.group_size()).map(move |member| Encounter { member, ..leader }))
+    .collect()
+}
+
 fn scan(
     grid: &RegionGrid,
     camera: DVec2,
     ocean: impl Fn(crate::geo::RenderDir) -> bool,
+) -> Vec<Encounter> {
+    let radius = RANGE + 250.;
+    let tile = TileRect {
+        min_m: (camera - DVec2::splat(radius)).to_array(),
+        size_m: 2. * radius,
+    };
+    let mut encounters = leaders(grid, tile, ocean, |c| {
+        c.distance_squared(camera) <= radius * radius
+    });
+    encounters.sort_by(|a, b| {
+        a.centre
+            .distance_squared(camera)
+            .total_cmp(&b.centre.distance_squared(camera))
+    });
+    fill_pool(encounters)
+}
+
+/// Every pod's leader or lone animal in `tile` whose centre `keep` takes. The lowland river
+/// ranges and the crocodilians' are gated at the tile's middle.
+fn leaders(
+    grid: &RegionGrid,
+    tile: TileRect,
+    ocean: impl Fn(crate::geo::RenderDir) -> bool,
+    keep: impl Fn(DVec2) -> bool,
 ) -> Vec<Encounter> {
     let age = grid.spec.snapshot.0;
     if age > 100e6 {
         return Vec::new();
     }
     let basis = grid.spec.frame().basis();
-    let radius = RANGE + 250.;
-    let tile = TileRect {
-        min_m: (camera - DVec2::splat(radius)).to_array(),
-        size_m: 2. * radius,
-    };
     let mut encounters = Vec::new();
     for cell in lattice_cells_salted(&basis, tile, CELL, SALT) {
         // Correct for the smaller projected cells near cube corners.
@@ -201,9 +242,7 @@ fn scan(
             continue;
         };
         let centre = DVec2::new(x, z);
-        if centre.distance_squared(camera) > radius * radius
-            || x.abs().max(z.abs()) + CLEARANCE > grid.inner.size_m / 2.
-        {
+        if !keep(centre) || x.abs().max(z.abs()) + CLEARANCE > grid.inner.size_m / 2. {
             continue;
         }
         let Some(mut depth) = water(grid, centre) else {
@@ -227,7 +266,8 @@ fn scan(
             });
         }
     }
-    let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(camera.x, camera.y)));
+    let mid = DVec2::from(tile.min_m) + tile.size_m / 2.;
+    let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
     // Skip the denser lattice away from the two lowland ranges.
     if age <= 12_000.
         && ((-5.0..10.).contains(&lat) && (-71.0..-50.).contains(&lon)
@@ -245,7 +285,7 @@ fn scan(
                 continue;
             };
             let centre = DVec2::new(x, z);
-            if centre.distance_squared(camera) <= radius * radius
+            if keep(centre)
                 && x.abs().max(z.abs()) + CLEARANCE <= grid.inner.size_m / 2.
                 && channel(grid, centre)
             {
@@ -258,13 +298,8 @@ fn scan(
             }
         }
     }
-    crocodilians::scan(grid, camera, tile, &ocean, &mut encounters);
-    encounters.sort_by(|a, b| {
-        a.centre
-            .distance_squared(camera)
-            .total_cmp(&b.centre.distance_squared(camera))
-    });
-    fill_pool(encounters)
+    crocodilians::scan(grid, tile, &ocean, &keep, &mut encounters);
+    encounters
 }
 
 // Reserve complete groups in distance order. A smaller encounter farther

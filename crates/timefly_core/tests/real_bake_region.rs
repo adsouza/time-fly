@@ -3906,6 +3906,51 @@ fn every_penguin_colony_has_a_shore_on_the_real_bake() {
     assert!(missing.is_empty(), "no shore near {missing:?}");
 }
 
+/// The sea animals sought ahead of the camera in tiles, to be marked from the air, are the same
+/// ones the pool draws when the camera comes near them, and the open sea off Kona holds enough of
+/// them within the marks' reach to find (Tony, 2026-12-09: dashes for sea creatures).
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn sea_animals_marked_from_the_air_are_the_ones_met_up_close() {
+    use bevy_math::DVec2;
+    use timefly_core::maritime::wildlife::{SIGHT_REACH_M, nearby, sighted};
+    use timefly_core::spatial::TileRect;
+    let era = past_pass(0.0, true);
+    let (grid, _, _) = climate_region_grid(19.6, -156.2, 0., None);
+    let tile_m = 2_000.;
+    let n = (SIGHT_REACH_M / tile_m).ceil() as i32;
+    let started = std::time::Instant::now();
+    let mut sought = Vec::new();
+    for j in -n..n {
+        for i in -n..n {
+            let tile = TileRect {
+                min_m: [f64::from(i) * tile_m, f64::from(j) * tile_m],
+                size_m: tile_m,
+            };
+            sought.extend(sighted(&grid, &era, tile));
+        }
+    }
+    let per_tile = started.elapsed() / (4 * n * n) as u32;
+    let within = sought
+        .iter()
+        .filter(|e| e.centre.length() <= SIGHT_REACH_M)
+        .count();
+    eprintln!("{within} sea animals within the reach; {per_tile:?} a tile");
+    assert!(within >= 20, "{within}");
+    let mut met = 0;
+    for camera in [
+        DVec2::ZERO,
+        DVec2::new(3_000., -2_000.),
+        DVec2::new(-5_000., 4_000.),
+    ] {
+        for e in nearby(&grid, &era, camera) {
+            met += 1;
+            assert!(sought.contains(&e), "{e:?} near {camera} was never sought");
+        }
+    }
+    assert!(met > 0);
+}
+
 /// Harbours and straits narrower than the coast mask's rows draw as water under their
 /// landmarks at the present (2026-12-09: the Sydney Harbour Bridge stood on dry ground 15 to
 /// 21 m up, the Brooklyn Bridge crossed no East River, the Golden Horn was land), and the
