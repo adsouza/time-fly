@@ -1,6 +1,6 @@
 //! Animals of recent snapshots. Their native ranges, which subdivide the
 //! game's broad biomes, are in `data/ecology/animals.json`.
-use super::coat::{Coat, Pattern};
+use super::coat::{Coat, Pattern, Skin};
 use super::*;
 use Animal::*;
 use bevy::math::Affine3A;
@@ -70,6 +70,23 @@ fn model_parts(layers: impl IntoIterator<Item = (Builder, [u8; 3])>) -> Model {
         .collect()
 }
 pub(super) fn model(s: Animal) -> Model {
+    skinned(bare_model(s), skin(s))
+}
+
+/// The skin under a species' coat colour.
+pub(super) fn skin(s: Animal) -> coat::Skin {
+    use coat::Skin::*;
+    match s {
+        // Feathers. The kangaroo takes the cenozoic one's fur.
+        Peacock | Penguin | Ostrich | Dodo | Roo => Smooth,
+        Grizzly | Polar | Gorilla | Orangutan | Llama | Panda => Shag,
+        Giraffe | Zebra | Moose | Tiger | Lion | Leopard => Fur,
+        Elephant | Rhino | Tapir | Walrus | Armadillo => Hide,
+        Dragon | Tortoise | LandIguana | MarineIguana | Turtle | Python | Boa => Scales,
+    }
+}
+
+fn bare_model(s: Animal) -> Model {
     match s {
         Roo => cenozoic::model(cenozoic::Species::Kangaroo),
         Penguin | Peacock => bird(s),
@@ -977,6 +994,21 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         h - r
     };
     paint_coat(&mut parts, s, coat, legs_from);
+    // Where the trim is hair or skin rather than horn, antler or tusk: the lion's mane (long
+    // and shaggy), the grizzly's muzzle, the polar bear's and tapir's ears.
+    let trim_skin = match s {
+        Lion => Some(Skin::Shag),
+        Grizzly | Polar | Tapir => Some(skin(s)),
+        _ => None,
+    };
+    if let Some(trim_skin) = trim_skin {
+        let [r, g, b] = mark;
+        for (Painted(_, colour, coat), _) in &mut parts {
+            if *colour == Color::srgb_u8(r, g, b) {
+                *coat = coat.with_skin(trim_skin);
+            }
+        }
+    }
     if draped {
         parts.push((painted(bough(), BARK), Motion::Still));
     }
@@ -1191,7 +1223,7 @@ fn paint_coat(parts: &mut Model, s: Animal, [r, g, b]: [u8; 3], belly_m: f32) {
     let fur = Color::srgb_u8(r, g, b);
     for (Painted(_, colour, coat), _) in parts {
         if *colour == fur {
-            *coat = Coat::new(pattern(s), belly_m);
+            *coat = Coat::new(pattern(s), belly_m).with_skin(skin(s));
         }
     }
 }

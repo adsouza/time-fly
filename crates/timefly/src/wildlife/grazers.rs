@@ -34,6 +34,9 @@ fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
 }
 
 pub(super) fn horned() -> Model {
+    skinned_all(horned_bare(), coat::Skin::Scales)
+}
+fn horned_bare() -> Model {
     let (mut skin, mut dark, mut ivory, mut jaw) = (
         Builder::default(),
         Builder::default(),
@@ -156,6 +159,9 @@ fn plate(b: &mut Builder, base: Vec3, h: f32, side: f32) {
 }
 
 pub(super) fn plated() -> Model {
+    skinned_all(plated_bare(), coat::Skin::Scales)
+}
+fn plated_bare() -> Model {
     let (mut body, mut dark, mut plates, mut jaw) = (
         Builder::default(),
         Builder::default(),

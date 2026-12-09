@@ -86,6 +86,15 @@ pub(super) fn caravan(h: &herds::Habitat<'_>, seed: u32) -> Vec<(usize, DVec3, f
 }
 
 pub(super) fn camel(two: bool) -> Model {
+    // The bactrian's winter coat is long and shaggy, the dromedary's short.
+    let skin = if two {
+        coat::Skin::Shag
+    } else {
+        coat::Skin::Fur
+    };
+    skinned(camel_bare(two), skin)
+}
+fn camel_bare(two: bool) -> Model {
     let (mut coat, mut dark, mut face, mut features, mut jaw) = (
         Builder::default(),
         Builder::default(),

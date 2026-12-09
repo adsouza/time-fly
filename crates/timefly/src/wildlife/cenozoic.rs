@@ -998,12 +998,29 @@ fn remains(s: Species) -> Model {
 }
 
 pub(super) fn model(s: Species) -> Model {
-    match s {
+    let model = match s {
         MammothBones | HornedBones | BirdBones | CatBones => remains(s),
         Gastornis | TerrorBird | GroundSloth | Kangaroo => upright(s),
         Smilodon | CaveLion | CaveBear | MarsupialLion => sleeper(s),
         s if s.family() => elephant(s),
         _ => beast(s),
+    };
+    skinned(model, skin(s))
+}
+
+/// The skin under a species' coat colour.
+fn skin(s: Species) -> coat::Skin {
+    use coat::Skin::*;
+    match s {
+        // Bones, and the big birds' feathers.
+        MammothBones | HornedBones | BirdBones | CatBones | Gastornis | TerrorBird => Smooth,
+        // The cold-steppe giants and the bears, sloths and bison wore long, shaggy coats.
+        SteppeMammoth | Woolly | Mastodon | CaveBear | GroundSloth | Bison => Shag,
+        // The warm-climate elephants and the brontothere were thick-skinned and near hairless;
+        // the glyptodont's skin shows only between its shell's plates.
+        EarlyMammoth | StraightTusk | Columbian | Deinotherium | Megacerops | Glyptodont => Hide,
+        Daeodon | Moropus | GiantDeer | Rhino | CaveLion | Diprotodon | Kangaroo | Smilodon
+        | Aurochs | Buffalo | MarsupialLion => Fur,
     }
 }
 
