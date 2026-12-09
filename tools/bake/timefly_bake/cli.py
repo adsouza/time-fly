@@ -467,7 +467,9 @@ def main(argv=None) -> int:
     """Entry point of ``timefly-bake``; returns the process exit code. ``timefly-bake tiles ...``
     bakes the region-world tiles, ``timefly-bake climate ...`` the past-climate grids,
     ``timefly-bake lakemap ...`` the present-day lake map, ``timefly-bake reservoirs ...`` the
-    reservoir map with dam years, ``timefly-bake rivers-today ...``
+    reservoir map with dam years, ``timefly-bake reservoir-lakes ...`` the reservoirs drawn as
+    lakes, ``timefly-bake reservoir-shores ...`` their fine shores beside landmarks,
+    ``timefly-bake rivers-today ...``
     today's major river courses, ``timefly-bake chronology ...`` the culture chronology,
     ``timefly-bake regions ...`` the culture regions' outlines, ``timefly-bake arrival ...`` the
     human arrival table, ``timefly-bake landuse ...`` the HYDE land-use grids,
@@ -489,6 +491,14 @@ def main(argv=None) -> int:
         from timefly_bake import reservoirmap
 
         return reservoirmap.main(argv[1:])
+    if argv and argv[0] == "reservoir-lakes":
+        from timefly_bake import reservoirlakes
+
+        return reservoirlakes.main(argv[1:])
+    if argv and argv[0] == "reservoir-shores":
+        from timefly_bake import reservoirshores
+
+        return reservoirshores.main(argv[1:])
     if argv and argv[0] == "chronology":
         from timefly_bake import chronology
 

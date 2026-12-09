@@ -62,6 +62,11 @@
 //!   (the Caspian; its basin is the sinks routing seeded) is Terminal whatever its balance, its
 //!   surplus max(0, Q_in − Σc) reported, not routed (Task 11d fix round 2). It overrides every
 //!   rule below.
+//! A basin whose main mapped lake (below) is a listed reservoir the era has filled, past eras
+//!   only (the present day's map decides): its dam holds it at S whatever the balance, as the
+//!   depression basin's Data lake for spill > S + OPEN_LAKE_MAP_TOL_M below (Aswan round 1:
+//!   levelled at the flat's median, the burnt trench under Lake Nasser drew a chain of pools in
+//!   1991). It comes after the table, before the rules below.
 //! A flat basin: if Q_in ≥ DATA_LAKE_MIN_BALANCE × Σc and at least DATA_LAKE_MIN_NODES of its
 //!   nodes are mapped: Data lake at level = spill = min e, footprint = all its nodes, outflow =
 //!   max(0, Q_in − Σc), evaporation = Q_in − outflow. Otherwise no lake (it passes Q_in on).
@@ -1095,8 +1100,8 @@ impl Accumulation {
         let mapped_in = |set: &[bool]| (0..m).filter(|&k| set[k] && mapped[k].is_some()).count();
         let on_map = |set: &[bool]| mapped_in(set) >= DATA_LAKE_MIN_NODES as usize;
         // The mapped lake holding the most basin nodes (ties: the lowest id): its surface (the
-        // highest of its nodes') and its nodes.
-        let main_lake: Option<(f32, Vec<bool>)> = {
+        // highest of its nodes'), its nodes, and whether it is a listed reservoir.
+        let main_lake: Option<(f32, Vec<bool>, bool)> = {
             let mut ids: Vec<u16> = mapped.iter().flatten().map(|l| l.id).collect();
             ids.sort_unstable();
             ids.chunk_by(|a, b| a == b)
@@ -1108,7 +1113,12 @@ impl Accumulation {
                         .filter_map(of)
                         .map(|l| l.surface_m)
                         .fold(f32::NEG_INFINITY, f32::max);
-                    (surface, (0..m).map(|k| of(k).is_some()).collect())
+                    let reservoir = (0..m).filter_map(of).any(|l| l.reservoir);
+                    (
+                        surface,
+                        (0..m).map(|k| of(k).is_some()).collect(),
+                        reservoir,
+                    )
                 })
         };
         let make_lake = |kind, level: f64, evaporation, outflow, footprint: &[bool]| {
@@ -1126,6 +1136,23 @@ impl Accumulation {
                 area_km2: area,
                 exit: basin.exit,
                 surplus_m3s: 0.0,
+            }
+        };
+
+        // A lake at the mapped `surface` over the mapped lake's `own` nodes alone (fix round 1:
+        // never the basin's exit off the map), overflowing from its own node nearest the exit
+        // (Outcome::Through): the real outlet is a gorge, or a dam, below the lattice.
+        let through_at = |surface: f32, own: &[bool]| {
+            let footprint: Vec<bool> = (0..m).map(|k| !iced[k] && own[k]).collect();
+            let capacity: f64 = (0..m).filter(|&k| footprint[k]).map(|k| cap[k]).sum();
+            if footprint.contains(&true) {
+                let lake = make_lake(LakeKind::Data, f64::from(surface), 0.0, 0.0, &footprint);
+                Outcome::Through {
+                    lake: (lake, footprint),
+                    capacity,
+                }
+            } else {
+                Outcome::Spill { lake: None }
             }
         };
 
@@ -1232,6 +1259,11 @@ impl Accumulation {
                     }
                 }
             }
+        } else if let Some((surface, own, _)) = main_lake.as_ref().filter(|l| l.2) {
+            // A listed reservoir filled by the era (Lake Nasser from 1970): its dam holds it at
+            // the mapped surface whatever the balance. Levelled at the flat's median, the burnt
+            // trench under it drew a chain of pools (Aswan round 1, 1991).
+            through_at(*surface, own)
         } else if is_flat {
             // The data's flat: a lake at its lowest level that passes its inflow on, less what
             // its surface evaporates, if the inflow meets the veto. Its nodes are never ice.
@@ -1306,21 +1338,8 @@ impl Accumulation {
                 // Above the mapped lake: it stands at the mapped surface over the mapped lake's
                 // own nodes, and passes the rest of its inflow on (the real outlet is a gorge
                 // below the lattice).
-                (LakeKind::Open, Some((surface, own))) if spill > surface + tol => {
-                    let level = f64::from(surface);
-                    // The mapped nodes alone (fix round 1: never the basin's exit off the map).
-                    // The lake overflows from its own node nearest the exit (Outcome::Through).
-                    let footprint: Vec<bool> = (0..m).map(|k| !iced[k] && own[k]).collect();
-                    let capacity: f64 = (0..m).filter(|&k| footprint[k]).map(|k| cap[k]).sum();
-                    if footprint.contains(&true) {
-                        let lake = make_lake(LakeKind::Data, level, 0.0, 0.0, &footprint);
-                        Outcome::Through {
-                            lake: (lake, footprint),
-                            capacity,
-                        }
-                    } else {
-                        Outcome::Spill { lake: None }
-                    }
+                (LakeKind::Open, Some((surface, own, _))) if spill > surface + tol => {
+                    through_at(surface, &own)
                 }
                 (LakeKind::Open, _) => {
                     let footprint: Vec<bool> = iced.iter().map(|&i| !i).collect();
@@ -1898,8 +1917,14 @@ mod tests {
         (acc, placed, unplaced)
     }
 
+    thread_local! {
+        /// Whether [`mapped_lakes`] marks its lakes as listed reservoirs.
+        static RESERVOIRS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+
     /// Mapped nodes `(node, surface)` as the pass holds them: one lake per distinct surface
-    /// (ids in ascending surface order), sorted by node, the first entry for a node kept.
+    /// (ids in ascending surface order), sorted by node, the first entry for a node kept. Each
+    /// is a listed reservoir while [`RESERVOIRS`] holds.
     fn mapped_lakes(mapped: &[(u32, f32)]) -> Vec<(u32, MappedLake)> {
         let mut surfaces: Vec<f32> = mapped.iter().map(|m| m.1).collect();
         surfaces.sort_by(f32::total_cmp);
@@ -1908,7 +1933,14 @@ mod tests {
             .iter()
             .map(|&(v, s)| {
                 let id = surfaces.iter().position(|&x| x == s).unwrap() as u16 + 1;
-                (v, MappedLake { id, surface_m: s })
+                (
+                    v,
+                    MappedLake {
+                        id,
+                        surface_m: s,
+                        reservoir: RESERVOIRS.get(),
+                    },
+                )
             })
             .collect();
         out.sort_by_key(|&(n, _)| n);
@@ -2988,6 +3020,45 @@ mod tests {
             (got - (1.0 + lake.outflow_m3s)).abs() < 1e-3,
             "{got} {lake:?}"
         );
+    }
+
+    #[test]
+    fn a_filled_reservoir_stands_at_its_surface_whatever_the_balance() {
+        let (g, _) = dammed_valley();
+        let rim = g.node(3, DAM);
+        // The reservoir covers the floor up to 30 m under the spill; its surface 50 m under.
+        let surface = VALLEY_SPILL - 50.0;
+        let mapped: Vec<(u32, f32)> = floor_below(&g, VALLEY_SPILL - 30.0)
+            .into_iter()
+            .map(|v| (v, surface))
+            .collect();
+        let own: Vec<u32> = mapped.iter().map(|m| m.0).collect();
+        for capacity in [0.01, 0.2, 20.0] {
+            // As a natural lake, an arid valley's balance decides: a terminal lake.
+            let (_, natural) = valley(capacity, true, &mapped);
+            RESERVOIRS.set(true);
+            let (r, acc) = valley(capacity, true, &mapped);
+            RESERVOIRS.set(false);
+            if capacity == 20.0 {
+                assert_eq!(natural.lakes[0].kind, LakeKind::Terminal);
+            }
+            assert_eq!(acc.lakes.len(), 1, "{capacity}: {:?}", acc.lakes);
+            let lake = &acc.lakes[0];
+            assert_eq!(
+                (lake.kind, lake.level_m),
+                (LakeKind::Data, surface),
+                "{capacity}"
+            );
+            assert_eq!(footprint(&acc), own, "{capacity}");
+            // It passes what its footprint does not evaporate over the rim.
+            let evaporation = (capacity * own.len() as f64).min(lake.inflow_m3s);
+            assert!(
+                (lake.evaporation_m3s - evaporation).abs() < 1e-6,
+                "{lake:?}"
+            );
+            assert_eq!(lake.outflow_m3s, lake.inflow_m3s - lake.evaporation_m3s);
+            assert_eq!(receiver_of(&g, &r, lake.exit), Some(rim));
+        }
     }
 
     #[test]

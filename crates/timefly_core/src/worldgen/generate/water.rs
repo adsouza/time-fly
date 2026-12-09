@@ -14,6 +14,10 @@
 //!         lake = that lake's tap (the highest such, shore_steps 0); else, if one's reach lies
 //!         LAKE_EDGE_TEXELS texels farther, h1 = max(h1, L + BANK_FREEBOARD_M) (the dam:
 //!         a lake's water never ends over lower ground)
+//! shore (reservoir_water, reservoir_shore_m; a reservoir's shore box over surveyed water
+//!         gives lake = the nearby lake at its level, unless a higher lake's tap is there;
+//!         then, with a lake, the
+//!         box's survey raises its land over L and sinks its water under it, by the box weight)
 //! rt    = rivers[field].texel(dir, h1, texel_m); h = rt.h_m   (the stored height)
 //! candidates (level, river texel):
 //!   sea   if any corner < 0 and (no pass, or an ocean node among the hydro taps, or a tap's
@@ -48,7 +52,8 @@ use bevy_math::{DVec2, DVec3};
 
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
 use crate::cube::{face_coords, texel_beyond};
-use crate::geo::RenderDir;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::hydrology::lakemap::reservoir_shores;
 use crate::hydrology::params::{
     BANK_FREEBOARD_M, BOULDER_BREAK_M, BOULDER_BREAK_SHARE, BOULDER_CLUSTER_AREA_M2,
     BOULDER_CLUSTER_MAX, BOULDER_CLUSTER_MEMBERS, BOULDER_CLUSTER_REACH,
@@ -75,6 +80,83 @@ pub(super) fn lake_bed_m(h0: f64, lake: Option<&LakeTap>) -> f64 {
     let cap = f64::from(tap.level_m) - 1.0 - DATA_LAKE_MAX_DEPTH_M * ramp;
     h0 - steps.min(1.0) * (h0 - cap).max(0.0)
 }
+
+/// Ground under a reservoir lake's tap where one of the reservoir's shore boxes holds the texel
+/// ([`reservoir_shores`]), from the terrain before (`h0`) and after (`h1`) the lake's bed:
+/// on the survey's land, at least [`RESERVOIR_SHORE_RISE_M`] above the lake, rising by
+/// [`RESERVOIR_SHORE_SLOPE`] of the distance from the shore up to [`RESERVOIR_SHORE_MAX_M`];
+/// in its water, at least a metre under the lake, deepening by the same slope up to
+/// [`DATA_LAKE_MAX_DEPTH_M`]. Blended in by the box's weight. The lake's tap stays: its water
+/// shows only where it stands above the ground.
+pub(super) fn reservoir_shore_m(dir: RenderDir, h0: f64, h1: f64, lake: &LakeTap) -> f64 {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let Some((d, weight)) = reservoir_shores::shore_m(lat, lon, lake.level_m) else {
+        return h1;
+    };
+    let level = f64::from(lake.level_m);
+    let surveyed = if d >= 0.0 {
+        let rise = (d * RESERVOIR_SHORE_SLOPE).min(RESERVOIR_SHORE_MAX_M);
+        h0.max(level + RESERVOIR_SHORE_RISE_M + rise)
+    } else {
+        h1.min(level - 1.0 - (-d * RESERVOIR_SHORE_SLOPE).min(DATA_LAKE_MAX_DEPTH_M))
+    };
+    h1 + weight * (surveyed - h1)
+}
+
+/// A reservoir lake's tap where one of the reservoir's shore boxes holds surveyed water (box
+/// weight over a half), for a texel no lake reaches, on a lake's dam, or under a lower lake's
+/// tap (the caller keeps the higher): the nearest lake
+/// within [`RESERVOIR_WATER_REACH_SPACINGS`] lattice spacings whose level matches the box's
+/// reservoir (ties: the lower index), with no shore distance. The lattice's footprint can end
+/// kilometres short of the real shore: Lake Nasser stopped 2 to 3 km behind the High Dam, and
+/// the Nile ran on through the dam's neck (Aswan round 2).
+pub(super) fn reservoir_water(
+    hydro: &EraHydrology,
+    dir: RenderDir,
+    level: impl Fn(u16) -> Option<f32>,
+) -> Option<LakeTap> {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    if !reservoir_shores::any_holds(lat, lon) {
+        return None;
+    }
+    let reach_m = RESERVOIR_WATER_REACH_SPACINGS * hydro.lattice.mean_spacing_m();
+    let mut best: Option<(f64, LakeTap)> = None;
+    reach_distances(hydro, dir, reach_m, |id, d| {
+        let Some(level_m) = level(id) else {
+            return;
+        };
+        let Some((fine, weight)) = reservoir_shores::shore_m(lat, lon, level_m) else {
+            return;
+        };
+        if fine >= 0.0 || weight <= 0.5 {
+            return;
+        }
+        if best.is_none_or(|(bd, b)| d < bd || (d == bd && id < b.lake)) {
+            let tap = LakeTap {
+                lake: id,
+                level_m,
+                kind: hydro.lakes[id as usize].kind,
+                shore_steps: 0.0,
+            };
+            best = Some((d, tap));
+        }
+    });
+    best.map(|b| b.1)
+}
+
+/// How far (lattice spacings) [`reservoir_water`] looks for a reservoir's lake.
+///
+/// The shore box bounds the water, so the reach only needs to find the lake: in 1991 Lake
+/// Nasser's nearest cell lay 1.6 spacings from the High Dam (Aswan round 4).
+pub(super) const RESERVOIR_WATER_REACH_SPACINGS: f64 = 2.5;
+
+/// How far (m) a reservoir's surveyed land stands above its lake at the shore
+/// ([`reservoir_shore_m`]).
+pub(super) const RESERVOIR_SHORE_RISE_M: f64 = 1.0;
+/// How steeply (m per m) a reservoir's surveyed land rises from its shore, and its bed falls.
+pub(super) const RESERVOIR_SHORE_SLOPE: f64 = 0.05;
+/// The most (m) a reservoir's surveyed land is raised above [`RESERVOIR_SHORE_RISE_M`].
+pub(super) const RESERVOIR_SHORE_MAX_M: f64 = 12.0;
 
 /// How far (lattice spacings) a lake's water spreads past the end of its reach (the cells with
 /// a tap on its footprint) over ground below its level ([`lake_spread`]). The reach ends on a
@@ -1160,6 +1242,69 @@ mod tests {
                 "{m} m past the reach, above the level"
             );
         }
+    }
+
+    #[test]
+    fn a_reservoirs_surveyed_shore_raises_its_land_and_deepens_its_water() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let nasser = tap(171.0, LakeKind::Data, 2.0);
+        // Abu Simbel's new site, on a promontory ETOPO drowns: dry ground over the lake.
+        let site = at(22.337467, 31.625537);
+        let h = reservoir_shore_m(site, 165.0, 120.0, &nasser);
+        assert!(h >= 171.0 + RESERVOIR_SHORE_RISE_M + 2.0, "{h}");
+        assert!(
+            h <= 171.0 + RESERVOIR_SHORE_RISE_M + RESERVOIR_SHORE_MAX_M,
+            "{h}"
+        );
+        assert_eq!(reservoir_shore_m(site, 190.0, 120.0, &nasser), 190.0);
+        // A few hundred metres out: water over ground ETOPO holds above the lake.
+        let out = at(22.337467 - 12.0 / 3600.0, 31.625537 + 15.0 / 3600.0);
+        let h = reservoir_shore_m(out, 175.0, 175.0, &nasser);
+        assert!(h < 171.0 - 1.0 - 10.0, "{h}");
+        assert_eq!(reservoir_shore_m(out, 175.0, 150.0, &nasser), 150.0);
+        // Another lake's level, or no box: the bed stands.
+        let other = tap(120.0, LakeKind::Data, 2.0);
+        assert_eq!(reservoir_shore_m(site, 165.0, 118.0, &other), 118.0);
+        assert_eq!(
+            reservoir_shore_m(at(22.3, 33.0), 165.0, 120.0, &nasser),
+            120.0
+        );
+    }
+
+    /// Inside a reservoir's shore box its surveyed water takes the nearby lake at the box's
+    /// level, wherever the lattice's reach ends; its land, another level and other ground none.
+    #[test]
+    fn a_reservoirs_surveyed_water_takes_its_lake_past_the_reach() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::hydrology::{CubeLattice, Lake};
+        use crate::worldgen::testkit::river_hydro;
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let lattice = CubeLattice { n: 180 };
+        let behind_the_dam = at(23.96, 32.876);
+        let node = lattice.nearest(behind_the_dam);
+        let hydro_at = |level_m: f32| {
+            let lake = Lake {
+                level_m,
+                spill_m: level_m,
+                kind: LakeKind::Data,
+                inflow_m3s: 10.0,
+                evaporation_m3s: 1.0,
+                outflow_m3s: 9.0,
+                area_km2: 100.0,
+                exit: node,
+                surplus_m3s: 0.0,
+            };
+            river_hydro(lattice, &[], vec![lake]).with_lake_nodes(&[(node, 0)])
+        };
+        let nasser = hydro_at(171.0);
+        let tap = reservoir_water(&nasser, behind_the_dam, planned(&nasser)).unwrap();
+        assert_eq!((tap.lake, tap.level_m, tap.shore_steps), (0, 171.0, 0.0));
+        // The crest's land, a lake at another level, and ground off every box.
+        assert!(reservoir_water(&nasser, at(23.9709, 32.876), planned(&nasser)).is_none());
+        let other = hydro_at(120.0);
+        assert!(reservoir_water(&other, behind_the_dam, planned(&other)).is_none());
+        assert!(reservoir_water(&nasser, at(23.5, 32.876), planned(&nasser)).is_none());
     }
 
     #[test]

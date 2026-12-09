@@ -152,8 +152,13 @@ pub(crate) mod harbours {
             self.south + (self.rows - 1) as f64 * self.cell
         }
 
+        /// Whether the box holds a point (longitude in [-180, 180)).
+        pub(crate) fn holds(&self, lat: f64, lon: f64) -> bool {
+            lat >= self.south && lat <= self.north() && lon >= self.west && lon <= self.east()
+        }
+
         /// The bilinear distance (m) and the box's weight at a point inside the box.
-        fn at(&self, lat: f64, lon: f64) -> Option<(f64, f64)> {
+        pub(crate) fn at(&self, lat: f64, lon: f64) -> Option<(f64, f64)> {
             let x = (lon - self.west) / self.cell;
             let y = (lat - self.south) / self.cell;
             let last_x = (self.cols - 1) as f64;
@@ -176,8 +181,10 @@ pub(crate) mod harbours {
         }
     }
 
-    fn parse(bytes: &[u8]) -> Vec<Harbour> {
-        assert_eq!(&bytes[..4], MAGIC, "harbours.bin magic");
+    /// Boxes in the harbours' layout under `magic` (the reservoir shores share it), with their
+    /// ids.
+    pub(crate) fn parse_boxes(bytes: &[u8], magic: &[u8; 4]) -> Vec<(String, Harbour)> {
+        assert_eq!(&bytes[..4], magic, "shore boxes' magic");
         let mut at = 4;
         let mut take = |n: usize| {
             let s = &bytes[at..at + n];
@@ -199,16 +206,21 @@ pub(crate) mod harbours {
                     .read_to_end(&mut out)
                     .expect("harbour zstd");
                 assert_eq!(out.len(), cols * rows, "harbour {id} size");
-                Harbour {
+                let h = Harbour {
                     west,
                     south,
                     cell,
                     cols,
                     rows,
                     distance: out.into_iter().map(|b| b as i8).collect(),
-                }
+                };
+                (id, h)
             })
             .collect()
+    }
+
+    fn parse(bytes: &[u8]) -> Vec<Harbour> {
+        parse_boxes(bytes, MAGIC).into_iter().map(|b| b.1).collect()
     }
 
     /// The baked boxes, decoded on first use.
@@ -221,11 +233,9 @@ pub(crate) mod harbours {
     /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
-        all().iter().find_map(|h| {
-            (lat >= h.south && lat <= h.north() && lon >= h.west && lon <= h.east())
-                .then(|| h.at(lat, lon))
-                .flatten()
-        })
+        all()
+            .iter()
+            .find_map(|h| h.holds(lat, lon).then(|| h.at(lat, lon)).flatten())
     }
 }
 
