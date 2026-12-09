@@ -118,7 +118,7 @@ Present-day lakes for rivers
   https://doi.org/10.1038/ncomms13603 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
   Cited lake levels override matched elevations. Unmatched lakes retain ETOPO 2022 estimates.
 
-Reservoirs drawn as lakes (Lake Nasser and every reservoir of 100 km² or more)
+Reservoirs drawn as lakes (Lake Nasser and every reservoir of 100 square km or more)
   Global Dam Watch v1.0, Lehner, B., Beames, P., Mulligan, M., et al. (2024). The Global Dam
   Watch database of river barrier and reservoir information for large-scale applications.
   Scientific Data 11, 1069. https://doi.org/10.1038/s41597-024-03752-9
