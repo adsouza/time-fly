@@ -304,21 +304,24 @@ pub fn grain(style: Style) -> Grain {
             ..base
         },
         // House lots with yards, loosely aligned.
-        Style::Plaza | Style::Ring | Style::Spheres | Style::Terraces | Style::Longhouses => {
-            Grain {
-                block_m: [60.0, 60.0],
-                street_m: 4.0,
-                main_m: 8.0,
-                house_m: [12.0, 10.0],
-                fill: Fill::Packed,
-                block_turn: 0.05,
-                block_shift_m: 15.0,
-                height_m: [3.0, 5.0],
-                material: MATERIAL_MUD_BRICK,
-                rises: false,
-                ..base
-            }
-        }
+        Style::Plaza
+        | Style::Ring
+        | Style::Spheres
+        | Style::Terraces
+        | Style::Longhouses
+        | Style::Stockade => Grain {
+            block_m: [60.0, 60.0],
+            street_m: 4.0,
+            main_m: 8.0,
+            house_m: [12.0, 10.0],
+            fill: Fill::Packed,
+            block_turn: 0.05,
+            block_shift_m: 15.0,
+            height_m: [3.0, 5.0],
+            material: MATERIAL_MUD_BRICK,
+            rises: false,
+            ..base
+        },
         // The cuadra: square blocks on wide streets, houses round their sides.
         Style::Colonial => Grain {
             block_m: [100.0, 100.0],

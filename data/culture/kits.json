@@ -898,7 +898,8 @@
       "forms": {
         "house": "A wigwam: a low dome of bent saplings under bark or mats (the Lenape, Ojibwe and Shawnee).",
         "shelter": "A longhouse: low walls under an arched roof of bark, 20–60 m long and 6–7 m wide, doors at the ends, the families' hearths down the middle (the Haudenosaunee, Wendat, Lenape and Powhatan).",
-        "courtyard_house": "A council longhouse, the same."
+        "courtyard_house": "A council longhouse, the same.",
+        "palisade": "A palisade of sharpened posts 4 to 6 m high round an Iroquoian town, gaps left for its gates (Garoga's and Onondaga's postmolds)."
       },
       "meshes": {
         "house": "brush_hut",
@@ -906,7 +907,7 @@
         "courtyard_house": "bark_longhouse"
       },
       "streets": "Longhouses side by side in a palisade on a rise above the fields (Iroquoian towns of 30–150 longhouses), smaller hamlets of longhouses and wigwams along rivers and the shore (the Lenape), wigwams in clusters round the Great Lakes.",
-      "not_yet_drawn": "Palisades, smoke holes, the longhouses' end porches, drying racks, the fields' hills of corn, beans and squash, canoes drawn up on the shore.",
+      "not_yet_drawn": "Smoke holes, the longhouses' end porches, drying racks, the fields' hills of corn, beans and squash, canoes drawn up on the shore.",
       "references": [
         "Snow, D. R. (1994). The Iroquois. Blackwell.",
         "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",

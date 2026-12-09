@@ -52,6 +52,8 @@ pub const CITY_FABRIC_MIN_PEOPLE: f64 = 20_000.0;
 /// Buildings per hectare of a documented site (Harappan towns housed about 200–400 people a
 /// hectare).
 pub const DOCUMENTED_BUILDINGS_PER_HA: f32 = 30.0;
+/// ... and of longhouses, which held several families each.
+pub const DOCUMENTED_LONGHOUSES_PER_HA: f32 = 6.0;
 /// Lattice sites keep this far (m) beyond a documented site's own radius.
 pub const DOCUMENTED_CLEARANCE_M: f64 = 2_000.0;
 /// A documented site the era's water or a slope covers moves at most this far (m).

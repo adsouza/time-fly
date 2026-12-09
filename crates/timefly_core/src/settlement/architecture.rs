@@ -306,7 +306,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     let town = site.tier >= Tier::MarketTown || sanctuary;
     let mut civic = [Some(t.civic), t.companion].into_iter().flatten();
     for b in &mut out.buildings {
-        if matches!(b.form, FORM_SPHERE | FORM_MOUND) {
+        if matches!(b.form, FORM_SPHERE | FORM_MOUND | FORM_PALISADE) {
             continue;
         }
         let feature = if town { civic.next() } else { None };

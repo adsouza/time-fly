@@ -454,7 +454,18 @@ pub fn place_documented(
 fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site {
     let s = &inputs.documented[index];
     let tier = s.tier();
-    let buildings = ((s.area_ha * DOCUMENTED_BUILDINGS_PER_HA).round() as u32).max(20);
+    // A site whose people's area still builds their own way (the contact table: the Lenape
+    // villages' longhouses) takes the area's style, else its culture's.
+    let style = super::contact::native_area(s.centre, inputs.age())
+        .and_then(|a| a.style)
+        .unwrap_or_else(|| style_for_culture(&s.culture));
+    // Longhouses hold many families each: a few to the hectare, not a village's thirty houses
+    // (Garoga's nine or more in 1.8 ha).
+    let (per_ha, least) = match style {
+        Style::Longhouses | Style::Stockade => (DOCUMENTED_LONGHOUSES_PER_HA, 6),
+        _ => (DOCUMENTED_BUILDINGS_PER_HA, 20),
+    };
+    let buildings = ((s.area_ha * per_ha).round() as u32).max(least);
     Site {
         origin: SiteOrigin::Documented(index),
         tier,
@@ -468,11 +479,7 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         platform_top_m: None,
         // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
         setting: Setting::OPEN,
-        // A site whose people's area still builds their own way (the contact table: the Lenape
-        // villages' longhouses) takes the area's style, else its culture's.
-        style: super::contact::native_area(s.centre, inputs.age())
-            .and_then(|a| a.style)
-            .unwrap_or_else(|| style_for_culture(&s.culture)),
+        style,
         room_m: None,
     }
 }

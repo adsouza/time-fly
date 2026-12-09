@@ -3595,8 +3595,80 @@ fn haudenosaunee_villages_stand_at_the_1526_and_1776_stops() {
         assert_eq!(s.tier(), Tier::Village, "{}", s.name);
         for &(start, _) in &s.phases {
             let native = super::contact::native_area(s.centre, start).and_then(|a| a.style);
-            assert_eq!(native, Some(Style::Longhouses), "{}", s.name);
+            assert_eq!(native, Some(Style::Stockade), "{}", s.name);
         }
+    }
+}
+
+/// A stockade (2026-12-09: Onondaga and Garoga drew 40 to 50 longhouses in a grid, with no
+/// palisade): a dozen or so longhouses of 20 to 46 m, not all turned the same way, inside a
+/// palisade that closes round them but for its gates, every stretch clear of the houses.
+#[test]
+fn a_stockade_rings_a_few_long_houses_with_a_palisade() {
+    use super::layout::{Building, FORM_PALISADE, FORM_SHELTER};
+    for seed in 0..64 {
+        let site = Site {
+            style: Style::Stockade,
+            ..a_site(Tier::Village, seed, 11, false)
+        };
+        let l = layout(&site);
+        let (posts, houses): (Vec<&Building>, Vec<&Building>) =
+            l.buildings.iter().partition(|b| b.form == FORM_PALISADE);
+        assert!(
+            (8..=11).contains(&houses.len()),
+            "{seed}: {} houses",
+            houses.len()
+        );
+        for h in &houses {
+            assert_eq!(h.form, FORM_SHELTER);
+            let long = 2.0 * h.footprint.half[0];
+            assert!((20.0..=46.0).contains(&long), "{seed}: {long} m");
+        }
+        let yaws: Vec<f64> = houses.iter().map(|h| h.footprint.yaw).collect();
+        let spread = yaws.iter().copied().fold(f64::MIN, f64::max)
+            - yaws.iter().copied().fold(f64::MAX, f64::min);
+        assert!(spread > 0.05, "{seed}: all turned alike");
+        for (i, a) in houses.iter().enumerate() {
+            for b in &houses[i + 1..] {
+                assert!(
+                    !overlap(&a.footprint, &b.footprint, 0.0),
+                    "{seed}: houses overlap"
+                );
+            }
+        }
+        // The palisade: about one stretch per 6 m, two gates, none over a house.
+        assert!(posts.len() >= 20, "{seed}: {} stretches", posts.len());
+        for p in &posts {
+            assert!((p.height_m - 4.5).abs() < 1e-3);
+            for h in &houses {
+                assert!(
+                    !overlap(&p.footprint, &h.footprint, 0.0),
+                    "{seed}: a stretch over a house"
+                );
+            }
+        }
+        // It closes: walking round, consecutive stretches' ends meet except at the gates.
+        let ends: Vec<[f64; 2]> = posts
+            .iter()
+            .map(|p| {
+                let c = p.footprint.corners();
+                [(c[1][0] + c[2][0]) / 2.0, (c[1][1] + c[2][1]) / 2.0]
+            })
+            .collect();
+        let starts: Vec<[f64; 2]> = posts
+            .iter()
+            .map(|p| {
+                let c = p.footprint.corners();
+                [(c[0][0] + c[3][0]) / 2.0, (c[0][1] + c[3][1]) / 2.0]
+            })
+            .collect();
+        let gaps = (0..posts.len())
+            .filter(|&k| {
+                let (e, s) = (ends[k], starts[(k + 1) % posts.len()]);
+                (e[0] - s[0]).hypot(e[1] - s[1]) > 1.0
+            })
+            .count();
+        assert_eq!(gaps, 2, "{seed}: gates");
     }
 }
 

@@ -74,6 +74,7 @@ fn style_named(name: &str) -> Option<Style> {
     Some(match name {
         "grid" => Style::Grid,
         "longhouses" => Style::Longhouses,
+        "stockade" => Style::Stockade,
         "ring" => Style::Ring,
         "plaza" => Style::Plaza,
         "packed" => Style::Packed,

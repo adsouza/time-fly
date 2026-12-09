@@ -31,6 +31,8 @@
 //! - **Sphere** ([`FORM_SPHERE`]): a ball faceted in [`SPHERE_SIDES`] round and
 //!   [`SPHERE_LATITUDES`] up, its foot cut flat where it sits a little into the ground: the
 //!   Diquís stone spheres. One surface all over.
+//! - **Palisade** ([`FORM_PALISADE`]): a stretch of upright posts, [`PALISADE_POSTS`] to the
+//!   stretch, each sharpened to a point: a stockade's wall. The wall part all over.
 
 mod regional;
 use bevy::asset::RenderAssetUsages;
@@ -39,7 +41,8 @@ use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
 use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::{
-    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_SHELTER, FORM_SPHERE, FORM_STEPPED,
+    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_PALISADE, FORM_SHELTER, FORM_SPHERE,
+    FORM_STEPPED,
 };
 use timefly_core::settlement::{Building, FormId};
 
@@ -79,24 +82,26 @@ pub enum Part {
 
 /// The forms the layout names (its roles), in mesh order ([`form_index`]): the first meshes of
 /// [`MESHES`], each a role's default mesh.
-pub const FORMS: [FormId; 6] = [
+pub const FORMS: [FormId; 7] = [
     FORM_COURTYARD_HOUSE,
     FORM_HOUSE,
     FORM_SHELTER,
     FORM_STEPPED,
     FORM_MOUND,
     FORM_SPHERE,
+    FORM_PALISADE,
 ];
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 19] = [
+const BASE_MESHES: [&str; 20] = [
     "courtyard_house",
     "house",
     "shelter",
     "stepped",
     "mound",
     "sphere",
+    "palisade",
     "hide_tent",
     "brush_hut",
     "pit_house",
@@ -148,6 +153,11 @@ const PIT_RIDGE: f32 = 0.35;
 /// about 2.5 m high under a round roof rising to 6 m (Snow 1994).
 const LONGHOUSE_WALL: f32 = 0.4;
 const LONGHOUSE_ARCH_STEPS: usize = 6;
+/// A palisade stretch's posts, and how far down its height their points start (a share of it).
+/// The layout's stretches are about 6 m long, so a post is about 0.7 m across: the teeth read
+/// from the air, within the triangle cap ([`MAX_FORM_TRIANGLES`]).
+const PALISADE_POSTS: usize = 9;
+const PALISADE_POINT: f32 = 0.1;
 /// An earth lodge's dome: its depth along z (share of the footprint, the rest its entry
 /// passage on +z), its rings (height, share of the full width), the smoke hole's platform at
 /// the top (share of the width), and the passage's half width, height and inner end.
@@ -1131,6 +1141,78 @@ fn outward(b: &mut Builder, mut corners: Vec<Vec3>, inside: Vec3, part: Part) {
     b.polygon(&corners, part, false);
 }
 
+/// A palisade stretch: along x, [`PALISADE_POSTS`] posts side by side, each sharpened to a
+/// point over its top [`PALISADE_POINT`] of the height, the wall part all over. Drawn as one
+/// wall of the stretch's thickness whose top runs in teeth: each post's point is a ridge
+/// across the wall.
+fn palisade() -> Mesh {
+    let mut b = Builder {
+        openings: Openings::None,
+        ..Default::default()
+    };
+    let notch = 1.0 - PALISADE_POINT;
+    let face = |b: &mut Builder, corners: Vec<Vec3>, out: Vec3| {
+        let mid = corners.iter().copied().sum::<Vec3>() / corners.len() as f32;
+        outward(b, corners, mid - out, Part::Wall);
+    };
+    let x_at = |k: usize| -0.5 + k as f32 / PALISADE_POSTS as f32;
+    for k in 0..PALISADE_POSTS {
+        let (x0, x1) = (x_at(k), x_at(k + 1));
+        let xm = (x0 + x1) / 2.0;
+        // Each half post: its two sides up to the slope, and the slope between them.
+        for (xa, ya, xb, yb) in [(x0, notch, xm, 1.0), (xm, 1.0, x1, notch)] {
+            for z in [-0.5f32, 0.5] {
+                face(
+                    &mut b,
+                    vec![
+                        Vec3::new(xa, 0.0, z),
+                        Vec3::new(xb, 0.0, z),
+                        Vec3::new(xb, yb, z),
+                        Vec3::new(xa, ya, z),
+                    ],
+                    Vec3::Z * z.signum(),
+                );
+            }
+            let up = Vec3::new(-(yb - ya), xb - xa, 0.0).normalize();
+            face(
+                &mut b,
+                vec![
+                    Vec3::new(xa, ya, -0.5),
+                    Vec3::new(xb, yb, -0.5),
+                    Vec3::new(xb, yb, 0.5),
+                    Vec3::new(xa, ya, 0.5),
+                ],
+                up,
+            );
+            // The foot, cut as the sides are so every edge meets one other.
+            face(
+                &mut b,
+                vec![
+                    Vec3::new(xa, 0.0, -0.5),
+                    Vec3::new(xb, 0.0, -0.5),
+                    Vec3::new(xb, 0.0, 0.5),
+                    Vec3::new(xa, 0.0, 0.5),
+                ],
+                Vec3::NEG_Y,
+            );
+        }
+    }
+    // The stretch's ends.
+    for x in [-0.5f32, 0.5] {
+        face(
+            &mut b,
+            vec![
+                Vec3::new(x, 0.0, -0.5),
+                Vec3::new(x, 0.0, 0.5),
+                Vec3::new(x, notch, 0.5),
+                Vec3::new(x, notch, -0.5),
+            ],
+            Vec3::X * x.signum(),
+        );
+    }
+    b.mesh()
+}
+
 /// A bark longhouse: low walls along x under a round arched roof of bark that runs its whole
 /// length, its doors in the end walls (the Haudenosaunee, Wendat, Lenape and Powhatan
 /// longhouses, 20–60 m long, 6–7 m wide and as high: Snow 1994; Nabokov & Easton 1989).
@@ -1288,6 +1370,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         stepped(),
         mound(),
         sphere(),
+        palisade(),
         hide_tent(),
         brush_hut(),
         pit_house(),
@@ -1590,7 +1673,9 @@ mod tests {
         assert_eq!(mesh_index("shelter"), Some(2));
         assert_eq!(form_index(FORM_SPHERE), 5);
         assert_eq!(mesh_index("sphere"), Some(5));
-        assert_eq!(mesh_index("hide_tent"), Some(6));
+        assert_eq!(form_index(FORM_PALISADE), 6);
+        assert_eq!(mesh_index("palisade"), Some(6));
+        assert_eq!(mesh_index("hide_tent"), Some(7));
         assert_eq!(mesh_index("glass_tower"), None);
         assert_eq!(form_meshes().len(), MESHES.len());
     }

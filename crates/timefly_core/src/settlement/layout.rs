@@ -61,6 +61,9 @@ pub const FORM_MOUND: FormId = FormId(4);
 /// A stone sphere resting on the ground, as wide as it is tall: the Diquís spheres
 /// ([`Style::Spheres`]).
 pub const FORM_SPHERE: FormId = FormId(5);
+/// A stretch of palisade: a wall of upright posts sharpened at the top, as long as its
+/// footprint, round a stockaded town ([`Style::Stockade`]).
+pub const FORM_PALISADE: FormId = FormId(6);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
@@ -161,6 +164,19 @@ const STREAM_OUTLINE: u32 = 13;
 pub(super) const STREAM_CAMP: u32 = 14;
 const STREAM_EMPTY: u32 = 15;
 const STREAM_BLOCK: u32 = 16;
+const STREAM_PALISADE: u32 = 17;
+
+/// A stockade's palisade: its stretches' length, thickness and height (m), how far outside the
+/// houses' corners it runs (m), and its gates (gaps of one stretch, evenly round it). The
+/// Iroquoian palisades stood 4 to 6 m, of one to three rows of posts (Snow 1994; Garoga's
+/// postmolds, Funk & Kuhn 2003).
+const PALISADE_STRETCH_M: f64 = 6.0;
+const PALISADE_THICK_M: f64 = 0.5;
+const PALISADE_HEIGHT_M: f32 = 4.5;
+const PALISADE_CLEAR_M: f64 = 8.0;
+const PALISADE_GATES: usize = 2;
+/// A stockade's longhouse turns up to this much (radians) off its row.
+const STOCKADE_HOUSE_TURN: f64 = 0.09;
 
 /// A plaza's pyramid's height (m), in a village and in a town, and the side platforms' height.
 const PLAZA_PYRAMID_M: [f32; 2] = [6.0, 20.0];
@@ -333,6 +349,23 @@ fn grid_for(site: &Site) -> Grid {
             fill_v: [0.9, 1.0],
             height_m: [2.5, 4.0],
             cross_in_gap: true,
+            ..village_grid()
+        },
+        // Fewer, longer houses than the open longhouse villages, each turned a little its own
+        // way, on a rise above the fields (Garoga: nine or more longhouses of 20 to 60 m in
+        // 1.8 ha; Snow 1994, Funk & Kuhn 2003).
+        Style::Stockade => Grid {
+            plot_m: [48.0, 15.0],
+            street_m: 5.0,
+            max_yaw: 25f64.to_radians(),
+            fill: [0.45, 0.95],
+            fill_v: [0.42, 0.48],
+            height_m: [5.5, 7.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_REED,
+            cross_in_gap: true,
+            block_turn: 0.18,
+            empty_share: 0.12,
             ..village_grid()
         },
         Style::Longhouses => Grid {
@@ -745,6 +778,93 @@ pub fn layout(site: &Site) -> Layout {
     if site.style == Style::Medieval && !matches!(site.tier, Tier::Town | Tier::MarketTown) {
         return medieval_village(site);
     }
+    if site.style == Style::Stockade {
+        let mut out = grid_layout(site);
+        // Each longhouse turned a little its own way: the houses of a palisaded town were
+        // rebuilt one by one and never quite parallel.
+        for (k, b) in out.buildings.iter_mut().enumerate() {
+            b.footprint.yaw += STOCKADE_HOUSE_TURN
+                * (2.0 * seed_unit_at(site.seed, STREAM_PALISADE, 1 + k as u64) - 1.0);
+        }
+        palisade(site, &mut out);
+        return out;
+    }
+    grid_layout(site)
+}
+
+/// A stockade's palisade round `out`'s houses: the outline a [`PALISADE_CLEAR_M`] outside their
+/// corners' convex hull (each corner rounded), cut into stretches of about
+/// [`PALISADE_STRETCH_M`] along it, with [`PALISADE_GATES`] stretches left open as gates.
+fn palisade(site: &Site, out: &mut Layout) {
+    use std::f64::consts::TAU;
+    let corners: Vec<[f64; 2]> = out
+        .buildings
+        .iter()
+        .flat_map(|b| b.footprint.corners())
+        .collect();
+    if corners.is_empty() {
+        return;
+    }
+    // The outline: for each outward direction, the farthest corner that way pushed out by the
+    // clearance (the hull grown by a disc), sampled finely enough to round its corners.
+    const DIRECTIONS: usize = 180;
+    let outline: Vec<[f64; 2]> = (0..DIRECTIONS)
+        .map(|k| {
+            let a = TAU * k as f64 / DIRECTIONS as f64;
+            let (s, c) = a.sin_cos();
+            let far = corners
+                .iter()
+                .copied()
+                .max_by(|p, q| (p[0] * c + p[1] * s).total_cmp(&(q[0] * c + q[1] * s)))
+                .expect("a corner");
+            [far[0] + PALISADE_CLEAR_M * c, far[1] + PALISADE_CLEAR_M * s]
+        })
+        .collect();
+    let mut along = vec![0.0];
+    for k in 0..DIRECTIONS {
+        let (p, q) = (outline[k], outline[(k + 1) % DIRECTIONS]);
+        along.push(along[k] + (q[0] - p[0]).hypot(q[1] - p[1]));
+    }
+    let total = along[DIRECTIONS];
+    let stretches = ((total / PALISADE_STRETCH_M).round() as usize).max(8);
+    let at = |d: f64| -> [f64; 2] {
+        let d = d.rem_euclid(total);
+        let k = along
+            .partition_point(|&x| x <= d)
+            .saturating_sub(1)
+            .min(DIRECTIONS - 1);
+        let t = (d - along[k]) / (along[k + 1] - along[k]).max(1e-9);
+        let (p, q) = (outline[k], outline[(k + 1) % DIRECTIONS]);
+        [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
+    };
+    let first_gate = (seed_unit_at(site.seed, STREAM_PALISADE, 0) * stretches as f64) as usize;
+    let gates: Vec<usize> = (0..PALISADE_GATES)
+        .map(|g| (first_gate + g * stretches / PALISADE_GATES) % stretches)
+        .collect();
+    let step = total / stretches as f64;
+    for j in (0..stretches).filter(|j| !gates.contains(j)) {
+        let (p, q) = (at(j as f64 * step), at((j + 1) as f64 * step));
+        let (dx, dz) = (q[0] - p[0], q[1] - p[1]);
+        let len = dx.hypot(dz);
+        if len < 0.5 {
+            continue;
+        }
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0],
+                // A hair longer, so the stretches meet without a chink at the bends.
+                half: [len / 2.0 + PALISADE_THICK_M / 2.0, PALISADE_THICK_M / 2.0],
+                yaw: -dz.atan2(dx),
+            },
+            height_m: PALISADE_HEIGHT_M,
+            form: FORM_PALISADE,
+            material: MATERIAL_REED,
+        });
+    }
+}
+
+/// A grid layout ([`grid_for`]): blocks of plots along streets, the outline ragged.
+fn grid_layout(site: &Site) -> Layout {
     let g = grid_for(site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
