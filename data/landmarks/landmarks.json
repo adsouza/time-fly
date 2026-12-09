@@ -802,6 +802,86 @@
           "Schematic (builder's estimate): open downland round the circle, 800 m along the solstice axis by 700 m across, the earthwork and the Avenue's first stretch inside it; the land round the stones was sheep pasture on Salisbury Plain for centuries and is grassland again today (https://en.wikipedia.org/wiki/Stonehenge,_Avebury_and_Associated_Sites; the National Trust returned the surrounding arable to grass from 2000)"
         ]
       }
+    },
+    {
+      "id": "brooklyn-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Brooklyn Bridge",
+      "category": "bridge",
+      "anchor": [
+        40.705893,
+        -73.996611
+      ],
+      "yaw_deg": 136.4,
+      "footprint": {
+        "rect": [
+          1710.0,
+          44.0
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "main_span_m": 486.3,
+            "side_spans_m": [
+              283.5,
+              283.5
+            ],
+            "approaches_m": [
+              360.0,
+              296.0
+            ],
+            "approach_end_m": [
+              9.0,
+              14.0
+            ],
+            "tower_height_m": 84.8,
+            "tower_m": [
+              18.0,
+              43.0
+            ],
+            "arch_m": [
+              10.3,
+              35.7
+            ],
+            "clearance_m": 38.7,
+            "deck_width_m": 25.9,
+            "truss_m": 8.0,
+            "cable_sag_m": 33.5,
+            "anchorage_m": [
+              39.0,
+              36.0,
+              27.0
+            ],
+            "cables_m": [
+              -12.4,
+              -4.6,
+              4.6,
+              12.4
+            ],
+            "stay_reach_m": 137.0,
+            "stays_per_side": 12
+          },
+          "caption": "opened 1883",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brooklyn_Bridge (main span 1,595.5 ft / 486.3 m; side spans 930 ft / 283.5 m between each tower and its anchorage; Manhattan approach 1,567 ft / 478 m, Brooklyn approach 971 ft / 296 m; towers 278 ft / 84.8 m above mean high water, 140 by 59 ft / 43 by 18 m at the waterline, of limestone and granite; arches 117 ft / 35.7 m tall and 33.75 ft / 10.3 m wide; deck 85 ft / 25.9 m wide; clearance 127 ft / 38.7 m above mean high water; four main cables 15.75 in / 40 cm across; about 400 diagonal stays 42-137 m long; trusses 33 ft / 10 m deep; anchorages 129 by 119 ft at the base; begun 2 January 1870, opened 24 May 1883)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the towers' outlines (ways 1255363983 and 317352708, 486 m apart on a bearing of 136.4 degrees, each about 17 by 43 m), the suspended span's outline (way 375157262, the anchorages' river faces 527 m either side of mid-span) and the approach roadways (ways 432550257 and 46177116, ending 886 m before and 821 m after mid-span); the Manhattan approach is drawn to where the mapped bridge ends, short of the 478 m the article counts to Centre Street",
+            "https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml (Brooklyn Bridge Tan and silver paint)",
+            "Builder's estimates (to cite): the cables' sag (33.5 m), their spacing across the deck, the anchorages' 27 m height, the road's 5.2 m camber, and the streets' heights at the ends (the shell takes these from the drawn ground)"
+          ]
+        }
+      ]
     }
   ]
 }
