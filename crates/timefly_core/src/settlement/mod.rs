@@ -191,6 +191,10 @@ pub struct Site {
     pub setting: Setting,
     /// How its culture lays it out.
     pub style: Style,
+    /// How far (m) from its centre its field tracks may run: half the distance to the nearest
+    /// neighbouring site, so two sites' tracks never cross ([`farms::fit_farm`]). `None` (no
+    /// tracks) for a documented site, and for a lattice site from [`TRACKS_UNTIL_CE`] on.
+    pub room_m: Option<f64>,
 }
 
 /// How a culture lays out its settlements (the styles the owner approved on 2026-12-03;

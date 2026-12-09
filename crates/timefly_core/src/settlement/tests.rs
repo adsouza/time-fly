@@ -404,6 +404,7 @@ fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
         platform_top_m: None,
         setting: Setting::OPEN,
         style: Style::Grid,
+        room_m: Some(params::ROOM_REACH_M / 2.0),
     }
 }
 
@@ -3404,6 +3405,66 @@ fn farms_send_tracks_out_into_the_fields() {
         }
     }
     assert!(counts.len() > 1, "{counts:?}");
+}
+
+/// Each farming site's room reaches halfway to its nearest neighbour at most, so no two sites'
+/// rooms (and so their tracks) overlap; from 1900 on no site has room for tracks.
+#[test]
+fn sites_keep_their_tracks_to_their_own_halves() {
+    let tile = SiteTile {
+        min_m: [-4_000.0, -4_000.0],
+        size_m: 8_000.0,
+    };
+    let mut grid = plain();
+    let sites = sites_in(&inputs(&grid, &farmed(120.), &[]), tile);
+    let farming: Vec<&Site> = sites
+        .iter()
+        .filter(|s| s.farming && s.tier != Tier::Camp)
+        .collect();
+    assert!(farming.len() > 5, "{}", farming.len());
+    for a in &farming {
+        let room = a.room_m.expect("a farming site has room");
+        assert!(room > 0.0 && room <= params::ROOM_REACH_M / 2.0, "{room}");
+        for b in &sites[..] {
+            if std::ptr::eq(*a, b) {
+                continue;
+            }
+            let d = sites::angle_m(a.centre.0, b.centre.0);
+            assert!(room <= 0.5 * d + 1e-6, "{room} {d}");
+        }
+    }
+    // Some site has a neighbour nearer than the reach.
+    assert!(
+        farming
+            .iter()
+            .any(|s| s.room_m.unwrap() < params::ROOM_REACH_M / 2.0)
+    );
+    grid.spec.snapshot = YearsBp(50.0);
+    let modern = sites_in(&inputs(&grid, &farmed(120.), &[]), tile);
+    assert!(!modern.is_empty());
+    assert!(modern.iter().all(|s| s.room_m.is_none()));
+}
+
+/// A track ends at its site's room, and a site with no room lays none.
+#[test]
+fn farm_tracks_keep_within_the_room() {
+    let grid = plain();
+    for (room, any) in [(Some(450.0), true), (None, false)] {
+        for seed in 54..62 {
+            let site = Site {
+                room_m: room,
+                ..a_site(Tier::Village, seed, 18, false)
+            };
+            let mut l = layout(&site);
+            farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
+            let tracks = &l.fields[1..];
+            assert_eq!(!tracks.is_empty(), any, "{seed}");
+            for t in tracks {
+                let [x, z] = track_end(t);
+                assert!(x.hypot(z) <= 450.0 + 1e-6, "{seed} {}", x.hypot(z));
+            }
+        }
+    }
 }
 
 /// A track ends where the land meets the sea.

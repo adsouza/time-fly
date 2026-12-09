@@ -72,6 +72,19 @@ pub const CLEARING_MARGIN_M: f64 = 8.0;
 /// shot of 2026-12-05 stood just outside a ring village's clearing and leaned over its houses.
 pub const CROWN_CLEARANCE_M: f64 = 10.0;
 
+/// The farthest (m) a lattice site looks for its nearest neighbour ([`Site::room_m`]): twice
+/// the longest field track ([`TRACK_LENGTH_M`]) plus a market town's reach. A site with none
+/// nearer has room for its longest tracks.
+///
+/// [`Site::room_m`]: super::Site::room_m
+/// [`TRACK_LENGTH_M`]: super::farms::TRACK_LENGTH_M
+pub const ROOM_REACH_M: f64 = 2.0 * (super::farms::TRACK_LENGTH_M[1] + MAX_LATTICE_RADIUS_M);
+
+/// Farms lay field tracks before this year (CE); from it on a farm is reached by the roads,
+/// which the game does not draw (the owner's Sydney 1991 view: tracks from every suburban
+/// hamlet crossing each other).
+pub const TRACKS_UNTIL_CE: f64 = 1900.0;
+
 /// Lattice sites keep this far (m) apart beyond their layouts' radii
 /// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).
 pub const SITE_GAP_M: f64 = 40.0;
