@@ -926,6 +926,7 @@
             "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0]
           },
           "caption": "opened 1937",
+          "top_m": 227.4,
           "sources": [
             "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/ (main span 4,200 ft / 1,280 m; side spans 1,125 ft / 343 m; 8,981 ft / 2,737 m abutment to abutment; 90 ft / 27 m wide; towers 746 ft / 227 m above the water, each leg 33 by 54 ft / 10 by 16 m at its base; clearance 220 ft / 67 m above mean higher high water; main cables 36 3/8 in / 0.92 m; suspenders every 50 ft; built 1933-1937)",
             "https://en.wikipedia.org/wiki/Golden_Gate_Bridge (opened 27 May 1937; painted international orange; the Fort Point arch, 320 ft / 98 m, in the south approach)",
@@ -1448,6 +1449,7 @@
             "bay_m": 1.075
           },
           "caption": "opened 1973",
+          "top_m": 417.0,
           "sources": [
             "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
@@ -1470,6 +1472,7 @@
             ]
           },
           "caption": "opened 1973, North Tower antenna 1979",
+          "top_m": 526.7,
           "sources": [
             "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
@@ -1549,6 +1552,7 @@
             ]
           },
           "caption": "memorial 2011, One World Trade Center 2014",
+          "top_m": 541.3,
           "sources": [
             "https://en.wikipedia.org/wiki/National_September_11_Memorial_%26_Museum (the memorial's two pools in the towers' footprints, opened 11 September 2011)",
             "https://en.wikipedia.org/wiki/One_World_Trade_Center (roof 1,368 ft / 417.0 m, spire to 1,776 ft / 541.3 m, 408 ft / 124.3 m long; a 200 ft / 61 m square footprint; a 185 ft / 56 m base clad in glass fins; chamfered from the 20th floor into eight isosceles triangles, a square antiprism, under a glass parapet turned 45 degrees from the base; opened 3 November 2014)",
@@ -1641,6 +1645,7 @@
             "bay_m": 2.9
           },
           "caption": "opened 1931",
+          "top_m": 381.0,
           "sources": [
             "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931)",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",
@@ -1676,6 +1681,7 @@
             "bay_m": 2.9
           },
           "caption": "opened 1931, broadcast tower 1953",
+          "top_m": 443.2,
           "sources": [
             "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931); the broadcast tower begun 27 July 1950 and finished 1953, its antenna 204 ft / 62.2 m",
             "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",

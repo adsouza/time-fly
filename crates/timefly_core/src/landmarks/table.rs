@@ -82,6 +82,10 @@ pub struct Stage {
     pub params: serde_json::Map<String, serde_json::Value>,
     /// The caption's stage phrase (ruling L3), after the name.
     pub caption: String,
+    /// The structure's highest point above its ground (m), given where it stands much taller
+    /// than its footprint is wide: a tower captions from farther out (plan D7).
+    #[serde(default)]
+    pub top_m: Option<f64>,
     pub sources: Vec<String>,
 }
 
@@ -246,6 +250,9 @@ impl Table {
                 }
                 if s.model.is_empty() || s.caption.is_empty() {
                     return bad("a stage needs a model and a caption");
+                }
+                if s.top_m.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
+                    return bad("a stage's top must be positive");
                 }
             }
         }
