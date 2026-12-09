@@ -165,29 +165,16 @@ fn bad_parameters_build_nothing() {
     assert!(suspension_bridge(&p, Lod::Full).is_none());
 }
 
-/// A steel-style bridge at the Golden Gate's published sizes.
+/// The shipped Golden Gate Bridge stage.
 fn golden_gate() -> Map<String, Value> {
-    serde_json::json!({
-        "style": "steel",
-        "paint": "international_orange",
-        "main_span_m": 1280.2,
-        "side_spans_m": [342.9, 342.9],
-        "approaches_m": [400.0, 330.0],
-        "tower_height_m": 227.4,
-        "tower_m": [16.5, 37.4],
-        "leg_m": 10.1,
-        "struts_m": [110.0, 145.0, 180.0, 215.0],
-        "clearance_m": 67.1,
-        "deck_width_m": 27.4,
-        "truss_m": 7.6,
-        "cable_sag_m": 147.0,
-        "anchorage_m": [60.0, 45.0, 62.0],
-        "cables_m": [-13.7, 13.7],
-        "suspender_step_m": 15.24
-    })
-    .as_object()
-    .unwrap()
-    .clone()
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "golden-gate-bridge")
+        .expect("the Golden Gate Bridge entry")
+        .stages[0]
+        .params
+        .clone()
 }
 
 #[test]
@@ -222,8 +209,19 @@ fn a_steel_bridge_stands_on_painted_legs_and_struts() {
             .any(|c| inside(c, Vec3::new(x, road + 4.0, 0.0)))
     );
     assert!(hit(Vec3::new(x, 150.0, 18.7 - 5.0)), "a leg");
-    assert!(hit(Vec3::new(x, 145.0, 0.0)), "a strut");
-    assert!(!hit(Vec3::new(x, 160.0, 0.0)), "between the struts");
+    // No viaduct pier stands on Fort Point, under the arch's span.
+    let fort = -1030.0 + br.shift;
+    assert!(!hit(Vec3::new(fort, 20.0, 0.0)), "a pier on Fort Point");
+    // The footprint holds the bridge.
+    let entry = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "golden-gate-bridge")
+        .unwrap();
+    let [e0, e1] = br.ends_x();
+    assert!(f64::from(e1 - e0) <= entry.footprint.rect[0] + 0.5);
+    assert!(hit(Vec3::new(x, 156.0, 0.0)), "a strut");
+    assert!(!hit(Vec3::new(x, 136.0, 0.0)), "between the struts");
 }
 
 #[test]

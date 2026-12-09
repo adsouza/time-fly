@@ -23,8 +23,10 @@ const ROOF: [u8; 3] = [78, 84, 90];
 const SHADOW: [u8; 3] = [54, 52, 50];
 /// The road.
 const ROAD: [u8; 3] = [74, 74, 76];
-/// The steel's paint: the chocolate brown it wore before 1977, and the blue and white since.
-const CHOCOLATE: [u8; 3] = [92, 64, 48];
+/// The steel's paint: the "bright chocolate" brown it opened in, the battleship grey it wore
+/// from before the Second World War, and the blue and white since 1977.
+const CHOCOLATE: [u8; 3] = [104, 66, 44];
+const BATTLESHIP_GREY: [u8; 3] = [120, 126, 130];
 const BLUE: [u8; 3] = [70, 120, 170];
 const WHITE: [u8; 3] = [226, 228, 228];
 
@@ -42,7 +44,7 @@ const CHAIN_LOW_M: f32 = 1.5;
 const HANGER_STEP_M: f32 = 6.0;
 /// Each corner turret's radius (m), and how far (m) its spire rises over the tower's eaves.
 const TURRET_R_M: f32 = 1.6;
-const TURRET_SPIRE_M: f32 = 9.0;
+const TURRET_SPIRE_M: f32 = 11.0;
 /// A collider piece along the deck is at most this long (m).
 const DECK_COLLIDER_M: f32 = 20.0;
 
@@ -93,6 +95,7 @@ impl Bascule {
         let [sa, sc, sh] = fixed(params, "shore_tower_m")?;
         let (paint, trim) = match text(params, "paint")? {
             "chocolate" => (CHOCOLATE, CHOCOLATE),
+            "battleship_grey" => (BATTLESHIP_GREY, BATTLESHIP_GREY),
             "blue_white" => (BLUE, WHITE),
             _ => return None,
         };
@@ -126,6 +129,7 @@ impl Bascule {
             && b.approaches.iter().all(|a| a.is_finite() && *a >= 0.0)
             && aw >= b.deck_w * 0.6
             && aw < tc
+            && ta <= pa
             && b.road > PIER_TOP_M + DECK_DEPTH_M
             && b.road + ah < wy
             && wy + wd < eaves
@@ -144,9 +148,10 @@ impl Bascule {
         Some(b)
     }
 
-    /// The main towers' centres along the bridge (before the shift).
+    /// The main towers' centres along the bridge (before the shift), each on the middle of
+    /// its pier.
     fn towers_x(&self) -> [f32; 2] {
-        let c = self.span / 2.0 + self.tower.x / 2.0;
+        let c = self.span / 2.0 + self.pier.x / 2.0;
         [-c, c]
     }
 
@@ -214,7 +219,7 @@ impl Bascule {
 /// `side_spans_m`, `chains_z` (across) and `chain_top_m` (where the chains leave the towers),
 /// `shore_tower_m` `[along, across, height]`, `approaches_m` (beyond the shore towers),
 /// `approach_end_m` (the streets' heights; the shell sets them from the drawn ground) and
-/// `paint` (`chocolate` or `blue_white`).
+/// `paint` (`chocolate`, `battleship_grey` or `blue_white`).
 pub fn bascule_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let br = Bascule::from_params(params)?;
     let mut m = Model::default();

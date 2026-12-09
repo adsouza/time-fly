@@ -1,30 +1,23 @@
 use super::*;
 use crate::landmarks::models::Collider;
 
-/// Tower Bridge at its published sizes.
+/// The shipped Tower Bridge stage in `paint`.
 fn tower_bridge(paint: &str) -> Map<String, Value> {
-    serde_json::json!({
-        "span_m": 61.0,
-        "pier_m": [21.3, 56.4],
-        "tower_m": [21.0, 26.0],
-        "tower_height_m": 65.0,
-        "roof_m": 13.0,
-        "arch_m": [15.0, 12.0],
-        "road_m": 10.4,
-        "deck_width_m": 18.3,
-        "walkway_m": [44.0, 5.0, 3.0],
-        "walkways_z": [-6.0, 6.0],
-        "side_spans_m": 82.3,
-        "chains_z": [-9.6, 9.6],
-        "chain_top_m": 44.0,
-        "shore_tower_m": [12.0, 24.0, 27.0],
-        "approaches_m": [40.0, 40.0],
-        "approach_end_m": [6.0, 5.0],
-        "paint": paint
-    })
-    .as_object()
-    .unwrap()
-    .clone()
+    let i = match paint {
+        "chocolate" => 0,
+        "battleship_grey" => 1,
+        _ => 2,
+    };
+    let mut p = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "tower-bridge")
+        .expect("the Tower Bridge entry")
+        .stages[i]
+        .params
+        .clone();
+    p.insert("approach_end_m".into(), serde_json::json!([6.0, 5.0]));
+    p
 }
 
 fn inside(c: &Collider, p: Vec3) -> bool {
@@ -33,6 +26,11 @@ fn inside(c: &Collider, p: Vec3) -> bool {
 
 #[test]
 fn the_towers_rise_65_metres_and_the_model_centres_on_its_length() {
+    let entry = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "tower-bridge")
+        .unwrap();
     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
         let m = bascule_bridge(&tower_bridge("blue_white"), lod).unwrap();
         let pts: Vec<Vec3> = m.triangles().flatten().collect();
@@ -45,6 +43,7 @@ fn the_towers_rise_65_metres_and_the_model_centres_on_its_length() {
                 (a.min(p.x), b.max(p.x))
             });
         assert!((lo + hi).abs() < 0.5, "{lo} .. {hi}");
+        assert!(f64::from(hi - lo) <= entry.footprint.rect[0] + 0.5);
         assert!(m.colliders.len() < 200, "{}", m.colliders.len());
     }
 }
@@ -58,9 +57,9 @@ fn the_road_runs_through_the_towers_and_the_fly_bounces_off_the_rest() {
     let [t0, _] = br.towers_x();
     let x = t0 + br.shift;
     assert!(!hit(Vec3::new(x, br.road + 4.0, 0.0)), "through the arch");
-    assert!(hit(Vec3::new(x, br.road + 4.0, 11.0)), "beside the arch");
+    assert!(hit(Vec3::new(x, br.road + 4.0, 8.5)), "beside the arch");
     assert!(hit(Vec3::new(x, 55.0, 0.0)), "the tower's top");
-    assert!(hit(Vec3::new(br.shift, 46.0, 6.0)), "a walkway");
+    assert!(hit(Vec3::new(br.shift, 42.5, 7.3)), "a walkway");
     assert!(!hit(Vec3::new(br.shift, 30.0, 0.0)), "under the walkways");
     assert!(hit(Vec3::new(br.shift, br.road - 0.5, 0.0)), "the bascules");
     assert!(
@@ -96,6 +95,7 @@ fn the_paint_turns_blue_and_white() {
             .collect()
     };
     assert!(colours("chocolate").contains(&CHOCOLATE) && !colours("chocolate").contains(&BLUE));
+    assert!(colours("battleship_grey").contains(&BATTLESHIP_GREY));
     assert!(colours("blue_white").contains(&BLUE) && colours("blue_white").contains(&WHITE));
 }
 

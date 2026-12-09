@@ -109,6 +109,8 @@ struct Bridge {
     struts: Vec<f32>,
     /// The suspenders' spacing along the cables.
     suspender_step: f32,
+    /// Where a steel bridge's viaduct piers stand (before the shift), if not evenly spaced.
+    viaduct_piers: Option<Vec<f32>>,
     main: f32,
     sides: [f32; 2],
     /// Each approach's length from the anchorage's river face to the street, anchorage
@@ -187,6 +189,10 @@ impl Bridge {
             leg,
             struts,
             suspender_step: num(params, "suspender_step_m").unwrap_or(SUSPENDER_STEP_M),
+            viaduct_piers: match params.get("viaduct_piers_m") {
+                None => None,
+                Some(_) => Some(list(params, "viaduct_piers_m")?),
+            },
             main,
             sides,
             approaches,
@@ -430,7 +436,8 @@ fn ribbon(
 /// height]`, `cables_m` (positions across), `stay_reach_m`, `stays_per_side` and
 /// `suspender_step_m`. `style` is `masonry` (the default) or `steel`; a steel bridge takes
 /// `leg_m` (each leg's width across) and `struts_m` (the portal struts' heights) in place of
-/// `arch_m`, and `paint` (`international_orange` or `tan`).
+/// `arch_m`, `paint` (`international_orange` or `tan`) and optionally `viaduct_piers_m` (where
+/// the approach viaducts' piers stand, metres from mid-span; evenly spaced without it).
 pub fn suspension_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let br = Bridge::from_params(params)?;
     let mut m = Model::default();
@@ -664,7 +671,15 @@ fn viaduct_piers(br: &Bridge) -> Vec<(Vec3, Vec3)> {
     let (al, hw) = (br.anchorage.x, br.deck_w / 2.0);
     let mut out = Vec::new();
     for (from, to) in [(e0, a0 - al), (a1 + al, e1)] {
-        for x in samples(from, to, VIADUCT_PIER_STEP_M) {
+        let xs = match &br.viaduct_piers {
+            Some(given) => given
+                .iter()
+                .copied()
+                .filter(|x| (from.min(to)..=from.max(to)).contains(x))
+                .collect(),
+            None => samples(from, to, VIADUCT_PIER_STEP_M),
+        };
+        for x in xs {
             let top = br.road(x) - br.deck_depth();
             // None at the street or the anchorage, nor where the road is near the ground.
             if (x - from).abs() > 1.0 && (x - to).abs() > 1.0 && top > 1.0 {
