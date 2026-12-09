@@ -118,3 +118,14 @@ def test_below_a_wall_the_outline_is_dry_and_gorges_widen():
     # The gorge is one cell wide; widened, it holds at least three cells on each row above.
     assert all(water[j].sum() >= 3 for j in above)
     assert not water[below].any()
+
+
+def test_only_water_joined_to_the_wall_is_kept():
+    # The lake north of a wall at 45.5 N, and a pond 1 km east of it that does not touch it.
+    box = [10.0, 45.49, 10.04, 45.52]
+    lake = np.array([[10.0, 45.5005], [10.02, 45.5005], [10.02, 45.52], [10.0, 45.52], [10.0, 45.5005]])
+    pond = np.array([[10.03, 45.505], [10.035, 45.505], [10.035, 45.51], [10.03, 45.51], [10.03, 45.505]])
+    water = rs.outline_water(box, 3, [[lake], [pond]], None, 100.0, [45.5, 10.01, 270.0, 500.0])
+    lons = 10.0 + np.arange(water.shape[1]) * 3 / 3600.0
+    assert water[:, lons < 10.02].any()
+    assert not water[:, lons > 10.025].any()

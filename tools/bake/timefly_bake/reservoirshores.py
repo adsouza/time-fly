@@ -20,7 +20,8 @@ Copernicus GLO-90 cells within ``FLAT_TOL_M`` of the level near them (GDW's outl
 about 2000, the elevation, like the game's terrain, from about 2013: Mangla was raised in 2009).
 Water narrower than three cells is widened by two (a gorge narrower than the game's texels
 would draw no water: Kariba). Below the box's ``wall`` ([lat, lon, yaw, length]: the reservoir
-lies at yaw + 90°) nothing within ``WALL_CLEAR_M`` of its ends is water. It needs the GDW zip
+lies at yaw + 90°) nothing within ``WALL_CLEAR_M`` of its ends is water, and only water joined
+to the wall's upstream face is kept. It needs the GDW zip
 (``--gdw-zip``) and the GLO-90 tiles (``--glo90-dir``). Its ``blend_m`` (optional, both
 sources) is read by the game, not here.
 
@@ -110,6 +111,10 @@ FLAT_TOL_M = 0.5
 FLAT_REACH_M = 1000.0
 # How far (m) past a wall's ends the water below it is cleared.
 WALL_CLEAR_M = 300.0
+# How far (m) above a wall its water must reach: only water joined to it is kept (a pond the
+# GLO-90 flat or another reservoir's outline holds elsewhere in the box drew a triangle beside
+# Lake Volta's gorge, round 3).
+FACE_M = 600.0
 
 
 def glo90_name(lat: int, lon: int) -> str:
@@ -176,7 +181,34 @@ def outline_water(box, cell_arcsec: int, rings_list, heights, level, wall) -> np
     water |= _grow(thin, 2)
     if wall is not None:
         water &= ~wall_clear(box, cell_arcsec, wall)
+        seed = water & wall_face(box, cell_arcsec, wall)
+        if seed.any():
+            water = _reach(seed, water)
     return water
+
+
+def wall_face(box, cell_arcsec: int, wall) -> np.ndarray:
+    """The points of ``box`` within :data:`FACE_M` above ``wall`` and between its ends."""
+    lat0, lon0, yaw, length = wall
+    w, s, e, n = (_arcsec(v) for v in box)
+    lats = np.arange(s, n + 1, cell_arcsec) / 3600.0
+    lons = np.arange(w, e + 1, cell_arcsec) / 3600.0
+    north = np.radians(lats - lat0)[:, None] * EARTH_RADIUS_M
+    east = np.radians(lons - lon0)[None, :] * EARTH_RADIUS_M * math.cos(math.radians(lat0))
+    up = math.radians(yaw + 90.0)
+    along = east * math.sin(math.radians(yaw)) + north * math.cos(math.radians(yaw))
+    across = east * math.sin(up) + north * math.cos(up)
+    return (across >= 0) & (across <= FACE_M) & (np.abs(along) <= length / 2)
+
+
+def _reach(seed: np.ndarray, within: np.ndarray) -> np.ndarray:
+    """The cells of ``within`` joined (8-connected) to ``seed``."""
+    cur = seed & within
+    while True:
+        nxt = _dilate(cur) & within
+        if (nxt == cur).all():
+            return cur
+        cur = nxt
 
 
 # How far (m) another reservoir's level may stand from a box's for its outline to count as the

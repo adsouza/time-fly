@@ -324,18 +324,87 @@ def tailwater_fit(water, heights, level, height_m):
     return east, north, round((up - 90) % 360, 1)
 
 
+# The wall spans only the crossing: the run along its line where the ground CROSS_PROBE_M above
+# it is water and CROSS_PROBE_M below it is not, plus CROSS_ABUTMENT_M at each end, at most the
+# published length (Itaipu's 4 km and Mangla's 3 km walls stood in open water, round 3).
+CROSS_PROBE_M = 90.0
+CROSS_ABUTMENT_M = 120.0
+CROSS_MIN_M = 100.0
+# How far (m) from the fitted centre the crossing's nearest point may lie.
+CROSS_REACH_M = 300.0
+
+
+def crossing(water, east, north, yaw, length_m):
+    """The crossing of the wall at (east, north) on the fit grid with ``yaw`` (reservoir at yaw
+    + 90°): its centre (east, north) and length, or None where the line crosses no water's end
+    within :data:`CROSS_REACH_M` of the centre."""
+    n = water.shape[0]
+    mid = n // 2
+    t = (math.sin(math.radians(yaw)), math.cos(math.radians(yaw)))
+    u = (math.sin(math.radians(yaw + 90)), math.cos(math.radians(yaw + 90)))
+    half = length_m / 2 + CROSS_REACH_M
+    s = np.arange(-half, half + 1e-9, FIT_GRID_M)
+
+    def wet(k):
+        x = east + s * t[0] + k * u[0]
+        y = north + s * t[1] + k * u[1]
+        i = np.rint(x / FIT_GRID_M).astype(int) + mid
+        j = np.rint(y / FIT_GRID_M).astype(int) + mid
+        ok = (i >= 0) & (i < n) & (j >= 0) & (j < n)
+        out = np.zeros(len(s), bool)
+        out[ok] = water[j[ok], i[ok]]
+        return out
+
+    dam = wet(CROSS_PROBE_M) & ~wet(-CROSS_PROBE_M)
+    if not dam.any():
+        return None
+    k = int(np.argmin(np.where(dam, np.abs(s), np.inf)))
+    if abs(s[k]) > CROSS_REACH_M:
+        return None
+    a = b = k
+    while a > 0 and dam[a - 1]:
+        a -= 1
+    while b < len(s) - 1 and dam[b + 1]:
+        b += 1
+    centre = (s[a] + s[b]) / 2
+    span = s[b] - s[a] + FIT_GRID_M + 2 * CROSS_ABUTMENT_M
+    span = max(CROSS_MIN_M, min(length_m, span))
+    return east + centre * t[0], north + centre * t[1], span
+
+
+def flat_water(water, heights, level):
+    """The outline's water and the GLO-90 cells within FLAT_TOL_M of ``level`` that touch it."""
+    from scipy import ndimage
+
+    flat = np.abs(heights - level) <= FLAT_TOL_M
+    flat = ndimage.binary_opening(flat)
+    both = water | flat
+    labels, _ = ndimage.label(both)
+    keep = np.unique(labels[water & (labels > 0)])
+    return np.isin(labels, keep) & both
+
+
+FLAT_TOL_M = 0.5
+
+
 def refit(w, rings, point, dem: Dem, level):
-    """Wall ``w`` moved onto the outline's end above its tailwater (:func:`tailwater_fit`),
-    or unchanged where none is found."""
+    """Wall ``w`` moved onto the outline's end above its tailwater (:func:`tailwater_fit`) and
+    cut to its crossing (:func:`crossing`), or unchanged where no tailwater is found."""
     lat0, lon0 = point
-    f = tailwater_fit(local_water(rings, lat0, lon0), local_dem(dem, lat0, lon0), level,
-                      w["height_m"])
+    water = local_water(rings, lat0, lon0)
+    heights = local_dem(dem, lat0, lon0)
+    f = tailwater_fit(water, heights, level, w["height_m"])
     if f is None:
         return w
     east, north, yaw = f
+    length = w["length_m"]
+    cross = crossing(flat_water(water, heights, level), east, north, yaw, length)
+    if cross is not None:
+        east, north, length = cross
     c = math.cos(math.radians(lat0))
     anchor = [round(lat0 + north / M_PER_DEG, 6), round(lon0 + east / (M_PER_DEG * c), 6)]
-    return {**w, "anchor": anchor, "yaw_deg": yaw}
+    style = "concrete" if w["height_m"] >= 60 and length / w["height_m"] < 8 else "embankment"
+    return {**w, "anchor": anchor, "yaw_deg": yaw, "length_m": round(length), "style": style}
 
 
 # A wall's fine-shore box: the bounds of a rectangle reaching SHORE_UP_M up the reservoir from
@@ -344,7 +413,7 @@ def refit(w, rings, point, dem: Dem, level):
 SHORE_UP_M = 12000.0
 SHORE_DOWN_M = 4000.0
 SHORE_HALF_M = 4000.0
-SHORE_BLEND_M = 250.0
+SHORE_BLEND_M = 800.0
 SHORE_CELL_ARCSEC = 3
 
 
