@@ -539,6 +539,7 @@
           "width_m": 218.0,
           "depth_m": 15.5,
           "level_m": 26.0,
+          "embanked": true,
           "stages": [
             {
               "from": 2016,
@@ -546,6 +547,7 @@
               "caption": "opened 1914, expanded 2016",
               "sources": [
                 "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)",
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (the Pacific north access channel held at Gatun Lake's level apart from Miraflores Lake by the Borinquen dams)",
                 "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
               ]
             }

@@ -165,6 +165,7 @@ fn a_canal_writes_still_water_at_its_true_width() {
             width_m: 60.0,
             depth_m: 3.0,
             level_m: None,
+            embanked: false,
             caption: String::new(),
         },
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -234,7 +235,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
             (5.0 + 55.0 * (1.0 - (x / 6_000.0).powi(2)).max(0.0)) as f32
         })
         .collect();
-    let mut f = Field::dry(res, size, ground, vec![[0; 4]; n * n]);
+    let mut f = Field::dry(res, size, ground.clone(), vec![[0; 4]; n * n]);
     let piece = Piece {
         reach: "panama-culebra".into(),
         look: Look {
@@ -242,6 +243,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
             width_m: 92.0,
             depth_m: 12.5,
             level_m: Some(26.0),
+            embanked: false,
             caption: String::new(),
         },
         points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -260,6 +262,32 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
     }
     // Off the course the ridge stands as it was.
     assert!(f.elevation_m()[45 * n + 50] > 59.0);
+    // No texel holds water over land lying more than a cut under it, out to the claim's
+    // reach beside the course's ends on the ridge's flanks.
+    for i in (0..n * n).filter(|&i| f.river()[i] != RIVER_NONE) {
+        assert!(
+            f64::from(ground[i]) >= 26.0 - MAX_CUT_M,
+            "{i}: {}",
+            ground[i]
+        );
+    }
+    // Embanked, the pound runs on over the low ground, its channel raised to the water; the
+    // land beside the channel stays as it was.
+    let mut f = Field::dry(res, size, ground.clone(), vec![[0; 4]; n * n]);
+    let banked = Piece {
+        look: Look {
+            embanked: true,
+            ..piece.look.clone()
+        },
+        ..piece.clone()
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&banked));
+    for col in [10, 50, 90] {
+        let i = 50 * n + col;
+        assert_eq!(f.water_level_m()[i], 26.0, "{col}");
+        assert_eq!(f.elevation_m()[i], 26.0 - CARVE_M, "{col}");
+    }
+    assert_eq!(f.elevation_m()[47 * n + 10], 5.0);
     // A table entry may give a level only within reason.
     let bad = include_str!("../../../../data/landmarks/canals.json").replacen(
         "\"level_m\": 26.0",
