@@ -155,14 +155,19 @@ impl SettlementField {
                 });
             }
             // A city's districts clear no green round their houses: the roofscape and its
-            // streets run on under them ([`super::fabric`]).
-            if !matches!(site.origin, super::SiteOrigin::Fabric(_))
-                && let Some(bounds) = built_bounds(layout, CLEARING_MARGIN_M)
+            // streets run on under them ([`super::fabric`]). A skyline district clears its
+            // own ground out to its edges, turned with its grid.
+            let bounds = match site.origin {
+                super::SiteOrigin::Fabric(_) => None,
+                super::SiteOrigin::Skyline(d) => super::skyline::clearing(d, site.centre),
+                _ => built_bounds(layout, CLEARING_MARGIN_M),
+            };
+            if let Some(bounds) = bounds
                 && let Some(centre) = to_region(bounds.centre)
             {
                 f.add_clearing(OrientedRect {
                     centre: [centre.0, centre.1],
-                    yaw: turn,
+                    yaw: bounds.yaw + turn,
                     ..bounds
                 });
             }
