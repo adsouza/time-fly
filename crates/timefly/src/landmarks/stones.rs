@@ -283,7 +283,7 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
         return;
     };
     let rest = samples(at, rot)
-        .flat_map(|p| lying.iter().filter(move |c| hits(p, c, 0.5)))
+        .flat_map(|p| lying.iter().filter(move |c| hits(p, c, 0.75)))
         .map(|c| c.centre.y + c.half.y)
         .fold(0.0, f32::max);
     let at = at + Vec3::Y * rest;
