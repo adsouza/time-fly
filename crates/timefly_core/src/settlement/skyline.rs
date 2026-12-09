@@ -609,6 +609,7 @@ pub fn sites_in(kits: &Kits, basis: &FrameBasis, tile: TileRect, age: YearsBp) -
                 platform_top_m: None,
                 setting: Setting::OPEN,
                 style: Style::Metro,
+                room_m: None,
             });
         }
     }
