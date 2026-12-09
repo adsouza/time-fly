@@ -621,7 +621,12 @@ NASA SEDAC (doi:10.7927/H4ZG6QBX), openly shared with citation.
 joins rows of different tables that name the same city within 15 km (or lie within 1 km), keeps
 Chandler's figure where two tables give the same year, and writes one city per line with its
 populations as `[year, people]` pairs (astronomical years: 1 BCE is 0; 0 people where the city
-stood empty). The committed table holds 1,723 cities and 10,258 figures; the core compiles it in
+stood empty). Before joining, it moves the rows `data/culture/cities/points.json` lists: hand-written
+moves of 17 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
+a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
+matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
+its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
+Natural Earth 5.1.2's populated places and countries. The committed table holds 1,722 cities and 10,258 figures; the core compiles it in
 (`settlement::recorded`). The game's dense city fabric sizes each city from it.
 
 ## Human arrival

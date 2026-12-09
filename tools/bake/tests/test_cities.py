@@ -10,6 +10,7 @@ from timefly_bake.cities import CitiesError
 
 ROOT = Path(__file__).resolve().parents[3]
 COMMITTED = ROOT / "data" / "culture" / "cities" / "cities.json"
+POINTS = COMMITTED.parent / "points.json"
 RAW = ROOT / "data" / "raw" / "cities"
 HEAD = "City,OtherName,Country,Latitude,Longitude,Certainty"
 
@@ -72,11 +73,11 @@ def test_a_wrong_header_is_refused():
         cities.read_table("Name,Lat,Lon\n", "x.csv")
 
 
-def city(name, lat, lon, pop, other=(), source="chandler1987"):
+def city(name, lat, lon, pop, other=(), source="chandler1987", country=""):
     return {
         "name": name,
         "other": list(other),
-        "country": "",
+        "country": country,
         "lat": lat,
         "lon": lon,
         "certainty": 1,
@@ -151,5 +152,73 @@ def test_the_committed_table_holds_the_big_cities_of_1750():
 @pytest.mark.skipif(not RAW.is_dir(), reason="raw city tables not fetched")
 def test_a_fresh_bake_reproduces_the_committed_table(tmp_path):
     out = tmp_path / "cities.json"
-    cities.bake_cities(RAW, out)
+    cities.bake_cities(RAW, out, POINTS)
     assert out.read_bytes() == COMMITTED.read_bytes()
+
+
+def move(name, country, frm, to, **extra):
+    return {
+        "name": name,
+        "country": country,
+        "from": list(frm),
+        "to": list(to),
+        "why": "t",
+        **extra,
+    }
+
+
+def test_a_point_move_moves_the_matching_rows_of_every_table():
+    chandler = [city("Richmond", 37.53, 77.47, [(1900, 85_000)], country="USA")]
+    modelski = [
+        city(
+            "Richmond", 37.53, 77.47, [(2000, 1)], country="USA", source="modelski2003"
+        )
+    ]
+    other = [city("Richmond", 37.53, 77.47, [(1900, 1)], country="Australia")]
+    cities.move_points(
+        [chandler, modelski, other],
+        [move("Richmond", "USA", (37.53, 77.47), (37.54, -77.44))],
+    )
+    assert (chandler[0]["lat"], chandler[0]["lon"]) == (37.54, -77.44)
+    assert (modelski[0]["lat"], modelski[0]["lon"]) == (37.54, -77.44)
+    assert other[0]["lon"] == 77.47
+
+
+def test_a_point_move_that_matches_nothing_is_refused():
+    with pytest.raises(CitiesError, match="matches no row"):
+        cities.move_points(
+            [[city("Lima", -12.05, -77.04, [(1900, 1)])]],
+            [move("Lima", "Peru", (0, 0), (1, 1))],
+        )
+
+
+def test_a_point_move_into_another_row_joins_them():
+    table = [
+        city(
+            "Sverdlovs'k",
+            48.08,
+            39.65,
+            [(1950, 610_000)],
+            other=["Sverdlovsk"],
+            country="X",
+        ),
+        city("Yekaterinburg", 56.83, 60.6, [(1900, 54_000)]),
+    ]
+    cities.move_points(
+        [table],
+        [move("Sverdlovs'k", "X", (48.08, 39.65), (56.83, 60.6), into="Yekaterinburg")],
+    )
+    [out] = table
+    assert out["name"] == "Yekaterinburg"
+    assert out["pop"] == [[1900, 54_000], [1950, 610_000]]
+    assert out["other"] == ["Sverdlovs'k"]
+
+
+def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
+    moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
+    assert len(moves) == 17
+    rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
+    cordoba = next(
+        c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"
+    )
+    assert cities.distance_km((cordoba["lat"], cordoba["lon"]), (37.879, -4.779)) < 1.0

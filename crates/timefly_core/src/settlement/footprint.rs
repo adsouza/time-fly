@@ -718,4 +718,45 @@ mod tests {
         let ha = 1_000_000.0 / density_per_ha(Style::Wards);
         assert!((5_500.0..7_500.0).contains(&ha), "{ha}");
     }
+
+    /// Córdoba in 1026 (its caliphate's capital, some 270,000 people) lays a medina's footprint
+    /// round the Great Mosque on the Guadalquivir: the city table's point stood 21 km north-west
+    /// in the Sierra Morena until `points.json` moved it.
+    #[test]
+    fn cordoba_in_1026_is_a_medina_round_its_mosque() {
+        use crate::geo::{geo_to_latlon, latlon_to_geo};
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let spec = RegionSpec {
+            inner_res: 129,
+            apron_res: 65,
+            ..RegionSpec::new(
+                geo_to_render(latlon_to_geo(37.885, -4.78)),
+                YearsBp(1000.0),
+                1,
+            )
+        };
+        let field = |res: u32, size: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n])
+        };
+        let grid = RegionGrid {
+            spec,
+            inner: field(129, REGION_SIZE_M),
+            apron: field(65, APRON_SIZE_M),
+            boulders: vec![],
+        };
+        let fps = footprints(&grid, super::super::recorded::shipped_cities());
+        let cordoba = fps
+            .iter()
+            .find(|f| f.name == "Cordoba")
+            .expect("Córdoba lays a footprint");
+        let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(cordoba.frame.center)));
+        assert!(
+            (lat - 37.879).abs() < 0.01 && (lon + 4.779).abs() < 0.01,
+            "{lat}, {lon}"
+        );
+        assert_eq!(cordoba.style, Style::Medina);
+        assert!(cordoba.area_ha() > 800.0, "{} ha", cordoba.area_ha());
+    }
 }
