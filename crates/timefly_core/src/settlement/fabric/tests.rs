@@ -52,7 +52,7 @@ fn full(style: Style) -> District {
     }
 }
 
-const STYLES: [Style; 9] = [
+const STYLES: [Style; 10] = [
     Style::Medieval,
     Style::Wards,
     Style::Medina,
@@ -62,6 +62,7 @@ const STYLES: [Style; 9] = [
     Style::Plaza,
     Style::Colonial,
     Style::Modern,
+    Style::Lagoon,
 ];
 
 #[test]
@@ -181,6 +182,35 @@ fn the_core_stands_taller_than_the_edge() {
     assert!(mean(255) > 1.3 * mean(1), "{} {}", mean(255), mean(1));
 }
 
+/// A lagoon city's blocks are small islands each turned its own way, canals between them,
+/// not rows on one grid (Venice at 1526, renders 2026-12-09).
+#[test]
+fn a_lagoon_citys_blocks_turn_every_way() {
+    let style = Style::Lagoon;
+    let d = full(style);
+    let l = layout(d, &site(style, d, 5));
+    let yaws: Vec<f64> = l.masses.iter().map(|m| m.footprint.yaw).collect();
+    assert!(yaws.len() > 40, "{} blocks", yaws.len());
+    let mean = yaws.iter().sum::<f64>() / yaws.len() as f64;
+    let spread = (yaws.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / yaws.len() as f64).sqrt();
+    assert!(spread > 0.2, "blocks turn by {spread} rad");
+    // The medieval town's blocks keep near the grid.
+    let m = layout(
+        full(Style::Medieval),
+        &site(Style::Medieval, full(Style::Medieval), 5),
+    );
+    assert!(m.masses.iter().all(|b| b.footprint.yaw.abs() < 0.05));
+    // Smaller than the medieval town's.
+    let area = |l: &Layout| {
+        l.masses
+            .iter()
+            .map(|b| 4.0 * b.footprint.half[0] * b.footprint.half[1])
+            .sum::<f64>()
+            / l.masses.len() as f64
+    };
+    assert!(area(&l) < 0.5 * area(&m), "{} {}", area(&l), area(&m));
+}
+
 #[test]
 fn the_layout_is_a_pure_function_of_the_site() {
     let d = full(Style::Medina);
@@ -201,6 +231,7 @@ fn streets_are_laid_by_style_and_year() {
     assert_eq!(surfaces(Style::Plaza, 1500.0), (Plaster, Earth));
     assert_eq!(surfaces(Style::Colonial, 1700.0), (Earth, Earth));
     assert_eq!(surfaces(Style::Grid, 1776.0), (Earth, Earth));
+    assert_eq!(surfaces(Style::Lagoon, 1526.0), (Stone, Canal));
     let code = Surface::code(Setts, Cobbles, 11.0);
     assert_eq!((code & 15, code >> 4 & 15, code >> 8), (2, 1, 11));
 }

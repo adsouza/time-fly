@@ -100,6 +100,8 @@ pub enum Surface {
     Macadam = 4,
     /// Lime plaster: the Mesoamerican plaza and causeway.
     Plaster = 5,
+    /// Canal water between a lagoon city's blocks ([`Style::Lagoon`]).
+    Canal = 6,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
@@ -126,6 +128,8 @@ pub fn surfaces(style: Style, year: f64) -> (Surface, Surface) {
         Style::Colonial => european(1800.0),
         Style::Castrum => (Stone, Stone),
         Style::Plaza => (Plaster, Earth),
+        // Stone quays and squares, canals between the blocks.
+        Style::Lagoon => (Stone, Canal),
         Style::Wards if year >= 1900.0 => (Macadam, Earth),
         // The default grid is no one culture's: earth until the paved modern road.
         Style::Grid if year >= MACADAM_FROM_CE => (Macadam, Earth),
@@ -237,6 +241,20 @@ pub fn grain(style: Style) -> Grain {
             height_m: [6.5, 9.0],
             form: FORM_SHELTER,
             material: MATERIAL_MUD_BRICK,
+            ..base
+        },
+        // Venice: small blocks of houses wall to wall, three or four storeys, each block turned
+        // its own way (the islands of the parishes), canals for lanes between them.
+        Style::Lagoon => Grain {
+            block_m: [60.0, 45.0],
+            street_m: 8.0,
+            main_m: 12.0,
+            house_m: [9.0, 11.0],
+            fill: Fill::Packed,
+            block_turn: 0.45,
+            block_shift_m: 25.0,
+            height_m: [9.0, 14.0],
+            rises: false,
             ..base
         },
         // Hutong strips between lanes running east to west, single-storey courtyard houses
@@ -474,8 +492,9 @@ pub fn layout(d: District, site: &Site) -> Layout {
     // Each house's block (an index into `blocks`; the church none), and each block's frame.
     let mut block_of: Vec<Option<usize>> = Vec::new();
     let mut blocks: Vec<OrientedRect> = Vec::new();
-    let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE && site.style == Style::Medieval)
-        .then_some((nv / 2.0).floor() as u64);
+    let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE
+        && matches!(site.style, Style::Medieval | Style::Lagoon))
+    .then_some((nv / 2.0).floor() as u64);
     let core = f32::from(d.core) / 255.0;
     let rise = if g.rises { 1.0 + CORE_RISE * core } else { 1.0 };
     for bj in 0..nv as u64 {

@@ -267,6 +267,10 @@ pub enum Style {
     /// joined by stone paths (the Tairona towns of the Sierra Nevada de Santa Marta, Ciudad
     /// Perdida).
     Terraces,
+    /// The lagoon city: small islands of houses wall to wall, each block turned its own way and
+    /// set apart by canals instead of lanes, its quays and squares paved in stone (Venice;
+    /// [`styles::PLACE_STYLES`]).
+    Lagoon,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
