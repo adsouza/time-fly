@@ -381,7 +381,11 @@ fn shader_matches_the_cpu_reference_on_the_two_plate_fixture() {
     let mut higher_id_wins_compared = 0;
     for age_myr in [0.03, 200.0, 300.0, 400.0, 540.0] {
         let shot = session
-            .shoot(age_myr * 1e6, (0.0, -10.0), distance)
+            .shoot(
+                timefly_core::deep_time::YearsBp::from_myr(age_myr),
+                (0.0, -10.0),
+                distance,
+            )
             .expect("capture");
         let stats = compare_with_reference(
             &shot,
@@ -461,7 +465,11 @@ fn shader_matches_the_cpu_reference_on_the_two_plate_fixture() {
     let mut session = CaptureSession::new(&root, (480, 480), false).expect("session");
     for age_myr in [200.0, 540.0] {
         let shot = session
-            .shoot(age_myr * 1e6, (0.0, -10.0), distance)
+            .shoot(
+                timefly_core::deep_time::YearsBp::from_myr(age_myr),
+                (0.0, -10.0),
+                distance,
+            )
             .expect("capture");
         let cpu = cpu_plate(age_myr);
         let stats = compare_mask_with_reference(

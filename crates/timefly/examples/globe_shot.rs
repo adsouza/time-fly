@@ -10,6 +10,7 @@ use std::path::PathBuf;
 
 use timefly::globe::EARTH_RADIUS_KM;
 use timefly::globe::capture::{CaptureRequest, CaptureSession, capture_globe};
+use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 fn main() -> Result<(), String> {
@@ -35,14 +36,14 @@ fn main() -> Result<(), String> {
         let target = point(lat) * EARTH_RADIUS_KM as f32;
         let eye = point(lat - back_deg) * (EARTH_RADIUS_KM + altitude_km) as f32;
         CaptureSession::new(&PathBuf::from(&args[0]), (size, size), false)?.shoot_view(
-            number(1)?,
+            YearsBp(number(1)?),
             eye,
             target,
         )?
     } else {
         capture_globe(&CaptureRequest {
             asset_root: PathBuf::from(&args[0]),
-            age_years: number(1)?,
+            age: YearsBp(number(1)?),
             size: (size, size),
             look_at_lat_lon: (lat, lon),
             distance_km: 2.6 * EARTH_RADIUS_KM,

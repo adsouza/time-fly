@@ -37,6 +37,11 @@ import sys
 import numpy as np
 import shapely
 
+_BAKE = str(pathlib.Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
+
 HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 RELEASE = "2026-11-18.0"
 EARTH_RADIUS_M = 6_371_000.0
@@ -44,6 +49,7 @@ FLOORS_M = 3.6
 DEFAULT_HEIGHT_M = 12.0
 
 
+@traced
 def keys(theme, kind):
     import requests
 
@@ -60,6 +66,7 @@ def keys(theme, kind):
         token = m.group(1)
 
 
+@traced
 def fetch(theme, kind, bbox, columns):
     """Overture rows of `kind` whose bbox meets `bbox` (w, s, e, n), reading only the row
     groups whose statistics meet it."""
@@ -100,7 +107,7 @@ def fetch(theme, kind, bbox, columns):
     return pa.concat_tables(tables).to_pylist() if tables else []
 
 
-def unit(lat, lon):
+def _unit(lat, lon):
     la, lo = math.radians(lat), math.radians(lon)
     return np.array([math.cos(la) * math.cos(lo), math.cos(la) * math.sin(lo), math.sin(la)])
 
@@ -110,7 +117,7 @@ class Frame:
 
     def __init__(self, lat, lon, yaw_deg):
         la, lo = math.radians(lat), math.radians(lon)
-        self.c = unit(lat, lon)
+        self.c = _unit(lat, lon)
         self.north = np.array([-math.sin(la) * math.cos(lo), -math.sin(la) * math.sin(lo), math.cos(la)])
         self.east = np.array([-math.sin(lo), math.cos(lo), 0.0])
         y = math.radians(yaw_deg)
@@ -128,6 +135,7 @@ class Frame:
         return np.c_[x * self.co - y * self.s, x * self.s + y * self.co]
 
 
+@traced
 def division_land(plan):
     want = plan["division"]
     rows = fetch("divisions", "division_area", plan["bbox"], ["names", "subtype", "is_land", "geometry"])
@@ -140,6 +148,7 @@ def division_land(plan):
     raise SystemExit(f"{plan['id']}: no land area named {want['name']}")
 
 
+@traced
 def bake(plan, cache):
     path = cache and pathlib.Path(cache) / f"{plan['id']}-buildings.json"
     if path and path.exists():
@@ -199,6 +208,7 @@ def bake(plan, cache):
     }
 
 
+@traced
 def main(config_path, out_dir, cache=None):
     config = json.loads(pathlib.Path(config_path).read_text())
     out = pathlib.Path(out_dir)
@@ -210,4 +220,5 @@ def main(config_path, out_dir, cache=None):
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:])

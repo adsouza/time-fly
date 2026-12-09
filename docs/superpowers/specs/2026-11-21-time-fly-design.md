@@ -427,7 +427,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, terrain, vegetation |
-| `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landuse, region, settlement, spatial, surface, terrain, vegetation |
+| `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landmarks, landuse, region, settlement, spatial, surface, terrain, vegetation, works |
 <!-- /contexts -->
 
 Outside the core:

@@ -3,6 +3,7 @@
 Check conventional Rust paths in production modules. Cargo enforces the crate
 graph. This check catches common aliases and grouped imports without resolving Rust scopes or macros.
 """
+import ast
 from graphlib import TopologicalSorter, CycleError
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2] / "crates"
 CORE = ROOT / "timefly_core"
+FLOW = ROOT / "timefly_flow"
 APP = ROOT / "timefly"
 # Allowed production edges between the core's top-level modules. Every module is listed, and
 # the rules must stay acyclic. `region` is the shared kernel of a region world (frame, grid,
@@ -46,8 +48,8 @@ CONTEXTS = {
     "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain",
                             "voxel"},
     "voxel": SHARED | {"hydrology", "region", "settlement", "spatial", "terrain"},
-    "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landuse", "region",
-                          "settlement", "spatial", "surface", "terrain", "vegetation"},
+    "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landmarks", "landuse", "region",
+                          "settlement", "spatial", "surface", "terrain", "vegetation", "works"},
 }
 # What each core context owns, for the bounded-context table in spec §19. The table between the
 # spec's `contexts` markers is generated from this and CONTEXTS (`--context-table` prints it,
@@ -92,6 +94,9 @@ MEMOS = {
     "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
+# Spec §20: the functional core carries `#[instrument]` only on coarse entry points and never
+# emits log statements inside function bodies.
+CORE_LOG = re.compile(r"\b(?:(?:tracing|log|bevy::log)::)?(?:trace|debug|info|warn|error)!")
 
 # Shared shell state and the files allowed to write it (spec §19, "time writes and HUD reads").
 # Anything else that writes one goes through its owner's writer `SystemParam` or a command
@@ -122,15 +127,45 @@ WRITERS = {
     "TileCache": {"region/job.rs", "hydro/job.rs"},
     # Region state moves only through the region job's outcomes.
     "NextState<RegionState>": {"region/job.rs"},
+    # The region job installs/removes the active region; terrain frees its river texels after upload.
+    "ActiveRegion": {"region/job.rs", "terrain/mod.rs"},
+    "PendingRegion": {"region/job.rs"},
+    # Diagnostics context receives status snapshots from the session, data, globe and time systems.
+    "DiagnosticsContext": {"data.rs", "diagnostics/mod.rs", "globe/mod.rs", "globe_flight.rs", "time.rs"},
+    # Shared loader caches owned by the region and hydro jobs (and hydro's climate/cache cleanup).
+    "FrameCache": {"hydro/job.rs", "region/job.rs"},
+    "HydroCache": {"hydro/job.rs", "hydro/mod.rs"},
+    "ClimateGridCache": {"hydro/climate.rs", "hydro/job.rs"},
+    # Each world updates throttle bounds while it flies the creature.
+    "ThrottleLimits": {"fly_camera/mod.rs", "globe_flight.rs"},
+    # Headless replay and simulation traces.
+    "ReplayTrace": {"application/snapshot.rs", "region/job.rs"},
+    "SimulationTrace": {"fly_camera/mod.rs", "globe_flight.rs", "region/navigate/mod.rs"},
+    # Presentation scene & spatial obstacle stores.
+    "TerrainScene": {"terrain/mod.rs"},
+    "SettlementTiles": {"settlement/pools.rs", "settlement/tiles.rs"},
+    "LandmarkObstacles": {"landmarks/mod.rs", "landmarks/wall_scene.rs"},
 }
 
 
 # The shell's layers (ARCHITECTURE.md "Layers in the game crate"): state and use cases, adapters,
-# presentation. Presentation may import state; state may not import presentation, except for
-# the seams below, each with its reason. The list only shrinks.
-STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region")
-PRESENTATION = ("ui", "terrain", "water", "sky", "plants", "settlement", "ships", "wildlife",
-                "boulders", "cloud", "creature", "railways", "airports", "globe", "voxel", "landmarks")
+# presentation, plus diagnostics/CLI/tools support. Every top-level Rust module in `timefly/src`
+# belongs to one of these layers. Presentation may import state and adapters; state and adapters
+# may not import presentation, except for the seams below, each with its reason. The list only shrinks.
+STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region",
+               "render_origin")
+ADAPTERS = ("asset_retry", "data", "grid_load", "hydro", "landuse", "resume", "storage",
+            "window_memory", "work")
+PRESENTATION = ("airports", "art", "boulders", "cloud", "clusters", "creature", "geometry", "globe",
+                "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
+                "textures", "ui", "volcano", "voxel", "water", "wildlife")
+SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
+                 "ridged_bake", "task_pools", "world_consistency")
+SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
+ADAPTER_SEAMS = {
+    # Resume checks `GlobeRenderStatus` so it only autosaves once the globe is interactive.
+    "resume.rs": {"globe"},
+}
 LAYER_SEAMS = {
     # The place shown is the scene's region, which differs from the active one during a replace.
     "application/position.rs": {"terrain"},
@@ -154,7 +189,11 @@ LAYER_SEAMS = {
 # The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
 # `YearsBp::calendar_year` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
 # formats ages and the launch flags parse raw input, so they may use bare numbers.
-RAW_AGES = re.compile(r"\b(?:age|years)\s*:\s*f64\b|\bPRESENT_YEAR_CE\s*-")
+RAW_AGES = re.compile(
+    r"\b(?:age|years|age_years|age_bp|years_bp)\s*:\s*f64\b"
+    r"|\bPRESENT_YEAR_CE\s*-"
+    r"|\bf64::from\(\s*(?:[\w:]+::)*PRESENT_YEAR_CE\s*\)\s*-"
+)
 RAW_AGE_FILES = ("ui/", "args.rs")
 
 SPEC = ROOT.parent / "docs" / "superpowers" / "specs" / "2026-11-21-time-fly-design.md"
@@ -233,6 +272,9 @@ def aspect_violations(app_root):
             )
             if not registered:
                 yield f"{relative}: domain event {name} must be registered through DiagnosticsAppExt"
+        if relative.as_posix() != "diagnostics/aspects.rs":
+            for state in re.finditer(r"\.init_state::<\s*([^>]+?)\s*>\s*\(", source):
+                yield f"{relative}: state {state.group(1)} must be registered through DiagnosticsAppExt::add_logged_state"
 
 
 def block_end(source, start):
@@ -343,7 +385,7 @@ def writes(source, state):
             or re.search(r"\binsert_resource\s*\(\s*" + ty, source))
 
 
-def violations(core_root=CORE, app_root=APP):
+def violations(core_root=CORE, app_root=APP, flow_root=FLOW, check_shell_modules=True):
     metadata = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
         cwd=CORE,
@@ -370,7 +412,16 @@ def violations(core_root=CORE, app_root=APP):
     modules = {p.stem if p.is_file() else p.name for p in (core_root / "src").iterdir()} - {"lib"}
     for module in sorted(modules - CONTEXTS.keys()):
         yield f"core module {module} needs a CONTEXTS entry"
-    for crate in (core_root, app_root):
+    if check_shell_modules and (app_root / "src").exists():
+        shell_modules = {
+            p.stem if p.is_file() else p.name
+            for p in (app_root / "src").iterdir()
+            if p.is_dir() or p.suffix == ".rs"
+        } - {"lib", "main"}
+        for module in sorted(shell_modules - SHELL_LAYERS):
+            yield f"shell module {module} needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)"
+    pure_roots = [core_root] + ([flow_root] if flow_root and (flow_root / "src").exists() else [])
+    for crate in (*pure_roots, app_root):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
             if "tests" in relative.parts or path.stem == "tests":
@@ -380,9 +431,12 @@ def violations(core_root=CORE, app_root=APP):
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
-            if crate == core_root and relative.as_posix() not in MEMOS:
-                for found in sorted(set(IMPURE.findall(source))):
-                    yield f"{relative} holds mutable state ({found}); pure core code keeps none"
+            if crate in pure_roots:
+                if crate != core_root or relative.as_posix() not in MEMOS:
+                    for found in sorted(set(IMPURE.findall(source))):
+                        yield f"{relative} holds mutable state ({found}); pure core code keeps none"
+                for found in sorted(set(CORE_LOG.findall(source))):
+                    yield f"{relative} logs in pure core ({found}); return data to the shell instead"
             if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
@@ -396,6 +450,12 @@ def violations(core_root=CORE, app_root=APP):
                         continue
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         yield f"{relative} (state) cannot import {target} (presentation)"
+            if crate == app_root and module in ADAPTERS:
+                for target in PRESENTATION:
+                    if target in denied or target in ADAPTER_SEAMS.get(relative.as_posix(), ()):
+                        continue
+                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                        yield f"{relative} (adapter) cannot import {target} (presentation)"
             if crate == app_root and not relative.as_posix().startswith(RAW_AGE_FILES):
                 for raw in RAW_AGES.finditer(source):
                     yield f"{relative}: `{raw.group()}` should be a YearsBp (or calendar_year)"
@@ -434,6 +494,38 @@ def spec_table(text):
         return text[start:text.index(TABLE_END, start)].strip("\n")
     except ValueError:
         return None
+
+
+def packaging_bake_violations(packaging_root=ROOT.parent / "packaging"):
+    """Spec §20: standalone packaging bake/check scripts share `timefly_bake.log.@traced` on
+    every public top-level function, matching `tools/bake/tests/test_log.py`."""
+    if not packaging_root.exists():
+        return
+    scripts = sorted(packaging_root.glob("bake_*.py"))
+    for extra in ("trace_made_land.py", "check_railways.py"):
+        candidate = packaging_root / extra
+        if candidate.exists():
+            scripts.append(candidate)
+    for path in scripts:
+        tree = ast.parse(path.read_text(), filename=str(path))
+        imports_traced = any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == "timefly_bake.log"
+            and any(alias.name == "traced" for alias in node.names)
+            for node in tree.body
+        )
+        if not imports_traced:
+            yield f"packaging/{path.name}: must import `traced` from timefly_bake.log (spec §20)"
+        for node in tree.body:
+            if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
+                continue
+            decorated = any(
+                (isinstance(d, ast.Name) and d.id == "traced")
+                or (isinstance(d, ast.Attribute) and d.attr == "traced")
+                for d in node.decorator_list
+            )
+            if not decorated:
+                yield f"packaging/{path.name}: public function `{node.name}` needs @traced (spec §20)"
 
 
 def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
@@ -477,6 +569,7 @@ def check_negative_examples():
         (core / "src/spatial.rs").write_text("use crate::worldgen as wg; use wg::generate;")
         (core / "src/aviation.rs").write_text(
             "static CACHE: Mutex<Vec<u8>> = Mutex::new(Vec::new()); "
+            "fn bad() { tracing::warn!(\"nope\"); } "
             "#[cfg(test)] pub(crate) mod tests { static T: Mutex<u8> = Mutex::new(0); }"
         )
         (app / "src/alias.rs").write_text(
@@ -492,7 +585,11 @@ def check_negative_examples():
         )
         (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
         (app / "src/time.rs").write_text("use crate::water::WaterScene;")
-        (app / "src/dates.rs").write_text("fn shown(age: f64) -> f64 { f64::from(PRESENT_YEAR_CE - 1500) }")
+        (app / "src/data.rs").write_text("use crate::water::WaterScene;")
+        (app / "src/dates.rs").write_text(
+            "fn shown(age: f64, age_years: f64) -> f64 { "
+            "f64::from(PRESENT_YEAR_CE - 1500) + f64::from(PRESENT_YEAR_CE) - age_years }"
+        )
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -511,13 +608,14 @@ def check_negative_examples():
         (app / "src/event.rs").write_text(
             "#[derive(Message, Debug)] pub struct Lost; "
             "#[derive(Message, Debug)] pub struct Logged; "
-            "fn build(app: &mut App) { app.add_domain_event::<Logged>(); }"
+            "fn build(app: &mut App) { app.add_domain_event::<Logged>(); app.init_state::<Mode>(); }"
         )
         expected = {
             "culture.rs cannot import settlement",
             "culture.rs cannot import worldgen",
             "spatial.rs cannot import worldgen",
             "aviation.rs holds mutable state (Mutex); pure core code keeps none",
+            "aviation.rs logs in pure core (tracing::warn!); return data to the shell instead",
             "scope.rs must use the application writer for GlobeFlightState",
             "alias.rs must use the application writer for FlyState",
             "direct.rs must use the application writer for GlobeTime",
@@ -530,15 +628,35 @@ def check_negative_examples():
             "other.rs must use the application writer for FlyState",
             "region.rs cannot import ui",
             "time.rs (state) cannot import water (presentation)",
+            "data.rs (adapter) cannot import water (presentation)",
             "dates.rs: `age: f64` should be a YearsBp (or calendar_year)",
+            "dates.rs: `age_years: f64` should be a YearsBp (or calendar_year)",
             "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or calendar_year)",
+            "dates.rs: `f64::from(PRESENT_YEAR_CE) -` should be a YearsBp (or calendar_year)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "event.rs: domain event Lost must be registered through DiagnosticsAppExt",
+            "event.rs: state Mode must be registered through DiagnosticsAppExt::add_logged_state",
         }
-        actual = set(violations(core, app))
+        actual = set(violations(core, app, flow_root=None, check_shell_modules=False))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")
+        unclassified = Path(temp) / "unclassified"
+        (unclassified / "src").mkdir(parents=True)
+        (unclassified / "src/mystery.rs").write_text("pub fn x() {}")
+        got = list(violations(core, unclassified, flow_root=None, check_shell_modules=True))
+        if "shell module mystery needs a layer entry (STATE_LAYER/ADAPTERS/PRESENTATION/SHELL_SUPPORT)" not in got:
+            sys.exit(f"Architecture check fixture mismatch: unclassified shell module passed: {got}")
+        pkg = Path(temp) / "packaging"
+        pkg.mkdir()
+        (pkg / "bake_demo.py").write_text("def run():\n    pass\n")
+        pkg_got = set(packaging_bake_violations(pkg))
+        pkg_expected = {
+            "packaging/bake_demo.py: must import `traced` from timefly_bake.log (spec §20)",
+            "packaging/bake_demo.py: public function `run` needs @traced (spec §20)",
+        }
+        if pkg_got != pkg_expected:
+            sys.exit(f"Architecture check fixture mismatch (packaging): {pkg_got ^ pkg_expected}")
         spec = Path(temp) / "spec.md"
         small, owns = {"geo": set(), "region": {"geo"}}, {"geo": "frames", "region": "kernel"}
         spec.write_text(f"x\n{TABLE_BEGIN}\n| stale |\n{TABLE_END}\n")
@@ -561,7 +679,7 @@ if __name__ == "__main__":
         sys.exit()
     if "--write-context-table" in sys.argv:
         write_context_table()
-    errors = list(violations()) + list(spec_violations())
+    errors = list(violations()) + list(spec_violations()) + list(packaging_bake_violations())
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()

@@ -211,11 +211,20 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
     active
 }
 
+/// Paired region-local footprints and linear water colours, in catalog order, plus the count of
+/// any further tinted basins omitted because the shader holds four slots.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct LakeColours {
+    pub rows: [[f32; 4]; 8],
+    pub dropped: usize,
+}
+
 /// Paired region-local footprints and linear water colours, in catalog order.
 /// The shader applies each tint to standing water within its basin only.
-pub fn lake_colours(spec: RegionSpec) -> [[f32; 4]; 8] {
+pub fn lake_colours(spec: RegionSpec) -> LakeColours {
     let frame = spec.frame();
     let mut rows = [[0.; 4]; 8];
+    let mut dropped = 0usize;
     let mut pairs = rows.as_chunks_mut::<2>().0.iter_mut();
     for vent in VENTS.iter() {
         if vent.state(spec.snapshot).is_none() {
@@ -243,13 +252,13 @@ pub fn lake_colours(spec: RegionSpec) -> [[f32; 4]; 8] {
             // The shader has room for four tinted basins. Further ones keep
             // ordinary water rather than stopping the region.
             let Some(pair) = pairs.next() else {
-                tracing::warn!("more than four coloured crater lakes in one region");
-                return rows;
+                dropped += 1;
+                continue;
             };
             *pair = [[u as f32, w as f32, f.radius_m as f32, 1.], [r, g, b, 1.]];
         }
     }
-    rows
+    LakeColours { rows, dropped }
 }
 
 struct Vent {
@@ -2101,7 +2110,7 @@ fn volcano_colours_follow_the_dated_lakes() {
         .unwrap()
         .frame
         .center;
-    let palette = |age| lake_colours(RegionSpec::new(center, YearsBp(age), 7));
+    let palette = |age| lake_colours(RegionSpec::new(center, YearsBp(age), 7)).rows;
     assert_ne!(palette(0.)[1], palette(35.)[1]);
     assert_ne!(palette(0.)[1], palette(0.)[3]);
     assert_ne!(palette(0.)[3], palette(0.)[5]);

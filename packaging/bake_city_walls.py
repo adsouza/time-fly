@@ -26,12 +26,17 @@ import os
 import pickle
 import struct
 import sys
+from pathlib import Path
 
 import numpy as np
 import shapely
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
 from bake_harbours import fetch
+from timefly_bake.log import configure, traced
 
 CELL_M = 3.0
 WAY_WIDTH_M = 8.0
@@ -44,27 +49,28 @@ BUILDS = {"masonry": 0, "earth": 1, "trench": 2, "rampart": 3}
 M_PER_DEG = 111_195.0
 
 
-def frame(lat, lon):
+def _frame(lat, lon):
     k = math.cos(math.radians(lat))
     to_m = lambda la, lo: ((lo - lon) * k * M_PER_DEG, (la - lat) * M_PER_DEG)
     to_deg = lambda x, y: (lat + y / M_PER_DEG, lon + x / (k * M_PER_DEG))
     return to_m, to_deg
 
 
-def project(g, to_m):
+def _project(g, to_m):
     return shapely.transform(g, lambda c: np.array([to_m(la, lo) for lo, la in c]))
 
 
-def halves(entry):
+def _halves(entry):
     """The box's half sides (m), east-west and north-south: `half_km` is one number or two."""
     h = entry["half_km"]
     hx, hy = (h, h) if isinstance(h, (int, float)) else h
     return hx * 1000.0, hy * 1000.0
 
 
+@traced
 def rows_for(entry, release, cache):
     lat, lon = entry["at"]
-    hx, hy = halves(entry)
+    hx, hy = _halves(entry)
     dlat = hy / M_PER_DEG
     dlon = hx / (M_PER_DEG * math.cos(math.radians(lat)))
     path = cache and os.path.join(cache, f"{entry['id']}.pkl")
@@ -83,13 +89,14 @@ def rows_for(entry, release, cache):
     return rows
 
 
+@traced
 def wall_shapes(rows, to_m, hx, hy):
     """The walls as shapes in metres, clipped to the box: ways widened, wall areas as they
     are, wide areas as their outline widened."""
     box = shapely.box(-hx, -hy, hx, hy)
     out = []
     for r in rows:
-        g = project(shapely.from_wkb(r["geometry"]), to_m)
+        g = _project(shapely.from_wkb(r["geometry"]), to_m)
         polys = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
         if polys:
             for p in polys:
@@ -103,6 +110,7 @@ def wall_shapes(rows, to_m, hx, hy):
     return [s.intersection(box) for s in out if not s.is_empty]
 
 
+@traced
 def raster(shapes, half):
     from rasterio import features
     from rasterio.transform import from_origin
@@ -118,6 +126,7 @@ def raster(shapes, half):
 NEIGH = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 
 
+@traced
 def trace(skel):
     """The skeleton's lines as lists of (row, col), split at junctions and ends."""
     on = set(zip(*np.nonzero(skel)))
@@ -177,6 +186,7 @@ def trace(skel):
     return lines, degree
 
 
+@traced
 def to_lines(cells, half):
     return [
         shapely.LineString(
@@ -187,6 +197,7 @@ def to_lines(cells, half):
     ]
 
 
+@traced
 def prune(lines, degree):
     """Drops spurs: lines shorter than SPUR_M with a free end."""
     out = []
@@ -198,6 +209,7 @@ def prune(lines, degree):
     return out
 
 
+@traced
 def centre_lines(rows, to_m, hx, hy):
     from skimage.morphology import skeletonize
 
@@ -224,13 +236,14 @@ def centre_lines(rows, to_m, hx, hy):
     return out
 
 
+@traced
 def bake(config, release, cache=None):
     sections = []
     for entry in config["walls"]:
         lat, lon = entry["at"]
-        to_m, to_deg = frame(lat, lon)
+        to_m, to_deg = _frame(lat, lon)
         rows = rows_for(entry, release, cache)
-        lines = centre_lines(rows, to_m, *halves(entry))
+        lines = centre_lines(rows, to_m, *_halves(entry))
         total = sum(l.length for l in lines)
         print(
             f"{entry['id']:12} {len(rows):4} ways/areas -> {len(lines):3} lines, {total / 1000:.1f} km",
@@ -242,6 +255,7 @@ def bake(config, release, cache=None):
     return sections
 
 
+@traced
 def to_bytes(sections):
     out = bytearray(b"TFL1")
     out += struct.pack("<I", len(sections))
@@ -252,6 +266,7 @@ def to_bytes(sections):
     return bytes(out)
 
 
+@traced
 def main(config_path, out_path, cache=None):
     config = json.load(open(config_path, encoding="utf-8"))
     sections = bake(config, config["release"], cache)
@@ -261,4 +276,5 @@ def main(config_path, out_path, cache=None):
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:])

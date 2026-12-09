@@ -1,3 +1,4 @@
+import ast
 import importlib
 import inspect
 import logging
@@ -126,3 +127,33 @@ def test_every_public_function_is_traced():
             if not getattr(obj, "__traced__", False):
                 missing.append(f"{module.__name__}.{name}")
     assert not missing, f"public functions without @traced: {missing}"
+
+
+def test_every_packaging_bake_script_is_traced():
+    packaging = Path(__file__).resolve().parents[3] / "packaging"
+    scripts = sorted(packaging.glob("bake_*.py")) + [
+        packaging / "trace_made_land.py",
+        packaging / "check_railways.py",
+    ]
+    missing = []
+    for path in scripts:
+        tree = ast.parse(path.read_text(), filename=str(path))
+        imports_traced = any(
+            isinstance(node, ast.ImportFrom)
+            and node.module == "timefly_bake.log"
+            and any(alias.name == "traced" for alias in node.names)
+            for node in tree.body
+        )
+        if not imports_traced:
+            missing.append(f"{path.name}: missing `from timefly_bake.log import traced`")
+        for node in tree.body:
+            if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
+                continue
+            decorated = any(
+                (isinstance(d, ast.Name) and d.id == "traced")
+                or (isinstance(d, ast.Attribute) and d.attr == "traced")
+                for d in node.decorator_list
+            )
+            if not decorated:
+                missing.append(f"{path.name}.{node.name}")
+    assert not missing, f"packaging bake scripts without @traced: {missing}"

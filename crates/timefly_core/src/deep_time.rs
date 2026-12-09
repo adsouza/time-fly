@@ -3,7 +3,8 @@
 use std::sync::OnceLock;
 
 /// Years before present (the game's "now" is 2026 CE).
-#[derive(Copy, Clone, Debug, PartialEq, PartialOrd)]
+#[derive(Copy, Clone, Debug, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
 pub struct YearsBp(pub f64);
 
 /// The game age of a year BCE (`n` BCE is `2026 + n − 1` years ago).

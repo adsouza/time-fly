@@ -28,6 +28,11 @@ import struct
 import sys
 from pathlib import Path
 
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
+
 RELEASE = "2026-11-18.0"
 HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
 # [west, south, east, north]: the historic city.
@@ -40,16 +45,17 @@ RESAMPLE_M = 10.0
 JOIN_M = 30.0
 
 
-def metres(a, b):
+def _metres(a, b):
     lat = math.radians((a[0] + b[0]) / 2)
     return (math.radians(b[1] - a[1]) * math.cos(lat) * 6371000.0,
             math.radians(b[0] - a[0]) * 6371000.0)
 
 
-def dist(a, b):
-    return math.hypot(*metres(a, b))
+def _dist(a, b):
+    return math.hypot(*_metres(a, b))
 
 
+@traced
 def lines(name):
     """The `[lat, lon]` points of each Overture water line called `name` in BOX."""
     import fsspec
@@ -88,12 +94,13 @@ def lines(name):
     return out
 
 
+@traced
 def chain(parts):
     """The parts joined end to end into one course."""
     course = parts.pop(0)
     while parts:
         best = min(
-            ((dist(end, p[k]), i, at_end, k)
+            ((_dist(end, p[k]), i, at_end, k)
              for i, p in enumerate(parts)
              for at_end, end in ((True, course[-1]), (False, course[0]))
              for k in (0, -1)),
@@ -109,32 +116,39 @@ def chain(parts):
     return course
 
 
+@traced
 def resample(pts):
     out = [pts[0]]
     for a, b in zip(pts, pts[1:]):
-        k = max(1, math.ceil(dist(a, b) / RESAMPLE_M))
+        k = max(1, math.ceil(_dist(a, b) / RESAMPLE_M))
         out += [(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k) for j in range(1, k + 1)]
     return out
 
 
-def simplify(pts):
-    """Douglas-Peucker to SIMPLIFY_M."""
+def _simplify(pts):
     if len(pts) < 3:
         return pts
     a, b = pts[0], pts[-1]
-    bx, by = metres(a, b)
+    bx, by = _metres(a, b)
     worst, at = -1.0, 0
     for i in range(1, len(pts) - 1):
-        px, py = metres(a, pts[i])
+        px, py = _metres(a, pts[i])
         t = max(0.0, min(1.0, (px * bx + py * by) / max(bx * bx + by * by, 1e-9)))
         d = math.hypot(px - bx * t, py - by * t)
         if d > worst:
             worst, at = d, i
     if worst <= SIMPLIFY_M:
         return [a, b]
-    return simplify(pts[: at + 1])[:-1] + simplify(pts[at:])
+    return _simplify(pts[: at + 1])[:-1] + _simplify(pts[at:])
 
 
+@traced
+def simplify(pts):
+    """Douglas-Peucker to SIMPLIFY_M."""
+    return _simplify(pts)
+
+
+@traced
 def read_tfc(path):
     data = Path(path).read_bytes()
     assert data[:4] == b"TFC1", "not a canal file"
@@ -153,6 +167,7 @@ def read_tfc(path):
     return out
 
 
+@traced
 def write_tfc(path, reaches):
     out = bytearray(b"TFC1") + struct.pack("<I", len(reaches))
     for rid, pts in reaches:
@@ -163,6 +178,7 @@ def write_tfc(path, reaches):
     Path(path).write_bytes(bytes(out))
 
 
+@traced
 def main(tfc_path):
     new = []
     for rid, name in REACHES:
@@ -177,11 +193,12 @@ def main(tfc_path):
     kept = [(rid, pts) for rid, pts in read_tfc(tfc_path) if not rid.startswith("venice-")]
     write_tfc(tfc_path, kept + new)
     for rid, pts in new:
-        km = sum(dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
+        km = sum(_dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
         print(f"{rid}: {len(pts)} points, {km:.1f} km")
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    configure(None)
     main(sys.argv[1])

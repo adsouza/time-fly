@@ -27,6 +27,12 @@ import json
 import math
 import random
 import sys
+from pathlib import Path
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 
 SIMPLIFY_M = 0.3
 FIGURE_MIN_NODES = 20
@@ -67,7 +73,7 @@ TRAPEZOID_NARROW_M = (3.0, 15.0)
 M_PER_DEG = 111_195.0
 
 
-def local(origin):
+def _local(origin):
     k = math.cos(math.radians(origin[0]))
 
     def to(p):
@@ -79,8 +85,7 @@ def local(origin):
     return to, back
 
 
-def simplify(points, tol):
-    """Douglas-Peucker over local metres."""
+def _simplify(points, tol):
     if len(points) < 3:
         return points
     a, b = points[0], points[-1]
@@ -97,15 +102,21 @@ def simplify(points, tol):
             best, at = d, i
     if best <= tol:
         return [a, b]
-    return simplify(points[: at + 1], tol)[:-1] + simplify(points[at:], tol)
+    return _simplify(points[: at + 1], tol)[:-1] + _simplify(points[at:], tol)
 
 
-def area2(poly):
+@traced
+def simplify(points, tol):
+    """Douglas-Peucker over local metres."""
+    return _simplify(points, tol)
+
+
+def _area2(poly):
     """Twice the signed area: positive counter-clockwise."""
     return sum(poly[i - 1][0] * poly[i][1] - poly[i][0] * poly[i - 1][1] for i in range(len(poly)))
 
 
-def inside_tri(p, a, b, c):
+def _inside_tri(p, a, b, c):
     def s(p1, p2, p3):
         return (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1])
 
@@ -115,10 +126,11 @@ def inside_tri(p, a, b, c):
     return not (neg and pos)
 
 
+@traced
 def triangulate(poly):
     """Ear clipping of a simple polygon (local metres), counter-clockwise or not."""
     pts = list(poly)
-    if area2(pts) < 0:
+    if _area2(pts) < 0:
         pts.reverse()
     idx = list(range(len(pts)))
     out = []
@@ -131,7 +143,7 @@ def triangulate(poly):
             a, b, c = pts[i0], pts[i1], pts[i2]
             if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) <= 0:
                 continue
-            if any(inside_tri(pts[j], a, b, c) for j in idx if j not in (i0, i1, i2)):
+            if any(_inside_tri(pts[j], a, b, c) for j in idx if j not in (i0, i1, i2)):
                 continue
             out.append((a, b, c))
             del idx[k]
@@ -143,7 +155,7 @@ def triangulate(poly):
     return out
 
 
-def in_poly(p, poly):
+def _in_poly(p, poly):
     x, y = p
     hit = False
     for i in range(len(poly)):
@@ -153,29 +165,30 @@ def in_poly(p, poly):
     return hit
 
 
-def clip(a, b, poly, steps=200):
+def _clip(a, b, poly, steps=200):
     """The longest run of segment a-b inside poly, sampled."""
     best, run = None, None
     for i in range(steps + 1):
         t = i / steps
         p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-        if in_poly(p, poly):
+        if _in_poly(p, poly):
             run = (run[0], p) if run else (p, p)
-            if best is None or dist(*run) > dist(*best):
+            if best is None or _dist(*run) > _dist(*best):
                 best = run
         else:
             run = None
     return best
 
 
-def dist(a, b):
+def _dist(a, b):
     return math.hypot(b[0] - a[0], b[1] - a[1])
 
 
-def rounded(p):
+def _rounded(p):
     return [round(p[0], 6), round(p[1], 6)]
 
 
+@traced
 def mapped(osm):
     figures, fields = [], []
     for e in osm["elements"]:
@@ -184,12 +197,12 @@ def mapped(osm):
         tags = e.get("tags", {})
         name = tags.get("name:en") or tags.get("name", "")
         geo = [(g["lat"], g["lon"]) for g in e["geometry"]]
-        to, back = local(geo[0])
+        to, back = _local(geo[0])
         pts = [to(p) for p in geo]
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         extent = max(max(xs) - min(xs), max(ys) - min(ys))
-        area = abs(area2(pts[:-1] if pts[0] == pts[-1] else pts)) / 2.0
-        perimeter = sum(dist(pts[i - 1], pts[i]) for i in range(1, len(pts)))
+        area = abs(_area2(pts[:-1] if pts[0] == pts[-1] else pts)) / 2.0
+        perimeter = sum(_dist(pts[i - 1], pts[i]) for i in range(1, len(pts)))
         thin = 2.0 * area / max(perimeter, 1e-9) <= AREA_MAX_WIDTH_M
         trapez = "trapez" in name.lower()
         if tags.get("man_made") == "geoglyph" and len(pts) >= FIGURE_MIN_NODES and extent < FIGURE_MAX_M:
@@ -199,7 +212,7 @@ def mapped(osm):
                     "name": name,
                     "osm_way": e["id"],
                     "width_m": FIGURE_WIDTHS.get(e["id"], FIGURE_WIDTH_M),
-                    "points": [rounded(back(p)) for p in line],
+                    "points": [_rounded(back(p)) for p in line],
                 }
             )
         elif area < AREA_MAX_M2 and len(pts) >= 5 and (trapez or (extent > AREA_MIN_M and thin)):
@@ -209,23 +222,24 @@ def mapped(osm):
                 {
                     "name": name or "Nazca lines",
                     "osm_way": e["id"],
-                    "triangles": [[rounded(back(p)) for p in t] for t in tris],
+                    "triangles": [[_rounded(back(p)) for p in t] for t in tris],
                 }
             )
     return figures, fields
 
 
+@traced
 def by_rule():
     rng = random.Random(SEED)
     origin = PAMPA[0]
-    to, back = local(origin)
+    to, back = _local(origin)
     pampa = [to(p) for p in PAMPA]
     xs, ys = [p[0] for p in pampa], [p[1] for p in pampa]
 
     def somewhere():
         while True:
             p = (rng.uniform(min(xs), max(xs)), rng.uniform(min(ys), max(ys)))
-            if in_poly(p, pampa):
+            if _in_poly(p, pampa):
                 return p
 
     lines, traps = [], []
@@ -236,26 +250,27 @@ def by_rule():
             # Mostly short, a few running for kilometres.
             length = RAY_LENGTH_M[0] * (RAY_LENGTH_M[1] / RAY_LENGTH_M[0]) ** (rng.random() ** 1.6)
             end = (c[0] + math.sin(bearing) * length, c[1] + math.cos(bearing) * length)
-            run = clip(c, end, pampa)
-            if run is None or dist(*run) < RAY_LENGTH_M[0] / 2:
+            run = _clip(c, end, pampa)
+            if run is None or _dist(*run) < RAY_LENGTH_M[0] / 2:
                 continue
             width = RAY_WIDTH_M[0] + (RAY_WIDTH_M[1] - RAY_WIDTH_M[0]) * rng.random() ** 2
-            lines.append({"width_m": [round(width, 2)] * 2, "points": [rounded(back(p)) for p in run]})
+            lines.append({"width_m": [round(width, 2)] * 2, "points": [_rounded(back(p)) for p in run]})
     for _ in range(TRAPEZOIDS):
         c = somewhere()
         bearing = rng.uniform(0.0, 2.0 * math.pi)
         length = rng.uniform(*TRAPEZOID_LENGTH_M)
         half = (math.sin(bearing) * length / 2, math.cos(bearing) * length / 2)
         a, b = (c[0] - half[0], c[1] - half[1]), (c[0] + half[0], c[1] + half[1])
-        if not (in_poly(a, pampa) and in_poly(b, pampa)):
+        if not (_in_poly(a, pampa) and _in_poly(b, pampa)):
             continue
         wide, narrow = rng.uniform(*TRAPEZOID_WIDE_M), rng.uniform(*TRAPEZOID_NARROW_M)
         traps.append(
-            {"width_m": [round(wide, 1), round(narrow, 1)], "points": [rounded(back(a)), rounded(back(b))]}
+            {"width_m": [round(wide, 1), round(narrow, 1)], "points": [_rounded(back(a)), _rounded(back(b))]}
         )
     return lines, traps
 
 
+@traced
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mapped_only = "--mapped-only" in sys.argv
@@ -304,4 +319,5 @@ def main():
 
 
 if __name__ == "__main__":
+    configure(None)
     main()
