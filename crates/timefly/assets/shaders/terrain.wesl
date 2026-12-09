@@ -1604,7 +1604,9 @@ fn paint(
         c = mix(c, green, settled * grassy * FIELD_STRENGTH);
     }
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
-    // clearings, whose houses stand there themselves.
+    // clearings, whose houses stand there themselves, and off a park's open ground (a verge):
+    // the landmark precinct's clearing swings inward at its edge, and HYDE's built share,
+    // bilinear over 293 m texels, showed there as wedges of roofs inside Central Park.
     if lu.z > TOWN_BUILT.x - 0.12 {
         let town = town_at(xz, lu.z, footprint);
         // Near the camera a city district's houses stand on its streets.
@@ -1614,7 +1616,7 @@ fn paint(
             let ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
             town_colour = mix(town_colour, ground, near);
         }
-        c = mix(c, town_colour, town.a * (1.0 - settled) * sea_margin);
+        c = mix(c, town_colour, town.a * (1.0 - max(settled, verge)) * sea_margin);
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
