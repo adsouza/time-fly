@@ -225,9 +225,9 @@ fn rushmore_s_mountain_is_knobs_of_granite_cut_into_an_escarpment() {
     // The skyline is knobbly: along the ridge the height rises and falls several times.
     let ridge: Vec<f32> = (0..=52)
         .map(|i| {
-            let x = -ms.half + 10.0 * i as f32;
+            let x = -ms.half + 2.0 * ms.half * i as f32 / 52.0;
             (0..=30)
-                .map(|k| ms.height(x, -ms.back + 15.0 * k as f32))
+                .map(|k| ms.height(x, -ms.back + (ms.back + ms.front) * k as f32 / 30.0))
                 .fold(f32::MIN, f32::max)
         })
         .collect();

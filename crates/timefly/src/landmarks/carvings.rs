@@ -663,6 +663,8 @@ struct Massif {
     /// How far under the base the knobs' feet lie.
     skirt: f32,
     knobs: Vec<Knob>,
+    /// The broad forested hill the knobs break out of (never cut by the carving).
+    hill: Knob,
     /// The carved face's half-width (where the escarpment runs flat), and its lean back from the
     /// vertical (radians).
     face_half: f32,
@@ -680,6 +682,8 @@ const BEND_M: f32 = 25.0;
 /// The bumps on the knobs (m), and how wide the clefts where knobs meet are rounded (m).
 const BUMPS_M: f32 = 6.0;
 const BLEND_M: f32 = 14.0;
+/// How far the hill rolls up and down (m).
+const HILL_ROLL_M: f32 = 14.0;
 /// The rock slope under the face's foot falls this much per metre out.
 const SHELF_SLOPE: f32 = 1.2;
 const SHELF_ROUGH_M: f32 = 9.0;
@@ -690,10 +694,8 @@ const TALUS_ROUGH_M: f32 = 2.0;
 const TALUS_SIDE: f32 = 2.0;
 const TALUS_BEHIND: f32 = 8.0;
 /// A hollow or a hump deeper than this (m), against the ground round it, darkens or lightens
-/// the rock.
-const CREASE_M: f32 = 2.5;
 /// The forest's upper edge (m over the base), wandering 25 m either way.
-const TREELINE_M: f32 = 15.0;
+const TREELINE_M: f32 = 45.0;
 
 fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
@@ -710,21 +712,30 @@ impl Massif {
             .clamp(-1.0, 1.0)
     }
 
+    /// One knob's height at `(x, z)`, unbumped.
+    fn knob(&self, k: &Knob, x: f32, z: f32) -> f32 {
+        let r2 = ((x - k.x) / k.ax).powi(2) + ((z - k.z) / k.az).powi(2);
+        if r2 >= 1.0 {
+            // Under the floor, so the smooth union doesn't lift the ground between knobs.
+            -self.skirt - BLEND_M
+        } else {
+            -self.skirt + (k.top + self.skirt) * (1.0 - r2 * r2).powf(k.spread)
+        }
+    }
+
+    /// The hill's height at `(x, z)`, rolling.
+    fn hill(&self, x: f32, z: f32) -> f32 {
+        let h = self.knob(&self.hill, x, z).max(-self.skirt);
+        let lift = ((h + self.skirt) / 40.0).clamp(0.0, 1.0);
+        h + HILL_ROLL_M * lift * self.bumps(x / 3.0 - 200.0, z / 3.0)
+    }
+
     /// The knobs' height at `(x, z)`: the highest of them, bumped.
     fn knobs(&self, x: f32, z: f32) -> f32 {
         let h = self
             .knobs
             .iter()
-            .map(|k| {
-                let r2 = ((x - k.x) / k.ax).powi(2) + ((z - k.z) / k.az).powi(2);
-                if r2 >= 1.0 {
-                    // Under the floor, so the smooth union doesn't lift the ground between
-                    // knobs.
-                    -self.skirt - BLEND_M
-                } else {
-                    -self.skirt + (k.top + self.skirt) * (1.0 - r2 * r2).powf(k.spread)
-                }
-            })
+            .map(|k| self.knob(k, x, z))
             .fold(f32::NEG_INFINITY, |a, b| {
                 // A smooth union, so neighbouring knobs meet in rounded clefts.
                 let k = (BLEND_M - (a - b).abs()).max(0.0) / BLEND_M;
@@ -785,6 +796,7 @@ impl Massif {
     fn height(&self, x: f32, z: f32) -> f32 {
         self.knobs(x, z)
             .min(self.cap(x, z))
+            .max(self.hill(x, z))
             .max(self.talus(x, z))
             .max(-self.skirt)
     }
@@ -820,7 +832,7 @@ impl Massif {
             && self.face_half < self.half * 0.6
             && (0.0..0.6).contains(&self.tilt)
             && (1..=24).contains(&self.knobs.len())
-            && self.knobs.iter().all(|k| {
+            && self.knobs.iter().chain([&self.hill]).all(|k| {
                 [k.x, k.z, k.ax, k.az, k.top].iter().all(|v| v.is_finite())
                     && (1.0..=4.0).contains(&k.spread)
                     && k.ax > 1.0
@@ -854,6 +866,16 @@ impl Crag {
                 spread: k[5],
             })
             .collect();
+        let [hx, hz, hax, haz, htop, hspread]: [f32; 6] =
+            floats(params, "hill_m")?.try_into().ok()?;
+        let hill = Knob {
+            x: hx,
+            z: hz,
+            ax: hax,
+            az: haz,
+            top: htop,
+            spread: hspread,
+        };
         let shapes = rows(params, "heads_m", 5)?;
         let carved = floats(params, "carved")?;
         let beards: Vec<usize> = match params.get("beard") {
@@ -891,6 +913,7 @@ impl Crag {
             front,
             skirt: num(params, "skirt_m").unwrap_or(0.0),
             knobs,
+            hill,
             face_half,
             tilt: tilt.to_radians(),
             recesses: heads.iter().map(|h| (h.x, h.half(), h.recess)).collect(),
@@ -997,9 +1020,9 @@ fn column(ms: &Massif, x: f32, counts: (usize, usize, usize)) -> Vec<f32> {
 /// pale on the humps), and scrub and pines on the gentler ledges.
 fn mountain(m: &mut Model, ms: &Massif, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
     let (step, counts) = match lod {
-        Lod::Full => (6.0, (24, 24, 64)),
-        Lod::Mid => (12.0, (12, 12, 32)),
-        Lod::Far => (30.0, (5, 6, 12)),
+        Lod::Full => (10.0, (40, 24, 90)),
+        Lod::Mid => (20.0, (20, 12, 45)),
+        Lod::Far => (45.0, (8, 6, 18)),
     };
     let band = ms.face_half + 30.0;
     let xs = spaced(-ms.half, ms.half, step, (-band, band, step / 2.0));
@@ -1062,8 +1085,8 @@ fn cover(ms: &Massif, mid: Vec3, n: Vec3) -> usize {
     let talus = ms.talus(x, z);
     let patch = ms.bumps(0.4 * x + 300.0, 0.4 * z);
     let clearing = ms.bumps(0.25 * z - 700.0, 0.25 * x);
-    let forest = if clearing > -0.35 { 6 } else { 5 };
-    if talus >= rock - 0.1 && talus > -ms.skirt + 0.5 {
+    let forest = if clearing > -0.55 { 6 } else { 5 };
+    if talus >= rock.max(ms.hill(x, z)) - 0.1 && talus > -ms.skirt + 0.5 {
         // Pines root on the talus's old lower reaches.
         return if mid.y < ms.talus - 40.0 + 15.0 * patch {
             forest
@@ -1071,27 +1094,28 @@ fn cover(ms: &Massif, mid: Vec3, n: Vec3) -> usize {
             1
         };
     }
+    if ms.hill(x, z) >= rock - 0.1 {
+        // The hill is forest, bare only where it is steep.
+        return if n.y > 0.5 { forest } else { 2 };
+    }
     let carved = z <= ms.foot_z(x) + 0.5 && ms.cap(x, z) < ms.knobs(x, z) - 0.3;
     if carved && n.y < 0.75 && mid.y > -1.0 {
         return 0;
     }
-    // Forest climbs the hill and the knobs' lower slopes wherever they aren't too steep, and
-    // scrub holds the gentler tops.
+    // Forest climbs the knobs' lower slopes wherever they aren't too steep, and scrub holds
+    // the gentler tops.
     if n.y > 0.55 && mid.y < TREELINE_M + 25.0 * patch {
         return forest;
     }
     if n.y > 0.85 && patch > 0.3 {
         return 5;
     }
-    let around = [(-10.0, 0.0), (10.0, 0.0), (0.0, -10.0), (0.0, 10.0)]
-        .iter()
-        .map(|(dx, dz)| ms.height(x + dx, z + dz))
-        .sum::<f32>()
-        / 4.0;
-    let crease = mid.y - around + 1.5 * patch;
-    if crease < -CREASE_M {
+    // Weathered granite in broad streaks of tone, darker low down where the forest's shade
+    // and the wet stain it.
+    let tone = ms.bumps(0.15 * x - 40.0, 0.6 * mid.y) + 0.012 * (mid.y - TREELINE_M);
+    if tone < -0.35 {
         2
-    } else if crease > CREASE_M {
+    } else if tone > 0.4 {
         4
     } else {
         3
@@ -1101,7 +1125,8 @@ fn cover(ms: &Massif, mid: Vec3, n: Vec3) -> usize {
 /// Boxes under the mountain's surface: a grid of cells, each topped between its lowest and
 /// its mean height, and columns behind the carved face.
 fn mountain_colliders(m: &mut Model, ms: &Massif, to: &dyn Fn(Vec3) -> Vec3) {
-    let cell = MOUNTAIN_CELL_M;
+    // Cells wide enough that the whole mountain takes a few hundred.
+    let cell = MOUNTAIN_CELL_M.max((2.0 * ms.half * (ms.back + ms.front) / 320.0).sqrt());
     let nx = ((2.0 * ms.half) / cell).ceil() as usize;
     let nz = ((ms.back + ms.front) / cell).ceil() as usize;
     for i in 0..nx {
