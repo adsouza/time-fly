@@ -284,6 +284,118 @@ pub fn shipped_reservoir_map() -> &'static ReservoirMap {
     })
 }
 
+/// The shipped reservoir lakes' outlines (M6 landmarks Task 20, `timefly-bake reservoir-lakes`,
+/// `tools/bake/timefly_bake/reservoirlakes.py`): the reservoirs listed in
+/// [`RESERVOIR_LAKES_JSON`], from Global Dam Watch's polygons, in the lake map's format with each
+/// one's table level.
+pub const RESERVOIR_LAKES: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_lakes.bin");
+
+/// The reservoir lake table: each listed reservoir's GDW id, name, fill year and level, entry `k`
+/// holding id `k + 1` in [`RESERVOIR_LAKES`].
+pub const RESERVOIR_LAKES_JSON: &str =
+    include_str!("../../../../data/hydrology/reservoir_lakes.json");
+
+#[derive(serde::Deserialize)]
+struct ReservoirTable {
+    reservoirs: Vec<ReservoirRow>,
+}
+
+#[derive(serde::Deserialize)]
+struct ReservoirRow {
+    gdw_id: u32,
+    name: String,
+    fill_year: i32,
+    level_m: f32,
+}
+
+/// One listed reservoir.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReservoirLake {
+    /// Its Global Dam Watch id.
+    pub gdw_id: u32,
+    pub name: String,
+    /// The year (CE) it first holds water in the game.
+    pub fill_year: i32,
+    /// Its drawn surface (m above present sea level): today's terrain's flat surface over it.
+    pub level_m: f32,
+}
+
+/// Reservoirs drawn as lakes from their fill year (M6 landmarks plan D8). The lake map drops
+/// reservoirs, so today's terrain holds each one's flat surface with no lake on it; a listed
+/// reservoir is a mapped lake in every era from its fill year. Before it, the reservoir map
+/// ([`ReservoirMap`]) keeps the basin dry.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReservoirLakes {
+    map: LakeMap,
+    lakes: Vec<ReservoirLake>,
+}
+
+impl ReservoirLakes {
+    /// Decodes the outlines and the table, checking that they agree: one table entry per id,
+    /// at the outline's level.
+    pub fn parse(bytes: &[u8], json: &str) -> Result<ReservoirLakes, String> {
+        let map = LakeMap::parse(bytes)?;
+        let table: ReservoirTable = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        if table.reservoirs.len() != map.lakes() {
+            return Err(format!(
+                "{} table entries for {} outlines",
+                table.reservoirs.len(),
+                map.lakes()
+            ));
+        }
+        let lakes = table
+            .reservoirs
+            .into_iter()
+            .enumerate()
+            .map(|(k, r)| {
+                let baked = map.levels[k];
+                if baked != r.level_m {
+                    return Err(format!("{}: level {} baked as {baked}", r.name, r.level_m));
+                }
+                Ok(ReservoirLake {
+                    gdw_id: r.gdw_id,
+                    name: r.name,
+                    fill_year: r.fill_year,
+                    level_m: r.level_m,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        Ok(ReservoirLakes { map, lakes })
+    }
+
+    /// The listed reservoirs, entry `k` holding id `k + 1`.
+    pub fn lakes(&self) -> &[ReservoirLake] {
+        &self.lakes
+    }
+
+    /// Reservoir `id`'s entry. Panics on an id the table lacks.
+    pub fn lake(&self, id: u16) -> &ReservoirLake {
+        &self.lakes[usize::from(id) - 1]
+    }
+
+    /// The id (1-based) of the reservoir holding (lat, lon) degrees, filled or not.
+    pub fn reservoir_at(&self, lat: f64, lon: f64) -> Option<u16> {
+        self.map.lake_at(lat, lon)
+    }
+
+    /// The reservoir holding water at (lat, lon) in the year `year_ce`: its id and level, if
+    /// one holds the cell and has filled by then.
+    pub fn filled_at(&self, lat: f64, lon: f64, year_ce: f64) -> Option<(u16, f32)> {
+        let id = self.reservoir_at(lat, lon)?;
+        let lake = self.lake(id);
+        (f64::from(lake.fill_year) <= year_ce).then_some((id, lake.level_m))
+    }
+}
+
+/// The shipped reservoir lakes, decoded once. Their tests guarantee they decode.
+pub fn shipped_reservoir_lakes() -> &'static ReservoirLakes {
+    static LAKES: OnceLock<ReservoirLakes> = OnceLock::new();
+    LAKES.get_or_init(|| {
+        ReservoirLakes::parse(RESERVOIR_LAKES, RESERVOIR_LAKES_JSON)
+            .expect("the shipped reservoir lakes decode")
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -406,5 +518,58 @@ mod tests {
         let second_start = bad.len() - 6 - 6;
         bad[second_start] = 0;
         assert!(LakeMap::parse(&bad).unwrap_err().contains("bad run"));
+    }
+
+    #[test]
+    fn the_shipped_reservoir_lakes_hold_lake_nasser_from_1970() {
+        let lakes = shipped_reservoir_lakes();
+        assert!(
+            RESERVOIR_LAKES.len() <= 64 * 1024,
+            "{} bytes",
+            RESERVOIR_LAKES.len()
+        );
+        let (id, level) = lakes
+            .filled_at(22.5, 31.8, 1991.0)
+            .expect("Lake Nasser in 1991");
+        let nasser = lakes.lake(id);
+        assert_eq!((nasser.name.as_str(), nasser.gdw_id), ("Lake Nasser", 59));
+        assert_eq!(level, 171.0);
+        assert_eq!(lakes.filled_at(23.5, 32.8, 2026.0).map(|l| l.0), Some(id));
+        // Not before the dam; not below it at Aswan.
+        assert_eq!(lakes.filled_at(22.5, 31.8, 1929.0), None);
+        assert_eq!(lakes.reservoir_at(22.5, 31.8), Some(id));
+        assert_eq!(lakes.reservoir_at(24.1, 32.9), None);
+        // Every listed reservoir fills in the reservoir map's dam year where that map holds it,
+        // so the past eras' breach and the lake agree.
+        let map = shipped_reservoir_map();
+        let mut checked = 0;
+        for row in 0..lakes.map.height as usize {
+            for &(s, _, id) in &lakes.map.runs
+                [lakes.map.row_start[row] as usize..lakes.map.row_start[row + 1] as usize]
+            {
+                let step = 360.0 / f64::from(lakes.map.width);
+                let lat = 90.0 - (row as f64 + 0.5) * step;
+                let lon = -180.0 + (f64::from(s) + 0.5) * step;
+                if let Some(r) = map.reservoir_at(lat, lon) {
+                    assert_eq!(map.year(r), Some(lakes.lake(id).fill_year), "{lat}, {lon}");
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked > 10, "{checked} cells checked");
+    }
+
+    #[test]
+    fn reservoir_lakes_must_match_their_table() {
+        let json = |rows: &str| format!(r#"{{"reservoirs": [{rows}]}}"#);
+        let a = r#"{"gdw_id": 1, "name": "A", "fill_year": 1950, "level_m": 10.0}"#;
+        let b = r#"{"gdw_id": 2, "name": "B", "fill_year": 1960, "level_m": -5.0}"#;
+        let lakes = ReservoirLakes::parse(&tiny(), &json(&format!("{a}, {b}"))).unwrap();
+        assert_eq!(lakes.filled_at(45.0, -135.0, 1950.0), Some((1, 10.0)));
+        assert_eq!(lakes.filled_at(45.0, 45.0, 1959.0), None);
+        assert_eq!(lakes.filled_at(45.0, 45.0, 1960.0), Some((2, -5.0)));
+        assert!(ReservoirLakes::parse(&tiny(), &json(a)).is_err());
+        let wrong = b.replace("-5.0", "-4.0");
+        assert!(ReservoirLakes::parse(&tiny(), &json(&format!("{a}, {wrong}"))).is_err());
     }
 }

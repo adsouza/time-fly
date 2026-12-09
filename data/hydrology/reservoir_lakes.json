@@ -1,0 +1,15 @@
+{
+  "description": "Reservoirs drawn as lakes from their fill year (M6 landmarks plan D8; Task 20 Lake Nasser, Task 21 every GRanD reservoir over about 100 km²). Outlines come from Global Dam Watch v1.0 (GRanD v1.3 polygons), rasterised by `timefly-bake reservoir-lakes` onto the lake map's 3 arc-minute grid as reservoir_lakes.bin, entry k holding id k + 1. `fill_year` is the year (CE) the reservoir first holds water in the game: the GRanD completion year unless a dated filling record says otherwise (plan B9), and it must equal the reservoir map's dam year where that map holds the reservoir. `level_m` is the drawn surface: the game's terrain is today's (ETOPO 2022, from Copernicus GLO-30 on land), which holds the reservoir's surface flat, so the level is that surface's median inside the outline, as the lake map takes ETOPO's for unmatched lakes.",
+  "source": "Lehner, B., Beames, P., Mulligan, M., et al. (2024). The Global Dam Watch database of river barrier and reservoir information for large-scale applications. Scientific Data 11, 1069. doi:10.1038/s41597-024-03752-9. Data: figshare doi:10.6084/m9.figshare.25988293 (CC BY 4.0).",
+  "reservoirs": [
+    {
+      "gdw_id": 59,
+      "name": "Lake Nasser",
+      "dam": "Aswan High Dam",
+      "fill_year": 1970,
+      "fill_source": "GDW YEAR_DAM 1970 (GRanD). Storage began behind the cofferdam in May 1964 and the dam was completed in 1970; no stop falls between, so the completion year stands.",
+      "level_m": 171.0,
+      "level_source": "Copernicus GLO-90 median over the GDW outline: 171.0 m (the DEM's flattened water surface; 82% of the outline's cells read exactly 171). GDW gives a normal level of 178 m; the lake ranged from 151 m (1988) to over 181 m (1998). Without bathymetry the drawn shore is the DEM's, so the level stays the DEM's surface."
+    }
+  ]
+}

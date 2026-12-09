@@ -14,7 +14,7 @@ use std::ops::Range;
 
 use super::climate::{Climate, ClimateSource, ClimateTable, SECONDS_PER_YEAR};
 use super::graph::{Down, GraphBuild, RiverGraph};
-use super::lakemap::{shipped_lake_map, shipped_reservoir_map};
+use super::lakemap::{shipped_lake_map, shipped_reservoir_lakes, shipped_reservoir_map};
 use super::lakes::{Accumulation, Flats, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
@@ -160,6 +160,8 @@ pub struct SnapshotSource<'a> {
     mode: SourceMode,
     /// The sea-level anomaly the era's heights carry ([`snapshot_sea_level_anomaly_m`]).
     anomaly_m: f64,
+    /// The era's calendar year (CE), for the reservoirs filled by then.
+    year_ce: f64,
 }
 
 impl<'a> SnapshotSource<'a> {
@@ -175,6 +177,7 @@ impl<'a> SnapshotSource<'a> {
             tiles,
             mode,
             anomaly_m: snapshot_sea_level_anomaly_m(timeline, age_myr),
+            year_ce: f64::from(PRESENT_YEAR_CE) - age_myr * 1e6,
         }
     }
 
@@ -258,15 +261,22 @@ impl NodeSource for SnapshotSource<'_> {
         self.tiles.sample_overview(lat, lon).is_some()
     }
 
-    /// The shipped map's lake, its level moved by [`Self::present_shift_m`] (0 where unknown).
+    /// The shipped map's lake, else a listed reservoir filled by the era's year
+    /// ([`shipped_reservoir_lakes`], its id after the map's), its level moved by
+    /// [`Self::present_shift_m`] (0 where unknown).
     fn mapped(&self, dir: RenderDir) -> Option<MappedLake> {
         if !self.data_lakes() {
             return None;
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));
         let map = shipped_lake_map();
-        let id = map.lake_at(lat, lon)?;
-        let level = map.level(id);
+        let (id, level) = match map.lake_at(lat, lon) {
+            Some(id) => (id, map.level(id)),
+            None => {
+                let (r, level) = shipped_reservoir_lakes().filled_at(lat, lon, self.year_ce)?;
+                (reservoir_lake_id(r), level)
+            }
+        };
         let shift = self.present_shift_m(dir).unwrap_or(0.0);
         Some(MappedLake {
             id,
@@ -282,6 +292,13 @@ impl NodeSource for SnapshotSource<'_> {
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));
         shipped_reservoir_map().reservoir_at(lat, lon)
     }
+}
+
+/// Listed reservoir `r`'s id among the mapped lakes ([`NodeSource::mapped`]): after the lake
+/// map's own ids, so the two never meet.
+pub fn reservoir_lake_id(r: u16) -> u16 {
+    u16::try_from(shipped_lake_map().lakes() + usize::from(r))
+        .expect("the lake map and the reservoir lakes share 65,535 ids")
 }
 
 /// Whether `age` is the present-day snapshot, where the present-only rules apply: the lake map
@@ -4684,6 +4701,41 @@ mod tests {
             if mode == SourceMode::Recent {
                 assert_eq!(iced, dirs.len() as u32, "the hazard: ice is read");
             }
+        }
+    }
+
+    #[test]
+    fn listed_reservoirs_are_mapped_lakes_from_their_fill_year() {
+        let s = timeline();
+        let crust = rift(0);
+        let mut tiles = TileSet::new();
+        tiles
+            .set_overview(overview_from(2, |_, _| (171.0, 26)))
+            .unwrap();
+        let fr = frames(|_, d| ((700.0 * d.0.x.sin() - 100.0) as f32, false));
+        let nasser = dir(22.5, 31.8);
+        let nasser_id = reservoir_lake_id(1);
+        assert!(usize::from(nasser_id) > shipped_lake_map().lakes());
+        for (year, filled) in [(2026, true), (1991, true), (1970, true), (1929, false)] {
+            let age = f64::from(PRESENT_YEAR_CE - year) * 1e-6;
+            let (_, mode) = hydro_lattice_for(&s, age, LatticeSizes::default());
+            let field = snapshot_field(&s, &crust, &tiles, false, age, |i| &fr[i]).unwrap();
+            let source = SnapshotSource::new(&field, &tiles, &s, age, mode);
+            assert!(source.data_lakes());
+            let got = source.mapped(nasser);
+            if filled {
+                let lake = got.unwrap_or_else(|| panic!("{year}: no lake"));
+                let shift = source.present_shift_m(nasser).unwrap();
+                assert_eq!(lake.id, nasser_id, "{year}");
+                assert!(
+                    (lake.surface_m - shift - 171.0).abs() < 1e-3,
+                    "{year}: {lake:?}"
+                );
+            } else {
+                assert_eq!(got, None, "{year}");
+            }
+            // Below the High Dam at Aswan: no lake in any year.
+            assert_eq!(source.mapped(dir(24.1, 32.9)), None, "{year}");
         }
     }
 
