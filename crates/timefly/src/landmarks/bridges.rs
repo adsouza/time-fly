@@ -1,7 +1,10 @@
-//! Suspension bridges (landmark plan D5 "Engineering", Task 13): masonry towers pierced by
+//! Suspension bridges (landmark plan D5 "Engineering", Tasks 13–14): masonry towers pierced by
 //! pointed arches, the main cables hung between them and down to the anchorages, the
 //! suspenders and the diagonal stays, the stiffened deck with its trusses and raised
-//! promenade, and the masonry approaches running down to the streets (`suspension_bridge`).
+//! promenade, and the masonry approaches running down to the streets (`suspension_bridge`,
+//! the Brooklyn Bridge); or, in the `steel` style, painted steel towers of two legs joined by
+//! portal struts, a deck stiffened by a truss below the road, concrete anchorages and approach
+//! viaducts on concrete piers (the Golden Gate Bridge).
 //!
 //! Model space as [`super::models`]: `+x` along the bridge from its first end to its second
 //! (the entry's yaw), `+z` across, `+y` up from the water (the entry's fixed ground height).
@@ -11,7 +14,7 @@
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, num};
+use super::models::{Lod, Model, num, text};
 use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
@@ -27,6 +30,23 @@ const DECK: [u8; 3] = [96, 92, 86];
 const ROAD: [u8; 3] = [74, 74, 76];
 /// The promenade's boards.
 const BOARDS: [u8; 3] = [150, 118, 84];
+/// International Orange, the Golden Gate Bridge's paint.
+const INTERNATIONAL_ORANGE: [u8; 3] = [192, 54, 36];
+/// The steel style's anchorages, pylons and piers.
+const CONCRETE: [u8; 3] = [170, 166, 156];
+
+/// A steel tower's concrete pier rises this far (m) above the water.
+const PIER_TOP_M: f32 = 13.0;
+/// A steel tower's portal struts: their depth (m), and the share of the leg's length along the
+/// bridge they take.
+const STRUT_DEPTH_M: f32 = 7.0;
+const STRUT_SHARE: f32 = 0.6;
+/// A steel tower's legs narrow along the bridge in this many stages to this share of their
+/// width at the base.
+const LEG_STAGES: usize = 4;
+const LEG_TOP_SHARE: f32 = 0.55;
+/// The concrete piers under a steel approach viaduct stand this far (m) apart.
+const VIADUCT_PIER_STEP_M: f32 = 60.0;
 
 /// How far (m) the towers' footings, the anchorages and the approaches reach below the base, so
 /// that none floats over a river bed or a street lower than the model assumes.
@@ -52,19 +72,45 @@ const ANCHOR_ENTRY_M: Vec2 = Vec2::new(2.0, 1.5);
 /// line, in this many straight pieces a side.
 const ARCH_HEAD_SHARE: f32 = 0.866;
 const ARCH_PIECES: usize = 4;
-/// The spacing (m) of the drawn suspenders and of the trusses' diagonals.
+/// The spacing (m) of the trusses' diagonals, and of the suspenders unless a stage gives
+/// theirs.
 const SUSPENDER_STEP_M: f32 = 5.0;
 /// The deck and the cables are cut into pieces of at most this length (m).
 const SEGMENT_M: f32 = 10.0;
 /// A cable's collider pieces rise at most this much (m) each, since the fly's boxes turn only
-/// about the vertical.
+/// about the vertical, or this share of the cable's sag on a longer span, to keep the count
+/// of boxes in hand.
 const CABLE_COLLIDER_RISE_M: f32 = 2.5;
-/// The deck's and approaches' collider pieces are at most this long (m).
+const CABLE_COLLIDER_RISE_SHARE: f32 = 0.04;
+/// The deck's and approaches' collider pieces are at most this long (m), or the longer length
+/// on the steel style's flatter, longer deck.
 const DECK_COLLIDER_M: f32 = 25.0;
+const STEEL_DECK_COLLIDER_M: f32 = 50.0;
+
+/// How a bridge's towers, deck and approaches are built.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Style {
+    /// Masonry towers with arches, trusses over the road, a promenade, masonry approaches.
+    Masonry,
+    /// Painted steel towers with portal struts, a truss under the road, viaducts.
+    Steel,
+}
 
 /// One suspension bridge's dimensions (m), from its stage's parameters.
 #[derive(Clone, Debug)]
 struct Bridge {
+    style: Style,
+    /// The steel's paint: the cables, suspenders and trusses (and in the steel style the
+    /// towers and the deck's sides).
+    paint: [u8; 3],
+    /// A steel tower's legs' width across the bridge.
+    leg: f32,
+    /// A steel tower's portal struts' centres, above the base.
+    struts: Vec<f32>,
+    /// The suspenders' spacing along the cables.
+    suspender_step: f32,
+    /// Where a steel bridge's viaduct piers stand (before the shift), if not evenly spaced.
+    viaduct_piers: Option<Vec<f32>>,
     main: f32,
     sides: [f32; 2],
     /// Each approach's length from the anchorage's river face to the street, anchorage
@@ -113,13 +159,40 @@ impl Bridge {
         let main = num(params, "main_span_m")?;
         let sides = pair(params, "side_spans_m")?;
         let approaches = pair(params, "approaches_m")?;
+        let style = match text(params, "style").unwrap_or("masonry") {
+            "masonry" => Style::Masonry,
+            "steel" => Style::Steel,
+            _ => return None,
+        };
+        let paint = match text(params, "paint") {
+            None | Some("tan") if style == Style::Masonry => STEEL,
+            Some("tan") => STEEL,
+            Some("international_orange") => INTERNATIONAL_ORANGE,
+            _ => return None,
+        };
         let [tl, tw] = pair(params, "tower_m")?;
-        let [aw, ah] = pair(params, "arch_m")?;
+        let [aw, ah] = match style {
+            Style::Masonry => pair(params, "arch_m")?,
+            Style::Steel => [1.0, 1.0],
+        };
+        let (leg, struts) = match style {
+            Style::Masonry => (0.0, Vec::new()),
+            Style::Steel => (num(params, "leg_m")?, list(params, "struts_m")?),
+        };
         let anchorage = list(params, "anchorage_m")?;
         let &[al, ac, aht] = anchorage.as_slice() else {
             return None;
         };
         let mut b = Bridge {
+            style,
+            paint,
+            leg,
+            struts,
+            suspender_step: num(params, "suspender_step_m").unwrap_or(SUSPENDER_STEP_M),
+            viaduct_piers: match params.get("viaduct_piers_m") {
+                None => None,
+                Some(_) => Some(list(params, "viaduct_piers_m")?),
+            },
             main,
             sides,
             approaches,
@@ -138,13 +211,35 @@ impl Bridge {
             shift: 0.0,
         };
         let valid = [
-            main, sides[0], sides[1], tl, tw, aw, ah, al, ac, aht, b.deck_w,
+            main,
+            sides[0],
+            sides[1],
+            tl,
+            tw,
+            aw,
+            ah,
+            al,
+            ac,
+            aht,
+            b.deck_w,
+            b.suspender_step,
         ]
         .iter()
         .all(|v| v.is_finite() && *v > 0.0)
             && approaches.iter().all(|a| *a > al)
-            && 2.0 * aw < tw
-            && b.road_at_tower() + ah < b.tower_h - SADDLE_DROP_M;
+            && match style {
+                Style::Masonry => {
+                    2.0 * aw < tw && b.road_at_tower() + ah < b.tower_h - SADDLE_DROP_M
+                }
+                Style::Steel => {
+                    b.leg > 0.0
+                        && 2.0 * b.leg < tw
+                        && b.struts.iter().all(|y| {
+                            (b.road_at_tower() + STRUT_DEPTH_M..=b.tower_h - STRUT_DEPTH_M / 2.0)
+                                .contains(y)
+                        })
+                }
+            };
         if !valid {
             return None;
         }
@@ -170,8 +265,17 @@ impl Bridge {
         [a0 - self.approaches[0], a1 + self.approaches[1]]
     }
 
+    /// The deck's depth below the road: a thin deck under trusses that stand over it, or the
+    /// whole stiffening truss under the road in the steel style.
+    fn deck_depth(&self) -> f32 {
+        match self.style {
+            Style::Masonry => DECK_DEPTH_M,
+            Style::Steel => self.truss,
+        }
+    }
+
     fn road_mid(&self) -> f32 {
-        self.clearance + DECK_DEPTH_M
+        self.clearance + self.deck_depth()
     }
 
     fn road_at_tower(&self) -> f32 {
@@ -205,6 +309,9 @@ impl Bridge {
     /// How high (m) the trusses stand above the road at `x`: full over the spans, fading into
     /// the anchorages, and kept under the cables where they come down to meet the deck.
     fn truss_at(&self, x: f32) -> f32 {
+        if self.style == Style::Steel {
+            return 0.0;
+        }
         let [a0, a1] = self.anchors_x();
         let reach = (x - a0).min(a1 - x);
         if reach <= 0.0 {
@@ -326,7 +433,11 @@ fn ribbon(
 /// base; the shell sets them from the drawn ground), `tower_height_m`, `tower_m` `[along,
 /// across]`, `arch_m` `[width, height from the road]`, `clearance_m` (to the deck's underside
 /// mid-span), `deck_width_m`, `truss_m`, `cable_sag_m`, `anchorage_m` `[along, across,
-/// height]`, `cables_m` (positions across), `stay_reach_m` and `stays_per_side`.
+/// height]`, `cables_m` (positions across), `stay_reach_m`, `stays_per_side` and
+/// `suspender_step_m`. `style` is `masonry` (the default) or `steel`; a steel bridge takes
+/// `leg_m` (each leg's width across) and `struts_m` (the portal struts' heights) in place of
+/// `arch_m`, `paint` (`international_orange` or `tan`) and optionally `viaduct_piers_m` (where
+/// the approach viaducts' piers stand, metres from mid-span; evenly spaced without it).
 pub fn suspension_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let br = Bridge::from_params(params)?;
     let mut m = Model::default();
@@ -339,6 +450,10 @@ pub fn suspension_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model>
 }
 
 fn towers(m: &mut Model, br: &Bridge, lod: Lod) {
+    if br.style == Style::Steel {
+        steel_towers(m, br);
+        return;
+    }
     let rt = br.road_at_tower();
     let apex = rt + br.arch.y;
     let spring = apex - ARCH_HEAD_SHARE * br.arch.x;
@@ -436,7 +551,64 @@ fn towers(m: &mut Model, br: &Bridge, lod: Lod) {
     }
 }
 
+/// A steel tower's pieces as boxes `(lo, hi)`: each leg in stages narrowing along the bridge,
+/// and the portal struts between the legs (one under the deck, the rest over the road).
+fn steel_tower_boxes(br: &Bridge, x: f32) -> Vec<(Vec3, Vec3)> {
+    let (h, half) = (br.tower_h, br.tower / 2.0);
+    let zs = [-half.y + br.leg / 2.0, half.y - br.leg / 2.0];
+    let mut out = Vec::new();
+    for z in zs {
+        for k in 0..LEG_STAGES {
+            let (u0, u1) = (
+                k as f32 / LEG_STAGES as f32,
+                (k + 1) as f32 / LEG_STAGES as f32,
+            );
+            let along = half.x * (1.0 - (1.0 - LEG_TOP_SHARE) * u0);
+            let (y0, y1) = (
+                PIER_TOP_M + (h - PIER_TOP_M) * u0,
+                PIER_TOP_M + (h - PIER_TOP_M) * u1,
+            );
+            out.push((
+                Vec3::new(x - along, y0, z - br.leg / 2.0),
+                Vec3::new(x + along, y1, z + br.leg / 2.0),
+            ));
+        }
+    }
+    let inner = half.y - br.leg;
+    let under = br.road_at_tower() - br.deck_depth() - STRUT_DEPTH_M;
+    for y in std::iter::once(under).chain(br.struts.iter().copied()) {
+        let u = ((y - PIER_TOP_M) / (h - PIER_TOP_M)).clamp(0.0, 1.0);
+        let along = STRUT_SHARE * half.x * (1.0 - (1.0 - LEG_TOP_SHARE) * u);
+        out.push((
+            Vec3::new(x - along, y - STRUT_DEPTH_M / 2.0, -inner),
+            Vec3::new(x + along, y + STRUT_DEPTH_M / 2.0, inner),
+        ));
+    }
+    out
+}
+
+/// The steel style's towers: concrete piers, painted legs and struts, a cap over each leg.
+fn steel_towers(m: &mut Model, br: &Bridge) {
+    let half = br.tower / 2.0;
+    for t in br.towers_x() {
+        let x = t + br.shift;
+        block(
+            m.part(CONCRETE),
+            Vec3::new(x - half.x - 2.0, -FOOTING_M, -half.y - 2.0),
+            Vec3::new(x + half.x + 2.0, PIER_TOP_M, half.y + 2.0),
+        );
+        let b = m.part(br.paint);
+        for (lo, hi) in steel_tower_boxes(br, x) {
+            block(b, lo, hi);
+        }
+    }
+}
+
 fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
+    if br.style == Style::Steel {
+        steel_anchorages_and_viaducts(m, br);
+        return;
+    }
     let s = br.shift;
     let [a0, a1] = br.anchors_x();
     let [e0, e1] = br.ends_x();
@@ -491,6 +663,72 @@ fn anchorages_and_approaches(m: &mut Model, br: &Bridge, lod: Lod) {
     }
 }
 
+/// The concrete piers under the steel style's approach viaducts, as boxes `(lo, hi)`.
+fn viaduct_piers(br: &Bridge) -> Vec<(Vec3, Vec3)> {
+    let s = br.shift;
+    let [a0, a1] = br.anchors_x();
+    let [e0, e1] = br.ends_x();
+    let (al, hw) = (br.anchorage.x, br.deck_w / 2.0);
+    let mut out = Vec::new();
+    for (from, to) in [(e0, a0 - al), (a1 + al, e1)] {
+        let xs = match &br.viaduct_piers {
+            Some(given) => given
+                .iter()
+                .copied()
+                .filter(|x| (from.min(to)..=from.max(to)).contains(x))
+                .collect(),
+            None => samples(from, to, VIADUCT_PIER_STEP_M),
+        };
+        for x in xs {
+            let top = br.road(x) - br.deck_depth();
+            // None at the street or the anchorage, nor where the road is near the ground.
+            if (x - from).abs() > 1.0 && (x - to).abs() > 1.0 && top > 1.0 {
+                out.push((
+                    Vec3::new(x + s - 2.0, -FOOTING_M, -hw + 1.0),
+                    Vec3::new(x + s + 2.0, top, hw - 1.0),
+                ));
+            }
+        }
+    }
+    out
+}
+
+/// The steel style's concrete anchorages, and approach viaducts: a painted deck as deep as the
+/// truss on concrete piers down to their footings.
+fn steel_anchorages_and_viaducts(m: &mut Model, br: &Bridge) {
+    let s = br.shift;
+    let [a0, a1] = br.anchors_x();
+    let [e0, e1] = br.ends_x();
+    let a = br.anchorage;
+    let hw = br.deck_w / 2.0;
+    let concrete = m.part(CONCRETE);
+    for (inner, dir) in [(a0, -1.0f32), (a1, 1.0)] {
+        let outer = inner + dir * a.x;
+        block(
+            concrete,
+            Vec3::new(inner.min(outer) + s, -FOOTING_M, -a.y / 2.0),
+            Vec3::new(inner.max(outer) + s, a.z, a.y / 2.0),
+        );
+    }
+    for (lo, hi) in viaduct_piers(br) {
+        block(concrete, lo, hi);
+    }
+    let depth = br.deck_depth();
+    let runs = [(e0, a0 - a.x), (a1 + a.x, e1)];
+    let paint = m.part(br.paint);
+    for (from, to) in runs {
+        let xs: Vec<f32> = samples(from, to, SEGMENT_M).iter().map(|x| x + s).collect();
+        ribbon(
+            paint,
+            &xs,
+            0.0,
+            hw,
+            |x| br.road(x - s),
+            |x| br.road(x - s) - depth,
+        );
+    }
+}
+
 fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     let s = br.shift;
     let [a0, a1] = br.anchors_x();
@@ -499,9 +737,12 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     let shifted: Vec<f32> = xs.iter().map(|x| x + s).collect();
     let road = |x: f32| br.road(x - s);
     // The road's surface over a deck whose sides and underside show the steel's shade.
-    ribbon(m.part(DECK), &shifted, 0.0, hw, road, |x| {
-        road(x) - DECK_DEPTH_M
-    });
+    let side = match br.style {
+        Style::Masonry => DECK,
+        Style::Steel => br.paint,
+    };
+    let depth = br.deck_depth();
+    ribbon(m.part(side), &shifted, 0.0, hw, road, |x| road(x) - depth);
     let r = m.part(ROAD);
     for w in shifted.windows(2) {
         let (x0, x1) = (w[0], w[1]);
@@ -516,7 +757,7 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
             Vec3::Y,
         );
     }
-    if lod == Lod::Far {
+    if lod == Lod::Far || br.style == Style::Steel {
         return;
     }
     // The promenade, raised over the roadways, parting round the towers' middle piers.
@@ -544,7 +785,7 @@ fn deck(m: &mut Model, br: &Bridge, lod: Lod) {
     }
     flush(&mut run, boards);
     // The trusses on each cable's line: a top chord, and at full detail the diagonals.
-    let steel = m.part(STEEL);
+    let steel = m.part(br.paint);
     let chord = |x: f32| road(x) + br.truss_at(x - s);
     for &z in &br.cables {
         for w in shifted.windows(2) {
@@ -590,7 +831,7 @@ fn cables(m: &mut Model, br: &Bridge, lod: Lod) {
         Lod::Mid => 0.5,
         Lod::Far => 1.2,
     };
-    let steel = m.part(STEEL);
+    let steel = m.part(br.paint);
     let spans = [(e0, t0), (t0, t1), (t1, e1)];
     let planes: Vec<f32> = if lod == Lod::Far {
         // From far off the four cables read as the outer two.
@@ -621,7 +862,7 @@ fn cables(m: &mut Model, br: &Bridge, lod: Lod) {
     }
     // The suspenders, from each cable down to its truss.
     for &z in &br.cables {
-        for x in samples(e0, e1, SUSPENDER_STEP_M) {
+        for x in samples(e0, e1, br.suspender_step) {
             if br.in_tower(x, 0.5) {
                 continue;
             }
@@ -673,7 +914,31 @@ fn colliders(m: &mut Model, br: &Bridge) {
     let half = br.tower / 2.0;
     let (_, pier) = br.arches_z();
     let add = |m: &mut Model, lo: Vec3, hi: Vec3| m.collide((lo + hi) / 2.0, hi - lo);
-    for t in br.towers_x() {
+    for t in br
+        .towers_x()
+        .into_iter()
+        .filter(|_| br.style == Style::Steel)
+    {
+        let x = t + s;
+        add(
+            m,
+            Vec3::new(x - half.x - 2.0, -FOOTING_M, -half.y - 2.0),
+            Vec3::new(x + half.x + 2.0, PIER_TOP_M, half.y + 2.0),
+        );
+        for (lo, hi) in steel_tower_boxes(br, x) {
+            add(m, lo, hi);
+        }
+    }
+    if br.style == Style::Steel {
+        for (lo, hi) in viaduct_piers(br) {
+            add(m, lo, hi);
+        }
+    }
+    for t in br
+        .towers_x()
+        .into_iter()
+        .filter(|_| br.style == Style::Masonry)
+    {
         let x = t + s;
         add(
             m,
@@ -707,13 +972,17 @@ fn colliders(m: &mut Model, br: &Bridge) {
     let hw = br.deck_w / 2.0;
     // The deck over the spans (road and underside) and the approaches down to their footings.
     for (from, to, solid) in [(e0, a0 - a.x, true), (a0, a1, false), (a1 + a.x, e1, true)] {
-        for w in samples(from, to, DECK_COLLIDER_M).windows(2) {
+        let piece = match br.style {
+            Style::Masonry => DECK_COLLIDER_M,
+            Style::Steel => STEEL_DECK_COLLIDER_M,
+        };
+        for w in samples(from, to, piece).windows(2) {
             let (r0, r1) = (br.road(w[0]), br.road(w[1]));
             let top = r0.max(r1);
-            let bottom = if solid {
+            let bottom = if solid && br.style == Style::Masonry {
                 -FOOTING_M
             } else {
-                r0.min(r1) - DECK_DEPTH_M
+                r0.min(r1) - br.deck_depth()
             };
             add(
                 m,
@@ -722,7 +991,8 @@ fn colliders(m: &mut Model, br: &Bridge) {
             );
         }
     }
-    // The cables: each piece rises at most CABLE_COLLIDER_RISE_M, so its box hugs the cable.
+    // The cables: each piece rises little, so its box hugs the cable.
+    let rise = CABLE_COLLIDER_RISE_M.max(CABLE_COLLIDER_RISE_SHARE * br.sag);
     // The cables on each side of the deck share their boxes, as the stays and suspenders
     // between them make a web the fly doesn't pass.
     let [t0, t1] = br.towers_x();
@@ -742,11 +1012,8 @@ fn colliders(m: &mut Model, br: &Bridge) {
             let mut x = from;
             while x < to - 1e-3 {
                 let y0 = br.cable(x).unwrap_or(0.0);
-                let mut step = SEGMENT_M * 2.0;
-                while step > 0.5
-                    && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs()
-                        > CABLE_COLLIDER_RISE_M
-                {
+                let mut step = SEGMENT_M * 4.0;
+                while step > 0.5 && (br.cable((x + step).min(to)).unwrap_or(y0) - y0).abs() > rise {
                     step /= 2.0;
                 }
                 let next = (x + step).min(to);

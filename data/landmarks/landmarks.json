@@ -884,6 +884,169 @@
       ]
     },
     {
+      "id": "golden-gate-bridge",
+      "rank": 8,
+      "group": "golden-gate",
+      "name": "Golden Gate Bridge",
+      "category": "bridge",
+      "anchor": [37.820162, -122.478612],
+      "yaw_deg": 354.67,
+      "footprint": {
+        "rect": [2713.0, 44.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "international_orange",
+            "main_span_m": 1280.2,
+            "side_spans_m": [342.9, 342.9],
+            "approaches_m": [329.0, 418.0],
+            "tower_height_m": 227.4,
+            "tower_m": [16.0, 37.4],
+            "leg_m": 10.0,
+            "struts_m": [116.0, 156.0, 189.0, 219.0],
+            "clearance_m": 67.1,
+            "deck_width_m": 27.4,
+            "truss_m": 7.6,
+            "cable_sag_m": 147.0,
+            "anchorage_m": [15.0, 45.0, 66.0],
+            "cables_m": [-13.7, 13.7],
+            "suspender_step_m": 15.24,
+            "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0]
+          },
+          "caption": "opened 1937",
+          "sources": [
+            "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/ (main span 4,200 ft / 1,280 m; side spans 1,125 ft / 343 m; 8,981 ft / 2,737 m abutment to abutment; 90 ft / 27 m wide; towers 746 ft / 227 m above the water, each leg 33 by 54 ft / 10 by 16 m at its base; clearance 220 ft / 67 m above mean higher high water; main cables 36 3/8 in / 0.92 m; suspenders every 50 ft; built 1933-1937)",
+            "https://en.wikipedia.org/wiki/Golden_Gate_Bridge (opened 27 May 1937; painted international orange; the Fort Point arch, 320 ft / 98 m, in the south approach)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the towers' legs and struts as building parts (e.g. ways 1329545860-1330831175 and 1330832664-1330832690: legs 27.4 m apart in six steps from 13 to 225 m, struts at 24-26, 50-52, 111-121, 151-161, 185-193 and 215-223 m; the towers 1,276 m apart on a bearing of 354.7 degrees), the pylons S1, S2, N1 and N2 (ways 1560010162-1560010165, 1560010150, 1495249486, 1560010159, 1560010160), the south anchorage and north anchor (ways 1560010167, 1560010149), the Fort Point arch and San Francisco approach (ways 1560010166, 1560010161) and the carriageways' ends (ways 537838948, 595194543, 1321812310)",
+            "Builder's estimates (to cite): the cables' sag (147 m), the stiffening truss's depth (7.6 m), the pylons drawn as 15 m blocks at the side spans' ends with the road at 66 m, the struts' 7 m depth, and the viaduct piers' places (none on Fort Point, which the arch spans)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tower-bridge",
+      "rank": 9,
+      "group": "tower-bridge",
+      "name": "Tower Bridge",
+      "category": "bridge",
+      "anchor": [51.505541, -0.075348],
+      "yaw_deg": 22.76,
+      "footprint": {
+        "rect": [321.0, 57.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "chocolate"
+          },
+          "caption": "opened 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "battleship_grey"
+          },
+          "caption": "opened 1894, painted grey for the war",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "blue_white"
+          },
+          "caption": "opened 1894, painted for the 1977 Silver Jubilee",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        }
+      ]
+    },
+    {
       "id": "statue-of-liberty",
       "rank": 19,
       "group": "new-york",
