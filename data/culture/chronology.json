@@ -4098,6 +4098,22 @@
    "end_year": 1279,
    "end_convention": "ce",
    "end_game_age": 747.0
+  },
+  {
+   "id": "andes-inca-ce1438",
+   "region": "andes",
+   "name": "Inca",
+   "kind": "Civilization",
+   "source_row": 165,
+   "source_text": "1438",
+   "convention": "ce",
+   "year": 1438,
+   "game_age": 588.0,
+   "uncertain": false,
+   "polygon": "andes",
+   "end_year": 1533,
+   "end_convention": "ce",
+   "end_game_age": 493.0
   }
  ]
 }

@@ -176,6 +176,7 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Sicán", Style::Plaza),
     ("Manteños Guancavilcas", Style::Plaza),
     ("Chimú", Style::Plaza),
+    ("Inca", Style::Plaza),
     ("Toltecs", Style::Plaza),
     ("Adena", Style::Plaza),
     ("Hopewell", Style::Plaza),

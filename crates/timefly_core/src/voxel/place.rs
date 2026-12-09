@@ -12,8 +12,9 @@
 //! cultivated or built-up ground. The biome is the cell's picked texel's (as plants pick it),
 //! made effective for the era.
 //!
-//! - **Sea stacks** stand in the sea 0.5–14 m deep, within [`COAST_SEARCH_M`] of land rising at
-//!   least [`CLIFF_MIN_M`] (a cliffed coast); likelier the higher the cliff. Any era: they
+//! - **Sea stacks** stand in the sea 0.5–14 m deep, the drawn ground under their whole foot
+//!   at least 0.5 m under the water, within [`COAST_SEARCH_M`] of land rising at least
+//!   [`CLIFF_MIN_M`] (a cliffed coast); likelier the higher the cliff. Any era: they
 //!   follow the era's own coast and sea level.
 //! - **Arches** stand across a cliffed coast (the sea 0–6 m deep, the ring's plane running from
 //!   the sea toward the land, so its hole runs along the shore and its landward leg merges into
@@ -208,6 +209,15 @@ fn lowest_ground(field: &RockField, x: f64, z: f64, r_m: f64) -> f32 {
     })
 }
 
+/// The highest drawn ground (LOD 0) at `(x, z)` and at eight points `r_m` round it.
+fn highest_ground(field: &RockField, x: f64, z: f64, r_m: f64) -> f32 {
+    let at = |x: f64, z: f64| drawn_ground_m(field.grid, &field.settings, x, z, 0);
+    (0..8).fold(at(x, z), |high, k| {
+        let a = std::f64::consts::TAU * f64::from(k) / 8.0;
+        high.max(at(x + r_m * a.cos(), z + r_m * a.sin()))
+    })
+}
+
 /// A size uniformly in `[lo, hi]` from the cell's stream `STREAM_SIZE + k`.
 fn size(seed: u32, k: u32, lo: f32, hi: f32) -> f32 {
     lo + (hi - lo) * seed_unit(seed, STREAM_SIZE + k) as f32
@@ -277,6 +287,12 @@ pub fn decide(field: &RockField, kind: RockKind, cell: &LatticeCell) -> Option<R
             let rb = size(seed, 1, 2.5, 6.0);
             let rt = rb * size(seed, 2, 0.55, 0.9);
             let squash = size(seed, 3, 0.7, 1.0);
+            // The whole foot stands in the water as drawn: the grid's water reaches a little
+            // past the drawn shore (bilinear blending, the relief), and a stack straddling the
+            // shoreline stood among the trees (Manhattan's Hudson shore, 1526).
+            if water.level_m - highest_ground(field, x, z, f64::from(rb)) < STACK_DEPTH_M[0] {
+                return None;
+            }
             let seat = lowest_ground(field, x, z, f64::from(rb));
             let under = water.level_m - seat;
             let h = (under + above).min(MAX_FEATURE_HEIGHT_M);

@@ -3546,3 +3546,17 @@ fn farm_districts_add_hamlets_only_where_there_are_crops() {
     assert_eq!(count(&without_crops), 0);
     assert!(count(&with_crops) > 0);
 }
+
+/// Cusco stands in 1526 as a documented Inca town of its planned core (Tony, 2026-12-09:
+/// the generated town was small for the Inca capital), built in the Andean stone kit.
+#[test]
+fn cusco_is_a_documented_inca_town_in_1526() {
+    let cusco = shipped_sites()
+        .iter()
+        .find(|s| s.name == "Cusco")
+        .expect("Cusco");
+    assert!(cusco.occupied(YearsBp::of_year(1526)));
+    assert!(!cusco.occupied(YearsBp::of_year(1400)) && !cusco.occupied(YearsBp::of_year(1776)));
+    assert_eq!(cusco.tier(), Tier::Town);
+    assert_eq!(cusco.culture, "Inca");
+}

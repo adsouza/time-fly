@@ -401,7 +401,7 @@
     {
       "id": "american-adobe-stone",
       "name": "Mesoamerican and Andean adobe and stone",
-      "cultures": [],
+      "cultures": ["Inca"],
       "era_bce": [7000, -1950],
       "region": "Mesoamerica, Central Mexico and the Andes (coverage table)",
       "climate": "tropical lowlands to cold highland valleys",

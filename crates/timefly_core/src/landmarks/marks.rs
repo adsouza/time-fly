@@ -1,7 +1,9 @@
 //! Ground marks (landmark plan Task 12, D4's `line` kind): geoglyphs drawn as paler ground, with
 //! no height: the Nazca lines (rank 7), from `data/landmarks/nazca.json` (baked by
 //! `packaging/bake_nazca.py`: the figures and cleared fields from OpenStreetMap, the long lines
-//! and most trapezoids drawn by rule).
+//! and most trapezoids drawn by rule); and footpaths, from the hand-written
+//! `data/landmarks/marks.json`: the Wickquasgeck Trail down Manhattan (Tony, 2026-12-09), a
+//! trodden line through a narrow corridor the trees keep off ([`Path`]).
 //!
 //! - **Decide:** [`for_region`] gives the marks of every site standing at the region's age, in
 //!   region-local metres: strokes (a figure's line, a long line, a trapezoid: a segment whose
@@ -48,6 +50,19 @@ pub struct Line {
     pub points: Vec<[f64; 2]>,
 }
 
+/// A footpath: a trodden line `width_m` wide along its points, the trees and fields kept
+/// `clear_m` off each side of it (each leg its own corridor, so a trail the length of an
+/// island clears only its own line).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Path {
+    pub name: String,
+    pub width_m: f64,
+    pub clear_m: f64,
+    /// `[lat, lon]` degrees.
+    pub points: Vec<[f64; 2]>,
+}
+
 /// One site of marks.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -55,8 +70,11 @@ pub struct Site {
     pub id: String,
     pub name: String,
     pub rank: u32,
-    /// The year (negative BCE) from which the marks show.
+    /// The year (negative BCE) from which the marks show...
     pub from: i32,
+    /// ...and the year from which they no longer do (a trail that became a road), if any.
+    #[serde(default)]
+    pub until: Option<i32>,
     /// The stage half of the caption ("drawn from about 400 BCE").
     pub caption: String,
     pub sources: Vec<String>,
@@ -64,6 +82,15 @@ pub struct Site {
     pub fields: Vec<Field>,
     pub lines: Vec<Line>,
     pub trapezoids: Vec<Line>,
+    #[serde(default)]
+    pub paths: Vec<Path>,
+}
+
+impl Site {
+    /// Whether its marks show in `year` (negative BCE).
+    pub fn stands(&self, year: i32) -> bool {
+        year >= self.from && self.until.is_none_or(|u| year < u)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -96,7 +123,8 @@ impl Table {
                 .iter()
                 .flat_map(|f| &f.points)
                 .chain(s.fields.iter().flat_map(|f| f.triangles.iter().flatten()))
-                .chain(s.lines.iter().chain(&s.trapezoids).flat_map(|l| &l.points));
+                .chain(s.lines.iter().chain(&s.trapezoids).flat_map(|l| &l.points))
+                .chain(s.paths.iter().flat_map(|p| &p.points));
             if points
                 .clone()
                 .any(|p| p[0].abs() > 90.0 || p[1].abs() > 180.0)
@@ -116,6 +144,15 @@ impl Table {
             {
                 return bad("a line needs two points and widths");
             }
+            if s.paths
+                .iter()
+                .any(|p| p.points.len() < 2 || p.width_m <= 0.0 || p.clear_m < 0.0)
+            {
+                return bad("a path needs two points, a width and a clearance");
+            }
+            if s.until.is_some_and(|u| u <= s.from) {
+                return bad("its marks end before they begin");
+            }
             if s.sources.is_empty() {
                 return bad("no source");
             }
@@ -127,12 +164,16 @@ impl Table {
     }
 }
 
-/// The shipped table.
+/// The shipped table: the baked Nazca lines and the hand-written marks.
 pub fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
     TABLE.get_or_init(|| {
-        Table::parse(include_str!("../../../../data/landmarks/nazca.json"))
-            .expect("the shipped marks table parses")
+        let mut table = Table::parse(include_str!("../../../../data/landmarks/nazca.json"))
+            .expect("the shipped marks table parses");
+        let more = Table::parse(include_str!("../../../../data/landmarks/marks.json"))
+            .expect("the shipped hand-written marks parse");
+        table.sites.extend(more.sites);
+        table
     })
 }
 
@@ -193,7 +234,19 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Mark> {
             .map(|(x, z)| DVec2::new(x, z))
     };
     let mut out = Vec::new();
-    for site in table().sites.iter().filter(|s| year >= s.from) {
+    for site in table().sites.iter().filter(|s| s.stands(year)) {
+        for p in &site.paths {
+            let half = p.width_m / 2.0;
+            for w in p.points.windows(2) {
+                if let (Some(a), Some(b)) = (local(w[0]), local(w[1])) {
+                    out.push(Mark::Stroke {
+                        a,
+                        b,
+                        half: [half; 2],
+                    });
+                }
+            }
+        }
         for f in &site.figures {
             let half = f.width_m / 2.0;
             for w in f.points.windows(2) {
@@ -247,7 +300,33 @@ pub fn open_areas(spec: &RegionSpec) -> Vec<super::Area> {
     let basis = spec.frame().basis();
     let limit = REGION_SIZE_M / 2.0 + EDGE_MARGIN_M;
     let mut out = Vec::new();
-    for site in table().sites.iter().filter(|s| year >= s.from) {
+    let local = |&[lat, lon]: &[f64; 2]| {
+        basis
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .filter(|(x, z)| x.abs().max(z.abs()) <= limit)
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    for site in table().sites.iter().filter(|s| s.stands(year)) {
+        // A path's corridor: each leg its own rectangle, its width and clearance either side,
+        // reaching the clearance past each end so the legs' corners meet.
+        for p in &site.paths {
+            let side = p.width_m / 2.0 + p.clear_m;
+            for w in p.points.windows(2) {
+                let (Some(a), Some(b)) = (local(&w[0]), local(&w[1])) else {
+                    continue;
+                };
+                let d = b - a;
+                let len = d.length();
+                if len < 1e-6 {
+                    continue;
+                }
+                out.push(super::Area {
+                    centre: (a + b) / 2.0,
+                    axis: d / len,
+                    half: DVec2::new(len / 2.0 + side, side),
+                });
+            }
+        }
         for f in &site.figures {
             let points: Vec<DVec2> = f
                 .points
@@ -285,11 +364,16 @@ pub fn near(at: [f64; 2], age: YearsBp, radius_m: f64) -> Option<(&'static Site,
     let m = 111_195.0;
     let to = |q: [f64; 2]| DVec2::new((q[1] - at[1]) * k * m, (q[0] - at[0]) * m);
     let mut best: Option<(&'static Site, f64)> = None;
-    for site in table().sites.iter().filter(|s| year >= s.from) {
+    for site in table().sites.iter().filter(|s| s.stands(year)) {
         let strokes = site
             .figures
             .iter()
             .flat_map(|f| f.points.windows(2).map(|w| (w[0], w[1], f.width_m / 2.0)))
+            .chain(
+                site.paths
+                    .iter()
+                    .flat_map(|p| p.points.windows(2).map(|w| (w[0], w[1], p.width_m / 2.0))),
+            )
             .chain(site.lines.iter().chain(&site.trapezoids).map(|l| {
                 (
                     l.points[0],
