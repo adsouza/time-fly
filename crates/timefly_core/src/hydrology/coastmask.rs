@@ -672,6 +672,41 @@ mod harbour_tests {
         assert!(!water(24.975, 55.060, 1929.0));
     }
 
+    /// Boston's filled land is water before it was filled ([`super::super::made_land`]): the
+    /// South End (1870) either side of the Neck, the Back Bay (1882), the South Bay (1900), the
+    /// South Boston Flats (1915) and Logan Airport (1970); the Shawmut peninsula and the Neck
+    /// itself stay land.
+    #[test]
+    fn bostons_filled_land_is_water_before_it_was_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, filled) in [
+            ("Copley Square", 42.3499, -71.0773, 1882.0),
+            (
+                "the South End off Tremont Street",
+                42.3420,
+                -71.0760,
+                1870.0,
+            ),
+            ("the South Bay", 42.3360, -71.0620, 1900.0),
+            ("the Seaport", 42.3480, -71.0400, 1915.0),
+            ("Logan Airport", 42.3650, -71.0100, 1970.0),
+        ] {
+            assert!(water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(water(lat, lon, filled - 1.0), "{place} before {filled}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Beacon Hill", 42.3588, -71.0675),
+            ("Boston Common", 42.3550, -71.0660),
+            ("the Neck at Blackstone Square", 42.3395, -71.0738),
+            ("Dorchester Heights", 42.3330, -71.0450),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).

@@ -26,17 +26,13 @@ the Markermeer from 2016: the hull of their land in that box, drawn REACH_M out.
 """
 
 import io
-import json
 import math
 import os
 import pickle
-import re
 import sys
 from pathlib import Path
 
-import fsspec
 import numpy as np
-import pyarrow.parquet as pq
 import requests
 import shapely
 import tifffile
@@ -115,42 +111,7 @@ def read(theme, kind, columns):
 
 @traced
 def fetch(theme, kind, columns):
-    prefix = f"release/{RELEASE}/theme={theme}/type={kind}/"
-    keys, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": prefix}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(BASE, params=params, timeout=60).text
-        keys += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            break
-        token = m.group(1)
-    w, s, e, n = BBOX
-    fs = fsspec.filesystem("http")
-    out = []
-    for key in keys:
-        f = pq.ParquetFile(fs.open(BASE + key, block_size=4 << 20))
-        md = f.metadata
-        idx = {md.schema.column(i).path: i for i in range(md.num_columns)}
-        groups = []
-        for g in range(md.num_row_groups):
-            group = md.row_group(g)
-            stat = lambda p, group=group, idx=idx: group.column(idx[p]).statistics
-            if stat("bbox.xmax").min is None:
-                continue
-            if stat("bbox.xmin").min <= e and stat("bbox.xmax").max >= w and stat("bbox.ymin").min <= n and stat("bbox.ymax").max >= s:
-                groups.append(g)
-        if not groups:
-            continue
-        for row in f.read_row_groups(groups, columns=columns + ["bbox"]).to_pylist():
-            b = row["bbox"]
-            if b["xmax"] < w or b["xmin"] > e or b["ymax"] < s or b["ymin"] > n:
-                continue
-            out.append(row)
-        print(f"{theme}/{kind}: {len(out)} rows", file=sys.stderr)
-    return out
+    return made.overture(theme, kind, columns, BBOX)
 
 
 @traced
@@ -268,10 +229,7 @@ def main(harbours_path, out_path):
     old_land = regions.buffer(-DIKE_WIDTH_M / 2).buffer(DIKE_WIDTH_M / 2)
     pieces += [trace_dike(harbours_path, d, roads, old_land, metres, degrees) for d in DIKES]
 
-    table = json.loads(Path(out_path).read_text())
-    ours = {p["id"] for p in pieces}
-    kept = [p for p in table["pieces"] if p["id"] not in ours]
-    made.write(out_path, kept + pieces)
+    made.update(out_path, pieces)
 
 
 if __name__ == "__main__":

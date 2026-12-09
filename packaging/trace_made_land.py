@@ -129,6 +129,47 @@ def segments(bbox, names):
 
 
 @traced
+def overture(theme, kind, columns, bbox):
+    """Rows of an Overture Maps theme/type whose bounding boxes meet `bbox`."""
+    prefix = f"release/{RELEASE}/theme={theme}/type={kind}/"
+    keys, token = [], None
+    while True:
+        params = {"list-type": "2", "prefix": prefix}
+        if token:
+            params["continuation-token"] = token
+        text = requests.get(BASE, params=params, timeout=60).text
+        keys += re.findall(r"<Key>([^<]*)</Key>", text)
+        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
+        if not m:
+            break
+        token = m.group(1)
+    w, s, e, n = bbox
+    fs = fsspec.filesystem("http")
+    out = []
+    for key in keys:
+        f = pq.ParquetFile(fs.open(BASE + key, block_size=4 << 20))
+        md = f.metadata
+        idx = {md.schema.column(i).path: i for i in range(md.num_columns)}
+        groups = []
+        for g in range(md.num_row_groups):
+            group = md.row_group(g)
+            stat = lambda p, group=group, idx=idx: group.column(idx[p]).statistics
+            if stat("bbox.xmax").min is None:
+                continue
+            if stat("bbox.xmin").min <= e and stat("bbox.xmax").max >= w and stat("bbox.ymin").min <= n and stat("bbox.ymax").max >= s:
+                groups.append(g)
+        if not groups:
+            continue
+        for row in f.read_row_groups(groups, columns=columns + ["bbox"]).to_pylist():
+            b = row["bbox"]
+            if b["xmax"] < w or b["xmin"] > e or b["ymax"] < s or b["ymin"] > n:
+                continue
+            out.append(row)
+        print(f"{theme}/{kind}: {len(out)} rows", file=sys.stderr)
+    return out
+
+
+@traced
 def harbour_land(path, harbour, bbox, metres):
     """Today's land in `bbox` from the harbour box's signed distances, in local metres."""
     blob = open(path, "rb").read()
@@ -260,13 +301,19 @@ def write(out_path, pieces):
 
 
 @traced
-def main(harbours_path, out_path):
-    """Traces AREAS' pieces, keeping the table's other pieces (packaging/trace_polders.py's)."""
-    pieces = [p for area in AREAS for p in trace(area, harbours_path)]
-    ours = {p["id"] for p in pieces}
+def update(out_path, pieces):
+    """Writes `pieces` into the made land table at `out_path`, each in place of the piece with its
+    id (new ones at the end), keeping every other piece (each trace script owns its own)."""
     with open(out_path) as f:
-        others = [p for p in json.load(f)["pieces"] if p["id"] not in ours]
-    write(out_path, pieces + others)
+        table = json.load(f)["pieces"]
+    ours = {p["id"]: p for p in pieces}
+    kept = [ours.pop(p["id"], p) for p in table]
+    write(out_path, kept + [p for p in pieces if p["id"] in ours])
+
+
+@traced
+def main(harbours_path, out_path):
+    update(out_path, [p for area in AREAS for p in trace(area, harbours_path)])
 
 
 if __name__ == "__main__":

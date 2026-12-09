@@ -17,7 +17,6 @@ Rewrites only the pieces it traces, keeping every other piece of `made_land.json
     uv run --script packaging/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
 """
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -82,10 +81,7 @@ def trace(harbours_path, piece):
 
 
 def main(harbours_path, out_path):
-    pieces = [trace(harbours_path, p) for p in ISLANDS]
-    table = json.loads(Path(out_path).read_text())
-    ours = {p["id"] for p in pieces}
-    made.write(out_path, [p for p in table["pieces"] if p["id"] not in ours] + pieces)
+    made.update(out_path, [trace(harbours_path, p) for p in ISLANDS])
 
 
 if __name__ == "__main__":
