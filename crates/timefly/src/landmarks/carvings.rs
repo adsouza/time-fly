@@ -692,6 +692,8 @@ const TALUS_BEHIND: f32 = 8.0;
 /// A hollow or a hump deeper than this (m), against the ground round it, darkens or lightens
 /// the rock.
 const CREASE_M: f32 = 2.5;
+/// The forest's upper edge (m over the base), wandering 25 m either way.
+const TREELINE_M: f32 = 15.0;
 
 fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
@@ -972,7 +974,7 @@ fn column(ms: &Massif, x: f32, counts: (usize, usize, usize)) -> Vec<f32> {
     let lo = -ms.back;
     let n = n_front + n_face + n_back;
     let even = (0..=n).map(|i| ms.front + (lo - ms.front) * i as f32 / n as f32);
-    let w = 1.0 - smoothstep(ms.face_half + 20.0, ms.face_half + 70.0, x.abs());
+    let w = 1.0 - smoothstep(ms.face_half + 20.0, ms.face_half + 110.0, x.abs());
     if w <= 0.0 {
         return even.collect();
     }
@@ -1021,7 +1023,7 @@ fn mountain(m: &mut Model, ms: &Massif, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
     ];
     let mut parts: Vec<Vec<[Vec3; 3]>> = vec![Vec::new(); palette.len()];
     let floor = -ms.skirt + 0.01;
-    for (i, pair) in grid.windows(2).enumerate() {
+    for pair in grid.windows(2) {
         let (a, b) = (&pair[0], &pair[1]);
         for k in 0..a.len() - 1 {
             let q = [a[k], b[k], b[k + 1], a[k + 1]];
@@ -1033,7 +1035,7 @@ fn mountain(m: &mut Model, ms: &Massif, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
                 let n = n.normalize();
                 let n = if n.y < 0.0 { -n } else { n };
                 let mid = (t[0] + t[1] + t[2]) / 3.0;
-                parts[cover(ms, mid, n, (i * 4099 + k) as u32)].push(t);
+                parts[cover(ms, mid, n)].push(t);
             }
         }
     }
@@ -1052,17 +1054,19 @@ fn mountain(m: &mut Model, ms: &Massif, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
 }
 
 /// Which of the mountain's covers (an index into its palette) a triangle with middle `mid`
-/// and upward normal `n` takes.
-fn cover(ms: &Massif, mid: Vec3, n: Vec3, k: u32) -> usize {
+/// and upward normal `n` takes. Every choice reads slow fields over the ground, never the
+/// triangle itself, so neighbouring triangles agree and covers come in patches.
+fn cover(ms: &Massif, mid: Vec3, n: Vec3) -> usize {
     let (x, z) = (mid.x, mid.z);
     let rock = ms.knobs(x, z).min(ms.cap(x, z));
     let talus = ms.talus(x, z);
-    // Patchy rather than speckled: mostly a slow field, a little per triangle.
-    let noise = 0.75 * ms.bumps(0.4 * x + 300.0, 0.4 * z) + 0.25 * wobble(ms.seed, k);
+    let patch = ms.bumps(0.4 * x + 300.0, 0.4 * z);
+    let clearing = ms.bumps(0.25 * z - 700.0, 0.25 * x);
+    let forest = if clearing > -0.35 { 6 } else { 5 };
     if talus >= rock - 0.1 && talus > -ms.skirt + 0.5 {
         // Pines root on the talus's old lower reaches.
-        return if mid.y < ms.talus - 45.0 && noise > 0.2 {
-            6
+        return if mid.y < ms.talus - 40.0 + 15.0 * patch {
+            forest
         } else {
             1
         };
@@ -1071,15 +1075,20 @@ fn cover(ms: &Massif, mid: Vec3, n: Vec3, k: u32) -> usize {
     if carved && n.y < 0.75 && mid.y > -1.0 {
         return 0;
     }
-    if n.y > 0.8 && noise > 0.25 - 0.004 * (mid.y + ms.skirt).min(120.0) {
-        return if mid.y < 0.0 { 6 } else { 5 };
+    // Forest climbs the hill and the knobs' lower slopes wherever they aren't too steep, and
+    // scrub holds the gentler tops.
+    if n.y > 0.55 && mid.y < TREELINE_M + 25.0 * patch {
+        return forest;
+    }
+    if n.y > 0.85 && patch > 0.3 {
+        return 5;
     }
     let around = [(-10.0, 0.0), (10.0, 0.0), (0.0, -10.0), (0.0, 10.0)]
         .iter()
         .map(|(dx, dz)| ms.height(x + dx, z + dz))
         .sum::<f32>()
         / 4.0;
-    let crease = mid.y - around + 1.5 * noise;
+    let crease = mid.y - around + 1.5 * patch;
     if crease < -CREASE_M {
         2
     } else if crease > CREASE_M {
@@ -1246,6 +1255,8 @@ fn head(m: &mut Model, ms: &Massif, h: &Head, lod: Lod, to: &dyn Fn(Vec3) -> Vec
             }
             let q = ids.map(|(a, b)| pts[a][b]);
             let crease = depth[i][k] - blurred(i, k);
+            // The relief's outline, where it leaves the face, keeps the face's own tone.
+            let rim = ids.iter().any(|&(a, b)| depth[a][b] < 0.03 * h.size);
             for tri in [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] {
                 let n = (tri[1] - tri[0]).cross(tri[2] - tri[0]);
                 if n.length_squared() < 1e-8 {
@@ -1253,7 +1264,9 @@ fn head(m: &mut Model, ms: &Massif, h: &Head, lod: Lod, to: &dyn Fn(Vec3) -> Vec
                 }
                 let n = n.normalize();
                 let n = if n.z < 0.0 { -n } else { n };
-                let tone = if n.y < -0.35 || crease < -shade {
+                let tone = if rim {
+                    1
+                } else if n.y < -0.35 || crease < -shade {
                     0
                 } else if crease > shade || n.y > 0.55 {
                     2
