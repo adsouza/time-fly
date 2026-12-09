@@ -458,6 +458,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
+            basis: self.basis,
             lattices: &self.lattices,
             layers: &self.layers,
             detail: &self.detail,
@@ -680,6 +681,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                     sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
                     field: self.field,
                     spacing_m: self.spacing_m,
+                    basis: self.basis,
                     lattices: &self.lattices,
                     layers: &self.layers,
                     detail: &self.detail,
@@ -770,6 +772,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                     sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
                     field: self.field,
                     spacing_m: self.spacing_m,
+                    basis: self.basis,
                     lattices: &self.lattices,
                     layers: &self.layers,
                     detail: &self.detail,
@@ -961,6 +964,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
+            basis: self.basis,
             lattices: &self.lattices,
             layers: &self.layers,
             detail: &self.detail,
@@ -1362,6 +1366,8 @@ struct Sampler<'s, F: CoarseField> {
     sea_level_anomaly_m: f64,
     field: &'s F,
     spacing_m: f64,
+    /// The region's frame: texels lie on its grid.
+    basis: FrameBasis,
     lattices: &'s [Lattice],
     layers: &'s [Layer; 2],
     detail: &'s Detail,
@@ -1453,7 +1459,12 @@ impl<F: CoarseField> Sampler<'_, F> {
     /// the survey's bed at −5 m, and the coast ran ruler-straight along the coarse cells for
     /// 15 km (the owner's shot off Hainan at 21,000 years ago, 2026-12-07).
     fn survey_holds(&self, dir: RenderDir) -> bool {
-        crate::hydrology::coastmask::surveyed_water(dir)
+        self.survey_holds_if(dir, crate::hydrology::coastmask::surveyed_water(dir))
+    }
+
+    /// [`survey_holds`](Self::survey_holds) where the survey holds water if `surveyed`.
+    fn survey_holds_if(&self, dir: RenderDir, surveyed: bool) -> bool {
+        surveyed
             && self
                 .field
                 .coast_shift_m(dir, self.sea_level_anomaly_m)
@@ -1581,6 +1592,14 @@ impl<F: CoarseField> Sampler<'_, F> {
             .then(|| SURVEY_RAMP * m / (1.0 - m / SURVEY_RAMP_M))
     }
 
+    /// The texel `dx` columns east and `dz` rows south of the one at `dir`, in a grid
+    /// `texel_m` apart on the region's frame.
+    fn grid_neighbour(&self, dir: RenderDir, texel_m: f64, dx: i32, dz: i32) -> RenderDir {
+        let (x, z) = self.basis.dir_to_local(dir).unwrap_or_default();
+        self.basis
+            .local_to_dir(x + f64::from(dx) * texel_m, z + f64::from(dz) * texel_m)
+    }
+
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
@@ -1626,8 +1645,15 @@ impl<F: CoarseField> Sampler<'_, F> {
         if let Some(hydro) = self.hydro {
             let level = |l: u16| self.lake_level(hydro, l);
             carved.lake = hydro.lake_tap_at_levels(dir, level);
+            // A harbour's water joined across this texel, where it would meet only at a corner.
+            let bridged = hydro.data_lakes
+                && !below_sea
+                && crate::hydrology::coastmask::harbour_bridge(dir, |dx, dz| {
+                    self.grid_neighbour(dir, layer.texel_m, dx, dz)
+                });
+            let surveyed = bridged || crate::hydrology::coastmask::surveyed_water(dir);
             let correction = if hydro.data_lakes {
-                crate::hydrology::coastmask::water(dir, below_sea, || {
+                crate::hydrology::coastmask::water_if(surveyed, below_sea, || {
                     self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
                 })
             } else {
@@ -1647,8 +1673,8 @@ impl<F: CoarseField> Sampler<'_, F> {
                         && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1))
                     || (hydro.data_lakes
                         && h0 < crate::hydrology::coastmask::channel_ground_m(dir)
-                        && water::surveyed_inlet(hydro, dir)
-                        && self.survey_holds(dir)));
+                        && water::surveyed_inlet(hydro, dir, surveyed)
+                        && self.survey_holds_if(dir, surveyed)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
@@ -1676,7 +1702,8 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Apply the same height limit on both sides of a DEM corner sign change.
             // Otherwise all-positive cells are flooded even on hills while neighbouring
             // mixed cells stay dry, cutting a rectangular channel behind the coast.
-            let surveyed_water = carved.sea && hydro.data_lakes && self.survey_holds(dir);
+            let surveyed_water =
+                carved.sea && hydro.data_lakes && self.survey_holds_if(dir, surveyed);
             let channel_m = crate::hydrology::coastmask::channel_ground_m(dir);
             let surveyed_sea = surveyed_water && h0 < channel_m;
             if surveyed_sea {
