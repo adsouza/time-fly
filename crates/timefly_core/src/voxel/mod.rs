@@ -24,6 +24,7 @@
 //!   within [`ROCK_WINDOW_M`] of the camera, so a fade over the window's last quarter hides
 //!   every arrival.
 
+pub mod karst;
 pub mod mesh;
 pub mod place;
 pub mod shape;

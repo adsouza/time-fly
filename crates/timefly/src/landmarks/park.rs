@@ -1,0 +1,338 @@
+//! A landscaped park on its pad (Central Park): lakes and reservoirs as water, lawns mown a
+//! shade lighter, and woods and tree rows as clumps of crowns, on the lawn the terrain paints.
+//!
+//! Params (model space, as every landmark's: `+x` along the footprint's length, `+z` across):
+//!
+//! - `waters`: `[x, z, length, width, turn_deg, square]`: an oval of water (`square` 0) or a
+//!   rectangle with rounded corners (`square` 1, a masonry reservoir), its length along `x`
+//!   turned by `turn_deg`.
+//! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
+//! - `woods`: `[x, z, length, width, trees]`: an oval wood of `trees` crowns.
+//! - `scatter`: trees spread over the rest of the park, off the water and the meadows.
+//! - `edge_trees_m`: the spacing (m) of the trees along the park's walls, inside its edge
+//!   (`half_m` `[length / 2, width / 2]` gives the edge).
+//! - `seed`: the trees' scatter.
+//!
+//! The water is drawn just over the pad, so it never shows through the lawn; the crowns stand
+//! on short trunks. Far off only the water and the woods' crowns remain.
+
+use bevy::prelude::*;
+use serde_json::{Map, Value};
+
+use super::models::{Lod, Model, jitter, num};
+use crate::geometry::Builder;
+
+/// Lake and reservoir water, dark and a little green.
+const WATER: [u8; 3] = [46, 70, 84];
+/// A reservoir's masonry rim.
+const RIM: [u8; 3] = [150, 144, 132];
+/// A mown meadow.
+const MEADOW: [u8; 3] = [104, 150, 70];
+/// Tree crowns, jittered tree by tree.
+const CROWN: [u8; 3] = [58, 92, 46];
+/// Trunks.
+const TRUNK: [u8; 3] = [72, 58, 46];
+/// How high (m) the water and the meadows lie over the pad, and how far (m) their sides, the
+/// rims and the trunks reach down under it. The terrain draws a relief of up to about 1.2 m on
+/// smooth ground near the camera (`terrain_cdlod.wesl`'s `DETAIL_SOFT_M`, summed) and none far
+/// off, so water laid just over the pad showed from 2.5 km and was buried at 600 m.
+const WATER_Y: f32 = 1.8;
+const MEADOW_Y: f32 = 1.5;
+const SINK_M: f32 = 2.0;
+/// A reservoir's rim: its height (m) over the water and its width.
+const RIM_M: [f32; 2] = [1.2, 3.0];
+/// The sides of an oval.
+const OVAL_SIDES: usize = 24;
+/// A crown's radius (m) and the share it varies by, its trunk's height (m), and how far (m) a
+/// tree keeps off the water.
+const CROWN_M: f32 = 6.0;
+const CROWN_VARY: f32 = 0.35;
+const TRUNK_M: f32 = 3.0;
+const WATER_CLEAR_M: f32 = 8.0;
+
+/// A rectangle-ish oval's outline: the superellipse of exponent `power` (2 an ellipse).
+fn outline(centre: Vec2, half: Vec2, turn: f32, power: f32) -> Vec<Vec2> {
+    let (s, c) = turn.sin_cos();
+    (0..OVAL_SIDES)
+        .map(|k| {
+            let a = std::f32::consts::TAU * k as f32 / OVAL_SIDES as f32;
+            let (sa, ca) = a.sin_cos();
+            let e = 2.0 / power;
+            let p = Vec2::new(
+                half.x * ca.signum() * ca.abs().powf(e),
+                half.y * sa.signum() * sa.abs().powf(e),
+            );
+            centre + Vec2::new(p.x * c - p.y * s, p.x * s + p.y * c)
+        })
+        .collect()
+}
+
+/// A flat polygon (convex, a fan from its first corner) at height `y`, facing up.
+fn flat(b: &mut Builder, ring: &[Vec2], y: f32) {
+    let points: Vec<Vec3> = ring.iter().map(|p| Vec3::new(p.x, y, p.y)).collect();
+    // The outline turns from +x towards +z, clockwise seen from above, so the fan is wound the
+    // other way to face up.
+    let tris: Vec<[usize; 3]> = (1..points.len() - 1).map(|k| [0, k + 1, k]).collect();
+    b.add(&points, &tris);
+}
+
+/// A wall round `ring` from `y0` to `y1`, facing out.
+fn band(b: &mut Builder, ring: &[Vec2], y0: f32, y1: f32) {
+    let n = ring.len();
+    for k in 0..n {
+        let (p, q) = (ring[k], ring[(k + 1) % n]);
+        b.add(
+            &[
+                Vec3::new(p.x, y0, p.y),
+                Vec3::new(q.x, y0, q.y),
+                Vec3::new(q.x, y1, q.y),
+                Vec3::new(p.x, y1, p.y),
+            ],
+            &[[0, 2, 1], [0, 3, 2]],
+        );
+    }
+}
+
+/// A tree's crown: an octahedron of radius `r` at `c`, flattened a little.
+fn crown(b: &mut Builder, c: Vec3, r: f32) {
+    let h = 0.8 * r;
+    let p = [
+        c + Vec3::new(r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, r),
+        c + Vec3::new(-r, 0.0, 0.0),
+        c + Vec3::new(0.0, 0.0, -r),
+        c + Vec3::new(0.0, h, 0.0),
+        c + Vec3::new(0.0, -h, 0.0),
+    ];
+    b.add(
+        &p,
+        &[
+            [0, 4, 1],
+            [1, 4, 2],
+            [2, 4, 3],
+            [3, 4, 0],
+            [0, 1, 5],
+            [1, 2, 5],
+            [2, 3, 5],
+            [3, 0, 5],
+        ],
+    );
+}
+
+/// A hash of `k` under `seed` in [0, 1).
+fn unit(seed: u32, k: u32) -> f32 {
+    let mut h = seed ^ k.wrapping_mul(0x9E37_79B9);
+    h ^= h >> 16;
+    h = h.wrapping_mul(0x7feb_352d);
+    h ^= h >> 15;
+    h = h.wrapping_mul(0x846c_a68b);
+    h ^= h >> 16;
+    (h >> 8) as f32 / 16_777_216.0
+}
+
+fn rows<const N: usize>(params: &Map<String, Value>, key: &str) -> Vec<[f32; N]> {
+    params
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|r| {
+                    let v: Vec<f32> = r
+                        .as_array()?
+                        .iter()
+                        .filter_map(|x| x.as_f64().map(|x| x as f32))
+                        .collect();
+                    v.try_into().ok()
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The park (module docs).
+pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let h = params.get("half_m")?.as_array()?;
+    let half = Vec2::new(h.first()?.as_f64()? as f32, h.get(1)?.as_f64()? as f32);
+    let seed = num(params, "seed").unwrap_or(0.0) as u32;
+    let waters = rows::<6>(params, "waters");
+    let lawns = rows::<4>(params, "lawns");
+    let woods = rows::<5>(params, "woods");
+    let mut m = Model::default();
+    // The water's outlines, for the trees to keep off.
+    let mut wet: Vec<(Vec2, Vec2, f32)> = Vec::new();
+    for &[x, z, l, w, turn, square] in &waters {
+        let (centre, h, turn) = (Vec2::new(x, z), Vec2::new(l, w) / 2.0, turn.to_radians());
+        let power = if square > 0.5 { 8.0 } else { 2.0 };
+        let ring = outline(centre, h, turn, power);
+        flat(m.part(WATER), &ring, WATER_Y);
+        band(m.part(WATER), &ring, -SINK_M, WATER_Y);
+        if square > 0.5 && lod != Lod::Far {
+            let outer = outline(centre, h + RIM_M[1], turn, power);
+            let rim = m.part(RIM);
+            let top = WATER_Y + RIM_M[0];
+            band(rim, &outer, -SINK_M, top);
+            // The rim's top, a ring of quads between the water's edge and the outer wall.
+            let n = ring.len();
+            for k in 0..n {
+                let j = (k + 1) % n;
+                let p = [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, top, p.y));
+                rim.add(&p, &[[0, 1, 2], [0, 2, 3]]);
+            }
+            band(rim, &ring, top, WATER_Y);
+        }
+        wet.push((centre, h + WATER_CLEAR_M, turn));
+    }
+    if lod != Lod::Far {
+        for &[x, z, l, w] in &lawns {
+            let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
+            flat(m.part(MEADOW), &ring, MEADOW_Y);
+            band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
+        }
+    }
+    let dry = |p: Vec2| {
+        wet.iter().all(|&(c, h, turn)| {
+            let (s, co) = turn.sin_cos();
+            let d = p - c;
+            let q = Vec2::new(d.x * co + d.y * s, -d.x * s + d.y * co) / h;
+            q.length_squared() > 1.0
+        })
+    };
+    // Trees: the woods everywhere, the rows along the walls only nearer than the far tier.
+    let keep = match lod {
+        Lod::Full => 1,
+        Lod::Mid => 2,
+        Lod::Far => 4,
+    };
+    let mut spots: Vec<Vec2> = Vec::new();
+    for (i, &[x, z, l, w, n]) in woods.iter().enumerate() {
+        for k in (0..n as u32).step_by(keep) {
+            let key = (i as u32) << 16 | k;
+            let r = unit(seed, 2 * key).sqrt();
+            let a = std::f32::consts::TAU * unit(seed, 2 * key + 1);
+            spots.push(Vec2::new(
+                x + 0.5 * l * r * a.cos(),
+                z + 0.5 * w * r * a.sin(),
+            ));
+        }
+    }
+    let open = |p: Vec2| {
+        lawns.iter().all(|&[x, z, l, w]| {
+            let q = (p - Vec2::new(x, z)) / (Vec2::new(l, w) / 2.0);
+            q.length_squared() > 1.0
+        })
+    };
+    if lod != Lod::Far {
+        let n = num(params, "scatter").unwrap_or(0.0) as u32;
+        for k in (0..n).step_by(keep) {
+            let key = 0x00ff_0000 | k;
+            let p = Vec2::new(
+                (2.0 * unit(seed, 2 * key) - 1.0) * half.x,
+                (2.0 * unit(seed, 2 * key + 1) - 1.0) * half.y,
+            );
+            if open(p) {
+                spots.push(p);
+            }
+        }
+    }
+    if lod != Lod::Far
+        && let Some(step) = num(params, "edge_trees_m")
+    {
+        let inset = CROWN_M + 2.0;
+        let along = (2.0 * (half.x - inset) / step).floor() as i32;
+        for k in 0..=along {
+            let x = -half.x + inset + k as f32 * step;
+            for z in [-half.y + inset, half.y - inset] {
+                spots.push(Vec2::new(x, z));
+            }
+        }
+        let across = (2.0 * (half.y - inset) / step).floor() as i32;
+        for k in 1..across {
+            let z = -half.y + inset + k as f32 * step;
+            for x in [-half.x + inset, half.x - inset] {
+                spots.push(Vec2::new(x, z));
+            }
+        }
+    }
+    for (k, p) in spots.into_iter().enumerate() {
+        let k = k as u32;
+        let r = CROWN_M * (1.0 + CROWN_VARY * (2.0 * unit(seed ^ 0x51ed, k) - 1.0));
+        if !dry(p) || p.x.abs() > half.x - r || p.y.abs() > half.y - r {
+            continue;
+        }
+        let colour = jitter(CROWN, seed ^ k, 10);
+        crown(m.part(colour), Vec3::new(p.x, TRUNK_M + 0.8 * r, p.y), r);
+        if lod == Lod::Full {
+            let top = TRUNK_M + 0.3 * r;
+            m.part(TRUNK).cuboid(
+                Vec3::new(p.x, (top - SINK_M) / 2.0, p.y),
+                Vec3::new(0.6, top + SINK_M, 0.6),
+                Quat::IDENTITY,
+            );
+        }
+    }
+    // The fly bounces off the woods' canopy, as a box over each wood.
+    for &[x, z, l, w, _] in &woods {
+        let top = TRUNK_M + 1.6 * CROWN_M * (1.0 + CROWN_VARY);
+        m.collide(Vec3::new(x, top / 2.0, z), Vec3::new(l, top, w));
+    }
+    Some(m)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params() -> Map<String, Value> {
+        serde_json::json!({
+            "half_m": [2050.0, 415.0],
+            "seed": 7,
+            "edge_trees_m": 14.0,
+            "waters": [[400.0, -30.0, 880.0, 600.0, 0.0, 0.0], [-100.0, 0.0, 280.0, 160.0, 0.0, 1.0]],
+            "lawns": [[-600.0, 0.0, 300.0, 200.0]],
+            "woods": [[1600.0, 0.0, 500.0, 600.0, 200.0]],
+            "scatter": 300
+        })
+        .as_object()
+        .unwrap()
+        .clone()
+    }
+
+    #[test]
+    fn the_park_draws_water_lawns_and_trees_inside_its_edge() {
+        let m = park(&params(), Lod::Full).unwrap();
+        let tris: Vec<_> = m.triangles().collect();
+        assert!(!tris.is_empty());
+        for t in &tris {
+            for p in t {
+                assert!(p.x.abs() <= 2050.0 && p.z.abs() <= 415.0, "{p:?}");
+                assert!(p.y >= -SINK_M && p.y < 20.0, "{p:?}");
+            }
+        }
+        let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+        for c in [WATER, RIM, MEADOW, TRUNK] {
+            assert!(colours.contains(&c), "{c:?}");
+        }
+        // The water faces up.
+        let up = tris.iter().filter(|t| {
+            let n = (t[1] - t[0]).cross(t[2] - t[0]);
+            n.y > 0.0 && (t[0].y - WATER_Y).abs() < 1e-4
+        });
+        assert!(up.count() > 0);
+        // No crown stands in the reservoir.
+        let crowns_in_lake = tris.iter().filter(|t| {
+            t[0].y > TRUNK_M
+                && Vec2::new((t[0].x - 400.0) / 440.0, (t[0].z + 30.0) / 300.0).length() < 0.9
+        });
+        assert_eq!(crowns_in_lake.count(), 0);
+    }
+
+    #[test]
+    fn far_off_only_water_and_some_woods_remain() {
+        let full = park(&params(), Lod::Full).unwrap().triangles().count();
+        let far = park(&params(), Lod::Far).unwrap();
+        let colours: Vec<[u8; 3]> = far.meshes().into_iter().map(|(c, _)| c).collect();
+        assert!(colours.contains(&WATER));
+        assert!(!colours.contains(&MEADOW) && !colours.contains(&TRUNK));
+        assert!(far.triangles().count() * 4 < full);
+    }
+}

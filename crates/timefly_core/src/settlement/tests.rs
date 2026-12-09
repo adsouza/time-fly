@@ -3546,3 +3546,44 @@ fn farm_districts_add_hamlets_only_where_there_are_crops() {
     assert_eq!(count(&without_crops), 0);
     assert!(count(&with_crops) > 0);
 }
+
+/// Cusco stands in 1526 as a documented Inca town of its planned core (Tony, 2026-12-09:
+/// the generated town was small for the Inca capital), built in the Andean stone kit.
+#[test]
+fn cusco_is_a_documented_inca_town_in_1526() {
+    let cusco = shipped_sites()
+        .iter()
+        .find(|s| s.name == "Cusco")
+        .expect("Cusco");
+    assert!(cusco.occupied(YearsBp::of_year(1526)));
+    assert!(!cusco.occupied(YearsBp::of_year(1400)) && !cusco.occupied(YearsBp::of_year(1776)));
+    assert_eq!(cusco.tier(), Tier::Town);
+    assert_eq!(cusco.culture, "Inca");
+}
+
+/// The later centuries' styles (2026-12-09): China's walled cities after the Song, the Sahel's
+/// mud-brick towns, the Mughals' and Al-Andalus's medinas, and Spain medieval after 1492.
+#[test]
+fn the_later_centuries_build_in_their_styles() {
+    let at = |lat: f64, lon: f64, year: f64| {
+        style_at(
+            latlon_to_geo(lat, lon),
+            YearsBp(2026.0 - year),
+            Tier::Village,
+        )
+    };
+    // Beijing in 1526 and 1776 (the plain grid before the fill-in).
+    assert_eq!(at(39.91, 116.39, 1526.0), Style::Wards);
+    assert_eq!(at(39.91, 116.39, 1776.0), Style::Wards);
+    // Córdoba in 1026 and 1526; Delhi in 1776; Kano in 1526; Tenochtitlan in 1400.
+    assert_eq!(at(37.88, -4.78, 1026.0), Style::Medina);
+    assert_eq!(at(37.88, -4.78, 1526.0), Style::Medieval);
+    assert_eq!(at(28.61, 77.21, 1776.0), Style::Medina);
+    assert_eq!(at(12.0, 8.52, 1526.0), Style::Tell);
+    assert_eq!(at(19.43, -99.13, 1400.0), Style::Plaza);
+    // Present-day Córdoba builds like the rest of Europe.
+    assert_eq!(
+        style_at(latlon_to_geo(37.88, -4.78), YearsBp(0.0), Tier::MarketTown),
+        Style::Metro
+    );
+}

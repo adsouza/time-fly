@@ -129,3 +129,48 @@ fn the_figures_keep_open_ground_round_them() {
     assert!(condor.half.x > OPEN_MARGIN_M + 40.0 && condor.half.y > OPEN_MARGIN_M + 50.0);
     assert!(open_areas(&spec(CONDOR[0], CONDOR[1], -1000)).is_empty());
 }
+
+/// On the Wickquasgeck Trail at the Bowery and Houston Street.
+const BOWERY: [f64; 2] = [40.7243, -73.9922];
+
+#[test]
+fn the_wickquasgeck_trail_runs_down_manhattan_until_the_dutch_road() {
+    let trail = table()
+        .sites
+        .iter()
+        .find(|s| s.id == "wickquasgeck-trail")
+        .expect("the hand-written marks load beside Nazca's");
+    assert!(trail.stands(1526) && !trail.stands(1624) && !trail.stands(1776));
+    let s = spec(BOWERY[0], BOWERY[1], 1526);
+    let marks = for_region(&s);
+    assert!(marks.len() > 10, "{} strokes", marks.len());
+    // The region's centre lies on the trail, under its trodden width.
+    let on = marks
+        .iter()
+        .map(|m| m.distance(DVec2::ZERO))
+        .fold(f64::INFINITY, f64::min);
+    assert!(on < 1.0, "{on} m off the trail");
+    // Its open ground is a corridor along each leg, not the island: the centre is inside one,
+    // a point 100 m off the trail in none.
+    let areas = open_areas(&s);
+    assert!(areas.iter().any(|a| a.contains(DVec2::ZERO)));
+    assert!(areas.iter().all(|a| a.half.y < 10.0));
+    let off = DVec2::new(100.0, 0.0);
+    assert!(!areas.iter().any(|a| a.contains(off)));
+    let (site, text, _) = near(BOWERY, YearsBp::of_year(1526), CAPTION_RADIUS_M).unwrap();
+    assert_eq!(site.id, "wickquasgeck-trail");
+    assert_eq!(text, "Wickquasgeck Trail · Lenape trail, walked until 1624");
+    // Gone under the Dutch town's road.
+    assert!(for_region(&spec(BOWERY[0], BOWERY[1], 1776)).is_empty());
+    assert!(near(BOWERY, YearsBp::of_year(1776), CAPTION_RADIUS_M).is_none());
+}
+
+#[test]
+fn the_table_refuses_a_bad_path() {
+    let good = include_str!("../../../../data/landmarks/marks.json");
+    assert!(Table::parse(good).is_ok());
+    let thin = good.replacen("\"width_m\": 3.0", "\"width_m\": 0.0", 1);
+    assert!(Table::parse(&thin).is_err());
+    let backwards = good.replacen("\"until\": 1624", "\"until\": 900", 1);
+    assert!(Table::parse(&backwards).is_err());
+}

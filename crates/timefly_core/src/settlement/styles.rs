@@ -8,21 +8,24 @@
 //!   the roof, wall to wall (Hodder 2006); the Kura–Araxes villages of clustered houses; the
 //!   Minoan towns' agglutinated blocks (Gournia); the Greek villages after the Mycenaeans,
 //!   stone houses packed along lanes (Zagora on Andros, Emporio on Chios); the Ancestral
-//!   Puebloan room blocks.
+//!   Puebloan room blocks and the later pueblos after 1300 (Cordell & McBrinn 2012).
 //! - **Longhouses:** the Linear Pottery houses, 20–40 m long and parallel (Bickle & Whittle
 //!   2013); Bell Beaker, Hallstatt and La Tène farmsteads; Frankish and Viking halls; the
 //!   Haida and Makah plank houses in rows along the beach; the Iroquoian, Lenape and Powhatan
 //!   bark longhouses and the Guaraní longhouses (Snow 1994; [`super::contact`]).
 //! - **Ring:** Trypillia's concentric rings round an empty centre (Müller et al. 2016); the
 //!   Central Cattle Pattern of Bantu, Schroda and Toutswe homesteads (Huffman 2001); Valdivia,
-//!   Saladoid and Marajoara villages round a plaza; Yangshao's Banpo and Jiangzhai round a
+//!   Saladoid and Marajoara villages round a plaza; Mutapa's Zimbabwe-tradition homesteads
+//!   (Beach 1980); Yangshao's Banpo and Jiangzhai round a
 //!   central open space; Poverty Point's concentric ridges; Yayoi's ditched ring villages.
 //! - **Tell:** the mud-brick towns of Mesopotamia, the Levant, Anatolia and Iran, built over
 //!   their own ruins along crooked lanes round a temple or citadel (Ur, Nippur, Hattusa); the
 //!   Egyptian and Nubian towns; the Indus towns before the planned grids (Kot Diji); the Gulf,
 //!   Arabian, Ethiopian and Saharan towns; Jenne-jeno and the Sahel towns; the Persian and
 //!   Central Asian towns, the early Islamic towns and the Swahili stone towns, the Mauryan and
-//!   Gupta towns. Medinas and the Islamic town come later with their own style.
+//!   Gupta towns; the Sahel's later towns of Mali, Songhai, the Bamana, Bornu and the Hausa
+//!   (Timbuktu, Kano), and Makuria's and the Funj's Nubian towns. Medinas and the Islamic town
+//!   come later with their own style.
 //! - **Hippodamian:** the planned Greek towns, Miletus rebuilt on Hippodamus's plan after 479
 //!   BCE, Priene and Olynthus (Hoepfner & Schwandner 1994); Carthage's grid on the Byrsa slope;
 //!   the Etruscan grid at Marzabotto.
@@ -30,25 +33,30 @@
 //!   forum in square blocks (Timgad, Silchester, Aosta).
 //! - **Wards:** the walled ward (fang/li) cities, square to the compass with the palace to the
 //!   north (Erlitou's walled palace, Zhou ritual plans, Han and Tang Chang'an), with Gyeongju
-//!   and Angkor Thom laid the same way.
+//!   and Angkor Thom laid the same way; the walled cities of the Yuan, Ming, Qing and Republican
+//!   China (Dadu and Beijing; Steinhardt 1990), Heian-kyō, Goryeo's Gaegyeong and Joseon's
+//!   Hanyang.
 //! - **Plaza:** the Mesoamerican centres, a plaza with a temple pyramid and house lots round it
 //!   (La Venta, Monte Albán, Tikal, Teotihuacan, Tula); the Andean platform mounds and sunken
 //!   plazas from Caral to Chavín, Moche, Tiwanaku and Chan Chan; the Adena, Hopewell and
-//!   Mississippian mounds round a plaza (Cahokia), and the Hohokam platform mounds.
+//!   Mississippian mounds round a plaza (Cahokia), and the Hohokam platform mounds; the
+//!   Postclassic Maya (Mayapán) and the Aztecs (Tenochtitlan).
 //! - **Medieval:** the street villages (Strassendorf) and green villages (Angerdorf) of
 //!   medieval Europe, and the planned market towns of burgage plots, long and narrow, on their
 //!   streets, a market place and church off the main street (Beresford 1967; Slater 1981).
 //!   All of Europe after Rome fell ([`REGION_ERA_STYLES`]).
 //! - **Colonial:** the grid on the compass round a central square of the Spanish colonial towns
 //!   (the Laws of the Indies, 1573), the American township grid towns round a courthouse
-//!   square, and the Australian survey towns: lots with detached gabled houses set back from
-//!   wide streets.
+//!   square (and the Thirteen Colonies' towns before them), and the Australian survey towns:
+//!   lots with detached gabled houses set back from wide streets.
 //! - **Modern:** the industrial and modern city's dense blocks, three to six storeys wall to
 //!   wall along the streets (Haussmann's Paris, Cerdà's Barcelona, the Manhattan grid), in
 //!   market towns and towns.
 //! - **Medina:** the Islamic town of courtyard houses on narrow lanes and cul-de-sacs round the
 //!   congregational mosque (Bianca 2000; Hakim 1986): the Muslims' Arabia, the Swahili stone
-//!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]).
+//!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]); Al-Andalus
+//!   (Córdoba, Seville) and the Delhi Sultanate's and the Mughals' towns (Shahjahanabad's
+//!   mohallas).
 //! - **Spheres:** the Diquís villages of southern Costa Rica, round houses round a plaza with
 //!   stone spheres of up to 2.57 m set in lines across it, as at Finca 6 and Palmar Sur
 //!   (Lothrop 1963; Quilter & Hoopes 2003). Gran Coclé's villages round their plazas (El Caño,
@@ -176,11 +184,35 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Sicán", Style::Plaza),
     ("Manteños Guancavilcas", Style::Plaza),
     ("Chimú", Style::Plaza),
+    ("Inca", Style::Plaza),
     ("Toltecs", Style::Plaza),
     ("Adena", Style::Plaza),
     ("Hopewell", Style::Plaza),
     ("Hohokam", Style::Plaza),
     ("Mississippian", Style::Plaza),
+    // The later centuries (2026-12-09).
+    ("Mali empire", Style::Tell),
+    ("Songhai empire", Style::Tell),
+    ("Bamana empire", Style::Tell),
+    ("Bornu", Style::Tell),
+    ("Hausa kingdoms", Style::Tell),
+    ("Makuria", Style::Tell),
+    ("Funj sultanate", Style::Tell),
+    ("Mutapa", Style::Ring),
+    ("Delhi sultanate", Style::Medina),
+    ("Mughals", Style::Medina),
+    ("Yuan", Style::Wards),
+    ("Ming", Style::Wards),
+    ("Qing", Style::Wards),
+    ("Republic of China", Style::Wards),
+    ("Heian", Style::Wards),
+    ("Goryeo", Style::Wards),
+    ("Joseon", Style::Wards),
+    ("Al-Andalus", Style::Medina),
+    ("Pueblo peoples", Style::Packed),
+    ("Thirteen Colonies", Style::Colonial),
+    ("Postclassic Maya", Style::Plaza),
+    ("Aztecs", Style::Plaza),
 ];
 
 /// When towns where the style rules make modern take [`Style::Metro`] (years before present):
@@ -205,11 +237,13 @@ pub const METRO_FROM: f64 = 56.0;
 ///   Australia from 1788, North America from the Land Ordinance's survey (1785).
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
-///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
-/// - **Wards** in China from the Song (960) until the modern blocks: the chronology's China column
-///   ends with the Song, but Yuan Dadu, Ming and Qing Beijing, Xi'an and the provincial capitals
-///   kept the walled, compass-square plan with the palace or yamen to the north.
+///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071, and
+///   Al-Andalus from 711 until Granada fell (1492), medieval after that.
+/// - **Wards** in China from the Song (960) until the modern blocks: Yuan Dadu, Ming and Qing
+///   Beijing, Xi'an and the provincial capitals kept the walled, compass-square plan with the
+///   palace or yamen to the north (the Yuan, Ming and Qing rows are wards too).
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
+    ("al-andalus", METRO_FROM, true, Style::Metro),
     ("frangistan", METRO_FROM, true, Style::Metro),
     ("north-america", METRO_FROM, true, Style::Metro),
     ("mississippi", METRO_FROM, true, Style::Metro),
@@ -243,6 +277,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("sierra-nevada", METRO_FROM, true, Style::Metro),
     ("northern-eurasia", METRO_FROM, true, Style::Metro),
     ("india", METRO_FROM, true, Style::Metro),
+    ("al-andalus", 176.0, true, Style::Modern),
     ("frangistan", 176.0, true, Style::Modern),
     ("north-america", 146.0, true, Style::Modern),
     ("mississippi", 146.0, true, Style::Modern),
@@ -288,6 +323,8 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("isthmus", 507.0, false, Style::Colonial),
     ("sierra-nevada", 426.0, false, Style::Colonial),
     ("southern-cone", 489.0, false, Style::Colonial),
+    ("al-andalus", 534.0, false, Style::Medieval),
+    ("al-andalus", 1315.0, false, Style::Medina),
     ("frangistan", 1550.0, false, Style::Medieval),
     ("arabia", 1394.0, false, Style::Medina),
     ("levant", 1390.0, false, Style::Medina),
@@ -342,39 +379,113 @@ pub const STYLE_SHORE_REACH_DEG: f64 = 0.25;
 const SHORE_RINGS: usize = 5;
 const SHORE_BEARINGS: usize = 16;
 
+/// The regions drawn for the later centuries' captions (2026-12-09): each lies inside a larger
+/// region whose style rules and coverage rows its sites keep, so they have neither, and a
+/// cell that only one of them holds (a box drawn past a simplified shore) reads the larger
+/// regions at the fallback points too ([`style_regions`]).
+pub const CAPTION_REGIONS: &[&str] = &[
+    "morocco",
+    "bornu",
+    "hausaland",
+    "benin",
+    "oyo",
+    "ashanti",
+    "buganda",
+    "mutapa",
+    "cape",
+    "merina",
+    "kongo",
+    "luba",
+    "south-india",
+    "mysore",
+    "maratha",
+    "sri-lanka",
+    "myanmar",
+    "vietnam",
+    "thailand",
+    "laos",
+    "philippines",
+    "indonesia",
+    "java",
+    "mongolia",
+    "kazakhstan",
+    "balkans",
+    "central-europe",
+    "france",
+    "england",
+    "scotland",
+    "great-britain",
+    "hungary",
+    "poland-lithuania",
+    "al-andalus",
+    "spain",
+    "portugal",
+    "sweden",
+    "denmark-norway",
+    "ireland",
+    "netherlands",
+    "rus",
+    "plains",
+    "lenapehoking",
+    "iroquoia",
+    "thirteen-colonies",
+    "maya-lowlands",
+    "mexico",
+    "greater-antilles",
+    "brazil-coast",
+    "tonga",
+    "hawaii",
+    "new-zealand",
+];
+
+/// Whether `region` is one of the [`CAPTION_REGIONS`].
+pub fn caption_region(regions: &Regions, region: RegionId) -> bool {
+    CAPTION_REGIONS.contains(&regions.get(region).id.as_str())
+}
+
 /// The point a site in `cell` reads its region at, and the regions holding it: the cell's
 /// centre, or the centre of its [`STYLE_SHORE_CELL_DEG`] cell where no region holds that, or
-/// the nearest held point within [`STYLE_SHORE_REACH_DEG`] where no region holds either.
+/// the nearest held point within [`STYLE_SHORE_REACH_DEG`] where no region holds either. A
+/// point held only by [`CAPTION_REGIONS`] counts as held for the culture, but the search goes
+/// on for a larger region, whose regions follow them in the list (Queens's cells lie in
+/// Lenapehoking's box and outside North America's simplified outline).
 pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec<RegionId>) {
     let (lat, lon) = (
         (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
         (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
     );
     let centre = latlon_to_geo(lat, lon);
-    let holding = regions.containing(centre);
-    if !holding.is_empty() {
-        return (centre, holding);
-    }
     let shore = latlon_to_geo(
         ((lat / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
         ((lon / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
     );
-    let holding = regions.containing(shore);
-    if !holding.is_empty() {
-        return (shore, holding);
-    }
     let squeeze = lat.to_radians().cos().max(0.1);
-    (1..=SHORE_RINGS)
-        .flat_map(|ring| {
-            let r = STYLE_SHORE_REACH_DEG * ring as f64 / SHORE_RINGS as f64;
-            (0..SHORE_BEARINGS).map(move |k| {
-                let (s, c) = (std::f64::consts::TAU * k as f64 / SHORE_BEARINGS as f64).sin_cos();
-                latlon_to_geo(lat + r * c, lon + r * s / squeeze)
-            })
+    let ring = (1..=SHORE_RINGS).flat_map(|ring| {
+        let r = STYLE_SHORE_REACH_DEG * ring as f64 / SHORE_RINGS as f64;
+        (0..SHORE_BEARINGS).map(move |k| {
+            let (s, c) = (std::f64::consts::TAU * k as f64 / SHORE_BEARINGS as f64).sin_cos();
+            latlon_to_geo(lat + r * c, lon + r * s / squeeze)
         })
-        .map(|at| (at, regions.containing(at)))
-        .find(|(_, holding)| !holding.is_empty())
-        .unwrap_or((shore, Vec::new()))
+    });
+    let mut read_at = None;
+    let mut found: Vec<RegionId> = Vec::new();
+    for at in [centre, shore].into_iter().chain(ring) {
+        let holding = regions.containing(at);
+        if holding.is_empty() {
+            continue;
+        }
+        read_at.get_or_insert(at);
+        let settled = holding.iter().any(|&r| !caption_region(regions, r));
+        for r in holding {
+            if !found.contains(&r) {
+                found.push(r);
+            }
+        }
+        if settled {
+            break;
+        }
+    }
+    (read_at.unwrap_or(shore), found)
 }
 
 /// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s

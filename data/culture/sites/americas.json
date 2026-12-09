@@ -5,5 +5,6 @@
   {"name": "Nechtanc", "lat": 40.711, "lon": -73.979, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981"},
   {"name": "Shorakkopoch", "lat": 40.872, "lon": -73.926, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"},
   {"name": "Marechkawieck", "lat": 40.693, "lon": -73.99, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981"},
-  {"name": "Canarsee", "lat": 40.63, "lon": -73.9, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"}
+  {"name": "Canarsee", "lat": 40.63, "lon": -73.9, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"},
+  {"name": "Cusco", "lat": -13.5163, "lon": -71.9786, "area_ha": 40.0, "phases": [[-1437.0, -1532.0]], "culture": "Inca", "source": "worldhistory-cuzco;dAltroy2015"}
 ]}

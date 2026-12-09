@@ -90,8 +90,9 @@ fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
     })
 }
 
-/// Reads a table's rivers one at a time: the top-level `"rivers"` array, element by element. It
-/// does not check the rest of the document ([`parse_today_rivers`] does).
+/// Reads a table's rivers one at a time: the top-level `"rivers"` array, element by element,
+/// each with the shipped surveyed reaches spliced in ([`super::surveyed_reaches`]). It does not
+/// check the rest of the document ([`parse_today_rivers`] does).
 pub struct TodayRiverReader<'a> {
     text: &'a str,
     /// Where the next element starts, once the array is found.
@@ -159,7 +160,9 @@ impl<'a> TodayRiverReader<'a> {
             .next()
             .ok_or(format!("river {}: the table ends", self.count))?
             .map_err(|e| format!("river {}: {e}", self.count))?;
-        let river = river_from(self.count, &value)?;
+        let mut river = river_from(self.count, &value)?;
+        // A surveyed reach replaces the mapped course through a landmark city.
+        super::surveyed_reaches::splice(&mut river.points, super::surveyed_reaches::shipped());
         self.count += 1;
         let at = self.skip_ws(pos + values.byte_offset());
         match self.text.as_bytes().get(at) {

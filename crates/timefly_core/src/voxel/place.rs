@@ -12,8 +12,9 @@
 //! cultivated or built-up ground. The biome is the cell's picked texel's (as plants pick it),
 //! made effective for the era.
 //!
-//! - **Sea stacks** stand in the sea 0.5–14 m deep, within [`COAST_SEARCH_M`] of land rising at
-//!   least [`CLIFF_MIN_M`] (a cliffed coast); likelier the higher the cliff. Any era: they
+//! - **Sea stacks** stand in the sea 0.5–14 m deep, the drawn ground under their whole foot
+//!   at least 0.5 m under the water, within [`COAST_SEARCH_M`] of land rising at least
+//!   [`CLIFF_MIN_M`] (a cliffed coast); likelier the higher the cliff. Any era: they
 //!   follow the era's own coast and sea level.
 //! - **Arches** stand across a cliffed coast (the sea 0–6 m deep, the ring's plane running from
 //!   the sea toward the land, so its hole runs along the shore and its landward leg merges into
@@ -25,8 +26,10 @@
 //!   the drawn ground uphill reaches its height.
 //! - **Karst towers** stand on dry ground or in the sea under 14 m deep, in a humid warm biome
 //!   (rainforest, monsoon savanna, temperate broadleaf), from the first forests on (rooted
-//!   plants' soil CO₂ drives the dissolution), and only inside the carbonate province
-//!   ([`carbonate_province`]): a planet-fixed noise mask standing in for the limestone the data
+//!   plants' soil CO₂ drives the dissolution), and only where tower karst is
+//!   ([`tower_karst`]): while the map is today's geography, inside one of the real tower-karst
+//!   districts ([`super::karst::AREAS`]); before that, inside the carbonate province
+//!   ([`carbonate_province`]), a planet-fixed noise mask standing in for the limestone the data
 //!   does not record (call C7).
 //!
 //! **Seating.** A stack, an arch or a tower is seated on the lowest drawn ground (LOD 0, with its
@@ -37,8 +40,10 @@
 
 use bevy_math::{DVec2, DVec3};
 
+use super::karst::{AREA_FLOOR, PRESENT_GEOGRAPHY_YEARS, area_at};
 use super::{MAX_FEATURE_HEIGHT_M, RockFeature, RockKind};
 use crate::deep_time::YearsBp;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::hydrology::params::RIBBON_NONE_M;
 use crate::region::biome::{BiomeClass, effective_biome, rock_exposure, vegetation_era};
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
@@ -182,6 +187,22 @@ pub fn carbonate_province(dir: DVec3) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
+/// How strongly tower karst holds at era-frame direction `dir` at `age` (0 to 1): while the map
+/// is today's geography, the province inside a tower-karst district (at least [`AREA_FLOOR`])
+/// and none outside one; earlier, the province alone.
+pub fn tower_karst(dir: RenderDir, age: YearsBp) -> f32 {
+    let province = carbonate_province(dir.0);
+    if age.0 > PRESENT_GEOGRAPHY_YEARS {
+        return province;
+    }
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    if area_at(lat, lon).is_some() {
+        province.max(AREA_FLOOR)
+    } else {
+        0.0
+    }
+}
+
 /// Where the land is highest within [`COAST_SEARCH_M`] of `(x, z)`: its height (m) and the
 /// unit direction toward it.
 fn cliff(grid: &RegionGrid, x: f64, z: f64) -> (f32, DVec2) {
@@ -205,6 +226,15 @@ fn lowest_ground(field: &RockField, x: f64, z: f64, r_m: f64) -> f32 {
     (0..8).fold(at(x, z), |low, k| {
         let a = std::f64::consts::TAU * f64::from(k) / 8.0;
         low.min(at(x + r_m * a.cos(), z + r_m * a.sin()))
+    })
+}
+
+/// The highest drawn ground (LOD 0) at `(x, z)` and at eight points `r_m` round it.
+fn highest_ground(field: &RockField, x: f64, z: f64, r_m: f64) -> f32 {
+    let at = |x: f64, z: f64| drawn_ground_m(field.grid, &field.settings, x, z, 0);
+    (0..8).fold(at(x, z), |high, k| {
+        let a = std::f64::consts::TAU * f64::from(k) / 8.0;
+        high.max(at(x + r_m * a.cos(), z + r_m * a.sin()))
     })
 }
 
@@ -277,6 +307,12 @@ pub fn decide(field: &RockField, kind: RockKind, cell: &LatticeCell) -> Option<R
             let rb = size(seed, 1, 2.5, 6.0);
             let rt = rb * size(seed, 2, 0.55, 0.9);
             let squash = size(seed, 3, 0.7, 1.0);
+            // The whole foot stands in the water as drawn: the grid's water reaches a little
+            // past the drawn shore (bilinear blending, the relief), and a stack straddling the
+            // shoreline stood among the trees (Manhattan's Hudson shore, 1526).
+            if water.level_m - highest_ground(field, x, z, f64::from(rb)) < STACK_DEPTH_M[0] {
+                return None;
+            }
             let seat = lowest_ground(field, x, z, f64::from(rb));
             let under = water.level_m - seat;
             let h = (under + above).min(MAX_FEATURE_HEIGHT_M);
@@ -441,7 +477,7 @@ pub fn decide(field: &RockField, kind: RockKind, cell: &LatticeCell) -> Option<R
             if sea && depth > TOWER_MAX_DEPTH_M {
                 return None;
             }
-            let p = 0.5 * f64::from(carbonate_province(cell.dir.0));
+            let p = 0.5 * f64::from(tower_karst(cell.dir, field.age));
             if keep >= p {
                 return None;
             }

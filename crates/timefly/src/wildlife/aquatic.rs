@@ -1,5 +1,6 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
+use super::marks;
 use crate::geometry::{Builder, profile};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::plants::PlantView;
@@ -14,17 +15,26 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
+use std::collections::HashMap;
 use std::sync::{Arc, Weak};
-use timefly_core::maritime::wildlife::{Animal, CAP, Encounter, Pose, RANGE, nearby};
+use timefly_core::maritime::wildlife::{
+    Animal, CAP, Encounter, Pose, RANGE, SIGHT_REACH_M, nearby, sighted,
+};
+use timefly_core::spatial::TileRect;
+use timefly_core::terrain::blended_water;
 use timefly_core::worldgen::generate::RegionGrid;
 
 pub(crate) fn install(app: &mut App) {
-    app.add_systems(Startup, setup.after(load_ship_assets))
+    app.init_resource::<SeaSightings>()
+        .add_systems(Startup, setup.after(load_ship_assets))
         .add_systems(
             PostUpdate,
-            animate
-                .after(ShipSystems)
-                .before(TransformSystems::Propagate),
+            (
+                animate
+                    .after(ShipSystems)
+                    .before(TransformSystems::Propagate),
+                seek,
+            ),
         );
 }
 
@@ -381,6 +391,166 @@ fn countershaded(b: &Builder, colour: Color, belly: f32) -> Mesh {
     mesh
 }
 
+const ANIMALS: [Animal; 9] = [
+    Animal::Crocodile,
+    Animal::Alligator,
+    Animal::Megalodon,
+    Animal::Basilosaurus,
+    Animal::Shark,
+    Animal::Whale,
+    Animal::Boto,
+    Animal::SouthAsianDolphin,
+    Animal::Dolphin,
+];
+
+/// An animal's colour: its back's, countershaded lighter toward the belly ([`countershaded`]).
+fn colour(animal: Animal) -> Srgba {
+    match animal {
+        Animal::Crocodile => Srgba::rgb(0.33, 0.30, 0.18),
+        Animal::Alligator => Srgba::rgb(0.20, 0.25, 0.14),
+        Animal::Megalodon => Srgba::rgb(0.19, 0.26, 0.31),
+        Animal::Basilosaurus => Srgba::rgb(0.32, 0.37, 0.38),
+        Animal::Shark => Srgba::rgb(0.17, 0.21, 0.24),
+        Animal::Whale => Srgba::rgb(0.17, 0.23, 0.28),
+        Animal::Boto => Srgba::rgb(0.76, 0.50, 0.49),
+        Animal::SouthAsianDolphin => Srgba::rgb(0.42, 0.40, 0.36),
+        Animal::Dolphin => Srgba::rgb(0.34, 0.48, 0.56),
+    }
+}
+
+/// How a sea animal's mark looks from the air ([`super::marks`]): a dash along its heading the
+/// length and width of its body, in its own colour a third of the way to white so a dark back
+/// reads against dark water, fading out over the last 200 m as the animal fades in.
+pub fn look(animal: Animal) -> marks::Look {
+    let (half_len_m, half_width_m) = match animal {
+        Animal::Alligator | Animal::Crocodile => (1.35, 0.22),
+        Animal::Shark => (1.7, 0.29),
+        Animal::Megalodon => (1.7 * 4.2, 0.29 * 4.2),
+        Animal::Basilosaurus => (8.5, 0.73),
+        Animal::Whale => (6.1, 1.38),
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => (1.33, 0.25),
+    };
+    marks::Look {
+        dots: 1,
+        floor_m: 0.0,
+        color: colour(animal).mix(&Srgba::WHITE, 0.33).with_alpha(0.95),
+        body: marks::Body {
+            half_len_m,
+            half_width_m,
+        },
+        near_m: RANGE - 200.,
+        fade_m: RANGE,
+    }
+}
+
+/// A diving animal's shape under the water, for where its dash has faded but the animal is down
+/// out of sight ([`super::marks`]): its body's full size at any distance, dark and see-through.
+/// None for crocodiles and alligators, which never dive.
+pub fn under(animal: Animal) -> Option<marks::Look> {
+    if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+        return None;
+    }
+    Some(marks::Look {
+        color: UNDER_WATER,
+        near_m: 0.0,
+        fade_m: marks::FAR_M,
+        ..look(animal)
+    })
+}
+
+/// The colour of a shape under the water: the deep water's, darker, half see-through.
+pub const UNDER_WATER: Srgba = Srgba::new(0.03, 0.08, 0.11, 0.45);
+
+/// How far under the water an animal `height` metres above its swimming line is, from 0 (its
+/// back breaks the surface) to 1 (a hand's breadth or more down): its back's height above its
+/// centre is the highest of its body's sections.
+pub fn submerged(animal: Animal, height: f64) -> f64 {
+    let back = match animal {
+        Animal::Alligator | Animal::Crocodile => 0.155,
+        Animal::Shark => -0.04,
+        Animal::Megalodon => -0.04 * 4.2,
+        Animal::Basilosaurus => 0.84,
+        Animal::Whale => 1.09,
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.285,
+    };
+    ((-0.1 - (height + back)) / 0.2).clamp(0.0, 1.0)
+}
+
+/// Sea animals sought ahead of the camera, out to [`SIGHT_REACH_M`], so they can be marked from
+/// the air: each [`SEA_TILE_M`] tile's animals ([`sighted`]) with the water's level at their
+/// centres. They are the same animals the pool draws when the camera comes near ([`nearby`]).
+#[derive(Resource, Default)]
+pub(crate) struct SeaSightings {
+    grid: Option<Arc<RegionGrid>>,
+    tiles: HashMap<IVec2, Vec<(Encounter, f64)>>,
+}
+
+impl SeaSightings {
+    /// Every animal sought so far on `grid`, with the water's level at its centre (m).
+    pub fn on(&self, grid: &Arc<RegionGrid>) -> impl Iterator<Item = &(Encounter, f64)> {
+        let shown = self.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid));
+        self.tiles.values().filter(move |_| shown).flatten()
+    }
+}
+
+/// The tiles sea animals are sought in (m), and how many are looked at each frame: the 12 km
+/// reach is about 150 tiles, filled nearest first within half a second (a tile takes tens of µs).
+pub const SEA_TILE_M: f64 = 2_000.;
+const SEA_TILES_PER_FRAME: usize = 6;
+
+/// Seeks the sea animals of the tiles near the camera not yet looked at, nearest first, once the
+/// shown region's era has its continental pass; forgets tiles left behind.
+fn seek(
+    ships: Res<Ships>,
+    hydro: Option<Res<HydroCache>>,
+    view: Option<Res<PlantView>>,
+    mut seen: ResMut<SeaSightings>,
+) {
+    let Some((view, grid)) = view
+        .as_deref()
+        .zip(ships.grid())
+        .filter(|(v, g)| Arc::ptr_eq(g, &v.grid))
+    else {
+        return;
+    };
+    if !seen.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, grid)) {
+        seen.tiles.clear();
+        seen.grid = Some(grid.clone());
+    }
+    let Some(HydroStatus::Ready(era)) = hydro.as_deref().map(|h| h.status(grid.spec.snapshot))
+    else {
+        return;
+    };
+    let eye = view.camera_local_m.xz();
+    let reach = (SIGHT_REACH_M / SEA_TILE_M).ceil() as i32;
+    let here = (eye / SEA_TILE_M).floor().as_ivec2();
+    seen.tiles
+        .retain(|t, _| (*t - here).abs().max_element() <= reach + 1);
+    let mut todo: Vec<(f64, IVec2)> = (-reach..=reach)
+        .flat_map(|j| (-reach..=reach).map(move |i| here + IVec2::new(i, j)))
+        .filter(|t| !seen.tiles.contains_key(t))
+        .filter_map(|t| {
+            let d = ((t.as_dvec2() + 0.5) * SEA_TILE_M).distance(eye);
+            (d <= SIGHT_REACH_M + SEA_TILE_M).then_some((d, t))
+        })
+        .collect();
+    todo.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    for &(_, t) in todo.iter().take(SEA_TILES_PER_FRAME) {
+        let tile = TileRect {
+            min_m: (t.as_dvec2() * SEA_TILE_M).to_array(),
+            size_m: SEA_TILE_M,
+        };
+        let found = sighted(grid, &era, tile)
+            .into_iter()
+            .map(|e| {
+                let level = blended_water(grid, e.centre.x, e.centre.y).level_m;
+                (e, f64::from(level))
+            })
+            .collect();
+        seen.tiles.insert(t, found);
+    }
+}
+
 fn setup(
     mut commands: Commands,
     ships: Res<ShipAssets>,
@@ -405,17 +575,8 @@ fn setup(
             ));
         }
     };
-    for (animal, colour) in [
-        (Animal::Crocodile, Color::srgb(0.33, 0.30, 0.18)),
-        (Animal::Alligator, Color::srgb(0.20, 0.25, 0.14)),
-        (Animal::Megalodon, Color::srgb(0.19, 0.26, 0.31)),
-        (Animal::Basilosaurus, Color::srgb(0.32, 0.37, 0.38)),
-        (Animal::Shark, Color::srgb(0.17, 0.21, 0.24)),
-        (Animal::Whale, Color::srgb(0.17, 0.23, 0.28)),
-        (Animal::Boto, Color::srgb(0.76, 0.50, 0.49)),
-        (Animal::SouthAsianDolphin, Color::srgb(0.42, 0.40, 0.36)),
-        (Animal::Dolphin, Color::srgb(0.34, 0.48, 0.56)),
-    ] {
+    for animal in ANIMALS {
+        let colour = Color::from(colour(animal));
         // The colour rides in the vertices (countershaded); the material keeps the shade floor.
         let material = materials.add(StandardMaterial {
             base_color: Color::WHITE,
@@ -606,6 +767,57 @@ mod tests {
         assert_eq!(q.iter(world).count(), 20 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
+    #[test]
+    fn diving_animals_show_their_shape_under_the_water_up_close() {
+        assert!(under(Animal::Crocodile).is_none() && under(Animal::Alligator).is_none());
+        // A dolphin is out of sight at the bottom of its dive and in plain sight mid-leap.
+        assert_eq!(submerged(Animal::Dolphin, -3.), 1.);
+        assert_eq!(submerged(Animal::Dolphin, 1.55), 0.);
+        assert_eq!(submerged(Animal::Whale, -2.57), 1.);
+        assert_eq!(submerged(Animal::Whale, -0.33), 0.);
+        // Its shape is the body's full size near and far, dark and see-through.
+        let shape = under(Animal::Whale).unwrap();
+        assert_eq!(shape.color, UNDER_WATER);
+        for d in [40., 600., RANGE - 200.] {
+            let (strokes, _) =
+                marks::strokes(DVec3::ZERO, DVec3::new(0., d, 0.), shape, 0., |_, _| 0.);
+            let longest = strokes
+                .iter()
+                .map(|s| match *s {
+                    marks::Stroke::Line { a, b } => a.distance(b),
+                    marks::Stroke::Ring { .. } => 0.,
+                })
+                .fold(0., f64::max);
+            let length = 2. * shape.body.half_len_m;
+            assert!(
+                longest > 0.85 * length && longest <= length + 1e-6,
+                "{d}: {longest}"
+            );
+        }
+    }
+
+    #[test]
+    fn sea_animals_are_dashes_in_their_own_colours_till_they_draw() {
+        let looks: Vec<_> = ANIMALS.iter().map(|&a| (a, look(a))).collect();
+        for &(animal, l) in &looks {
+            assert!(l.body.dash(), "{animal:?}");
+            assert_eq!(l.dots, 1);
+            assert_eq!((l.near_m, l.fade_m), (RANGE - 200., RANGE));
+            // Lighter than the animal, so a dark back reads on dark water.
+            let c = colour(animal);
+            assert!(l.color.red > c.red && l.color.blue > c.blue, "{animal:?}");
+        }
+        // Each a little apart from the rest, but for the shark and its giant kin.
+        for (i, &(a, x)) in looks.iter().enumerate() {
+            for &(b, y) in &looks[i + 1..] {
+                assert!(x.color != y.color, "{a:?} and {b:?}");
+            }
+        }
+        let len = |a| look(a).body.half_len_m;
+        assert!(len(Animal::Whale) > 3. * len(Animal::Dolphin));
+        assert!(len(Animal::Megalodon) > 3. * len(Animal::Shark));
+    }
+
     /// Every animal's tail is its own piece behind the joint, overlapping the body so the
     /// joint stays closed, and it beats: flukes up and down, a shark's or crocodile's tail side
     /// to side, each school member out of step.

@@ -261,16 +261,16 @@ fn overhangs_and_ledges_follow_steep_rocky_slopes_downhill() {
 }
 
 #[test]
-fn karst_towers_need_the_province_a_humid_biome_and_rooted_plants() {
-    let centre = karst_centre();
-    assert!(carbonate_province(centre.0) > 0.9);
+fn karst_towers_need_tower_karst_a_humid_biome_and_rooted_plants() {
+    let ha_long = geo_to_render(latlon_to_geo(20.91, 107.18));
+    assert!(tower_karst(ha_long, YearsBp(0.0)) >= crate::voxel::karst::AREA_FLOOR);
     let flat = |_: f64, _: f64| 120.0;
     let t = tile(-1_500.0, -1_500.0, 3_000.0);
     let karst = Ground {
         biome: BiomeClass::TropicalRainforest,
         roughness: 0,
         water_m: None,
-        centre,
+        centre: ha_long,
         ..Ground::default()
     };
     let towers = of(&place(&grid(&karst, flat), t), RockKind::KarstTower);
@@ -292,11 +292,53 @@ fn karst_towers_need_the_province_a_humid_biome_and_rooted_plants() {
             ..karst
         },
     ] {
-        if other.centre != centre && carbonate_province(other.centre.0) > 0.0 {
-            continue;
-        }
         assert!(of(&place(&grid(&other, flat), t), RockKind::KarstTower).is_empty());
     }
+}
+
+/// While the map is today's, the noise province alone raises no tower: 1526 Manhattan's oak
+/// forest stood on schist and marble with no tower karst (a cone stood by Sapohanikan).
+#[test]
+fn no_karst_tower_stands_in_manhattan_in_1526() {
+    let manhattan = geo_to_render(latlon_to_geo(40.737, -74.009));
+    let age = YearsBp(500.0);
+    assert_eq!(tower_karst(manhattan, age), 0.0);
+    let centre = karst_centre();
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(centre));
+    assert!(crate::voxel::karst::area_at(lat, lon).is_none());
+    assert_eq!(tower_karst(centre, age), 0.0);
+    let flat = |_: f64, _: f64| 30.0;
+    let t = tile(-1_500.0, -1_500.0, 3_000.0);
+    for c in [manhattan, centre] {
+        let wood = Ground {
+            biome: BiomeClass::TemperateBroadleaf,
+            age,
+            roughness: 0,
+            water_m: None,
+            centre: c,
+            ..Ground::default()
+        };
+        assert!(of(&place(&grid(&wood, flat), t), RockKind::KarstTower).is_empty());
+    }
+}
+
+#[test]
+fn before_todays_map_karst_towers_follow_the_carbonate_province() {
+    let centre = karst_centre();
+    let deep = YearsBp::from_myr(1.0);
+    assert!(carbonate_province(centre.0) > 0.9);
+    assert_eq!(tower_karst(centre, deep), carbonate_province(centre.0));
+    let wood = Ground {
+        biome: BiomeClass::TropicalRainforest,
+        age: deep,
+        roughness: 0,
+        water_m: None,
+        centre,
+        ..Ground::default()
+    };
+    let flat = |_: f64, _: f64| 120.0;
+    let t = tile(-1_500.0, -1_500.0, 3_000.0);
+    assert!(of(&place(&grid(&wood, flat), t), RockKind::KarstTower).len() >= 40);
 }
 
 #[test]

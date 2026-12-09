@@ -16,8 +16,9 @@
 //! - **Draw calls** grow with the forms in view (one bin per form and pass), never with the
 //!   buildings: every building of a form shares its mesh and its kit's material.
 //! - **Caps** ([`apply_caps`]): at most [`SettlementSettings::full_cap`] full meshes and
-//!   [`SettlementSettings::block_cap`] blocks within their ranges; beyond a cap the farthest are
-//!   hidden (the nearest win) and one warning is logged per region.
+//!   [`SettlementSettings::block_cap`] blocks within their ranges; beyond a cap the farthest
+//!   full meshes are hidden (the nearest win), and the blocks that look smallest (a far tower
+//!   outranks a nearer house, [`block_rank`]); one warning is logged per region.
 //! - **Colliders:** every drawn building is [`Obstacle::OrientedBox`]es in [`BoxObstacles`]: one
 //!   box, or a courtyard house's four round its open courtyard ([`PlacedBuilding::obstacles`]).
 
@@ -313,6 +314,18 @@ pub(super) fn install_settlement_tiles(
     }
 }
 
+/// How the block tier's cap ranks a building `d` metres away and `height_m` tall: by its
+/// apparent size, its distance scaled by [`CAP_HEIGHT_M`] over its height, so a far tower
+/// outranks a nearer house. Buildings up to [`CAP_HEIGHT_M`] rank by distance alone. From
+/// 2,500 m over Harlem the 20,000 nearest boxes were the low blocks round it, and Midtown's
+/// towers were hidden.
+pub fn block_rank(d: f32, height_m: f32) -> f32 {
+    d * CAP_HEIGHT_M / height_m.max(CAP_HEIGHT_M)
+}
+
+/// The height (m) up to which the block cap ranks buildings by distance alone ([`block_rank`]).
+pub const CAP_HEIGHT_M: f32 = 12.0;
+
 /// A tile's colliders, allocated once at exactly their count.
 fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
     buildings
@@ -399,7 +412,7 @@ pub(super) fn apply_caps(
                 full_d.push(d);
             }
             if d < BUILDING_BLOCK_RANGE_M && d > near_block {
-                block_d.push(d);
+                block_d.push(block_rank(d, b.building.height_m));
             }
         }
     }
@@ -419,13 +432,8 @@ pub(super) fn apply_caps(
     // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
     // further, despawned beyond. The block tier's inner edge is kept the same way.
     let tiers = [
-        (false, 0.0f32, full_reach.min(full_cap), full_cap),
-        (
-            true,
-            near_block,
-            BUILDING_BLOCK_RANGE_M.min(block_cap),
-            block_cap,
-        ),
+        (false, 0.0f32, full_reach, full_cap),
+        (true, near_block, BUILDING_BLOCK_RANGE_M, block_cap),
     ];
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
     let tiles = tiles.bypass_change_detection();
@@ -440,15 +448,22 @@ pub(super) fn apply_caps(
                 } else {
                     &mut t.full[k]
                 };
-                let wanted = d > inner && d < outer;
-                let kept = d > inner - SLOT_KEEP_M && d < outer + SLOT_KEEP_M;
+                // The full tier ranks by distance, the block tier by apparent size.
+                let rank = if block {
+                    block_rank(d, b.building.height_m)
+                } else {
+                    d
+                };
+                let wanted = d > inner && d < outer && rank < cap;
+                let kept =
+                    d > inner - SLOT_KEEP_M && d < outer + SLOT_KEEP_M && rank < cap + SLOT_KEEP_M;
                 match *slot {
                     Some(entity) if !kept => {
                         commands.entity(entity).despawn();
                         *slot = None;
                     }
                     Some(entity) => {
-                        let want = if d < cap {
+                        let want = if rank < cap {
                             Visibility::Inherited
                         } else {
                             Visibility::Hidden
@@ -459,7 +474,7 @@ pub(super) fn apply_caps(
                             *v = want;
                         }
                     }
-                    None if wanted => spawns.push((d, *key, k, block)),
+                    None if wanted => spawns.push((rank, *key, k, block)),
                     None => {}
                 }
             }
@@ -502,4 +517,18 @@ pub(super) fn apply_caps(
     state.full_d = full_d;
     state.block_d = block_d;
     state.spawns = spawns;
+}
+
+#[cfg(test)]
+mod cap_tests {
+    use super::*;
+
+    #[test]
+    fn the_block_cap_keeps_far_towers_before_near_houses() {
+        // A 200 m tower 8 km off looks bigger than an 8 m house 1 km off.
+        assert!(block_rank(8_000.0, 200.0) < block_rank(1_000.0, 8.0));
+        // Low buildings rank by distance alone.
+        assert_eq!(block_rank(1_500.0, 6.0), 1_500.0);
+        assert_eq!(block_rank(1_500.0, CAP_HEIGHT_M), 1_500.0);
+    }
 }

@@ -57,7 +57,7 @@ central precinct round its Grand Plaza (the town's houses spread far wider at it
 1050–1200 CE; left by about 1350), and the Lenape (Munsee) villages and landings of Manhattan and
 western Long Island the Dutch records and the place-name studies name, from about 1300 CE (the
 Late Woodland villages) to their sale and abandonment in the 1630s and 1640s. Their areas are
-calls: a hamlet of a few longhouses (Kraft 2001).
+calls: a hamlet of a few longhouses (Kraft 2001). Cusco is the Inca capital's planned core round its paired plazas, from Pachacuti's rebuilding (about 1438) to the Spanish taking of the city (1533); the city's wider districts and the valley's villages are left to the generated sites (owner's request, 2026-12-09).
 
 | Key | Source |
 |---|---|
@@ -66,3 +66,5 @@ calls: a hamlet of a few longhouses (Kraft 2001).
 | `grumet1981` | Grumet, R. S. (1981). *Native American Place Names in New York City*. Museum of the City of New York. |
 | `bolton1922` | Bolton, R. P. (1922). *Indian Paths in the Great Metropolis*. Museum of the American Indian, Heye Foundation. |
 | `sanderson2009` | Sanderson, E. W. (2009). *Mannahatta: A Natural History of New York City*. Abrams. |
+| `worldhistory-cuzco` | [Cuzco](https://www.worldhistory.org/Cuzco/) (World History Encyclopedia: the Inca city's core of some 40 ha, about 40,000 people in the city proper at the conquest) |
+| `dAltroy2015` | D'Altroy, T. N. (2015). *The Incas* (2nd ed.). Wiley-Blackwell. |

@@ -59,13 +59,16 @@ fn digest(f: &Field) -> u64 {
 }
 
 /// The fields the airport grade gave before it moved here (`aviation::grade`, main a540f9b).
+/// Newark 1929 was re-pinned when Central Park (a pad from 1858) joined the landmark table: its
+/// east end lies inside this 32.768 km grid, so the grade now flattens the park's pad too. The
+/// airport's own grade is unchanged (without the park the old digest still holds).
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0xec864c8fd480cd59),
     (1991, 51.4775, -0.4614, 0x5c0d4b690a2e40ea),
     (2026, 51.4775, -0.4614, 0x6c579a6ab8a15140),
     (1991, 22.31355, 114.2055, 0xe7448f7f20a7bb08),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0xcd7147665b5a91e4),
+    (1929, 40.69, -74.17, 0xf532b501eb3f215b),
 ];
 
 #[test]
