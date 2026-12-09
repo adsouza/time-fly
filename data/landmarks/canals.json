@@ -554,6 +554,39 @@
           ]
         }
       ]
+    },
+    {
+      "id": "venice-canals",
+      "name": "Canals of Venice",
+      "reaches": [
+        {
+          "id": "venice-canal-grande",
+          "name": "Grand Canal",
+          "width_m": 50.0,
+          "depth_m": 5.0,
+          "level_m": 0.0,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "a channel of the lagoon",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Venetian_Lagoon (the lagoon formed after the sea's rise, about 6,000 years ago; the Grand Canal follows an old river channel through it)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09 through Overture Maps release 2026-11-18.0: the Canal Grande's centreline (waterway=canal), 4.3 km (packaging/bake_venice.py)",
+                "builder's estimate (to cite): 50 m wide, the mean of the Grand Canal's 30 to 90 m, 5 m deep"
+              ]
+            },
+            {
+              "from": 811,
+              "state": "water",
+              "caption": "Venice's high street since 811",
+              "sources": [
+                "Madden, T. F. (2012). Venice: A New History. Viking. (the doge's seat moved to the Rialto islands in 811, and the city grew along the Grand Canal)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
