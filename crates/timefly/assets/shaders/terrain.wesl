@@ -197,6 +197,18 @@ const TOWN_DISTRICT_M: f32 = 650.0;
 const TOWN_MAIN_STREET_M: f32 = 14.0;
 // The built share at which the roofscape begins and is whole.
 const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
+// Near the camera a city district's own houses stand (city fabric, near band) and the paint
+// lays its streets instead of roofs, giving way to the roofscape over this range (m) from the
+// camera (`settlement::tiles::PAVED_RANGE_M` sends the districts a little past it).
+const TOWN_NEAR_M: vec2<f32> = vec2<f32>(1100.0, 1600.0);
+// The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
+// macadam, lime plaster; and the size (m) of each one's stones.
+const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
+const SURFACE_COBBLES: vec3<f32> = vec3<f32>(0.34, 0.32, 0.29);
+const SURFACE_SETTS: vec3<f32> = vec3<f32>(0.37, 0.36, 0.35);
+const SURFACE_STONE: vec3<f32> = vec3<f32>(0.24, 0.24, 0.25);
+const SURFACE_MACADAM: vec3<f32> = vec3<f32>(0.27, 0.27, 0.26);
+const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
@@ -592,6 +604,11 @@ struct SettlementLand {
     // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
     // no field track crosses it.
     open: f32,
+    // A city district's paved ground (cells.w 3): how much, its street code
+    // (`fabric::Surface::code`) and how far inside its square's edge (m).
+    paved: f32,
+    street_code: u32,
+    paved_inside_m: f32,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -626,7 +643,9 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
         let out = abs(uv) - rect.morph.zw;
         let dist = max(out.x, out.y);
-        if rect.cells.z == 0u {
+        // A plain clearing has no lane (cells.z 0); a district's cells.z is its street code, and
+        // no field's strip width has the bits 3 (a denormal).
+        if rect.cells.z == 0u || rect.cells.w == 3u {
             // A landmark's wide clearing (a precinct) also wanders on the scale of its size,
             // so the desert or grass it leaves has no ruled edge.
             let wide = max(min(rect.morph.z, rect.morph.w) - CLEARING_WIDE_M, 0.0);
@@ -639,7 +658,15 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     * (0.5 + 0.5 * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
                         + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu)));
             }
-            if rect.cells.w == 2u {
+            if rect.cells.w == 3u {
+                // Districts tile the city edge to edge: no wobble, the nearer edge wins.
+                let fade = clearing_fade(dist - CLEARING_FADE_M);
+                if fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m) {
+                    land.paved = fade;
+                    land.street_code = rect.cells.z;
+                    land.paved_inside_m = -dist;
+                }
+            } else if rect.cells.w == 2u {
                 land.verge = max(land.verge, clearing_fade(dist + wobble));
             } else {
                 let fade = clearing_fade(dist + wobble + swing);
@@ -852,6 +879,39 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     colour = mix(mean, colour, blocks_seen);
     colour = mix(colour, STREET, max(street * blocks_seen, main));
     return vec4<f32>(colour, weight);
+}
+
+// A city district's street ground at xz (city fabric, near band): the main streets' surface
+// within half their width of the district's edge, the lanes' elsewhere (`fabric::Surface::code`),
+// each with its stones where the pixel is small enough to see them.
+fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<f32> {
+    let main_m = f32((code >> 8u) & 0xffu);
+    let surface = select((code >> 4u) & 0xfu, code & 0xfu, inside_m < 0.5 * main_m);
+    var colour = SURFACE_EARTH;
+    var stone_m = 0.0;
+    switch surface {
+        case 1u: { colour = SURFACE_COBBLES; stone_m = 0.2; }
+        case 2u: { colour = SURFACE_SETTS; stone_m = 0.25; }
+        case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
+        case 4u: { colour = SURFACE_MACADAM; }
+        case 5u: { colour = SURFACE_PLASTER; }
+        default: {}
+    }
+    // Wear and dirt on the scale of a few metres, whatever the surface.
+    colour *= 0.9 + 0.12 * brush(xz, 6.0, 0x57e7u);
+    if stone_m > 0.0 {
+        let seen = octave_weight(footprint, stone_m);
+        if seen > 0.0 {
+            // Setts run in courses across the street; cobbles and slabs lie as they fall.
+            let course = select(0.0, 0.5, surface == 2u) * floor(xz.y / stone_m);
+            let stone = vec2<i32>(floor(vec2<f32>(xz.x / stone_m + course, xz.y / stone_m)));
+            let f = fract(vec2<f32>(xz.x / stone_m + course, xz.y / stone_m));
+            let joint = 1.0 - smoothstep(0.0, 0.12, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
+            let tone = 0.85 + 0.3 * unit_hash(stone, 0x57e8u);
+            colour = mix(colour, colour * tone * (1.0 - 0.35 * joint), seen);
+        }
+    }
+    return colour;
 }
 
 // How much of a pixel `footprint` metres across, `dist` metres from the centre line of a line
@@ -1547,7 +1607,14 @@ fn paint(
     // clearings, whose houses stand there themselves.
     if lu.z > TOWN_BUILT.x - 0.12 {
         let town = town_at(xz, lu.z, footprint);
-        c = mix(c, town.rgb, town.a * (1.0 - settled) * sea_margin);
+        // Near the camera a city district's houses stand on its streets.
+        let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
+        var town_colour = town.rgb;
+        if near > 0.0 {
+            let ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+            town_colour = mix(town_colour, ground, near);
+        }
+        c = mix(c, town_colour, town.a * (1.0 - settled) * sea_margin);
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));

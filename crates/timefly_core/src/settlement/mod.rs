@@ -13,6 +13,8 @@
 //!   of a neighbouring cell's larger one stands down, so layouts never meet.
 //! - **Chosen skylines** ([`skyline`]): a present-day city drawn on its own street grid from
 //!   today's building heights (Manhattan), one site per district; lattice sites keep off it.
+//! - **Recorded cities' districts** ([`fabric`]): each recorded city's footprint cut into
+//!   districts of houses wall to wall in its style, one site each; lattice sites keep off it.
 //! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
 //!   overlapping regions agree on every footprint. The site's [`Setting`], read from the ground
 //!   where it is placed, lines a lattice site up along the shore or bank of water nearby, the
@@ -31,6 +33,7 @@ pub mod city;
 pub mod contact;
 pub mod coverage;
 pub mod documented;
+pub mod fabric;
 pub mod farms;
 pub mod field;
 pub mod footprint;
@@ -172,6 +175,8 @@ pub enum SiteOrigin {
     Documented(usize),
     /// A district of a chosen skyline ([`skyline`]).
     Skyline(skyline::District),
+    /// A district of a recorded city's fabric ([`fabric`]).
+    Fabric(fabric::District),
 }
 
 /// One settlement.

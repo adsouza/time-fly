@@ -14,6 +14,8 @@
 //!   water); steep ground costs more, and water costs [`WATER_FACTOR`] a cell and is never built
 //!   (the main streets cross a river on bridges, so the city takes both banks). A slow noise
 //!   ([`EDGE_NOISE`]) makes the edge ragged. It stops once it holds the city's area.
+//! - **Documented sites** ([`super::documented`]) standing at the age keep their own layout: a
+//!   recorded city at one of them ([`DOCUMENTED_SAME_M`]) lays no footprint.
 //! - **Planned capitals** of the walled-ward style ([`Style::Wards`]) take a rectangle square to
 //!   the compass instead, [`WARDS_ASPECT`] times wider east to west than north to south, its dry
 //!   cells built.
@@ -50,7 +52,7 @@ pub const CELL_M: f64 = 100.0;
 pub const MAX_CELLS: usize = 10_000;
 /// Footprints are laid before this year (CE); the modern stops will take theirs from GHSL's
 /// built-up surface (plan step 7), and until then keep the land use HYDE gives them.
-pub const FOOTPRINTS_UNTIL_CE: f64 = 1950.0;
+pub const FOOTPRINTS_UNTIL_CE: f64 = crate::landuse::BUILT_HELD_UNTIL_CE;
 /// A cell is water where the drawn surface stands this far (m) over the ground.
 const WET_M: f32 = 0.05;
 /// Ground steeper than this takes houses only at a cost.
@@ -96,6 +98,8 @@ pub struct CityFootprint {
     pub style: Style,
     /// The city's own frame (east and north at its recorded point).
     pub frame: FrameBasis,
+    /// Its seed (from its name and recorded point), for its districts' layouts.
+    pub seed: u32,
     /// Its cells' side (m): [`CELL_M`], or more for the biggest cities ([`cell_m_for`]).
     pub cell_m: f64,
     /// The grid's half-width in cells: cell `(i, j)` (east, south) has its centre at
@@ -398,6 +402,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let centre = render_to_geo(RenderDir(region.center));
     cities_near(cities, centre, reach, age, CITY_FABRIC_MIN_PEOPLE)
         .into_iter()
+        .filter(|(c, _)| !documented_holds(c, age))
         .filter(|(c, _)| {
             region
                 .dir_to_local(geo_to_render(c.centre))
@@ -432,12 +437,29 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
                 people,
                 style,
                 frame,
+                seed: city_seed(city),
                 cell_m,
                 half,
                 cells,
             }
         })
         .collect()
+}
+
+/// How far (m) beyond a documented site's own radius a recorded city's point may lie and still
+/// be that site.
+pub const DOCUMENTED_SAME_M: f64 = 3_000.0;
+
+/// Whether a documented site standing at `age` is `city` (its point within the site's radius
+/// and [`DOCUMENTED_SAME_M`]): the record of its excavated area outranks the population tables'
+/// estimate, so the city keeps its documented layout and lays no footprint (Mohenjo-daro).
+fn documented_holds(city: &RecordedCity, age: YearsBp) -> bool {
+    let here = geo_to_render(city.centre).0.normalize();
+    super::documented::shipped_sites().iter().any(|s| {
+        s.occupied(age)
+            && super::sites::angle_m(here, geo_to_render(s.centre).0.normalize())
+                < s.radius_m() + DOCUMENTED_SAME_M
+    })
 }
 
 /// Lattice sites keep this far (m) off a city's built cells: the city draws its own houses.

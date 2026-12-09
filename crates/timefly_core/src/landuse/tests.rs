@@ -88,6 +88,29 @@ fn interpolates_between_steps() {
 }
 
 #[test]
+fn built_up_holds_the_smaller_step_until_the_footprints_end() {
+    // Steps 1600 and 1900 CE, as shipped: a city that grew in between isn't half built at 1776.
+    let (y1600, y1900) = (YearsBp::of_year(1600), YearsBp::of_year(1900));
+    let mut s = LandUseSteps::new(&[y1600, y1900], DEFAULT_DENSITY_SCALE);
+    assert!(s.insert(y1900, Arc::new(grid(8, [0, 0, 0, 254]))));
+    assert!(s.insert(y1600, Arc::new(grid(8, [0, 254, 0, 0]))));
+    let at = sample(&s, arrival(), centre(1, 3), YearsBp::of_year(1776));
+    assert_eq!(at.built, Some(0.0), "{at:?}");
+    // Other channels still blend.
+    assert!(
+        at.cropland.unwrap() > 0.3 && at.cropland.unwrap() < 0.7,
+        "{at:?}"
+    );
+    // From the year the footprints stop, built-up blends like the rest.
+    let (y1950, y2000) = (YearsBp::of_year(1950), YearsBp::of_year(2000));
+    let mut s = LandUseSteps::new(&[y1950, y2000], DEFAULT_DENSITY_SCALE);
+    assert!(s.insert(y2000, Arc::new(grid(8, [0, 0, 0, 254]))));
+    assert!(s.insert(y1950, Arc::new(grid(8, [0, 0, 0, 0]))));
+    let at = sample(&s, arrival(), centre(1, 3), YearsBp::of_year(1975));
+    assert!((at.built.unwrap() - 0.5).abs() < 1e-6, "{at:?}");
+}
+
+#[test]
 fn a_channel_unknown_in_either_step_is_unknown() {
     let mut old = grid(8, [0, 254, 0, 0]);
     set(&mut old, 1, 3, [255; 4]);

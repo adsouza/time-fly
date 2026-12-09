@@ -33,13 +33,24 @@ fn grid_at(
     raise: u8,
     h: impl Fn(RenderDir) -> f32,
 ) -> RegionGrid {
+    grid_at_age(centre, biome, raise, h, AGE)
+}
+
+/// [`grid_at`] at `age`.
+fn grid_at_age(
+    centre: RenderDir,
+    biome: BiomeClass,
+    raise: u8,
+    h: impl Fn(RenderDir) -> f32,
+    age: YearsBp,
+) -> RegionGrid {
     let spec = RegionSpec {
         inner_res: 129,
         apron_res: 65,
-        ..RegionSpec::new(centre, AGE, 1)
+        ..RegionSpec::new(centre, age, 1)
     };
     let basis = spec.frame().basis();
-    let era = vegetation_era(AGE) as u8;
+    let era = vegetation_era(age) as u8;
     let field = |res: u32, size_m: f64| {
         let n = (res * res) as usize;
         let mut elevation = Vec::with_capacity(n);
@@ -3559,6 +3570,92 @@ fn cusco_is_a_documented_inca_town_in_1526() {
     assert!(!cusco.occupied(YearsBp::of_year(1400)) && !cusco.occupied(YearsBp::of_year(1776)));
     assert_eq!(cusco.tier(), Tier::Town);
     assert_eq!(cusco.culture, "Inca");
+}
+
+/// No plant or boulder grows where the terrain paints a roofscape (a city's footprint or
+/// HYDE's built-up ground), even where the land use clears nothing; thin built shares leave
+/// them be.
+#[test]
+fn plants_keep_off_built_ground() {
+    use crate::region::grid::{LANDUSE_BUILT, encode_landuse_share};
+    let count = |g: &RegionGrid| -> Vec<usize> {
+        let field = PlantField::new(g, LodSettings::region());
+        SizeClass::ALL
+            .iter()
+            .map(|&c| {
+                let s = class_tile_m(c);
+                let n = (256.0 / s) as i32;
+                (0..n)
+                    .flat_map(|k| (0..n).map(move |j| (k, j)))
+                    .map(|(k, j)| {
+                        let t = SiteTile {
+                            min_m: [s * f64::from(k), s * f64::from(j)],
+                            size_m: s,
+                        };
+                        place_tile(&field, c, t).len()
+                    })
+                    .sum()
+            })
+            .collect()
+    };
+    let built = |share: f32| {
+        let mut g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+        for texel in g.inner.landuse_mut().iter_mut() {
+            texel[LANDUSE_BUILT] = encode_landuse_share(Some(share));
+        }
+        g
+    };
+    let open = count(&grid_at(
+        centre(),
+        BiomeClass::TemperateBroadleaf,
+        0,
+        rolling,
+    ));
+    assert!(open[..3].iter().all(|&n| n > 0), "{open:?}");
+    assert_eq!(count(&built(0.15)), open);
+    assert_eq!(count(&built(1.0)), vec![0; SizeClass::ALL.len()]);
+}
+
+/// A recorded city is drawn as its districts' houses (city fabric step 4): London in 1776 on
+/// open ground, its districts' houses about its people's need, no lattice site among them.
+#[test]
+fn a_recorded_city_is_drawn_as_its_districts() {
+    let age = YearsBp(f64::from(crate::deep_time::PRESENT_YEAR_CE) - 1776.0);
+    let london = dir(51.507, -0.128);
+    let g = grid_at_age(london, BiomeClass::TemperateBroadleaf, 0, |_| 20.0, age);
+    let fps = footprint::region_footprints(&g);
+    let fp = fps
+        .iter()
+        .find(|f| f.name == "London")
+        .expect("London's footprint");
+    let land = farmed(400.0);
+    let inp = inputs(&g, &land, &[]);
+    let tile = SiteTile {
+        min_m: [-6_000.0, -6_000.0],
+        size_m: 12_000.0,
+    };
+    let sites = sites_in(&inp, tile);
+    let districts: Vec<&Site> = sites
+        .iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
+        .collect();
+    assert!(districts.len() > 60, "{}", districts.len());
+    let houses: usize = districts.iter().map(|s| layout(s).buildings.len()).sum();
+    let need = fp.people / fabric::PEOPLE_PER_HOUSE;
+    assert!(
+        (0.6 * need..1.3 * need).contains(&(houses as f64)),
+        "{houses} houses for {need}"
+    );
+    for s in sites
+        .iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+    {
+        assert!(
+            !footprint::covers(&fps, s.centre, 0.0),
+            "a lattice site in London at {:?}",
+            local_of(&g, s.centre)
+        );
+    }
 }
 
 /// The later centuries' styles (2026-12-09): China's walled cities after the Song, the Sahel's

@@ -570,6 +570,7 @@ impl SiteScan {
                 tile,
                 inputs.age(),
             ))
+            .chain(super::fabric::sites_in(inputs, &basis, tile))
             .collect();
         let placed: Vec<(DVec3, f64)> = documented
             .iter()
@@ -841,7 +842,7 @@ impl WaterFit {
                 center: site.centre,
             }
             .basis(),
-            keep: matches!(site.origin, SiteOrigin::Skyline(_)),
+            keep: matches!(site.origin, SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_)),
             total: layout.buildings.len(),
             buildings: layout.buildings.into_iter(),
             kept: Vec::new(),
@@ -963,7 +964,9 @@ pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     use super::berths_for;
     use crate::maritime::drawn::DrawnWater;
     use crate::maritime::harbours::{drawn_water_depth, shore};
-    if berths_for(site.tier) == 0 || matches!(site.origin, SiteOrigin::Skyline(_)) {
+    if berths_for(site.tier) == 0
+        || matches!(site.origin, SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_))
+    {
         return;
     }
     let grid = inputs.grid;

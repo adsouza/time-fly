@@ -745,6 +745,10 @@ fn reaching_tiles(
 /// How far (m) from the paint's window centre the Great Wall's verge is cleared of fields
 /// ([`paint_clearings`]).
 pub const WALL_VERGE_RANGE_M: f64 = 4_000.0;
+/// How far (m) from the paint's window centre a city district's paved ground is sent: past the
+/// paint's own fade (`TOWN_NEAR_M` in `terrain.wesl`), where its houses give way to the
+/// roofscape.
+pub const PAVED_RANGE_M: f64 = 2_500.0;
 /// The most wall verge runs handed to the paint (of its 1,024 clearings).
 pub const MAX_WALL_VERGES: usize = 256;
 
@@ -814,6 +818,17 @@ pub(super) fn paint_clearings(
         )
     }));
     let verges = rects.len() - wandering;
+    // The city districts' paved ground, which the paint lays under their houses.
+    let paved: Vec<u32> = signature
+        .1
+        .iter()
+        .flat_map(|k| tiles.shown[k].field.paved().iter())
+        .filter(|(r, _)| (r.centre[0] - centre[0]).hypot(r.centre[1] - centre[1]) < PAVED_RANGE_M)
+        .map(|&(r, code)| {
+            rects.push(r);
+            code
+        })
+        .collect();
     rects.extend(
         signature
             .1
@@ -825,7 +840,7 @@ pub(super) fn paint_clearings(
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();
-    clearings.set_land(rects, wandering, verges, farms, centre);
+    clearings.set_land(rects, wandering, verges, paved, farms, centre);
     *last = Some(signature);
 }
 

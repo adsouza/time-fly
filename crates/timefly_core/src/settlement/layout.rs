@@ -727,6 +727,9 @@ pub fn layout(site: &Site) -> Layout {
     if let super::SiteOrigin::Skyline(d) = site.origin {
         return super::skyline::layout(d, site.centre);
     }
+    if let super::SiteOrigin::Fabric(d) = site.origin {
+        return super::fabric::layout(d, site);
+    }
     if site.tier == Tier::Camp {
         return camp(site);
     }

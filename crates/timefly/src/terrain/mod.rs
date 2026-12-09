@@ -1061,10 +1061,11 @@ fn update_patches(
         }
         if clearings_changed {
             let written = match clearings.as_deref() {
-                Some(c) => clearings::land_slots_with(
+                Some(c) => clearings::land_slots_paved(
                     &c.rects,
                     c.wandering,
                     c.verges,
+                    &c.paved,
                     &c.farms,
                     c.centre_m,
                 ),
