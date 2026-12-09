@@ -444,7 +444,11 @@ pub(super) fn lioness() -> Model {
 pub(super) enum Stance {
     Standing,
     Lying,
-    Rearing { clawing: bool },
+    Rearing {
+        clawing: bool,
+    },
+    /// Lying along a tree's bough, legs and tail hanging (a leopard, [`boughs`]).
+    Draped,
 }
 
 fn stance(s: Animal) -> Stance {
@@ -453,6 +457,11 @@ fn stance(s: Animal) -> Stance {
         Grizzly | Polar => Stance::Rearing { clawing: false },
         _ => Stance::Standing,
     }
+}
+
+/// A leopard draped along a bough, the bough with it ([`boughs`]).
+pub(super) fn draped_leopard() -> Model {
+    quadruped_in(Leopard, true, Stance::Draped)
 }
 
 /// A bear reared up against a tree, clawing at its bark ([`bears`]).
@@ -592,7 +601,8 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         _ => unreachable!(),
     };
     // A lying animal is the standing one lowered onto its belly, its legs folded under it.
-    let lying = stance == Stance::Lying;
+    let lying = matches!(stance, Stance::Lying | Stance::Draped);
+    let draped = stance == Stance::Draped;
     let ground = if lying { h - 0.95 * r } else { 0. };
     let (h, y) = (h - ground, y - ground);
     let (mut body, mut ink, mut trim) =
@@ -873,7 +883,21 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     // A grazer's tail is a part of its own, swishing at the flies; a hunter's lies still.
     let mut tail = Builder::default();
     let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
-    if lying {
+    if draped {
+        // Hanging down beside the bough, the tip curling up.
+        let tip = V::new(-1.02 * l, -0.78, 0.3 * w);
+        cenozoic::curve(
+            &mut body,
+            &[
+                base,
+                V::new(-1.12 * l, -0.08, 0.1 * w),
+                V::new(-1.16 * l, -0.55, 0.22 * w),
+                tip,
+            ],
+            0.048,
+            0.022,
+        );
+    } else if lying {
         // Laid along the ground, curling round toward the hind paws.
         let tip = V::new(-1.42 * l, 0.05, 0.75 * w);
         cenozoic::curve(
@@ -933,7 +957,19 @@ fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
         }
     }
     // Where a lying cat's folded legs, flat on the ground, take their rings and spots.
-    paint_coat(&mut parts, s, coat, if lying { 2.2 * leg } else { h - r });
+    // Where a lying cat's folded legs, flat on the ground or hanging from a bough, take their
+    // rings and spots.
+    let legs_from = if draped {
+        0.02
+    } else if lying {
+        2.2 * leg
+    } else {
+        h - r
+    };
+    paint_coat(&mut parts, s, coat, legs_from);
+    if draped {
+        parts.push((painted(bough(), BARK), Motion::Still));
+    }
     if let Stance::Rearing { clawing } = stance {
         return rear(parts, s, coat, [l, h, r, w, x, y, q, leg], pivot, clawing);
     }
@@ -1177,6 +1213,10 @@ fn finish(
             // The reared bear's legs are drawn after it rears ([`rear`]).
             return model_parts([body, ink, trim].into_iter().zip(colors));
         }
+        Stance::Draped => {
+            draped_legs(&mut body, [l, h, r, w, leg]);
+            return model_parts([body, ink, trim].into_iter().zip(colors));
+        }
         Stance::Lying => {
             lying_legs(&mut body, [l, h, r, w, leg]);
             return model_parts([body, ink, trim].into_iter().zip(colors));
@@ -1233,6 +1273,55 @@ fn lying_legs(body: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
         taper(body, hock, foot, leg * 0.95, leg * 0.8);
         oval(body, foot, V::new(leg * 1.3, leg * 0.62, leg));
     }
+}
+
+/// A cat lying along a bough (its top at y = 0 under the belly, running along X): the haunches
+/// at its flanks, all four legs hanging down either side.
+fn draped_legs(body: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
+    for d in [-1., 1.] {
+        let shoulder = V::new(0.55 * l, h - 0.35 * r, d * 0.5 * w);
+        let elbow = V::new(0.6 * l, 0.02, d * 0.78 * w);
+        let paw = V::new(0.64 * l, -0.4, d * 0.72 * w);
+        taper(body, shoulder, elbow, leg * 1.6, leg);
+        taper(body, elbow, paw, leg, leg * 0.8);
+        oval(body, paw, V::new(leg * 1.1, leg * 1.2, leg));
+        oval(
+            body,
+            V::new(-0.55 * l, 0.62 * r, d * 0.72 * w),
+            V::new(0.42 * l, 0.62 * r, 0.36 * w),
+        );
+        let hock = V::new(-0.72 * l, 0.04, d * 0.86 * w);
+        let foot = V::new(-0.64 * l, -0.38, d * 0.78 * w);
+        taper(body, hock, foot, leg * 0.95, leg * 0.8);
+        oval(body, foot, V::new(leg * 1.1, leg * 1.2, leg));
+    }
+}
+
+/// Bark brown, near the plants' bark (`PLANT_BARK_LINEAR` in sRGB).
+const BARK: [u8; 3] = [93, 79, 66];
+
+/// Where a draped leopard's bough enters its trunk: the trunk's axis stands this far behind
+/// the leopard's origin (m, along −X), and the bough reaches a little past it.
+pub(super) const BOUGH_TRUNK_M: f32 = 1.45;
+
+/// The bough a draped leopard lies along: from inside the trunk out past its head, thinning
+/// and rising a little, with a twig off its far end. Its top passes just under the origin.
+fn bough() -> Builder {
+    let mut b = Builder::default();
+    let root = V::new(-BOUGH_TRUNK_M - 0.15, -0.15, 0.);
+    let mid = V::new(0., -0.1, 0.);
+    let tip = V::new(1.05, -0.04, 0.12);
+    taper(&mut b, root, mid, 0.13, 0.08);
+    taper(&mut b, mid, tip, 0.08, 0.04);
+    taper(&mut b, tip, tip + V::new(0.45, 0.12, 0.25), 0.04, 0.012);
+    taper(
+        &mut b,
+        V::new(0.55, -0.07, 0.06),
+        V::new(0.9, 0.2, -0.35),
+        0.035,
+        0.01,
+    );
+    b
 }
 
 // Use the same planted legs, painted stripes and proportions as the grazing zebra.
