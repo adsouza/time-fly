@@ -52,7 +52,7 @@ pub const CELL_M: f64 = 100.0;
 pub const MAX_CELLS: usize = 10_000;
 /// Footprints are laid before this year (CE); the modern stops will take theirs from GHSL's
 /// built-up surface (plan step 7), and until then keep the land use HYDE gives them.
-pub const FOOTPRINTS_UNTIL_CE: f64 = 1950.0;
+pub const FOOTPRINTS_UNTIL_CE: f64 = crate::landuse::BUILT_HELD_UNTIL_CE;
 /// A cell is water where the drawn surface stands this far (m) over the ground.
 const WET_M: f32 = 0.05;
 /// Ground steeper than this takes houses only at a cost.

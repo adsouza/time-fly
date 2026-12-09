@@ -10,6 +10,10 @@
 //! - **Between steps:** linear in age between the two steps bracketing it. A channel unknown in
 //!   either is unknown. Younger than the youngest step, the youngest stands; older than the oldest
 //!   (HYDE starts at 10,000 BCE), only presence is known.
+//! - **Built-up before [`BUILT_HELD_UNTIL_CE`]:** the smaller of the two steps, not the blend. The
+//!   shipped steps jump 1600 → 1900 → 1950, and a city that grew in between (Boston: 0 → 0.97)
+//!   would read half built for 20 km round at 1776. Before that year the recorded cities'
+//!   footprints draw the cities themselves (`settlement::footprint`).
 //! - **Not loaded:** the shell loads only the steps it needs. A step it hasn't (or couldn't) load
 //!   reads as unknown, so a region there stays natural.
 //! - **Presence** (`inhabited`) always comes from the arrival table, at every age.
@@ -40,6 +44,9 @@ pub const CHANNEL_DENSITY: u8 = 0;
 pub const CHANNEL_CROPLAND: u8 = 1;
 pub const CHANNEL_PASTURE: u8 = 2;
 pub const CHANNEL_BUILT: u8 = 3;
+/// Before this year (CE) the built-up share between two steps is the smaller of them (module
+/// notes); the recorded cities' footprints are laid until the same year.
+pub const BUILT_HELD_UNTIL_CE: f64 = 1950.0;
 
 /// Land use at one place and age. `None` means unknown, never zero.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
@@ -223,9 +230,13 @@ pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample 
         return out;
     };
     let (lat, lon) = geo_to_latlon(geo);
+    let held = age.calendar_year() < BUILT_HELD_UNTIL_CE;
     let read = |channel: u8| -> Option<f32> {
         let a = steps.decode(channel, grid_value(gy, channel, lat, lon)?);
         let b = steps.decode(channel, grid_value(go, channel, lat, lon)?);
+        if channel == CHANNEL_BUILT && held {
+            return Some(a.min(b));
+        }
         Some(a + (b - a) * w as f32)
     };
     out.density_per_km2 = read(CHANNEL_DENSITY);

@@ -643,7 +643,9 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
         let out = abs(uv) - rect.morph.zw;
         let dist = max(out.x, out.y);
-        if rect.cells.z == 0u {
+        // A plain clearing has no lane (cells.z 0); a district's cells.z is its street code, and
+        // no field's strip width has the bits 3 (a denormal).
+        if rect.cells.z == 0u || rect.cells.w == 3u {
             // A landmark's wide clearing (a precinct) also wanders on the scale of its size,
             // so the desert or grass it leaves has no ruled edge.
             let wide = max(min(rect.morph.z, rect.morph.w) - CLEARING_WIDE_M, 0.0);
