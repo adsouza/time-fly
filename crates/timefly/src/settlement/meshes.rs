@@ -1146,8 +1146,10 @@ fn outward(b: &mut Builder, mut corners: Vec<Vec3>, inside: Vec3, part: Part) {
 /// wall of the stretch's thickness whose top runs in teeth: each post's point is a ridge
 /// across the wall.
 fn palisade() -> Mesh {
-    let mut b = Builder::default();
-    b.openings = Openings::None;
+    let mut b = Builder {
+        openings: Openings::None,
+        ..Default::default()
+    };
     let notch = 1.0 - PALISADE_POINT;
     let face = |b: &mut Builder, corners: Vec<Vec3>, out: Vec3| {
         let mid = corners.iter().copied().sum::<Vec3>() / corners.len() as f32;
