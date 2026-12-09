@@ -119,7 +119,9 @@ const SURVEY_RAMP_M: f64 = 600.0;
 /// Keep the synthetic bed below the four-metre surf band beyond the beach.
 const SURVEY_RAMP_DEPTH_M: f64 = 5.0;
 /// Surveyed water over ground from [`SURVEYED_CHANNEL_GROUND_M`] up to this height (m) lowers it
-/// part of the way, all of it at the bottom of the band and none at the top.
+/// part of the way, all of it at the bottom of the band and none at the top. Inside a harbour box
+/// the band starts at the box's higher limit
+/// ([`channel_ground_m`](crate::hydrology::coastmask::channel_ground_m)) and is as wide.
 ///
 /// [`SURVEYED_CHANNEL_GROUND_M`]: crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
 const SURVEY_HILL_M: f64 = 70.0;
@@ -786,7 +788,16 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         *budget -= u32::try_from(used).unwrap_or(u32::MAX).min(*budget);
         *used_any |= used > 0;
         if done {
-            let builder = self.builders[k].take().expect("a builder ran");
+            let mut builder = self.builders[k].take().expect("a builder ran");
+            if hydro.data_lakes {
+                let (field, anomaly) = (self.field, self.spec.sea_level_anomaly_m);
+                builder.end_in_harbours(|d| {
+                    crate::hydrology::coastmask::harbour_water(d)
+                        && field.coast_shift_m(d, anomaly).is_none_or(|shift| {
+                            shift <= crate::hydrology::coastmask::SURVEYED_WATER_DEPTH_M
+                        })
+                });
+            }
             self.rivers[k] = Some(builder.finish());
         }
         done
@@ -1553,7 +1564,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 self.field.coast_shift_m(q, self.sea_level_anomaly_m)
             });
             let surveyed =
-                (correction == Some(true) || below) && h0 < coastmask::SURVEYED_CHANNEL_GROUND_M;
+                (correction == Some(true) || below) && h0 < coastmask::channel_ground_m(q);
             surveyed && water::ocean_near(hydro, q)
         };
         let p = dir.0.normalize();
@@ -1635,7 +1646,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                         && h0 < 0.0
                         && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1))
                     || (hydro.data_lakes
-                        && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
+                        && h0 < crate::hydrology::coastmask::channel_ground_m(dir)
                         && water::surveyed_inlet(hydro, dir)
                         && self.survey_holds(dir)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
@@ -1666,8 +1677,8 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Otherwise all-positive cells are flooded even on hills while neighbouring
             // mixed cells stay dry, cutting a rectangular channel behind the coast.
             let surveyed_water = carved.sea && hydro.data_lakes && self.survey_holds(dir);
-            let surveyed_sea =
-                surveyed_water && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
+            let channel_m = crate::hydrology::coastmask::channel_ground_m(dir);
+            let surveyed_sea = surveyed_water && h0 < channel_m;
             if surveyed_sea {
                 // A wide river may also be a hole in the land polygon. Keep its
                 // carved channel through the estuary; lay down a shallow bed
@@ -1690,19 +1701,22 @@ impl<F: CoarseField> Sampler<'_, F> {
             } else if surveyed_water
                 && carved.lake.is_none()
                 && !hit.is_some_and(|r| r.fade > 0.0)
-                && h0 < SURVEY_HILL_M
+                && h0
+                    < channel_m + SURVEY_HILL_M
+                        - crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
             {
                 // Surveyed water over ground just above what it floods: lowered part of the way,
                 // so the flooding fades out over a band of heights rather than stepping at one.
                 let keep = smoothstep(
-                    crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M,
-                    SURVEY_HILL_M,
+                    channel_m,
+                    channel_m + SURVEY_HILL_M
+                        - crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M,
                     h0,
                 );
                 let lowered = ground.min(survey_bed_m(dir));
                 // Start with the DEM's own gradient. Blending directly from a flat
                 // bed to the full hill over 10 m amplified slopes into cliffs.
-                let rise = h0 - crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
+                let rise = h0 - channel_m;
                 let beach = (lowered + rise).min(ground);
                 ground = beach + (ground - beach) * keep;
                 carved.h = carved.h.min(ground);

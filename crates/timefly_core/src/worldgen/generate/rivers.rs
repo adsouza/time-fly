@@ -2351,6 +2351,51 @@ impl<'a> RiverBuilder<'a> {
     }
 
     /// The refined rivers. Debug builds check that [`step`](Self::step) returned `true`.
+    /// Ends every river at its first sub-point in a harbour's tidal water (`water`: inside a
+    /// harbour box, OpenStreetMap's shore holds water there this era; the coast mask's
+    /// `harbour_water`), and draws nothing of the rivers downstream of it. That
+    /// water is the river's own estuary, drawn by the survey to within tens of metres; the
+    /// pass's course runs on beside it, from lattice nodes 10 km apart, and drew a second
+    /// Thames through London, 120 m off Tower Bridge and 2 km off Westminster (2026-12-09).
+    /// Call once the rivers are done; a pure function of the era's rivers and `water`, so every
+    /// region of an era agrees.
+    pub fn end_in_harbours(&mut self, water: impl Fn(RenderDir) -> bool) {
+        debug_assert!(self.phase == Phase::Done, "the rivers are not finished");
+        let nodes = self.hydro.rivers.nodes();
+        let mut ended: Vec<u32> = Vec::new();
+        for seg in &mut self.out {
+            let first = seg.first as usize;
+            let wet =
+                (0..seg.count as usize).find(|&j| water(RenderDir(self.subpoints[first + j].dir)));
+            if let Some(j) = wet {
+                seg.drawn = seg.drawn.min(j as u32);
+                seg.multi_join = false;
+                ended.push(seg.river);
+            }
+        }
+        if ended.is_empty() {
+            return;
+        }
+        // Every river below an ended one: its water is the harbour's already.
+        let mut below: Vec<u32> = Vec::new();
+        for &r in &ended {
+            let mut at = r;
+            while let Down::River(d) = nodes[at as usize].down {
+                if below.contains(&d) {
+                    break;
+                }
+                below.push(d);
+                at = d;
+            }
+        }
+        for seg in &mut self.out {
+            if below.contains(&seg.river) {
+                seg.drawn = 0;
+                seg.multi_join = false;
+            }
+        }
+    }
+
     pub fn finish(self) -> RegionRivers {
         debug_assert!(self.phase == Phase::Done, "the rivers are not finished");
         RegionRivers::new(self.basis, self.subpoint_m, self.subpoints, self.out)
