@@ -216,6 +216,19 @@ impl Probe<'_> {
     }
 }
 
+/// Whether the drawn surface stands over the ground at `dir` in `grid`, as a footprint reads
+/// water; `None` outside its fields.
+pub(super) fn wet_at(grid: &RegionGrid, dir: RenderDir) -> Option<bool> {
+    let probe = Probe {
+        grid,
+        region: grid.spec.frame().basis(),
+        city: grid.spec.frame().basis(),
+        half_extent_m: grid.apron.size_m / 2.0,
+    };
+    let (rx, rz) = probe.region.dir_to_local(dir)?;
+    (rx.abs() < probe.half_extent_m && rz.abs() < probe.half_extent_m).then(|| probe.wet_at(rx, rz))
+}
+
 /// A smooth noise in `[-1, 1]` at city-frame `(x, z)`: bilinear between hashed lattice values.
 fn edge_noise(seed: u32, x: f64, z: f64) -> f64 {
     let (u, v) = (x / EDGE_NOISE_CELL_M, z / EDGE_NOISE_CELL_M);
@@ -394,7 +407,6 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let age: YearsBp = spec.snapshot;
     let region = spec.frame().basis();
     let inner_half = grid.inner.size_m / 2.0;
-    let half_extent_m = grid.apron.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
     if age.calendar_year() >= FOOTPRINTS_UNTIL_CE {
         return Vec::new();
@@ -408,42 +420,52 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
                 .dir_to_local(geo_to_render(c.centre))
                 .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
         })
-        .map(|(city, people)| {
-            let style = style_at(city.centre, age, Tier::Town);
-            let hectares = people / density_per_ha(style);
-            let cell_m = cell_m_for(hectares);
-            let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
-            let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
-            let half =
-                ((radius_m * 2.5 / cell_m).ceil() as u32 + 4).min((MAX_REACH_M / cell_m) as u32);
-            let frame = RegionFrame {
-                center: geo_to_render(city.centre),
-            }
-            .basis();
-            let probe = Probe {
-                grid,
-                region,
-                city: frame,
-                half_extent_m,
-            };
-            let ground = |x: f64, z: f64| probe.ground(x, z);
-            let cells = if style == Style::Wards {
-                rectangle(cell_m, half, wanted, ground)
-            } else {
-                grow(cell_m, half, wanted, city_seed(city), ground)
-            };
-            CityFootprint {
-                name: city.name.clone(),
-                people,
-                style,
-                frame,
-                seed: city_seed(city),
-                cell_m,
-                half,
-                cells,
-            }
-        })
+        .map(|(city, people)| footprint_of(grid, city, people, age))
         .collect()
+}
+
+/// The footprint `city` of `people` lays at `age` over `grid`'s drawn ground ([`footprints`]),
+/// whatever the region's own age: a city wall's outline is the city it enclosed when built.
+pub fn footprint_of(
+    grid: &RegionGrid,
+    city: &RecordedCity,
+    people: f64,
+    age: YearsBp,
+) -> CityFootprint {
+    let region = grid.spec.frame().basis();
+    let half_extent_m = grid.apron.size_m / 2.0;
+    let style = style_at(city.centre, age, Tier::Town);
+    let hectares = people / density_per_ha(style);
+    let cell_m = cell_m_for(hectares);
+    let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
+    let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
+    let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4).min((MAX_REACH_M / cell_m) as u32);
+    let frame = RegionFrame {
+        center: geo_to_render(city.centre),
+    }
+    .basis();
+    let probe = Probe {
+        grid,
+        region,
+        city: frame,
+        half_extent_m,
+    };
+    let ground = |x: f64, z: f64| probe.ground(x, z);
+    let cells = if style == Style::Wards {
+        rectangle(cell_m, half, wanted, ground)
+    } else {
+        grow(cell_m, half, wanted, city_seed(city), ground)
+    };
+    CityFootprint {
+        name: city.name.clone(),
+        people,
+        style,
+        frame,
+        seed: city_seed(city),
+        cell_m,
+        half,
+        cells,
+    }
 }
 
 /// How far (m) beyond a documented site's own radius a recorded city's point may lie and still
@@ -468,12 +490,12 @@ pub const CITY_CLEARANCE_M: f64 = 300.0;
 /// Regions whose footprints [`region_footprints`] keeps.
 const KEPT_REGIONS: usize = 4;
 
-type RegionKey = ([u64; 3], u64, u32, u32, u64);
+pub(super) type RegionKey = ([u64; 3], u64, u32, u32, u64);
 
 /// A region's key: its frame, age, resolution and seed, and a digest of its drawn ground and
 /// water (every 97th inner texel), so two grids of one spec but different ground (a test's)
 /// never share footprints.
-fn region_key(grid: &RegionGrid) -> RegionKey {
+pub(super) fn region_key(grid: &RegionGrid) -> RegionKey {
     let c = grid.spec.frame().basis().center;
     let f = &grid.inner;
     let digest = f

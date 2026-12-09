@@ -24,6 +24,13 @@ use super::models::{Lod, Model};
 
 /// Metres between towers along a masonry section (Jinshanling: 67 towers in 10.5 km).
 pub const TOWER_SPACING_M: f64 = 160.0;
+/// Half a Chinese city wall's foot (m): Beijing's Inner City wall was 15–20 m thick at the
+/// foot, 12–15 m at the top.
+const RAMPART_BASE_HALF_M: f64 = 7.5;
+/// Half a city wall's bastion (m), the solid *mamian* jutting from the wall every
+/// [`TOWER_SPACING_M`] or so.
+const BASTION_HALF_M: f64 = 10.0;
+
 /// How far below the lowest ground across the wall its base is sunk (m).
 const SINK_M: f64 = 1.5;
 /// Far tier fins sink deeper, under the coarser terrain LODs' relief.
@@ -108,6 +115,29 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
         (Build::Earth, Condition::Ruin) => earth(1.6, 3.5, 0.6, LOESS_WORN),
         (Build::Trench, Condition::Ruin) => earth(0.9, 4.0, 1.2, LOESS_WORN),
         (Build::Trench, _) => earth(2.4, 5.0, 1.5, LOESS),
+        (Build::Rampart, condition) => {
+            let (height, outer, merlons, share, body) = match condition {
+                Condition::Standing | Condition::Restored => (12.0, 1.8, true, 1.0, BRICK),
+                Condition::Worn => (11.0, 1.2, false, 0.6, WEATHERED),
+                Condition::Ruin => (6.0, 0.0, false, 0.0, LOESS_WORN),
+            };
+            Profile {
+                height,
+                base_half: RAMPART_BASE_HALF_M,
+                top_half: 6.0,
+                outer,
+                merlons,
+                inner: if outer > 0.0 { 1.0 } else { 0.0 },
+                parapet_share: share,
+                ragged: condition == Condition::Ruin,
+                body,
+                top: if condition == Condition::Ruin {
+                    body
+                } else {
+                    PAVING
+                },
+            }
+        }
     }
 }
 
@@ -651,7 +681,7 @@ pub fn piece_model(
     *model.part(prof.body) = body_b;
     if lod != Lod::Far {
         *model.part(prof.top) = top_b;
-        if piece.build == Build::Masonry {
+        if matches!(piece.build, Build::Masonry | Build::Rampart) {
             let full = lod == Lod::Full;
             let mut par = crate::geometry::Builder::default();
             parapet(
@@ -683,9 +713,10 @@ pub fn piece_model(
         ditch(&s, &prof, side, lod, origin, ground, model.part(DITCH));
     }
     let mut boxes = Vec::new();
-    if piece.build == Build::Masonry {
+    if matches!(piece.build, Build::Masonry | Build::Rampart) {
         for (along, p, t, g, base) in tower_sites(&s) {
             let (hollow, half, height) = match piece.look.condition {
+                _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
                 _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),
                 Condition::Standing | Condition::Restored => (true, 5.0, prof.height + 5.0),
                 Condition::Worn => (true, 5.0, prof.height + 3.4),

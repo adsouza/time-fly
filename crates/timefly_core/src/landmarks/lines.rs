@@ -36,10 +36,13 @@ pub enum Era {
     Sui,
     Jin,
     Ming,
+    /// A recorded city's own wall (`settlement::walls`): laid per region from the city's
+    /// footprint, standing while the city kept it, never in the baked file.
+    City,
 }
 
 impl Era {
-    pub const ALL: [Era; 8] = [
+    pub const ALL: [Era; 9] = [
         Era::WarringStates,
         Era::Qin,
         Era::Han,
@@ -48,6 +51,7 @@ impl Era {
         Era::Sui,
         Era::Jin,
         Era::Ming,
+        Era::City,
     ];
 
     fn from_u8(v: u8) -> Option<Era> {
@@ -66,6 +70,8 @@ impl Era {
             Era::Sui => 585,
             Era::Jin => 1123,
             Era::Ming => 1474,
+            // A city wall always carries its own year.
+            Era::City => 1000,
         }
     }
 
@@ -80,6 +86,7 @@ impl Era {
             Era::Sui => "Sui",
             Era::Jin => "Jin",
             Era::Ming => "Ming",
+            Era::City => "City",
         }
     }
 }
@@ -93,11 +100,14 @@ pub enum Build {
     Earth,
     /// A ditch with its bank (the Jin border trenches).
     Trench,
+    /// A Chinese city wall: rammed earth faced in brick, about 12 m high and 15 m thick at
+    /// the foot, crenellated, with solid bastions (the Ming walls of Beijing and Xi'an).
+    Rampart,
 }
 
 impl Build {
     fn from_u8(v: u8) -> Option<Build> {
-        [Build::Masonry, Build::Earth, Build::Trench]
+        [Build::Masonry, Build::Earth, Build::Trench, Build::Rampart]
             .get(usize::from(v))
             .copied()
     }
@@ -175,7 +185,7 @@ pub const RESTORATIONS: &[Restoration] = &[
 /// The year a [`Build`] of a section built in `built` turns worn, and a ruin.
 fn decay_years(build: Build, built: i32) -> (i32, i32) {
     match build {
-        Build::Masonry => (1700.max(built + 150), 1900.max(built + 300)),
+        Build::Masonry | Build::Rampart => (1700.max(built + 150), 1900.max(built + 300)),
         Build::Earth => (built + 150, built + 600),
         Build::Trench => (1234.max(built), 1234.max(built)),
     }
@@ -217,6 +227,14 @@ pub const HOLLOW_TOWERS_YEAR: i32 = 1569;
 pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
     if year < section.built {
         return None;
+    }
+    // A city's wall is laid only while the city keeps it (`settlement::walls`).
+    if section.era == Era::City {
+        return Some(Look {
+            condition: Condition::Standing,
+            towers: false,
+            caption: "city wall".to_owned(),
+        });
     }
     let (worn, ruin) = decay_years(section.build, section.built);
     let mut condition = if year >= ruin {
@@ -460,6 +478,7 @@ impl Sections {
                 Build::Masonry => 0,
                 Build::Earth => 1,
                 Build::Trench => 2,
+                Build::Rampart => 3,
             });
             out.extend((s.built.clamp(-32768, 32767) as i16).to_le_bytes());
             out.extend((s.points.len() as u32).to_le_bytes());

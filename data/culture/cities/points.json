@@ -7,6 +7,7 @@
   {"name": "Hamilton", "country": "Canada", "from": [43.25, 79.866], "to": [43.2557, -79.8711], "why": "Longitude lost its minus sign (the point fell in Kazakhstan)."},
   {"name": "Jilin", "country": "China", "from": [43.89654, 125.32599], "to": [43.8378, 126.5494], "why": "The point is Changchun's (the province's capital); Jilin city stands 98 km east on the Songhua."},
   {"name": "Lagos", "country": "Nigeria", "from": [6.52438, 3.37921], "to": [6.4541, 3.3947], "why": "Mainland Yaba; the town of 1900 (38,000) was Lagos Island."},
+  {"name": "London", "country": "United Kingdom", "from": [51.51121, -0.11983], "to": [51.5133, -0.089], "why": "At Charing Cross, by Westminster; the walled City of London, where the city grew from Roman Londinium, centres on Bank, 2 km east."},
   {"name": "Minneapolis", "country": "United States of America", "from": [39.12194, -93.26501], "to": [44.9778, -93.265], "why": "650 km south in Missouri; Minneapolis stands at St Anthony Falls on the Mississippi."},
   {"name": "Mirzapur", "country": "India", "from": [24.10287, 82.56443], "to": [25.146, 82.569], "why": "116 km south in the Kaimur hills; Mirzapur is the river port on the Ganges."},
   {"name": "Montevideo", "country": "Uraguay", "from": [-34.81731, -56.15887], "to": [-34.906, -56.199], "why": "10 km inland; the city grew from the Ciudad Vieja on its bay."},
@@ -15,5 +16,6 @@
   {"name": "Rostov-on-Don", "country": "Russian Federation", "from": [47.2333, 39.41394], "to": [47.2357, 39.7015], "why": "22 km west in the Don delta's marshes."},
   {"name": "Stoke", "country": "United Kingdom", "from": [53.25, -2.86667], "to": [53.0027, -2.1794], "why": "Near Chester; the Potteries town (Stoke-on-Trent) is 54 km south-east."},
   {"name": "Sverdlovs'k", "country": "Ukraine", "from": [48.08455, 39.65163], "to": [56.83333, 60.6], "into": "Yekaterinburg", "why": "The small Ukrainian town of that name; the figures (1,345,000 in 1975) are Sverdlovsk, now Yekaterinburg, in the Urals, which the table also lists under that name (1900)."},
-  {"name": "Toledo", "country": "United States of America", "from": [41.57102, -83.96689], "to": [41.6528, -83.5379], "why": "35 km west in farmland; Toledo stands on the Maumee at Lake Erie."}
+  {"name": "Toledo", "country": "United States of America", "from": [41.57102, -83.96689], "to": [41.6528, -83.5379], "why": "35 km west in farmland; Toledo stands on the Maumee at Lake Erie."},
+  {"name": "Xian", "country": "China", "from": [34.34148, 108.9404], "to": [34.261, 108.9423], "why": "On the ruins of Han Chang'an, 9 km north; Sui and Tang Chang'an and the Ming walled city centre on the Bell Tower."}
 ]}

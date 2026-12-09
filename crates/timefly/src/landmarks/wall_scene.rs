@@ -273,8 +273,11 @@ pub(super) fn sync(
         s.clear(&mut commands);
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
+            // The Great Wall, then the region's city walls (`settlement::walls`).
+            let city_walls = timefly_core::settlement::walls::region_walls(&v.grid);
             for (i, piece) in lines::for_region(sections, &v.grid.spec)
                 .into_iter()
+                .chain(lines::for_region(&city_walls, &v.grid.spec))
                 .enumerate()
             {
                 let Some(&first) = piece.points.first() else {

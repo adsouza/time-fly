@@ -5,7 +5,7 @@
 //! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
 //! ground within their clearance of the centre line, water strips excepted. A landmark reserves
 //! its cleared ground (its footprint unless the entry clears less) and [`LANDMARK_MARGIN_M`]
-//! round it; a wall piece (the Great Wall), the ground within [`WALL_RESERVE_M`] of its course.
+//! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course.
 
 use crate::aviation::{self, Strip};
 use crate::landmarks::lines::{self, Piece, Sections};
@@ -22,6 +22,17 @@ pub const LANDMARK_MARGIN_M: f64 = 2.0;
 /// How far (m) from a wall's course no plant or house stands: half the widest base (a tower's
 /// 5 m) and a few metres more.
 pub const WALL_RESERVE_M: f64 = 8.0;
+/// [`WALL_RESERVE_M`] for a Chinese city wall ([`lines::Build::Rampart`]): half its 15 m foot
+/// and its bastions' 10 m, and a few metres more.
+pub const RAMPART_RESERVE_M: f64 = 13.0;
+
+/// How far (m) from the course of a wall of `build` no plant or house stands.
+pub fn wall_reserve_m(build: lines::Build) -> f64 {
+    match build {
+        lines::Build::Rampart => RAMPART_RESERVE_M,
+        _ => WALL_RESERVE_M,
+    }
+}
 /// The bucket side (m).
 const BUCKET_M: f64 = 500.0;
 
@@ -45,7 +56,7 @@ impl Work {
         match self {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.in_clearing(p, LANDMARK_MARGIN_M + margin),
-            Work::Wall(w) => w.distance(p) < WALL_RESERVE_M + margin,
+            Work::Wall(w) => w.distance(p) < wall_reserve_m(w.build) + margin,
             Work::Open(a) => {
                 let d = p - a.centre;
                 d.dot(a.axis).abs() <= a.half.x + margin
@@ -75,7 +86,7 @@ impl Work {
                     None => (lo, hi),
                 }
             }
-            Work::Wall(w) => w.bounds(WALL_RESERVE_M),
+            Work::Wall(w) => w.bounds(wall_reserve_m(w.build)),
             Work::Open(a) => {
                 let r = DVec2::splat(a.half.length());
                 (a.centre - r, a.centre + r)
@@ -113,15 +124,17 @@ fn bucket(p: DVec2) -> (i64, i64) {
 impl Works {
     /// The works of the region at its age: its airport strips and its landmarks.
     pub fn for_region(spec: &RegionSpec) -> Works {
-        Works::for_region_with(spec, None)
+        Works::for_region_with(spec, &[])
     }
 
-    /// [`Works::for_region`] with the pieces of `walls` (the Great Wall, which the shell loads
-    /// as a separate asset) standing in the region.
-    pub fn for_region_with(spec: &RegionSpec, walls: Option<&Sections>) -> Works {
-        let pieces = walls
-            .map(|w| lines::for_region(w, spec))
-            .unwrap_or_default();
+    /// [`Works::for_region`] with the pieces of `walls` standing in the region: the Great Wall,
+    /// which the shell loads as a separate asset, and the region's city walls
+    /// (`settlement::walls`).
+    pub fn for_region_with(spec: &RegionSpec, walls: &[&Sections]) -> Works {
+        let pieces: Vec<Piece> = walls
+            .iter()
+            .flat_map(|w| lines::for_region(w, spec))
+            .collect();
         Works::of(
             aviation::strips(spec)
                 .into_iter()
@@ -294,7 +307,7 @@ mod tests {
                 .collect(),
         }]);
         let s = spec(2026, 40.35, 116.0);
-        let works = Works::for_region_with(&s, Some(&walls));
+        let works = Works::for_region_with(&s, &[&walls]);
         let piece = works
             .works()
             .iter()
@@ -315,7 +328,7 @@ mod tests {
             Works::for_region(&s).landmarks().count()
         );
         // Before it was built, nothing.
-        let early = Works::for_region_with(&spec(1400, 40.35, 116.0), Some(&walls));
+        let early = Works::for_region_with(&spec(1400, 40.35, 116.0), &[&walls]);
         assert!(!early.reserved(on.x, on.y));
     }
 
