@@ -355,6 +355,33 @@ impl Skyline {
         let [[u0, u1], [v0, v1]] = self.district_bounds(ij);
         self.dir((u0 + u1) / 2.0, (v0 + v1) / 2.0)
     }
+
+    /// District `ij`'s cleared ground in the plan's frame, `[[u0, u1], [v0, v1]]` ([`clearing`]):
+    /// its buildings' extent grown by [`CLEARED_REACH_M`], kept to the district but never
+    /// inside the buildings (a block may run a little past the district's edge). `None`
+    /// without buildings.
+    pub fn cleared(&self, ij: [i32; 2]) -> Option<[[f64; 2]; 2]> {
+        let mut lo = [f64::INFINITY; 2];
+        let mut hi = [f64::NEG_INFINITY; 2];
+        for block in self.blocks(ij) {
+            for b in self.block_buildings(&block) {
+                for k in 0..2 {
+                    lo[k] = lo[k].min(b.centre[k] - b.half[k]);
+                    hi[k] = hi[k].max(b.centre[k] + b.half[k]);
+                }
+            }
+        }
+        if lo[0] > hi[0] {
+            return None;
+        }
+        let bounds = self.district_bounds(ij);
+        Some([0, 1].map(|k| {
+            [
+                (lo[k] - CLEARED_REACH_M).max(bounds[k][0]).min(lo[k]),
+                (hi[k] + CLEARED_REACH_M).min(bounds[k][1]).max(hi[k]),
+            ]
+        }))
+    }
 }
 
 /// A building of a block in the plan's frame.
@@ -616,6 +643,31 @@ pub fn sites_in(kits: &Kits, basis: &FrameBasis, tile: TileRect, age: YearsBp) -
     out
 }
 
+/// How far (m) a district's cleared ground reaches past its outermost buildings, within the
+/// district: across the streets and avenues between them and the district's edge, so the
+/// paint's roofscape of the land use's built share never shows between districts or beside
+/// the open ground (the brown wedges along Central Park, Tony 2026-12-09).
+pub const CLEARED_REACH_M: f64 = 60.0;
+
+/// District `d`'s cleared ground in its site's own tangent frame (as [`layout`]): its
+/// buildings' extent in the plan's frame grown by [`CLEARED_REACH_M`] but kept to the district,
+/// so neighbouring districts and the open ground meet edge to edge, turned with the grid (an
+/// extent squared to north would leave a wedge at every district's edge along the park).
+/// `None` for a district without buildings.
+pub fn clearing(d: District, centre: RenderDir) -> Option<OrientedRect> {
+    let s = shipped().get(usize::from(d.plan))?;
+    let [[ua, ub], [va, vb]] = s.cleared(d.ij)?;
+    let (uc, vc) = ((ua + ub) / 2.0, (va + vb) / 2.0);
+    let local = RegionFrame { center: centre }.basis();
+    let c = local.dir_to_local(s.dir(uc, vc))?;
+    let e = local.dir_to_local(s.dir(uc + 10.0, vc))?;
+    Some(OrientedRect {
+        centre: [c.0, c.1],
+        half: [(ub - ua) / 2.0, (vb - va) / 2.0],
+        yaw: (-(e.1 - c.1)).atan2(e.0 - c.0),
+    })
+}
+
 /// District `d`'s layout in its site's own tangent frame (metres east and south of `centre`).
 pub fn layout(d: District, centre: RenderDir) -> Layout {
     let Some(s) = shipped().get(usize::from(d.plan)) else {
@@ -809,6 +861,40 @@ mod tests {
         };
         assert!(inside(lawn) && !inside(fifth));
         assert!(open_ground(&basis, YearsBp::of_year(1850)).is_empty());
+    }
+
+    #[test]
+    fn the_built_districts_clear_their_ground_up_to_central_park() {
+        // Along Fifth Avenue and Central Park West, from 60th to 109th Street, every point
+        // between the park and the first buildings is a district's cleared ground or the park:
+        // no wedge of the land use's roofscape shows between them.
+        let s = manhattan();
+        let cleared: Vec<_> = s
+            .districts()
+            .iter()
+            .filter_map(|&ij| s.cleared(ij))
+            .collect();
+        let [[pu0, pu1], [pv0, pv1]] = [[-845.0, -15.0], [10.0, 4110.0]];
+        let inside = |u: f64, v: f64| {
+            (pu0..=pu1).contains(&u) && (pv0..=pv1).contains(&v)
+                || cleared
+                    .iter()
+                    .any(|[a, b]| (a[0]..=a[1]).contains(&u) && (b[0]..=b[1]).contains(&v))
+        };
+        let mut v = pv0 + 90.0;
+        while v < pv1 - 90.0 {
+            for u in [
+                pu1 + 1.0,
+                pu1 + 20.0,
+                pu1 + 40.0,
+                pu0 - 1.0,
+                pu0 - 20.0,
+                pu0 - 40.0,
+            ] {
+                assert!(inside(u, v), "({u}, {v}) uncleared beside the park");
+            }
+            v += 10.0;
+        }
     }
 
     #[test]
