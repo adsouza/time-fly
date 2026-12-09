@@ -137,7 +137,7 @@ struct Bridge {
     shift: f32,
 }
 
-fn pair(params: &Map<String, Value>, key: &str) -> Option<[f32; 2]> {
+pub(super) fn pair(params: &Map<String, Value>, key: &str) -> Option<[f32; 2]> {
     let a = params.get(key)?.as_array()?;
     match a.as_slice() {
         [x, y] => Some([x.as_f64()? as f32, y.as_f64()? as f32]),
@@ -145,7 +145,7 @@ fn pair(params: &Map<String, Value>, key: &str) -> Option<[f32; 2]> {
     }
 }
 
-fn list(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
+pub(super) fn list(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
     params
         .get(key)?
         .as_array()?
@@ -370,14 +370,14 @@ impl Bridge {
 }
 
 /// Samples from `a` to `b` at most `step` apart, both ends included.
-fn samples(a: f32, b: f32, step: f32) -> Vec<f32> {
+pub(super) fn samples(a: f32, b: f32, step: f32) -> Vec<f32> {
     let n = ((b - a) / step).ceil().max(1.0) as usize;
     (0..=n).map(|i| a + (b - a) * i as f32 / n as f32).collect()
 }
 
 /// A ribbon along `xs` between `top(x)` and `bottom(x)`, `half` either side of `z0` across:
 /// its top, underside, sides and end caps.
-fn ribbon(
+pub(super) fn ribbon(
     b: &mut Builder,
     xs: &[f32],
     z0: f32,

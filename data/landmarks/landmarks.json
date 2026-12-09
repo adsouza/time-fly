@@ -2422,6 +2422,308 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sydney-harbour-bridge",
+      "rank": 14,
+      "group": "sydney-harbour",
+      "name": "Sydney Harbour Bridge",
+      "category": "bridge",
+      "anchor": [
+        -33.852411,
+        151.210597
+      ],
+      "yaw_deg": 27.5,
+      "footprint": {
+        "rect": [
+          1149.0,
+          52.0
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 0.0,
+            "deck": false,
+            "approaches": "piers",
+            "pylons_built": 0.0
+          },
+          "caption": "being built since 1923",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 0.5,
+            "deck": false,
+            "pylons_built": 0.3
+          },
+          "caption": "half-arches reaching out since 1928",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 1.0,
+            "deck": false,
+            "pylons_built": 0.6
+          },
+          "caption": "arch closed 1930, deck being hung",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ]
+          },
+          "caption": "opened 1932",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "road"
+            ]
+          },
+          "caption": "opened 1932, tram tracks paved for traffic 1958",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        }
+      ]
     }
   ]
 }
