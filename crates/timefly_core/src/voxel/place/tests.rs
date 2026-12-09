@@ -336,3 +336,117 @@ fn features_near_finds_every_feature_over_a_tile() {
         }
     }
 }
+
+/// Spec §15 (M5 Task 22): overlapping regions place the same rock. Two regions 2 km apart, both
+/// over the same cliffed coast and slopes (heights given in the era frame through A's frame),
+/// list the same cells' features where both hold them, at the same place, size and (to the
+/// grids' interpolation) height. As with plants (`overlapping_regions_grow_the_same_plants`),
+/// the two regions' texel lattices never coincide, so a cell on a rule's edge (a keep value
+/// between the two regions' probabilities, a cliff just at [`CLIFF_MIN_M`]) may go either way;
+/// such cells stay a small share.
+#[test]
+fn overlapping_regions_place_the_same_rock() {
+    use crate::region::frame::RegionFrame;
+    let a = Ground::default().centre;
+    let fa = RegionFrame { center: a };
+    let b = fa.local_to_dir(2_000.0, 0.0);
+    let fb = RegionFrame { center: b };
+    // A cliffed coast along x = −50 in A's frame, with a rocky ridge rising inland.
+    let ground = move |x: f64, z: f64| coast(60.0)(x, z) + (0.08 * (x - 400.0).max(0.0)) as f32;
+    let ga = grid(&Ground::default(), ground);
+    let gb = grid(
+        &Ground {
+            centre: b,
+            ..Ground::default()
+        },
+        |x, z| {
+            let (xa, za) = fa.dir_to_local(fb.local_to_dir(x, z)).unwrap();
+            ground(xa, za)
+        },
+    );
+    let in_a = place(&ga, tile(-1_600.0, -1_600.0, 3_200.0));
+    let in_b = place(&gb, tile(-3_600.0, -1_600.0, 3_200.0));
+    let inner = |x: f64, z: f64| x.abs() < 1_200.0 && z.abs() < 1_200.0;
+    let from_a: Vec<&RockFeature> = in_a
+        .iter()
+        .filter(|f| inner(f.seat_m.x, f.seat_m.z))
+        .collect();
+    let from_b: Vec<(RockFeature, f64, f64)> = in_b
+        .iter()
+        .map(|f| {
+            let (x, z) = fa
+                .dir_to_local(fb.local_to_dir(f.seat_m.x, f.seat_m.z))
+                .unwrap();
+            (*f, x, z)
+        })
+        .filter(|(_, x, z)| inner(*x, *z))
+        .collect();
+    assert!(from_a.len() >= 5, "{} features to compare", from_a.len());
+    let ka = keys(&from_a.iter().map(|f| **f).collect::<Vec<_>>());
+    let kb = keys(&from_b.iter().map(|(f, _, _)| *f).collect::<Vec<_>>());
+    let differ = ka.symmetric_difference(&kb).count();
+    let all = ka.union(&kb).count();
+    assert!(
+        differ * 5 <= all,
+        "{differ} of {all} cells differ: only in A {:?}, only in B {:?}",
+        ka.difference(&kb).collect::<Vec<_>>(),
+        kb.difference(&ka).collect::<Vec<_>>()
+    );
+    let mut shared = 0;
+    for f in &from_a {
+        let Some((g, x, z)) = from_b
+            .iter()
+            .find(|(g, _, _)| (g.kind, g.seed) == (f.kind, f.seed))
+        else {
+            continue;
+        };
+        shared += 1;
+        let (dx, dz) = (x - f.seat_m.x, z - f.seat_m.z);
+        assert!(
+            dx.hypot(dz) < 0.05,
+            "{:?} {} moved {dx}, {dz}",
+            f.kind,
+            f.seed
+        );
+        // A stack or a tower is seated on the lowest drawn ground under it, which each region
+        // reads from its own texels, and its height reaches from there to a top fixed by its
+        // cell: the top agrees and only the buried foot differs. Arches, overhangs and ledges
+        // sit on the drawn ground, so they differ by as much as the two regions' ground does
+        // round them (ruling R1). Every other size agrees.
+        let tall = matches!(f.kind, RockKind::SeaStack | RockKind::KarstTower);
+        let top = |r: &RockFeature| r.seat_m.y + if tall { f64::from(r.dims[2]) } else { 0.0 };
+        let mut gap: f64 = 0.0;
+        for i in -2..=2 {
+            for j in -2..=2 {
+                let (px, pz) = (
+                    f.seat_m.x + 20.0 * f64::from(i),
+                    f.seat_m.z + 20.0 * f64::from(j),
+                );
+                let (qx, qz) = fb.dir_to_local(fa.local_to_dir(px, pz)).unwrap();
+                let s = LodSettings::region();
+                let d = drawn_ground_m(&ga, &s, px, pz, 0) - drawn_ground_m(&gb, &s, qx, qz, 0);
+                gap = gap.max(f64::from(d).abs());
+            }
+        }
+        let allowed = if tall { 0.05 } else { gap + 0.05 };
+        assert!(
+            (top(g) - top(f)).abs() <= allowed,
+            "{:?} {} top {} against {} (ground gap {gap})",
+            f.kind,
+            f.seed,
+            top(g),
+            top(f)
+        );
+        let sizes = |r: &RockFeature| {
+            let mut d = r.dims;
+            if tall {
+                d[2] = 0.0;
+            }
+            d
+        };
+        assert_eq!(sizes(g), sizes(f), "{:?} {}", f.kind, f.seed);
+        assert!((g.yaw - f.yaw).abs() < 1e-3, "{:?} {} yaw", f.kind, f.seed);
+    }
+    let kinds: BTreeSet<RockKind> = from_a.iter().map(|f| f.kind).collect();
+    println!("{shared} of {all} features of {kinds:?} agree; {differ} on an edge");
+}
