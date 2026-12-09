@@ -802,6 +802,2729 @@
           "Schematic (builder's estimate): open downland round the circle, 800 m along the solstice axis by 700 m across, the earthwork and the Avenue's first stretch inside it; the land round the stones was sheep pasture on Salisbury Plain for centuries and is grassland again today (https://en.wikipedia.org/wiki/Stonehenge,_Avebury_and_Associated_Sites; the National Trust returned the surrounding arable to grass from 2000)"
         ]
       }
+    },
+    {
+      "id": "brooklyn-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Brooklyn Bridge",
+      "category": "bridge",
+      "anchor": [
+        40.705893,
+        -73.996611
+      ],
+      "yaw_deg": 136.4,
+      "footprint": {
+        "rect": [
+          1710.0,
+          44.0
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1883,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "main_span_m": 486.3,
+            "side_spans_m": [
+              283.5,
+              283.5
+            ],
+            "approaches_m": [
+              360.0,
+              296.0
+            ],
+            "approach_end_m": [
+              9.0,
+              14.0
+            ],
+            "tower_height_m": 84.8,
+            "tower_m": [
+              18.0,
+              43.0
+            ],
+            "arch_m": [
+              10.3,
+              35.7
+            ],
+            "clearance_m": 38.7,
+            "deck_width_m": 25.9,
+            "truss_m": 8.0,
+            "cable_sag_m": 33.5,
+            "anchorage_m": [
+              39.0,
+              36.0,
+              27.0
+            ],
+            "cables_m": [
+              -12.4,
+              -4.6,
+              4.6,
+              12.4
+            ],
+            "stay_reach_m": 137.0,
+            "stays_per_side": 12
+          },
+          "caption": "opened 1883",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Brooklyn_Bridge (main span 1,595.5 ft / 486.3 m; side spans 930 ft / 283.5 m between each tower and its anchorage; Manhattan approach 1,567 ft / 478 m, Brooklyn approach 971 ft / 296 m; towers 278 ft / 84.8 m above mean high water, 140 by 59 ft / 43 by 18 m at the waterline, of limestone and granite; arches 117 ft / 35.7 m tall and 33.75 ft / 10.3 m wide; deck 85 ft / 25.9 m wide; clearance 127 ft / 38.7 m above mean high water; four main cables 15.75 in / 40 cm across; about 400 diagonal stays 42-137 m long; trusses 33 ft / 10 m deep; anchorages 129 by 119 ft at the base; begun 2 January 1870, opened 24 May 1883)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the towers' outlines (ways 1255363983 and 317352708, 486 m apart on a bearing of 136.4 degrees, each about 17 by 43 m), the suspended span's outline (way 375157262, the anchorages' river faces 527 m either side of mid-span) and the approach roadways (ways 432550257 and 46177116, ending 886 m before and 821 m after mid-span); the Manhattan approach is drawn to where the mapped bridge ends, short of the 478 m the article counts to Centre Street",
+            "https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml (Brooklyn Bridge Tan and silver paint)",
+            "Builder's estimates (to cite): the cables' sag (33.5 m), their spacing across the deck, the anchorages' 27 m height, the road's 5.2 m camber, and the streets' heights at the ends (the shell takes these from the drawn ground)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "golden-gate-bridge",
+      "rank": 8,
+      "group": "golden-gate",
+      "name": "Golden Gate Bridge",
+      "category": "bridge",
+      "anchor": [37.820162, -122.478612],
+      "yaw_deg": 354.67,
+      "footprint": {
+        "rect": [2713.0, 44.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "international_orange",
+            "main_span_m": 1280.2,
+            "side_spans_m": [342.9, 342.9],
+            "approaches_m": [329.0, 418.0],
+            "tower_height_m": 227.4,
+            "tower_m": [16.0, 37.4],
+            "leg_m": 10.0,
+            "struts_m": [116.0, 156.0, 189.0, 219.0],
+            "clearance_m": 67.1,
+            "deck_width_m": 27.4,
+            "truss_m": 7.6,
+            "cable_sag_m": 147.0,
+            "anchorage_m": [15.0, 45.0, 66.0],
+            "cables_m": [-13.7, 13.7],
+            "suspender_step_m": 15.24,
+            "viaduct_piers_m": [-1260.0, -1205.0, -1150.0, -1091.0, 1080.0, 1140.0, 1200.0, 1260.0, 1320.0, 1370.0]
+          },
+          "caption": "opened 1937",
+          "top_m": 227.4,
+          "sources": [
+            "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/ (main span 4,200 ft / 1,280 m; side spans 1,125 ft / 343 m; 8,981 ft / 2,737 m abutment to abutment; 90 ft / 27 m wide; towers 746 ft / 227 m above the water, each leg 33 by 54 ft / 10 by 16 m at its base; clearance 220 ft / 67 m above mean higher high water; main cables 36 3/8 in / 0.92 m; suspenders every 50 ft; built 1933-1937)",
+            "https://en.wikipedia.org/wiki/Golden_Gate_Bridge (opened 27 May 1937; painted international orange; the Fort Point arch, 320 ft / 98 m, in the south approach)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the towers' legs and struts as building parts (e.g. ways 1329545860-1330831175 and 1330832664-1330832690: legs 27.4 m apart in six steps from 13 to 225 m, struts at 24-26, 50-52, 111-121, 151-161, 185-193 and 215-223 m; the towers 1,276 m apart on a bearing of 354.7 degrees), the pylons S1, S2, N1 and N2 (ways 1560010162-1560010165, 1560010150, 1495249486, 1560010159, 1560010160), the south anchorage and north anchor (ways 1560010167, 1560010149), the Fort Point arch and San Francisco approach (ways 1560010166, 1560010161) and the carriageways' ends (ways 537838948, 595194543, 1321812310)",
+            "Builder's estimates (to cite): the cables' sag (147 m), the stiffening truss's depth (7.6 m), the pylons drawn as 15 m blocks at the side spans' ends with the road at 66 m, the struts' 7 m depth, and the viaduct piers' places (none on Fort Point, which the arch spans)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tower-bridge",
+      "rank": 9,
+      "group": "tower-bridge",
+      "name": "Tower Bridge",
+      "category": "bridge",
+      "anchor": [51.505541, -0.075348],
+      "yaw_deg": 22.76,
+      "footprint": {
+        "rect": [321.0, 57.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "chocolate"
+          },
+          "caption": "opened 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "altered",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "battleship_grey"
+          },
+          "caption": "opened 1894, painted grey for the war",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "bascule_bridge",
+          "params": {
+            "span_m": 63.0,
+            "pier_m": [21.3, 56.7],
+            "tower_m": [10.4, 20.0],
+            "tower_height_m": 65.0,
+            "roof_m": 18.0,
+            "arch_m": [13.5, 12.0],
+            "road_m": 10.4,
+            "deck_width_m": 18.3,
+            "walkway_m": [40.0, 5.0, 4.2],
+            "walkways_z": [-7.4, 7.3],
+            "side_spans_m": 89.0,
+            "chains_z": [-9.2, 9.2],
+            "chain_top_m": 40.0,
+            "shore_tower_m": [7.1, 26.6, 22.0],
+            "approaches_m": [14.8, 18.8],
+            "paint": "blue_white"
+          },
+          "caption": "opened 1894, painted for the 1977 Silver Jubilee",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Bridge (towers 213 ft / 65 m; a 200 ft / 61 m opening between the piers in two bascules; side spans 270 ft / 82 m; high-level walkways 143 ft / 44 m above high water; 29 ft / 8.8 m clearance when closed; deck 60 ft / 18.3 m between parapets, 49 ft across the opening; piers 185 by 70 ft; steel faced with Cornish granite and Portland stone; begun 22 April 1886, opened 30 June 1894; repainted red, white and blue in 1977, blue and white after the 2008-2012 refurbishment)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the piers (ways 367652787, 367652791: 21.3 by 56.7 m), the towers' bodies to 47 m and pyramid roofs to 65 m (ways 934056830, 934056831, 934056833, 934056837: 10.4 by 20 m, centres 82.8 m apart on a bearing of 22.8 degrees), the eight turrets to 58 m (ways 367652756-367652783), the high walkways at 40-45 m (ways 367652753, 367653917), the deck at 7-9 m (ways 934056842-934056845), the shore towers to 22 m (ways 934173812, 934173814) and the roadway's ends (ways 24951423, 153173959)",
+            "https://towerbridge.org.uk/top-facts-you-should-know-about-tower-bridge (first painted a 'bright chocolate' brown, battleship grey before the Second World War, repainted for the 1977 Silver Jubilee)",
+            "Builder's estimates (to cite): the arches through the towers (13.5 m wide, 12 m high), the chains leaving the towers at 40 m, the year of the grey (1939), and the shore towers' low roofs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statue-of-liberty",
+      "rank": 19,
+      "group": "new-york",
+      "name": "Statue of Liberty",
+      "category": "statue",
+      "anchor": [40.689331, -74.044574],
+      "yaw_deg": 140.0,
+      "footprint": {
+        "rect": [570.0, 225.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1886,
+          "state": "built",
+          "model": "liberty",
+          "params": {
+            "island_m": [
+              [-188.7, 97.3],
+              [-180.8, 98.3],
+              [-173.4, 99.2],
+              [-166.4, 100.1],
+              [-93.0, 109.2],
+              [-4.3, 82.6],
+              [-4.0, 83.5],
+              [0.7, 82.1],
+              [0.2, 80.4],
+              [51.3, 65.5],
+              [79.3, 44.8],
+              [88.9, 27.3],
+              [96.0, 14.3],
+              [98.2, -21.2],
+              [68.0, -59.9],
+              [33.6, -93.9],
+              [32.7, -94.0],
+              [29.9, -94.5],
+              [27.1, -95.0],
+              [-35.7, -105.4],
+              [-106.6, -86.7],
+              [-220.0, -39.6],
+              [-223.2, -38.3],
+              [-226.1, -37.0],
+              [-228.4, -35.8],
+              [-230.5, -34.5],
+              [-232.5, -33.0],
+              [-234.5, -31.2],
+              [-236.6, -29.1],
+              [-237.2, -28.4],
+              [-238.8, -26.6],
+              [-238.0, -23.2],
+              [-276.9, 32.8],
+              [-278.6, 35.6],
+              [-280.1, 38.6],
+              [-281.1, 41.5],
+              [-281.5, 44.4],
+              [-281.6, 47.2],
+              [-281.3, 49.9],
+              [-280.7, 52.3],
+              [-279.6, 54.9],
+              [-278.2, 57.1],
+              [-276.2, 59.6],
+              [-274.1, 61.5],
+              [-272.0, 63.0],
+              [-269.6, 64.2],
+              [-267.5, 64.9],
+              [-262.3, 69.3],
+              [-254.0, 75.8],
+              [-246.0, 81.7],
+              [-243.1, 83.6],
+              [-240.1, 85.6],
+              [-238.1, 87.4],
+              [-236.4, 89.5],
+              [-235.3, 91.4],
+              [-195.4, 96.4]
+            ],
+            "island_height_m": 2.0,
+            "fort_m": [
+              [-14.0, 35.6],
+              [-30.2, 33.4],
+              [-27.3, 16.9],
+              [-36.9, 11.3],
+              [-38.4, 10.4],
+              [-39.3, 9.8],
+              [-39.8, 9.5],
+              [-30.6, 2.4],
+              [-30.4, -0.8],
+              [-30.1, -3.4],
+              [-37.7, -12.3],
+              [-36.7, -12.6],
+              [-23.6, -17.4],
+              [-21.3, -34.0],
+              [-16.6, -33.2],
+              [-8.9, -32.2],
+              [-5.2, -31.6],
+              [1.8, -43.6],
+              [12.0, -31.6],
+              [24.3, -42.2],
+              [29.9, -27.7],
+              [49.5, -25.6],
+              [45.0, -12.2],
+              [44.6, -11.0],
+              [44.3, -10.4],
+              [45.7, -8.7],
+              [60.6, 9.8],
+              [39.7, 25.9],
+              [40.7, 42.5],
+              [21.5, 40.1],
+              [13.2, 52.9],
+              [3.8, 40.2],
+              [-9.6, 50.1]
+            ],
+            "fort_height_m": 10.0,
+            "foundation_m": [27.7, 20.3],
+            "pedestal_base_m": 19.8,
+            "pedestal_m": [
+              19.0,
+              12.0,
+              27.13
+            ],
+            "statue_m": 46.0,
+            "copper": "new",
+            "flame": "copper"
+          },
+          "caption": "dedicated 1886",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Statue_of_Liberty (copper statue 46 m from its base to the torch, 93 m from the ground; heel to head 34 m; pedestal 27.13 m, 19 m square at its base and 12 m at its top; foundation 19.81 m; right arm 12.8 m; head 5.26 m chin to cranium, 3.05 m ear to ear; tablet 7.19 by 4.14 by 0.61 m; dedicated 28 October 1886; reddish-brown at first, green patina spreading after 1900 and covering it by 1906; the torch replaced in 1984-1986 with a flame in 24-karat gold leaf; Fort Wood, built 1807-1811, an eleven-point star)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: Fort Wood's star (way 32965412, height 10 m, ele 2 m) and Liberty Island's outline (relation 9791559); the island is drawn as it is mapped today at every stage",
+            "Builder's estimates (to cite): the figure's facing (140 degrees, to the south-east), the foundation's sides (27.7 m at the fort, 20.3 m under the pedestal), the robe's and arms' shapes (a code-made stand-in at the published sizes, plan D5)"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "altered",
+          "model": "liberty",
+          "params": {
+            "island_m": [
+              [-188.7, 97.3],
+              [-180.8, 98.3],
+              [-173.4, 99.2],
+              [-166.4, 100.1],
+              [-93.0, 109.2],
+              [-4.3, 82.6],
+              [-4.0, 83.5],
+              [0.7, 82.1],
+              [0.2, 80.4],
+              [51.3, 65.5],
+              [79.3, 44.8],
+              [88.9, 27.3],
+              [96.0, 14.3],
+              [98.2, -21.2],
+              [68.0, -59.9],
+              [33.6, -93.9],
+              [32.7, -94.0],
+              [29.9, -94.5],
+              [27.1, -95.0],
+              [-35.7, -105.4],
+              [-106.6, -86.7],
+              [-220.0, -39.6],
+              [-223.2, -38.3],
+              [-226.1, -37.0],
+              [-228.4, -35.8],
+              [-230.5, -34.5],
+              [-232.5, -33.0],
+              [-234.5, -31.2],
+              [-236.6, -29.1],
+              [-237.2, -28.4],
+              [-238.8, -26.6],
+              [-238.0, -23.2],
+              [-276.9, 32.8],
+              [-278.6, 35.6],
+              [-280.1, 38.6],
+              [-281.1, 41.5],
+              [-281.5, 44.4],
+              [-281.6, 47.2],
+              [-281.3, 49.9],
+              [-280.7, 52.3],
+              [-279.6, 54.9],
+              [-278.2, 57.1],
+              [-276.2, 59.6],
+              [-274.1, 61.5],
+              [-272.0, 63.0],
+              [-269.6, 64.2],
+              [-267.5, 64.9],
+              [-262.3, 69.3],
+              [-254.0, 75.8],
+              [-246.0, 81.7],
+              [-243.1, 83.6],
+              [-240.1, 85.6],
+              [-238.1, 87.4],
+              [-236.4, 89.5],
+              [-235.3, 91.4],
+              [-195.4, 96.4]
+            ],
+            "island_height_m": 2.0,
+            "fort_m": [
+              [-14.0, 35.6],
+              [-30.2, 33.4],
+              [-27.3, 16.9],
+              [-36.9, 11.3],
+              [-38.4, 10.4],
+              [-39.3, 9.8],
+              [-39.8, 9.5],
+              [-30.6, 2.4],
+              [-30.4, -0.8],
+              [-30.1, -3.4],
+              [-37.7, -12.3],
+              [-36.7, -12.6],
+              [-23.6, -17.4],
+              [-21.3, -34.0],
+              [-16.6, -33.2],
+              [-8.9, -32.2],
+              [-5.2, -31.6],
+              [1.8, -43.6],
+              [12.0, -31.6],
+              [24.3, -42.2],
+              [29.9, -27.7],
+              [49.5, -25.6],
+              [45.0, -12.2],
+              [44.6, -11.0],
+              [44.3, -10.4],
+              [45.7, -8.7],
+              [60.6, 9.8],
+              [39.7, 25.9],
+              [40.7, 42.5],
+              [21.5, 40.1],
+              [13.2, 52.9],
+              [3.8, 40.2],
+              [-9.6, 50.1]
+            ],
+            "fort_height_m": 10.0,
+            "foundation_m": [27.7, 20.3],
+            "pedestal_base_m": 19.8,
+            "pedestal_m": [
+              19.0,
+              12.0,
+              27.13
+            ],
+            "statue_m": 46.0,
+            "copper": "verdigris",
+            "flame": "copper"
+          },
+          "caption": "dedicated 1886",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Statue_of_Liberty (copper statue 46 m from its base to the torch, 93 m from the ground; heel to head 34 m; pedestal 27.13 m, 19 m square at its base and 12 m at its top; foundation 19.81 m; right arm 12.8 m; head 5.26 m chin to cranium, 3.05 m ear to ear; tablet 7.19 by 4.14 by 0.61 m; dedicated 28 October 1886; reddish-brown at first, green patina spreading after 1900 and covering it by 1906; the torch replaced in 1984-1986 with a flame in 24-karat gold leaf; Fort Wood, built 1807-1811, an eleven-point star)"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "restored",
+          "model": "liberty",
+          "params": {
+            "island_m": [
+              [-188.7, 97.3],
+              [-180.8, 98.3],
+              [-173.4, 99.2],
+              [-166.4, 100.1],
+              [-93.0, 109.2],
+              [-4.3, 82.6],
+              [-4.0, 83.5],
+              [0.7, 82.1],
+              [0.2, 80.4],
+              [51.3, 65.5],
+              [79.3, 44.8],
+              [88.9, 27.3],
+              [96.0, 14.3],
+              [98.2, -21.2],
+              [68.0, -59.9],
+              [33.6, -93.9],
+              [32.7, -94.0],
+              [29.9, -94.5],
+              [27.1, -95.0],
+              [-35.7, -105.4],
+              [-106.6, -86.7],
+              [-220.0, -39.6],
+              [-223.2, -38.3],
+              [-226.1, -37.0],
+              [-228.4, -35.8],
+              [-230.5, -34.5],
+              [-232.5, -33.0],
+              [-234.5, -31.2],
+              [-236.6, -29.1],
+              [-237.2, -28.4],
+              [-238.8, -26.6],
+              [-238.0, -23.2],
+              [-276.9, 32.8],
+              [-278.6, 35.6],
+              [-280.1, 38.6],
+              [-281.1, 41.5],
+              [-281.5, 44.4],
+              [-281.6, 47.2],
+              [-281.3, 49.9],
+              [-280.7, 52.3],
+              [-279.6, 54.9],
+              [-278.2, 57.1],
+              [-276.2, 59.6],
+              [-274.1, 61.5],
+              [-272.0, 63.0],
+              [-269.6, 64.2],
+              [-267.5, 64.9],
+              [-262.3, 69.3],
+              [-254.0, 75.8],
+              [-246.0, 81.7],
+              [-243.1, 83.6],
+              [-240.1, 85.6],
+              [-238.1, 87.4],
+              [-236.4, 89.5],
+              [-235.3, 91.4],
+              [-195.4, 96.4]
+            ],
+            "island_height_m": 2.0,
+            "fort_m": [
+              [-14.0, 35.6],
+              [-30.2, 33.4],
+              [-27.3, 16.9],
+              [-36.9, 11.3],
+              [-38.4, 10.4],
+              [-39.3, 9.8],
+              [-39.8, 9.5],
+              [-30.6, 2.4],
+              [-30.4, -0.8],
+              [-30.1, -3.4],
+              [-37.7, -12.3],
+              [-36.7, -12.6],
+              [-23.6, -17.4],
+              [-21.3, -34.0],
+              [-16.6, -33.2],
+              [-8.9, -32.2],
+              [-5.2, -31.6],
+              [1.8, -43.6],
+              [12.0, -31.6],
+              [24.3, -42.2],
+              [29.9, -27.7],
+              [49.5, -25.6],
+              [45.0, -12.2],
+              [44.6, -11.0],
+              [44.3, -10.4],
+              [45.7, -8.7],
+              [60.6, 9.8],
+              [39.7, 25.9],
+              [40.7, 42.5],
+              [21.5, 40.1],
+              [13.2, 52.9],
+              [3.8, 40.2],
+              [-9.6, 50.1]
+            ],
+            "fort_height_m": 10.0,
+            "foundation_m": [27.7, 20.3],
+            "pedestal_base_m": 19.8,
+            "pedestal_m": [
+              19.0,
+              12.0,
+              27.13
+            ],
+            "statue_m": 46.0,
+            "copper": "verdigris",
+            "flame": "gilt"
+          },
+          "caption": "dedicated 1886, restored 1986",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Statue_of_Liberty (copper statue 46 m from its base to the torch, 93 m from the ground; heel to head 34 m; pedestal 27.13 m, 19 m square at its base and 12 m at its top; foundation 19.81 m; right arm 12.8 m; head 5.26 m chin to cranium, 3.05 m ear to ear; tablet 7.19 by 4.14 by 0.61 m; dedicated 28 October 1886; reddish-brown at first, green patina spreading after 1900 and covering it by 1906; the torch replaced in 1984-1986 with a flame in 24-karat gold leaf; Fort Wood, built 1807-1811, an eleven-point star)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "world-trade-center",
+      "rank": 22,
+      "group": "new-york",
+      "name": "World Trade Center",
+      "category": "skyscraper",
+      "anchor": [40.712008, -74.013136],
+      "yaw_deg": 29.0,
+      "footprint": {
+        "rect": [260.0, 190.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-20.7, 42.7, -41.7, 21.7, 0, 417.0],
+              [-124.1, -60.7, 24.8, 88.2, 0, 415.1]
+            ],
+            "facade": "aluminium",
+            "bay_m": 1.075
+          },
+          "caption": "opened 1973",
+          "top_m": 417.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): each tower centred on its pool, the antenna's taper (2.2 to 0.3 m)"
+          ]
+        },
+        {
+          "from": 1979,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-20.7, 42.7, -41.7, 21.7, 0, 417.0],
+              [-124.1, -60.7, 24.8, 88.2, 0, 415.1]
+            ],
+            "facade": "aluminium",
+            "bay_m": 1.075,
+            "spires": [
+              [11.0, -10.0, 417.0, 526.7, 2.2, 0.3]
+            ]
+          },
+          "caption": "opened 1973, North Tower antenna 1979",
+          "top_m": 526.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): each tower centred on its pool, the antenna's taper (2.2 to 0.3 m)"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "destroyed",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-25.0, 47.0, -46.0, 26.0, 0, 12],
+              [-128.4, -56.4, 20.5, 92.5, 0, 12]
+            ],
+            "facade": "rubble"
+          },
+          "caption": "destroyed 11 September 2001",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the piles drawn as two 12 m mounds over the towers' footprints and their plaza"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "destroyed",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-130, 130, -95, -94.6, 0, 2.4],
+              [-130, 130, 94.6, 95, 0, 2.4],
+              [-130, -129.6, -95, 95, 0, 2.4],
+              [129.6, 130, -95, 95, 0, 2.4]
+            ],
+            "facade": "hoarding"
+          },
+          "caption": "destroyed 2001, cleared 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_(1973%E2%80%932001) (North Tower roof 1,368 ft / 417.0 m, South Tower 1,362 ft / 415.1 m; about 208 ft / 63 m square; aluminium-alloy cladding, 59 perimeter columns a side, windows 18 in / 46 cm wide; tenants from December 1970 and January 1972, dedicated 4 April 1973; the North Tower's 362 ft antenna added in May-June 1979, its tip 526.7 m; destroyed 11 September 2001; the last steel removed 30 May 2002)",
+            "Builder's estimates (to cite): the cleared site drawn as a 2.4 m hoarding round the entry's footprint until the memorial opened"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "pools": [
+              [11.0, -10.0, 54.1, 18.0],
+              [-92.4, 56.5, 54.1, 18.0]
+            ]
+          },
+          "caption": "memorial opened 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_September_11_Memorial_%26_Museum (the memorial's two pools in the towers' footprints, opened 11 September 2011)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the pools' granite parapets (1.5 m wide, 0.9 m high) and their central voids (18 m square)"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "pools": [
+              [11.0, -10.0, 54.1, 18.0],
+              [-92.4, 56.5, 54.1, 18.0]
+            ],
+            "twists": [
+              [93.8, -57.2, 0, 56.4, 61.0, 61.0, -1.4, -1.4],
+              [93.8, -57.2, 56.4, 417.0, 61.0, 46.4, -1.4, 43.6],
+              [93.8, -57.2, 417.0, 420.0, 46.4, 46.4, 43.6, 43.6]
+            ],
+            "spires": [
+              [93.8, -57.2, 420.0, 541.3, 2.9, 0.3]
+            ]
+          },
+          "caption": "memorial 2011, One World Trade Center 2014",
+          "top_m": 541.3,
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_September_11_Memorial_%26_Museum (the memorial's two pools in the towers' footprints, opened 11 September 2011)",
+            "https://en.wikipedia.org/wiki/One_World_Trade_Center (roof 1,368 ft / 417.0 m, spire to 1,776 ft / 541.3 m, 408 ft / 124.3 m long; a 200 ft / 61 m square footprint; a 185 ft / 56 m base clad in glass fins; chamfered from the 20th floor into eight isosceles triangles, a square antiprism, under a glass parapet turned 45 degrees from the base; opened 3 November 2014)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the memorial's North and South Pools (ways 697722178 and 697722181, 54.1 m squares on a bearing of 29 degrees, their centres 103.4 m along and 66.5 m across apart), which keep the towers' footprints; One World Trade Center's base (way 1580024532, turned 1.4 degrees from the pools), its roof square (way 241029253, 46.4 m, turned 45 degrees from the base) and spire (way 241029247), measured in the pools' frame",
+            "Builder's estimates (to cite): the pools' granite parapets (1.5 m wide, 0.9 m high) and their central voids (18 m square)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empire-state-building",
+      "rank": 26,
+      "group": "new-york",
+      "name": "Empire State Building",
+      "category": "skyscraper",
+      "anchor": [40.748442, -73.985658],
+      "yaw_deg": 29.0,
+      "footprint": {
+        "rect": [59.4, 129.4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1893,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 0.8, -42.0, 64.7, 0, 60, 9]
+            ],
+            "facade": "red_brick",
+            "bay_m": 4.0,
+            "floor_m": 4.6
+          },
+          "caption": "the Waldorf Hotel on the site from 1893",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Waldorf-Astoria_(1893%E2%80%931929) (Henry J. Hardenbergh; the Waldorf, 13 stories and 225 ft / 69 m, 100 ft on Fifth Avenue at 33rd Street, red sandstone, brick and terracotta under gabled, tiled roofs, opened 13 March 1893; the Astoria, 16 stories and about 270 ft / 82 m to its roofline, 99 by 350 ft at 34th Street, with mansard towers and copper-roofed pavilions, opened 1 November 1897; closed 3 May 1929, demolished from 1 October 1929)",
+            "Builder's estimates (to cite): the blocks drawn solid 350 ft deep from Fifth Avenue, their roofs as hips (9 and 12 m), Astor Court behind them left open, the window bays (4 m) and floors (4.6 m, the Waldorf's 69 m over its 13 stories and roof)"
+          ]
+        },
+        {
+          "from": 1897,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 0.8, -42.0, 64.7, 0, 60, 9],
+              [0.8, 29.7, -42.0, 64.7, 0, 70, 12]
+            ],
+            "facade": "red_brick",
+            "bay_m": 4.0,
+            "floor_m": 4.6
+          },
+          "caption": "the Waldorf-Astoria Hotel on the site, 1897–1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Waldorf-Astoria_(1893%E2%80%931929) (Henry J. Hardenbergh; the Waldorf, 13 stories and 225 ft / 69 m, 100 ft on Fifth Avenue at 33rd Street, red sandstone, brick and terracotta under gabled, tiled roofs, opened 13 March 1893; the Astoria, 16 stories and about 270 ft / 82 m to its roofline, 99 by 350 ft at 34th Street, with mansard towers and copper-roofed pavilions, opened 1 November 1897; closed 3 May 1929, demolished from 1 October 1929)",
+            "Builder's estimates (to cite): the blocks drawn solid 350 ft deep from Fifth Avenue, their roofs as hips (9 and 12 m), Astor Court behind them left open, the window bays (4 m) and floors (4.6 m, the Waldorf's 69 m over its 13 stories and roof)"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 29.7, -64.7, 64.7, 0, 24],
+              [-27.8, 22.5, -47.0, 47.3, 24, 75],
+              [-27.8, 22.5, -35.7, 35.5, 75, 90],
+              [-23.1, 18.0, -34.1, 33.8, 90, 115],
+              [-23.1, 18.0, -28.2, 27.8, 115, 255],
+              [-21.1, 16.0, -26.1, 25.7, 255, 290],
+              [-17.0, 11.8, -22.5, 22.7, 290, 310],
+              [-16.0, 10.8, -21.5, 21.7, 310, 320],
+              [-13.0, 7.8, -18.5, 18.7, 320, 330],
+              [-9.1, 4.0, -6.2, 7.0, 330, 343],
+              [-8.05, 2.95, -5.1, 5.9, 343, 353],
+              [-7.05, 1.95, -4.1, 4.9, 353, 361],
+              [-6.05, 0.95, -3.1, 3.9, 361, 367]
+            ],
+            "spires": [
+              [-2.55, 0.4, 367, 377, 2.6, 2.6],
+              [-2.55, 0.4, 377, 381, 2.6, 0.4]
+            ],
+            "facade": "limestone",
+            "bay_m": 2.9
+          },
+          "caption": "opened 1931",
+          "top_m": 381.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",
+            "Builder's estimates (to cite): the base's height (24 m), the mast's four tiers (13, 11, 9 and 7 m square, from 330 to 367 m), its cylinder and pinnacle (to 381 m), and the window bays (2.9 m)"
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "altered",
+          "model": "setback_tower",
+          "params": {
+            "tiers": [
+              [-29.7, 29.7, -64.7, 64.7, 0, 24],
+              [-27.8, 22.5, -47.0, 47.3, 24, 75],
+              [-27.8, 22.5, -35.7, 35.5, 75, 90],
+              [-23.1, 18.0, -34.1, 33.8, 90, 115],
+              [-23.1, 18.0, -28.2, 27.8, 115, 255],
+              [-21.1, 16.0, -26.1, 25.7, 255, 290],
+              [-17.0, 11.8, -22.5, 22.7, 290, 310],
+              [-16.0, 10.8, -21.5, 21.7, 310, 320],
+              [-13.0, 7.8, -18.5, 18.7, 320, 330],
+              [-9.1, 4.0, -6.2, 7.0, 330, 343],
+              [-8.05, 2.95, -5.1, 5.9, 343, 353],
+              [-7.05, 1.95, -4.1, 4.9, 353, 361],
+              [-6.05, 0.95, -3.1, 3.9, 361, 367]
+            ],
+            "spires": [
+              [-2.55, 0.4, 367, 377, 2.6, 2.6],
+              [-2.55, 0.4, 377, 381, 2.6, 0.4],
+              [-2.55, 0.4, 381, 443.2, 1.4, 0.15]
+            ],
+            "facade": "limestone",
+            "bay_m": 2.9
+          },
+          "caption": "opened 1931, broadcast tower 1953",
+          "top_m": 443.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Empire_State_Building (roof 1,250 ft / 381.0 m, tip 1,454 ft / 443.2 m; a five-story base over the whole lot with a 60 ft / 18 m setback above it; the mooring mast a 158 ft / 48 m steel shaft in four rectangular tiers topped by a cylinder and a conical pinnacle; Indiana limestone with aluminium spandrels and nickel-chrome steel mullions; begun 17 March 1930, opened 1 May 1931); the broadcast tower begun 27 July 1950 and finished 1953, its antenna 204 ft / 62.2 m",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building (way 34633854, a lot 59.4 by 129.4 m on a bearing of 29 degrees) and its parts (ways 137425131, 137425133, 137425128, 137425127, 137425129, 137425125, 137425144, 137425142, 265932618 and 137425145: setbacks at 75, 90, 115, 255, 290, 310, 320 and 330 m, measured in the lot's frame)",
+            "Builder's estimates (to cite): the base's height (24 m), the mast's four tiers (13, 11, 9 and 7 m square, from 330 to 367 m), its cylinder and pinnacle (to 381 m), and the window bays (2.9 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-gatun-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Gatun Locks",
+      "category": "canal",
+      "anchor": [9.274525, -79.922754],
+      "yaw_deg": 187.75,
+      "footprint": {
+        "rect": [1445.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [300.0, 120.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers, 1,023 m from the lower gates to the upper on a bearing of 187.8 degrees, their centres 52 m apart (ways 472165627, 472165629-472165631, 472165634, 472165636, 472165639-472165641 and 472165643)",
+            "https://en.wikipedia.org/wiki/Culebra_Cut (the water level 26 m / 85 ft above sea level)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-pedro-miguel-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Pedro Miguel Locks",
+      "category": "canal",
+      "anchor": [9.016786, -79.61248],
+      "yaw_deg": 311.96,
+      "footprint": {
+        "rect": [660.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": 15.5
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 10.8],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [150.0, 150.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers on a bearing of 312.0 degrees, their centres 52 m apart (ways 472165622 and 472165625)",
+            "https://en.wikipedia.org/wiki/Miraflores_Locks (vessels lifted 54 ft / 16.5 m in two stages, so Miraflores Lake, between these locks and Pedro Miguel, stands 16.5 m above mean sea level)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-miraflores-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Miraflores Locks",
+      "category": "canal",
+      "anchor": [8.996466, -79.591483],
+      "yaw_deg": 316.09,
+      "footprint": {
+        "rect": [1013.0, 116.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [305.0, 33.53],
+            "levels_m": [1.3, 9.55, 17.8],
+            "gate_m": 27.4,
+            "centre_wall_m": 18.3,
+            "side_wall_m": 15.0,
+            "depth_m": 13.0,
+            "freeboard_m": 3.0,
+            "approach_m": [200.0, 120.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_locks (chambers 110 ft / 33.53 m wide and 1,000 ft / 305 m usable, 1,050 ft / 320 m between gates; centre wall 60 ft / 18 m; side walls 45-55 ft at the base to 8 ft at the top; Gatun lifts 85 ft / 25.9 m in three steps, Pedro Miguel 31 ft / 9.4 m in one, Miraflores 54 ft / 16 m in two; mitre gates of two leaves 65 ft / 19.8 m wide and 7 ft / 2.1 m thick, meeting in a V upstream; opened 15 August 1914)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two lanes' chambers, 690 m from the lower gates to the upper on a bearing of 316.1 degrees, their centres 52 m apart (ways 472165610-472165613 and 472165616-472165619)",
+            "https://en.wikipedia.org/wiki/Miraflores_Locks (vessels lifted 54 ft / 16.5 m in two stages from the Pacific to Miraflores Lake)",
+            "Builder's estimates (to cite): the walls' top 3 m over each chamber's upper level and its floor 13 m under the lower (the walls 81 ft / 24.7 m high), the walls 15 m wide on top as drawn, the guide walls' and the forebay's lengths, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-agua-clara-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Agua Clara Locks",
+      "category": "canal",
+      "anchor": [9.271145, -79.912328],
+      "yaw_deg": 171.5,
+      "footprint": {
+        "rect": [1597.0, 622.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 1,
+            "chamber_m": [427.0, 55.0],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 44.0,
+            "side_wall_m": 20.0,
+            "depth_m": 18.3,
+            "freeboard_m": 4.0,
+            "approach_m": [110.0, 30.0],
+            "gates": "rolling",
+            "basins_m": [88.0, 74.0, 3]
+          },
+          "caption": "opened 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (each new lock three chambers 427 m long, 55 m wide and 18.3 m deep, with rolling gates and three lateral water-saving basins per chamber, nine a lock; commercial operation from 26 June 2016; Gatun Lake's maximum operating level 27.1 m)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the lock's water, 1,600 m by 60 m on a bearing of 171.5 degrees, and its nine basins on the west side, each about 74 m wide and 425 m long, side by side from 88 m off the axis, their chamber groups centred 470 m apart (ways 424799335, 427557393, 427557395, 444543146 and 899509899-899509904)",
+            "Builder's estimates (to cite): the walls' top 4 m over each chamber's upper level, the heads 44 m long between chambers (from the basins' spacing), the walls 20 m wide on top, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panama-cocoli-locks",
+      "rank": 10,
+      "group": "panama-canal",
+      "name": "Cocolí Locks",
+      "category": "canal",
+      "anchor": [8.980731, -79.588267],
+      "yaw_deg": 322.0,
+      "footprint": {
+        "rect": [1552.0, 622.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": -1.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 1,
+            "chamber_m": [427.0, 55.0],
+            "levels_m": [1.3, 9.97, 18.63, 27.3],
+            "gate_m": 44.0,
+            "side_wall_m": 20.0,
+            "depth_m": 18.3,
+            "freeboard_m": 4.0,
+            "approach_m": [95.0, 0.0],
+            "gates": "rolling",
+            "basins_m": [86.0, 74.0, 3]
+          },
+          "caption": "opened 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (each new lock three chambers 427 m long, 55 m wide and 18.3 m deep, with rolling gates and three lateral water-saving basins per chamber, nine a lock; commercial operation from 26 June 2016; Gatun Lake's maximum operating level 27.1 m)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the lock's water, 1,524 m by 59 m on a bearing of 142 degrees, and its nine basins on the east side, each about 74 m wide and 410 m long, side by side from 86 m off the axis, their chamber groups centred 475 m apart (ways 424792996 and 819143595-819143597, 819667747-819667752)",
+            "Builder's estimates (to cite): the walls' top 4 m over each chamber's upper level, the heads 44 m long between chambers (from the basins' spacing), the walls 20 m wide on top, and the pad 1 m under the lower pound, so the canal's water shows over it to the lower gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-simbel",
+      "rank": 11,
+      "group": "abu-simbel",
+      "name": "Abu Simbel",
+      "category": "ancient",
+      "anchor": [22.337467, 31.625537],
+      "yaw_deg": 14.7,
+      "footprint": {
+        "rect": [340.0, 226.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "restored",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "moved here 1964–1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-simbel-original",
+      "rank": 11,
+      "group": "abu-simbel",
+      "name": "Abu Simbel",
+      "category": "ancient",
+      "anchor": [22.336992, 31.627493],
+      "yaw_deg": 14.7,
+      "footprint": {
+        "rect": [340.0, 226.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1264,
+          "state": "built",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right"
+          },
+          "caption": "carved for Ramesses II",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimate (to cite): the original site 208 m out from the new one, on the façade's facing bearing"
+          ]
+        },
+        {
+          "from": -1245,
+          "state": "altered",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "a colossus broken by an earthquake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 6.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "sand to the colossi's knees",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 14.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "half buried in sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 28.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "buried to the frieze",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "cleared of sand 1909–1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (Belzoni dug to the doorway in 1817; Alessandro Barsanti cleared the façade in 1909-1910)"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "moved",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "moved 1964–1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahu-tongariki",
+      "rank": 12,
+      "group": "moai",
+      "name": "Ahu Tongariki",
+      "category": "statue",
+      "anchor": [-27.125788, -109.276965],
+      "yaw_deg": 31.0,
+      "footprint": {
+        "rect": [222.0, 80.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "standing",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "15 moai raised",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "toppled",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "moai toppled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "scattered",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "scattered by the 1960 tsunami",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "standing",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "restored 1992–1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahu-akivi",
+      "rank": 12,
+      "group": "moai",
+      "name": "Ahu Akivi",
+      "category": "statue",
+      "anchor": [-27.115034, -109.395079],
+      "yaw_deg": 175.5,
+      "footprint": {
+        "rect": [82.0, 30.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1460,
+          "state": "built",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "standing",
+            "face": "right"
+          },
+          "caption": "seven moai raised",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "toppled",
+            "face": "right"
+          },
+          "caption": "moai toppled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "standing",
+            "face": "right"
+          },
+          "caption": "restored 1960",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bamiyan-buddhas",
+      "rank": 13,
+      "group": "bamiyan",
+      "name": "Buddhas of Bamiyan",
+      "category": "statue",
+      "anchor": [34.83051, 67.822338],
+      "yaw_deg": 72.8,
+      "footprint": {
+        "rect": [1300.0, 240.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 570,
+          "state": "begun",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["uncut", "faced"],
+            "robes": ["stone", "lapis"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "the Eastern Buddha carved",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the Eastern Buddha's stage at 570, the middle of its radiocarbon range"
+          ]
+        },
+        {
+          "from": 618,
+          "state": "built",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["faced", "faced"],
+            "robes": ["carmine", "lapis"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "both Buddhas carved",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the Western Buddha's stage at 618, the middle of its radiocarbon range"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["faceless", "faceless"],
+            "robes": ["worn", "worn"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right"
+          },
+          "caption": "faces long lost",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the masks gone and the paint worn by 1000"
+          ]
+        },
+        {
+          "from": 2001,
+          "state": "destroyed",
+          "model": "cliff_niches",
+          "params": {
+            "cliff_m": [1300.0, 120.0, 100.0],
+            "niches_m": [[-411.3, 24.0, 58.0, 12.0], [411.3, 17.0, 40.0, 9.0]],
+            "figures_m": [55.0, 38.0],
+            "figures": ["gone", "gone"],
+            "robes": ["stone", "stone"],
+            "caves": 300,
+            "seed": 13.0,
+            "face": "right",
+            "rubble_m": 6.0
+          },
+          "caption": "destroyed March 2001",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan (the Eastern Buddha 38 m, carved 544-595 CE by radiocarbon; the Western 55 m, 591-644 CE; their niches 58 and 38 m from bottom to top; the larger painted carmine, the smaller in several colours; bodies cut from the cliff, robes modelled in mud and straw over stucco, the upper faces wooden masks; destroyed by the Taliban from 2 March 2001)",
+            "https://www.iranicaonline.org/?p=58313 (the 38 m statue to the east and the 55 m to the west, both under trilobed arches; dozens of artificial caves in groups round each)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the two Buddhas (nodes 4421574131 and 5442972741, 823 m apart on a bearing of 72.8 degrees) and the cliff (way 565058292, 1,306 m on a bearing of 75.2 degrees, facing the valley to the south-south-east)",
+            "Builder's estimates (to cite): the cliff's height and depth as drawn (100 and 120 m), the niches' widths (24 and 17 m) and depths (12 and 9 m, so each figure stands within its niche), the Eastern niche 40 m to its crown, the arches' shape, the caves' number and placing",
+            "Builder's estimate (to cite): the rubble 6 m deep in each niche"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sydney-harbour-bridge",
+      "rank": 14,
+      "group": "sydney-harbour",
+      "name": "Sydney Harbour Bridge",
+      "category": "bridge",
+      "anchor": [
+        -33.852411,
+        151.210597
+      ],
+      "yaw_deg": 27.5,
+      "footprint": {
+        "rect": [
+          1149.0,
+          52.0
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1925,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 0.0,
+            "deck": false,
+            "approaches": "piers",
+            "pylons_built": 0.0
+          },
+          "caption": "being built since 1923",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1929,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 0.5,
+            "deck": false,
+            "pylons_built": 0.3
+          },
+          "caption": "half-arches reaching out since 1928",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "begun",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ],
+            "arch_built": 1.0,
+            "deck": false,
+            "pylons_built": 0.6
+          },
+          "caption": "arch closed 1930",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "tram"
+            ]
+          },
+          "caption": "opened 1932",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "altered",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 502.9,
+            "arch_m": [
+              8.4,
+              115.1,
+              134.1,
+              57.3
+            ],
+            "trusses_z": [
+              -15.0,
+              15.0
+            ],
+            "panels": 28,
+            "chord_m": [
+              2.5,
+              3.0
+            ],
+            "deck_width_m": 48.8,
+            "road_m": 56.0,
+            "deck_depth_m": 4.2,
+            "pylon_x_m": 283.0,
+            "pylon_m": [
+              25.3,
+              10.3,
+              89.0
+            ],
+            "pylon_z_m": 20.6,
+            "ends_m": [
+              590.0,
+              559.0
+            ],
+            "approach_spans": [
+              5,
+              5
+            ],
+            "outer_lanes": [
+              "rail",
+              "road"
+            ]
+          },
+          "caption": "opened 1932, tram tracks paved for traffic 1958",
+          "top_m": 134.1,
+          "sources": [
+            "https://railwaywondersoftheworld.com/sydney-harbour.html (1,650 ft / 502.9 m between the hinges, which stand 27 ft 6 in / 8.4 m above mean water; the lower chord rises 350 ft / 106.7 m above them and the arch to 440 ft / 134.1 m; trusses 60 ft / 18.3 m deep at the crown and about 188 ft / 57.3 m at the hinges, 98 ft 6 in / 30 m apart; 28 panels of about 59 ft; deck 160 ft / 48.8 m wide with 170 ft / 51.8 m headroom; granite-faced concrete pylons 285 ft above the water; five steel approach spans each side; the arch closed 19 August 1930, the deck connected 17 February 1931, opened 19 March 1932)",
+            "https://www.bridgeclimb.com/Explore/Construction (construction began 28 July 1923; opened 19 March 1932)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the bridge (relation 3178788), the four pylons as building parts from 59 to 89 m (each about 25.3 by 10.3 m; pairs 'South Pylons' way 382401361 and 'North Pylons' way 156584774, centres 566 m apart on a bearing of 27.5 degrees), the arch (ways 554373497, 554373498, 1101416236), the Bradfield Highway (ways 171978153, 388949144), the rail tracks on the west side (ways 142518159, 142518151) and the cycleway (way 142518156)",
+            "Builder's estimates (to cite): the deck's 4.2 m depth and the road at 56 m, the chords' size, the streets 590 m and 559 m from the arch's centre, the openings through the pylons, the stage shares (pylons, half-arches) in 1925, 1929 and 1930, and the year the tram tracks became road lanes (1958)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sydney-opera-house",
+      "rank": 15,
+      "group": "sydney-harbour",
+      "name": "Sydney Opera House",
+      "category": "building",
+      "anchor": [-33.857117, 151.21516],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [184.0, 140.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ],
+            "site": "fort",
+            "old_at_m": [50.0, -10.0],
+            "old_size_m": [50.0, 50.0]
+          },
+          "caption": "Fort Macquarie on the site, 1821–1901",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ],
+            "site": "depot",
+            "old_at_m": [5.0, 0.0],
+            "old_size_m": [110.0, 70.0]
+          },
+          "caption": "Fort Macquarie Tram Depot on the site, 1902–1958",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        },
+        {
+          "from": 1959,
+          "state": "begun",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ],
+            "podium_built": 0.5,
+            "shells_built": 0.0,
+            "glass": false
+          },
+          "caption": "being built since 1959",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        },
+        {
+          "from": 1963,
+          "state": "begun",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ],
+            "shells_built": 0.45,
+            "glass": false
+          },
+          "caption": "podium finished 1963, shells rising",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "begun",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ],
+            "glass": false
+          },
+          "caption": "shells finished 1967, halls being fitted out",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        },
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "shell_house",
+          "params": {
+            "podium_m": [
+              [32.2, -43.1],
+              [48.0, -46.2],
+              [66.4, -41.3],
+              [67.5, -46.5],
+              [86.1, -42.3],
+              [87.6, -38.1],
+              [89.8, -25.7],
+              [90.3, -19.1],
+              [89.4, -6.1],
+              [87.0, 4.0],
+              [84.1, 12.2],
+              [73.5, 14.1],
+              [65.0, 14.8],
+              [64.5, 11.3],
+              [50.5, 13.2],
+              [49.2, 17.7],
+              [68.9, 32.6],
+              [68.3, 40.3],
+              [66.9, 46.7],
+              [62.7, 56.4],
+              [57.7, 64.1],
+              [53.9, 67.4],
+              [25.3, 60.6],
+              [12.0, 51.2],
+              [-70.1, 31.2],
+              [-67.9, 21.7],
+              [-90.5, 16.1],
+              [-70.6, -67.6]
+            ],
+            "podium_height_m": 10.0,
+            "sphere_radius_m": 75.2,
+            "halls": [
+              {
+                "at_m": [-37.0, -18.5],
+                "yaw_deg": 1.4
+              },
+              {
+                "at_m": [-26.0, 11.5],
+                "yaw_deg": 24.2
+              },
+              {
+                "at_m": [-66.3, -48.8],
+                "yaw_deg": 13.5
+              }
+            ],
+            "shells": [
+              {
+                "hall": 0,
+                "ridge_m": [0.0, 34.4],
+                "heights_m": [44.0, 30.0],
+                "pedestal_m": [14.6, 15.2],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [38.9, 82.2],
+                "heights_m": [34.0, 67.0],
+                "pedestal_m": [63.7, 24.3],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [76.5, 100.0],
+                "heights_m": [38.0, 55.0],
+                "pedestal_m": [86.1, 26.4],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 0,
+                "ridge_m": [97.3, 124.2],
+                "heights_m": [28.0, 41.0],
+                "pedestal_m": [106.4, 22.9]
+              },
+              {
+                "hall": 1,
+                "ridge_m": [0.2, 26.3],
+                "heights_m": [40.0, 28.0],
+                "pedestal_m": [11.2, 10.8],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [30.2, 64.7],
+                "heights_m": [32.0, 62.0],
+                "pedestal_m": [51.0, 18.7],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [61.8, 79.0],
+                "heights_m": [36.0, 50.0],
+                "pedestal_m": [68.4, 21.1],
+                "mouth": "louvre"
+              },
+              {
+                "hall": 1,
+                "ridge_m": [78.0, 97.8],
+                "heights_m": [26.0, 38.0],
+                "pedestal_m": [83.6, 18.2]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [0.0, 27.0],
+                "heights_m": [25.0, 16.0],
+                "pedestal_m": [17.2, 14.3]
+              },
+              {
+                "hall": 2,
+                "ridge_m": [27.0, 42.7],
+                "heights_m": [15.0, 21.0],
+                "pedestal_m": [33.1, 10.7]
+              }
+            ]
+          },
+          "caption": "opened 1973",
+          "top_m": 67.0,
+          "sources": [
+            "https://www.wikiwand.com/en/articles/Sydney_Opera (183 m long and 120 m wide; 1.8 ha; roof of precast 'shells', each a section of a sphere of 75.2 m radius; highest point 67 m above sea level; 1,056,006 white and cream tiles; podium clad in pink granite aggregate; glass curtain walls to the foyers; construction began 2 March 1959, podium finished February 1963, shells 1963-1967, interiors 1967-1973, opened 20 October 1973; the Fort Macquarie Tram Depot demolished in 1958)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the building's outline (relation 9596872), the eleven roof-part multipolygons (relations 9596873-9596883, 9677501-9677509: each shell's two halves, the mapped ridges and pedestals giving the Concert Hall's ridge on a bearing of 1.4 degrees, the Joan Sutherland Theatre's on 24.2 and the Bennelong restaurant's on 13.5), the halls (ways 681504477, 681504479), and a plaque on Bennelong Point (Fort Macquarie by Greenway, then the red-brick tram depot from 1902)",
+            "Builder's estimates (to cite): the podium's 10 m height, every shell's height but the Concert Hall's tallest (67 m) and the heights where the shells' ridges meet, the hidden inner and side shells left out, the glass walls hung straight down from the mouths, Fort Macquarie's size and place (built 1817-1821, demolished 1901) and the depot's size, roofs and turrets"
+          ]
+        }
+      ]
     }
   ]
 }

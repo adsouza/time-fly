@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
+# ///
+"""Bake fine shores for harbours and straits (`data/hydrology/harbours.bin`).
+
+The coast mask (Natural Earth 1:10m at one arcminute, `coast_mask.bin`) samples the shore on
+rows 1.85 km apart, so a harbour or strait narrower than that is land: Port Jackson under the
+Sydney Harbour Bridge, the East River under the Brooklyn Bridge, the Golden Horn. For each box
+of `data/hydrology/harbours.json` this bakes OpenStreetMap's shore (from Overture Maps' base
+theme, which carries OSM's coastline land and water areas) as a signed distance in metres,
+positive on land, on a grid `cell_arcsec` apart. The game blends it over the coast mask
+(`timefly_core::hydrology::coastmask`).
+
+Water is OSM's sea (outside the coastline's land) and every river, canal, dock or other water
+area joined to it inside the box, or to one of the box's `seeds`. Lakes and ponds that touch
+no sea stay land, as in Natural Earth's land.
+
+    uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
+
+Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an islet), are left
+out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
+speckle the land with the sea's colour where one does. Water from there up to DRAWN_WIDTH_M
+wide (the Thames through London, 250 to 300 m) is widened toward it about its middle, by at most
+WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. CACHE_DIR, if given, keeps each box's
+Overture features between runs.
+
+Layout of `harbours.bin` (little-endian), read by `timefly_core::hydrology::coastmask`:
+b"TFH1", u32 box count, then per box: u8 id length, the id (UTF-8), f64 west and south
+(degrees), f64 cell (degrees), u32 columns and rows, u32 byte length, then that many bytes of
+zstd holding columns x rows i8, rows south to north, each west to east: the signed distance at
+(west + i cell, south + j cell) in units of STEP_M, clamped to +-127.
+"""
+
+import json
+import math
+import re
+import struct
+import sys
+
+import numpy as np
+import shapely
+from scipy import ndimage
+
+STEP_M = 8.0
+# Water and land narrower than this (m) are left out.
+MIN_WIDTH_M = 60.0
+# Water narrower than this (m) is widened toward it, by at most WIDEN_M: about a region texel's
+# diagonal, less a little.
+DRAWN_WIDTH_M = 350.0
+WIDEN_M = 100.0
+# Fetched and rasterised this far past each box, so distances at its edge see the shore beyond.
+MARGIN_CELLS = 60
+# Raster cells per grid cell: the shore is traced this much finer than the grid stores it.
+SUPER = 4
+EARTH_RADIUS_M = 6_371_000.0
+HOST = "https://overturemaps-us-west-2.s3.amazonaws.com"
+
+LAND_CLASSES = {"land", "island", "islet"}
+# Water areas that may join the sea. Lakes, reservoirs, ponds and pools never do.
+WATER = {
+    ("river", "river"),
+    ("canal", "canal"),
+    ("water", "water"),
+    ("water", "dock"),
+    ("water", "basin"),
+    ("water", "lagoon"),
+    ("lake", "lagoon"),
+    ("ocean", "ocean"),
+    ("physical", "bay"),
+    ("physical", "strait"),
+    ("physical", "sea"),
+}
+
+
+def files(release, kind):
+    import requests
+
+    listing = requests.get(
+        f"{HOST}/?list-type=2&prefix=release/{release}/theme=base/type={kind}/", timeout=60
+    ).text
+    return [f"{HOST}/{k}" for k in re.findall(r"<Key>([^<]*)</Key>", listing)]
+
+
+def fetch(release, kind, w, s, e, n):
+    """Overture features of `kind` whose bbox meets the box, reading only row groups whose
+    statistics meet it."""
+    import fsspec
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    fs = fsspec.filesystem("https", client_kwargs={"trust_env": True})
+    rows = []
+    for url in files(release, kind):
+        f = pq.ParquetFile(fs.open(url, block_size=4 << 20))
+        md = f.metadata
+        names = [md.row_group(0).column(i).path_in_schema for i in range(md.num_columns)]
+        ix = {k: names.index(f"bbox.{k}") for k in ("xmin", "xmax", "ymin", "ymax")}
+        groups = []
+        for g in range(md.num_row_groups):
+            rg = md.row_group(g)
+            st = {k: rg.column(i).statistics for k, i in ix.items()}
+            if st["xmin"].min < e and st["xmax"].max > w and st["ymin"].min < n and st["ymax"].max > s:
+                groups.append(g)
+        if not groups:
+            continue
+        t = f.read_row_groups(groups, columns=["subtype", "class", "geometry", "bbox"])
+        b = t.column("bbox")
+        keep = pc.and_(
+            pc.and_(pc.less(pc.struct_field(b, "xmin"), e), pc.greater(pc.struct_field(b, "xmax"), w)),
+            pc.and_(pc.less(pc.struct_field(b, "ymin"), n), pc.greater(pc.struct_field(b, "ymax"), s)),
+        )
+        rows += t.filter(keep).select(["subtype", "class", "geometry"]).to_pylist()
+    return rows
+
+
+def polygons(rows, accept):
+    out = []
+    for r in rows:
+        if not accept(r):
+            continue
+        g = shapely.from_wkb(r["geometry"])
+        if g.geom_type in ("Polygon", "MultiPolygon"):
+            out.append(shapely.make_valid(g))
+    return out
+
+
+def water_area(land_rows, water_rows, frame, seeds):
+    """The box's water: the sea outside the coastline's land, and the water areas joined to it
+    or to a seed."""
+    land = shapely.unary_union(polygons(land_rows, lambda r: r["subtype"] == "land" and r["class"] in LAND_CLASSES))
+    sea = frame.difference(land)
+    areas = polygons(water_rows, lambda r: (r["subtype"], r["class"]) in WATER)
+    joined = shapely.unary_union([sea, *areas]).intersection(frame)
+    parts = getattr(joined, "geoms", [joined])
+    seed_points = [shapely.Point(p) for p in seeds]
+    # A part is sea where the coastline's sea fills more than a sliver of it.
+    keep = [
+        p
+        for p in parts
+        if p.geom_type == "Polygon"
+        and (p.intersection(sea).area > 1e-9 or any(p.contains(q) for q in seed_points))
+    ]
+    return shapely.unary_union(keep) if keep else shapely.Polygon()
+
+
+def features_for(box_id, release, w, s, e, n, cache):
+    import os
+    import pickle
+
+    path = cache and os.path.join(cache, f"{box_id}-{release}-{w:.5f}-{s:.5f}-{e:.5f}-{n:.5f}.pkl")
+    if path and os.path.exists(path):
+        return pickle.load(open(path, "rb"))
+    got = fetch(release, "land", w, s, e, n), fetch(release, "water", w, s, e, n)
+    if path:
+        os.makedirs(cache, exist_ok=True)
+        pickle.dump(got, open(path, "wb"))
+    return got
+
+
+def open_narrow(wet, dx, dy):
+    """Leave out water, then land, narrower than MIN_WIDTH_M."""
+    rx, ry = MIN_WIDTH_M / 2 / dx, MIN_WIDTH_M / 2 / dy
+    kx, ky = math.ceil(rx), math.ceil(ry)
+    yy, xx = np.mgrid[-ky : ky + 1, -kx : kx + 1]
+    disk = (xx / rx) ** 2 + (yy / ry) ** 2 <= 1.0
+    wet = ndimage.binary_opening(wet, structure=disk)
+    return ~ndimage.binary_opening(~wet, structure=disk)
+
+
+def widen_narrow(wet, dx, dy):
+    """Widen water narrower than DRAWN_WIDTH_M toward it about its medial axis, by at most
+    WIDEN_M, so the land between two bays keeps most of its width."""
+    from skimage.morphology import skeletonize
+
+    to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
+    axis = skeletonize(wet) & (to_land < DRAWN_WIDTH_M / 2)
+    if not axis.any():
+        return wet
+    # Each pixel's distance to the nearest narrow axis pixel, and that pixel's new half-width.
+    dist, (iy, ix) = ndimage.distance_transform_edt(~axis, sampling=(dy, dx), return_indices=True)
+    half = np.minimum(DRAWN_WIDTH_M / 2, to_land[iy, ix] + WIDEN_M / 2)
+    return wet | (dist <= half)
+
+
+def bake_box(box, release, cell, cache=None):
+    from rasterio import features
+    from rasterio.transform import Affine
+
+    w, s, e, n = box["bbox"]
+    cols = round((e - w) / cell) + 1
+    rows = round((n - s) / cell) + 1
+    w0 = w - MARGIN_CELLS * cell
+    s0 = s - MARGIN_CELLS * cell
+    r = cell / SUPER
+    nx = (cols - 1 + 2 * MARGIN_CELLS) * SUPER + 1
+    ny = (rows - 1 + 2 * MARGIN_CELLS) * SUPER + 1
+    e0 = w0 + (nx - 1) * r
+    n0 = s0 + (ny - 1) * r
+    land_rows, water_rows = features_for(box["id"], release, w0, s0, e0, n0, cache)
+    frame = shapely.box(w0 - r, s0 - r, e0 + r, n0 + r)
+    water = water_area(land_rows, water_rows, frame, box.get("seeds", []))
+    # Pixel centres at (w0 + k r, s0 + j r), rows south to north.
+    transform = Affine(r, 0, w0 - r / 2, 0, r, s0 - r / 2)
+    wet = features.rasterize(
+        [(water, 1)] if not water.is_empty else [], out_shape=(ny, nx), transform=transform,
+        fill=0, all_touched=False, dtype="uint8",
+    ).astype(bool)
+    lat = math.radians((s + n) / 2)
+    dy = r * math.pi / 180 * EARTH_RADIUS_M
+    dx = dy * math.cos(lat)
+    wet = widen_narrow(open_narrow(wet, dx, dy), dx, dy)
+    to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
+    to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
+    half = 0.5 * min(dx, dy)
+    sdf = np.where(wet, -(to_land - half), to_water - half)
+    grid = sdf[MARGIN_CELLS * SUPER :: SUPER, MARGIN_CELLS * SUPER :: SUPER][:rows, :cols]
+    assert grid.shape == (rows, cols), grid.shape
+    q = np.clip(np.round(grid / STEP_M), -127, 127).astype(np.int8)
+    return w, s, cols, rows, q
+
+
+def main(config_path, out_path, cache=None):
+    import zstandard
+
+    config = json.load(open(config_path))
+    cell = config["cell_arcsec"] / 3600.0
+    blob = bytearray(b"TFH1")
+    blob += struct.pack("<I", len(config["boxes"]))
+    for box in config["boxes"]:
+        w, s, cols, rows, q = bake_box(box, config["release"], cell, cache)
+        packed = zstandard.ZstdCompressor(level=19).compress(q.tobytes())
+        ident = box["id"].encode()
+        blob += struct.pack("<B", len(ident)) + ident
+        blob += struct.pack("<dddIII", w, s, cell, cols, rows, len(packed))
+        blob += packed
+        wet = float((q < 0).mean())
+        print(f"{box['id']}: {cols}x{rows}, {wet:.0%} water, {len(packed)} bytes", file=sys.stderr)
+    open(out_path, "wb").write(bytes(blob))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (3, 4):
+        sys.exit(__doc__)
+    main(*sys.argv[1:])

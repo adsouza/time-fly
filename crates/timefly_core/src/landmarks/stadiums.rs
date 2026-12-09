@@ -180,6 +180,7 @@ pub fn entry(r: &Row) -> Entry {
         model: "stadium".into(),
         params: params(label),
         caption: caption.into(),
+        top_m: None,
         sources: r.sources.clone(),
     };
     let mut stages = vec![stage(r.built, State::Built, "standing", "in use")];

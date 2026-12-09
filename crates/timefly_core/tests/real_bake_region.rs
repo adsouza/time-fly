@@ -3876,3 +3876,112 @@ fn no_shallow_sea_stands_on_the_ice_in_east_antarctica() {
         "{shallow} ice-covered texels hold shallow water"
     );
 }
+
+/// Harbours and straits narrower than the coast mask's rows draw as water under their
+/// landmarks at the present (2026-12-09: the Sydney Harbour Bridge stood on dry ground 15 to
+/// 21 m up, the Brooklyn Bridge crossed no East River, the Golden Horn was land), and the
+/// pass's own Thames, from lattice nodes 10 km apart, no longer runs beside the surveyed one
+/// through London (it ran 120 m off Tower Bridge and 2 km off Westminster).
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let years = YearsBp(0.0);
+    let h = past_pass(0.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, 0.0) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    /// Water that must be drawn: name, latitude, longitude.
+    type Probe = (&'static str, f64, f64);
+    // Region centre, then the water that must be drawn there.
+    let sites: [((f64, f64), &[Probe]); 3] = [
+        (
+            (-33.855, 151.21),
+            &[
+                ("Port Jackson under the Harbour Bridge", -33.8510, 151.2105),
+                ("Port Jackson off the Opera House", -33.8555, 151.2185),
+            ],
+        ),
+        (
+            (40.705, -74.0),
+            &[(
+                "the East River under the Brooklyn Bridge",
+                40.7055,
+                -73.9975,
+            )],
+        ),
+        (
+            (51.505, -0.09),
+            &[
+                ("the Thames under Tower Bridge", 51.5055, -0.0754),
+                ("the Thames at Westminster Bridge", 51.5008, -0.1216),
+            ],
+        ),
+    ];
+    for ((lat, lon), water) in sites {
+        let centre = geo_to_render(latlon_to_geo(lat, lon));
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0.0, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 2132672514,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, 0.0),
+            ..RegionSpec::new(centre, years, 0)
+        };
+        let generator = RegionPrep::new(spec, &field, Some(&h), Some(&climate)).finish();
+        if lat > 51.0 {
+            // London: every drawn stretch of river within 5 km of the centre is the survey's
+            // Thames now, none of it the pass's.
+            let drawn: Vec<(f64, f64)> = generator
+                .rivers(FieldKind::Inner)
+                .expect("a pass")
+                .sub_segments()
+                .filter_map(|(a, _)| frame.dir_to_local(RenderDir(a.dir)))
+                .filter(|&(x, z)| x.abs() < 5_000.0 && z.abs() < 5_000.0)
+                .collect();
+            assert!(
+                drawn.is_empty(),
+                "a river is drawn beside the Thames: {drawn:?}"
+            );
+        }
+        let grid = generator.finish();
+        let f = &grid.inner;
+        let n = f.res() as usize;
+        let step = f.spacing_m();
+        let half = (n as f64 - 1.0) * 0.5;
+        let (hgt, level) = (f.elevation_m(), f.water_level_m());
+        for &(name, la, lo) in water {
+            let (x, z) = frame
+                .dir_to_local(geo_to_render(latlon_to_geo(la, lo)))
+                .unwrap();
+            let (c, r) = (
+                (x / step + half).floor() as usize,
+                (z / step + half).floor() as usize,
+            );
+            let wet = [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
+                .iter()
+                .filter(|&&(r, c)| level[r * n + c] > hgt[r * n + c])
+                .count();
+            assert!(
+                wet >= 2,
+                "{name}: {wet} of the 4 texels around it hold water"
+            );
+        }
+    }
+}

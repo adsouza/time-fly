@@ -164,6 +164,8 @@ fn a_canal_writes_still_water_at_its_true_width() {
             state: State::Water,
             width_m: 60.0,
             depth_m: 3.0,
+            level_m: None,
+            embanked: false,
             caption: String::new(),
         },
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -218,4 +220,79 @@ fn a_pound_meeting_a_river_takes_its_level() {
     let mut off = vec![f64::NAN, f64::NAN];
     meet_water(&mut off, &[Some(1.0), None]);
     assert!(off.iter().all(|l| l.is_nan()));
+}
+
+#[test]
+fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
+    // Ground rising east from 5 m to a 60 m ridge and down again, 293 m texels.
+    let res = 101;
+    let n = res as usize;
+    let size = 29_300.0;
+    let step = size / f64::from(res - 1);
+    let ground: Vec<f32> = (0..n * n)
+        .map(|i| {
+            let x = (i % n) as f64 * step - size / 2.0;
+            (5.0 + 55.0 * (1.0 - (x / 6_000.0).powi(2)).max(0.0)) as f32
+        })
+        .collect();
+    let mut f = Field::dry(res, size, ground.clone(), vec![[0; 4]; n * n]);
+    let piece = Piece {
+        reach: "panama-culebra".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 92.0,
+            depth_m: 12.5,
+            level_m: Some(26.0),
+            embanked: false,
+            caption: String::new(),
+        },
+        points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&piece));
+    // One pound at 26 m through the ridge, cut down, without a lock.
+    for col in (35..=65).step_by(5) {
+        let i = 50 * n + col;
+        assert_eq!(f.water_level_m()[i], 26.0, "{col}");
+        assert!(f.elevation_m()[i] <= 26.0 - CARVE_M, "{col}");
+    }
+    // Where the land lies far under the pound, the water is a lake's: nothing stands over it.
+    for col in [10, 90] {
+        assert_eq!(f.river()[50 * n + col], RIVER_NONE, "{col}");
+        assert_eq!(f.elevation_m()[50 * n + col], 5.0, "{col}");
+    }
+    // Off the course the ridge stands as it was.
+    assert!(f.elevation_m()[45 * n + 50] > 59.0);
+    // No texel holds water over land lying more than a cut under it, out to the claim's
+    // reach beside the course's ends on the ridge's flanks.
+    for i in (0..n * n).filter(|&i| f.river()[i] != RIVER_NONE) {
+        assert!(
+            f64::from(ground[i]) >= 26.0 - MAX_CUT_M,
+            "{i}: {}",
+            ground[i]
+        );
+    }
+    // Embanked, the pound runs on over the low ground, its channel raised to the water; the
+    // land beside the channel stays as it was.
+    let mut f = Field::dry(res, size, ground.clone(), vec![[0; 4]; n * n]);
+    let banked = Piece {
+        look: Look {
+            embanked: true,
+            ..piece.look.clone()
+        },
+        ..piece.clone()
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&banked));
+    for col in [10, 50, 90] {
+        let i = 50 * n + col;
+        assert_eq!(f.water_level_m()[i], 26.0, "{col}");
+        assert_eq!(f.elevation_m()[i], 26.0 - CARVE_M, "{col}");
+    }
+    assert_eq!(f.elevation_m()[47 * n + 10], 5.0);
+    // A table entry may give a level only within reason.
+    let bad = include_str!("../../../../data/landmarks/canals.json").replacen(
+        "\"level_m\": 26.0",
+        "\"level_m\": 9000.0",
+        1,
+    );
+    assert!(matches!(Table::parse(&bad), Err(TableError::BadLevel(_))));
 }

@@ -206,6 +206,16 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),
         "stadium" => super::stadium::stadium(params, lod),
+        "arch_bridge" => super::arches::arch_bridge(params, lod),
+        "suspension_bridge" => super::bridges::suspension_bridge(params, lod),
+        "bascule_bridge" => super::bascules::bascule_bridge(params, lod),
+        "cliff_niches" => super::carvings::cliff_niches(params, lod),
+        "moai_row" => super::moai::moai_row(params, lod),
+        "rock_temple" => super::temples::rock_temple(params, lod),
+        "lock_flight" => super::locks::lock_flight(params, lod),
+        "liberty" => super::statues::liberty(params, lod),
+        "setback_tower" => super::towers::setback_tower(params, lod),
+        "shell_house" => super::shells::shell_house(params, lod),
         _ => None,
     }
 }
@@ -605,7 +615,12 @@ mod tests {
     #[test]
     fn every_shipped_stage_builds_at_every_lod() {
         for e in &shipped().entries {
-            for s in &e.stages {
+            // A moved stage is never drawn at its old footprint.
+            let drawn = e
+                .stages
+                .iter()
+                .filter(|s| s.state != timefly_core::landmarks::State::Moved);
+            for s in drawn {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
                     let m = build(&s.model, &s.params, lod)
                         .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model));
