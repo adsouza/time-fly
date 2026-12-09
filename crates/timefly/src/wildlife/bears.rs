@@ -1,5 +1,6 @@
-//! Bears reared up against a tree, clawing at its bark. A bear with no tree near enough rears
-//! on its own and sniffs the air ([`modern::Stance::Rearing`]).
+//! Grizzlies reared up against a tree, clawing at its bark. A grizzly with no tree near enough
+//! rears on its own and sniffs the air ([`modern::Stance::Rearing`]). Polar bears, out on the
+//! ice and snow with no trees, lie down.
 use super::*;
 use modern::Animal;
 use timefly_core::vegetation::{
@@ -7,14 +8,13 @@ use timefly_core::vegetation::{
     place::Plant,
 };
 
-/// The clawing bears' models, after the camels: the grizzly's, then the polar bear's.
+/// The clawing grizzly's model, after the camels.
 pub(super) const CLAWING: usize = desert::BASE + 2;
 
 /// The clawing model for `s`, if it is a bear.
 pub(super) fn clawing_model(s: Animal) -> Option<usize> {
     match s {
         Animal::Grizzly => Some(CLAWING),
-        Animal::Polar => Some(CLAWING + 1),
         _ => None,
     }
 }
@@ -98,9 +98,8 @@ mod tests {
             assert!((facing.x as f64 - toward.x).abs() < 1e-5, "{angle}");
             assert!((facing.z as f64 - toward.y).abs() < 1e-5, "{angle}");
         }
-        for s in [Animal::Grizzly, Animal::Polar] {
-            let reach = modern::claw_reach(s);
-            assert!((0.6..1.0).contains(&reach), "{s:?}: reach {reach}");
-        }
+        let reach = modern::claw_reach(Animal::Grizzly);
+        assert!((0.6..1.0).contains(&reach), "reach {reach}");
+        assert_eq!(clawing_model(Animal::Polar), None);
     }
 }

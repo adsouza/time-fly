@@ -7,8 +7,8 @@ use timefly_core::vegetation::{
     place::Plant,
 };
 
-/// The draped leopard's model, after the clawing bears.
-pub(super) const DRAPED: usize = bears::CLAWING + 2;
+/// The draped leopard's model, after the clawing grizzly.
+pub(super) const DRAPED: usize = bears::CLAWING + 1;
 
 /// The lowest and highest a bough may leave its trunk (m above the trunk's foot).
 const BOUGH_M: [f32; 2] = [2.6, 4.2];

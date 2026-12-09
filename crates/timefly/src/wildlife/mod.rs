@@ -495,9 +495,10 @@ fn named_models() -> Vec<(String, Model)> {
     ));
     all.push(("desert_Dromedary".into(), desert::camel(false)));
     all.push(("desert_Bactrian".into(), desert::camel(true)));
-    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
-        all.push((format!("modern_clawing_{s:?}"), modern::clawing_bear(s)));
-    }
+    all.push((
+        "modern_clawing_Grizzly".into(),
+        modern::clawing_bear(modern::Animal::Grizzly),
+    ));
     all.push(("modern_draped_Leopard".into(), modern::draped_leopard()));
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all.push(("x_mangrove".into(), mangroves::model()));
@@ -644,9 +645,7 @@ fn setup(
     parts.push(build(desert::camel(false), None));
     parts.push(build(desert::camel(true), None));
     assert_eq!(parts.len(), bears::CLAWING);
-    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
-        parts.push(build(modern::clawing_bear(s), None));
-    }
+    parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
     assert_eq!(parts.len(), boughs::DRAPED);
     parts.push(build(modern::draped_leopard(), None));
     for (kind, model) in parts.iter_mut().enumerate() {
@@ -1516,8 +1515,9 @@ mod tests {
         }
     }
 
-    /// Big cats rest on their bellies, low; bears rear up on their hind legs, and a clawing
-    /// bear's paws reach to where the site puts the bark. All stand on the ground.
+    /// Big cats and polar bears rest on their bellies, low; grizzlies rear up on their hind
+    /// legs, and a clawing grizzly's paws reach to where the site puts the bark. All stand on
+    /// the ground.
     #[test]
     fn predators_rest_lying_or_reared() {
         let span = |m: &Model| {
@@ -1536,6 +1536,7 @@ mod tests {
             "modern_Lioness",
             "modern_Tiger",
             "modern_Leopard",
+            "modern_Polar",
         ] {
             let (lo, hi) = span(&models[name]);
             assert!(lo.y.abs() < 0.05, "{name}: lowest {lo}");
@@ -1546,7 +1547,8 @@ mod tests {
                     .all(|(_, m)| !matches!(m, Motion::Claw(..)))
             );
         }
-        for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
+        assert!(!models.contains_key("modern_clawing_Polar"));
+        for s in [modern::Animal::Grizzly] {
             for name in [format!("modern_{s:?}"), format!("modern_clawing_{s:?}")] {
                 let model = &models[&name];
                 let (lo, hi) = span(model);
