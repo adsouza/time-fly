@@ -223,6 +223,9 @@ pub enum Style {
     /// Long houses all turned the same way in loose rows along tracks (Linear Pottery, and the
     /// timber halls of northern Europe and the Pacific Northwest after it).
     Longhouses,
+    /// Bark longhouses in loose rows, each turned a little its own way, inside a palisade of
+    /// posts (the Iroquoian towns: the Haudenosaunee and the St Lawrence Iroquoians; Snow 1994).
+    Stockade,
     /// Houses in rings round an open centre (Cucuteni–Trypillia, Bantu homesteads round the
     /// cattle pen, Amazonian and Caribbean villages, Yangshao).
     Ring,

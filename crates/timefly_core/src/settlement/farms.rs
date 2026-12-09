@@ -436,7 +436,7 @@ fn farmyard(
     if modern
         || matches!(
             site.style,
-            Style::Medieval | Style::Colonial | Style::Longhouses
+            Style::Medieval | Style::Colonial | Style::Longhouses | Style::Stockade
         )
     {
         add(Design::Barn, 12., -10., [8., 5.], 8.);
