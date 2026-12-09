@@ -473,9 +473,52 @@ failed on hop memory alone.
 - **Continental passes** took 590–2103 ms wall, the Indus date steps about 1.69 s each (reported
   against 1000 ms).
 
+### The journey bench before and after #311 (screen locked)
+
+On 2026-12-09, between 14:16 and 14:32 UTC, the journey bench ran once on `64bb871` (this
+section's binary) and then once on `0a68ac77`. `0a68ac77` is the head of #311, which was
+squashed into main as `3ec8fd91`. The pair was run to check whether #311 caused a 139.6 ms swap
+frame. That frame came at the first Andes dive in a run of #311's branch earlier that morning.
+
+- **Launch.** As above, back to back. No `cargo`, `rustc`, screen capture or `xctrace` ran
+  during either run (checked every 20 s).
+- **Locked screen.** The screen stayed locked for both runs (`CGSSessionScreenIsLocked=Yes`
+  before, during and after). The bench therefore called both runs display-paced (flight
+  medians 16.63 and 16.65 ms), and the GPU worked only 1.8–3.1 ms a frame. Compare these
+  frame times with each other only, not with the uncapped runs above.
+- **Resolution.** Both runs rendered 2560 × 1440.
+- **Memory.** Before the runs, 3.4 GB of swap was in use and the compressor held 2.1 GB.
+
+| Build | Flight median / p95 / worst | Swap worst frame (first Andes dive) | Hop memory, worst | Hops over +64 | Memory cycles | Result |
+|---|---|---|---|---|---|---|
+| `64bb871` | 16.63 / 18.26 / 54.21 ms | 45.27 ms, Indus dive (42.27 ms) | **+278.0 MiB** (Mt Fuji hop 1) | 5 of 12 | +3.0% | FAIL |
+| `0a68ac77` (#311) | 16.65 / 18.19 / 78.68 ms | 79.83 ms, Indus dive (45.48 ms) | +51.6 MiB (Andes hop 2) | 0 of 12 | +1.2% | PASS |
+
+- **The 139.6 ms Andes frame did not repeat.** The Andes dive took 42.27 ms before #311 and
+  45.48 ms with it.
+- **The same kind of frame came at #311's Indus dive instead.** It took 84 ms, on the frame
+  after the swap:
+  - That is the frame that first draws the region's field textures (20 → 29 of them, 79 →
+    131 MB).
+  - Nothing was logged during the stall, and GPU memory rose 105 MiB, then 147 MiB, over two
+    frames.
+  - Which dive it falls on, and how long it lasts, changes from run to run. The morning run had
+    128 MiB compressed at its Andes dive; these runs had none at theirs.
+  - Every swap stays under the 100 ms gate.
+- **#311 brings hop memory under its gate in this run.** Mt Fuji's first hop measured
+  +49.8 MiB, against +278.0 MiB before #311. The globe after each climb was 50–80 MiB lower.
+  There was one run of each build, both on a locked screen, so the 2560 × 1440 runs will show
+  whether this holds.
+
 ### Still to do
 
-- The three benches at 2560 × 1440, with the monitor on.
+- The three benches at 2560 × 1440, with the monitor on and the screen unlocked. On
+  2026-12-09 the monitor was on, but the screen stayed locked with nobody at the Mac.
 - What stalls Indus tributaries' low pass, the plants' streaming at the Ganges town, the GPU's
   cost at Fuji crater and in the dry regions, and the hop peak at Mt Fuji. None was looked into
   here.
+- The frame that first draws a region's field textures after a dive. On 2026-12-09 it took:
+  - 140 ms (Andes) and 89 ms (Indus) in the morning run of #311's branch;
+  - 84 ms (Indus) in the #311 run above.
+
+  The day's other four journey runs stayed under 55 ms.
