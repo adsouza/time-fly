@@ -34,7 +34,7 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 128,", "rank out of 1..=127"),
+        ("\"rank\": 1,", "\"rank\": 132,", "rank out of 1..=131"),
         ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",
@@ -60,6 +60,21 @@ fn the_validator_refuses_bad_tables() {
             "\"id\": \"giza-khafre\"",
             "\"id\": \"giza-khufu\"",
             "duplicate id",
+        ),
+        (
+            "\"clear_m\": [400, 160]",
+            "\"clear_m\": [900, 160]",
+            "cleared ground must be positive and within the footprint",
+        ),
+        (
+            "[-700.0, 860.0, 1709.4, 400.0]",
+            "[-700.0, 860.0, 1709.4, 4.0]",
+            "a relief knob lies too far, or its top or radius is out of range",
+        ),
+        (
+            "[-700.0, 860.0, 1709.4, 400.0]",
+            "[-7000.0, 860.0, 1709.4, 400.0]",
+            "a relief knob lies too far, or its top or radius is out of range",
         ),
     ];
     for (from, to, why) in cases {
@@ -352,6 +367,32 @@ fn parts_belong_to_a_whole_and_precincts_place() {
 }
 
 #[test]
+fn the_champ_de_mars_is_open_ground_while_the_tower_stands() {
+    // Tony, 2026-12-09: the generic forest covered the lawn and hid the tower's legs.
+    let s = spec(48.8562, 2.2977, 2026);
+    let placed = for_region(&s);
+    let eiffel = placed
+        .iter()
+        .find(|p| p.entry.id == "eiffel-tower")
+        .unwrap();
+    let lawn = eiffel.precinct.expect("the Champ de Mars");
+    let local = |lat: f64, lon: f64| {
+        let (x, z) = s
+            .frame()
+            .basis()
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .unwrap();
+        bevy_math::DVec2::new(x, z)
+    };
+    // The tower, the lawn's middle and its end by the École Militaire; not the Trocadéro
+    // across the Seine.
+    assert!(lawn.contains(eiffel.centre));
+    assert!(lawn.contains(local(48.8556, 2.2985)));
+    assert!(lawn.contains(local(48.8543, 2.3008)));
+    assert!(!lawn.contains(local(48.8616, 2.2893)));
+}
+
+#[test]
 fn parts_do_not_caption() {
     let [lat, lon] = entry("giza-g3c").anchor;
     let near = near(latlon_to_geo(lat, lon), YearsBp(0.0));
@@ -362,10 +403,11 @@ fn parts_do_not_caption() {
 #[test]
 fn detailed_ranks_follow_the_owners_lines() {
     use super::table::detailed_rank;
-    for r in [1, 41, 42, 79, 92, 99] {
+    // Central Park 17, Agra Fort 38, St Paul's 44 and the Red Fort 64 (added 2026-12-09) are in.
+    for r in [1, 17, 38, 44, 45, 64, 83, 96, 103] {
         assert!(detailed_rank(r), "{r}");
     }
-    for r in [80, 91, 100, 127] {
+    for r in [84, 95, 104, 131] {
         assert!(!detailed_rank(r), "{r}");
     }
 }

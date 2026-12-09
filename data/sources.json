@@ -266,6 +266,27 @@
       "sha256": "69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9",
       "bytes": 2325694,
       "licence": "Public domain (Natural Earth, naturalearthdata.com; version 5.1.2 1:50m admin-1 states and provinces)"
+    },
+    {
+      "path": "cities/chandlerV2.csv",
+      "url": "https://ndownloader.figshare.com/files/5407640",
+      "sha256": "5b8df64e46988b216988eef18b46ebc2cba57ecc1adc8a5c2e1e6d5b78068031",
+      "bytes": 1416656,
+      "licence": "Openly shared with citation (Reba, Reitsma & Seto 2016, Sci Data 3:160034, doi:10.1038/sdata.2016.34; SEDAC doi:10.7927/H4ZG6QBX)"
+    },
+    {
+      "path": "cities/modelskiAncientV2.csv",
+      "url": "https://ndownloader.figshare.com/files/5356132",
+      "sha256": "71beafaacbdeb8d8fc156951521e9a14e20d6704b0d77be5528511c52fad3e1d",
+      "bytes": 16764,
+      "licence": "Openly shared with citation (Reba, Reitsma & Seto 2016, Sci Data 3:160034, doi:10.1038/sdata.2016.34; SEDAC doi:10.7927/H4ZG6QBX)"
+    },
+    {
+      "path": "cities/modelskiModernV2.csv",
+      "url": "https://ndownloader.figshare.com/files/5407637",
+      "sha256": "927ee6a9122be6aded1a2f71ff5bb6f36312aae6a778574af47f4e8c65265726",
+      "bytes": 15054,
+      "licence": "Openly shared with citation (Reba, Reitsma & Seto 2016, Sci Data 3:160034, doi:10.1038/sdata.2016.34; SEDAC doi:10.7927/H4ZG6QBX)"
     }
   ],
   "range_read": [

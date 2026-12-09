@@ -28,12 +28,15 @@
 
 pub mod architecture;
 pub mod city;
+pub mod contact;
 pub mod coverage;
 pub mod documented;
 pub mod farms;
 pub mod field;
+pub mod footprint;
 pub mod layout;
 pub mod params;
+pub mod recorded;
 pub mod sites;
 pub mod skyline;
 pub mod styles;

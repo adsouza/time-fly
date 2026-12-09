@@ -254,6 +254,98 @@ fn analytic_pads_keep_off_water() {
     assert!(!analytic_pads(&plateau(), &Works::for_region(&giza)).is_empty());
 }
 
+#[test]
+fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
+    // Mount Rushmore's neighbouring granite knobs (Tony, 2026-12-09: the mountain stood alone
+    // on a plain): each a record among the craters, raising the ground toward its surveyed top
+    // and leaving the land past its radius alone.
+    let mut g = grid(2026, 43.878944, -103.458921);
+    g.inner = plateau();
+    g.apron = plateau();
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .expect("Mount Rushmore stands at present");
+    let relief = rushmore.entry.relief.as_ref().expect("its relief");
+    let knobs = relief_knobs(&g.inner, &works);
+    assert_eq!(knobs.len(), relief.knobs_m.len());
+    assert!(knobs.iter().all(|k| !k.is_pad()));
+    // North and east at the anchor: the first knob lies where its offsets say.
+    let [e, n, top, radius] = relief.knobs_m[0];
+    let at = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
+    let [x, z, r, t] = knobs[0].center_radius_rim;
+    assert!((f64::from(x) - at.x).abs() < 0.01 && (f64::from(z) - at.y).abs() < 0.01);
+    assert_eq!((r, t), (radius as f32, top as f32));
+    // North is -z near the region's centre.
+    assert!(rushmore.north().y < -0.99, "{}", rushmore.north());
+    // No knob rises inside the carving's footprint: the mountain's model draws that.
+    for &[e, n, _, radius] in &relief.knobs_m {
+        let p = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
+        assert!(!rushmore.contains(p, radius), "{e} {n} {radius}");
+    }
+    // The ground under a knob's centre reaches its top; far off it is untouched.
+    g.inner.crater.extend(knobs.iter().copied());
+    let blended = |g: &RegionGrid, x: f32, z: f32| {
+        let h = g
+            .inner
+            .height_at(f64::from(x), f64::from(z))
+            .expect("on the field");
+        g.craters().iter().fold(h, |h, c| c.height(x, z, h))
+    };
+    let tallest = knobs
+        .iter()
+        .max_by(|a, b| a.center_radius_rim[3].total_cmp(&b.center_radius_rim[3]))
+        .unwrap();
+    let [x, z, _, top] = tallest.center_radius_rim;
+    assert!(blended(&g, x, z) >= top - 0.01);
+    let far = rushmore.centre + DVec2::new(9_000.0, 0.0);
+    let flat = g.inner.height_at(far.x, far.y).unwrap();
+    assert_eq!(blended(&g, far.x as f32, far.y as f32), flat);
+    // Over water, none.
+    let mut sea = plateau();
+    sea.water_level_m_mut().fill(5_000.0);
+    assert!(relief_knobs(&sea, &works).is_empty());
+}
+
+#[test]
+fn a_wild_precinct_has_its_fields_taken_out_of_the_land_use() {
+    // Mount Rushmore's precinct: every texel within a texel of it loses its fields, pasture,
+    // built ground and felled clearing; the land beyond keeps its own.
+    let mut g = grid(2026, 43.878944, -103.458921);
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .unwrap();
+    let area = rushmore.precinct.expect("its precinct");
+    // Some unknown land use stays unknown.
+    let unknown = texel(&g.inner, area.centre.x, area.centre.y);
+    g.inner.landuse_mut()[unknown] = crate::region::grid::LANDUSE_NONE;
+    grade_with(&mut g.inner, &works);
+    let n = g.inner.res() as usize;
+    let widened = crate::landmarks::Area {
+        half: area.half + step(),
+        ..area
+    };
+    let (mut cleared, mut kept) = (0, 0);
+    for i in 0..n * n {
+        let (x, z) = g.inner.local_of((i / n) as u32, (i % n) as u32);
+        let lu = g.inner.landuse()[i];
+        if i == unknown {
+            assert_eq!(lu, crate::region::grid::LANDUSE_NONE);
+        } else if widened.contains(DVec2::new(x, z)) {
+            assert_eq!(lu, [0; 4], "{x} {z}");
+            cleared += 1;
+        } else if (DVec2::new(x, z) - area.centre).length() > 3_000.0 {
+            assert_eq!(lu, [40, 30, 20, 10]);
+            kept += 1;
+        }
+    }
+    assert!(cleared >= 4, "{cleared}");
+    assert!(kept > 0);
+}
+
 /// Ground rising `grade` m per m toward -x (west), level along z.
 fn slope(grade: f32) -> Field {
     let n = N as usize;
@@ -328,4 +420,28 @@ mod lit {
         bare.inner.crater.clear();
         assert_eq!(n, surface_normal(&bare, [x, z], x, z));
     }
+}
+
+#[test]
+fn rushmore_keeps_plants_off_its_cleared_middle_only() {
+    // The footprint clears only the ground under the granite; between it and the footprint's
+    // edge the pines stand (2026-12-09 renders: a bare pad round the mountain's foot).
+    let g = grid(2026, 43.878944, -103.458921);
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .expect("Mount Rushmore stands at present");
+    let clear = rushmore.clear_half();
+    assert!(clear.x < rushmore.half.x && clear.y < rushmore.half.y);
+    let at = |along: f64, across: f64| {
+        let p = rushmore.point(along, across);
+        works.reserved(p.x, p.y)
+    };
+    assert!(at(0.0, 0.0));
+    assert!(at(clear.x - 1.0, clear.y - 1.0));
+    // Inside the footprint, past the cleared middle: no reservation.
+    assert!(!at(clear.x + 20.0, 0.0));
+    assert!(!at(0.0, -(clear.y + 20.0)));
+    assert!(!at(rushmore.half.x - 5.0, rushmore.half.y - 5.0));
 }

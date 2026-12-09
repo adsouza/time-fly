@@ -6,12 +6,14 @@ use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-/// The highest rank in the catalog (scope doc §2.3).
-pub const MAX_RANK: u32 = 127;
-/// Whether a rank gets the detailed close-up (ruling L1): ranks 1–41 as ruled, widened by the
-/// owner on 2026-12-08 to P2 through the Arc de Triomphe (79) and P3 through Notre-Dame (99).
+/// The highest rank in the catalog (scope doc §2.3): 127, plus the four the owner added on
+/// 2026-12-09 (Central Park 17, Agra Fort 38, St Paul's Cathedral 44, the Red Fort 64).
+pub const MAX_RANK: u32 = 131;
+/// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
+/// 2026-12-08 to P2 through the Arc de Triomphe (83) and P3 through Notre-Dame (103). The
+/// 2026-12-09 additions kept the lines on the same landmarks.
 pub fn detailed_rank(rank: u32) -> bool {
-    matches!(rank, 1..=79 | 92..=99)
+    matches!(rank, 1..=83 | 96..=103)
 }
 
 /// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
@@ -68,6 +70,19 @@ pub struct Ground {
 #[serde(deny_unknown_fields)]
 pub struct Footprint {
     pub rect: [f64; 2],
+    /// The cleared ground `[length, width]` (m), centred on the footprint and on its axes: no
+    /// plant, crop or house stands there and the terrain paints it as a clearing. Unset, the
+    /// whole footprint is cleared. A landmark whose model fills only the middle of its
+    /// footprint (Mount Rushmore's granite among its pines) keeps the land's own cover round it.
+    #[serde(default)]
+    pub clear_m: Option<[f64; 2]>,
+}
+
+impl Footprint {
+    /// The cleared ground's `[length, width]` (m): [`Footprint::clear_m`], else the rectangle.
+    pub fn cleared(&self) -> [f64; 2] {
+        self.clear_m.unwrap_or(self.rect)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -126,7 +141,30 @@ pub struct Entry {
     /// plateau).
     #[serde(default)]
     pub precinct: Option<Precinct>,
+    /// Surveyed rock round the scene that the terrain's grid smooths away (Mount Rushmore's
+    /// neighbouring granite knobs): drawn into the ground itself, at every stage.
+    #[serde(default)]
+    pub relief: Option<Relief>,
 }
+
+/// Rounded knobs raised into the ground round a landmark ([`crate::region::volcano::Crater::knob`]):
+/// each `[east, north, top, radius]`, metres east and north of the anchor, its summit's height
+/// above sea level and the radius its flanks reach out to.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Relief {
+    pub knobs_m: Vec<[f64; 4]>,
+    pub sources: Vec<String>,
+}
+
+/// The most knobs one landmark's relief may hold: each is a record every terrain fragment
+/// near it walks.
+pub const MAX_RELIEF_KNOBS: usize = 160;
+/// The narrowest and widest knob radius (m): under a few drawn cells a knob is a spike, and a
+/// wider one is the terrain grid's own job.
+pub const RELIEF_RADIUS_M: [f64; 2] = [20.0, 1500.0];
+/// How far (m) from its anchor a knob may lie.
+pub const RELIEF_REACH_M: f64 = 6000.0;
 
 /// A rectangle of open ground, `[length, width]` (m) centred on `anchor` (`[lat, lon]`), its
 /// length `yaw_deg` clockwise from north.
@@ -137,6 +175,22 @@ pub struct Precinct {
     pub rect: [f64; 2],
     pub yaw_deg: f64,
     pub sources: Vec<String>,
+    /// What the ground there is: cleared and open (the default), or left wild.
+    #[serde(default)]
+    pub ground: PrecinctGround,
+}
+
+/// A precinct's ground.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PrecinctGround {
+    /// Open ground: no field, painted canopy, tree or house (the Giza plateau).
+    #[default]
+    Open,
+    /// Wild ground: no field, pasture or house, and the land's own forest or scrub kept (the
+    /// pine slopes round Mount Rushmore). The works grade clears its land use from the grid,
+    /// so the paint and the plants read the same ground.
+    Wild,
 }
 
 impl Entry {
@@ -195,7 +249,7 @@ impl Table {
                 return bad("duplicate id");
             }
             if !(1..=MAX_RANK).contains(&e.rank) {
-                return bad("rank out of 1..=127");
+                return bad("rank out of 1..=131");
             }
             let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
             if e.tier != expected_tier {
@@ -208,6 +262,11 @@ impl Table {
             let [l, w] = e.footprint.rect;
             if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
                 return bad("footprint must have positive sizes");
+            }
+            if let Some([cl, cw]) = e.footprint.clear_m
+                && !(cl > 0.0 && cw > 0.0 && cl <= l && cw <= w)
+            {
+                return bad("cleared ground must be positive and within the footprint");
             }
             if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
                 return bad("shoulder must be finite and not negative");
@@ -230,6 +289,23 @@ impl Table {
                 }
                 if p.sources.iter().all(|src| src.trim().is_empty()) {
                     return bad("the precinct cites no source");
+                }
+            }
+            if let Some(r) = &e.relief {
+                if r.knobs_m.is_empty() || r.knobs_m.len() > MAX_RELIEF_KNOBS {
+                    return bad("relief must hold 1 to 160 knobs");
+                }
+                if r.sources.iter().all(|src| src.trim().is_empty()) {
+                    return bad("the relief cites no source");
+                }
+                let [lo, hi] = RELIEF_RADIUS_M;
+                if !r.knobs_m.iter().all(|&[east, north, top, radius]| {
+                    east.hypot(north) <= RELIEF_REACH_M
+                        && top.is_finite()
+                        && top.abs() < 9000.0
+                        && (lo..=hi).contains(&radius)
+                }) {
+                    return bad("a relief knob lies too far, or its top or radius is out of range");
                 }
             }
             for (i, s) in e.stages.iter().enumerate() {

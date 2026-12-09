@@ -884,6 +884,58 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     out.iter().map(|texel| texel[0]).collect()
 }
 
+/// A landmark's relief knobs (`Crater::knob`, kind -4) on the GPU against the collision
+/// surface: overlapping knobs of many sizes, some inside a cone's reach and some with tops under
+/// the ground, probed at their centres, across their flanks and past their radius.
+#[test]
+#[ignore = "needs a GPU adapter"]
+fn relief_knob_height_matches_collision() {
+    use timefly_core::region::volcano::Crater;
+    let mut rng = SplitMix(20261209);
+    let mut vents = Vec::new();
+    let mut probes = Vec::new();
+    for i in 0..200 {
+        let x = (i as f32 - 100.) * 980.;
+        let z = 11. * 8192. + rng.unit() * 4000.;
+        let ground = 1500. + rng.unit() * 40.;
+        if i % 4 == 0 {
+            vents.push(Crater {
+                center_radius_rim: [x - 300., z, 90., ground + 150.],
+                depth_slope: [80., 0.15, 148., 0.],
+            });
+        }
+        // Two or three overlapping knobs, one now and then with its top under the ground.
+        for k in 0..(2 + i % 2) {
+            let radius = 40. + rng.unit() * 700.;
+            let top = ground + (rng.unit() - 0.1) * 200.;
+            let at = [x + k as f32 * radius * 0.6, z + (rng.unit() - 0.5) * 200.];
+            vents.push(Crater::knob(at, radius, top));
+            for share in [0., 0.3, 0.71, 0.999, 1.0, 1.4, rng.unit() * 1.5] {
+                let angle = rng.unit() * std::f32::consts::TAU;
+                probes.push([
+                    at[0] + share * radius * angle.cos(),
+                    at[1] + share * radius * angle.sin(),
+                    ground,
+                    0.,
+                ]);
+            }
+        }
+    }
+    let out = crater_heights_on_gpu(&vents, &probes);
+    let (mut raised, mut worst) = (0, (0., 0));
+    for (i, [x, z, h, _]) in probes.iter().copied().enumerate() {
+        let collision = vents.iter().fold(h, |bed, vent| vent.height(x, z, bed));
+        let error = (collision - out[i]).abs();
+        assert!(error.is_finite());
+        if error > worst.0 {
+            worst = (error, i);
+        }
+        raised += usize::from(collision > h + 1.);
+    }
+    assert!(raised > probes.len() / 3, "{raised} of {}", probes.len());
+    assert!(worst.0 <= 0.002, "{} m at {:?}", worst.0, probes[worst.1]);
+}
+
 /// A landmark's pad (`Crater::pad`, kind -3) on the GPU against the collision surface: turned
 /// rectangles of many sizes, alone and inside a cone's reach, probed on the flat, across the
 /// shoulder along both axes and off a corner, and past the shoulder.

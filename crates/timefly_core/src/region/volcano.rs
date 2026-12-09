@@ -869,6 +869,8 @@ pub struct Crater {
 
 /// The kind code of a landmark pad (landmark plan D4, Task 3) in [`Crater::depth_slope`]`[3]`.
 pub const PAD_KIND: f32 = -3.;
+/// The kind code of a relief knob ([`Crater::knob`]) in [`Crater::depth_slope`]`[3]`.
+pub const KNOB_KIND: f32 = -4.;
 
 impl Crater {
     /// A landmark's pad (landmark plan D4): the rectangle `half` metres either side of `centre`
@@ -880,6 +882,18 @@ impl Crater {
         Crater {
             center_radius_rim: [centre[0], centre[1], half[0], height],
             depth_slope: [yaw, shoulder.max(1.), half[1], PAD_KIND],
+        }
+    }
+
+    /// A rounded knob of rock (a landmark's relief, [`crate::landmarks::table::Relief`]): the
+    /// ground rises toward `top` metres, reached at `centre`, by the weight `(1 − (d/r)²)²` out
+    /// to `radius`. It only ever raises the ground, so neighbouring knobs overlap into a ridge
+    /// and the land beyond the radius is untouched. Read with the craters (not the pads), so the
+    /// light sees it.
+    pub fn knob(centre: [f32; 2], radius: f32, top: f32) -> Crater {
+        Crater {
+            center_radius_rim: [centre[0], centre[1], radius, top],
+            depth_slope: [0., 0., 0., KNOB_KIND],
         }
     }
 
@@ -897,6 +911,7 @@ impl Crater {
         match self.depth_slope[3] {
             -1. => (r + 400.).max(self.depth_slope[2] + 260.),
             PAD_KIND => r.hypot(self.depth_slope[2]) + self.depth_slope[1],
+            KNOB_KIND => r,
             _ => r + 400.,
         }
     }
@@ -1030,6 +1045,11 @@ impl Crater {
             return h;
         }
         let [depth, slope, edge, kind] = self.depth_slope;
+        if kind == KNOB_KIND {
+            let u = d / r;
+            let w = (1. - u * u) * (1. - u * u);
+            return h + (rim - h).max(0.) * w;
+        }
         if kind == PAD_KIND {
             // depth: the yaw; slope: the shoulder; edge: the half width.
             let (sin, cos) = depth.sin_cos();
@@ -2111,6 +2131,27 @@ fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
 #[cfg(test)]
 mod pads {
     use super::*;
+
+    #[test]
+    fn a_knob_raises_the_ground_toward_its_top_and_never_lowers_it() {
+        let knob = Crater::knob([100., -50.], 200., 1700.);
+        assert!(!knob.is_pad());
+        assert_eq!(knob.reach(), 200.);
+        // At its centre the ground reaches the top; half way out, (1 - 0.25)^2 of the rise.
+        assert!((knob.height(100., -50., 1500.) - 1700.).abs() < 1e-3);
+        let half = knob.height(200., -50., 1500.);
+        assert!((half - (1500. + 200. * 0.5625)).abs() < 1e-2, "{half}");
+        // Rising toward the centre, untouched at and past the radius.
+        assert!(knob.height(250., -50., 1500.) < half);
+        assert_eq!(knob.height(300., -50., 1500.), 1500.);
+        assert_eq!(knob.height(100., 160., 1500.), 1500.);
+        // Ground already above the top stays as it was.
+        assert_eq!(knob.height(100., -50., 1800.), 1800.);
+        // A second knob on the first's flank only adds: a ridge, never a notch.
+        let next = Crater::knob([250., -50.], 150., 1650.);
+        let ridge = next.height(180., -50., knob.height(180., -50., 1500.));
+        assert!(ridge >= knob.height(180., -50., 1500.));
+    }
 
     #[test]
     fn a_pad_is_flat_inside_and_blends_over_its_shoulder() {

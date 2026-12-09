@@ -524,7 +524,9 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         look.means[entry].rgb,
         block,
     );
-    let pixel = length(fwidth(in.face_m));
+    // Derivatives in uniform control flow only (Tint rejects fwidth under the `block` branch).
+    let face_w = fwidth(in.face_m);
+    let pixel = length(face_w);
     // The block tier's sides take the wall's colour, not the roof's, and a facade material's
     // its windows or glass. The pattern is box-filtered over the pixel's footprint
     // (`filtered_band`), so floors and mullions show while they span a pixel or two and blend
@@ -534,7 +536,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         albedo = look.means[material * 2u].rgb * jitter * hue;
         if facade > 0u {
             let tower = facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
-            let w = max(fwidth(in.face_m), vec2<f32>(1e-3));
+            let w = max(face_w, vec2<f32>(1e-3));
             let cover = select(
                 flats_cover(in.face_m, in.openings.y, w),
                 curtain_cover(in.face_m, in.openings.y, w),

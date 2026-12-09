@@ -101,6 +101,17 @@ tree fix (trees keep off a settlement's clearing).
 - A Mississippian village by Cahokia at 1200 CE (centre 38.66501,-90.07691). ![A village by Cahokia, 1200 CE](na-cahokia-shaded.jpg)
 - An Ancestral Puebloan village near Chaco at 1100 CE (centre 36.05431,-107.92173). ![A village near Chaco, 1100 CE](na-chaco-shaded.jpg)
 
+## eastern-woodlands
+
+Lenape and other Eastern Woodlands villages before contact (`data/culture/contact.json`):
+domed bark wigwams (`brush_hut`) and bark longhouses with doors in their end walls. Renders owed
+(1526 Manhattan).
+
+## plains
+
+Plains villages before 1870: earth lodges with their covered passage, and hide tipis for camps.
+Renders owed.
+
 ## steppe-yurt
 
 - A herders' camp of yurts near Ulaanbaatar at 1300 CE (centre 47.95683,106.81899). ![Yurts, 1300 CE](steppe-yurts-shaded.jpg)

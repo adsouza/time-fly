@@ -177,6 +177,11 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("modern", "Modern towns"),
     ("chibchan", "Chibchan stone, cane and thatch"),
     ("metro", "Present-day towns"),
+    (
+        "eastern-woodlands",
+        "Eastern Woodlands bark longhouses and wigwams",
+    ),
+    ("plains", "Plains earth lodges and tipis"),
 ];
 
 /// Where and when people lived in a region: the oldest arrival over its ground, and its first
@@ -304,7 +309,9 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 }
 
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
-/// camp, unless its row names one of the [`CAMP_FAMILIES`]; the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
+/// camp, unless its row (or, while its people still build there, its contact area: see
+/// [`super::contact`]) names one of the [`CAMP_FAMILIES`]; a native contact area's family in
+/// place of a colonial row's; the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
@@ -312,6 +319,11 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     if tier == Tier::Camp {
         let row = row_family(geo, age);
+        if let Some(native) = super::contact::native_family(geo, age, row)
+            && CAMP_FAMILIES.contains(&native)
+        {
+            return native;
+        }
         return if CAMP_FAMILIES.contains(&row) {
             row
         } else {
@@ -329,6 +341,9 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
         };
     }
     let row = row_family(geo, age);
+    if let Some(native) = super::contact::native_family(geo, age, row) {
+        return native;
+    }
     if MODERN_VILLAGE_ROWS.contains(&row) && age.0 <= MODERN_VILLAGES_FROM {
         return if age.0 <= super::styles::METRO_FROM {
             "metro"
@@ -355,8 +370,9 @@ pub const MODERN_VILLAGES_FROM: f64 = 76.0;
 pub const MODERN_VILLAGE_ROWS: [&str; 1] = ["european-timber"];
 
 /// The families whose people live in camps: a camp in a band one of these names builds with
-/// it (the herders' yurts, the Arctic's tents and winter houses), not the foragers' camps.
-pub const CAMP_FAMILIES: [&str; 2] = ["steppe-yurt", "northern-arctic"];
+/// it (the herders' yurts, the Arctic's tents and winter houses, the Plains' and Pampas'
+/// tipis and toldos), not the foragers' camps.
+pub const CAMP_FAMILIES: [&str; 3] = ["steppe-yurt", "northern-arctic", "plains"];
 
 /// The family the coverage row at `geo` and `age` names (the smallest region holding the
 /// site's cell with a row for its band), camps where none does.

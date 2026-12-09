@@ -255,22 +255,53 @@ fn rushmore_s_mountain_is_knobs_of_granite_cut_into_an_escarpment() {
 
 #[test]
 fn no_painted_field_reaches_under_rushmore_s_foot() {
-    // The precinct's clearing keeps the field paint off the hill's foot, even where its edge
-    // swings in (Tony, 2026-12-09: cropland showed partly under the mountain).
+    // A wild precinct round the hill keeps fields and houses off its foot (Tony, 2026-12-09:
+    // cropland showed partly under the mountain) and its pine forest on (an open precinct
+    // painted a bare khaki square round it). The works grade clears the land use a texel past
+    // the precinct, so even the bilinear paint lays no parcel inside it.
+    use timefly_core::landmarks::PrecinctGround;
     let e = timefly_core::landmarks::table::shipped()
         .entries
         .iter()
         .find(|e| e.id == "mount-rushmore")
         .expect("the Mount Rushmore entry");
     let p = e.precinct.as_ref().expect("a precinct round the mountain");
+    assert_eq!(p.ground, PrecinctGround::Wild);
     assert_eq!(p.anchor, e.anchor);
     assert_eq!(p.yaw_deg, e.yaw_deg);
-    let swing = f64::from(crate::terrain::clearings::CLEARING_SWING_M);
     for k in 0..2 {
         assert!(
-            p.rect[k] >= e.footprint.rect[k] + 2.0 * (swing + 50.0),
+            p.rect[k] >= e.footprint.rect[k] + 2.0 * 150.0,
             "{:?}",
             p.rect
         );
+    }
+}
+
+#[test]
+fn rushmore_s_cleared_ground_lies_under_its_granite() {
+    // The footprint holds the whole massif down to its skirt, but only its middle is cleared
+    // (no tree, and no clearing in the paint): the rest keeps the land's pines (2026-12-09
+    // renders: the whole footprint read as a bare, straight-edged pad round the foot). Every
+    // stage's rock stands at least 55 m over the skirt's floor along the cleared ground's edge,
+    // so the granite hides it from every side.
+    let e = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "mount-rushmore")
+        .expect("the Mount Rushmore entry");
+    let [l, w] = e.footprint.cleared();
+    assert!(l < e.footprint.rect[0] / 2.0 && w < e.footprint.rect[1] / 2.0);
+    let (hl, hw) = ((l / 2.0) as f32, (w / 2.0) as f32);
+    for s in &e.stages {
+        let crag = Crag::from_params(&s.params).unwrap();
+        let ms = &crag.massif;
+        for i in 0..=20 {
+            let t = -1.0 + i as f32 / 10.0;
+            for (x, z) in [(t * hl, -hw), (t * hl, hw), (-hl, t * hw), (hl, t * hw)] {
+                let h = ms.height(x, z * crag.facing);
+                assert!(h >= 55.0 - ms.skirt, "{}: {h} at {x} {z}", s.from);
+            }
+        }
     }
 }
