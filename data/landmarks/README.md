@@ -28,3 +28,36 @@ Changes to dates in the catalog, and undated stages given a stand-in year, are l
 [`CORRECTIONS.md`](CORRECTIONS.md).
 
 Sources are facts with citations; the table itself is the project's own compilation.
+
+## Generic stadiums
+
+`stadiums.json` places a generic stadium (shell model `stadium`) in cities that had or have one,
+compiled by `timefly_core::landmarks::stadiums` and drawn, reserved and graded like a landmark of
+catalog rank 0 in group `stadiums`. A generic stadium never captions.
+
+| Field | Meaning |
+|---|---|
+| `id`, `city`, `name` | Stable ID (lowercase letters, digits, hyphens), the city it stands in, its usual name |
+| `style` | `amphitheatre` and `circus` (Roman), `bowl` (open 20th-century bowl), `canopy` (ring roof over the seats), `dome` (fully roofed) |
+| `anchor`, `yaw_deg`, `rect` | Centre `[lat, lon]`, length axis clockwise from north, `[length, width]` in metres |
+| `built` | Year it opened (negative BCE, no year zero) |
+| `disused` | Ancient styles only: year it was abandoned and began to fall to ruin |
+| `gone` | Year it was pulled down or built over; it is not drawn from then on |
+| `capacity` | Seats, where known |
+| `kind` | `surveyed` (outline from OpenStreetMap) or `schematic` (size from capacity) |
+| `sources` | At least one: the Wikidata item, plus the OpenStreetMap way or relation for a surveyed outline |
+
+Rules used to compile it:
+
+- A surveyed `rect` is the minimum bounding rectangle of the OpenStreetMap outline. A schematic one
+  is length 150 m + capacity / 1000, width 0.82 × length, yaw 0.
+- Modern style: `dome` where the stadium is roofed, `canopy` if built in 1990 or later, else `bowl`.
+- Undated Roman sites stand from 80 (amphitheatres) or 100 (circuses), never before 70 BCE. Undated
+  abandonment: amphitheatres 435 in the west and 530 in the east, circuses 500 and 600. Amphitheatres
+  still whole today (Verona, Nîmes, Arles, Pula, El Djem) are never ruined.
+- A generic stadium within reach of a `landmarks.json` entry is dropped at load, so a named
+  landmark stadium always takes its ground.
+
+Outlines derived from OpenStreetMap are © OpenStreetMap contributors, available under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/). Dates and capacities come from
+Wikidata (CC0).
