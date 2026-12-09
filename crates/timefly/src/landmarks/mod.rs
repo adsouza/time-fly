@@ -19,6 +19,8 @@
 
 pub mod bridges;
 pub mod models;
+pub mod parts;
+pub mod statues;
 pub mod stones;
 pub mod wall_scene;
 pub mod walls;

@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, num};
+use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
 /// The towers' and approaches' granite and limestone.
@@ -265,63 +266,6 @@ impl Bridge {
 fn samples(a: f32, b: f32, step: f32) -> Vec<f32> {
     let n = ((b - a) / step).ceil().max(1.0) as usize;
     (0..=n).map(|i| a + (b - a) * i as f32 / n as f32).collect()
-}
-
-/// A convex polygon facing `out`, whichever way its points run.
-fn face(b: &mut Builder, pts: &[Vec3], out: Vec3) {
-    let n = (pts[1] - pts[0]).cross(pts[2] - pts[0]);
-    let mut p = pts.to_vec();
-    if n.dot(out) < 0.0 {
-        p.reverse();
-    }
-    let tris: Vec<[usize; 3]> = (1..p.len() - 1).map(|i| [0, i, i + 1]).collect();
-    b.add(&p, &tris);
-}
-
-/// A convex polygon in the `(z, y)` plane extruded along `x` from `x0` to `x1`, closed.
-fn slab(b: &mut Builder, x0: f32, x1: f32, poly: &[Vec2]) {
-    let at = |x: f32, q: Vec2| Vec3::new(x, q.y, q.x);
-    let front: Vec<Vec3> = poly.iter().map(|q| at(x0, *q)).collect();
-    let back: Vec<Vec3> = poly.iter().map(|q| at(x1, *q)).collect();
-    face(b, &front, Vec3::NEG_X);
-    face(b, &back, Vec3::X);
-    let mid = poly.iter().copied().sum::<Vec2>() / poly.len() as f32;
-    for i in 0..poly.len() {
-        let (p, q) = (poly[i], poly[(i + 1) % poly.len()]);
-        let edge = q - p;
-        let mut n = Vec2::new(edge.y, -edge.x);
-        if n.dot((p + q) / 2.0 - mid) < 0.0 {
-            n = -n;
-        }
-        face(
-            b,
-            &[at(x0, p), at(x0, q), at(x1, q), at(x1, p)],
-            Vec3::new(0.0, n.y, n.x),
-        );
-    }
-}
-
-/// A box from `lo` to `hi`.
-fn block(b: &mut Builder, lo: Vec3, hi: Vec3) {
-    b.cuboid((lo + hi) / 2.0, hi - lo, Quat::IDENTITY);
-}
-
-/// A thin three-sided wire from `a` to `c` (open ends): a cable, a stay or a suspender.
-fn wire(b: &mut Builder, a: Vec3, c: Vec3, r: f32) {
-    let axis = (c - a).normalize_or(Vec3::Y);
-    let side = if axis.y.abs() < 0.9 { Vec3::Y } else { Vec3::X };
-    let u = axis.cross(side).normalize();
-    let v = axis.cross(u);
-    let ring: Vec<Vec3> = (0..3)
-        .map(|k| {
-            let t = std::f32::consts::TAU * k as f32 / 3.0;
-            (u * t.cos() + v * t.sin()) * r
-        })
-        .collect();
-    for k in 0..3 {
-        let (p, q) = (ring[k], ring[(k + 1) % 3]);
-        face(b, &[a + p, a + q, c + q, c + p], p + q);
-    }
 }
 
 /// A ribbon along `xs` between `top(x)` and `bottom(x)`, `half` either side of `z0` across:
