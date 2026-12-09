@@ -276,13 +276,15 @@ fn meganeura() -> Model {
 }
 
 pub(super) fn models() -> [Model; 6] {
+    use coat::Skin::{Hide, Scales};
     [
-        quadruped(LYSTRO),
-        quadruped(PROTERO),
-        quadruped(PROCOLOPHONID),
+        // Lystrosaurus, a stem mammal, had bare, leathery skin.
+        skinned_all(quadruped(LYSTRO), Hide),
+        skinned_all(quadruped(PROTERO), Scales),
+        skinned_all(quadruped(PROCOLOPHONID), Scales),
         arthropleura(),
         meganeura(),
-        quadruped(SAIL),
+        skinned_all(quadruped(SAIL), Scales),
     ]
 }
 

@@ -8,6 +8,10 @@
 // body and rings round the legs, broken tiger stripes, leopard rosettes (solid spots on the
 // legs), and giraffe patches parted by pale lines. Markings finer than a pixel fade to their
 // average tint, so a far-off zebra greys instead of shimmering.
+//
+// Under it all lies the skin (`look.skin`): fur streaks running back along the body and down
+// the legs, wavy shaggy locks, rounded scales parted by dark seams, or a mottled, wrinkled hide.
+// The fine grain fades to the plain colour as it shrinks toward a pixel.
 
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -21,6 +25,12 @@ const TIGER: f32 = 2.0;
 const LEOPARD: f32 = 3.0;
 const GIRAFFE: f32 = 4.0;
 
+// The skin codes (coat.rs `Skin::code`).
+const FUR: f32 = 1.0;
+const SHAG: f32 = 2.0;
+const SCALES: f32 = 3.0;
+const HIDE: f32 = 4.0;
+
 struct CoatLook {
     // rgb: the markings' colour (linear); w: the pattern code.
     mark: vec4<f32>,
@@ -29,6 +39,8 @@ struct CoatLook {
     // x: the model's height (m; 0: no gradients); y: where the legs start (m); z: the pattern's
     // frequency (per m); w: the shade floor the emissive keeps.
     shape: vec4<f32>,
+    // x: the skin code; y: how strongly its grain shows.
+    skin: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: CoatLook;
@@ -140,6 +152,61 @@ fn markings(kind: f32, p: vec3<f32>) -> f32 {
     return 0.0;
 }
 
+// 1 while a grain of `freq` per metre is larger than a pixel or two, then down to 0 as it
+// shrinks toward one, so far-off skins turn plain instead of shimmering.
+fn grain_fade(p: vec3<f32>, freq: f32) -> f32 {
+    let footprint = length(fwidth(p)) * freq;
+    return 1.0 - smoothstep(0.35, 0.9, footprint);
+}
+
+// The skin's grain at model-space `p`, about -1 (darker) to 1 (lighter); `up` is the surface
+// normal's height.
+fn skin_grain(kind: f32, p: vec3<f32>, up: f32) -> f32 {
+    let height = look.shape.x;
+    // 0 down the legs, 1 on the body.
+    let body = smoothstep(look.shape.y - 0.1, look.shape.y + 0.06, p.y);
+    if kind == FUR || kind == SHAG {
+        let shag = kind == SHAG;
+        let freq = select(64.0, 24.0, shag);
+        // Long hair waves in locks.
+        let wave = select(0.0, 0.08, shag);
+        let stretch = select(0.16, 0.11, shag);
+        let q = p + wave * vec3<f32>(noise(p * 3.0), noise(p * 3.0 + 5.0), noise(p * 3.0 + 11.0));
+        // Hair lies back along the body and down the legs: the noise is stretched along it.
+        let along_body = vec3<f32>(q.x * stretch, q.y, q.z) * freq;
+        let along_legs = vec3<f32>(q.x, q.y * stretch, q.z) * freq;
+        // Value noise sits mostly near its middle: sharpen it into distinct strands.
+        let strands = clamp(1.7 * mix(noise(along_legs), noise(along_body), body), -1.0, 1.0);
+        let clumps = noise(q * freq * 0.2 + 3.7);
+        return 0.65 * strands * grain_fade(p, freq) + 0.35 * clumps * grain_fade(p, freq * 0.2);
+    }
+    if kind == SCALES {
+        // About 4 cm scales on a lizard, larger on a big dinosaur, and twice as large in rows
+        // along the back.
+        var freq = 30.0 / sqrt(max(height, 0.3));
+        let back = smoothstep(0.35, 0.8, up) * smoothstep(0.45 * height, 0.75 * height, p.y);
+        if back > 0.5 {
+            freq *= 0.5;
+        }
+        let f = cells(p * freq);
+        let e = f.y - f.x;
+        let seam = cover(e, 0.1, fwidth(e), 0.2);
+        let dome = 0.5 - f.x;
+        return (0.5 * dome - seam) * grain_fade(p, freq);
+    }
+    if kind == HIDE {
+        // Grey-on-grey blotches half a metre to a metre across...
+        let blotch = clamp(1.6 * (0.6 * noise(p * 1.7) + 0.4 * noise(p * 4.6 + 2.0)), -1.0, 1.0);
+        // ...over a network of fine creases, the cells wider than tall like an elephant's.
+        let freq = 18.0;
+        let f = cells(p * vec3<f32>(0.55, 1.0, 0.55) * freq);
+        let e = f.y - f.x;
+        let crease = cover(e, 0.06, fwidth(e), 0.12);
+        return 0.9 * blotch - 0.6 * crease * grain_fade(p, freq);
+    }
+    return 0.0;
+}
+
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     @if(VISIBILITY_RANGE_DITHER)
@@ -159,6 +226,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         colour = mix(colour, look.under.rgb, underside * look.under.w);
         let mark = markings(look.mark.w, p);
         colour = mix(colour, look.mark.rgb, mark);
+        colour = colour * max(1.0 + look.skin.y * skin_grain(look.skin.x, p, up), 0.0);
         let back = smoothstep(0.35, 0.95, up) * smoothstep(0.45 * height, 0.8 * height, p.y);
         let feet = smoothstep(0.0, 0.3 * height, p.y);
         colour = colour * (1.0 - 0.14 * back) * mix(0.72, 1.0, feet);

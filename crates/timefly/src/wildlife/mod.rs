@@ -138,6 +138,39 @@ fn painted(b: Builder, [r, g, b8]: [u8; 3]) -> Painted {
     )
 }
 
+/// `model` with `skin` laid under its coat colour: the colour covering most of it (by vertex
+/// count), so eyes, claws, horns, hooves, tusks and shells keep their plain colour.
+fn skinned(mut model: Model, skin: coat::Skin) -> Model {
+    let mut counts: Vec<(Color, usize)> = Vec::new();
+    for (Painted(mesh, colour, _), _) in &model {
+        match counts.iter_mut().find(|(c, _)| c == colour) {
+            Some((_, n)) => *n += mesh.count_vertices(),
+            None => counts.push((*colour, mesh.count_vertices())),
+        }
+    }
+    let Some(&(coat_colour, _)) = counts.iter().max_by_key(|(_, n)| *n) else {
+        return model;
+    };
+    for (Painted(_, colour, coat), _) in &mut model {
+        if *colour == coat_colour {
+            *coat = coat.with_skin(skin);
+        }
+    }
+    model
+}
+
+/// `model` with `skin` under every part but the near-black ones (eyes, claws, dark bars): for
+/// the dinosaurs and early reptiles, whose limbs, crests and bodies take different colours.
+fn skinned_all(mut model: Model, skin: coat::Skin) -> Model {
+    use bevy::color::Luminance;
+    for (Painted(_, colour, coat), _) in &mut model {
+        if colour.to_linear().luminance() >= coat::DARK_PART {
+            *coat = coat.with_skin(skin);
+        }
+    }
+    model
+}
+
 // Dark bars follow the curvature of the back and narrow down the flanks.
 fn bars(b: &mut Builder, sections: &[[f32; 4]]) {
     for pair in sections.windows(2) {
@@ -177,6 +210,9 @@ fn split_neck(body: &mut Builder, head: &mut Builder, sections: &[[f32; 4]], i: 
     pivot
 }
 fn browser() -> Model {
+    skinned_all(browser_bare(), coat::Skin::Scales)
+}
+fn browser_bare() -> Model {
     let mut body = Builder::default();
     let mut details = Builder::default();
     let sections = [
@@ -274,6 +310,9 @@ fn browser() -> Model {
 }
 
 fn sleeper() -> Model {
+    skinned_all(sleeper_bare(), coat::Skin::Scales)
+}
+fn sleeper_bare() -> Model {
     let mut body = Builder::default();
     let mut limbs = Builder::default();
     let mut marks = Builder::default();
@@ -1494,6 +1533,59 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// Mammals wear fur, reptiles and dinosaurs scales, elephants and the thick-skinned beasts a
+    /// hide; birds, bones and the keratin bits (tusks, horns, claws, eyes) stay plain, and the
+    /// striped and spotted coats keep their markings over the fur.
+    #[test]
+    fn skins_suit_the_animals() {
+        use coat::{Pattern, Skin};
+        let models: std::collections::HashMap<String, Model> = named_models().into_iter().collect();
+        let skins = |name: &str| -> Vec<Skin> {
+            models[name]
+                .iter()
+                .map(|(Painted(_, _, coat), _)| coat.skin)
+                .collect()
+        };
+        for (name, skin) in [
+            ("modern_Lion", Skin::Fur),
+            ("modern_Zebra", Skin::Fur),
+            ("modern_Grizzly", Skin::Shag),
+            ("modern_Gorilla", Skin::Shag),
+            ("modern_Llama", Skin::Shag),
+            ("modern_Elephant", Skin::Hide),
+            ("modern_Rhino", Skin::Hide),
+            ("modern_Dragon", Skin::Scales),
+            ("modern_Python", Skin::Scales),
+            ("cenozoic_Woolly", Skin::Shag),
+            ("cenozoic_StraightTusk", Skin::Hide),
+            ("desert_Bactrian", Skin::Shag),
+            ("dino_sauropod", Skin::Scales),
+            ("dino_sleeping_carnivore", Skin::Scales),
+            ("early_5", Skin::Scales),
+        ] {
+            assert!(skins(name).contains(&skin), "{name}: {:?}", skins(name));
+        }
+        for name in [
+            "modern_Penguin",
+            "modern_Ostrich",
+            "dino_skeleton",
+            "cenozoic_TerrorBird",
+        ] {
+            assert!(skins(name).iter().all(|s| *s == Skin::Smooth), "{name}");
+        }
+        // The elephant's tusks and eyes stay plain; the zebra keeps its stripes on the fur.
+        assert!(skins("modern_Elephant").contains(&Skin::Smooth));
+        assert!(
+            models["modern_Zebra"]
+                .iter()
+                .any(|(Painted(_, _, coat), _)| {
+                    coat.pattern == Pattern::Zebra && coat.skin == Skin::Fur
+                })
+        );
+        // The lion's mane is shaggy.
+        assert!(skins("modern_Lion").contains(&Skin::Shag));
     }
 
     /// Big cats rest on their bellies, low; bears rear up on their hind legs, and a clawing

@@ -2,7 +2,10 @@
 //! (`coat.wesl`). Every land animal part gets soft gradients (darker toward the feet and along
 //! the back, a paler belly), and the striped and spotted species get their markings painted
 //! onto the body instead of modelled as shells over it, which cost the leopard 38k triangles
-//! and floated as hoops off the flanks (the 2026-12-07 model review).
+//! and floated as hoops off the flanks (the 2026-12-07 model review). Under the colour lies a
+//! skin ([`Skin`]): fur on the mammals, scales on the reptiles and dinosaurs, a wrinkled,
+//! mottled hide on elephants and the other thick-skinned beasts. All of it is painted in the
+//! shader from the model-space position, so it costs no texture memory.
 use bevy::asset::uuid_handle;
 use bevy::color::{Luminance, Mix};
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
@@ -71,17 +74,64 @@ impl Pattern {
     }
 }
 
-/// A part's coat: its pattern, and the height (model metres) below which the legs start, where
-/// stripes turn to rings, rosettes to spots and giraffe patches fade.
+/// The skin a part's colour and markings lie on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Skin {
+    /// Plain colour: eyes, horns, hooves, feathers, shells, plants.
+    #[default]
+    Smooth,
+    /// Short fur: fine streaks running back along the body and down the legs.
+    Fur,
+    /// Long, shaggy fur in wavy locks (bears, apes, llamas, mammoths, bison).
+    Shag,
+    /// Rounded scales parted by dark seams, larger along the back.
+    Scales,
+    /// Thick hide: mottled blotches and fine wrinkles (elephants, rhinos, tapirs, walruses).
+    Hide,
+}
+
+impl Skin {
+    /// The shader's code for it (`coat.wesl`'s `skin.x`).
+    fn code(self) -> f32 {
+        match self {
+            Skin::Smooth => 0.,
+            Skin::Fur => 1.,
+            Skin::Shag => 2.,
+            Skin::Scales => 3.,
+            Skin::Hide => 4.,
+        }
+    }
+    /// How strongly its grain lightens and darkens the colour.
+    fn strength(self) -> f32 {
+        match self {
+            Skin::Smooth => 0.,
+            Skin::Fur => 0.24,
+            Skin::Shag => 0.34,
+            Skin::Scales => 0.32,
+            Skin::Hide => 0.24,
+        }
+    }
+}
+
+/// A part's coat: its pattern, the height (model metres) below which the legs start, where
+/// stripes turn to rings, rosettes to spots and giraffe patches fade, and its skin.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Coat {
     pub pattern: Pattern,
     pub belly_m: f32,
+    pub skin: Skin,
 }
 
 impl Coat {
     pub fn new(pattern: Pattern, belly_m: f32) -> Self {
-        Coat { pattern, belly_m }
+        Coat {
+            pattern,
+            belly_m,
+            skin: Skin::Smooth,
+        }
+    }
+    pub fn with_skin(self, skin: Skin) -> Self {
+        Coat { skin, ..self }
     }
 }
 
@@ -90,7 +140,7 @@ impl Coat {
 const BELLY_LIGHTEN: f32 = 0.45;
 const BELLY_STRENGTH: f32 = 0.55;
 /// Below this luminance a part (eyes, noses, hooves) keeps its colour: no pale belly.
-const DARK_PART: f32 = 0.06;
+pub(super) const DARK_PART: f32 = 0.06;
 
 /// `coat.wesl`'s `CoatLook`.
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]
@@ -103,6 +153,8 @@ pub struct CoatLook {
     /// z: the pattern's frequency per metre; w: the shade floor the emissive keeps
     /// ([`crate::ships::shade_floor_emissive`]), so painted markings stay dark in shade.
     pub shape: Vec4,
+    /// x: the skin ([`Skin::code`]); y: how strongly its grain shows; z, w: unused.
+    pub skin: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
@@ -145,6 +197,7 @@ pub fn material(colour: Color, coat: Coat, height_m: f32) -> CoatMaterial {
                 mark: Vec4::new(mark.red, mark.green, mark.blue, coat.pattern.code()),
                 under: Vec4::new(under.red, under.green, under.blue, strength),
                 shape: Vec4::new(height_m, coat.belly_m, coat.pattern.frequency(), floor),
+                skin: Vec4::new(coat.skin.code(), coat.skin.strength(), 0., 0.),
             },
         },
     }
@@ -181,6 +234,15 @@ mod tests {
             (Pattern::Giraffe, "GIRAFFE"),
         ] {
             let line = format!("const {name}: f32 = {:.1};", p.code());
+            assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");
+        }
+        for (s, name) in [
+            (Skin::Fur, "FUR"),
+            (Skin::Shag, "SHAG"),
+            (Skin::Scales, "SCALES"),
+            (Skin::Hide, "HIDE"),
+        ] {
+            let line = format!("const {name}: f32 = {:.1};", s.code());
             assert!(wesl.contains(&line), "coat.wesl lacks `{line}`");
         }
     }
