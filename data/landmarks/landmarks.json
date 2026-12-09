@@ -3848,6 +3848,14 @@
       "footprint": {
         "rect": [128.0, 128.0]
       },
+      "precinct": {
+        "anchor": [48.855836, 2.298229],
+        "rect": [963.0, 441.0],
+        "yaw_deg": 133.5,
+        "sources": [
+          "OpenStreetMap contributors (ODbL) via Overture Maps base/land_use (release 2026-11-18.0), surveyed 2026-12-09: the Champ de Mars park, 28 ha; its smallest enclosing rectangle, 963 m by 441 m on a bearing of 133.5 degrees (Tony, 2026-12-09: the generic forest covered the lawn and hid the tower's legs from low down)"
+        ]
+      },
       "ground": {
         "kind": "pad",
         "shoulder_m": 12.0

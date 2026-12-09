@@ -352,6 +352,32 @@ fn parts_belong_to_a_whole_and_precincts_place() {
 }
 
 #[test]
+fn the_champ_de_mars_is_open_ground_while_the_tower_stands() {
+    // Tony, 2026-12-09: the generic forest covered the lawn and hid the tower's legs.
+    let s = spec(48.8562, 2.2977, 2026);
+    let placed = for_region(&s);
+    let eiffel = placed
+        .iter()
+        .find(|p| p.entry.id == "eiffel-tower")
+        .unwrap();
+    let lawn = eiffel.precinct.expect("the Champ de Mars");
+    let local = |lat: f64, lon: f64| {
+        let (x, z) = s
+            .frame()
+            .basis()
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .unwrap();
+        bevy_math::DVec2::new(x, z)
+    };
+    // The tower, the lawn's middle and its end by the École Militaire; not the Trocadéro
+    // across the Seine.
+    assert!(lawn.contains(eiffel.centre));
+    assert!(lawn.contains(local(48.8556, 2.2985)));
+    assert!(lawn.contains(local(48.8543, 2.3008)));
+    assert!(!lawn.contains(local(48.8616, 2.2893)));
+}
+
+#[test]
 fn parts_do_not_caption() {
     let [lat, lon] = entry("giza-g3c").anchor;
     let near = near(latlon_to_geo(lat, lon), YearsBp(0.0));
