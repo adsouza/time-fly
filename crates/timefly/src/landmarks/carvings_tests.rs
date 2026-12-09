@@ -1,0 +1,171 @@
+use super::*;
+use crate::landmarks::models::Collider;
+
+/// The shipped stage of `id` from `year`.
+fn stage(id: &str, year: i32) -> Map<String, Value> {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == id)
+        .unwrap_or_else(|| panic!("{id}"))
+        .stages
+        .iter()
+        .find(|s| s.from == year)
+        .unwrap_or_else(|| panic!("{id} {year}"))
+        .params
+        .clone()
+}
+
+fn inside(c: &Collider, p: Vec3) -> bool {
+    ((p - c.centre).abs() - c.half).max_element() <= 0.0
+}
+
+fn hits(m: &Model, p: Vec3) -> bool {
+    m.colliders.iter().any(|c| inside(c, p))
+}
+
+fn within_footprint(id: &str, m: &Model) {
+    let entry = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == id)
+        .unwrap();
+    let [l, w] = entry.footprint.rect;
+    for q in m.triangles().flatten() {
+        assert!(f64::from(q.x.abs()) <= l / 2.0 + 0.5, "{id}: {q}");
+        assert!(f64::from(q.z.abs()) <= w / 2.0 + 0.5, "{id}: {q}");
+    }
+}
+
+#[test]
+fn the_buddhas_stand_in_their_niches_until_2001_and_the_niches_stay_open() {
+    let p = stage("bamiyan-buddhas", 618);
+    let cliff = Cliff::from_params(&p).unwrap();
+    assert_eq!(cliff.niches.len(), 2);
+    let f = cliff.facing;
+    let m = cliff_niches(&p, Lod::Full).unwrap();
+    within_footprint("bamiyan-buddhas", &m);
+    for n in &cliff.niches {
+        // The figure fills its niche up to its head; above it the rock closes over the arch.
+        let body = Vec3::new(n.x, 0.5 * n.figure_h, (-n.depth + 0.5) * f);
+        assert!(hits(&m, body), "figure at {}", n.x);
+        assert!(hits(&m, Vec3::new(n.x, n.height + 2.0, -f)));
+        // In front of the figure, the niche is open air.
+        assert!(!hits(&m, Vec3::new(n.x, 0.5 * n.figure_h, 1.0 * f)));
+    }
+    // Beside the niches, the cliff is solid.
+    assert!(hits(&m, Vec3::new(0.0, 30.0, -10.0 * f)));
+    assert!(m.colliders.len() < 200);
+    // In 2001 the figures go: the niche is open to its back wall over the rubble.
+    let gone = stage("bamiyan-buddhas", 2001);
+    let m = cliff_niches(&gone, Lod::Full).unwrap();
+    for n in &cliff.niches {
+        assert!(!hits(
+            &m,
+            Vec3::new(n.x, 0.5 * n.figure_h, (-n.depth + 1.0) * f)
+        ));
+        assert!(
+            hits(&m, Vec3::new(n.x, 1.0, (-n.depth + 1.0) * f)),
+            "rubble"
+        );
+    }
+}
+
+#[test]
+fn before_the_western_buddha_its_niche_is_solid_cliff() {
+    let p = stage("bamiyan-buddhas", 570);
+    let cliff = Cliff::from_params(&p).unwrap();
+    let m = cliff_niches(&p, Lod::Mid).unwrap();
+    let west = &cliff.niches[0];
+    assert_eq!(west.figure, Figure::Uncut);
+    assert!(hits(&m, Vec3::new(west.x, 20.0, -3.0 * cliff.facing)));
+    // Faced figures stand out further at the head than faceless ones.
+    let reach = |year: i32| {
+        let m = cliff_niches(&stage("bamiyan-buddhas", year), Lod::Full).unwrap();
+        let east = &cliff.niches[1];
+        m.triangles()
+            .flatten()
+            .filter(|q| {
+                (q.x - east.x).abs() < 1.0
+                    && q.y > 0.89 * east.figure_h
+                    && q.y < 0.95 * east.figure_h
+            })
+            .map(|q| q.z * cliff.facing)
+            .fold(f32::MIN, f32::max)
+    };
+    assert!(reach(618) > reach(1000) + 1.0);
+}
+
+#[test]
+fn rushmore_s_heads_grow_from_rough_masses_to_faces_over_the_talus() {
+    let finished = stage("mount-rushmore", 1941);
+    let crag = Crag::from_params(&finished).unwrap();
+    assert_eq!(crag.heads.len(), 4);
+    let m = summit_heads(&finished, Lod::Full).unwrap();
+    within_footprint("mount-rushmore", &m);
+    let f = crag.facing;
+    for h in &crag.heads {
+        // Each head's face stands out of the crag at its mid-height.
+        let p = Vec3::new(h.x, h.chin + 0.5 * h.size, (4.0 - h.back) * f);
+        assert!(hits(&m, p), "head at {}", h.x);
+    }
+    // The talus heaps in front of the crag's foot.
+    assert!(hits(&m, Vec3::new(crag.heads[0].x, 1.0, 2.0 * f)));
+    // In 1927 only Washington is begun, as a rough mass: no nose stands out of it yet.
+    let early = stage("mount-rushmore", 1927);
+    let m27 = summit_heads(&early, Lod::Full).unwrap();
+    let nose = |m: &Model, h: &Head| {
+        m.triangles()
+            .flatten()
+            .filter(|q| (q.x - h.x).abs() < 3.0 && q.y > h.chin)
+            .map(|q| q.z * f)
+            .fold(f32::MIN, f32::max)
+    };
+    let w = &crag.heads[0];
+    assert!(
+        nose(&m, w) > nose(&m27, w) + 1.0,
+        "{} {}",
+        nose(&m, w),
+        nose(&m27, w)
+    );
+    // Lincoln, not yet begun, is plain crag.
+    let lincoln = &crag.heads[3];
+    assert!(nose(&m27, lincoln) < 0.5);
+}
+
+#[test]
+fn bad_parameters_build_nothing() {
+    let p = stage("bamiyan-buddhas", 618);
+    for (key, value) in [
+        ("face", serde_json::json!("up")),
+        ("figures", serde_json::json!(["faced"])),
+        ("figures", serde_json::json!(["faced", "melted"])),
+        ("robes", serde_json::json!(["carmine", "plaid"])),
+        (
+            "niches_m",
+            serde_json::json!([[0.0, 24.0, 58.0, 7.0], [5.0, 17.0, 40.0, 6.0]]),
+        ),
+        (
+            "niches_m",
+            serde_json::json!([[-411.3, 24.0, 120.0, 7.0], [411.3, 17.0, 40.0, 6.0]]),
+        ),
+        ("figures_m", serde_json::json!([70.0, 38.0])),
+        ("cliff_m", serde_json::json!([1300.0, 120.0])),
+    ] {
+        let mut q = p.clone();
+        q.insert(key.into(), value);
+        assert!(cliff_niches(&q, Lod::Full).is_none(), "{key}");
+    }
+    let p = stage("mount-rushmore", 1941);
+    for (key, value) in [
+        ("carved", serde_json::json!([1.0, 1.0, 1.0])),
+        ("carved", serde_json::json!([1.0, 1.0, 1.0, 2.0])),
+        ("beard", serde_json::json!([9])),
+        ("talus_m", serde_json::json!(-1.0)),
+        ("heads_m", serde_json::json!([[0.0, 100.0, 18.0, 0.0, 0.0]])),
+    ] {
+        let mut q = p.clone();
+        q.insert(key.into(), value);
+        assert!(summit_heads(&q, Lod::Full).is_none(), "{key}");
+    }
+}
