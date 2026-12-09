@@ -2145,6 +2145,7 @@ fn reservation_reaches_across_bucket_edges() {
         ],
         fields: vec![],
         landing: None,
+        masses: vec![],
     };
     let field = SettlementField::new(&basis, &[(site, l)]);
     for (x, z) in [
@@ -3572,6 +3573,33 @@ fn cusco_is_a_documented_inca_town_in_1526() {
     assert_eq!(cusco.culture, "Inca");
 }
 
+/// Haudenosaunee villages stand in Iroquoia at the 1526 and 1776 stops (2026-12-09: no Iroquois
+/// village was found near Onondaga): Temperance House and Garoga in the early 16th century, the
+/// Onondaga, Oneida and Seneca towns the Revolution burned. They build longhouses.
+#[test]
+fn haudenosaunee_villages_stand_at_the_1526_and_1776_stops() {
+    let standing = |year: i32| -> Vec<&str> {
+        shipped_sites()
+            .iter()
+            .filter(|s| s.culture == "Haudenosaunee" && s.occupied(YearsBp::of_year(year)))
+            .map(|s| s.name.as_str())
+            .collect()
+    };
+    assert_eq!(standing(1526), ["Temperance House", "Garoga"]);
+    assert_eq!(standing(1776), ["Onondaga", "Kanonwalohale", "Kanadaseaga"]);
+    assert!(standing(1929).is_empty());
+    for s in shipped_sites()
+        .iter()
+        .filter(|s| s.culture == "Haudenosaunee")
+    {
+        assert_eq!(s.tier(), Tier::Village, "{}", s.name);
+        for &(start, _) in &s.phases {
+            let native = super::contact::native_area(s.centre, start).and_then(|a| a.style);
+            assert_eq!(native, Some(Style::Longhouses), "{}", s.name);
+        }
+    }
+}
+
 /// No plant or boulder grows where the terrain paints a roofscape (a city's footprint or
 /// HYDE's built-up ground), even where the land use clears nothing; thin built shares leave
 /// them be.
@@ -3640,11 +3668,18 @@ fn a_recorded_city_is_drawn_as_its_districts() {
         .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
         .collect();
     assert!(districts.len() > 60, "{}", districts.len());
-    let houses: usize = districts.iter().map(|s| layout(s).buildings.len()).sum();
+    let laid: Vec<Layout> = districts.iter().map(|s| layout(s)).collect();
+    let houses: usize = laid.iter().map(|l| l.buildings.len()).sum();
     let need = fp.people / fabric::PEOPLE_PER_HOUSE;
     assert!(
         (0.6 * need..1.3 * need).contains(&(houses as f64)),
         "{houses} houses for {need}"
+    );
+    // The middle band: a box per street block, a few dozen a district, far fewer than houses.
+    let masses: usize = laid.iter().map(|l| l.masses.len()).sum();
+    assert!(
+        masses > 10 * districts.len() && masses * 10 < houses,
+        "{masses} boxes, {houses} houses"
     );
     for s in sites
         .iter()

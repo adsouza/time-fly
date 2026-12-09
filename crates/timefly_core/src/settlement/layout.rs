@@ -138,6 +138,9 @@ pub struct Layout {
     pub fields: Vec<FieldPatch>,
     /// Where its boats moor, for a village or town at water ([`super::sites::add_landing`]).
     pub landing: Option<Landing>,
+    /// A city district's middle band ([`super::fabric`]): one box per street block over its
+    /// houses, drawn in their place where they are too far to draw one by one.
+    pub masses: Vec<Building>,
 }
 
 /// A settlement's landing (site-local): the shore point where water a boat can lie in begins,

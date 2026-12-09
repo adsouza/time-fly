@@ -866,7 +866,8 @@
       "id": "eastern-woodlands",
       "name": "Eastern Woodlands bark longhouses and wigwams",
       "cultures": [
-        "Lenape"
+        "Lenape",
+        "Haudenosaunee"
       ],
       "era_bce": [-1000, -1850],
       "region": "The Eastern Woodlands from the Chesapeake to the St Lawrence and the Great Lakes, from 1500 CE until each area's settlers (contact table)",

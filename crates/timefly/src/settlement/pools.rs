@@ -35,13 +35,13 @@ use timefly_core::settlement::{KitId, SettlementField};
 
 use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
-use super::meshes::{block_mesh, building_transform, form_meshes, platform_mesh};
+use super::meshes::{block_mesh, building_transform, city_block_mesh, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
-    PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey, SettlementTiles,
-    ShownTile, TileLayout, tier_ranges,
+    Band, PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey,
+    SettlementTiles, ShownTile, TileLayout, tier_ranges,
 };
-use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
+use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::plants::obstacles::BoxObstacles;
 use crate::scatter::ScatterAnchor;
@@ -64,6 +64,8 @@ pub struct SettlementAssets {
     /// Every mesh, in [`super::meshes::MESHES`] order.
     pub forms: Vec<Handle<Mesh>>,
     pub block: Handle<Mesh>,
+    /// A city street block's box ([`city_block_mesh`]).
+    pub city_block: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
@@ -92,6 +94,7 @@ pub(super) fn load_settlement_assets(
     commands.insert_resource(SettlementAssets {
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
+        city_block: meshes.add(city_block_mesh()),
         platform: meshes.add(platform_mesh()),
         finishes: Finish::ALL
             .into_iter()
@@ -142,14 +145,16 @@ pub fn spawn_building(
     block: bool,
     visibility: Visibility,
 ) -> Entity {
-    let (full_range, block_range) = tier_ranges();
+    let (full_range, block_range) = tier_ranges(b.band);
     let mut transform = building_transform(&b.building, b.ground_m);
     transform.translation -= anchor.as_vec3();
     let tag = MeshTag::new(building_tag(b.building.material.0, b.seed, b.temperate));
     let finish = Design::from_form(b.building.form)
         .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
-    let (mesh, range) = if block {
+    let (mesh, range) = if block && b.band == Band::CityBlock {
+        (assets.city_block.clone(), block_range)
+    } else if block {
         (assets.block.clone(), block_range)
     } else {
         (assets.forms[usize::from(b.mesh)].clone(), full_range)
@@ -328,8 +333,10 @@ pub const CAP_HEIGHT_M: f32 = 12.0;
 
 /// A tile's colliders, allocated once at exactly their count.
 fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
+    // A street block's box stands over its houses and yards: the houses collide.
     buildings
         .iter()
+        .filter(|b| b.band != Band::CityBlock)
         .flat_map(PlacedBuilding::obstacles)
         .collect()
 }
@@ -399,7 +406,21 @@ pub(super) fn apply_caps(
         DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
     };
     let full_reach = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
-    let near_block = BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0;
+    // The block tier's reach for each band: from its start crossfade's near edge to its end.
+    let block_reach = |band: Band| {
+        let (start, end) = band.block_reach();
+        let edge = if start == BUILDING_FULL_RANGE_M {
+            TIER_BAND_M / 2.0
+        } else {
+            CITY_BAND_M / 2.0
+        };
+        let end = if end == BUILDING_BLOCK_RANGE_M {
+            end
+        } else {
+            end + CITY_BAND_M / 2.0
+        };
+        (start - edge, end)
+    };
     // The scratch lists live in the state, so a frame reuses the last one's memory (M5 Task 22).
     let mut full_d = std::mem::take(&mut state.full_d);
     let mut block_d = std::mem::take(&mut state.block_d);
@@ -408,10 +429,11 @@ pub(super) fn apply_caps(
     for t in tiles.shown.values() {
         for b in &t.layout.buildings {
             let d = far(b);
-            if d < full_reach {
+            if d < full_reach && b.band.full() {
                 full_d.push(d);
             }
-            if d < BUILDING_BLOCK_RANGE_M && d > near_block {
+            let (inner, outer) = block_reach(b.band);
+            if d < outer && d > inner {
                 block_d.push(block_rank(d, b.building.height_m));
             }
         }
@@ -430,11 +452,16 @@ pub(super) fn apply_caps(
         );
     }
     // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
-    // further, despawned beyond. The block tier's inner edge is kept the same way.
-    let tiers = [
-        (false, 0.0f32, full_reach, full_cap),
-        (true, near_block, BUILDING_BLOCK_RANGE_M, block_cap),
-    ];
+    // further, despawned beyond. The block tier's inner edge is kept the same way; a tier that
+    // never draws the building has no reach.
+    let tiers = |band: Band| {
+        let (inner, outer) = block_reach(band);
+        let full_outer = if band.full() { full_reach } else { 0.0 };
+        [
+            (false, 0.0f32, full_outer, full_cap),
+            (true, inner, outer, block_cap),
+        ]
+    };
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
     let tiles = tiles.bypass_change_detection();
     let mut spawns = std::mem::take(&mut state.spawns);
@@ -442,7 +469,7 @@ pub(super) fn apply_caps(
     for (key, t) in tiles.shown.iter_mut() {
         for (k, b) in t.layout.buildings.iter().enumerate() {
             let d = far(b);
-            for (block, inner, outer, cap) in tiers {
+            for (block, inner, outer, cap) in tiers(b.band) {
                 let slot = if block {
                     &mut t.block[k]
                 } else {

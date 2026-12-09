@@ -832,6 +832,7 @@ pub struct WaterFit {
     kept_paths: Vec<Path>,
     fields: std::vec::IntoIter<super::FieldPatch>,
     kept_fields: Vec<super::FieldPatch>,
+    masses: Vec<Building>,
 }
 
 impl WaterFit {
@@ -852,6 +853,7 @@ impl WaterFit {
             kept_paths: Vec::new(),
             fields: layout.fields.into_iter(),
             kept_fields: Vec::new(),
+            masses: layout.masses,
         }
     }
 
@@ -931,11 +933,15 @@ impl WaterFit {
                 return None;
             }
         }
+        // A district's block boxes: a few dozen, any wet one left out whole.
+        let mut masses = std::mem::take(&mut self.masses);
+        masses.retain(|m| !wet_rect(&m.footprint));
         Some(Some(Layout {
             buildings: std::mem::take(&mut self.kept),
             paths: std::mem::take(&mut self.kept_paths),
             fields: std::mem::take(&mut self.kept_fields),
             landing: None,
+            masses,
         }))
     }
 }

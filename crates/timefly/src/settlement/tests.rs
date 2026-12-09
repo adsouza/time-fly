@@ -20,7 +20,7 @@ use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 
 use super::material::SettlementMaterial;
 use super::pools::CapState;
-use super::tiles::{SettlementTileKey, TileLayout, needed_settlement_tiles, tier_ranges};
+use super::tiles::{Band, SettlementTileKey, TileLayout, needed_settlement_tiles, tier_ranges};
 use super::*;
 use crate::plants::PlantView;
 use crate::plants::obstacles::BoxObstacles;
@@ -246,7 +246,7 @@ fn only_buildings_in_a_tiers_reach_have_entities() {
 
 #[test]
 fn the_tiers_share_their_band() {
-    let (full, block) = tier_ranges();
+    let (full, block) = tier_ranges(Band::Any);
     // The full tier fades out exactly where the block tier fades in, over a band (the dither).
     assert_eq!(full.end_margin, block.start_margin);
     let band = full.end_margin.clone();
@@ -598,6 +598,7 @@ fn raised_buildings_stand_on_their_platforms() {
         platform_base_m: Some(62.5),
         stone_platform: false,
         temperate: true,
+        band: Band::Any,
     };
     let world = building_transform(&building, raised.ground_m)
         * platform_transform(&raised).expect("a platform");
@@ -690,6 +691,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             platform_base_m: None,
             stone_platform: false,
             temperate: true,
+            band: Band::Any,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");
@@ -800,6 +802,7 @@ fn a_buildings_colliders_cover_whatever_its_mesh_roofs_over() {
             platform_base_m: None,
             stone_platform: false,
             temperate: true,
+            band: Band::Any,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         let world = building_transform(&placed.building, placed.ground_m);
@@ -902,6 +905,7 @@ fn regional_gates_leave_a_flight_path() {
             platform_base_m: None,
             stone_platform: false,
             temperate: true,
+            band: Band::Any,
         };
         let world = super::meshes::building_transform(&b.building, b.ground_m);
         let blocked = |x, y| {
@@ -987,4 +991,48 @@ fn the_giza_plateau_carries_no_fields() {
     let east = khufu.centre + DVec2::new(2_000.0, 0.0);
     let [u, v] = rect.to_local(east.x, east.y);
     assert!(u.abs() > rect.half[0] || v.abs() > rect.half[1]);
+}
+
+#[test]
+fn a_city_districts_houses_hand_over_to_its_block_boxes() {
+    let (house_full, house_block) = tier_ranges(Band::CityHouse);
+    let (_, mass_block) = tier_ranges(Band::CityBlock);
+    let (any_full, any_block) = tier_ranges(Band::Any);
+    // A house's full tier is any building's; its block tier ends where the boxes fade in.
+    assert!(house_full == any_full);
+    assert_eq!(house_block.start_margin, any_block.start_margin);
+    assert_eq!(house_block.end_margin, mass_block.start_margin);
+    let band = mass_block.start_margin.clone();
+    assert!(band.start < super::CITY_NEAR_RANGE_M && band.end > super::CITY_NEAR_RANGE_M);
+    // The boxes reach as far as any block.
+    assert!(mass_block.end_margin == any_block.end_margin);
+    assert!(!Band::CityBlock.full() && Band::CityHouse.full() && Band::Any.full());
+}
+
+#[test]
+fn a_city_blocks_box_marks_only_its_top_for_roofs() {
+    use bevy::mesh::VertexAttributeValues;
+    let mesh = super::meshes::city_block_mesh();
+    let (
+        Some(VertexAttributeValues::Float32x4(colours)),
+        Some(VertexAttributeValues::Float32x3(normals)),
+    ) = (
+        mesh.attribute(Mesh::ATTRIBUTE_COLOR),
+        mesh.attribute(Mesh::ATTRIBUTE_NORMAL),
+    )
+    else {
+        panic!("no colours or normals");
+    };
+    let code = super::meshes::Openings::CityBlock as u8 as f32 / 255.0;
+    for (c, n) in colours.iter().zip(normals) {
+        // Every face is the block tier's; only the top carries the roofs.
+        assert_eq!(c[1], 1.0);
+        assert_eq!(c[2] == code, n[1] > 0.5, "{c:?} {n:?}");
+    }
+    // The seed packs depth, frontage and fill as `city_roofs` reads them.
+    let seed = super::material::city_block_seed(0xFFFF_FFFF, [8.5, 12.0], true);
+    assert_eq!(seed & 0xFF, 48);
+    assert_eq!(seed >> 8 & 0xFF, 34);
+    assert_eq!(seed >> 16 & 1, 1);
+    assert!(seed < 1 << 24);
 }

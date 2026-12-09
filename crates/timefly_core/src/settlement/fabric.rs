@@ -468,6 +468,9 @@ pub fn layout(d: District, site: &Site) -> Layout {
     let pitch = [(span + g.street_m) / nu, (span + g.street_m) / nv];
     let block = [pitch[0] - g.street_m, pitch[1] - g.street_m];
     let mut houses: Vec<Building> = Vec::new();
+    // Each house's block (an index into `blocks`; the church none), and each block's frame.
+    let mut block_of: Vec<Option<usize>> = Vec::new();
+    let mut blocks: Vec<OrientedRect> = Vec::new();
     let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE && site.style == Style::Medieval)
         .then_some((nv / 2.0).floor() as u64);
     let core = f32::from(d.core) / 255.0;
@@ -500,6 +503,12 @@ pub fn layout(d: District, site: &Site) -> Layout {
                 Fill::Packed => packed(size, g.house_m),
             };
             let (bs, bc) = yaw.sin_cos();
+            let this_block = blocks.len();
+            blocks.push(OrientedRect {
+                centre: to_site(centre[0], centre[1]),
+                half: [0.0, 0.0],
+                yaw: turn + yaw,
+            });
             for (n, slot) in slots.into_iter().enumerate() {
                 let [u, v] = [
                     centre[0] + slot.centre[0] * bc + slot.centre[1] * bs,
@@ -522,6 +531,7 @@ pub fn layout(d: District, site: &Site) -> Layout {
                     form: g.form,
                     material: g.material,
                 });
+                block_of.push(Some(this_block));
             }
             // The parish church stands in the yard of the district's middle block.
             let [l, w, h] = CHURCH_M;
@@ -543,6 +553,7 @@ pub fn layout(d: District, site: &Site) -> Layout {
                     form: FORM_SHELTER,
                     material: MATERIAL_MONUMENT,
                 });
+                block_of.push(None);
             }
         }
     }
@@ -552,16 +563,76 @@ pub fn layout(d: District, site: &Site) -> Layout {
     let total = houses.len() as f64;
     if total > wanted {
         let keep = wanted / total;
-        let mut k = 0;
-        houses.retain(|b| {
-            k += 1;
-            b.material == MATERIAL_MONUMENT || unit(STREAM_KEEP, k) < keep
+        let kept: Vec<bool> = houses
+            .iter()
+            .enumerate()
+            .map(|(k, b)| b.material == MATERIAL_MONUMENT || unit(STREAM_KEEP, k as u64 + 1) < keep)
+            .collect();
+        let mut i = 0;
+        houses.retain(|_| {
+            i += 1;
+            kept[i - 1]
+        });
+        let mut i = 0;
+        block_of.retain(|_| {
+            i += 1;
+            kept[i - 1]
         });
     }
+    let masses = masses(&houses, &block_of, &blocks, g.form, g.material);
     Layout {
         buildings: houses,
+        masses,
         ..Layout::default()
     }
+}
+
+/// The middle band's stand-ins: for each block with a house standing, one box in the block's
+/// axes over all its houses, as tall as their mean (the shell draws it as a block-tier box where
+/// the houses themselves are too far to draw).
+fn masses(
+    houses: &[Building],
+    block_of: &[Option<usize>],
+    blocks: &[OrientedRect],
+    form: FormId,
+    material: MaterialId,
+) -> Vec<Building> {
+    // Per block: its least and greatest corner in its own axes, the heights' sum and count.
+    let mut spans: Vec<([f64; 2], [f64; 2], f64, u32)> =
+        vec![([f64::MAX; 2], [f64::MIN; 2], 0.0, 0); blocks.len()];
+    for (b, &of) in houses.iter().zip(block_of) {
+        let Some(k) = of else { continue };
+        let span = &mut spans[k];
+        for [x, z] in b.footprint.corners() {
+            let [u, v] = blocks[k].to_local(x, z);
+            span.0 = [span.0[0].min(u), span.0[1].min(v)];
+            span.1 = [span.1[0].max(u), span.1[1].max(v)];
+        }
+        span.2 += f64::from(b.height_m);
+        span.3 += 1;
+    }
+    blocks
+        .iter()
+        .zip(&spans)
+        .filter(|(_, span)| span.3 > 0)
+        .map(|(block, &(lo, hi, sum, n))| {
+            let mid = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
+            let (s, c) = block.yaw.sin_cos();
+            Building {
+                footprint: OrientedRect {
+                    centre: [
+                        block.centre[0] + mid[0] * c + mid[1] * s,
+                        block.centre[1] - mid[0] * s + mid[1] * c,
+                    ],
+                    half: [(hi[0] - lo[0]) / 2.0, (hi[1] - lo[1]) / 2.0],
+                    yaw: block.yaw,
+                },
+                height_m: (sum / f64::from(n)) as f32,
+                form,
+                material,
+            }
+        })
+        .collect()
 }
 
 /// A house slot in a block's own axes: its centre, half-sides (along its frontage, then its

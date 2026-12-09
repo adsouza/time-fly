@@ -149,7 +149,7 @@ pub fn culture_at(
     age: YearsBp,
 ) -> Vec<Attribution> {
     regions
-        .containing(geo)
+        .containing_by_coast(geo)
         .into_iter()
         .filter_map(|r| region_culture(chron, regions, r, age))
         .collect()
