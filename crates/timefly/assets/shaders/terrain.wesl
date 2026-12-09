@@ -197,6 +197,19 @@ const CLEARING_WIDE_M: f32 = 150.0;
 const CLEARING_SWING_SHARE: f32 = 0.45;
 const CLEARING_SWING_M: f32 = 90.0;
 const CLEARING_SWING_SCALE_M: f32 = 260.0;
+// Ground marks (`crate::terrain::marks`: the Nazca lines): the section after the clearings'
+// (CLEARING_SLOT + their 1 + 64 + 512 + 1024 slots), its bucket table's, a split bucket's
+// sub-buckets a side, and its sub-tables' and references' slots.
+// A marked pixel takes the paler, greyer subsoil under the desert's dark pebbles: its colour
+// lifted by MARK_LIFT toward its own grey by MARK_GREY, at MARK_STRENGTH.
+const MARK_SLOT: u32 = 2945u;
+const MARK_BUCKET_SLOTS: u32 = 1024u;
+const MARK_SUB: u32 = 64u;
+const MARK_SUB_SLOTS: u32 = 16384u;
+const MARK_REF_SLOTS: u32 = 8192u;
+const MARK_LIFT: f32 = 1.55;
+const MARK_GREY: f32 = 0.45;
+const MARK_STRENGTH: f32 = 0.85;
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
 // FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
@@ -552,6 +565,9 @@ struct SettlementLand {
     strip: vec3<f32>, // across-lane distance, strip width, farm key
     // A wall's verge (cells.w 2): crop parcels there turn to grass.
     verge: f32,
+    // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
+    // no field track crosses it.
+    open: f32,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -602,7 +618,11 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             if rect.cells.w == 2u {
                 land.verge = max(land.verge, clearing_fade(dist + wobble));
             } else {
-                land.cover.x = max(land.cover.x, clearing_fade(dist + wobble + swing));
+                let fade = clearing_fade(dist + wobble + swing);
+                land.cover.x = max(land.cover.x, fade);
+                if rect.cells.w == 1u {
+                    land.open = max(land.open, fade);
+                }
             }
         } else {
             let lane = bitcast<f32>(rect.cells.z);
@@ -656,6 +676,71 @@ struct Fields {
     // enough that the parcels together keep 1 - clearing, as the trees do
     // (`timefly_core::vegetation::place::clearing_factor`).
     cover: f32,
+}
+
+// How much of a pixel `footprint` metres across at region-local `xz` the ground marks cover
+// (0..1): a stroke's line (its half-width going from cells.x at its start to cells.y at its
+// end) or a fill's triangle, softened over the pixel and scaled by the mark's strength
+// (cells.z); a line thinner than the pixel shows as
+// its share of it, so a figure fades rather than shimmers with range
+// (`crate::terrain::marks::marked_at` mirrors it).
+fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
+    let head = terrain.patches[MARK_SLOT];
+    if head.cells.x == 0u {
+        return 0.0;
+    }
+    let n = i32(head.morph.w);
+    let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
+    if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
+        return 0.0;
+    }
+    let bucket = u32(b.y * n + b.x);
+    var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    let subs = MARK_SLOT + 1u + MARK_BUCKET_SLOTS;
+    if (packed & 0xffffu) == 0xffffu {
+        // A busy bucket, split: the sub-bucket's own list.
+        let corner = head.morph.xy + vec2<f32>(b) * head.morph.z;
+        let s = min(vec2<u32>(floor((xz - corner) / (head.morph.z / f32(MARK_SUB)))), vec2<u32>(MARK_SUB - 1u));
+        let e = (packed >> 16u) * MARK_SUB * MARK_SUB + s.y * MARK_SUB + s.x;
+        packed = terrain.patches[subs + e / 4u].cells[e % 4u];
+    }
+    let count = packed & 0xffffu;
+    if count == 0u {
+        return 0.0;
+    }
+    let start = packed >> 16u;
+    let refs = subs + MARK_SUB_SLOTS;
+    let marks = refs + MARK_REF_SLOTS;
+    let aa = max(0.5 * footprint, 0.05);
+    var cover = 0.0;
+    for (var k = 0u; k < count; k++) {
+        let r = start + k;
+        let i = terrain.patches[refs + r / 4u].cells[r % 4u];
+        let m = terrain.patches[marks + i];
+        let a = m.morph.xy;
+        let e = m.morph.zw - a;
+        if m.cells.w == 0u {
+            let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+            let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y), t);
+            let d = length(xz - (a + e * t));
+            cover = max(cover, bitcast<f32>(m.cells.z)
+                * clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0));
+        } else {
+            let c = vec2<f32>(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y));
+            let bb = m.morph.zw;
+            let e1 = c - bb;
+            let e2 = a - c;
+            let out = max(
+                max(
+                    dot(xz - a, vec2<f32>(e.y, -e.x)) / max(length(e), 1e-6),
+                    dot(xz - bb, vec2<f32>(e1.y, -e1.x)) / max(length(e1), 1e-6),
+                ),
+                dot(xz - c, vec2<f32>(e2.y, -e2.x)) / max(length(e2), 1e-6),
+            );
+            cover = max(cover, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+        }
+    }
+    return cover;
 }
 
 // The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
@@ -1340,7 +1425,7 @@ fn paint(
         c = mix(c, green, settled * grassy * FIELD_STRENGTH);
     }
 
-    c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin);
+    c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));
     // The rock on steep slopes (its weight is above).
     c = mix(c, surf.rock, rock);
 
@@ -1376,6 +1461,12 @@ fn paint(
         max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     c = c * close.factor * (1.0 - close.shade);
+    // The ground marks: paler subsoil where the pebbles were cleared, under any snow.
+    let mark = ground_marks(xz, footprint) * MARK_STRENGTH * (1.0 - snow);
+    if mark > 0.0 {
+        let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
+        c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
+    }
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));
     p.snow = snow;

@@ -579,6 +579,16 @@ fn landmark_caption_wording() {
 }
 
 #[test]
+fn the_nazca_lines_caption_over_the_condor() {
+    let condor = (-14.69724, -75.12634);
+    assert_eq!(
+        landmark_lines(condor, YearsBp(0.0), true),
+        ["Nazca lines · drawn from about 400 BCE"]
+    );
+    assert!(landmark_lines(condor, bce(1000.0), true).is_empty());
+}
+
+#[test]
 fn landmark_captions_one_at_a_time() {
     let mut fly = Fly::new(KHUFU, YearsBp(0.0), true);
     let mut starts = Vec::new();

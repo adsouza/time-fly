@@ -1,0 +1,131 @@
+use super::*;
+
+fn spec(lat: f64, lon: f64, year: i32) -> RegionSpec {
+    RegionSpec::new(
+        geo_to_render(latlon_to_geo(lat, lon)),
+        YearsBp::of_year(year),
+        7,
+    )
+}
+
+/// The Condor's centre (OpenStreetMap way 48205159).
+const CONDOR: [f64; 2] = [-14.69724, -75.12634];
+
+#[test]
+fn the_shipped_table_parses_with_the_mapped_figures() {
+    let nazca = table().sites.iter().find(|s| s.id == "nazca").unwrap();
+    for name in [
+        "Condor",
+        "Monkey",
+        "Hummingbird",
+        "Spider",
+        "Hands",
+        "Lizard",
+        "Whale",
+    ] {
+        assert!(
+            nazca.figures.iter().any(|f| f.name == name),
+            "{name} missing"
+        );
+    }
+    assert!(!nazca.fields.is_empty());
+    // Tony, 2026-12-08: only what OpenStreetMap maps, no lines drawn by rule.
+    assert!(nazca.lines.is_empty() && nazca.trapezoids.is_empty());
+}
+
+#[test]
+fn the_table_refuses_bad_sites() {
+    let good = include_str!("../../../../data/landmarks/nazca.json");
+    assert!(Table::parse(good).is_ok());
+    let no_source = good.replacen("\"sources\": [", "\"sources\": [], \"x\": [", 1);
+    assert!(Table::parse(&no_source).is_err());
+    let v2 = good.replacen("\"version\": 1", "\"version\": 2", 1);
+    assert_eq!(Table::parse(&v2), Err(TableError::Version(2)));
+}
+
+#[test]
+fn the_marks_stand_from_their_date_in_a_nazca_region() {
+    let now = for_region(&spec(CONDOR[0], CONDOR[1], 2026));
+    let strokes = now
+        .iter()
+        .filter(|m| matches!(m, Mark::Stroke { .. }))
+        .count();
+    let fills = now
+        .iter()
+        .filter(|m| matches!(m, Mark::Fill { .. }))
+        .count();
+    assert!(strokes > 1_500, "{strokes}");
+    assert!(fills > 20, "{fills}");
+    // Before they were drawn, none.
+    assert!(for_region(&spec(CONDOR[0], CONDOR[1], -1000)).is_empty());
+    // Far away, none.
+    assert!(for_region(&spec(51.18, -1.83, 2026)).is_empty());
+    // Fills are wound one way, and every mark is a few metres to a few kilometres long.
+    for m in &now {
+        let (lo, hi) = m.bounds();
+        assert!((hi - lo).length() < 12_000.0, "{m:?}");
+        if let Mark::Fill { a, b, c } = *m {
+            assert!((b - a).perp_dot(c - a) > 0.0);
+            // Its centre is on it.
+            assert_eq!(m.distance((a + b + c) / 3.0), 0.0);
+        }
+    }
+}
+
+#[test]
+fn a_figure_lies_where_it_was_mapped() {
+    let s = spec(CONDOR[0], CONDOR[1], 2026);
+    let marks = for_region(&s);
+    // The region's centre is the Condor's: its line passes within its 136 m span of it, and
+    // about a dozen of its strokes lie within 70 m.
+    let near = marks
+        .iter()
+        .filter(|m| matches!(m, Mark::Stroke { half, .. } if half[0] < 1.0))
+        .filter(|m| m.distance(DVec2::ZERO) < 70.0)
+        .count();
+    assert!(near > 12, "{near}");
+}
+
+#[test]
+fn a_stroke_tapers_and_measures_its_distance() {
+    let m = Mark::Stroke {
+        a: DVec2::ZERO,
+        b: DVec2::new(100.0, 0.0),
+        half: [10.0, 2.0],
+    };
+    assert_eq!(m.distance(DVec2::new(0.0, 9.0)), 0.0);
+    assert!((m.distance(DVec2::new(100.0, 5.0)) - 3.0).abs() < 1e-9);
+    assert!((m.distance(DVec2::new(-5.0, 0.0)) - 0.0).abs() < 1e-9);
+    assert!((m.distance(DVec2::new(-15.0, 0.0)) - 5.0).abs() < 1e-9);
+    let f = Mark::Fill {
+        a: DVec2::ZERO,
+        b: DVec2::new(10.0, 0.0),
+        c: DVec2::new(0.0, 10.0),
+    };
+    assert_eq!(f.distance(DVec2::new(2.0, 2.0)), 0.0);
+    assert!((f.distance(DVec2::new(5.0, -3.0)) - 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn the_caption_names_the_lines_near_them() {
+    let (site, text, d) = near(CONDOR, YearsBp::of_year(2026), CAPTION_RADIUS_M).unwrap();
+    assert_eq!(site.id, "nazca");
+    assert_eq!(text, "Nazca lines · drawn from about 400 BCE");
+    assert!(d < 70.0);
+    assert!(near(CONDOR, YearsBp::of_year(-1000), CAPTION_RADIUS_M).is_none());
+    assert!(near([-14.0, -76.5], YearsBp::of_year(2026), CAPTION_RADIUS_M).is_none());
+}
+
+#[test]
+fn the_figures_keep_open_ground_round_them() {
+    let s = spec(CONDOR[0], CONDOR[1], 2026);
+    let areas = open_areas(&s);
+    assert_eq!(areas.len(), 14);
+    // The Condor's area holds the region's centre, with its margin all round.
+    let condor = areas
+        .iter()
+        .find(|a| a.contains(DVec2::ZERO))
+        .expect("the Condor's open ground");
+    assert!(condor.half.x > OPEN_MARGIN_M + 40.0 && condor.half.y > OPEN_MARGIN_M + 50.0);
+    assert!(open_areas(&spec(CONDOR[0], CONDOR[1], -1000)).is_empty());
+}

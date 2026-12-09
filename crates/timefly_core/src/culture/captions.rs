@@ -425,6 +425,25 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 },
             ));
         }
+        // Ground marks (the Nazca lines) caption within their own reach of the nearest mark.
+        let marks = crate::landmarks::marks::near(
+            [lat, lon],
+            age,
+            crate::landmarks::marks::CAPTION_RADIUS_M,
+        );
+        if let Some((site, text, d)) = marks {
+            near.push((
+                d,
+                Caption {
+                    subject: Subject::Landmark(
+                        site.id.as_str(),
+                        crate::landmarks::canals::caption_code(&text),
+                    ),
+                    wording: Wording::Entry,
+                    text,
+                },
+            ));
+        }
         near.sort_by(|a, b| a.0.total_cmp(&b.0));
         out.extend(near.into_iter().map(|(_, c)| c));
     }

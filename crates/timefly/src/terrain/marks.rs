@@ -1,0 +1,357 @@
+//! Ground marks in the terrain's paint (landmark plan Task 12): the Nazca lines' figures and
+//! cleared fields ([`timefly_core::landmarks::marks`]) drawn as paler ground.
+//!
+//! The marks ride in the patch buffer after the clearings' section ([`super::clearings`]), in a
+//! section of [`MARK_SLOTS`] slots of the patch stride, read by `ground_marks` in
+//! `terrain.wesl`:
+//!
+//! | slots | content |
+//! |---|---|
+//! | 1 | header: `cells = [marks, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
+//! | [`MARK_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot: `first ref << 16 \| ref count`, or `sub-table << 16 \| 0xffff` for a busy bucket split into [`MARK_SUB`]² sub-buckets |
+//! | [`MARK_SUB_SLOTS`] | the sub-tables, [`MARK_SUB`]² entries each (`first ref << 16 \| ref count`), rows from the bucket's minimum corner |
+//! | [`MARK_REF_SLOTS`] | the references, four mark indices a slot |
+//! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]` |
+//!
+//! The window is [`MARK_BUCKETS`]² buckets of [`MARK_BUCKET_M`] round the marks' middle (they are
+//! fixed for a region and a date, so the section is written only when the region changes). A
+//! bucket references every mark that comes within [`MARK_EDGE_M`] of it; one holding more than
+//! [`SUBDIVIDE_OVER`] (a figure: the Spiral packs 363 strokes into 54 m) is split, so a pixel
+//! walks tens of strokes, not hundreds (the first renders: +12 ms a frame over the Spiral).
+
+use bevy::math::DVec2;
+use timefly_core::landmarks::marks::Mark;
+
+use super::material::PatchInstance;
+
+/// The most marks the paint knows (the nearest the window's middle are kept).
+pub const MAX_MARKS: usize = 4_096;
+/// Buckets along each side of the window.
+pub const MARK_BUCKETS: usize = 64;
+/// A bucket's side (m): small, since a figure packs a few hundred strokes into 100 m, yet
+/// the window (25.6 km) holds the Nazca figures from the Hummingbird to the Whale.
+pub const MARK_BUCKET_M: f32 = 400.0;
+/// The most references (sub-buckets' included).
+pub const MAX_MARK_REFS: usize = 32_768;
+/// Sub-buckets along each side of a split bucket (6.25 m each).
+pub const MARK_SUB: usize = 64;
+/// The most split buckets.
+pub const MAX_SUB_TABLES: usize = 16;
+/// A sub-bucket references the marks within this (m) of it: the soft edge of a pixel a few
+/// metres across, past which a 1.2 m line covers too little of it to show.
+pub const SUB_EDGE_M: f64 = 1.5;
+/// A bucket referencing more marks than this is split.
+pub const SUBDIVIDE_OVER: usize = 48;
+/// Slots holding the bucket table.
+pub const MARK_BUCKET_SLOTS: usize = MARK_BUCKETS * MARK_BUCKETS / 4;
+/// Slots holding the sub-tables.
+pub const MARK_SUB_SLOTS: usize = MAX_SUB_TABLES * MARK_SUB * MARK_SUB / 4;
+/// Slots holding the references.
+pub const MARK_REF_SLOTS: usize = MAX_MARK_REFS / 4;
+/// The section's slots: the header, the buckets, the sub-tables, the references and the marks.
+pub const MARK_SLOTS: usize = 1 + MARK_BUCKET_SLOTS + MARK_SUB_SLOTS + MARK_REF_SLOTS + MAX_MARKS;
+/// How strongly a fill (a cleared field) pales the ground, against a stroke's 1: a whole field
+/// lifted as far as a line read near white from 600 m.
+pub const FILL_STRENGTH: f32 = 0.55;
+/// The paint's soft edge reaches this far (m) outside a mark (a pixel's footprint at the range
+/// where a 1 m line still shows), so a bucket references every mark within it.
+pub const MARK_EDGE_M: f64 = 4.0;
+
+/// The buffer section for `marks` (module docs): always [`MARK_SLOTS`] slots, all zeros without
+/// a mark.
+pub fn mark_slots(marks: &[Mark]) -> Vec<PatchInstance> {
+    let mut slots = vec![PatchInstance::default(); MARK_SLOTS];
+    if marks.is_empty() {
+        return slots;
+    }
+    let (lo, hi) = marks.iter().fold(
+        (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY)),
+        |(lo, hi), m| {
+            let (a, b) = m.bounds();
+            (lo.min(a), hi.max(b))
+        },
+    );
+    let middle = (lo + hi) / 2.0;
+    let side = f64::from(MARK_BUCKET_M);
+    let n = MARK_BUCKETS as i64;
+    let min = ((middle / side).round() - n as f64 / 2.0) * side;
+    // Each mark's buckets: those in its bounds, widened by the edge, that come within the edge
+    // of it (a long line passes a thin diagonal of its bounds).
+    let half_diagonal = side * std::f64::consts::FRAC_1_SQRT_2;
+    let reach = |m: &Mark| -> Vec<u32> {
+        let (a, b) = m.bounds();
+        let i0 = (((a - MARK_EDGE_M - min) / side).floor()).max(DVec2::ZERO);
+        let i1 = (((b + MARK_EDGE_M - min) / side).floor()).min(DVec2::splat((n - 1) as f64));
+        let mut out = Vec::new();
+        for z in i0.y as i64..=i1.y as i64 {
+            for x in i0.x as i64..=i1.x as i64 {
+                let centre = min + (DVec2::new(x as f64, z as f64) + 0.5) * side;
+                if m.distance(centre) <= half_diagonal + MARK_EDGE_M {
+                    out.push((z * n + x) as u32);
+                }
+            }
+        }
+        out
+    };
+    let mut order: Vec<(f64, usize, Vec<u32>)> = marks
+        .iter()
+        .enumerate()
+        .map(|(i, m)| {
+            let (a, b) = m.bounds();
+            ((a + b).distance(middle * 2.0), i, reach(m))
+        })
+        .filter(|(_, _, b)| !b.is_empty())
+        .collect();
+    order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    let mut buckets: Vec<Vec<u32>> = vec![Vec::new(); MARK_BUCKETS * MARK_BUCKETS];
+    let (mut kept, mut refs) = (Vec::new(), 0usize);
+    for (_, i, list) in order {
+        if kept.len() == MAX_MARKS || refs + list.len() > MAX_MARK_REFS {
+            break;
+        }
+        let k = kept.len() as u32;
+        kept.push(i);
+        refs += list.len();
+        for b in list {
+            buckets[b as usize].push(k);
+        }
+    }
+    if kept.is_empty() {
+        return slots;
+    }
+    // Split the busiest buckets first, while the sub-tables and the references last.
+    let sub_side = side / MARK_SUB as f64;
+    let sub_reach = sub_side * std::f64::consts::FRAC_1_SQRT_2 + SUB_EDGE_M;
+    let mut busy: Vec<usize> = (0..buckets.len())
+        .filter(|&b| buckets[b].len() > SUBDIVIDE_OVER)
+        .collect();
+    busy.sort_by_key(|&b| std::cmp::Reverse(buckets[b].len()));
+    let mut split: Vec<(usize, Vec<Vec<u32>>)> = Vec::new();
+    for b in busy {
+        if split.len() == MAX_SUB_TABLES {
+            break;
+        }
+        let corner = min + DVec2::new((b as i64 % n) as f64, (b as i64 / n) as f64) * side;
+        let subs: Vec<Vec<u32>> = (0..MARK_SUB * MARK_SUB)
+            .map(|s| {
+                let centre = corner
+                    + (DVec2::new((s % MARK_SUB) as f64, (s / MARK_SUB) as f64) + 0.5) * sub_side;
+                buckets[b]
+                    .iter()
+                    .copied()
+                    .filter(|&k| marks[kept[k as usize]].distance(centre) <= sub_reach)
+                    .collect()
+            })
+            .collect();
+        let added: usize = subs.iter().map(Vec::len).sum::<usize>();
+        if refs - buckets[b].len() + added > MAX_MARK_REFS {
+            continue;
+        }
+        refs = refs - buckets[b].len() + added;
+        split.push((b, subs));
+    }
+    slots[0] = PatchInstance {
+        cells: [kept.len() as u32, refs as u32, 0, 0],
+        morph: [
+            min.x as f32,
+            min.y as f32,
+            MARK_BUCKET_M,
+            MARK_BUCKETS as f32,
+        ],
+    };
+    let (bucket0, sub0) = (1, 1 + MARK_BUCKET_SLOTS);
+    let ref0 = sub0 + MARK_SUB_SLOTS;
+    let mark0 = ref0 + MARK_REF_SLOTS;
+    let mut next = 0usize;
+    let mut put = |slots: &mut [PatchInstance], list: &[u32]| -> u32 {
+        let first = next as u32;
+        for &k in list {
+            slots[ref0 + next / 4].cells[next % 4] = k;
+            next += 1;
+        }
+        (first << 16) | list.len() as u32
+    };
+    for (b, list) in buckets.iter().enumerate() {
+        let entry = match split.iter().position(|(sb, _)| *sb == b) {
+            Some(t) => {
+                for (s, sub) in split[t].1.iter().enumerate() {
+                    let e = t * MARK_SUB * MARK_SUB + s;
+                    slots[sub0 + e / 4].cells[e % 4] = put(&mut slots, sub);
+                }
+                ((t as u32) << 16) | 0xffff
+            }
+            None => put(&mut slots, list),
+        };
+        slots[bucket0 + b / 4].cells[b % 4] = entry;
+    }
+    for (k, &i) in kept.iter().enumerate() {
+        slots[mark0 + k] = match marks[i] {
+            Mark::Stroke { a, b, half } => PatchInstance {
+                cells: [
+                    (half[0] as f32).to_bits(),
+                    (half[1] as f32).to_bits(),
+                    1.0f32.to_bits(),
+                    0,
+                ],
+                morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
+            },
+            Mark::Fill { a, b, c } => PatchInstance {
+                cells: [
+                    (c.x as f32).to_bits(),
+                    (c.y as f32).to_bits(),
+                    FILL_STRENGTH.to_bits(),
+                    1,
+                ],
+                morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
+            },
+        };
+    }
+    slots
+}
+
+/// How much `(x, z)` is marked, as the shader reads `slots` for a pixel `footprint` metres
+/// across (the tests' mirror of `ground_marks`).
+#[cfg(test)]
+pub fn marked_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> f32 {
+    let head = slots[0];
+    if head.cells[0] == 0 {
+        return 0.0;
+    }
+    let n = head.morph[3] as i64;
+    let bx = ((x - head.morph[0]) / head.morph[2]).floor() as i64;
+    let bz = ((z - head.morph[1]) / head.morph[2]).floor() as i64;
+    if bx < 0 || bz < 0 || bx >= n || bz >= n {
+        return 0.0;
+    }
+    let b = (bz * n + bx) as usize;
+    let sub0 = 1 + MARK_BUCKET_SLOTS;
+    let ref0 = sub0 + MARK_SUB_SLOTS;
+    let mark0 = ref0 + MARK_REF_SLOTS;
+    let mut packed = slots[1 + b / 4].cells[b % 4];
+    if packed & 0xffff == 0xffff {
+        let sub_m = head.morph[2] / MARK_SUB as f32;
+        let corner = [
+            head.morph[0] + bx as f32 * head.morph[2],
+            head.morph[1] + bz as f32 * head.morph[2],
+        ];
+        let sx = (((x - corner[0]) / sub_m).floor() as usize).min(MARK_SUB - 1);
+        let sz = (((z - corner[1]) / sub_m).floor() as usize).min(MARK_SUB - 1);
+        let e = (packed >> 16) as usize * MARK_SUB * MARK_SUB + sz * MARK_SUB + sx;
+        packed = slots[sub0 + e / 4].cells[e % 4];
+    }
+    let (start, count) = ((packed >> 16) as usize, (packed & 0xffff) as usize);
+    let aa = (0.5 * footprint).max(0.05);
+    let p = Vec2::new(x, z);
+    let mut cover = 0.0f32;
+    for r in start..start + count {
+        let k = slots[ref0 + r / 4].cells[r % 4] as usize;
+        let m = slots[mark0 + k];
+        let a = Vec2::new(m.morph[0], m.morph[1]);
+        let b = Vec2::new(m.morph[2], m.morph[3]);
+        let strength = f32::from_bits(m.cells[2]);
+        let c = strength
+            * if m.cells[3] == 0 {
+                let ab = b - a;
+                let t = ((p - a).dot(ab) / ab.length_squared().max(1e-6)).clamp(0.0, 1.0);
+                let half = f32::from_bits(m.cells[0])
+                    + (f32::from_bits(m.cells[1]) - f32::from_bits(m.cells[0])) * t;
+                let d = (p - (a + ab * t)).length();
+                ((half + aa - d) / (2.0 * aa)).clamp(0.0, 1.0) * (half / aa).min(1.0)
+            } else {
+                let c = Vec2::new(f32::from_bits(m.cells[0]), f32::from_bits(m.cells[1]));
+                let out = [(a, b), (b, c), (c, a)]
+                    .iter()
+                    .map(|&(p0, p1)| {
+                        let e = p1 - p0;
+                        (p - p0).dot(Vec2::new(e.y, -e.x)) / e.length().max(1e-6)
+                    })
+                    .fold(f32::MIN, f32::max);
+                ((aa - out) / (2.0 * aa)).clamp(0.0, 1.0)
+            };
+        cover = cover.max(c);
+    }
+    cover
+}
+
+#[cfg(test)]
+use bevy::math::Vec2;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_empty_section_is_zeros() {
+        let slots = mark_slots(&[]);
+        assert_eq!(slots.len(), MARK_SLOTS);
+        assert_eq!(slots[0].cells[0], 0);
+        assert_eq!(marked_at(&slots, 0.0, 0.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn strokes_and_fills_paint_where_they_lie() {
+        let marks = [
+            Mark::Stroke {
+                a: DVec2::new(-3_000.0, 100.0),
+                b: DVec2::new(3_000.0, 900.0),
+                half: [0.6, 0.6],
+            },
+            Mark::Fill {
+                a: DVec2::new(500.0, -500.0),
+                b: DVec2::new(700.0, -500.0),
+                c: DVec2::new(500.0, -300.0),
+            },
+        ];
+        let slots = mark_slots(&marks);
+        assert_eq!(slots[0].cells[0], 2);
+        // On the line, close up: fully marked; 3 m off it: not at all.
+        assert!(marked_at(&slots, 0.0, 500.0, 0.2) > 0.99);
+        assert_eq!(marked_at(&slots, 0.0, 503.0, 0.2), 0.0);
+        // Far off, a pixel 10 m across sees the 1.2 m line as a faint share.
+        let far = marked_at(&slots, 0.0, 500.0, 10.0);
+        assert!(far > 0.05 && far < 0.2, "{far}");
+        // Inside the triangle and outside it.
+        assert!(marked_at(&slots, 550.0, -450.0, 0.5) > 0.99 * FILL_STRENGTH);
+        assert_eq!(marked_at(&slots, 690.0, -310.0, 0.5), 0.0);
+        // The long line touches only the buckets along it, not its whole bounds.
+        let refs = slots[0].cells[1] as usize;
+        assert!(refs < 6_000 / 250 * 3, "{refs}");
+    }
+
+    #[test]
+    fn the_nazca_figures_fit_the_section() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::region::grid::RegionSpec;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(-14.69724, -75.12634)),
+            YearsBp::of_year(2026),
+            7,
+        );
+        let marks = timefly_core::landmarks::marks::for_region(&spec);
+        let slots = mark_slots(&marks);
+        // Every mark is kept, and the Condor's line passes near the region's centre.
+        assert_eq!(slots[0].cells[0] as usize, marks.len());
+        let (count, refs) = (slots[0].cells[0], slots[0].cells[1]);
+        assert!(
+            (refs as usize) < MAX_MARK_REFS / 2,
+            "{count} marks, {refs} refs"
+        );
+        // A pixel reads one bucket's or sub-bucket's marks: within a hundred everywhere (the
+        // unsplit Spiral bucket held 363).
+        let entry = |e: usize, at: usize| slots[at + e / 4].cells[e % 4];
+        let plain = (0..MARK_BUCKETS * MARK_BUCKETS)
+            .map(|b| entry(b, 1) & 0xffff)
+            .filter(|&c| c != 0xffff);
+        let subs = (0..MAX_SUB_TABLES * MARK_SUB * MARK_SUB)
+            .map(|e| entry(e, 1 + MARK_BUCKET_SLOTS) & 0xffff);
+        let busiest = plain.chain(subs).max().unwrap();
+        // The Spiral's centre, where its coil runs 0.77 m apart, is the densest 6 m.
+        assert!(busiest <= 100, "{busiest}");
+        let hits = (-70..=70)
+            .flat_map(|x| (-70..=70).map(move |z| (x as f32, z as f32)))
+            .filter(|&(x, z)| marked_at(&slots, x, z, 0.3) > 0.5)
+            .count();
+        assert!(hits > 50, "{hits}");
+    }
+}

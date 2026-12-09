@@ -24,6 +24,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
 | Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py) |
+| Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -802,6 +803,30 @@ saved as JSON (the survey script is `grand_canal_survey.py` in the project files
 
 ```sh
 python3 -I packaging/bake_canals.py osm.json relations.json crates/timefly/assets/landmarks/canals.tfc
+```
+
+## Nazca lines
+
+The [Nazca database](landmarks/nazca.json) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game, and also
+compiled into it. It holds the geoglyphs of the Pampa de Nazca from
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried live on
+2026-12-08T23:25:08Z through the maps.mail.ru Overpass mirror: the ways and relations in the box
+14.40–15.10° S, 74.80–75.70° W tagged `historic=archaeological_site` whose names match
+nazca, nasca, palpa, líneas, colibrí, mono, araña, cóndor, ballena, perro, árbol, manos,
+astronauta, pelícano, garza, loro, lagarto, alcatraz, trapez, espiral, flor or pájaro (28
+elements; the survey answer is "Nazca data" in the project's artifacts). The bake keeps 14
+figures (`man_made=geoglyph` outlines, simplified to 0.3 m, drawn as 1.2 m lines, the Spiral's
+tight coil 0.45 m) and 5 cleared
+fields (thin outlines and the mapped trapezoids, cut into triangles), and leaves out site
+bounds and placeholder squares. The long straight lines and most trapezoids are not mapped and
+are not drawn (owner, 2026-12-08: mapped geoglyphs only). Coordinates are degrees to a
+millionth.
+
+Rebuild from the repository root:
+
+```sh
+python3 -I packaging/bake_nazca.py nazca_overpass.json data/landmarks/nazca.json --mapped-only
 ```
 
 ## Floating ice in ancient climates

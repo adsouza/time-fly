@@ -32,6 +32,9 @@ pub enum Work {
     Strip(Strip),
     /// A landmark's footprint at the region's age.
     Landmark(Placed),
+    /// Open ground round a ground mark (a Nazca figure): no plant, crop or house, and no
+    /// painted field ([`crate::landmarks::marks::open_areas`]).
+    Open(landmarks::Area),
     /// A piece of a line landmark's course (the Great Wall) standing at the region's age.
     Wall(Piece),
 }
@@ -43,6 +46,11 @@ impl Work {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.contains(p, LANDMARK_MARGIN_M + margin),
             Work::Wall(w) => w.distance(p) < WALL_RESERVE_M + margin,
+            Work::Open(a) => {
+                let d = p - a.centre;
+                d.dot(a.axis).abs() <= a.half.x + margin
+                    && d.dot(a.axis.perp()).abs() <= a.half.y + margin
+            }
         }
     }
 
@@ -68,6 +76,10 @@ impl Work {
                 }
             }
             Work::Wall(w) => w.bounds(WALL_RESERVE_M),
+            Work::Open(a) => {
+                let r = DVec2::splat(a.half.length());
+                (a.centre - r, a.centre + r)
+            }
         }
     }
 }
@@ -103,7 +115,12 @@ impl Works {
                 .into_iter()
                 .map(Work::Strip)
                 .chain(landmarks::for_region(spec).into_iter().map(Work::Landmark))
-                .chain(pieces.into_iter().map(Work::Wall)),
+                .chain(pieces.into_iter().map(Work::Wall))
+                .chain(
+                    landmarks::marks::open_areas(spec)
+                        .into_iter()
+                        .map(Work::Open),
+                ),
         )
     }
 
@@ -163,12 +180,13 @@ impl Works {
     }
 
     /// The landmarks among the works.
-    /// Whether region-local `(x, z)` lies in a landmark's precinct (the Giza plateau), where no
-    /// house stands.
+    /// Whether region-local `(x, z)` lies in a landmark's precinct (the Giza plateau) or the open
+    /// ground round a ground mark, where no house stands.
     pub fn in_precinct(&self, x: f64, z: f64) -> bool {
         let p = DVec2::new(x, z);
         self.landmarks()
             .filter_map(|l| l.precinct)
+            .chain(self.open_areas().copied())
             .any(|a| a.contains(p))
     }
 
@@ -176,14 +194,22 @@ impl Works {
     pub fn walls(&self) -> impl Iterator<Item = &Piece> {
         self.works.iter().filter_map(|w| match w {
             Work::Wall(p) => Some(p),
-            Work::Strip(_) | Work::Landmark(_) => None,
+            Work::Strip(_) | Work::Landmark(_) | Work::Open(_) => None,
+        })
+    }
+
+    /// The open ground round the ground marks among the works.
+    pub fn open_areas(&self) -> impl Iterator<Item = &landmarks::Area> {
+        self.works.iter().filter_map(|w| match w {
+            Work::Open(a) => Some(a),
+            Work::Strip(_) | Work::Landmark(_) | Work::Wall(_) => None,
         })
     }
 
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
-            Work::Strip(_) | Work::Wall(_) => None,
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) => None,
         })
     }
 }
@@ -339,6 +365,16 @@ mod tests {
         assert!(field.in_crown_reach(out.x, out.y));
         let far = stones.centre + DVec2::new(2_000.0, 0.0);
         assert!(!field.in_crown_reach(far.x, far.y));
+    }
+
+    #[test]
+    fn the_nazca_figures_keep_their_ground_open() {
+        // The Condor (Nazca lines): houses, plants and crops keep off its open area, and the
+        // shader keeps field paint out of it.
+        let works = Works::for_region(&spec(2026, -14.69724, -75.12634));
+        assert!(works.reserved(0.0, 0.0));
+        assert!(works.in_precinct(0.0, 0.0));
+        assert_eq!(works.open_areas().count(), 14);
     }
 
     #[test]

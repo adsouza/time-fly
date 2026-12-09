@@ -31,6 +31,7 @@ pub mod clearings;
 mod coarse_paint;
 mod estuaries;
 pub mod landing_mark;
+pub mod marks;
 pub mod material;
 mod noise_quality;
 pub mod render_scale;
@@ -295,6 +296,8 @@ struct PatchCache {
     visible: Option<bool>,
     /// The [`TerrainClearings`] version the buffer's clearing section holds.
     clearings: Option<u64>,
+    /// The region whose ground marks the buffer holds ([`marks`]).
+    marks: Option<timefly_core::region::grid::RegionSpec>,
 }
 
 impl PatchCache {
@@ -795,10 +798,12 @@ fn build_scene(
 }
 
 /// The patch buffer: the header, up to [`MAX_TERRAIN_PATCHES`] instances, then the settlement
-/// clearings' section ([`clearings`], empty until the settlements set it).
+/// clearings' section ([`clearings`], empty until the settlements set it) and the ground marks'
+/// ([`marks`], empty until the patches are first written for the region).
 fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBuffer {
     let mut bytes = terrain_buffer_bytes(params, instances, MAX_TERRAIN_PATCHES);
     bytes.extend_from_slice(bytemuck::cast_slice(&clearing_slots(&[], [0.0; 2])));
+    bytes.extend_from_slice(bytemuck::cast_slice(&marks::mark_slots(&[])));
     let mut buffer = ShaderBuffer::new(bytes, RenderAssetUsages::default());
     buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
     buffer.label = "terrain patches".into();
@@ -1012,7 +1017,13 @@ fn update_patches(
     let visibility_changed = cached.visible != Some(settings.visible);
     let clearings_version = clearings.as_ref().map_or(0, |c| c.version);
     let clearings_changed = cached.clearings != Some(clearings_version);
-    if !geometry_changed && !header_changed && !visibility_changed && !clearings_changed {
+    let marks_changed = cached.marks != Some(scene.grid.spec);
+    if !geometry_changed
+        && !header_changed
+        && !visibility_changed
+        && !clearings_changed
+        && !marks_changed
+    {
         return;
     }
 
@@ -1033,12 +1044,14 @@ fn update_patches(
             "more terrain patches selected than the pool holds; the farthest are not drawn"
         );
     }
-    if (header_changed || slots_changed || clearings_changed)
+    if (header_changed || slots_changed || clearings_changed || marks_changed)
         && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
     {
         let (header, rest) = data.split_at_mut(TERRAIN_PARAMS_BYTES);
-        let (slots, section) = rest.split_at_mut(MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES);
+        let (slots, rest) = rest.split_at_mut(MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES);
+        let (section, mark_section) =
+            rest.split_at_mut(clearings::CLEARING_SLOTS * PATCH_INSTANCE_BYTES);
         if header_changed {
             header.copy_from_slice(bytemuck::bytes_of(&params));
             cached.header = Some(params);
@@ -1059,6 +1072,12 @@ fn update_patches(
             };
             section.copy_from_slice(bytemuck::cast_slice(&written));
             cached.clearings = Some(clearings_version);
+        }
+        if marks_changed {
+            let spec = scene.grid.spec;
+            let marks = timefly_core::landmarks::marks::for_region(&spec);
+            mark_section.copy_from_slice(bytemuck::cast_slice(&marks::mark_slots(&marks)));
+            cached.marks = Some(spec);
         }
     }
     let visibility_changed = visibility_changed || previous_slots != plan.instances.len();
