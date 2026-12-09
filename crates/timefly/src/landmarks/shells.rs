@@ -38,6 +38,9 @@ const SANDSTONE: [u8; 3] = [196, 170, 128];
 const BRICK: [u8; 3] = [150, 72, 52];
 const DEPOT_ROOF: [u8; 3] = [118, 118, 116];
 const POINT_GROUND: [u8; 3] = [150, 140, 120];
+/// The point's sea wall, and its paved forecourt and promenades once the house stands.
+const SEA_WALL: [u8; 3] = [128, 124, 116];
+const FORECOURT: [u8; 3] = [196, 186, 170];
 
 /// How far (m) the podium and the older buildings reach below the base, so none floats over
 /// a harbour bed or ground lower than the model assumes.
@@ -133,6 +136,8 @@ enum Site {
 struct ShellHouse {
     site: Site,
     podium: Vec<Vec2>,
+    /// The land the house stands on, if surveyed.
+    point: Option<Vec<Vec2>>,
     podium_h: f32,
     halves: Vec<Half>,
     /// The fort's or depot's centre and size (along, across).
@@ -175,6 +180,10 @@ impl ShellHouse {
             _ => return None,
         };
         let podium = points(params.get("podium_m")?)?;
+        let point = match params.get("point_m") {
+            None => None,
+            Some(p) => Some(points(p)?),
+        };
         let podium_h = num(params, "podium_height_m")?;
         let radius = num(params, "sphere_radius_m")?;
         let halls: Vec<Hall> = params
@@ -227,6 +236,7 @@ impl ShellHouse {
         let house = ShellHouse {
             site,
             podium,
+            point,
             podium_h,
             halves,
             old,
@@ -236,6 +246,10 @@ impl ShellHouse {
         };
         let valid = house.podium.len() >= 3
             && house.podium.iter().all(|p| p.is_finite())
+            && house
+                .point
+                .as_ref()
+                .is_none_or(|p| p.len() >= 3 && p.iter().all(|q| q.is_finite()))
             && podium_h > 0.0
             && radius > 0.0
             && !house.halves.is_empty()
@@ -268,12 +282,16 @@ impl ShellHouse {
 /// `[along, out]`, and `mouth`: `glass`, the default, or `louvre` where the next shell nests
 /// into it). For a building going up: `podium_built` and `shells_built` (shares) and
 /// `glass` (false before the walls are hung). For what stood before: `site` (`fort` or
-/// `depot`), with `old_at_m` and `old_size_m`.
+/// `depot`), with `old_at_m` and `old_size_m`. `point_m`, if given, outlines the land the
+/// house stands on, drawn out of the water at every stage.
 pub fn shell_house(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let h = ShellHouse::from_params(params)?;
     let mut m = Model::default();
     match h.site {
         Site::House => {
+            if h.point.is_some() {
+                point_ground(&mut m, &h, FORECOURT);
+            }
             podium(&mut m, &h);
             if h.podium_built >= 1.0 && h.shells_built > 0.0 {
                 shells(&mut m, &h, lod);
@@ -469,10 +487,14 @@ fn shells(m: &mut Model, h: &ShellHouse, lod: Lod) {
     }
 }
 
-/// The point's ground under the older buildings: the podium's outline at a low height.
-fn point_ground(m: &mut Model, h: &ShellHouse) {
-    prism(m.part(POINT_GROUND), &h.podium, -FOOTING_M, POINT_M, false);
-    for (lo, hi) in strips(&h.podium, -FOOTING_M, POINT_M) {
+/// The point's ground: its surveyed outline (or else the podium's) standing out of the
+/// harbour behind a sea wall, its top `top` coloured. The terrain's grid is too coarse to hold
+/// a point this narrow, so the model carries it.
+fn point_ground(m: &mut Model, h: &ShellHouse, top: [u8; 3]) {
+    let outline = h.point.as_ref().unwrap_or(&h.podium);
+    prism(m.part(SEA_WALL), outline, -FOOTING_M, POINT_M - 0.3, false);
+    prism(m.part(top), outline, POINT_M - 0.3, POINT_M, false);
+    for (lo, hi) in strips(outline, -FOOTING_M, POINT_M) {
         m.collide((lo + hi) / 2.0, hi - lo);
     }
 }
@@ -503,7 +525,7 @@ fn merlons(b: &mut Builder, a: Vec2, c: Vec2, y: f32, w: f32, h: f32, thick: f32
 /// Fort Macquarie: a square of sandstone walls with crenellations, a round-cornered tower at
 /// each corner, and a castellated keep in the middle.
 fn fort(m: &mut Model, h: &ShellHouse, lod: Lod) {
-    point_ground(m, h);
+    point_ground(m, h, POINT_GROUND);
     let (c, size) = h.old;
     let half = size / 2.0;
     let (wall_h, wall_t, tower, tower_h) = (6.0, 2.0, 7.0, 9.0);
@@ -563,7 +585,7 @@ fn fort(m: &mut Model, h: &ShellHouse, lod: Lod) {
 /// The Fort Macquarie Tram Depot: a long brick shed under gabled roofs, its front castellated
 /// with turrets in the fort's manner.
 fn depot(m: &mut Model, h: &ShellHouse, lod: Lod) {
-    point_ground(m, h);
+    point_ground(m, h, POINT_GROUND);
     let (c, size) = h.old;
     let half = size / 2.0;
     let (wall_h, ridge_h) = (8.0, 13.0);

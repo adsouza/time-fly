@@ -100,6 +100,25 @@ fn the_stages_show_the_fort_the_depot_and_the_building_going_up() {
 }
 
 #[test]
+fn the_point_stands_out_of_the_harbour_at_every_stage() {
+    // The terrain's grid is too coarse for Bennelong Point, so every stage carries the
+    // surveyed point: its ground stops the fly just under its top, from the tip by the
+    // house to the neck at the footprint's west end, and stays within the footprint.
+    let [l, w] = entry().footprint.rect;
+    for year in [1821, 1902, 1959, 1963, 1967, 1973] {
+        let m = model(year, Lod::Mid);
+        for x in [95.0, 0.0, -150.0, -290.0] {
+            assert!(hits(&m, Vec3::new(x, POINT_M - 0.5, -5.0)), "{year} at {x}");
+        }
+        // Harbour beside the point is left to the water.
+        assert!(!hits(&m, Vec3::new(-150.0, POINT_M - 0.5, 120.0)), "{year}");
+        let (lo, hi) = bounds(&m);
+        assert!(f64::from(lo.x.abs().max(hi.x.abs())) <= l / 2.0 + 0.5);
+        assert!(f64::from(lo.z.abs().max(hi.z.abs())) <= w / 2.0 + 0.5);
+    }
+}
+
+#[test]
 fn bad_parameters_make_no_building() {
     use serde_json::json;
     let with = |f: &dyn Fn(&mut Map<String, Value>)| {
@@ -120,6 +139,9 @@ fn bad_parameters_make_no_building() {
     }));
     assert!(with(&|p| {
         p.insert("site".into(), json!("castle"));
+    }));
+    assert!(with(&|p| {
+        p.insert("point_m".into(), json!([[0.0, 0.0], [10.0, 0.0]]));
     }));
     assert!(!with(&|_| {}));
 }
