@@ -49,7 +49,7 @@ coordinates and infobox, or its text where the infobox has no area or dates).
 | `wp-pirak` | [Pirak](https://en.wikipedia.org/wiki/Pirak) |
 | `possehl2002` | Possehl, G. L. (2002). *The Indus Civilization: A Contemporary Perspective*. AltaMira. The default phase bounds (D7). |
 
-## `americas.json`: Cahokia and the Lenape villages
+## `americas.json`: Cahokia, the Lenape and Haudenosaunee villages, Cusco
 
 Written by hand in the compiled form (the bake's `start-end` phases are years BCE and can't
 spell CE dates, which the JSON writes as negative years BCE: `-1049` is 1050 CE). Cahokia's
@@ -57,7 +57,7 @@ central precinct round its Grand Plaza (the town's houses spread far wider at it
 1050–1200 CE; left by about 1350), and the Lenape (Munsee) villages and landings of Manhattan and
 western Long Island the Dutch records and the place-name studies name, from about 1300 CE (the
 Late Woodland villages) to their sale and abandonment in the 1630s and 1640s. Their areas are
-calls: a hamlet of a few longhouses (Kraft 2001). Cusco is the Inca capital's planned core round its paired plazas, from Pachacuti's rebuilding (about 1438) to the Spanish taking of the city (1533); the city's wider districts and the valley's villages are left to the generated sites (owner's request, 2026-12-09).
+calls: a hamlet of a few longhouses (Kraft 2001). The Haudenosaunee villages stand at the 1526 and 1776 stops: Temperance House (Onondaga, the first half of the 16th century, on the Pompey–Cazenovia town line) and Garoga (Mohawk, about 1520–1545, 1.8 ha, nine or more longhouses, about 700 people), and the towns the Revolution burned: Onondaga on Onondaga Creek (from 1720, some 50 houses, razed by Van Schaick in April 1779), Kanonwalohale (Oneida, from about 1700, destroyed by Brant's party in July 1780) and Kanadaseaga (Seneca, from about 1754, some 60 houses, burned by Sullivan in September 1779). Archaeological sites' exact points are kept back by their stewards, so Temperance House and Garoga stand at their towns' points, within a few kilometres; their 16th-century areas other than Garoga's are calls. Cusco is the Inca capital's planned core round its paired plazas, from Pachacuti's rebuilding (about 1438) to the Spanish taking of the city (1533); the city's wider districts and the valley's villages are left to the generated sites (owner's request, 2026-12-09).
 
 | Key | Source |
 |---|---|
@@ -67,4 +67,12 @@ calls: a hamlet of a few longhouses (Kraft 2001). Cusco is the Inca capital's pl
 | `bolton1922` | Bolton, R. P. (1922). *Indian Paths in the Great Metropolis*. Museum of the American Indian, Heye Foundation. |
 | `sanderson2009` | Sanderson, E. W. (2009). *Mannahatta: A Natural History of New York City*. Abrams. |
 | `worldhistory-cuzco` | [Cuzco](https://www.worldhistory.org/Cuzco/) (World History Encyclopedia: the Inca city's core of some 40 ha, about 40,000 people in the city proper at the conquest) |
+| `tuck1971` | Tuck, J. A. (1971). *Onondaga Iroquois Prehistory: A Study in Settlement Archaeology*. Syracuse University Press. |
+| `tdar-temperance-house` | [Temperance House Fort](https://core.tdar.org/collection/14606/temperance-house-fort) (tDAR: first half of the 16th century, on the Onondaga–Madison county line) |
+| `wp-garoga` | [Garoga Site](https://en.wikipedia.org/wiki/Garoga_Site) |
+| `funk-kuhn2003` | Funk, R. E. and Kuhn, R. D. (2003). *Three Sixteenth-Century Mohawk Iroquois Village Sites*. New York State Museum Bulletin 503. |
+| `wp-onondaga-village` | [Onondaga (village)](https://en.wikipedia.org/wiki/Onondaga_(village)) |
+| `nps-van-schaick` | [The Van Schaick Expedition, April 1779](https://www.nps.gov/articles/000/the-van-schaick-expedition-april-1779.htm) (National Park Service) |
+| `wp-oneida-castle` | [Oneida Castle, New York](https://en.wikipedia.org/wiki/Oneida_Castle,_New_York) |
+| `wp-kanadaseaga` | [Kanadaseaga](https://en.wikipedia.org/wiki/Kanadaseaga) |
 | `dAltroy2015` | D'Altroy, T. N. (2015). *The Incas* (2nd ed.). Wiley-Blackwell. |
