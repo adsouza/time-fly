@@ -32,7 +32,7 @@ CONTEXTS = {
     "aviation": SHARED | {"region"},
     "landmarks": SHARED | {"region"},
     "works": SHARED | {"aviation", "landmarks", "region"},
-    "culture": SHARED | {"globe", "landmarks", "region"},
+    "culture": SHARED | {"globe", "hydrology", "landmarks", "region"},
     "flight": SHARED | {"globe", "region", "voxel"},
     "hydrology": SHARED | {"formats", "region", "surface"},
     "terrain": SHARED | {"hydrology", "region"},

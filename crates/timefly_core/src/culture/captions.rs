@@ -246,7 +246,7 @@ pub fn caption_line(
 
 /// The captioned entries whose polygon holds the point, as ids.
 fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<EntryId> {
-    let here = regions.containing(geo);
+    let here = regions.containing_by_coast(geo);
     let ids: Vec<&str> = here.iter().map(|&r| regions.get(r).id.as_str()).collect();
     chron
         .entries()

@@ -644,3 +644,44 @@ fn the_later_centuries_caption_their_cultures_at_the_stops() {
         assert_eq!(first(lat, lon, 2026.0), "", "{lat}, {lon}");
     }
 }
+
+/// Harbour cities just off their region's simplified coast caption its culture (2026-12-09:
+/// Istanbul, Venice, Mumbai, Sydney and New York captioned nothing), and the slack never carries
+/// a culture across a land border or a strait onto a city its own region holds.
+#[test]
+fn harbour_cities_caption_their_culture_across_the_coastal_slack() {
+    let first = |lat: f64, lon: f64, year: f64| {
+        cultures(lat, lon, ce(year))
+            .first()
+            .cloned()
+            .unwrap_or_default()
+    };
+    for (lat, lon, year, culture) in [
+        (41.01, 28.98, 1526.0, "Ottomans"),
+        (45.44, 12.33, 1526.0, "Italian city-states"),
+        (13.08, 80.27, 1776.0, "Mughals"),
+        (-36.85, 174.76, 1776.0, "Māori"),
+        (18.94, 72.83, 1776.0, "Marathas"),
+        (22.28, 114.16, 1776.0, "Qing"),
+        (55.68, 12.57, 1526.0, "Denmark–Norway"),
+        (40.71, -74.0, 1776.0, "Thirteen Colonies"),
+        (-33.86, 151.21, 1776.0, "first Australians"),
+        (-33.92, 18.42, 1776.0, "Cape Colony"),
+        (-12.97, -38.51, 1776.0, "Colonial Brazil"),
+        // Held by its own region: England's coast across the strait doesn't reach it.
+        (50.95, 1.86, 1776.0, "Kingdom of France"),
+    ] {
+        assert_eq!(first(lat, lon, year), culture, "{lat}, {lon} in {year}");
+    }
+    // Calais is French whatever England's coast across the strait; Strasbourg keeps the culture
+    // of the region that holds it.
+    let held = regions().containing(latlon_to_geo(48.58, 7.75));
+    let by_coast = regions().containing_by_coast(latlon_to_geo(48.58, 7.75));
+    assert_eq!(by_coast[..held.len()], held[..]);
+    // The open ocean is still no region's.
+    assert!(
+        regions()
+            .containing_by_coast(latlon_to_geo(-30.0, -15.0))
+            .is_empty()
+    );
+}
