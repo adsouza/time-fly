@@ -1,30 +1,66 @@
-//! Black dots on the ground that mark rare animals from the air: penguin colonies
+//! Marks on the ground that show rare animals from the air: penguin colonies
 //! ([`super::colonies`]) and the rare animals on snow, ice and sand ([`super::sightings`]).
 //!
 //! Wildlife exists only within a few hundred metres of the camera and draws only within about
-//! 110 m, so from the air these animals are invisible. Their dots ([`draw`]) are a gizmo of their
-//! own group on the terrain's layer: a cluster of small black discs on the ground at the spot, a
-//! constant size on screen ([`SPREAD_DEG`], [`DOT_DEG`]), from [`FAR_M`] down to each look's
-//! `near_m`, where the animals themselves take over. How many dots a cluster has tells a colony
-//! from a herd from a lone animal.
+//! 110 m, so from the air these animals are invisible. Their marks ([`draw`]) are gizmos of their
+//! own on the terrain's layer: a cluster of dots, or dashes along the heading for long large
+//! animals, in each animal's own colour with a grey shadow cast away from the sun. Far off they
+//! keep a constant size on screen ([`SPREAD_DEG`], [`DOT_DEG`]) out to [`FAR_M`]; over the last
+//! stretch of a descent ([`GROW_FROM`]) they swell into small blobs the size and shape of the
+//! animals, and fade out as the animals themselves fade in. How many marks a cluster has tells a
+//! colony from a herd from a lone animal.
 
 use super::*;
+use crate::terrain::view::{REGION_SUN_DIRECTION, TerrainSun};
 
-/// How a spot's dots look: how many, the cluster's least radius (m) and how near the dots still
-/// draw (m) before the animals themselves show.
+/// An animal's size on the ground, as its blob ends: half its length and half its width (m). A
+/// body longer than it is wide is a dash.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Body {
+    pub half_len_m: f64,
+    pub half_width_m: f64,
+}
+
+impl Body {
+    pub fn dash(self) -> bool {
+        self.half_len_m > self.half_width_m
+    }
+}
+
+/// How a spot's marks look: how many, the cluster's least radius (m), the animal's colour and
+/// body, and the distances over which the marks fade (m): fully there beyond `fade_m`, where the
+/// animal starts to draw, and gone by `near_m`, where it is fully drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Look {
     pub dots: usize,
     pub floor_m: f64,
+    pub color: Srgba,
+    pub body: Body,
     pub near_m: f64,
+    pub fade_m: f64,
 }
 
-/// A penguin colony: a crowd, never smaller than a real colony's few tens of metres.
+/// Where most animals fade in: the wildlife's `Size::fade` for anything under 4 m long.
+pub const ANIMAL_NEAR_M: f64 = 85.0;
+pub const ANIMAL_FADE_M: f64 = 110.0;
+
+/// A penguin colony: a black crowd, never smaller than a real colony's few tens of metres.
 pub const COLONY: Look = Look {
     dots: 18,
     floor_m: 25.0,
-    near_m: 140.0,
+    color: Srgba::new(0.02, 0.02, 0.03, 0.95),
+    body: Body {
+        half_len_m: 0.35,
+        half_width_m: 0.35,
+    },
+    near_m: ANIMAL_NEAR_M,
+    fade_m: ANIMAL_FADE_M,
 };
+
+/// A far dash runs this many dot radii either side of its centre: two dots long.
+const DASH_HALF_RADII: f64 = 2.0;
+/// Marks start to swell into the animals' blobs this many times their `fade_m` away.
+pub const GROW_FROM: f64 = 3.0;
 
 /// Every mark's dots, from this far away (m).
 pub const FAR_M: f64 = 60_000.0;
@@ -33,9 +69,20 @@ pub const SPREAD_DEG: f64 = 0.7;
 /// ...and each dot's (degrees), drawn as a gizmo circle [`DOT_WIDTH_PX`] wide.
 pub const DOT_DEG: f64 = 0.05;
 pub const DOT_WIDTH_PX: f32 = 4.0;
-/// The dots draw this far toward the eye in depth, as the landing mark does, so far terrain
-/// drawn coarser than the finest LOD doesn't hide them.
-const DOT_DEPTH_BIAS: f32 = -0.05;
+/// About one pixel as seen from the eye (degrees): a blob is filled with lines this many pixels
+/// apart, and its shadow falls this far beside it.
+const PX_DEG: f64 = 0.055;
+const FILL_STEP_PX: f64 = 3.0;
+const SHADOW_PX: f64 = 2.5;
+/// The shadow's grey, under each mark and offset from it away from the sun.
+pub const SHADOW: Srgba = Srgba::new(0.38, 0.38, 0.4, 0.75);
+/// The marks draw this far toward the eye in depth, as the landing mark does, so far terrain
+/// drawn coarser than the finest LOD doesn't hide them; the colour a little nearer than its
+/// shadow.
+const SHADOW_DEPTH_BIAS: f32 = -0.05;
+const DOT_DEPTH_BIAS: f32 = -0.055;
+/// The most fill lines one blob draws.
+const MAX_FILL: usize = 12;
 /// The dots' places in the cluster (unit disc), loosely clumped like animals on the ice; a look
 /// with fewer dots takes the first, nearest the middle.
 const DOTS: [[f64; 2]; 18] = [
@@ -58,58 +105,177 @@ const DOTS: [[f64; 2]; 18] = [
     [0.6, 0.7],
     [-0.9, 0.4],
 ];
-const DOT_COLOR: Srgba = Srgba::new(0.02, 0.02, 0.03, 0.95);
 
-/// The marks' own gizmo group, so their line settings and layer touch no other gizmos.
+/// The marks' own gizmo groups, colour and shadow, so their line settings and layer touch no
+/// other gizmos.
 #[derive(Default, Reflect, GizmoConfigGroup)]
 pub struct MarkGizmos;
+#[derive(Default, Reflect, GizmoConfigGroup)]
+pub struct MarkShadowGizmos;
 
-/// Draws the marks' dots; needs the gizmo plugin, so headless apps leave it out.
+/// Draws the marks; needs the gizmo plugin, so headless apps leave it out.
 pub struct WildlifeMarkPlugin;
 impl Plugin for WildlifeMarkPlugin {
     fn build(&self, app: &mut App) {
-        let mut config = GizmoConfig {
-            render_layers: RenderLayers::layer(TERRAIN_LAYER),
-            depth_bias: DOT_DEPTH_BIAS,
-            ..default()
+        let config = |depth_bias| {
+            let mut config = GizmoConfig {
+                render_layers: RenderLayers::layer(TERRAIN_LAYER),
+                depth_bias,
+                ..default()
+            };
+            config.line.width = DOT_WIDTH_PX;
+            config
         };
-        config.line.width = DOT_WIDTH_PX;
-        app.insert_gizmo_config(MarkGizmos, config);
+        app.insert_gizmo_config(MarkGizmos, config(DOT_DEPTH_BIAS));
+        app.insert_gizmo_config(MarkShadowGizmos, config(SHADOW_DEPTH_BIAS));
         app.add_systems(PostUpdate, draw.after(RenderOriginSystems));
     }
 }
 
-/// A spot's dots seen from `eye` (region-local m): each dot's centre (region-local m) and radius
-/// (m). None nearer than the look's `near_m` or farther than [`FAR_M`].
-pub fn dots(
+/// One stroke of a mark (region-local m): a ring facing the eye, or a line on the ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Stroke {
+    Ring { centre: DVec3, radius: f64 },
+    Line { a: DVec3, b: DVec3 },
+}
+
+impl Stroke {
+    fn moved(self, by: DVec3) -> Self {
+        match self {
+            Stroke::Ring { centre, radius } => Stroke::Ring {
+                centre: centre + by,
+                radius,
+            },
+            Stroke::Line { a, b } => Stroke::Line {
+                a: a + by,
+                b: b + by,
+            },
+        }
+    }
+}
+
+/// How far toward its blob a mark `d` metres away has swelled: 0 at [`GROW_FROM`] × `fade_m`
+/// and beyond, 1 at `fade_m` and nearer, eased between.
+pub fn growth(look: Look, d: f64) -> f64 {
+    let from = GROW_FROM * look.fade_m;
+    let t = ((from - d) / (from - look.fade_m)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// How opaque a mark `d` metres away is: whole beyond `fade_m`, gone by `near_m`.
+pub fn opacity(look: Look, d: f64) -> f64 {
+    ((d - look.near_m) / (look.fade_m - look.near_m)).clamp(0.0, 1.0)
+}
+
+/// A spot's marks seen from `eye` (region-local m), the animals heading `yaw` (the models'
+/// facing, +X turned about +Y): every stroke, and how opaque they are. None nearer than the
+/// look's `near_m` or farther than [`FAR_M`].
+pub fn strokes(
     spot: DVec3,
     eye: DVec3,
     look: Look,
+    yaw: f32,
     ground: impl Fn(f64, f64) -> f64,
-) -> Vec<(DVec3, f64)> {
+) -> (Vec<Stroke>, f64) {
     let d = eye.distance(spot);
     if !(look.near_m..=FAR_M).contains(&d) {
-        return Vec::new();
+        return (Vec::new(), 0.0);
     }
+    let t = growth(look, d);
+    let px = d * PX_DEG.to_radians().tan();
+    let step = FILL_STEP_PX * px;
     let spread = (d * SPREAD_DEG.to_radians().tan()).max(look.floor_m);
-    let radius = d * DOT_DEG.to_radians().tan();
-    DOTS.iter()
-        .take(look.dots)
-        .map(|&[u, v]| {
-            let (x, z) = (spot.x + u * spread, spot.z + v * spread);
-            let lift = 0.05 * spread + radius;
-            (DVec3::new(x, ground(x, z) + lift, z), radius)
-        })
-        .collect()
+    let dot = d * DOT_DEG.to_radians().tan();
+    let mut out = Vec::new();
+    for (i, &[u, v]) in DOTS.iter().take(look.dots).enumerate() {
+        let (x, z) = (spot.x + u * spread, spot.z + v * spread);
+        let lift = 0.05 * spread * (1.0 - t) + dot;
+        let centre = DVec3::new(x, ground(x, z) + lift, z);
+        if !look.body.dash() {
+            // A disc: rings from its edge inward, a pixel or so apart.
+            let radius = dot + (look.body.half_len_m - dot).max(0.0) * t;
+            let rings = ((radius / step).ceil() as usize).clamp(1, MAX_FILL);
+            out.extend((0..rings).map(|k| Stroke::Ring {
+                centre,
+                radius: radius * (1.0 - k as f64 / rings as f64),
+            }));
+            continue;
+        }
+        // A dash, widening into an oval of lines along the heading.
+        let far_half = DASH_HALF_RADII * dot;
+        let half_len = far_half + (look.body.half_len_m - far_half).max(0.0) * t;
+        let half_w = look.body.half_width_m * t;
+        let dir = heading(yaw, i);
+        let side = DVec3::new(-dir.z, 0.0, dir.x);
+        let lines = (((2.0 * half_w) / step).floor() as usize + 1).min(MAX_FILL);
+        for k in 0..lines {
+            let o = if lines == 1 {
+                0.0
+            } else {
+                -half_w + 2.0 * half_w * k as f64 / (lines - 1) as f64
+            };
+            let along = if half_w > 0.0 {
+                half_len * (1.0 - (o / half_w).powi(2)).max(0.0).sqrt().max(0.3)
+            } else {
+                half_len
+            };
+            let c = centre + side * o;
+            out.push(Stroke::Line {
+                a: c - dir * along,
+                b: c + dir * along,
+            });
+        }
+    }
+    (out, opacity(look, d))
 }
 
-/// Draws every colony's and rare animal's dots for the region camera.
+/// The `i`th herd member's heading on the ground: the first keeps `yaw`, the rest turn up to
+/// about 20° either way.
+pub fn heading(yaw: f32, i: usize) -> DVec3 {
+    let turn = if i == 0 {
+        0.0
+    } else {
+        ((i * 37) % 7) as f32 * 0.12 - 0.36
+    };
+    (Quat::from_rotation_y(yaw + turn) * Vec3::X).as_dvec3()
+}
+
+/// Where a mark's shadow falls from it, `px` metres to a pixel, with the sun toward `sun`: along
+/// the ground away from the sun (straight south when it is overhead).
+pub fn shadow_offset(sun: Vec3, px: f64) -> DVec3 {
+    let away = -DVec2::new(f64::from(sun.x), f64::from(sun.z));
+    let away = away.try_normalize().unwrap_or(DVec2::Y);
+    DVec3::new(away.x, 0.0, away.y) * SHADOW_PX * px
+}
+
+/// Draws one stroke: a ring turned to face the eye (`eye_render`), or a line.
+fn put<G: GizmoConfigGroup>(
+    g: &mut Gizmos<G>,
+    origin: &RenderOrigin,
+    eye_render: Vec3,
+    stroke: Stroke,
+    color: Srgba,
+) {
+    match stroke {
+        Stroke::Ring { centre, radius } => {
+            let at = origin.to_render(centre);
+            let facing = Quat::from_rotation_arc(Vec3::Z, (eye_render - at).normalize_or(Vec3::Y));
+            g.circle(Isometry3d::new(at, facing), radius as f32, color)
+                .resolution(12);
+        }
+        Stroke::Line { a, b } => g.line(origin.to_render(a), origin.to_render(b), color),
+    }
+}
+
+/// Draws every colony's and rare animal's marks for the region camera.
 fn draw(
     colonies: Res<colonies::Colonies>,
     sightings: Res<sightings::Sightings>,
     view: Option<Res<PlantView>>,
     origin: Res<RenderOrigin>,
+    suns: Query<&GlobalTransform, With<TerrainSun>>,
     mut gizmos: Gizmos<MarkGizmos>,
+    mut shadows: Gizmos<MarkShadowGizmos>,
 ) {
     let Some(view) = view else {
         return;
@@ -117,15 +283,35 @@ fn draw(
     let eye = view.camera_local_m;
     let ground = |x: f64, z: f64| f64::from(drawn_ground_m(&view.grid, &view.settings, x, z, 0));
     let eye_render = origin.to_render(eye);
-    let marks = (colonies.spots.iter().map(|&s| (s, COLONY)))
-        .chain(sightings.all().map(|s| (s.at, sightings::look(s.sight))));
-    for (spot, look) in marks {
-        for (centre, radius) in dots(spot, eye, look, ground) {
-            let at = origin.to_render(centre);
-            let facing = Quat::from_rotation_arc(Vec3::Z, (eye_render - at).normalize_or(Vec3::Y));
-            gizmos
-                .circle(Isometry3d::new(at, facing), radius as f32, DOT_COLOR)
-                .resolution(8);
+    // A directional light shines along its forward axis; the sun lies the other way.
+    let sun = suns
+        .iter()
+        .next()
+        .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
+    let marks = (colonies.spots.iter().map(|&s| (s, COLONY, 0.0))).chain(
+        sightings
+            .all()
+            .map(|s| (s.at, sightings::look(s.sight), s.yaw)),
+    );
+    for (spot, look, yaw) in marks {
+        let (strokes, opacity) = strokes(spot, eye, look, yaw, ground);
+        if strokes.is_empty() {
+            continue;
+        }
+        let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+        let fade = |c: Srgba| c.with_alpha(c.alpha * opacity as f32);
+        let away = shadow_offset(sun, px);
+        for &stroke in &strokes {
+            put(
+                &mut shadows,
+                &origin,
+                eye_render,
+                stroke.moved(away),
+                fade(SHADOW),
+            );
+        }
+        for &stroke in &strokes {
+            put(&mut gizmos, &origin, eye_render, stroke, fade(look.color));
         }
     }
 }
@@ -134,31 +320,112 @@ fn draw(
 mod tests {
     use super::*;
 
+    const FLAT: f64 = 20.;
+    fn flat(_: f64, _: f64) -> f64 {
+        FLAT
+    }
+    fn rings(s: &[Stroke]) -> Vec<(DVec3, f64)> {
+        s.iter()
+            .filter_map(|s| match *s {
+                Stroke::Ring { centre, radius } => Some((centre, radius)),
+                Stroke::Line { .. } => None,
+            })
+            .collect()
+    }
+
     #[test]
-    fn dots_keep_their_size_on_screen_and_give_way_to_the_animals() {
-        let spot = DVec3::new(100., 20., -50.);
-        let flat = |_: f64, _: f64| 20.;
-        assert!(dots(spot, spot + DVec3::Y * 100., COLONY, flat).is_empty());
-        assert!(dots(spot, spot + DVec3::Y * 70_000., COLONY, flat).is_empty());
-        let near = dots(spot, spot + DVec3::new(0., 2_000., 0.), COLONY, flat);
-        let far = dots(spot, spot + DVec3::new(0., 20_000., 0.), COLONY, flat);
+    fn far_dots_keep_their_size_on_screen() {
+        let spot = DVec3::new(100., FLAT, -50.);
+        assert!(
+            strokes(spot, spot + DVec3::Y * 70_000., COLONY, 0., flat)
+                .0
+                .is_empty()
+        );
+        let (near, a) = strokes(spot, spot + DVec3::Y * 2_000., COLONY, 0., flat);
+        let (far, _) = strokes(spot, spot + DVec3::Y * 20_000., COLONY, 0., flat);
+        assert_eq!(a, 1.);
+        let (near, far) = (rings(&near), rings(&far));
         assert_eq!(near.len(), DOTS.len());
         // Ten times as far, ten times as big: the same size on screen.
         let ratio = far[0].1 / near[0].1;
         assert!((ratio - 10.).abs() < 1e-6, "{ratio}");
         // The cluster stays round the spot and above the ground.
         for (p, r) in &far {
-            assert!(p.y > 20. + r);
+            assert!(p.y > FLAT + r);
             assert!((p.xz() - spot.xz()).length() <= 20_000. * SPREAD_DEG.to_radians().tan() + 1.);
         }
-        // A lone animal is one dot, still there as close as it is too small to see.
-        let lone = Look {
+    }
+
+    #[test]
+    fn marks_swell_into_blobs_and_fade_as_the_animals_draw() {
+        let spot = DVec3::new(0., FLAT, 0.);
+        let at = |d: f64| strokes(spot, spot + DVec3::new(0., 0., d), COLONY, 0., flat);
+        // Untouched until GROW_FROM × fade_m, fully grown and opaque at fade_m.
+        assert_eq!(growth(COLONY, 400.), 0.);
+        assert_eq!(growth(COLONY, ANIMAL_FADE_M), 1.);
+        let (grown, a) = at(ANIMAL_FADE_M);
+        assert_eq!(a, 1.);
+        let grown = rings(&grown);
+        let outer = grown.iter().map(|r| r.1).fold(0., f64::max);
+        assert!((outer - COLONY.body.half_len_m).abs() < 0.05, "{outer}");
+        // Filled: rings inside the edge.
+        assert!(grown.iter().filter(|r| r.0 == grown[0].0).count() > 1);
+        // Half faded halfway into the animals' fade, gone where they are whole.
+        assert!((at(97.5).1 - 0.5).abs() < 1e-9);
+        assert!(at(ANIMAL_NEAR_M - 1.).0.is_empty());
+    }
+
+    #[test]
+    fn dashes_grow_into_ovals_along_the_heading() {
+        let walrus = Look {
             dots: 1,
             floor_m: 0.,
-            near_m: 6.,
+            body: Body {
+                half_len_m: 1.6,
+                half_width_m: 0.6,
+            },
+            ..COLONY
         };
-        let one = dots(spot, spot + DVec3::new(0., 0., 10.), lone, flat);
-        assert_eq!(one.len(), 1);
-        assert_eq!(one[0].0.xz(), spot.xz());
+        let spot = DVec3::new(5., FLAT, -3.);
+        let lines = |d: f64| {
+            strokes(spot, spot + DVec3::new(0., d, 0.), walrus, 0., flat)
+                .0
+                .into_iter()
+                .map(|s| match s {
+                    Stroke::Line { a, b } => (a, b),
+                    Stroke::Ring { .. } => panic!("a dash draws lines"),
+                })
+                .collect::<Vec<_>>()
+        };
+        // Far off, one line two dots long along +X.
+        let far = lines(3_000.);
+        assert_eq!(far.len(), 1);
+        let (a, b) = far[0];
+        let dot = 3_000. * DOT_DEG.to_radians().tan();
+        assert!((a.distance(b) - 2. * DASH_HALF_RADII * dot).abs() < 1e-6);
+        assert!((b - a).normalize().dot(DVec3::X) > 0.999);
+        assert!((a.y - b.y).abs() < 1e-9);
+        // Close, an oval: several lines across, the middle the body's length.
+        let near = lines(ANIMAL_FADE_M);
+        assert!(near.len() > 2);
+        let longest = near.iter().map(|(a, b)| a.distance(*b)).fold(0., f64::max);
+        assert!((longest - 3.2).abs() < 0.2, "{longest}");
+        let across = near.iter().map(|(a, _)| a.z).fold(f64::MIN, f64::max)
+            - near.iter().map(|(a, _)| a.z).fold(f64::MAX, f64::min);
+        assert!(across <= 1.2 + 1e-6 && across > 0.6, "{across}");
+        // Herd members turn at most about 20° from the heading.
+        for i in 0..18 {
+            assert!(heading(0., i).dot(DVec3::X) > 0.93, "{i}");
+        }
+    }
+
+    #[test]
+    fn shadows_fall_away_from_the_sun() {
+        let sun = Vec3::new(-0.72, 0.42, 0.52);
+        let off = shadow_offset(sun, 1.0);
+        assert_eq!(off.y, 0.);
+        assert!(off.x > 0. && off.z < 0.);
+        assert!((off.length() - SHADOW_PX).abs() < 1e-9);
+        assert!(shadow_offset(Vec3::Y, 1.0).z > 0.);
     }
 }

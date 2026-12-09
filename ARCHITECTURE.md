@@ -561,8 +561,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   Animals take poses suited to them: grazers swish their tails, cats lie down or rest on
   boughs, grizzlies rear against trees, herds gather and penguins crowd ice-shelf edges.
   Animals exist only within a few hundred metres of the camera, so penguin colonies and rare
-  animals on snow, ice and sand are picked ahead of it and marked with black dots that show
-  from altitude (`colonies`, `sightings`, `marks`); the survey puts the animal on its spot.
+  animals on snow, ice and sand are picked ahead of it and marked from altitude with dots and
+  dashes in each animal's colour, shadowed away from the sun, that swell into blobs and fade
+  as the animals draw (`colonies`, `sightings`, `marks`); the survey puts the animal on its
+  spot.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
   and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only
