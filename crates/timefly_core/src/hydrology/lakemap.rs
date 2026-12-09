@@ -295,6 +295,83 @@ pub const RESERVOIR_LAKES: &[u8] = include_bytes!("../../../../data/hydrology/re
 pub const RESERVOIR_LAKES_JSON: &str =
     include_str!("../../../../data/hydrology/reservoir_lakes.json");
 
+/// Fine shores for the reservoir lakes beside landmarks (`data/hydrology/reservoir_shores.bin`,
+/// baked from Copernicus GLO-30 by `timefly-bake reservoir-shores`): the boxes listed under each
+/// reservoir's `shores` in [`RESERVOIR_LAKES_JSON`], in the harbour shores' layout
+/// ([`super::coastmask`]). A reservoir lake's nodes lie three arc-minutes apart and ETOPO smooths
+/// the bluffs on its shore below its surface: Lake Nasser covered the promontory under Abu
+/// Simbel's new site, and the temples stood a kilometre out in the lake (Aswan round 1).
+pub(crate) mod reservoir_shores {
+    use std::sync::OnceLock;
+
+    use super::RESERVOIR_LAKES_JSON;
+    use crate::hydrology::coastmask::harbours::{Harbour, parse_boxes};
+
+    const MAGIC: &[u8; 4] = b"TFR1";
+    const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_shores.bin");
+    const _: () = assert!(BYTES.len() <= 64 * 1024, "the shore boxes stay small");
+    /// How far (m) a lake's drawn level may stand from its reservoir's table level for the
+    /// reservoir's shore to hold: the era's terrain shift moves it a little.
+    pub(crate) const LEVEL_TOL_M: f32 = 5.0;
+
+    #[derive(serde::Deserialize)]
+    struct Table {
+        reservoirs: Vec<Row>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Row {
+        level_m: f32,
+        #[serde(default)]
+        shores: Vec<Shore>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Shore {
+        id: String,
+    }
+
+    /// The boxes with their reservoir's level, checked against the table's ids in order.
+    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<(f32, Harbour)>, String> {
+        let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let want: Vec<(&str, f32)> = table
+            .reservoirs
+            .iter()
+            .flat_map(|r| r.shores.iter().map(move |s| (s.id.as_str(), r.level_m)))
+            .collect();
+        let boxes = parse_boxes(bytes, MAGIC);
+        let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
+        if got != want.iter().map(|w| w.0).collect::<Vec<_>>() {
+            return Err(format!("shore boxes {got:?} against the table's {want:?}"));
+        }
+        Ok(boxes
+            .into_iter()
+            .zip(want)
+            .map(|((_, h), (_, level))| (level, h))
+            .collect())
+    }
+
+    /// The shipped boxes, decoded on first use.
+    pub(crate) fn all() -> &'static [(f32, Harbour)] {
+        static ALL: OnceLock<Vec<(f32, Harbour)>> = OnceLock::new();
+        ALL.get_or_init(|| {
+            parse(BYTES, RESERVOIR_LAKES_JSON).expect("the shipped reservoir shores decode")
+        })
+    }
+
+    /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
+    /// stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with the
+    /// box's weight: 0 on its edge, 1 from the harbours' blend inside it on.
+    pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32) -> Option<(f64, f64)> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all().iter().find_map(|(level, h)| {
+            ((level - level_m).abs() <= LEVEL_TOL_M && h.holds(lat, lon))
+                .then(|| h.at(lat, lon))
+                .flatten()
+        })
+    }
+}
+
 #[derive(serde::Deserialize)]
 struct ReservoirTable {
     reservoirs: Vec<ReservoirRow>,
@@ -571,5 +648,35 @@ mod tests {
         assert!(ReservoirLakes::parse(&tiny(), &json(a)).is_err());
         let wrong = b.replace("-5.0", "-4.0");
         assert!(ReservoirLakes::parse(&tiny(), &json(&format!("{a}, {wrong}"))).is_err());
+    }
+
+    /// Abu Simbel's new site stands on Lake Nasser's surveyed shore, its water a few hundred
+    /// metres out, and the shore holds only for a lake at Nasser's level.
+    #[test]
+    fn the_reservoir_shores_hold_abu_simbel_above_lake_nasser() {
+        use reservoir_shores::{LEVEL_TOL_M, shore_m};
+        let (lat, lon) = (22.337467, 31.625537);
+        let (d, weight) = shore_m(lat, lon, 171.0).expect("the Abu Simbel box");
+        assert!((50.0..300.0).contains(&d), "{d} m inland");
+        assert_eq!(weight, 1.0);
+        let (d, _) = shore_m(lat - 12.0 / 3600.0, lon + 15.0 / 3600.0, 171.0).unwrap();
+        assert!(d < -200.0, "{d} m out");
+        assert!(shore_m(lat, lon, 171.0 + LEVEL_TOL_M + 1.0).is_none());
+        assert!(shore_m(lat, lon - 1.0, 171.0).is_none());
+        // Behind the High Dam: water upstream of its crest, its crest on land.
+        let (d, _) = shore_m(23.96, 32.876, 171.0).expect("the High Dam box");
+        assert!(d < 0.0, "{d}");
+        assert!(shore_m(23.9709, 32.876, 171.0).unwrap().0 > 0.0);
+    }
+
+    #[test]
+    fn reservoir_shores_must_match_their_table() {
+        let bytes = include_bytes!("../../../../data/hydrology/reservoir_shores.bin");
+        assert!(reservoir_shores::parse(bytes, RESERVOIR_LAKES_JSON).is_ok());
+        let swapped = RESERVOIR_LAKES_JSON
+            .replace("\"abu-simbel\"", "\"x\"")
+            .replace("\"aswan-high-dam\"", "\"abu-simbel\"")
+            .replace("\"x\"", "\"aswan-high-dam\"");
+        assert!(reservoir_shores::parse(bytes, &swapped).is_err());
     }
 }

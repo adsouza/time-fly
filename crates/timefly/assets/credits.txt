@@ -129,6 +129,9 @@ Reservoirs drawn as lakes (Lake Nasser)
   Levels: the median of the Copernicus GLO-90 DEM inside each outline, produced using
   Copernicus WorldDEM-90 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+  Shores beside landmarks (Abu Simbel, the Aswan High Dam): produced using Copernicus
+  WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided
+  under COPERNICUS by the European Union and ESA; all rights reserved.
 
 Modern coastline
   Natural Earth, 1:10m land (version 5.1.1), public domain.

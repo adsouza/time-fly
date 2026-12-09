@@ -98,6 +98,9 @@ pub struct MappedLake {
     pub id: u16,
     /// Its baked surface, in the node's elevation frame.
     pub surface_m: f32,
+    /// A listed reservoir lake (after the map's ids): its dam holds it at its surface, so a
+    /// past era draws it there whatever the basin's balance.
+    pub reservoir: bool,
 }
 
 /// How [`SnapshotSource`] reads an era.
@@ -270,17 +273,18 @@ impl NodeSource for SnapshotSource<'_> {
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));
         let map = shipped_lake_map();
-        let (id, level) = match map.lake_at(lat, lon) {
-            Some(id) => (id, map.level(id)),
+        let (id, level, reservoir) = match map.lake_at(lat, lon) {
+            Some(id) => (id, map.level(id), false),
             None => {
                 let (r, level) = shipped_reservoir_lakes().filled_at(lat, lon, self.year_ce)?;
-                (reservoir_lake_id(r), level)
+                (reservoir_lake_id(r), level, true)
             }
         };
         let shift = self.present_shift_m(dir).unwrap_or(0.0);
         Some(MappedLake {
             id,
             surface_m: level + shift,
+            reservoir,
         })
     }
 
@@ -1764,6 +1768,7 @@ mod tests {
                 .map(|e| MappedLake {
                     id: e as u16 + 1,
                     surface_m: self.map[e].2,
+                    reservoir: false,
                 })
         }
     }
@@ -3023,8 +3028,13 @@ mod tests {
         fn mapped(&self, d: RenderDir) -> Option<MappedLake> {
             let (lat, lon) = geo_to_latlon(render_to_geo(d));
             let (north_of, surface_m) = self.lake?;
-            (self.data_lakes && lat > north_of && (0.0..20.0).contains(&lon))
-                .then_some(MappedLake { id: 1, surface_m })
+            (self.data_lakes && lat > north_of && (0.0..20.0).contains(&lon)).then_some(
+                MappedLake {
+                    id: 1,
+                    surface_m,
+                    reservoir: false,
+                },
+            )
         }
     }
 

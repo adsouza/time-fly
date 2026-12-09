@@ -477,6 +477,18 @@ pass breaches a closed basin that lies on the reservoir instead of filling it (L
 2,000 years ago). The shipped map holds 196 reservoirs (36 undated, taken to postdate every past
 era) in 21,833 cells and occupies 33,004 bytes.
 
+`reservoir_lakes.json` lists reservoirs drawn as lakes from their fill year (M6 Task 20: Lake
+Nasser). `cd tools/bake && uv run timefly-bake reservoir-lakes --zip <GDW_v1_0_shp.zip> --out
+../../data/hydrology/reservoir_lakes.bin` rasterises their Global Dam Watch v1.0 outlines (CC BY
+4.0; figshare file 47913754, about 70 MB, read in place) onto the lake map's grid and format,
+with each one's table level. Beside landmarks, the boxes under a reservoir's `shores` take the
+shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --dem-dir <tiles>
+--out ../../data/hydrology/reservoir_shores.bin` reads the GLO-30 tiles the boxes touch (from
+`copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
+DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
+shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
+bytes.
+
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
 `lake_levels.json` overrides a lake and bays sharing its parent. For example, Whitefish Bay

@@ -48,7 +48,8 @@ use bevy_math::{DVec2, DVec3};
 
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
 use crate::cube::{face_coords, texel_beyond};
-use crate::geo::RenderDir;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::hydrology::lakemap::reservoir_shores;
 use crate::hydrology::params::{
     BANK_FREEBOARD_M, BOULDER_BREAK_M, BOULDER_BREAK_SHARE, BOULDER_CLUSTER_AREA_M2,
     BOULDER_CLUSTER_MAX, BOULDER_CLUSTER_MEMBERS, BOULDER_CLUSTER_REACH,
@@ -75,6 +76,36 @@ pub(super) fn lake_bed_m(h0: f64, lake: Option<&LakeTap>) -> f64 {
     let cap = f64::from(tap.level_m) - 1.0 - DATA_LAKE_MAX_DEPTH_M * ramp;
     h0 - steps.min(1.0) * (h0 - cap).max(0.0)
 }
+
+/// Ground under a reservoir lake's tap where one of the reservoir's shore boxes holds the texel
+/// ([`reservoir_shores`]), from the terrain before (`h0`) and after (`h1`) the lake's bed:
+/// on the survey's land, at least [`RESERVOIR_SHORE_RISE_M`] above the lake, rising by
+/// [`RESERVOIR_SHORE_SLOPE`] of the distance from the shore up to [`RESERVOIR_SHORE_MAX_M`];
+/// in its water, at least a metre under the lake, deepening by the same slope up to
+/// [`DATA_LAKE_MAX_DEPTH_M`]. Blended in by the box's weight. The lake's tap stays: its water
+/// shows only where it stands above the ground.
+pub(super) fn reservoir_shore_m(dir: RenderDir, h0: f64, h1: f64, lake: &LakeTap) -> f64 {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let Some((d, weight)) = reservoir_shores::shore_m(lat, lon, lake.level_m) else {
+        return h1;
+    };
+    let level = f64::from(lake.level_m);
+    let surveyed = if d >= 0.0 {
+        let rise = (d * RESERVOIR_SHORE_SLOPE).min(RESERVOIR_SHORE_MAX_M);
+        h0.max(level + RESERVOIR_SHORE_RISE_M + rise)
+    } else {
+        h1.min(level - 1.0 - (-d * RESERVOIR_SHORE_SLOPE).min(DATA_LAKE_MAX_DEPTH_M))
+    };
+    h1 + weight * (surveyed - h1)
+}
+
+/// How far (m) a reservoir's surveyed land stands above its lake at the shore
+/// ([`reservoir_shore_m`]).
+pub(super) const RESERVOIR_SHORE_RISE_M: f64 = 1.0;
+/// How steeply (m per m) a reservoir's surveyed land rises from its shore, and its bed falls.
+pub(super) const RESERVOIR_SHORE_SLOPE: f64 = 0.05;
+/// The most (m) a reservoir's surveyed land is raised above [`RESERVOIR_SHORE_RISE_M`].
+pub(super) const RESERVOIR_SHORE_MAX_M: f64 = 12.0;
 
 /// How far (lattice spacings) a lake's water spreads past the end of its reach (the cells with
 /// a tap on its footprint) over ground below its level ([`lake_spread`]). The reach ends on a
@@ -1160,6 +1191,34 @@ mod tests {
                 "{m} m past the reach, above the level"
             );
         }
+    }
+
+    #[test]
+    fn a_reservoirs_surveyed_shore_raises_its_land_and_deepens_its_water() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let nasser = tap(171.0, LakeKind::Data, 2.0);
+        // Abu Simbel's new site, on a promontory ETOPO drowns: dry ground over the lake.
+        let site = at(22.337467, 31.625537);
+        let h = reservoir_shore_m(site, 165.0, 120.0, &nasser);
+        assert!(h >= 171.0 + RESERVOIR_SHORE_RISE_M + 2.0, "{h}");
+        assert!(
+            h <= 171.0 + RESERVOIR_SHORE_RISE_M + RESERVOIR_SHORE_MAX_M,
+            "{h}"
+        );
+        assert_eq!(reservoir_shore_m(site, 190.0, 120.0, &nasser), 190.0);
+        // A few hundred metres out: water over ground ETOPO holds above the lake.
+        let out = at(22.337467 - 12.0 / 3600.0, 31.625537 + 15.0 / 3600.0);
+        let h = reservoir_shore_m(out, 175.0, 175.0, &nasser);
+        assert!(h < 171.0 - 1.0 - 10.0, "{h}");
+        assert_eq!(reservoir_shore_m(out, 175.0, 150.0, &nasser), 150.0);
+        // Another lake's level, or no box: the bed stands.
+        let other = tap(120.0, LakeKind::Data, 2.0);
+        assert_eq!(reservoir_shore_m(site, 165.0, 118.0, &other), 118.0);
+        assert_eq!(
+            reservoir_shore_m(at(22.3, 33.0), 165.0, 120.0, &nasser),
+            120.0
+        );
     }
 
     #[test]
