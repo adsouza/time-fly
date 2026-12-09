@@ -773,6 +773,11 @@ fn pause_mid_load(path: impl Into<PathBuf>, years: f64, globe_reads_it: bool) ->
     }
     assert!(read_held(&stalls, &path), "{path:?}");
     stalls.lock().unwrap().clear();
+    // From here on the frames are 1 ms: `run_until` sleeps at least that long between them, so
+    // the load clock can't run ahead of the wall clock. At 16 ms a frame, a busy runner that
+    // spends 3 s generating the region spins 1,300 frames and the clock passes the timeout
+    // after every input is in (CI, 2026-12-09: 22.2 s on the clock after 3.4 s of wall time).
+    app.insert_resource(frame(1));
     run_until(&mut app, RegionState::InRegion);
     assert!(
         app.world().resource::<LoadClock>().elapsed_s < LOAD_TIMEOUT_S,
