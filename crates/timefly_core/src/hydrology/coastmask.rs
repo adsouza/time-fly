@@ -648,6 +648,30 @@ mod harbour_tests {
         }
     }
 
+    /// Dubai's islands are sea before they were built ([`super::super::made_land`]): the Palm
+    /// Jumeirah (2006), the Palm Jebel Ali and The World (2008), Bluewaters Island (2018).
+    #[test]
+    fn dubais_islands_are_sea_before_they_were_built() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (island, lat, lon, built) in [
+            ("the Palm Jumeirah's trunk", 25.110, 55.140, 2006.0),
+            ("a Palm Jumeirah frond", 25.1256, 55.1239, 2006.0),
+            ("the Palm Jebel Ali", 24.9922, 54.9978, 2008.0),
+            ("an island of The World", 25.2111, 55.1350, 2008.0),
+            ("Bluewaters Island", 25.0806, 55.1222, 2018.0),
+        ] {
+            for year in [1929.0, 1991.0, built - 1.0] {
+                assert!(water(lat, lon, year), "{island} in {year}");
+            }
+            assert!(!water(lat, lon, TODAY_CE), "{island} today");
+        }
+        // The beach behind them stays land: Jumeirah at Umm Suqeim, Jebel Ali.
+        assert!(!water(25.150, 55.205, 1929.0));
+        assert!(!water(24.975, 55.060, 1929.0));
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).
