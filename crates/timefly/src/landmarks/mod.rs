@@ -17,12 +17,15 @@
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
+pub mod arches;
 pub mod bascules;
 pub mod bridges;
 pub mod carvings;
+pub mod locks;
 pub mod moai;
 pub mod models;
 pub mod parts;
+pub mod shells;
 pub mod statues;
 pub mod stones;
 pub mod temples;
