@@ -422,7 +422,10 @@ boxes of [`hydrology/harbours.json`](hydrology/harbours.json), read from the
 1.85 km apart, so harbours and straits narrower than that read as land: Port Jackson under
 the Sydney Harbour Bridge, the East River, the Golden Horn and the Bosporus, the tidal Thames,
 the Venetian Lagoon, the Golden Gate, the Forth at Queensferry, the bay of Mont-Saint-Michel,
-Marina Bay, the Huangpu and Elliott Bay.
+Marina Bay, the Huangpu and Elliott Bay. Five more boxes hold cities whose harbours the coast mask
+fills in and whose shores moved by date ([Made land](#made-land)): Boston Harbor and the Charles
+River basin, Victoria Harbour and Chek Lap Kok, the head of Tokyo Bay, Mumbai's island city and
+harbour, and Dubai's coast with the Palms.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
@@ -439,8 +442,9 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 ```
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
-over HTTPS). The 419,178-byte output had SHA-256 `a0f367421fb2c2667ee925e86c48e52c586dd2d751d586fb8dd76e169a4fa602`
-(2026-12-09, with Venice's `min_water_m`; the other boxes are unchanged).
+over HTTPS, plus about 7 more for the five reclamation boxes). The 715,127-byte output had SHA-256
+`a6e6a4c05e8b87cbfa5aa41e1206beb00c70847472f37a8330b48dce313080bb` (2026-12-09, with the
+Boston, Hong Kong, Tokyo Bay, Mumbai and Dubai boxes; the other eleven are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
 
