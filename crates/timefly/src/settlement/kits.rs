@@ -730,8 +730,8 @@ mod tests {
     }
 
     /// The Native families of 1500 CE on (the contact table): bark longhouses and wigwams in
-    /// the eastern woods, earth lodges and tipis on the Plains; the Lenape's documented villages
-    /// and Cahokia build with them.
+    /// the eastern woods, earth lodges and tipis on the Plains; the Lenape's and Haudenosaunee's
+    /// documented villages and Cahokia build with them.
     #[test]
     fn the_native_kits_draw_longhouses_wigwams_earth_lodges_and_tipis() {
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
@@ -748,6 +748,10 @@ mod tests {
         }
         assert_eq!(
             t.kits.for_culture(Some("Lenape")),
+            t.kits.for_family("eastern-woodlands")
+        );
+        assert_eq!(
+            t.kits.for_culture(Some("Haudenosaunee")),
             t.kits.for_family("eastern-woodlands")
         );
         assert_eq!(

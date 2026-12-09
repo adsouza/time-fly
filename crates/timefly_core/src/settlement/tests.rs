@@ -3572,6 +3572,33 @@ fn cusco_is_a_documented_inca_town_in_1526() {
     assert_eq!(cusco.culture, "Inca");
 }
 
+/// Haudenosaunee villages stand in Iroquoia at the 1526 and 1776 stops (2026-12-09: no Iroquois
+/// village was found near Onondaga): Temperance House and Garoga in the early 16th century, the
+/// Onondaga, Oneida and Seneca towns the Revolution burned. They build longhouses.
+#[test]
+fn haudenosaunee_villages_stand_at_the_1526_and_1776_stops() {
+    let standing = |year: i32| -> Vec<&str> {
+        shipped_sites()
+            .iter()
+            .filter(|s| s.culture == "Haudenosaunee" && s.occupied(YearsBp::of_year(year)))
+            .map(|s| s.name.as_str())
+            .collect()
+    };
+    assert_eq!(standing(1526), ["Temperance House", "Garoga"]);
+    assert_eq!(standing(1776), ["Onondaga", "Kanonwalohale", "Kanadaseaga"]);
+    assert!(standing(1929).is_empty());
+    for s in shipped_sites()
+        .iter()
+        .filter(|s| s.culture == "Haudenosaunee")
+    {
+        assert_eq!(s.tier(), Tier::Village, "{}", s.name);
+        for &(start, _) in &s.phases {
+            let native = super::contact::native_area(s.centre, start).and_then(|a| a.style);
+            assert_eq!(native, Some(Style::Longhouses), "{}", s.name);
+        }
+    }
+}
+
 /// No plant or boulder grows where the terrain paints a roofscape (a city's footprint or
 /// HYDE's built-up ground), even where the land use clears nothing; thin built shares leave
 /// them be.

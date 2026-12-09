@@ -6,5 +6,10 @@
   {"name": "Shorakkopoch", "lat": 40.872, "lon": -73.926, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"},
   {"name": "Marechkawieck", "lat": 40.693, "lon": -73.99, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981"},
   {"name": "Canarsee", "lat": 40.63, "lon": -73.9, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"},
-  {"name": "Cusco", "lat": -13.5163, "lon": -71.9786, "area_ha": 40.0, "phases": [[-1437.0, -1532.0]], "culture": "Inca", "source": "worldhistory-cuzco;dAltroy2015"}
+  {"name": "Cusco", "lat": -13.5163, "lon": -71.9786, "area_ha": 40.0, "phases": [[-1437.0, -1532.0]], "culture": "Inca", "source": "worldhistory-cuzco;dAltroy2015"},
+  {"name": "Temperance House", "lat": 42.93, "lon": -75.9, "area_ha": 1.6, "phases": [[-1499.0, -1549.0]], "culture": "Haudenosaunee", "source": "tdar-temperance-house;tuck1971"},
+  {"name": "Garoga", "lat": 43.09, "lon": -74.55, "area_ha": 1.8, "phases": [[-1519.0, -1544.0]], "culture": "Haudenosaunee", "source": "wp-garoga;funk-kuhn2003"},
+  {"name": "Onondaga", "lat": 42.97, "lon": -76.15, "area_ha": 2.5, "phases": [[-1719.0, -1778.0]], "culture": "Haudenosaunee", "source": "wp-onondaga-village;nps-van-schaick"},
+  {"name": "Kanonwalohale", "lat": 43.078, "lon": -75.633, "area_ha": 2.5, "phases": [[-1699.0, -1779.0]], "culture": "Haudenosaunee", "source": "wp-oneida-castle"},
+  {"name": "Kanadaseaga", "lat": 42.885, "lon": -77.005, "area_ha": 2.8, "phases": [[-1753.0, -1778.0]], "culture": "Haudenosaunee", "source": "wp-kanadaseaga"}
 ]}
