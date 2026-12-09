@@ -5,7 +5,7 @@
 //! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
 //! ground within their clearance of the centre line, water strips excepted. A landmark reserves
 //! its cleared ground (its footprint unless the entry clears less) and [`LANDMARK_MARGIN_M`]
-//! round it; a wall piece (the Great Wall), the ground within [`WALL_RESERVE_M`] of its course.
+//! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course.
 
 use crate::aviation::{self, Strip};
 use crate::landmarks::lines::{self, Piece, Sections};
@@ -113,15 +113,17 @@ fn bucket(p: DVec2) -> (i64, i64) {
 impl Works {
     /// The works of the region at its age: its airport strips and its landmarks.
     pub fn for_region(spec: &RegionSpec) -> Works {
-        Works::for_region_with(spec, None)
+        Works::for_region_with(spec, &[])
     }
 
-    /// [`Works::for_region`] with the pieces of `walls` (the Great Wall, which the shell loads
-    /// as a separate asset) standing in the region.
-    pub fn for_region_with(spec: &RegionSpec, walls: Option<&Sections>) -> Works {
-        let pieces = walls
-            .map(|w| lines::for_region(w, spec))
-            .unwrap_or_default();
+    /// [`Works::for_region`] with the pieces of `walls` standing in the region: the Great Wall,
+    /// which the shell loads as a separate asset, and the region's city walls
+    /// (`settlement::walls`).
+    pub fn for_region_with(spec: &RegionSpec, walls: &[&Sections]) -> Works {
+        let pieces: Vec<Piece> = walls
+            .iter()
+            .flat_map(|w| lines::for_region(w, spec))
+            .collect();
         Works::of(
             aviation::strips(spec)
                 .into_iter()
@@ -294,7 +296,7 @@ mod tests {
                 .collect(),
         }]);
         let s = spec(2026, 40.35, 116.0);
-        let works = Works::for_region_with(&s, Some(&walls));
+        let works = Works::for_region_with(&s, &[&walls]);
         let piece = works
             .works()
             .iter()
@@ -315,7 +317,7 @@ mod tests {
             Works::for_region(&s).landmarks().count()
         );
         // Before it was built, nothing.
-        let early = Works::for_region_with(&spec(1400, 40.35, 116.0), Some(&walls));
+        let early = Works::for_region_with(&spec(1400, 40.35, 116.0), &[&walls]);
         assert!(!early.reserved(on.x, on.y));
     }
 

@@ -43,6 +43,7 @@ pub mod recorded;
 pub mod sites;
 pub mod skyline;
 pub mod styles;
+pub mod walls;
 
 #[cfg(test)]
 mod tests;
@@ -237,7 +238,7 @@ pub enum Style {
     /// Roman camp town).
     Castrum,
     /// Large square wards on broad streets laid square to the compass, the palace just north
-    /// of the centre (the Chinese capitals and those that followed them; walls not drawn).
+    /// of the centre (the Chinese capitals and those that followed them; walled by `walls`).
     Wards,
     /// House lots with yards round an open plaza, a stepped pyramid or platform mound on its
     /// north side (Mesoamerica, the Andes, the Mississippian towns).

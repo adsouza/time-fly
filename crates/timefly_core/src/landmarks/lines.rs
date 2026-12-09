@@ -36,10 +36,13 @@ pub enum Era {
     Sui,
     Jin,
     Ming,
+    /// A recorded city's own wall (`settlement::walls`): laid per region from the city's
+    /// footprint, standing while the city kept it, never in the baked file.
+    City,
 }
 
 impl Era {
-    pub const ALL: [Era; 8] = [
+    pub const ALL: [Era; 9] = [
         Era::WarringStates,
         Era::Qin,
         Era::Han,
@@ -48,6 +51,7 @@ impl Era {
         Era::Sui,
         Era::Jin,
         Era::Ming,
+        Era::City,
     ];
 
     fn from_u8(v: u8) -> Option<Era> {
@@ -66,6 +70,8 @@ impl Era {
             Era::Sui => 585,
             Era::Jin => 1123,
             Era::Ming => 1474,
+            // A city wall always carries its own year.
+            Era::City => 1000,
         }
     }
 
@@ -80,6 +86,7 @@ impl Era {
             Era::Sui => "Sui",
             Era::Jin => "Jin",
             Era::Ming => "Ming",
+            Era::City => "City",
         }
     }
 }
@@ -217,6 +224,14 @@ pub const HOLLOW_TOWERS_YEAR: i32 = 1569;
 pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
     if year < section.built {
         return None;
+    }
+    // A city's wall is laid only while the city keeps it (`settlement::walls`).
+    if section.era == Era::City {
+        return Some(Look {
+            condition: Condition::Standing,
+            towers: false,
+            caption: "city wall".to_owned(),
+        });
     }
     let (worn, ruin) = decay_years(section.build, section.built);
     let mut condition = if year >= ruin {

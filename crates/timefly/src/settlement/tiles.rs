@@ -288,9 +288,13 @@ impl SettlementSource {
         walls: Option<&timefly_core::landmarks::lines::Sections>,
     ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
+        // The region's city walls keep houses off their courses as the Great Wall does.
+        let city_walls = timefly_core::settlement::walls::region_walls(&grid);
+        let walls: Vec<&timefly_core::landmarks::lines::Sections> =
+            walls.into_iter().chain([&*city_walls]).collect();
         SettlementSource {
             works: Arc::new(timefly_core::works::Works::for_region_with(
-                &grid.spec, walls,
+                &grid.spec, &walls,
             )),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),

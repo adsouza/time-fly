@@ -1,0 +1,601 @@
+//! City walls by rule (the dense city fabric's sixth step, first half): the wall round each
+//! recorded city whose style walled its towns, traced from the city's own footprint.
+//!
+//! - **Which cities** ([`wall_rule`]): a city keeps a wall while its style at the region's age
+//!   ([`super::style_at`]) walled its towns, within that style's years: the Chinese capitals'
+//!   wards ([`Style::Wards`]) in brick-faced earth until the walls came down in the 1950s; the
+//!   medieval European town in stone from 1000 until about 1800, when most came down for
+//!   boulevards; Greek and Roman towns in stone; the Islamic town in mud brick until about 1900;
+//!   the tell towns of the Near East in mud brick. Other styles (villages, the colonial grid,
+//!   the modern town, Mesoamerica) lay none. A city of the fabric's size that stood at a
+//!   documented site keeps its documented layout and lays no wall, as it lays no footprint.
+//!   A few big cities' walls came down long before their style's end ([`DEMOLISHED`]).
+//! - **Where**: a wall encloses the city as it stood [`WALL_LAG_YEARS`] before the region's
+//!   age (no earlier than its style's first year), so suburbs spill past it as the city grows.
+//!   Its outline is the edge of that footprint ([`super::footprint::footprint_of`]): its
+//!   cells closed over gaps up to [`CLOSE_M`] (a river through the town stays inside), holes
+//!   filled, the largest piece kept, traced round its cell edges and smoothed ([`trace`]).
+//!   Planned capitals keep their rectangle's corners.
+//! - **Gates and water**: the ring is cut into runs at [`GATE_M`] gaps spaced evenly round it
+//!   from its northernmost point ([`gates`]), and wherever it crosses drawn water.
+//! - **Laid** as line landmarks of [`Era::City`] ([`crate::landmarks::lines`]): the shell sweeps
+//!   them as it sweeps the Great Wall, and the works index keeps houses and plants off them.
+//!
+//! These rules stand until the real outlines of the best-recorded walls replace them (plan
+//! step 6, second half). Like a footprint, a wall is a function of the city, the age and the
+//! drawn ground, so overlapping regions agree to their ground's interpolation.
+
+use std::sync::Arc;
+
+use super::Style;
+use super::footprint::{CityFootprint, footprint_of, region_footprints, region_key, wet_at};
+use super::recorded::{RecordedCity, shipped_cities};
+use crate::deep_time::YearsBp;
+use crate::geo::{geo_to_latlon, geo_to_render, render_to_geo};
+use crate::landmarks::lines::{Build, Era, Section, Sections};
+use crate::region::grid::RegionGrid;
+use bevy_math::DVec2;
+
+/// A wall encloses the city as it stood this many years before the region's age.
+pub const WALL_LAG_YEARS: f64 = 150.0;
+/// The fewest people a wall is drawn round, even where the city was smaller (or not yet
+/// recorded) [`WALL_LAG_YEARS`] earlier.
+pub const MIN_WALLED_PEOPLE: f64 = 5_000.0;
+/// Gaps (m) up to this wide between built cells are closed inside the wall.
+pub const CLOSE_M: f64 = 300.0;
+/// A gate's gap (m) in the wall.
+pub const GATE_M: f64 = 14.0;
+/// About one gate per this many metres of wall, at least [`MIN_GATES`] and at most
+/// [`MAX_GATES`].
+pub const GATE_SPACING_M: f64 = 1_500.0;
+pub const MIN_GATES: usize = 4;
+pub const MAX_GATES: usize = 16;
+/// The ring is probed for water every this many metres.
+const PROBE_M: f64 = 20.0;
+/// Runs shorter than this (m) between gaps are left out.
+pub const MIN_RUN_M: f64 = 60.0;
+/// The outline is simplified to this share of a cell before smoothing.
+const SIMPLIFY_CELLS: f64 = 0.75;
+
+/// A style's walls: how they were built and the calendar years they stood.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WallRule {
+    pub build: Build,
+    pub from: f64,
+    pub until: f64,
+}
+
+/// The wall `style` gave its towns, if any (module docs).
+pub fn wall_rule(style: Style) -> Option<WallRule> {
+    let rule = |build, from, until| Some(WallRule { build, from, until });
+    match style {
+        Style::Wards => rule(Build::Masonry, -1000.0, 1950.0),
+        Style::Medieval => rule(Build::Masonry, 1000.0, 1800.0),
+        Style::Castrum | Style::Hippodamian => rule(Build::Masonry, -800.0, 1800.0),
+        Style::Medina => rule(Build::Earth, 600.0, 1900.0),
+        Style::Tell => rule(Build::Earth, -4000.0, 1950.0),
+        _ => None,
+    }
+}
+
+/// Big cities whose walls came down before their style's rule ends: `(name, lat, lon, year)`.
+pub const DEMOLISHED: &[(&str, f64, f64, f64)] = &[
+    // The gates were sold and pulled down in 1760–1767 (Corporation of London), the wall
+    // built over long before.
+    ("London", 51.51, -0.09, 1760.0),
+    // Louis XIV had the Charles V and Louis XIII walls razed for the Grands Boulevards from
+    // 1670; the Farmers-General customs wall (1784) was no defence.
+    ("Paris", 48.86, 2.35, 1670.0),
+];
+
+/// How near (degrees) a recorded city's point lies to a [`DEMOLISHED`] entry's to be it.
+const DEMOLISHED_NEAR_DEG: f64 = 0.2;
+
+/// The calendar year `city`'s wall came down early, if it did.
+fn demolished(city: &RecordedCity) -> Option<f64> {
+    DEMOLISHED
+        .iter()
+        .find(|&&(name, lat, lon, _)| {
+            city.name == name
+                && (city.lat_deg - lat).abs() < DEMOLISHED_NEAR_DEG
+                && (city.lon_deg - lon).abs() < DEMOLISHED_NEAR_DEG
+        })
+        .map(|e| e.3)
+}
+
+/// One city's wall in a region: its build, the year it went up, and its runs as `[lat, lon]`
+/// courses (a whole ring repeats its first point last).
+#[derive(Clone, Debug, PartialEq)]
+pub struct CityWall {
+    pub name: String,
+    pub build: Build,
+    pub built: i32,
+    pub runs: Vec<Vec<[f64; 2]>>,
+}
+
+/// The walls of the recorded cities whose footprints `grid` lays ([`region_footprints`]).
+pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
+    let age = grid.spec.snapshot;
+    let year = age.calendar_year();
+    region_footprints(grid)
+        .iter()
+        .filter_map(|fp| {
+            let rule = wall_rule(fp.style)?;
+            if year < rule.from || year >= rule.until {
+                return None;
+            }
+            let city = city_of(fp)?;
+            if demolished(city).is_some_and(|y| year >= y) {
+                return None;
+            }
+            wall_of(grid, city, fp, rule)
+        })
+        .collect()
+}
+
+/// The recorded city `fp` was laid for.
+fn city_of(fp: &CityFootprint) -> Option<&'static RecordedCity> {
+    let here = fp.frame.center;
+    shipped_cities()
+        .iter()
+        .find(|c| c.name == fp.name && geo_to_render(c.centre).0.distance(here) < 1e-6)
+}
+
+/// `city`'s wall under `rule`, its footprint now `fp` (module docs).
+fn wall_of(
+    grid: &RegionGrid,
+    city: &RecordedCity,
+    fp: &CityFootprint,
+    rule: WallRule,
+) -> Option<CityWall> {
+    let year = grid.spec.snapshot.calendar_year();
+    let built = (year - WALL_LAG_YEARS).max(rule.from).round();
+    let people = city
+        .people_in(built)
+        .unwrap_or(0.0)
+        .clamp(MIN_WALLED_PEOPLE.min(fp.people), fp.people);
+    let then = footprint_of(grid, city, people, YearsBp::of_year(built as i32));
+    let ring = trace(&then, then.style != Style::Wards)?;
+    let to_latlon = |p: DVec2| {
+        let (lat, lon) = geo_to_latlon(render_to_geo(then.frame.local_to_dir(p.x, p.y)));
+        [lat, lon]
+    };
+    let wet = |p: DVec2| wet_at(grid, then.frame.local_to_dir(p.x, p.y)).unwrap_or(false);
+    let runs = runs(&ring, &gates(&ring), wet)
+        .into_iter()
+        .map(|run| run.into_iter().map(to_latlon).collect())
+        .collect::<Vec<_>>();
+    (!runs.is_empty()).then(|| CityWall {
+        name: city.name.clone(),
+        build: rule.build,
+        built: built as i32,
+        runs,
+    })
+}
+
+/// The walls of [`walls`] as line sections of [`Era::City`].
+pub fn sections_of(walls: &[CityWall]) -> Sections {
+    Sections::new(
+        walls
+            .iter()
+            .flat_map(|w| {
+                w.runs.iter().map(|run| Section {
+                    era: Era::City,
+                    build: w.build,
+                    built: w.built,
+                    points: run.clone(),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// Regions whose walls [`region_walls`] keeps.
+const KEPT_REGIONS: usize = 4;
+
+thread_local! {
+    static KEPT: std::cell::RefCell<Vec<(super::footprint::RegionKey, Arc<Sections>)>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The city walls of the region `grid` as sections ([`walls`], [`sections_of`]), found once
+/// per region and thread.
+pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
+    let key = region_key(grid);
+    if let Some(found) = KEPT.with(|k| {
+        k.borrow()
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, s)| s.clone())
+    }) {
+        return found;
+    }
+    let out = Arc::new(sections_of(&walls(grid)));
+    KEPT.with(|k| {
+        let mut k = k.borrow_mut();
+        k.retain(|(kk, _)| *kk != key);
+        k.push((key, out.clone()));
+        if k.len() > KEPT_REGIONS {
+            k.remove(0);
+        }
+    });
+    out
+}
+
+/// The outline of `fp`'s built cells in its city frame (module docs), counter-clockwise as seen
+/// from above (east `+x`, south `+z`), closed (its first point repeated last); `smooth` rounds
+/// its corners. `None` for an empty footprint.
+pub fn trace(fp: &CityFootprint, smooth: bool) -> Option<Vec<DVec2>> {
+    let side = fp.side() as usize;
+    let mut mask: Vec<bool> = fp.cells.iter().map(|&c| c > 0).collect();
+    let r = (CLOSE_M / fp.cell_m).ceil().max(1.0) as usize;
+    mask = close(&mask, side, r);
+    fill_holes(&mut mask, side);
+    let mask = largest(&mask, side)?;
+    let ring = boundary(&mask, side)?;
+    let to_frame = |(i, j): (i64, i64)| {
+        DVec2::new(
+            (i as f64 - f64::from(fp.half)) * fp.cell_m,
+            (j as f64 - f64::from(fp.half)) * fp.cell_m,
+        )
+    };
+    let ring: Vec<DVec2> = ring.into_iter().map(to_frame).collect();
+    let mut ring = simplify(&ring, fp.cell_m * SIMPLIFY_CELLS);
+    if smooth {
+        ring = chaikin(&chaikin(&ring));
+    }
+    ring.push(ring[0]);
+    Some(ring)
+}
+
+/// `mask` dilated then eroded by `r` cells (a square), so gaps up to `2 r` cells close; the
+/// grid is padded by `r` so the erosion never eats the edge.
+fn close(mask: &[bool], side: usize, r: usize) -> Vec<bool> {
+    let n = side + 2 * r;
+    let at = |m: &[bool], i: i64, j: i64, w: usize| {
+        i >= 0 && j >= 0 && (i as usize) < w && (j as usize) < w && m[j as usize * w + i as usize]
+    };
+    let mut padded = vec![false; n * n];
+    for j in 0..side {
+        for i in 0..side {
+            padded[(j + r) * n + i + r] = mask[j * side + i];
+        }
+    }
+    let ri = r as i64;
+    let sweep = |m: &[bool], any: bool| -> Vec<bool> {
+        // Separable: rows then columns.
+        let mut rows = vec![false; n * n];
+        for j in 0..n {
+            for i in 0..n {
+                let hit = (-ri..=ri).map(|d| at(m, i as i64 + d, j as i64, n));
+                rows[j * n + i] = if any {
+                    hit.into_iter().any(|v| v)
+                } else {
+                    (-ri..=ri).all(|d| {
+                        let x = i as i64 + d;
+                        // Past the padded edge counts as outside only for dilation.
+                        x < 0 || x >= n as i64 || m[j * n + x as usize]
+                    })
+                };
+            }
+        }
+        let mut out = vec![false; n * n];
+        for j in 0..n {
+            for i in 0..n {
+                out[j * n + i] = if any {
+                    (-ri..=ri).any(|d| at(&rows, i as i64, j as i64 + d, n))
+                } else {
+                    (-ri..=ri).all(|d| {
+                        let y = j as i64 + d;
+                        y < 0 || y >= n as i64 || rows[y as usize * n + i]
+                    })
+                };
+            }
+        }
+        out
+    };
+    let closed = sweep(&sweep(&padded, true), false);
+    let mut out = vec![false; side * side];
+    for j in 0..side {
+        for i in 0..side {
+            out[j * side + i] = closed[(j + r) * n + i + r] || mask[j * side + i];
+        }
+    }
+    out
+}
+
+/// Marks every cell no path of outside cells joins to the grid's edge as inside.
+fn fill_holes(mask: &mut [bool], side: usize) {
+    let mut outside = vec![false; side * side];
+    let mut stack: Vec<usize> = (0..side)
+        .flat_map(|k| [k, (side - 1) * side + k, k * side, k * side + side - 1])
+        .filter(|&k| !mask[k])
+        .collect();
+    while let Some(k) = stack.pop() {
+        if outside[k] || mask[k] {
+            continue;
+        }
+        outside[k] = true;
+        let (i, j) = (k % side, k / side);
+        if i > 0 {
+            stack.push(k - 1);
+        }
+        if i + 1 < side {
+            stack.push(k + 1);
+        }
+        if j > 0 {
+            stack.push(k - side);
+        }
+        if j + 1 < side {
+            stack.push(k + side);
+        }
+    }
+    for (m, o) in mask.iter_mut().zip(&outside) {
+        *m = !o;
+    }
+}
+
+/// The largest 4-connected piece of `mask`, or `None` if it is empty.
+fn largest(mask: &[bool], side: usize) -> Option<Vec<bool>> {
+    let mut label = vec![0u32; side * side];
+    let mut best = (0usize, 0u32);
+    let mut next = 0u32;
+    for start in 0..side * side {
+        if !mask[start] || label[start] != 0 {
+            continue;
+        }
+        next += 1;
+        let mut size = 0;
+        let mut stack = vec![start];
+        while let Some(k) = stack.pop() {
+            if !mask[k] || label[k] != 0 {
+                continue;
+            }
+            label[k] = next;
+            size += 1;
+            let (i, j) = (k % side, k / side);
+            if i > 0 {
+                stack.push(k - 1);
+            }
+            if i + 1 < side {
+                stack.push(k + 1);
+            }
+            if j > 0 {
+                stack.push(k - side);
+            }
+            if j + 1 < side {
+                stack.push(k + side);
+            }
+        }
+        if size > best.0 {
+            best = (size, next);
+        }
+    }
+    (best.0 > 0).then(|| label.iter().map(|&l| l == best.1).collect())
+}
+
+/// The outer boundary of `mask`'s cells as lattice corners `(i, j)`, the cells on the left of
+/// each step, not closed. Where the edge touches itself at a corner the longest loop is kept.
+fn boundary(mask: &[bool], side: usize) -> Option<Vec<(i64, i64)>> {
+    let s = side as i64;
+    let inside = |i: i64, j: i64| i >= 0 && j >= 0 && i < s && j < s && mask[(j * s + i) as usize];
+    // Directed edges with the cell on the left, keyed by their start corner.
+    let mut from: std::collections::HashMap<(i64, i64), Vec<(i64, i64)>> =
+        std::collections::HashMap::new();
+    for j in 0..s {
+        for i in 0..s {
+            if !inside(i, j) {
+                continue;
+            }
+            // In (i, j) with j down the screen, "left" of a step is its clockwise side on a
+            // y-up drawing; each side's edge runs so the cell lies on that side.
+            if !inside(i, j - 1) {
+                from.entry((i + 1, j)).or_default().push((i, j));
+            }
+            if !inside(i, j + 1) {
+                from.entry((i, j + 1)).or_default().push((i + 1, j + 1));
+            }
+            if !inside(i - 1, j) {
+                from.entry((i, j)).or_default().push((i, j + 1));
+            }
+            if !inside(i + 1, j) {
+                from.entry((i + 1, j + 1)).or_default().push((i + 1, j));
+            }
+        }
+    }
+    let mut starts: Vec<(i64, i64)> = from.keys().copied().collect();
+    starts.sort_unstable();
+    let mut best: Option<Vec<(i64, i64)>> = None;
+    for start in starts {
+        while from.get(&start).is_some_and(|v| !v.is_empty()) {
+            let mut loop_ = vec![start];
+            let mut at = start;
+            let mut dir = (0i64, 0i64);
+            loop {
+                let outs = from
+                    .get_mut(&at)
+                    .expect("every corner reached has its edges");
+                // At a corner the edge touches twice, turn the way that keeps to this loop:
+                // the sharpest turn toward the cells.
+                let k = (0..outs.len())
+                    .max_by_key(|&k| {
+                        let d = (outs[k].0 - at.0, outs[k].1 - at.1);
+                        dir.0 * d.1 - dir.1 * d.0
+                    })
+                    .expect("non-empty");
+                let to = outs.swap_remove(k);
+                dir = (to.0 - at.0, to.1 - at.1);
+                at = to;
+                if at == start {
+                    break;
+                }
+                loop_.push(at);
+            }
+            if best.as_ref().is_none_or(|b| loop_.len() > b.len()) {
+                best = Some(loop_);
+            }
+        }
+    }
+    best.filter(|b| b.len() >= 4)
+}
+
+/// `ring` (closed implicitly) simplified by Douglas–Peucker to `tol` metres, its corners
+/// split at its two farthest-apart points.
+fn simplify(ring: &[DVec2], tol: f64) -> Vec<DVec2> {
+    if ring.len() < 4 {
+        return ring.to_vec();
+    }
+    let far = (1..ring.len())
+        .max_by(|&a, &b| {
+            ring[a]
+                .distance_squared(ring[0])
+                .total_cmp(&ring[b].distance_squared(ring[0]))
+        })
+        .expect("long enough");
+    let mut out = Vec::new();
+    douglas_peucker(&ring[..=far], tol, &mut out);
+    out.pop();
+    let mut back: Vec<DVec2> = ring[far..].to_vec();
+    back.push(ring[0]);
+    douglas_peucker(&back, tol, &mut out);
+    out.pop();
+    out
+}
+
+/// Appends the Douglas–Peucker simplification of the open line `pts` to `out`, both ends kept.
+fn douglas_peucker(pts: &[DVec2], tol: f64, out: &mut Vec<DVec2>) {
+    let (a, b) = (pts[0], pts[pts.len() - 1]);
+    let d = b - a;
+    let len = d.length();
+    let off = |p: DVec2| {
+        if len < 1e-9 {
+            p.distance(a)
+        } else {
+            (p - a).perp_dot(d).abs() / len
+        }
+    };
+    let worst =
+        (1..pts.len().saturating_sub(1)).max_by(|&x, &y| off(pts[x]).total_cmp(&off(pts[y])));
+    match worst {
+        Some(k) if off(pts[k]) > tol => {
+            douglas_peucker(&pts[..=k], tol, out);
+            out.pop();
+            douglas_peucker(&pts[k..], tol, out);
+        }
+        _ => {
+            out.push(a);
+            out.push(b);
+        }
+    }
+}
+
+/// One pass of Chaikin's corner cutting over the closed ring `ring`.
+fn chaikin(ring: &[DVec2]) -> Vec<DVec2> {
+    let n = ring.len();
+    (0..n)
+        .flat_map(|k| {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            [a.lerp(b, 0.25), a.lerp(b, 0.75)]
+        })
+        .collect()
+}
+
+/// Where the gates stand along the closed `ring`: metres from its first point, spaced evenly
+/// from its northernmost point (least `z`), [`GATE_SPACING_M`] apart or so.
+pub fn gates(ring: &[DVec2]) -> Vec<f64> {
+    let mut along = vec![0.0];
+    for w in ring.windows(2) {
+        along.push(along.last().expect("starts with 0") + w[0].distance(w[1]));
+    }
+    let total = *along.last().expect("starts with 0");
+    if total <= 0.0 {
+        return Vec::new();
+    }
+    let north = (0..ring.len())
+        .min_by(|&a, &b| ring[a].y.total_cmp(&ring[b].y))
+        .expect("non-empty");
+    // The northernmost point of the segment it starts or ends, where a straight side is.
+    let mut start = along[north];
+    if let Some(next) = ring.get(north + 1)
+        && (next.y - ring[north].y).abs() < 1e-6
+    {
+        start += ring[north].distance(*next) / 2.0;
+    }
+    let n = ((total / GATE_SPACING_M).round() as usize).clamp(MIN_GATES, MAX_GATES);
+    (0..n)
+        .map(|k| (start + total * k as f64 / n as f64) % total)
+        .collect()
+}
+
+/// The closed `ring` cut into the runs of wall that stand: probed every [`PROBE_M`], with
+/// [`GATE_M`] gaps at `gates` (metres along) and gaps wherever `wet`; runs shorter than
+/// [`MIN_RUN_M`] are left out. A ring with no gap is one run, closed.
+pub fn runs(ring: &[DVec2], gates: &[f64], wet: impl Fn(DVec2) -> bool) -> Vec<Vec<DVec2>> {
+    let mut cum = vec![0.0];
+    for w in ring.windows(2) {
+        cum.push(cum.last().expect("starts with 0") + w[0].distance(w[1]));
+    }
+    let total = *cum.last().expect("starts with 0");
+    if ring.len() < 2 || total <= 0.0 {
+        return Vec::new();
+    }
+    // Probe positions along the ring: every corner, every [`PROBE_M`] between, and each gate's
+    // edges and middle, so a gap is never missed between probes.
+    let mut at: Vec<f64> = Vec::new();
+    for w in cum.windows(2) {
+        let n = ((w[1] - w[0]) / PROBE_M).ceil().max(1.0) as usize;
+        at.extend((0..n).map(|k| w[0] + (w[1] - w[0]) * k as f64 / n as f64));
+    }
+    for &g in gates {
+        for d in [-GATE_M / 2.0, 0.0, GATE_M / 2.0] {
+            at.push((g + d).rem_euclid(total));
+        }
+    }
+    at.sort_by(f64::total_cmp);
+    at.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
+    let point = |s: f64| {
+        let k = cum.partition_point(|&c| c <= s).clamp(1, ring.len() - 1) - 1;
+        let len = cum[k + 1] - cum[k];
+        ring[k].lerp(
+            ring[k + 1],
+            if len > 0.0 { (s - cum[k]) / len } else { 0.0 },
+        )
+    };
+    let mut pts: Vec<(DVec2, f64)> = at.into_iter().map(|s| (point(s), s)).collect();
+    pts.push((ring[0], total));
+    let near_gate = |s: f64| {
+        gates.iter().any(|&g| {
+            let d = (s - g).abs();
+            d.min(total - d) < GATE_M / 2.0 - 1e-6
+        })
+    };
+    let open: Vec<bool> = pts.iter().map(|&(p, s)| near_gate(s) || wet(p)).collect();
+    if !open.iter().any(|&o| o) {
+        return vec![pts.into_iter().map(|(p, _)| p).collect()];
+    }
+    // Start at a gap, so a run never wraps past the ring's first point.
+    let m = pts.len() - 1;
+    let shift = open.iter().position(|&o| o).expect("checked");
+    let mut out = Vec::new();
+    let mut run: Vec<DVec2> = Vec::new();
+    for step in 0..=m {
+        let k = (shift + step) % m;
+        if open[k] {
+            if run.len() >= 2 && length(&run) >= MIN_RUN_M {
+                out.push(std::mem::take(&mut run));
+            }
+            run.clear();
+        } else {
+            run.push(pts[k].0);
+        }
+    }
+    out
+}
+
+fn length(run: &[DVec2]) -> f64 {
+    run.windows(2).map(|w| w[0].distance(w[1])).sum()
+}
+
+#[cfg(test)]
+#[path = "walls_tests.rs"]
+mod tests;
