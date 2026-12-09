@@ -4,32 +4,16 @@ use super::coat::{Coat, Pattern, Skin};
 use super::*;
 use Animal::*;
 use bevy::math::Affine3A;
+use timefly_core::fauna::colonies::shore_ground;
 pub(super) use timefly_core::fauna::modern::{ALL, Animal, coastal};
 pub(super) const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
 pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, DVec3, f32)> {
-    use timefly_core::{
-        geo::{geo_to_latlon, render_to_geo},
-        terrain::blended_water,
-    };
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
     let (x, z) = (centre.x, centre.y);
     let (lat, lon) = geo_to_latlon(render_to_geo(v.grid.spec.frame().local_to_dir(x, z)));
     let s = coastal(v.grid.spec.snapshot, lat, lon, seed)?;
-    let ground = |p: DVec2| drawn_ground_m(&v.grid, &v.settings, p.x, p.y, 0);
-    let h = ground(centre);
-    if !(0.03..shore_top_m(s)).contains(&h) || blended_water(&v.grid, x, z).level_m >= h {
-        return None;
-    }
-    let mut sea = false;
-    for i in 0..8 {
-        let dir = DVec2::from_angle(i as f64 * std::f64::consts::FRAC_PI_4);
-        if (ground(centre + dir * 1.65) - h).abs() > 0.12 {
-            return None;
-        }
-        let p = centre + dir * 160.;
-        let w = blended_water(&v.grid, p.x, p.y);
-        sea |= w.level_m.abs() < 0.01 && w.thickness_m > 0.1;
-    }
-    sea.then_some((
+    let h = shore_ground(&v.grid, &v.settings, x, z, shore_top_m(s))?;
+    Some((
         BASE + s as usize,
         DVec3::new(x, h as f64, z),
         (seed % 628) as f32 * 0.01,
@@ -39,7 +23,7 @@ pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, D
 /// How high above the sea a shore animal may stand (m). Most of Antarctica's coast is the
 /// flat top of an ice shelf or ice cliff 20 to 50 m above the water, where penguins gather at
 /// the edge; walruses and polar bears keep to low shores and beaches.
-fn shore_top_m(s: Animal) -> f32 {
+pub(super) fn shore_top_m(s: Animal) -> f32 {
     if s == Penguin { 60. } else { 12. }
 }
 

@@ -38,7 +38,7 @@ CONTEXTS = {
     "terrain": SHARED | {"hydrology", "region"},
     "spatial": SHARED | {"region", "terrain"},
     "landuse": SHARED | {"culture", "formats", "ranges", "region"},
-    "fauna": SHARED | {"ranges", "region", "vegetation"},
+    "fauna": SHARED | {"ranges", "region", "terrain", "vegetation"},
     "maritime": SHARED | {"hydrology", "region", "spatial", "terrain"},
     "ranges": {"deep_time"},
     "settlement": SHARED | {"culture", "hydrology", "landuse", "maritime", "ranges", "region", "spatial",

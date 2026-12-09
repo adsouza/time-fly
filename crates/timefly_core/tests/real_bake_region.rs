@@ -3876,3 +3876,32 @@ fn no_shallow_sea_stands_on_the_ice_in_east_antarctica() {
         "{shallow} ice-covered texels hold shallow water"
     );
 }
+
+/// Every charted penguin colony finds a stretch of usable shore within reach on today's real
+/// terrain, so its group always gathers there and its dots mark something you can land beside.
+#[test]
+#[ignore = "reads the real bake; run in release"]
+fn every_penguin_colony_has_a_shore_on_the_real_bake() {
+    use timefly_core::fauna::colonies::{COLONY_SEARCH_M, colony_spot, penguin_colonies};
+    use timefly_core::terrain::{LodSettings, blended_water};
+    let settings = LodSettings::region();
+    let colonies = penguin_colonies(YearsBp(0.));
+    assert!(colonies.len() >= 20);
+    let mut missing = Vec::new();
+    for colony in colonies {
+        let (grid, _, _) = climate_region_grid(colony.lat, colony.lon, 0., None);
+        let Some(spot) = colony_spot(&grid, &settings, colony, 60.) else {
+            missing.push(colony.name.as_str());
+            continue;
+        };
+        let water = blended_water(&grid, spot.x, spot.z);
+        eprintln!(
+            "{}: shore {:.0} m from the chart, {:.1} m above the water",
+            colony.name,
+            spot.x.hypot(spot.z),
+            spot.y - f64::from(water.level_m),
+        );
+        assert!(spot.x.hypot(spot.z) <= COLONY_SEARCH_M + 1.);
+    }
+    assert!(missing.is_empty(), "no shore near {missing:?}");
+}
