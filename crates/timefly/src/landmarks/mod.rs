@@ -19,6 +19,7 @@
 
 pub mod bascules;
 pub mod bridges;
+pub mod locks;
 pub mod moai;
 pub mod models;
 pub mod parts;

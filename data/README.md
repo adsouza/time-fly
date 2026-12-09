@@ -23,7 +23,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
@@ -803,6 +803,26 @@ saved as JSON (the survey script is `grand_canal_survey.py` in the project files
 
 ```sh
 python3 -I packaging/bake_canals.py osm.json relations.json crates/timefly/assets/landmarks/canals.tfc
+```
+
+It also holds the Panama Canal's nine reaches (landmark plan Task 15), from OpenStreetMap
+contributors, queried live on 2026-12-09 through the same mirror: the canal's `waterway=canal`
+centrelines, one lane through each 1914 flight, chained from the Atlantic to the Pacific and cut
+at the Gatun, Pedro Miguel and Miraflores locks and at Gamboa (ways 179053881, 1470097954,
+179053884, 472165626, 837625228, 837625225, 1413388543, 837625226, 179053888, 603141917,
+179053887, 472165620, 179053883, 179053885, 472165609 and 179053882), and the 2016 access
+channels through the Agua Clara and Cocolí locks (ways 516778212 and 516775939). Each reach is
+cut where it meets a lock's footprint in [`landmarks/landmarks.json`](landmarks/landmarks.json),
+from the lower gate to the forebay's end, grown by half the reach's width, so the locks (drawn as
+landmarks) stand between the reaches. Courses are resampled every 10 m, then simplified to 5 m.
+Each reach carries its surveyed pound level (`level_m`: the sea, Gatun Lake's 26 m, Miraflores
+Lake's 16.5 m) in `canals.json`. The 2026-12-09 bake: 9 reaches, 88 km.
+
+`bake_panama.py` replaces the `panama-` reaches in the file and keeps the rest, so run it after
+`bake_canals.py`, with the Overpass answer `panama_survey.py` (project files) writes:
+
+```sh
+python3 -I packaging/bake_panama.py osm.json crates/timefly/assets/landmarks/canals.tfc
 ```
 
 ## Nazca lines

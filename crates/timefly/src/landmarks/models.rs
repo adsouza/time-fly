@@ -209,6 +209,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "bascule_bridge" => super::bascules::bascule_bridge(params, lod),
         "moai_row" => super::moai::moai_row(params, lod),
         "rock_temple" => super::temples::rock_temple(params, lod),
+        "lock_flight" => super::locks::lock_flight(params, lod),
         "liberty" => super::statues::liberty(params, lod),
         "setback_tower" => super::towers::setback_tower(params, lod),
         _ => None,
