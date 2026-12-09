@@ -9,6 +9,7 @@ mod bears;
 mod boughs;
 mod cenozoic;
 pub(crate) mod coat;
+pub(crate) mod colonies;
 mod desert;
 mod drinking;
 mod early;
@@ -39,9 +40,11 @@ use timefly_core::vegetation::{
 pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
+    app.init_resource::<colonies::Colonies>();
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
+            colonies::update.after(PlantTileSystems),
             populate.after(PlantTileSystems),
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),
@@ -766,6 +769,7 @@ fn populate(
     models: Res<Models>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
+    colonies: Res<colonies::Colonies>,
 ) {
     let (Some(view), Some(tiles)) = (view, tiles) else {
         return;
@@ -875,6 +879,37 @@ fn populate(
         if age <= timefly_core::fauna::DODO_MAX_YEARS {
             let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
                 ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
+            // A penguin colony's tile always has its groups.
+            if let Some(spot) = colonies.in_tile(centre, half)
+                && !cleared(spot.x, spot.z)
+            {
+                let kind = modern::BASE + modern::Animal::Penguin as usize;
+                let top = modern::shore_top_m(modern::Animal::Penguin);
+                for (i, &(dx, dz)) in colonies::GROUPS.iter().enumerate() {
+                    let at = if i == 0 {
+                        Some(spot)
+                    } else {
+                        let (x, z) = (spot.x + dx, spot.z + dz);
+                        timefly_core::fauna::colonies::colony_ground(
+                            &view.grid,
+                            &view.settings,
+                            x,
+                            z,
+                            top,
+                        )
+                        .map(|h| DVec3::new(x, f64::from(h), z))
+                    };
+                    let Some(at) = at.filter(|p| (p.xz() - centre).abs().max_element() < half)
+                    else {
+                        continue;
+                    };
+                    let id = seed.wrapping_add(i as u32 * 7919);
+                    let yaw = (id % 628) as f32 * 0.01;
+                    spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., id);
+                    companions(&mut commands, kind, at, yaw, id);
+                }
+                continue;
+            }
             if age <= 21000. {
                 for (model, at, yaw, size) in desert::caravan(&habitat, seed) {
                     spawn(

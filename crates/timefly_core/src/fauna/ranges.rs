@@ -68,6 +68,8 @@ pub struct Tables {
     /// The first matching row gives the choice of animals.
     pub cenozoic: Vec<Rule<Species>>,
     pub penguin: Vec<Area>,
+    /// Real breeding colonies, where a large group always gathers ([`super::colonies`]).
+    pub penguin_colonies: Vec<super::colonies::Colony>,
     pub polar_bear: Vec<Area>,
     pub walrus: Vec<Area>,
     pub bactrian_camel: Vec<Area>,

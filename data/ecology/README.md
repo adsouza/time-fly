@@ -44,6 +44,10 @@ A spot is in a range when any of its boxes holds it.
   the player, as the game already did.
 - `animals.json`, `regions`: named box lists that `modern` and `cenozoic` rows name in
   their `regions` list instead of repeating the boxes.
+- `animals.json`, `penguin_colonies`: real breeding colonies as points, not boxes
+  (`name`, `lat`, `lon`, optional `note`), each inside the `penguin` range. In the last
+  21,000 years a large group always gathers on the nearest shore that suits penguins (within
+  8 km), and the region marks it with black dots that show from altitude.
 - The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
