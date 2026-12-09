@@ -1,0 +1,267 @@
+//! Recorded cities: every city with a population on record, and how many people lived in it in
+//! any year (the dense city fabric's first step). The table is Chandler's (1987) and Modelski's
+//! (2003) as Reba, Reitsma and Seto (2016) digitised them, compiled by the bake
+//! (`timefly-bake cities`, `data/culture/cities/cities.json`).
+//!
+//! - **Between two records** the population runs on a log scale from one figure to the next, or
+//!   straight where one of them is 0 (the city stood empty). Records farther apart than
+//!   [`MAX_GAP_YEARS`] are not joined: each holds for [`HOLD_YEARS`] toward the other, and
+//!   between those the record is silent.
+//! - **Before the first record** the first figure holds for [`HOLD_YEARS`]; **after the last**,
+//!   the last does, except that a city recorded from [`LIVING_FROM_YEAR`] on holds to the
+//!   present (the tables stop at 1975 and 2000; the modern stops take their outlines from GHSL).
+//! - Where the record is silent the city is not a recorded city: the lattice draws whatever
+//!   HYDE's density puts there.
+
+use crate::deep_time::YearsBp;
+use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
+
+/// Records at most this many years apart are joined.
+pub const MAX_GAP_YEARS: f64 = 300.0;
+/// A record stands this many years beyond itself where no other record is near.
+pub const HOLD_YEARS: f64 = 150.0;
+/// A city whose last record is from this year (CE) or later holds to the present.
+pub const LIVING_FROM_YEAR: f64 = 1900.0;
+
+/// One recorded city.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RecordedCity {
+    pub name: String,
+    pub centre: GeoDir,
+    pub lat_deg: f64,
+    pub lon_deg: f64,
+    /// The tables' certainty of its location: 1 sure, 2 likely, 3 approximate.
+    pub certainty: u8,
+    /// Its populations as `(astronomical year, people)`, in year order, each year once.
+    pub pop: Vec<(f64, f64)>,
+}
+
+impl RecordedCity {
+    /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
+    /// silent. A city standing empty is `Some(0.0)`.
+    pub fn people_in(&self, year: f64) -> Option<f64> {
+        let pop = &self.pop;
+        let (first, last) = (pop.first()?, pop.last()?);
+        if year < first.0 {
+            return (first.0 - year <= HOLD_YEARS).then_some(first.1);
+        }
+        if year >= last.0 {
+            let living = last.0 >= LIVING_FROM_YEAR;
+            return (living || year - last.0 <= HOLD_YEARS).then_some(last.1);
+        }
+        let i = pop.partition_point(|&(y, _)| y <= year) - 1;
+        let ((y0, p0), (y1, p1)) = (pop[i], pop[i + 1]);
+        if year == y0 {
+            return Some(p0);
+        }
+        if y1 - y0 > MAX_GAP_YEARS {
+            return if year - y0 <= HOLD_YEARS {
+                Some(p0)
+            } else if y1 - year <= HOLD_YEARS {
+                Some(p1)
+            } else {
+                None
+            };
+        }
+        let t = (year - y0) / (y1 - y0);
+        Some(if p0 > 0.0 && p1 > 0.0 {
+            (p0.ln() + t * (p1.ln() - p0.ln())).exp()
+        } else {
+            p0 + t * (p1 - p0)
+        })
+    }
+
+    /// How many people lived in it at `age`.
+    pub fn people_at(&self, age: YearsBp) -> Option<f64> {
+        self.people_in(age.calendar_year())
+    }
+}
+
+/// Why a city table was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CitiesError {
+    Malformed(String),
+    City(String, &'static str),
+}
+
+/// Parses a compiled city table: `{ "cities": [{ "name", "lat", "lon", "certainty", "pop":
+/// [[year, people], ...] }] }`. Every city needs coordinates in range and at least one figure,
+/// none negative, its years rising.
+pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
+    let bad = |what: &str| CitiesError::Malformed(what.to_string());
+    let value: serde_json::Value =
+        serde_json::from_str(text).map_err(|e| CitiesError::Malformed(e.to_string()))?;
+    let mut out = Vec::new();
+    for c in value["cities"].as_array().ok_or_else(|| bad("cities"))? {
+        let name = c["name"].as_str().ok_or_else(|| bad("name"))?.to_string();
+        let refuse = |why: &'static str| CitiesError::City(name.clone(), why);
+        let lat = c["lat"].as_f64().ok_or_else(|| refuse("latitude"))?;
+        let lon = c["lon"].as_f64().ok_or_else(|| refuse("longitude"))?;
+        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            return Err(refuse("coordinates out of range"));
+        }
+        let certainty = c["certainty"].as_u64().unwrap_or(1).clamp(1, 3) as u8;
+        let mut pop: Vec<(f64, f64)> = Vec::new();
+        for p in c["pop"].as_array().ok_or_else(|| refuse("pop"))? {
+            let (Some(year), Some(people)) = (p[0].as_f64(), p[1].as_f64()) else {
+                return Err(refuse("a figure"));
+            };
+            if people < 0.0 || !people.is_finite() {
+                return Err(refuse("a negative figure"));
+            }
+            if pop.last().is_some_and(|&(y, _)| y >= year) {
+                return Err(refuse("years out of order"));
+            }
+            pop.push((year, people));
+        }
+        if pop.is_empty() {
+            return Err(refuse("no figure"));
+        }
+        out.push(RecordedCity {
+            centre: latlon_to_geo(lat, lon),
+            lat_deg: lat,
+            lon_deg: lon,
+            certainty,
+            pop,
+            name,
+        });
+    }
+    Ok(out)
+}
+
+/// The compiled-in recorded cities (`data/culture/cities/cities.json`), parsed once.
+pub fn shipped_cities() -> &'static [RecordedCity] {
+    static DATA: std::sync::OnceLock<Vec<RecordedCity>> = std::sync::OnceLock::new();
+    DATA.get_or_init(|| {
+        cities_from_json(include_str!("../../../../data/culture/cities/cities.json"))
+            .expect("the shipped city table")
+    })
+}
+
+/// The recorded cities of at least `min_people` at `age` whose centre lies within `radius_m`
+/// of `dir` along the ground, with their people, nearest first.
+pub fn cities_near(
+    cities: &[RecordedCity],
+    dir: GeoDir,
+    radius_m: f64,
+    age: YearsBp,
+    min_people: f64,
+) -> Vec<(&RecordedCity, f64)> {
+    let mut near: Vec<(&RecordedCity, f64, f64)> = cities
+        .iter()
+        .filter_map(|c| {
+            let angle = c.centre.0.dot(dir.0).clamp(-1.0, 1.0).acos();
+            let d = angle * EARTH_RADIUS_KM * 1_000.0;
+            if d > radius_m {
+                return None;
+            }
+            let people = c.people_at(age)?;
+            (people >= min_people).then_some((c, people, d))
+        })
+        .collect();
+    near.sort_by(|a, b| a.2.total_cmp(&b.2));
+    near.into_iter().map(|(c, p, _)| (c, p)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn city(pop: &[(f64, f64)]) -> RecordedCity {
+        RecordedCity {
+            name: "Test".into(),
+            centre: latlon_to_geo(0.0, 0.0),
+            lat_deg: 0.0,
+            lon_deg: 0.0,
+            certainty: 1,
+            pop: pop.to_vec(),
+        }
+    }
+
+    #[test]
+    fn neighbouring_records_join_on_a_log_scale() {
+        let c = city(&[(1700.0, 100_000.0), (1800.0, 400_000.0)]);
+        assert_eq!(c.people_in(1700.0), Some(100_000.0));
+        let mid = c.people_in(1750.0).unwrap();
+        assert!((mid - 200_000.0).abs() < 1.0, "{mid}");
+        assert_eq!(c.people_in(1800.0), Some(400_000.0));
+    }
+
+    #[test]
+    fn an_empty_city_joins_straight() {
+        let c = city(&[(1200.0, 100_000.0), (1300.0, 0.0), (1400.0, 50_000.0)]);
+        assert_eq!(c.people_in(1250.0), Some(50_000.0));
+        assert_eq!(c.people_in(1300.0), Some(0.0));
+        assert_eq!(c.people_in(1350.0), Some(25_000.0));
+    }
+
+    #[test]
+    fn far_apart_records_each_hold_then_the_record_is_silent() {
+        let c = city(&[(-100.0, 30_000.0), (1200.0, 40_000.0)]);
+        assert_eq!(c.people_in(0.0), Some(30_000.0));
+        assert_eq!(c.people_in(600.0), None);
+        assert_eq!(c.people_in(1100.0), Some(40_000.0));
+    }
+
+    #[test]
+    fn a_city_holds_a_while_before_and_after_its_record() {
+        let ancient = city(&[(-1700.0, 60_000.0), (-300.0, 100_000.0)]);
+        assert_eq!(ancient.people_in(-1800.0), Some(60_000.0));
+        assert_eq!(ancient.people_in(-2000.0), None);
+        assert_eq!(ancient.people_in(-200.0), Some(100_000.0));
+        assert_eq!(ancient.people_in(0.0), None);
+        let living = city(&[(1900.0, 50_000.0)]);
+        assert_eq!(living.people_in(2026.0), Some(50_000.0));
+    }
+
+    #[test]
+    fn bad_tables_are_refused_by_city() {
+        let one = |body: &str| cities_from_json(&format!("{{\"cities\": [{body}]}}"));
+        assert!(matches!(
+            one(r#"{"name":"A","lat":91,"lon":0,"pop":[[1,1]]}"#),
+            Err(CitiesError::City(_, "coordinates out of range"))
+        ));
+        assert!(matches!(
+            one(r#"{"name":"A","lat":1,"lon":0,"pop":[]}"#),
+            Err(CitiesError::City(_, "no figure"))
+        ));
+        assert!(matches!(
+            one(r#"{"name":"A","lat":1,"lon":0,"pop":[[5,1],[1,1]]}"#),
+            Err(CitiesError::City(_, "years out of order"))
+        ));
+        assert!(matches!(
+            one(r#"{"name":"A","lat":1,"lon":0,"pop":[[5,-1]]}"#),
+            Err(CitiesError::City(_, "a negative figure"))
+        ));
+    }
+
+    #[test]
+    fn the_shipped_table_has_london_and_beijing_in_1776() {
+        let all = shipped_cities();
+        assert!(all.len() > 1_500);
+        let at = |name: &str, lon_min: f64| {
+            all.iter()
+                .find(|c| c.name == name && c.lon_deg > lon_min)
+                .and_then(|c| c.people_at(YearsBp::of_year(1776)))
+                .unwrap()
+        };
+        let london = at("London", -10.0);
+        let beijing = at("Beijing", 100.0);
+        assert!((700_000.0..800_000.0).contains(&london), "{london}");
+        assert!((900_000.0..1_100_000.0).contains(&beijing), "{beijing}");
+    }
+
+    #[test]
+    fn big_cities_are_found_round_london_in_1776() {
+        let london = latlon_to_geo(51.51, -0.12);
+        let near = cities_near(
+            shipped_cities(),
+            london,
+            50_000.0,
+            YearsBp::of_year(1776),
+            20_000.0,
+        );
+        assert_eq!(near.first().map(|(c, _)| c.name.as_str()), Some("London"));
+        assert!(near.iter().all(|(c, _)| c.name != "Paris"));
+    }
+}

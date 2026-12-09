@@ -27,13 +27,14 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
 | Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
+| Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
 
 `data/sources.json` lists every raw file the bake reads, with its URL, path under `data/raw/`,
 SHA-256, size in bytes and licence: the PaleoDEM archive, the two plate-model archives, the 27
-ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes, rivers, land polygons and 1:50m country and province borders (38 files). The URLs and checksums are
+ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes, rivers, land polygons and 1:50m country and province borders, and the three recorded-city tables (41 files). The URLs and checksums are
 the ones in the tables below (`tools/bake/tests/test_fetch.py` checks that they agree). The
 PaleoDEM report PDF is reference reading for the age table, not a bake input, so it is not
 listed and CI never downloads it.
@@ -597,6 +598,31 @@ region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It 
 bounding cap reaches 90° and a table over 180,000 bytes. The committed
 `data/culture/regions.json` has 51 regions, 383 polygons and 11,151 vertices in 171,641 bytes; a
 fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
+
+## Recorded cities: Reba, Reitsma and Seto (2016)
+
+| File | Size (bytes) | SHA-256 |
+|---|---|---|
+| `data/raw/cities/chandlerV2.csv` | 1,416,656 | `5b8df64e46988b216988eef18b46ebc2cba57ecc1adc8a5c2e1e6d5b78068031` |
+| `data/raw/cities/modelskiAncientV2.csv` | 16,764 | `71beafaacbdeb8d8fc156951521e9a14e20d6704b0d77be5528511c52fad3e1d` |
+| `data/raw/cities/modelskiModernV2.csv` | 15,054 | `927ee6a9122be6aded1a2f71ff5bb6f36312aae6a778574af47f4e8c65265726` |
+
+Reba, M., Reitsma, F. and Seto, K. C. (2016), *Spatializing 6,000 years of global urbanization
+from 3700 BC to AD 2000*, Scientific Data 3:160034, doi:10.1038/sdata.2016.34, digitise the
+city population tables of Chandler (1987, *Four Thousand Years of Urban Growth*) and Modelski
+(2003, *World Cities: −3000 to 2000*) with a point for each city. The V2 files come from figshare,
+URLs `https://ndownloader.figshare.com/files/5407640` (Chandler),
+`https://ndownloader.figshare.com/files/5356132` (Modelski ancient) and
+`https://ndownloader.figshare.com/files/5407637` (Modelski modern); the same data is archived at
+NASA SEDAC (doi:10.7927/H4ZG6QBX), openly shared with citation.
+
+`cd tools/bake && uv run timefly-bake cities --raw ../../data/raw/cities --out
+../../data/culture/cities/cities.json` (`timefly_bake.cities`) reads the three Latin-1 tables,
+joins rows of different tables that name the same city within 15 km (or lie within 1 km), keeps
+Chandler's figure where two tables give the same year, and writes one city per line with its
+populations as `[year, people]` pairs (astronomical years: 1 BCE is 0; 0 people where the city
+stood empty). The committed table holds 1,723 cities and 10,258 figures; the core compiles it in
+(`settlement::recorded`). The game's dense city fabric sizes each city from it.
 
 ## Human arrival
 

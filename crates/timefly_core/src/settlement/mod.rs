@@ -34,6 +34,7 @@ pub mod farms;
 pub mod field;
 pub mod layout;
 pub mod params;
+pub mod recorded;
 pub mod sites;
 pub mod skyline;
 pub mod styles;
