@@ -171,30 +171,43 @@ fn bad_parameters_build_nothing() {
 }
 
 #[test]
-fn rushmore_s_crag_sits_on_a_sloping_apron_down_to_the_drawn_ground() {
+fn rushmore_s_mountain_rises_from_forest_to_a_carved_escarpment() {
     let p = stage("mount-rushmore", 1941);
     let crag = Crag::from_params(&p).unwrap();
-    let mass = crag.mass;
-    assert!(mass.apron > 0.0 && mass.skirt > 0.0);
+    let ms = crag.massif;
+    let f = crag.facing;
     let m = summit_heads(&p, Lod::Mid).unwrap();
     within_footprint("mount-rushmore", &m);
-    let pts: Vec<Vec3> = m.triangles().flatten().collect();
-    // The apron's foot reaches out past the crag's ends at the skirt's depth.
-    let out = mass.size.x / 2.0 + mass.apron;
+    // Forest low down, fresh-cut granite on the face, weathered granite on the crags.
+    let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+    for c in [PINES, SCRUB, GRANITE, CUT_GRANITE] {
+        assert!(colours.contains(&c), "{c:?}");
+    }
+    // The foot meets the drawn ground under the base all round; the summit stands over the
+    // heads.
+    let (lo, hi) = m
+        .triangles()
+        .flatten()
+        .fold((f32::MAX, f32::MIN), |(a, b), q| (a.min(q.y), b.max(q.y)));
+    assert!((lo + ms.skirt).abs() < 0.5, "{lo}");
     assert!(
-        pts.iter()
-            .any(|q| (q.x.abs() - out).abs() < 0.5 && (q.y + mass.skirt).abs() < 0.5)
+        hi > crag
+            .heads
+            .iter()
+            .map(|h| h.chin + h.size)
+            .fold(0.0, f32::max)
     );
-    // No sheer wall: nothing below the base within the crag's own outline but the footings
-    // of the face.
-    let half = mass.size.x / 2.0;
-    assert!(!pts.iter().any(|q| q.x.abs() < half - 1.0
-        && q.z * crag.facing < -1.0
-        && q.z * crag.facing > -mass.size.z + 1.0
-        && q.y < -1.0));
-    // Halfway down the apron's slope in front of the face, the fly meets a collider under
-    // the surface but not far above it.
-    let z = mass.apron / 2.0 * crag.facing;
-    assert!(hits(&m, Vec3::new(0.0, -mass.skirt * 0.6, z)));
-    assert!(!hits(&m, Vec3::new(0.0, -mass.skirt * 0.2, z)));
+    // The escarpment leans back: halfway up it stands behind its foot, and the rock behind
+    // it stops the fly while the air in front of it doesn't.
+    let x = crag.heads[1].x + 30.0;
+    assert!(ms.face_z(x, 50.0) < -5.0);
+    assert!(hits(&m, Vec3::new(x, 50.0, (ms.face_z(x, 50.0) - 6.0) * f)));
+    assert!(!hits(
+        &m,
+        Vec3::new(x, 50.0, (ms.face_z(x, 50.0) + 12.0) * f)
+    ));
+    assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
+    // Beyond the carving the escarpment bends back and the mountain falls away at the ends.
+    assert!(ms.bend(ms.face_half + 100.0) > 30.0);
+    assert!(ms.height(ms.half * 0.95, 0.0) < 0.0);
 }
