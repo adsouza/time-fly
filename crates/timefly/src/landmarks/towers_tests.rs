@@ -196,6 +196,17 @@ fn the_memorial_pools_lie_flat_in_the_towers_footprints() {
     let towers = setback_tower(&wtc(1), Lod::Mid).unwrap();
     let colours: Vec<[u8; 3]> = pools.meshes().into_iter().map(|(c, _)| c).collect();
     assert_eq!(colours, vec![BLACK_GRANITE, POOL_WATER, POOL_VOID]);
+    // The water and the void lie over the pad's ground, which stands EMBED_M over the base.
+    for (c, mesh) in pools.meshes() {
+        if c == POOL_WATER || c == POOL_VOID {
+            let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+            else {
+                panic!("no positions");
+            };
+            assert!(p.iter().all(|v| v[1] > PAD_SINK_M + 0.2), "{c:?}");
+        }
+    }
     // Each pool sits inside a tower's collider, as the pools keep the footprints.
     for c in pools.colliders.iter() {
         assert!(towers.colliders.iter().any(|t| {

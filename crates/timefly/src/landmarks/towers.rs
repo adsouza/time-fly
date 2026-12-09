@@ -38,10 +38,16 @@ const BLACK_GRANITE: [u8; 3] = [46, 46, 50];
 const POOL_WATER: [u8; 3] = [60, 78, 92];
 const POOL_VOID: [u8; 3] = [16, 18, 20];
 
-/// A memorial pool's granite parapet: its width and height (m).
-const POOL_RIM_M: (f32, f32) = (1.5, 0.9);
-/// The pool's water and its void sit this far (m) over the ground, clear of it.
-const POOL_WATER_M: f32 = 0.08;
+/// The model's base lies this far (m) under its pad's ground (the shell's seat sinks it), so
+/// flat things on the ground are lifted by it.
+const PAD_SINK_M: f32 = super::EMBED_M as f32;
+/// A memorial pool's granite parapet: its width and its height (m) over the model's base
+/// (0.9 m over the plaza).
+const POOL_RIM_M: (f32, f32) = (1.5, PAD_SINK_M + 0.9);
+/// The pool's water sits this far (m) over the model's base, clear of the pad's ground even
+/// where the grid's slopes leave it a little high, and the void a little over the water.
+const POOL_WATER_M: f32 = PAD_SINK_M + 0.25;
+const POOL_VOID_M: f32 = POOL_WATER_M + 0.07;
 
 /// How far (m) the window columns stand proud of a face, so they never fight it.
 const WINDOW_PROUD_M: f32 = 0.08;
@@ -281,7 +287,7 @@ fn pool(m: &mut Model, &[x, z, side, void]: &[f32; 4]) {
         face(b, &square(x, z, y, 2.0 * half, 0.0), Vec3::Y);
     };
     flat(m.part(POOL_WATER), inner, POOL_WATER_M);
-    flat(m.part(POOL_VOID), void / 2.0, 2.0 * POOL_WATER_M);
+    flat(m.part(POOL_VOID), void / 2.0, POOL_VOID_M);
 }
 
 /// A box's four walls, open at the top and the bottom.
