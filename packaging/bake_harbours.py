@@ -23,8 +23,11 @@ Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an isl
 out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
 speckle the land with the sea's colour where one does. Water from there up to DRAWN_WIDTH_M
 wide (the Thames through London, 250 to 300 m) is widened toward it about its middle, by at most
-WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. CACHE_DIR, if given, keeps each box's
-Overture features between runs.
+WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. A
+box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
+90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
+string of round pools over the islands. CACHE_DIR, if given, keeps each box's Overture features
+between runs.
 
 Layout of `harbours.bin` (little-endian), read by `timefly_core::hydrology::coastmask`:
 b"TFH1", u32 box count, then per box: u8 id length, the id (UTF-8), f64 west and south
@@ -159,14 +162,18 @@ def features_for(box_id, release, w, s, e, n, cache):
     return got
 
 
-def open_narrow(wet, dx, dy):
-    """Leave out water, then land, narrower than MIN_WIDTH_M."""
-    rx, ry = MIN_WIDTH_M / 2 / dx, MIN_WIDTH_M / 2 / dy
+def disk(width_m, dx, dy):
+    rx, ry = width_m / 2 / dx, width_m / 2 / dy
     kx, ky = math.ceil(rx), math.ceil(ry)
     yy, xx = np.mgrid[-ky : ky + 1, -kx : kx + 1]
-    disk = (xx / rx) ** 2 + (yy / ry) ** 2 <= 1.0
-    wet = ndimage.binary_opening(wet, structure=disk)
-    return ~ndimage.binary_opening(~wet, structure=disk)
+    return (xx / rx) ** 2 + (yy / ry) ** 2 <= 1.0
+
+
+def open_narrow(wet, dx, dy, water_m=MIN_WIDTH_M):
+    """Leave out water narrower than `water_m` (MIN_WIDTH_M unless the box says), then land
+    narrower than MIN_WIDTH_M."""
+    wet = ndimage.binary_opening(wet, structure=disk(water_m, dx, dy))
+    return ~ndimage.binary_opening(~wet, structure=disk(MIN_WIDTH_M, dx, dy))
 
 
 def widen_narrow(wet, dx, dy):
@@ -210,7 +217,7 @@ def bake_box(box, release, cell, cache=None):
     lat = math.radians((s + n) / 2)
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(lat)
-    wet = widen_narrow(open_narrow(wet, dx, dy), dx, dy)
+    wet = widen_narrow(open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M)), dx, dy)
     to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

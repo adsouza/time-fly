@@ -42,6 +42,23 @@ fn the_shipped_table_dates_every_reach() {
     assert_eq!(t.reach("li").unwrap().0.name, "Grand Canal");
 }
 
+/// Venice's Grand Canal is a still canal at sea level: the region's texels can't hold a channel
+/// 30 to 90 m wide, which the harbour bake leaves out (2026-12-09: a string of round pools over
+/// the islands at 1526). Its course is checked with the shipped courses (the shell's
+/// `region::canals`).
+#[test]
+fn venices_grand_canal_runs_at_sea_level() {
+    let t = table();
+    let (canal, reach) = t
+        .reach("venice-canal-grande")
+        .expect("Venice's Grand Canal");
+    assert_eq!(canal.id, "venice-canals");
+    assert_eq!(reach.level_m, Some(0.0));
+    let look = look_at(reach, 1526).expect("standing in 1526");
+    assert_eq!(look.state, State::Water);
+    assert_eq!(look.width_m, 50.0);
+}
+
 #[test]
 fn reaches_stand_wear_and_go_by_their_stages() {
     let reach = |id| table().reach(id).unwrap().1;

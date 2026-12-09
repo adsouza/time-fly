@@ -601,6 +601,11 @@ mod harbour_tests {
             ("the Tower of London", 51.5081, -0.0759),
             ("Sultanahmet, Istanbul", 41.0055, 28.9770),
             ("Venice's San Marco", 45.4340, 12.3390),
+            // Venice's canals are drawn as canals at their true width
+            // (`landmarks::canals`), not in the shore: the region's texels fell on the
+            // widened Grand Canal only here and there, a string of round pools (2026-12-09).
+            ("the Grand Canal at the Rialto", 45.4381, 12.3359),
+            ("the Grand Canal at Ca' Foscari", 45.4345, 12.3265),
         ];
         for (name, lat, lon) in land {
             assert!(

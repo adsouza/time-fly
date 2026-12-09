@@ -427,7 +427,9 @@ Water is OSM's sea outside the coastline's land and every river, canal, dock or 
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
 in Natural Earth's land. Water and land narrower than 60 m are left out, and channels narrower
 than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
-unbroken. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
+narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
+([Canal courses](#canal-courses)) instead of a string of round pools over the islands. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
 
@@ -436,7 +438,8 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 ```
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
-over HTTPS). The 441,258-byte output had SHA-256 `3a423a0c76b16233a1268a9a33e73340fd5a1adf0c31eba21b6d4d7b2a449751`.
+over HTTPS). The 419,178-byte output had SHA-256 `a0f367421fb2c2667ee925e86c48e52c586dd2d751d586fb8dd76e169a4fa602`
+(2026-12-09, with Venice's `min_water_m`; the other boxes are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
 
@@ -941,6 +944,18 @@ Lake's 16.5 m) in `canals.json`. The 2026-12-09 bake: 9 reaches, 88 km.
 
 ```sh
 python3 -I packaging/bake_panama.py osm.json crates/timefly/assets/landmarks/canals.tfc
+```
+
+It also holds Venice's Grand Canal (`venice-canal-grande`): OpenStreetMap contributors' centreline
+of the Canal Grande (`waterway=canal`), read from the [Overture Maps](https://overturemaps.org)
+base theme (release 2026-11-18.0, `type=water` lines of class `canal` so named in the historic
+city), chained from the Bacino di San Marco to Santa Chiara, resampled every 10 m and simplified
+to 5 m: 36 points, 4.3 km (2026-12-09). It is a still canal at sea level (`level_m` 0), 50 m
+wide; the harbour bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
+the `venice-` reaches and keeps the rest:
+
+```sh
+uv run --script packaging/bake_venice.py crates/timefly/assets/landmarks/canals.tfc
 ```
 
 ## Nazca lines

@@ -29,4 +29,34 @@ mod tests {
         }
         assert_eq!(c.courses().len(), table().reaches().count());
     }
+
+    /// Venice's Grand Canal runs its surveyed 4.3 km from the Bacino di San Marco round the
+    /// Rialto, past the railway station to Santa Chiara.
+    #[test]
+    fn venices_grand_canal_follows_its_survey() {
+        let course = courses()
+            .get("venice-canal-grande")
+            .expect("a baked course");
+        let metres = |a: [f64; 2], b: [f64; 2]| {
+            let east = a[0].to_radians().cos() * 111_320.0;
+            ((b[1] - a[1]) * east).hypot((b[0] - a[0]) * 110_574.0)
+        };
+        let km: f64 = course
+            .points
+            .windows(2)
+            .map(|w| metres(w[0], w[1]))
+            .sum::<f64>()
+            / 1e3;
+        assert!((4.0..4.6).contains(&km), "{km} km");
+        let (first, last) = (course.points[0], course.points[course.points.len() - 1]);
+        assert!(metres(first, [45.4320, 12.3390]) < 400.0, "{first:?}");
+        assert!(metres(last, [45.4420, 12.3155]) < 400.0, "{last:?}");
+        // Under the Rialto bridge.
+        assert!(
+            course
+                .points
+                .iter()
+                .any(|&p| metres(p, [45.4381, 12.3359]) < 80.0)
+        );
+    }
 }
