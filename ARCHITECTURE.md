@@ -77,7 +77,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   leaked statics. A few memos may: each keeps answers that are pure functions of their key, so
   the cache never changes a result, and each is listed with its reason in `MEMOS` in
   `tools/dev/check-architecture.py` (the era's `EraMemo` and inlet bits, the coarse field's
-  support nodes, the settlement style and kit cells). Region generation keeps the era's fine
+  support nodes, the settlement style and kit cells, the cities' footprints per region). Region generation keeps the era's fine
   heights in the era's `EraMemo`, so hydrology holds them without importing generation.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
   which updates the age and emits one `TimeChanged` in the same system call. Likewise every

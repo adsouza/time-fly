@@ -42,7 +42,9 @@
 //   parcels lose the painted canopy, as they lose their trees, and wild ones keep enough that
 //   the canopy is thinned by the clearing share overall. Cropland is tilled
 //   soil, young crops or ripe crops in rows; pasture is short grass. Unknown land use (255)
-//   changes nothing.
+//   changes nothing. Built-over ground (the built share: a recorded city's footprint, or
+//   HYDE's modern towns) is painted as a roofscape (`town_at`): blocks of houses between lanes,
+//   main streets between quarters, fading to their mean colour from afar.
 
 import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
@@ -173,6 +175,28 @@ const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
 const RIPE_CROP: vec3<f32> = vec3<f32>(0.34, 0.28, 0.12);
 const PASTURE: vec3<f32> = vec3<f32>(0.18, 0.23, 0.085);
 const TRACK: vec3<f32> = vec3<f32>(0.25, 0.21, 0.15);
+// A city's roofscape seen from above (city fabric, far band): fired tile, slate or grey tile,
+// and brown thatch or shingle, by each house's hash; the streets between them packed earth or
+// worn stone.
+const ROOF_TILE: vec3<f32> = vec3<f32>(0.30, 0.13, 0.08);
+const ROOF_SLATE: vec3<f32> = vec3<f32>(0.17, 0.17, 0.19);
+const ROOF_BROWN: vec3<f32> = vec3<f32>(0.23, 0.17, 0.11);
+const STREET: vec3<f32> = vec3<f32>(0.31, 0.29, 0.25);
+// How far a street's colour shows over the roofs at full width.
+const TOWN_STREET_STRENGTH: f32 = 0.75;
+// The yards and gardens behind the houses, down the middle of a block.
+const YARD: vec3<f32> = vec3<f32>(0.17, 0.19, 0.09);
+const TOWN_YARD_M: f32 = 6.0;
+// A street block's long and short sides (m), the streets' width and a house's frontage (m), and
+// the districts (m) whose blocks share a heading.
+const TOWN_BLOCK_M: vec2<f32> = vec2<f32>(90.0, 56.0);
+const TOWN_STREET_M: f32 = 6.0;
+const TOWN_HOUSE_M: f32 = 8.0;
+const TOWN_DISTRICT_M: f32 = 650.0;
+// The main streets along the districts' edges (m).
+const TOWN_MAIN_STREET_M: f32 = 14.0;
+// The built share at which the roofscape begins and is whole.
+const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
@@ -741,6 +765,101 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
         }
     }
     return cover;
+}
+
+// The roofscape of built-over ground at xz (city fabric, far band; the land use's built share,
+// which a city's footprint raises and HYDE gives for the modern towns): blocks of houses
+// between streets, each district's blocks turned their own way, each house's roof its own
+// colour, its ridge darker. As the pixel footprint outgrows the houses and then the streets,
+// the colour fades to their mean, so a city reads from the air without sparkle. Returns the
+// colour and its weight.
+fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
+    let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
+    let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
+    if weight <= 0.0 {
+        return vec4<f32>(0.0);
+    }
+    // Quarters differ a little in tone, so the mass of roofs isn't one flat sheet from afar.
+    let quarter = 1.0 + 0.14 * brush(xz, 900.0, 0x70a7u);
+    let mean_roof = 0.4 * ROOF_TILE + 0.3 * ROOF_SLATE + 0.3 * ROOF_BROWN;
+    let street_share = TOWN_STREET_M * (TOWN_BLOCK_M.x + TOWN_BLOCK_M.y)
+        / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
+    let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
+    let mean = mix(mix(mean_roof, YARD, yard_share), STREET, street_share) * quarter;
+    let warp = 140.0 * vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u))
+        + 35.0 * vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu));
+    let p = xz + warp;
+    // The main streets: along most of the districts' edges, wide enough to read from high up;
+    // an edge's stretch is left out now and then, so they don't close into a grid.
+    let district = vec2<i32>(floor(p / TOWN_DISTRICT_M));
+    let dp = fract(p / TOWN_DISTRICT_M) * TOWN_DISTRICT_M;
+    let to_x = min(dp.x, TOWN_DISTRICT_M - dp.x);
+    let to_z = min(dp.y, TOWN_DISTRICT_M - dp.y);
+    let keep_x = select(0.0, 1.0, unit_hash(district + vec2<i32>(select(0, 1, dp.x > 0.5 * TOWN_DISTRICT_M), 0), 0x70adu) < 0.7);
+    let keep_z = select(0.0, 1.0, unit_hash(district + vec2<i32>(0, select(0, 1, dp.y > 0.5 * TOWN_DISTRICT_M)), 0x70aeu) < 0.7);
+    let main = max(
+        aa_line(to_x, TOWN_MAIN_STREET_M, footprint) * keep_x,
+        aa_line(to_z, TOWN_MAIN_STREET_M, footprint) * keep_z,
+    ) * TOWN_STREET_STRENGTH;
+    let blocks_seen = octave_weight(footprint, TOWN_BLOCK_M.y);
+    if blocks_seen <= 0.0 {
+        return vec4<f32>(mix(mean, STREET, main), weight);
+    }
+    let angle = (unit_hash(district, 0x70a4u) - 0.5) * 1.2;
+    let axis = vec2<f32>(cos(angle), sin(angle));
+    let q = vec2<f32>(dot(p, axis), dot(p, vec2<f32>(-axis.y, axis.x)));
+    // Rows of blocks, each row's blocks their own length and set off from the next row's, so
+    // the cross lanes jog instead of running straight through.
+    let row = i32(floor(q.y / TOWN_BLOCK_M.y));
+    let row_key = vec2<i32>(row, district.x * 977 + district.y);
+    let block_len = TOWN_BLOCK_M.x * (0.6 + 0.8 * unit_hash(row_key, 0x70afu));
+    let shift = block_len * unit_hash(row_key, 0x70b0u);
+    let size = vec2<f32>(block_len, TOWN_BLOCK_M.y);
+    let bq = vec2<f32>((q.x + shift) / block_len, q.y / TOWN_BLOCK_M.y);
+    let block = vec2<i32>(floor(bq)) + vec2<i32>(0, district.x * 7919 + district.y * 104729);
+    let f = fract(bq) * size;
+    let lane = TOWN_STREET_M * (0.6 + 0.6 * unit_hash(row_key, 0x70b1u));
+    let to_street = min(min(f.x, size.x - f.x), min(f.y, size.y - f.y));
+    let street = aa_line(to_street, lane, footprint) * TOWN_STREET_STRENGTH;
+    // Each block's roofs lean to one material (a row rebuilt at once, a parish of slate), so
+    // blocks read apart before their houses do.
+    let bh = unit_hash(block, 0x70a9u);
+    let block_roof = mix(
+        select(select(ROOF_BROWN, ROOF_SLATE, bh < 0.7), ROOF_TILE, bh < 0.4),
+        mean_roof,
+        0.45,
+    ) * (0.88 + 0.22 * unit_hash(block, 0x70aau)) * quarter;
+    let garden = select(0.0, 1.0, unit_hash(block, 0x70a8u) < 0.7);
+    var block_mean = mix(mix(block_roof, mean_roof * quarter, 0.35), YARD * quarter, yard_share * garden);
+    // Two rows of houses back to back along the block's long sides.
+    let back = select(0, 1, f.y > 0.5 * TOWN_BLOCK_M.y);
+    let house = vec2<i32>(i32(floor(f.x / TOWN_HOUSE_M)), back);
+    let h = unit_hash(block * 64 + house, 0x70a5u);
+    var roof = select(select(ROOF_BROWN, ROOF_SLATE, h < 0.75), ROOF_TILE, h < 0.5);
+    roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * unit_hash(block * 64 + house, 0x70a6u)) * quarter;
+    // Each row's ridge runs along the middle of its houses; the roof's two slopes catch the
+    // light differently, which reads before the ridge line does.
+    let row_mid = select(0.25, 0.75, back == 1) * TOWN_BLOCK_M.y;
+    let ridge = 1.0 - smoothstep(0.3, 1.2, abs(f.y - row_mid));
+    roof *= 1.0 - 0.25 * ridge * octave_weight(footprint, 2.0);
+    let slope_side = select(0.9, 1.06, f.y > row_mid);
+    block_mean *= mix(1.0, slope_side, octave_weight(footprint, 0.25 * TOWN_BLOCK_M.y));
+    roof *= slope_side;
+    let yard = aa_line(abs(f.y - 0.5 * TOWN_BLOCK_M.y), TOWN_YARD_M, footprint) * garden;
+    roof = mix(roof, YARD * quarter, yard);
+    let houses_seen = octave_weight(footprint, TOWN_HOUSE_M);
+    var colour = mix(block_mean, roof, houses_seen);
+    colour = mix(mean, colour, blocks_seen);
+    colour = mix(colour, STREET, max(street * blocks_seen, main));
+    return vec4<f32>(colour, weight);
+}
+
+// How much of a pixel `footprint` metres across, `dist` metres from the centre line of a line
+// `width` metres wide, the line covers: its full colour where the pixel is smaller than the
+// line, thinned in proportion beyond, so a street reads from afar without shimmering.
+fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
+    let w = max(width, footprint);
+    return (width / w) * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist));
 }
 
 // The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
@@ -1423,6 +1542,12 @@ fn paint(
         let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
         let green = mix(surf.ground, PASTURE, 0.7);
         c = mix(c, green, settled * grassy * FIELD_STRENGTH);
+    }
+    // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
+    // clearings, whose houses stand there themselves.
+    if lu.z > TOWN_BUILT.x - 0.12 {
+        let town = town_at(xz, lu.z, footprint);
+        c = mix(c, town.rgb, town.a * (1.0 - settled) * sea_margin);
     }
 
     c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin * (1.0 - district.open));

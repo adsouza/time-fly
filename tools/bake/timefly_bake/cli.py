@@ -472,7 +472,8 @@ def main(argv=None) -> int:
     ``timefly-bake regions ...`` the culture regions' outlines, ``timefly-bake arrival ...`` the
     human arrival table, ``timefly-bake landuse ...`` the HYDE land-use grids,
     ``timefly-bake landuse-kk09 ...`` their KK09 clearing floor,
-    ``timefly-bake sites ...`` a documented site table; anything else bakes the globe set."""
+    ``timefly-bake sites ...`` a documented site table, ``timefly-bake cities ...`` the recorded
+    cities' populations by year; anything else bakes the globe set."""
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "tiles":
         from timefly_bake import tile_bake
@@ -512,6 +513,10 @@ def main(argv=None) -> int:
         from timefly_bake import sites
 
         return sites.main(argv[1:])
+    if argv and argv[0] == "cities":
+        from timefly_bake import cities
+
+        return cities.main(argv[1:])
     if argv and argv[0] == "rivers-today":
         from timefly_bake import rivers_today
 

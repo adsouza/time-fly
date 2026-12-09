@@ -206,6 +206,9 @@ pub const METRO_FROM: f64 = 56.0;
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
+/// - **Wards** in China from the Song (960) until the modern blocks: the chronology's China column
+///   ends with the Song, but Yuan Dadu, Ming and Qing Beijing, Xi'an and the provincial capitals
+///   kept the walled, compass-square plan with the palace or yamen to the north.
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("frangistan", METRO_FROM, true, Style::Metro),
     ("north-america", METRO_FROM, true, Style::Metro),
@@ -295,6 +298,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("maghreb", 1356.0, false, Style::Medina),
     ("central-asia", 1314.0, false, Style::Medina),
     ("anatolia", 955.0, false, Style::Medina),
+    ("china", 1066.0, false, Style::Wards),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
