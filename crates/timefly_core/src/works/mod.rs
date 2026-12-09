@@ -46,7 +46,9 @@ impl Work {
         }
     }
 
-    /// The square round the work's reach, region-local `(lo, hi)`.
+    /// The square round the work's reach, region-local `(lo, hi)`: a landmark's takes in its
+    /// precinct too, so a plant tile out on the precinct learns of it (`Works::touches`) and
+    /// keeps its trees off.
     fn bounds(&self) -> (DVec2, DVec2) {
         match self {
             Work::Strip(s) => {
@@ -56,7 +58,14 @@ impl Work {
             }
             Work::Landmark(l) => {
                 let r = DVec2::splat(l.half.length() + LANDMARK_MARGIN_M);
-                (l.centre - r, l.centre + r)
+                let (lo, hi) = (l.centre - r, l.centre + r);
+                match l.precinct {
+                    Some(a) => {
+                        let r = DVec2::splat(a.half.length());
+                        (lo.min(a.centre - r), hi.max(a.centre + r))
+                    }
+                    None => (lo, hi),
+                }
             }
             Work::Wall(w) => w.bounds(WALL_RESERVE_M),
         }
@@ -310,6 +319,26 @@ mod tests {
         // Before the pyramids, no precinct.
         let early = Works::for_region(&spec(-3000, 29.98, 31.13));
         assert!(!early.in_precinct(west.x, west.y));
+    }
+
+    #[test]
+    fn trees_keep_off_stonehenge_downland() {
+        let works = std::sync::Arc::new(Works::for_region(&spec(2026, 51.18, -1.83)));
+        let stones = works
+            .landmarks()
+            .find(|l| l.entry.id == "stonehenge")
+            .unwrap();
+        // 300 m out across the axis: well past the pad, inside the downland.
+        let out = stones.centre + DVec2::new(-stones.axis.y, stones.axis.x) * 300.0;
+        assert!(works.in_precinct(out.x, out.y));
+        assert!(!works.reserved(out.x, out.y));
+        // A plant tile out there learns of the landmark (the tiles attach works only where
+        // they touch them: the precinct's trees stood, 2026-12-09 renders).
+        assert!(works.touches(out - 20.0, out + 20.0));
+        let field = crate::settlement::SettlementField::default().with_works(works.clone());
+        assert!(field.in_crown_reach(out.x, out.y));
+        let far = stones.centre + DVec2::new(2_000.0, 0.0);
+        assert!(!field.in_crown_reach(far.x, far.y));
     }
 
     #[test]

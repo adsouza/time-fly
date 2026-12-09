@@ -297,12 +297,13 @@ impl SettlementField {
     }
 
     /// Whether a tree standing at region-local `(x, z)` would reach a site's houses: within
-    /// [`CROWN_CLEARANCE_M`] of its clearing (trees keep off this; shrubs only off the footprints).
+    /// [`CROWN_CLEARANCE_M`] of its clearing, or in a landmark's precinct of open ground (trees
+    /// keep off this; shrubs only off the footprints).
     pub fn in_crown_reach(&self, x: f64, z: f64) -> bool {
         if self
             .works
             .as_ref()
-            .is_some_and(|w| w.within(x, z, CROWN_CLEARANCE_M))
+            .is_some_and(|w| w.within(x, z, CROWN_CLEARANCE_M) || w.in_precinct(x, z))
         {
             return true;
         }

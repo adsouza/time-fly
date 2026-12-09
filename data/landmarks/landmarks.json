@@ -661,6 +661,147 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stonehenge",
+      "rank": 5,
+      "group": "stonehenge",
+      "name": "Stonehenge",
+      "category": "ancient",
+      "anchor": [
+        51.178844,
+        -1.826189
+      ],
+      "yaw_deg": 49.9,
+      "footprint": {
+        "rect": [
+          180.0,
+          150.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 1.8,
+            "stones": "none"
+          },
+          "caption": "earthwork dug around 3000 BCE",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/description/ (circular ditch and banks built about 3000 BC; bluestones brought about 2500 BC; outer circle probably once 30 stones, many fallen and most lintels missing; five trilithons, three complete, two partly fallen, one fell in 1797 and was re-erected in 1958)",
+            "https://www2.stetson.edu/neolithic-studies/?p=505 (earthwork 110 m across; outer sarsens about 4.1 m tall, 2.1 m wide, 1.1 m thick; lintels 3.2 m by 1.1 m by 0.8 m; Great Trilithon upright 7 m; bluestone circle about 23 m across; Heel Stone 4.5 m; today 17 outer uprights standing and 8 fallen, 3 trilithons with lintels)",
+            "Bank height 1.8 m when new: builder's estimate (to cite)"
+          ]
+        },
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 1.2,
+            "stones": "complete"
+          },
+          "caption": "sarsens raised around 2500 BCE",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/description/ (circular ditch and banks built about 3000 BC; bluestones brought about 2500 BC; outer circle probably once 30 stones, many fallen and most lintels missing; five trilithons, three complete, two partly fallen, one fell in 1797 and was re-erected in 1958)",
+            "https://www2.stetson.edu/neolithic-studies/?p=505 (earthwork 110 m across; outer sarsens about 4.1 m tall, 2.1 m wide, 1.1 m thick; lintels 3.2 m by 1.1 m by 0.8 m; Great Trilithon upright 7 m; bluestone circle about 23 m across; Heel Stone 4.5 m; today 17 outer uprights standing and 8 fallen, 3 trilithons with lintels)",
+            "Schematic: the bluestones were rearranged several times to about 1600 BCE; their final circle and horseshoe stand in from the start"
+          ]
+        },
+        {
+          "from": 500,
+          "state": "ruined",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 0.6,
+            "stones": "ruined",
+            "fallen": []
+          },
+          "caption": "sarsens raised around 2500 BCE, in ruins",
+          "sources": [
+            "https://www2.stetson.edu/neolithic-studies/?p=505 (earthwork 110 m across; outer sarsens about 4.1 m tall, 2.1 m wide, 1.1 m thick; lintels 3.2 m by 1.1 m by 0.8 m; Great Trilithon upright 7 m; bluestone circle about 23 m across; Heel Stone 4.5 m; today 17 outer uprights standing and 8 fallen, 3 trilithons with lintels)",
+            "Builder's estimate (to cite): the stones fell and were broken up over the Roman and medieval centuries; 500 CE stands in, with today's plan before the falls of 1797 and 1900"
+          ]
+        },
+        {
+          "from": 1797,
+          "state": "ruined",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 0.6,
+            "stones": "ruined",
+            "fallen": [
+              57,
+              58,
+              158
+            ]
+          },
+          "caption": "a trilithon fell in 1797",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/description/ (circular ditch and banks built about 3000 BC; bluestones brought about 2500 BC; outer circle probably once 30 stones, many fallen and most lintels missing; five trilithons, three complete, two partly fallen, one fell in 1797 and was re-erected in 1958)",
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/conservation/ (the trilithon collapsed in 1797; an outer-circle stone fell in 1900; in 1958-59 the fallen trilithon was re-erected and an outer upright and lintel put back; an outer stone fell in 1963 and was re-erected in 1964)",
+            "Stones 57, 58 and lintel 158 by Petrie's numbering"
+          ]
+        },
+        {
+          "from": 1900,
+          "state": "ruined",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 0.6,
+            "stones": "ruined",
+            "fallen": [
+              57,
+              58,
+              158,
+              22,
+              122
+            ]
+          },
+          "caption": "an outer stone fell in 1900",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/conservation/ (the trilithon collapsed in 1797; an outer-circle stone fell in 1900; in 1958-59 the fallen trilithon was re-erected and an outer upright and lintel put back; an outer stone fell in 1963 and was re-erected in 1964)",
+            "Stone 22 and its lintel 122 by Petrie's numbering (to cite)"
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "restored",
+          "model": "stone_circle",
+          "params": {
+            "bank_height_m": 0.6,
+            "stones": "ruined",
+            "fallen": []
+          },
+          "caption": "fallen stones raised again 1958–64",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/description/ (circular ditch and banks built about 3000 BC; bluestones brought about 2500 BC; outer circle probably once 30 stones, many fallen and most lintels missing; five trilithons, three complete, two partly fallen, one fell in 1797 and was re-erected in 1958)",
+            "https://www.english-heritage.org.uk/visit/places/stonehenge/history-and-stories/history/conservation/ (the trilithon collapsed in 1797; an outer-circle stone fell in 1900; in 1958-59 the fallen trilithon was re-erected and an outer upright and lintel put back; an outer stone fell in 1963 and was re-erected in 1964)"
+          ]
+        }
+      ],
+      "precinct": {
+        "anchor": [
+          51.178844,
+          -1.826189
+        ],
+        "rect": [
+          800.0,
+          700.0
+        ],
+        "yaw_deg": 49.9,
+        "sources": [
+          "Schematic (builder's estimate): open downland round the circle, 800 m along the solstice axis by 700 m across, the earthwork and the Avenue's first stretch inside it; the land round the stones was sheep pasture on Salisbury Plain for centuries and is grassland again today (https://en.wikipedia.org/wiki/Stonehenge,_Avebury_and_Associated_Sites; the National Trust returned the surrounding arable to grass from 2000)"
+        ]
+      }
     }
   ]
 }
