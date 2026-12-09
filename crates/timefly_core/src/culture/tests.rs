@@ -644,3 +644,26 @@ fn the_later_centuries_caption_their_cultures_at_the_stops() {
         assert_eq!(first(lat, lon, 2026.0), "", "{lat}, {lon}");
     }
 }
+
+/// A culture whose region bears its own name is placed by its sheet column's region instead, so
+/// no caption says the name twice (Al-Andalus over Al-Andalus, 2026-12-09); a culture over a
+/// region of another name keeps that region.
+#[test]
+fn a_caption_never_names_its_culture_twice() {
+    let caption = |id: &str| caption_text(chron(), regions(), chron().get(entry(id)));
+    assert!(caption("frangistan-al-andalus-ce711").starts_with("Al-Andalus · Europe · "));
+    assert!(
+        caption("north-america-thirteen-colonies-ce1607")
+            .starts_with("Thirteen Colonies · North America · ")
+    );
+    assert!(caption("mesopotamia-sumer-bce3300").starts_with("Sumer · Mesopotamia · "));
+    assert!(
+        caption("frangistan-kingdom-of-france-ce987").starts_with("Kingdom of France · France · ")
+    );
+    for e in chron().entries() {
+        let text = caption_text(chron(), regions(), e);
+        let mut parts = text.split(" · ");
+        let (subject, place) = (parts.next().unwrap(), parts.next().unwrap_or(""));
+        assert!(!same_name(subject, place), "{text}");
+    }
+}
