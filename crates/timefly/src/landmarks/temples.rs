@@ -138,14 +138,23 @@ impl Site {
         self.hill.y * along * saddle * (1.0 - u * u)
     }
 
-    /// Where the cliff's foot runs (site `z`) at `x` along it: at the Great Temple's façade,
-    /// swinging forward to the Small Temple's.
+    /// Where the cliff's foot runs (site `z`) at `x` along it: flush with the Great Temple's
+    /// façade across its whole width, swinging forward between the two façades, flush with the
+    /// Small Temple's across its width. Starting the swing at the façades' inner edges keeps the
+    /// cliff face from standing in front of either.
     fn front(&self, x: f32) -> f32 {
-        let span = self.small.x - self.great.x;
-        if span.abs() < 1e-3 {
-            return 0.0;
+        let dir = (self.small.x - self.great.x).signum();
+        let a = self.great.x + dir * self.great.width / 2.0;
+        let b = self.small.x - dir * self.small.width / 2.0;
+        let span = b - a;
+        if span * dir < 1e-3 {
+            return if (x - self.great.x) * dir > (self.small.x - self.great.x) * dir / 2.0 {
+                self.small_out
+            } else {
+                0.0
+            };
         }
-        let t = ((x - self.great.x) / span).clamp(0.0, 1.0);
+        let t = ((x - a) / span).clamp(0.0, 1.0);
         self.small_out * t * t * (3.0 - 2.0 * t)
     }
 }
@@ -237,9 +246,11 @@ fn hill(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
 fn great_temple(m: &mut Model, site: &Site, lod: Lod, to: &dyn Fn(Vec3) -> Vec3) {
     let t = &site.great;
     let (x0, x1) = (t.x - t.width / 2.0, t.x + t.width / 2.0);
-    // The façade, battered like a pylon, cut back into the hill.
+    // The façade, battered like a pylon, cut back into the hill. It keeps the hill's tone so
+    // the paler colossi read against it: their fronts share its normal, so under flat shading
+    // only a difference in colour sets them apart.
     site_block(
-        m.part(CARVED),
+        m.part(SANDSTONE),
         Vec3::new(x0, 0.0, -2.0),
         Vec3::new(x1, t.height, 1.0),
         to,
