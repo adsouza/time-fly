@@ -68,10 +68,30 @@ fn capitalised(name: &str) -> String {
 }
 
 /// The display name of the region the entry captions over (its polygon id if the table lacks it).
+/// Where that region bears the culture's own name (England over England, Sumer over Sumer), its
+/// sheet column's region names the place instead, so the caption doesn't say the name twice:
+/// *England · Europe*, *Thirteen Colonies · North America*.
 fn place_name<'a>(regions: &'a Regions, entry: &'a Entry) -> &'a str {
-    regions
-        .id(&entry.polygon)
-        .map_or(entry.polygon.as_str(), |r| regions.get(r).name.as_str())
+    let name = |id: &'a str| regions.id(id).map(|r| regions.get(r).name.as_str());
+    let place = name(&entry.polygon).unwrap_or(entry.polygon.as_str());
+    if same_name(place, entry.display_name())
+        && let Some(column) = name(&entry.region)
+        && !same_name(column, place)
+    {
+        return column;
+    }
+    place
+}
+
+/// Whether two names are the same but for case, spaces and punctuation.
+fn same_name(a: &str, b: &str) -> bool {
+    let key = |s: &str| {
+        s.chars()
+            .filter(|c| c.is_alphanumeric())
+            .flat_map(char::to_lowercase)
+            .collect::<String>()
+    };
+    key(a) == key(b)
 }
 
 /// The entry's caption (D2's table), placed by its polygon's region name:
