@@ -431,9 +431,7 @@ round Flevoland.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
-in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). The
-IJsselmeer's box keeps its dikes however narrow and widens them as it widens narrow water
-(`dikes`), so the Afsluitdijk and the Houtribdijk (about 90 m) draw unbroken. Water and land narrower than 60 m are left out, and channels narrower
+in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower
 than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
 unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
 narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
@@ -447,8 +445,8 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
 over HTTPS, plus about 7 more for the five reclamation boxes and 10 for the IJsselmeer's). The
-1,084,714-byte output had SHA-256
-`284c19bbed754b5c21c9107932f1a4788498556882a724c58ba61b80c4f3d7f2` (2026-12-09, with the
+1,070,803-byte output had SHA-256
+`8d01d54bd0e668586d1be4c1cfdd1c46229fd00980779781118e4dfa6f88c0c5` (2026-12-09, with the
 IJsselmeer's box; the other sixteen are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
