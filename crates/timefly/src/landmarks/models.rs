@@ -206,6 +206,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),
         "suspension_bridge" => super::bridges::suspension_bridge(params, lod),
+        "bascule_bridge" => super::bascules::bascule_bridge(params, lod),
         "liberty" => super::statues::liberty(params, lod),
         "setback_tower" => super::towers::setback_tower(params, lod),
         _ => None,

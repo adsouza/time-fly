@@ -17,6 +17,7 @@
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
+pub mod bascules;
 pub mod bridges;
 pub mod models;
 pub mod parts;
