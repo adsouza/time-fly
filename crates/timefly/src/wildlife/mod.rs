@@ -6,6 +6,7 @@ pub(crate) mod birds;
 use attention::{Attention, Style};
 mod bamboo;
 mod bears;
+mod boughs;
 mod cenozoic;
 pub(crate) mod coat;
 mod desert;
@@ -494,9 +495,11 @@ fn named_models() -> Vec<(String, Model)> {
     ));
     all.push(("desert_Dromedary".into(), desert::camel(false)));
     all.push(("desert_Bactrian".into(), desert::camel(true)));
-    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
-        all.push((format!("modern_clawing_{s:?}"), modern::clawing_bear(s)));
-    }
+    all.push((
+        "modern_clawing_Grizzly".into(),
+        modern::clawing_bear(modern::Animal::Grizzly),
+    ));
+    all.push(("modern_draped_Leopard".into(), modern::draped_leopard()));
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all.push(("x_mangrove".into(), mangroves::model()));
     all
@@ -642,9 +645,9 @@ fn setup(
     parts.push(build(desert::camel(false), None));
     parts.push(build(desert::camel(true), None));
     assert_eq!(parts.len(), bears::CLAWING);
-    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
-        parts.push(build(modern::clawing_bear(s), None));
-    }
+    parts.push(build(modern::clawing_bear(modern::Animal::Grizzly), None));
+    assert_eq!(parts.len(), boughs::DRAPED);
+    parts.push(build(modern::draped_leopard(), None));
     for (kind, model) in parts.iter_mut().enumerate() {
         let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
             Size::Plant
@@ -933,6 +936,22 @@ fn populate(
                     site.angle,
                 );
                 companions(&mut commands, kind, site.at, site.yaw, first.seed);
+                continue;
+            }
+            if animal == modern::Animal::Leopard
+                && let Some((at, yaw)) =
+                    boughs::site(&view, &forest.plants, centre, &trees, first.seed)
+            {
+                spawn(
+                    &mut commands,
+                    &models,
+                    tile.entity,
+                    boughs::DRAPED,
+                    at,
+                    yaw,
+                    1.,
+                    first.seed,
+                );
                 continue;
             }
             if let Some(model) = bears::clawing_model(animal)
@@ -1496,8 +1515,9 @@ mod tests {
         }
     }
 
-    /// Big cats rest on their bellies, low; bears rear up on their hind legs, and a clawing
-    /// bear's paws reach to where the site puts the bark. All stand on the ground.
+    /// Big cats and polar bears rest on their bellies, low; grizzlies rear up on their hind
+    /// legs, and a clawing grizzly's paws reach to where the site puts the bark. All stand on
+    /// the ground.
     #[test]
     fn predators_rest_lying_or_reared() {
         let span = |m: &Model| {
@@ -1516,6 +1536,7 @@ mod tests {
             "modern_Lioness",
             "modern_Tiger",
             "modern_Leopard",
+            "modern_Polar",
         ] {
             let (lo, hi) = span(&models[name]);
             assert!(lo.y.abs() < 0.05, "{name}: lowest {lo}");
@@ -1526,7 +1547,20 @@ mod tests {
                     .all(|(_, m)| !matches!(m, Motion::Claw(..)))
             );
         }
-        for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
+        assert!(!models.contains_key("modern_clawing_Polar"));
+        // A polar bear sprawls, its hind legs stretched out behind it: its rearmost point is a
+        // hind foot down on the ice, not its rump.
+        let rearmost = models["modern_Polar"]
+            .iter()
+            .filter_map(|(Painted(mesh, ..), _)| {
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()
+            })
+            .flatten()
+            .map(|&v| Vec3::from(v))
+            .min_by(|a, b| a.x.total_cmp(&b.x))
+            .unwrap();
+        assert!(rearmost.y < 0.25, "polar rearmost {rearmost}");
+        for s in [modern::Animal::Grizzly] {
             for name in [format!("modern_{s:?}"), format!("modern_clawing_{s:?}")] {
                 let model = &models[&name];
                 let (lo, hi) = span(model);
@@ -1551,6 +1585,16 @@ mod tests {
                 "{s:?}: paws reach {front}, the bark stands at {reach}"
             );
         }
+        // A draped leopard lies on its bough (origin at the bough's top), its paws and tail
+        // hanging below, the bough reaching back into the trunk.
+        let draped = &models["modern_draped_Leopard"];
+        let (lo, hi) = span(draped);
+        assert!(lo.y < -0.5 && hi.y < 1.0, "draped leopard spans {lo}..{hi}");
+        assert!(
+            lo.x < -modern::BOUGH_TRUNK_M,
+            "the bough stops short of the trunk at {lo}"
+        );
+        assert!(draped.iter().any(|(_, m)| matches!(m, Motion::Head(..))));
         // A rake pulls down and lifts back within 0..1, with pauses between bouts.
         let strokes: Vec<f32> = (0..3000)
             .map(|i| modern::rake(i as f32 * 0.01, 0.4, 0.))
