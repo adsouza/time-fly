@@ -82,7 +82,9 @@ const NOISE_SALT: u32 = 0xC17F_0071;
 pub fn density_per_ha(style: Style) -> f64 {
     match style {
         Style::Medina | Style::Tell | Style::Packed => 250.0,
-        Style::Medieval | Style::Castrum | Style::Hippodamian | Style::Grid => 200.0,
+        Style::Medieval | Style::Castrum | Style::Hippodamian | Style::Grid | Style::Lagoon => {
+            200.0
+        }
         Style::Wards | Style::Plaza => 150.0,
         Style::Colonial | Style::Modern => 120.0,
         Style::Metro => 100.0,

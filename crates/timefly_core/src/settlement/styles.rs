@@ -494,8 +494,34 @@ pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec
     (read_at.unwrap_or(shore), found)
 }
 
+/// A [`PLACE_STYLES`] row: name, latitude and longitude ranges, from calendar year, style.
+pub type PlaceStyle = (&'static str, [f64; 2], [f64; 2], f64, Style);
+
+/// Places whose towns follow a plan of their own, whatever their region's: `(name, latitude
+/// range, longitude range, from calendar year, style)`. Venice's islands from the Rialto's
+/// founding as the doge's seat (811; Madden, T. F. 2012, *Venice: A New History*): a lagoon
+/// city of canals, not the region's medieval or modern blocks (renders 2026-12-09: straight
+/// rows over the islands at 1526).
+pub const PLACE_STYLES: &[PlaceStyle] = &[(
+    "Venice",
+    [45.420, 45.450],
+    [12.300, 12.370],
+    811.0,
+    Style::Lagoon,
+)];
+
+/// The [`PLACE_STYLES`] style holding `(lat, lon)` in calendar `year`, if any.
+pub fn place_style(lat: f64, lon: f64, year: f64) -> Option<Style> {
+    PLACE_STYLES
+        .iter()
+        .find(|&&(_, la, lo, from, _)| {
+            (la[0]..=la[1]).contains(&lat) && (lo[0]..=lo[1]).contains(&lon) && year >= from
+        })
+        .map(|&(.., s)| s)
+}
+
 /// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s
-/// [`STYLE_CELL_DEG`] cell: while a contact area's own people still build there
+/// [`STYLE_CELL_DEG`] cell: a [`PLACE_STYLES`] plan where one holds; while a contact area's own people still build there
 /// ([`super::contact`]) the area's style if it names one; else a [`REGION_ERA_STYLES`] rule's
 /// if one holds, else that of the
 /// culture of the smallest region with a covering span ([`culture_at`] in the shipped
@@ -517,18 +543,29 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
     // Where the area's own people still build, its style or its culture's, never the
     // region's colonial grid (`super::contact`).
     let native = super::contact::native_area(geo, age);
-    let by_region = native.map_or_else(
-        || {
-            holding.into_iter().find_map(|r| {
-                let id = &regions.get(r).id;
-                REGION_ERA_STYLES
-                    .iter()
-                    .find(|&&(rid, from, towns, _)| rid == id && age.0 <= from && (town || !towns))
-                    .map(|&(_, _, _, s)| s)
-            })
-        },
-        |a| a.style,
+    // Read at the cell's own centre: a lagoon city's cells lie off its region's simplified
+    // coast, where the region is read at the nearest held point instead.
+    let (lat, lon) = (
+        (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
+        (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
     );
+    let place = place_style(lat, lon, age.calendar_year());
+    let by_region = place.or_else(|| {
+        native.map_or_else(
+            || {
+                holding.into_iter().find_map(|r| {
+                    let id = &regions.get(r).id;
+                    REGION_ERA_STYLES
+                        .iter()
+                        .find(|&&(rid, from, towns, _)| {
+                            rid == id && age.0 <= from && (town || !towns)
+                        })
+                        .map(|&(_, _, _, s)| s)
+                })
+            },
+            |a| a.style,
+        )
+    });
     let style = by_region.unwrap_or_else(|| {
         culture_at(chron, regions, centre, age)
             .first()

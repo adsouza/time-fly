@@ -202,13 +202,15 @@ const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
 // camera (`settlement::tiles::PAVED_RANGE_M` sends the districts a little past it).
 const TOWN_NEAR_M: vec2<f32> = vec2<f32>(1100.0, 1600.0);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
-// macadam, lime plaster; and the size (m) of each one's stones.
+// macadam, lime plaster, canal water; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
 const SURFACE_COBBLES: vec3<f32> = vec3<f32>(0.34, 0.32, 0.29);
 const SURFACE_SETTS: vec3<f32> = vec3<f32>(0.37, 0.36, 0.35);
 const SURFACE_STONE: vec3<f32> = vec3<f32>(0.24, 0.24, 0.25);
 const SURFACE_MACADAM: vec3<f32> = vec3<f32>(0.27, 0.27, 0.26);
 const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
+// A lagoon city's canals between its blocks (`Surface::Canal`): the lagoon's green water.
+const SURFACE_CANAL: vec3<f32> = vec3<f32>(0.10, 0.20, 0.19);
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
@@ -895,6 +897,7 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
+        case 6u: { colour = SURFACE_CANAL; }
         default: {}
     }
     // Wear and dirt on the scale of a few metres, whatever the surface.

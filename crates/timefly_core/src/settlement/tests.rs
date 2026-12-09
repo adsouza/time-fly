@@ -3791,3 +3791,18 @@ fn the_later_centuries_build_in_their_styles() {
         Style::Metro
     );
 }
+
+/// Venice builds as a lagoon city from the Rialto's founding (811) at every stop since, its
+/// region's towns as theirs (2026-12-09: straight rows over the islands at 1526).
+#[test]
+fn venice_builds_as_a_lagoon_city() {
+    let at = |lat: f64, lon: f64, year: f64| {
+        style_at(latlon_to_geo(lat, lon), YearsBp(2026.0 - year), Tier::Town)
+    };
+    for year in [1026.0, 1526.0, 1776.0, 1929.0, 2026.0] {
+        assert_eq!(at(45.4381, 12.3359, year), Style::Lagoon, "{year}");
+    }
+    assert_ne!(at(45.4381, 12.3359, 700.0), Style::Lagoon);
+    // Padua, on the mainland.
+    assert_eq!(at(45.41, 11.88, 1526.0), Style::Medieval);
+}
