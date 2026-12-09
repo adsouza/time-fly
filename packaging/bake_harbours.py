@@ -26,7 +26,8 @@ wide (the Thames through London, 250 to 300 m) is widened toward it about its mi
 WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
 90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
-string of round pools over the islands. CACHE_DIR, if given, keeps each box's Overture features
+string of round pools over the islands. A box with `dikes` keeps narrow land and widens it the
+same way (the IJsselmeer's dikes, 90 m wide). CACHE_DIR, if given, keeps each box's Overture features
 between runs.
 
 Layout of `harbours.bin` (little-endian), read by `timefly_core::hydrology::coastmask`:
@@ -223,7 +224,13 @@ def bake_box(box, release, cell, cache=None):
     lat = math.radians((s + n) / 2)
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(lat)
-    wet = widen_narrow(open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M)), dx, dy)
+    if box.get("dikes"):
+        # Dikes between lakes (the Afsluitdijk, 90 m) are kept however narrow and widened like
+        # narrow water, so the texels draw them unbroken.
+        wet = ndimage.binary_opening(wet, structure=disk(box.get("min_water_m", MIN_WIDTH_M), dx, dy))
+        wet = ~widen_narrow(~widen_narrow(wet, dx, dy), dx, dy)
+    else:
+        wet = widen_narrow(open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M)), dx, dy)
     to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

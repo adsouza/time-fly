@@ -1,5 +1,5 @@
 {
-  "comment": "Harbours and straits narrower than the coast mask resolves (rows 1.85 km apart): each box gets a signed distance to OpenStreetMap's shore, baked into harbours.bin by packaging/bake_harbours.py. bbox is [west, south, east, north]; seeds are [lon, lat] points in water that reaches the sea outside the box (a tidal river whose sea the box does not hold). min_water_m leaves out water narrower than that (m) in place of the bake's 60 m: Venice's canals, drawn as canals instead.",
+  "comment": "Harbours and straits narrower than the coast mask resolves (rows 1.85 km apart): each box gets a signed distance to OpenStreetMap's shore, baked into harbours.bin by packaging/bake_harbours.py. bbox is [west, south, east, north]; seeds are [lon, lat] points in water that reaches the sea outside the box (a tidal river whose sea the box does not hold). min_water_m leaves out water narrower than that (m) in place of the bake's 60 m: Venice's canals, drawn as canals instead. dikes keeps land however narrow and widens it as narrow water is widened: the IJsselmeer's dikes. A seed in a lake makes that lake water.",
   "release": "2026-11-18.0",
   "cell_arcsec": 2,
   "boxes": [
@@ -19,7 +19,7 @@
     {"id": "tokyo-bay", "name": "The head of Tokyo Bay, Yokohama to Chiba", "bbox": [139.70, 35.40, 140.15, 35.72]},
     {"id": "mumbai", "name": "Mumbai's island city, Back Bay and the harbour", "bbox": [72.77, 18.88, 72.99, 19.10]},
     {"id": "dubai", "name": "Dubai's coast, the Palms and the Creek", "bbox": [54.95, 24.95, 55.40, 25.35]},
-    {"id": "ijsselmeer", "name": "The IJsselmeer, the Markermeer and their border lakes, once the Zuiderzee", "bbox": [4.85, 52.22, 6.05, 53.15],
+    {"id": "ijsselmeer", "name": "The IJsselmeer, the Markermeer and their border lakes, once the Zuiderzee", "bbox": [4.85, 52.22, 6.05, 53.15], "dikes": true,
      "seeds": [[5.3748, 52.8093], [5.2428, 52.5462], [5.0707, 52.3798], [5.2055, 52.3165], [5.3286, 52.2816], [5.4401, 52.2545], [5.5410, 52.2890],
                [5.5733, 52.3427], [5.7127, 52.4084], [5.8524, 52.5009], [5.8377, 52.5637], [5.6944, 52.5974], [5.9703, 52.6332]]}
   ]
