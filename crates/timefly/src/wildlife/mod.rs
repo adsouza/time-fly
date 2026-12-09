@@ -5,6 +5,7 @@ mod attention;
 pub(crate) mod birds;
 use attention::{Attention, Style};
 mod bamboo;
+mod bears;
 mod cenozoic;
 pub(crate) mod coat;
 mod desert;
@@ -77,6 +78,9 @@ enum Motion {
     /// A tail that swishes about its root now and then ([`tail::swish`]); `true` once spawned
     /// if the body it hangs from breathes, so the root rises and falls with the rump.
     Swish(Vec3, bool),
+    /// A reared bear's fore leg raking down a tree's bark about its shoulder, in bouts; the
+    /// angle offsets one paw's strokes from the other's.
+    Claw(Vec3, f32),
 }
 
 #[derive(Component)]
@@ -490,6 +494,9 @@ fn named_models() -> Vec<(String, Model)> {
     ));
     all.push(("desert_Dromedary".into(), desert::camel(false)));
     all.push(("desert_Bactrian".into(), desert::camel(true)));
+    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
+        all.push((format!("modern_clawing_{s:?}"), modern::clawing_bear(s)));
+    }
     all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
     all.push(("x_mangrove".into(), mangroves::model()));
     all
@@ -634,6 +641,10 @@ fn setup(
     parts.push(build(mangroves::model(), Some(0.)));
     parts.push(build(desert::camel(false), None));
     parts.push(build(desert::camel(true), None));
+    assert_eq!(parts.len(), bears::CLAWING);
+    for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
+        parts.push(build(modern::clawing_bear(s), None));
+    }
     for (kind, model) in parts.iter_mut().enumerate() {
         let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
             Size::Plant
@@ -922,6 +933,24 @@ fn populate(
                     site.angle,
                 );
                 companions(&mut commands, kind, site.at, site.yaw, first.seed);
+                continue;
+            }
+            if let Some(model) = bears::clawing_model(animal)
+                && let Some((at, yaw)) =
+                    bears::site(animal, &view, &forest.plants, centre, &trees, |x, z| {
+                        field.as_ref().is_some_and(|f| f.cleared(x, z))
+                    })
+            {
+                spawn(
+                    &mut commands,
+                    &models,
+                    tile.entity,
+                    model,
+                    at,
+                    yaw,
+                    1.,
+                    first.seed,
+                );
                 continue;
             }
             if matches!(animal, Giraffe | Moose) {
@@ -1217,7 +1246,11 @@ fn spawn_parts(
                 phase: (seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
                 attention: if matches!(
                     part.motion,
-                    Motion::Still | Motion::Breathe | Motion::Forelimbs(_) | Motion::Swish(..)
+                    Motion::Still
+                        | Motion::Breathe
+                        | Motion::Forelimbs(_)
+                        | Motion::Swish(..)
+                        | Motion::Claw(..)
                 ) {
                     None
                 } else {
@@ -1266,6 +1299,11 @@ fn animate(
                 let open = alert.max(0.01);
                 t.scale *= open;
                 t.translation += t.rotation * (eye * pose.scale * (1. - open));
+            }
+            Motion::Claw(shoulder, offset) => {
+                let turn = Quat::from_rotation_z(-0.3 * modern::rake(clock, pose.phase, offset));
+                t.translation += t.rotation * (shoulder - turn * shoulder) * pose.scale;
+                t.rotation *= turn;
             }
             Motion::Forelimbs(pivot) => {
                 let turn = Quat::from_rotation_z(-0.115 * (1. + (clock * 0.82 + pose.phase).sin()));
@@ -1456,6 +1494,70 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// Big cats rest on their bellies, low; bears rear up on their hind legs, and a clawing
+    /// bear's paws reach to where the site puts the bark. All stand on the ground.
+    #[test]
+    fn predators_rest_lying_or_reared() {
+        let span = |m: &Model| {
+            m.iter()
+                .filter_map(|(Painted(mesh, ..), _)| {
+                    mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3()
+                })
+                .flatten()
+                .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
+                    (lo.min(v.into()), hi.max(v.into()))
+                })
+        };
+        let models: std::collections::HashMap<String, Model> = named_models().into_iter().collect();
+        for name in [
+            "modern_Lion",
+            "modern_Lioness",
+            "modern_Tiger",
+            "modern_Leopard",
+        ] {
+            let (lo, hi) = span(&models[name]);
+            assert!(lo.y.abs() < 0.05, "{name}: lowest {lo}");
+            assert!(hi.y < 1.2, "{name}: stands {hi} high");
+            assert!(
+                models[name]
+                    .iter()
+                    .all(|(_, m)| !matches!(m, Motion::Claw(..)))
+            );
+        }
+        for s in [modern::Animal::Grizzly, modern::Animal::Polar] {
+            for name in [format!("modern_{s:?}"), format!("modern_clawing_{s:?}")] {
+                let model = &models[&name];
+                let (lo, hi) = span(model);
+                assert!(lo.y.abs() < 0.02, "{name}: lowest {lo}");
+                assert!(hi.y > 2.2, "{name}: only {hi} high");
+                let heads = model
+                    .iter()
+                    .filter(|(_, m)| matches!(m, Motion::Head(..)))
+                    .count();
+                assert!(heads > 0, "{name} has no head that turns");
+            }
+            let clawing = &models[&format!("modern_clawing_{s:?}")];
+            let claws = clawing
+                .iter()
+                .filter(|(_, m)| matches!(m, Motion::Claw(..)))
+                .count();
+            assert_eq!(claws, 4, "{s:?}: two arms and their claws rake");
+            let reach = modern::claw_reach(s);
+            let front = span(clawing).1.x;
+            assert!(
+                (front - reach).abs() < 0.2,
+                "{s:?}: paws reach {front}, the bark stands at {reach}"
+            );
+        }
+        // A rake pulls down and lifts back within 0..1, with pauses between bouts.
+        let strokes: Vec<f32> = (0..3000)
+            .map(|i| modern::rake(i as f32 * 0.01, 0.4, 0.))
+            .collect();
+        assert!(strokes.iter().all(|r| (0.0..=1.0).contains(r)));
+        assert!(strokes.iter().any(|r| *r > 0.9));
+        assert!(strokes.iter().filter(|r| **r == 0.).count() > 300);
     }
 
     #[test]

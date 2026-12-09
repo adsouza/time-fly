@@ -3,6 +3,7 @@
 use super::coat::{Coat, Pattern};
 use super::*;
 use Animal::*;
+use bevy::math::Affine3A;
 pub(super) use timefly_core::fauna::modern::{ALL, Animal, coastal};
 pub(super) const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
 pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, DVec3, f32)> {
@@ -436,7 +437,34 @@ fn jaws(parts: &mut Model, hinge: V, size: f32, coat: [u8; 3], angle: f32) {
 pub(super) fn lioness() -> Model {
     quadruped(Lion, false)
 }
+
+/// How a species is drawn while the player comes by: big cats rest lying down, bears rear up
+/// on their hind legs (clawing at a tree's bark where there is one, [`bears`]), the rest stand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Stance {
+    Standing,
+    Lying,
+    Rearing { clawing: bool },
+}
+
+fn stance(s: Animal) -> Stance {
+    match s {
+        Lion | Tiger | Leopard => Stance::Lying,
+        Grizzly | Polar => Stance::Rearing { clawing: false },
+        _ => Stance::Standing,
+    }
+}
+
+/// A bear reared up against a tree, clawing at its bark ([`bears`]).
+pub(super) fn clawing_bear(s: Animal) -> Model {
+    quadruped_in(s, true, Stance::Rearing { clawing: true })
+}
+
 fn quadruped(s: Animal, mane: bool) -> Model {
+    quadruped_in(s, mane, stance(s))
+}
+
+fn quadruped_in(s: Animal, mane: bool, stance: Stance) -> Model {
     let (l, h, r, w, x, y, q, coat, mark): (f32, f32, f32, f32, f32, f32, f32, _, _) = match s {
         Elephant => (
             1.78,
@@ -563,6 +591,10 @@ fn quadruped(s: Animal, mane: bool) -> Model {
         ),
         _ => unreachable!(),
     };
+    // A lying animal is the standing one lowered onto its belly, its legs folded under it.
+    let lying = stance == Stance::Lying;
+    let ground = if lying { h - 0.95 * r } else { 0. };
+    let (h, y) = (h - ground, y - ground);
     let (mut body, mut ink, mut trim) =
         (Builder::default(), Builder::default(), Builder::default());
     let cat = matches!(s, Lion | Tiger | Leopard);
@@ -834,13 +866,31 @@ fn quadruped(s: Animal, mane: bool) -> Model {
             [body, ink, trim],
             [coat, BLACK, mark],
             [l, h, r, w, x, y, q, leg],
+            stance,
         ));
         return parts;
     }
     // A grazer's tail is a part of its own, swishing at the flies; a hunter's lies still.
     let mut tail = Builder::default();
     let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
-    if cat || s == Dragon || neck {
+    if lying {
+        // Laid along the ground, curling round toward the hind paws.
+        let tip = V::new(-1.42 * l, 0.05, 0.75 * w);
+        cenozoic::curve(
+            &mut body,
+            &[
+                base,
+                V::new(-1.1 * l, 0.12, 0.15 * w),
+                V::new(-1.35 * l, 0.06, 0.45 * w),
+                tip,
+            ],
+            0.048,
+            0.022,
+        );
+        if s == Lion {
+            oval(&mut trim, tip, V::new(0.093, 0.06, 0.065));
+        }
+    } else if cat || s == Dragon || neck {
         let end = if s == Dragon { -1.87 } else { -1.56 * l };
         let tip = V::new(end, 0.108, 0.);
         cenozoic::curve(
@@ -858,6 +908,7 @@ fn quadruped(s: Animal, mane: bool) -> Model {
         [body, ink, trim],
         [coat, BLACK, mark],
         [l, h, r, w, x, y, q, leg],
+        stance,
     );
     if !tail.is_empty() {
         parts.push((painted(tail, coat), Motion::Swish(base, false)));
@@ -881,8 +932,201 @@ fn quadruped(s: Animal, mane: bool) -> Model {
             }
         }
     }
-    paint_coat(&mut parts, s, coat, h - r);
+    // Where a lying cat's folded legs, flat on the ground, take their rings and spots.
+    paint_coat(&mut parts, s, coat, if lying { 2.2 * leg } else { h - r });
+    if let Stance::Rearing { clawing } = stance {
+        return rear(parts, s, coat, [l, h, r, w, x, y, q, leg], pivot, clawing);
+    }
     parts
+}
+
+/// How far down its stroke a clawing paw is (0 to 1) at `clock` (s) for the bear with
+/// `phase`, `offset` setting one paw's strokes against the other's: each stroke pulls down the
+/// bark over most of its time and lifts back quickly, in bouts of a few seconds with pauses.
+pub(super) fn rake(clock: f32, phase: f32, offset: f32) -> f32 {
+    let bout = ((clock * 0.45 + phase).sin() * 2. + 0.6).clamp(0., 1.);
+    let stroke = ((clock * 1.6 + phase * 3. + offset) / std::f32::consts::TAU).rem_euclid(1.);
+    let down = if stroke < 0.7 {
+        stroke / 0.7
+    } else {
+        (1. - stroke) / 0.3
+    };
+    bout * down
+}
+
+/// How far a reared bear leans back from lying flat (radians): its back stands 20° short of
+/// upright, leaning in toward the tree.
+const REAR_RAD: f32 = 1.22;
+
+/// Where a reared bear's shoulders, elbows and fore paws are (model metres), the paws reaching
+/// forward to a trunk if `clawing`, else hanging in front of the chest.
+fn bear_arms(l: f32, h: f32, r: f32, w: f32, clawing: bool) -> [[V; 3]; 2] {
+    let hip = V::new(-0.55 * l, h, 0.);
+    let k = l / 0.99;
+    [-1., 1.].map(|d| {
+        let shoulder = hip
+            + Quat::from_rotation_z(REAR_RAD) * (V::new(0.6 * l, h - 0.2 * r, d * 0.5 * w) - hip);
+        let (elbow, paw) = if clawing {
+            (
+                V::new(0.35, -0.22, d * 0.1) * k,
+                V::new(0.67, 0.0, d * -0.22 * w / k) * k,
+            )
+        } else {
+            (V::new(0.2, -0.32, d * 0.04) * k, V::new(0.3, -0.62, 0.) * k)
+        };
+        [shoulder, shoulder + elbow, shoulder + paw]
+    })
+}
+
+/// How far in front of a clawing bear's origin (model metres, along +X) its paws meet the
+/// bark: the trunk's surface stands there.
+pub(super) fn claw_reach(s: Animal) -> f32 {
+    let Some([l, h, r, w, leg]) = bear_shape(s) else {
+        return 0.;
+    };
+    bear_arms(l, h, r, w, true)[0][2].x + 0.7 * leg
+}
+
+/// A bear's length, height, girth, width and leg radius, as [`quadruped_in`] builds it.
+fn bear_shape(s: Animal) -> Option<[f32; 5]> {
+    let [l, h, r, w] = match s {
+        Polar => [1.12, 0.934, 0.55, 0.504],
+        Grizzly => [0.99, 0.907, 0.575, 0.516],
+        _ => return None,
+    };
+    Some([l, h, r, w, w * 0.365])
+}
+
+/// The motion a part keeps when its model is moved by `a` (a turn about +Z and a shift, so
+/// its hinges, all about +Z, keep their axis). Breathing would stretch an upright body, so it
+/// stops.
+fn moved(motion: Motion, a: Affine3A) -> Motion {
+    let p = |v: V| a.transform_point3(v);
+    match motion {
+        Motion::Head(v, style) => Motion::Head(p(v), style),
+        Motion::Jaw(v, angle) => Motion::Jaw(p(v), angle),
+        Motion::Munch(v, angle) => Motion::Munch(p(v), angle),
+        Motion::Chew(v) => Motion::Chew(p(v)),
+        Motion::Ear(v) => Motion::Ear(p(v)),
+        Motion::Blink(height) => Motion::Blink(p(V::Y * height).y),
+        Motion::Breathe => Motion::Still,
+        other => other,
+    }
+}
+
+/// `mesh` moved by `a`, its model-space position (the coat's painting space) taken afresh.
+fn moved_mesh(mesh: &Mesh, a: Affine3A) -> Mesh {
+    let mut mesh = mesh
+        .clone()
+        .transformed_by(Transform::from_matrix(Mat4::from(a)));
+    if let Some(p) = mesh
+        .attribute(Mesh::ATTRIBUTE_POSITION)
+        .and_then(|p| p.as_float3())
+        .map(<[[f32; 3]]>::to_vec)
+    {
+        let uv: Vec<[f32; 2]> = p.iter().map(|q| [q[0], q[1]]).collect();
+        let uv_b: Vec<[f32; 2]> = p.iter().map(|q| [q[2], 0.0]).collect();
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uv);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, uv_b);
+    }
+    mesh
+}
+
+/// A bear built standing without legs, reared up about its hips onto new hind legs, its head
+/// tipped back level (looking up a little, more when sniffing the air), and its fore legs
+/// reaching to the bark and raking it (`clawing`) or hanging in front of its chest.
+fn rear(
+    parts: Model,
+    s: Animal,
+    coat: [u8; 3],
+    [l, h, r, w, _, _, _, leg]: [f32; 8],
+    pivot: V,
+    clawing: bool,
+) -> Model {
+    let hip = V::new(-0.55 * l, h, 0.);
+    let about = |at: V, angle: f32| {
+        Affine3A::from_translation(at)
+            * Affine3A::from_rotation_z(angle)
+            * Affine3A::from_translation(-at)
+    };
+    let up = about(hip, REAR_RAD);
+    let look = if clawing { 0.3 } else { 0.5 };
+    let head = about(up.transform_point3(pivot), look - REAR_RAD) * up;
+    let mut out: Model = parts
+        .into_iter()
+        .map(|(Painted(mesh, colour, paint), motion)| {
+            let a = if matches!(motion, Motion::Head(..) | Motion::Jaw(..)) {
+                head
+            } else {
+                up
+            };
+            (
+                Painted(moved_mesh(&mesh, a), colour, paint),
+                moved(motion, a),
+            )
+        })
+        .collect();
+    let (mut legs, mut claws) = (Builder::default(), Builder::default());
+    for d in [-1., 1.] {
+        let z = d * 0.55 * w;
+        let knee = V::new(hip.x + 0.14, 0.45 * h, z);
+        let ankle = V::new(hip.x - 0.02, leg * 0.5, z);
+        oval(
+            &mut legs,
+            V::new(hip.x - 0.04, h - 0.12, d * 0.5 * w),
+            V::new(0.3, 0.42, 0.24) * (l / 0.99),
+        );
+        taper(&mut legs, V::new(hip.x, h - 0.1, z), knee, leg * 1.5, leg);
+        taper(&mut legs, knee, ankle, leg, leg * 0.8);
+        // The broad sole flat on the ground.
+        oval(
+            &mut legs,
+            V::new(hip.x + 0.1, leg * 0.42, z),
+            V::new(leg * 1.6, leg * 0.42, leg * 0.95),
+        );
+    }
+    out.push((painted(legs, coat), Motion::Still));
+    for (i, [shoulder, elbow, paw]) in bear_arms(l, h, r, w, clawing).into_iter().enumerate() {
+        let mut arm = Builder::default();
+        taper(&mut arm, shoulder, elbow, leg * 1.35, leg * 0.95);
+        taper(&mut arm, elbow, paw, leg * 0.95, leg * 0.8);
+        let flat = if clawing {
+            V::new(0.7, 1.05, 0.9)
+        } else {
+            V::new(0.95, 0.8, 0.9)
+        };
+        oval(&mut arm, paw, flat * leg);
+        // Claws hooked into the bark, or curled down from a hanging paw.
+        let tip = if clawing {
+            V::new(0.14, -0.07, 0.)
+        } else {
+            V::new(0.08, -0.08, 0.)
+        };
+        let mut own = Builder::default();
+        for z in [-0.5, -0.17, 0.17, 0.5] {
+            let root = paw + V::new(flat.x * leg * 0.6, 0., z * leg);
+            taper(
+                if clawing { &mut own } else { &mut claws },
+                root,
+                root + tip,
+                0.018,
+                0.003,
+            );
+        }
+        if clawing {
+            // The paws rake down the bark in turn, their claws with them.
+            let rake = Motion::Claw(shoulder, i as f32 * std::f32::consts::PI);
+            out.push((painted(arm, coat), rake));
+            out.push((painted(own, BLACK), rake));
+        } else {
+            out.push((painted(arm, coat), Motion::Still));
+        }
+    }
+    if !claws.is_empty() {
+        out.push((painted(claws, BLACK), Motion::Still));
+    }
+    paint_coat(&mut out, s, coat, 0.);
+    out
 }
 
 /// The markings painted over a species' coat.
@@ -925,8 +1169,20 @@ fn finish(
     s: Animal,
     [mut body, ink, mut trim]: [Builder; 3],
     colors: [[u8; 3]; 3],
-    [l, h, _, w, _, _, _, leg]: [f32; 8],
+    [l, h, r, w, _, _, _, leg]: [f32; 8],
+    stance: Stance,
 ) -> Model {
+    match stance {
+        Stance::Rearing { .. } => {
+            // The reared bear's legs are drawn after it rears ([`rear`]).
+            return model_parts([body, ink, trim].into_iter().zip(colors));
+        }
+        Stance::Lying => {
+            lying_legs(&mut body, [l, h, r, w, leg]);
+            return model_parts([body, ink, trim].into_iter().zip(colors));
+        }
+        Stance::Standing => {}
+    }
     for d in [-1., 1.] {
         for sign in [-1., 1.] {
             let a = sign * l * 0.628;
@@ -952,6 +1208,31 @@ fn finish(
         }
     }
     model_parts([body, ink, trim].into_iter().zip(colors))
+}
+
+/// A cat lying on its belly: the fore legs stretched out in front along the ground, the hind
+/// legs folded at the haunches with their paws tucked forward beside the body.
+fn lying_legs(body: &mut Builder, [l, h, r, w, leg]: [f32; 5]) {
+    for d in [-1., 1.] {
+        let z = d * 0.62 * w;
+        // Fore: shoulder, the elbow on the ground, the forearm out to the paw.
+        let shoulder = V::new(0.55 * l, h - 0.35 * r, d * 0.5 * w);
+        let elbow = V::new(0.5 * l, leg, z);
+        let paw = V::new(1.08 * l, leg * 0.62, d * 0.5 * w);
+        taper(body, shoulder, elbow, leg * 1.6, leg);
+        taper(body, elbow, paw, leg, leg * 0.8);
+        oval(body, paw, V::new(leg * 1.3, leg * 0.62, leg));
+        // Hind: the haunch bulging at the flank, the shin along the ground, the paw forward.
+        oval(
+            body,
+            V::new(-0.55 * l, 0.62 * r, d * 0.72 * w),
+            V::new(0.42 * l, 0.62 * r, 0.36 * w),
+        );
+        let hock = V::new(-0.92 * l, leg, d * 0.85 * w);
+        let foot = V::new(-0.42 * l, leg * 0.62, d * 0.95 * w);
+        taper(body, hock, foot, leg * 0.95, leg * 0.8);
+        oval(body, foot, V::new(leg * 1.3, leg * 0.62, leg));
+    }
 }
 
 // Use the same planted legs, painted stripes and proportions as the grazing zebra.
@@ -985,6 +1266,7 @@ pub(super) fn drinking_zebra(pivot: V) -> Model {
         [body, hooves, Builder::default()],
         [WHITE, BLACK, BLACK],
         [1., 1.1, 0.485, 0.38, 1.17, 1.59, 0.254, 0.38 * 0.234],
+        Stance::Standing,
     );
     for (_, motion) in &mut parts {
         *motion = Motion::Still;
