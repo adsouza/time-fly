@@ -1,0 +1,645 @@
+//! A recorded city's houses near the camera (the dense city fabric's fourth step): its
+//! footprint ([`super::footprint`]) cut into districts, each one [`Site`] whose layout lays
+//! blocks of houses wall to wall along the streets in the city's style, as many as the city's
+//! people need.
+//!
+//! - **Districts** are [`DISTRICT_CELLS`] × [`DISTRICT_CELLS`] footprint cells (500 m for a
+//!   city on [`CELL_M`] cells), on the footprint's own grid in the city's frame, so every region
+//!   cuts the same districts. A district with a built cell is a site at its centre; it carries
+//!   which of its cells are built ([`District::mask`]), how near the core it lies, its cells'
+//!   side and the turn from its own frame to the city's.
+//! - **Streets**: a main street runs along every district edge (the shader's roofscape draws its
+//!   main streets on districts too), and the style's lanes cut the rest into blocks
+//!   ([`grain`]): long medieval blocks of burgage plots, the wards' hutong strips, a medina's
+//!   small blocks on narrow lanes, the colonial cuadra.
+//! - **Houses**: either rows along every side of a block, wall to wall, the yards behind them
+//!   left open ([`Fill::Rows`]), or plots filling the whole block ([`Fill::Packed`], courtyard
+//!   houses). A house stands only on a built cell. The district keeps as many as its people
+//!   need ([`District::houses_wanted`]), the rest left open as gardens and waste ground, more
+//!   of them toward the edge; the core's houses stand taller.
+//! - **Surfaces** ([`surfaces`]): packed earth, cobbles, setts, Roman stone, macadam or lime
+//!   plaster on the main streets and on the lanes, by style and year; the terrain paint lays them
+//!   under the district's houses near the camera ([`crate::settlement::SettlementField::paved`]).
+//! - **Landmarks**: a parish church in about one medieval district in three, in its middle
+//!   block's yard.
+//!
+//! Like every layout it reads no ground: the shell seats each house, and the water fit leaves
+//! out those in drawn water, never the whole district. Lattice sites already keep
+//! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
+
+use super::footprint::{CELL_M, CityFootprint, density_per_ha, region_footprints};
+use super::layout::{
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_BAKED_BRICK,
+    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
+};
+use super::sites::seed_unit_at;
+use super::{Setting, Site, SiteInputs, SiteOrigin, Style, Tier};
+use crate::geo::{RenderDir, render_to_geo};
+use crate::region::frame::{FrameBasis, RegionFrame};
+use crate::region::noise::hash3;
+use crate::spatial::TileRect;
+
+/// A district's side, in footprint cells.
+pub const DISTRICT_CELLS: u32 = 5;
+/// People to a house: a household with its servants, lodgers and apprentices (London had about
+/// seven a house in 1801), more in a courtyard house of the wards.
+pub const PEOPLE_PER_HOUSE: f64 = 7.0;
+pub const PEOPLE_PER_COURTYARD: f64 = 12.0;
+/// How much taller the core's houses stand than the edge's (a share of the style's height).
+pub const CORE_RISE: f32 = 0.6;
+/// The share of medieval districts that hold a parish church.
+pub const CHURCH_SHARE: f64 = 0.35;
+/// A parish church: length, width and ridge height (m).
+const CHURCH_M: [f64; 3] = [32.0, 13.0, 17.0];
+/// The gap (m) between neighbouring houses in a row: party walls, read as one terrace.
+const PARTY_GAP_M: f64 = 0.4;
+
+const SEED: u32 = 0xFAB1_7C17;
+const STREAM_KEEP: u32 = 1;
+const STREAM_HEIGHT: u32 = 2;
+const STREAM_TURN: u32 = 3;
+const STREAM_SHIFT: u32 = 4;
+const STREAM_WIDTH: u32 = 5;
+const STREAM_CHURCH: u32 = 6;
+
+/// One district of a recorded city (module docs).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct District {
+    /// Bit `jj × DISTRICT_CELLS + ii` set where cell `(ii, jj)` (east, south from its
+    /// north-west corner) is built.
+    pub mask: u32,
+    /// Its built cells' mean coreness (255 the city's centre, 1 its edge).
+    pub core: u8,
+    /// Its cells' side (m).
+    pub cell_m: f32,
+    /// The turn (radians) from the site's own frame to the city's: the city's east, as the
+    /// site's frame sees it, is `(cos, −sin)` of it (an [`OrientedRect`]'s yaw).
+    pub turn: f32,
+    /// The city's people per built hectare ([`density_per_ha`]).
+    pub per_ha: f32,
+    /// Its streets' surfaces ([`surfaces`]): the main streets' and the lanes'.
+    pub main: Surface,
+    pub lanes: Surface,
+}
+
+/// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
+/// terrain paint under the district's houses near the camera.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Surface {
+    /// Packed earth: most streets of most cities before the 1800s, and every hutong and medina
+    /// lane.
+    Earth = 0,
+    /// Rounded cobbles: Europe's main streets from the Middle Ages.
+    Cobbles = 1,
+    /// Squared setts: London's Westminster Paving Act of 1762 and the European cities after it.
+    Setts = 2,
+    /// Fitted stone slabs: the Roman street.
+    Stone = 3,
+    /// Macadam and then asphalt, from the late 1800s.
+    Macadam = 4,
+    /// Lime plaster: the Mesoamerican plaza and causeway.
+    Plaster = 5,
+}
+
+/// The year cobbled main streets give way to setts in Europe and its colonies (London's
+/// Westminster Paving Act), and setts to macadam.
+pub const SETTS_FROM_CE: f64 = 1762.0;
+pub const MACADAM_FROM_CE: f64 = 1880.0;
+
+/// The surfaces of a city of `style`'s main streets and lanes in calendar `year`.
+pub fn surfaces(style: Style, year: f64) -> (Surface, Surface) {
+    use Surface::*;
+    let european = |cobbled_from: f64| {
+        if year >= MACADAM_FROM_CE {
+            (Macadam, Setts)
+        } else if year >= SETTS_FROM_CE {
+            (Setts, Cobbles)
+        } else if year >= cobbled_from {
+            (Cobbles, Earth)
+        } else {
+            (Earth, Earth)
+        }
+    };
+    match style {
+        Style::Medieval | Style::Modern | Style::Metro => european(f64::MIN),
+        Style::Colonial => european(1800.0),
+        Style::Castrum => (Stone, Stone),
+        Style::Plaza => (Plaster, Earth),
+        Style::Wards if year >= 1900.0 => (Macadam, Earth),
+        // The default grid is no one culture's: earth until the paved modern road.
+        Style::Grid if year >= MACADAM_FROM_CE => (Macadam, Earth),
+        _ => (Earth, Earth),
+    }
+}
+
+impl Surface {
+    /// The paint's code for a district's surfaces and its main streets' width (m): the main
+    /// streets' surface in bits 0–3, the lanes' in 4–7, the width in 8–15.
+    pub fn code(main: Surface, lanes: Surface, main_m: f64) -> u32 {
+        main as u32 | (lanes as u32) << 4 | (main_m.round().clamp(0.0, 255.0) as u32) << 8
+    }
+}
+
+impl District {
+    /// Its side (m).
+    pub fn side_m(&self) -> f64 {
+        f64::from(self.cell_m) * f64::from(DISTRICT_CELLS)
+    }
+
+    /// Whether cell `(ii, jj)` is built.
+    pub fn built(&self, ii: i64, jj: i64) -> bool {
+        let n = i64::from(DISTRICT_CELLS);
+        (0..n).contains(&ii) && (0..n).contains(&jj) && self.mask >> (jj * n + ii) & 1 == 1
+    }
+
+    /// Whether the district-local point `(u, v)` (east and south of its centre, m) lies on a
+    /// built cell.
+    pub fn built_at(&self, u: f64, v: f64) -> bool {
+        let half = self.side_m() / 2.0;
+        let c = f64::from(self.cell_m);
+        self.built(
+            ((u + half) / c).floor() as i64,
+            ((v + half) / c).floor() as i64,
+        )
+    }
+
+    /// How many houses its people need: its built area at the city's density, denser toward
+    /// the core.
+    pub fn houses_wanted(&self, style: Style) -> f64 {
+        let ha = f64::from(self.mask.count_ones()) * f64::from(self.cell_m).powi(2) / 1e4;
+        let core = 0.6 + 0.8 * f64::from(self.core) / 255.0;
+        let per_house = if style == Style::Wards {
+            PEOPLE_PER_COURTYARD
+        } else {
+            PEOPLE_PER_HOUSE
+        };
+        ha * f64::from(self.per_ha) * core / per_house
+    }
+}
+
+/// How a block's houses stand.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum Fill {
+    /// In rows along the block's sides, wall to wall, the yards behind them open.
+    Rows,
+    /// Plots filling the whole block.
+    Packed,
+}
+
+/// A style's city grain: its blocks, streets and houses.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Grain {
+    /// A block's length along the city's east and its depth (m, before the district's span
+    /// spreads them evenly).
+    pub block_m: [f64; 2],
+    pub street_m: f64,
+    /// The main streets along the district's edges.
+    pub main_m: f64,
+    /// A house's frontage on its street and its depth (m).
+    pub house_m: [f64; 2],
+    pub fill: Fill,
+    /// The most a block turns off the grid (radians), and its row's cross lanes shift along it
+    /// (m): the crooked lanes.
+    pub block_turn: f64,
+    pub block_shift_m: f64,
+    pub height_m: [f32; 2],
+    pub form: FormId,
+    pub material: MaterialId,
+    /// Whether the core's houses rise above the edge's ([`CORE_RISE`]).
+    pub rises: bool,
+}
+
+/// The city grain of `style` (the plan's table; the town grids' houses).
+pub fn grain(style: Style) -> Grain {
+    let base = Grain {
+        block_m: [90.0, 60.0],
+        street_m: 6.0,
+        main_m: 12.0,
+        house_m: [10.0, 12.0],
+        fill: Fill::Rows,
+        block_turn: 0.0,
+        block_shift_m: 0.0,
+        height_m: [6.0, 9.0],
+        form: FORM_HOUSE,
+        material: MATERIAL_BAKED_BRICK,
+        rises: true,
+    };
+    match style {
+        // Burgage plots: narrow frontages wall to wall on crooked streets, long yards behind.
+        Style::Medieval => Grain {
+            block_m: [120.0, 70.0],
+            street_m: 6.0,
+            main_m: 11.0,
+            house_m: [8.5, 12.0],
+            block_turn: 0.03,
+            block_shift_m: 30.0,
+            height_m: [6.5, 9.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_MUD_BRICK,
+            ..base
+        },
+        // Hutong strips between lanes running east to west, single-storey courtyard houses
+        // back to back; the broad avenues on the district edges.
+        Style::Wards => Grain {
+            block_m: [180.0, 70.0],
+            street_m: 6.0,
+            main_m: 28.0,
+            house_m: [22.0, 30.0],
+            fill: Fill::Packed,
+            height_m: [4.0, 5.5],
+            form: FORM_COURTYARD_HOUSE,
+            rises: false,
+            ..base
+        },
+        // Small blocks of courtyard houses wall to wall on narrow, wandering lanes.
+        Style::Medina => Grain {
+            block_m: [60.0, 45.0],
+            street_m: 3.0,
+            main_m: 7.0,
+            house_m: [13.0, 13.0],
+            fill: Fill::Packed,
+            block_turn: 0.06,
+            block_shift_m: 20.0,
+            height_m: [5.0, 7.0],
+            form: FORM_COURTYARD_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+            rises: false,
+        },
+        // Mud-brick houses packed along crooked lanes.
+        Style::Tell | Style::Packed => Grain {
+            block_m: [50.0, 40.0],
+            street_m: 3.0,
+            main_m: 7.0,
+            house_m: [9.0, 9.0],
+            fill: Fill::Packed,
+            block_turn: 0.06,
+            block_shift_m: 15.0,
+            height_m: [3.5, 6.0],
+            form: FORM_COURTYARD_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+            rises: false,
+        },
+        // Long blocks of houses back to back on the compass.
+        Style::Hippodamian => Grain {
+            block_m: [90.0, 36.0],
+            street_m: 5.0,
+            main_m: 9.0,
+            house_m: [17.0, 17.0],
+            fill: Fill::Packed,
+            height_m: [5.0, 7.0],
+            form: FORM_COURTYARD_HOUSE,
+            rises: false,
+            ..base
+        },
+        // Insulae.
+        Style::Castrum => Grain {
+            block_m: [75.0, 75.0],
+            street_m: 6.0,
+            main_m: 10.0,
+            house_m: [15.0, 15.0],
+            fill: Fill::Packed,
+            height_m: [6.0, 10.0],
+            form: FORM_COURTYARD_HOUSE,
+            ..base
+        },
+        // House lots with yards, loosely aligned.
+        Style::Plaza | Style::Ring | Style::Spheres | Style::Terraces | Style::Longhouses => {
+            Grain {
+                block_m: [60.0, 60.0],
+                street_m: 4.0,
+                main_m: 8.0,
+                house_m: [12.0, 10.0],
+                fill: Fill::Packed,
+                block_turn: 0.05,
+                block_shift_m: 15.0,
+                height_m: [3.0, 5.0],
+                material: MATERIAL_MUD_BRICK,
+                rises: false,
+                ..base
+            }
+        }
+        // The cuadra: square blocks on wide streets, houses round their sides.
+        Style::Colonial => Grain {
+            block_m: [100.0, 100.0],
+            street_m: 10.0,
+            main_m: 14.0,
+            house_m: [12.0, 14.0],
+            height_m: [6.0, 8.5],
+            form: FORM_SHELTER,
+            material: MATERIAL_MUD_BRICK,
+            ..base
+        },
+        // Terraced rows on long blocks, several storeys toward the centre.
+        Style::Modern | Style::Metro => Grain {
+            block_m: [130.0, 60.0],
+            street_m: 12.0,
+            main_m: 20.0,
+            house_m: [7.0, 11.0],
+            height_m: [8.0, 12.0],
+            ..base
+        },
+        Style::Grid => base,
+    }
+}
+
+/// The districts of the region's recorded cities whose centres lie in `tile`, as sites.
+pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<Site> {
+    let fps = region_footprints(inputs.grid);
+    let age = inputs.age();
+    let mut out = Vec::new();
+    for fp in fps.iter() {
+        for (ab, district) in districts(fp) {
+            let centre = district_centre(fp, ab);
+            let Some((x, z)) = basis.dir_to_local(centre) else {
+                continue;
+            };
+            if !tile.contains(x, z) {
+                continue;
+            }
+            let Some(turn) = turn_at(fp, centre) else {
+                continue;
+            };
+            let (main, lanes) = surfaces(fp.style, age.calendar_year());
+            let district = District {
+                turn,
+                main,
+                lanes,
+                ..district
+            };
+            let family =
+                super::coverage::family_at(render_to_geo(centre), age, Tier::Town, fp.style);
+            out.push(Site {
+                origin: SiteOrigin::Fabric(district),
+                tier: Tier::Town,
+                kit: inputs.kits.for_family(family),
+                centre,
+                seed: hash3([ab[0], ab[1], fp.seed as i32], SEED),
+                buildings: district.houses_wanted(fp.style).round() as u32,
+                city: false,
+                farming: false,
+                platform_top_m: None,
+                setting: Setting::OPEN,
+                style: fp.style,
+                room_m: None,
+            });
+        }
+    }
+    out
+}
+
+/// `fp`'s districts with a built cell, by their index `(a, b)` (east, south), their turn not
+/// yet found.
+pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
+    let side = fp.side();
+    let n = DISTRICT_CELLS;
+    let count = side.div_ceil(n);
+    let mut out = Vec::new();
+    for b in 0..count {
+        for a in 0..count {
+            let (mut mask, mut core, mut built) = (0u32, 0u32, 0u32);
+            for jj in 0..n {
+                for ii in 0..n {
+                    let (i, j) = (a * n + ii, b * n + jj);
+                    if i >= side || j >= side {
+                        continue;
+                    }
+                    let c = fp.cells[(j * side + i) as usize];
+                    if c > 0 {
+                        mask |= 1 << (jj * n + ii);
+                        core += u32::from(c);
+                        built += 1;
+                    }
+                }
+            }
+            if built == 0 {
+                continue;
+            }
+            out.push((
+                [a as i32, b as i32],
+                District {
+                    mask,
+                    core: (core / built) as u8,
+                    cell_m: fp.cell_m as f32,
+                    turn: 0.0,
+                    per_ha: density_per_ha(fp.style) as f32,
+                    main: Surface::Earth,
+                    lanes: Surface::Earth,
+                },
+            ));
+        }
+    }
+    out
+}
+
+/// District `ab`'s centre.
+pub fn district_centre(fp: &CityFootprint, ab: [i32; 2]) -> RenderDir {
+    let n = f64::from(DISTRICT_CELLS);
+    let at = |k: i32| (f64::from(k) * n + n / 2.0 - f64::from(fp.half)) * fp.cell_m;
+    fp.frame.local_to_dir(at(ab[0]), at(ab[1]))
+}
+
+/// The turn from the tangent frame at `centre` to `fp`'s frame (see [`District::turn`]).
+fn turn_at(fp: &CityFootprint, centre: RenderDir) -> Option<f32> {
+    let (x, z) = fp.frame.dir_to_local(centre)?;
+    let east = fp.frame.local_to_dir(x + 50.0, z);
+    let local = RegionFrame { center: centre }.basis();
+    let (ex, ez) = local.dir_to_local(east)?;
+    Some((-ez).atan2(ex) as f32)
+}
+
+/// The layout of a district `site` (module docs), in its own tangent frame.
+pub fn layout(d: District, site: &Site) -> Layout {
+    let g = grain(site.style);
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = f64::from(d.turn);
+    let (s, c) = turn.sin_cos();
+    // District-local (east, south of the centre, in the city's axes) to the site's frame.
+    let to_site = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    let side = d.side_m();
+    let lo = -side / 2.0 + g.main_m / 2.0;
+    let span = side - g.main_m;
+    let count = |block: f64| {
+        ((span + g.street_m) / (block + g.street_m))
+            .round()
+            .max(1.0)
+    };
+    let (nu, nv) = (count(g.block_m[0]), count(g.block_m[1]));
+    let pitch = [(span + g.street_m) / nu, (span + g.street_m) / nv];
+    let block = [pitch[0] - g.street_m, pitch[1] - g.street_m];
+    let mut houses: Vec<Building> = Vec::new();
+    let mut church_row = (unit(STREAM_CHURCH, 0) < CHURCH_SHARE && site.style == Style::Medieval)
+        .then_some((nv / 2.0).floor() as u64);
+    let core = f32::from(d.core) / 255.0;
+    let rise = if g.rises { 1.0 + CORE_RISE * core } else { 1.0 };
+    for bj in 0..nv as u64 {
+        // The row's cross lanes jog: its cuts shift along it, the blocks at its ends clipped
+        // to the district.
+        let row = bj * 64 + 63;
+        let shift = g.block_shift_m * (2.0 * unit(STREAM_SHIFT, row) - 1.0);
+        let v = lo + (bj as f64 + 0.5) * pitch[1] - g.street_m / 2.0;
+        for bi in -1..=nu as i64 {
+            let k = bj * 64 + (bi + 1) as u64;
+            let start = (lo + bi as f64 * pitch[0] + shift).max(lo);
+            let end = (lo + bi as f64 * pitch[0] + shift + block[0]).min(lo + span);
+            if end - start < 2.0 * g.house_m[0].min(g.house_m[1]) {
+                continue;
+            }
+            let centre = [(start + end) / 2.0, v];
+            let full = [end - start, block[1]];
+            // A turned block shrinks to stay inside its own ground, so it never meets its
+            // neighbours across the lanes.
+            let yaw = g.block_turn * (2.0 * unit(STREAM_TURN, k) - 1.0);
+            let sin = yaw.sin().abs();
+            let size = [full[0] - full[1] * sin, full[1] - full[0] * sin];
+            if size[1] < g.house_m[1] {
+                continue;
+            }
+            let slots = match g.fill {
+                Fill::Rows => rows(size, g.house_m),
+                Fill::Packed => packed(size, g.house_m),
+            };
+            let (bs, bc) = yaw.sin_cos();
+            for (n, slot) in slots.into_iter().enumerate() {
+                let [u, v] = [
+                    centre[0] + slot.centre[0] * bc + slot.centre[1] * bs,
+                    centre[1] - slot.centre[0] * bs + slot.centre[1] * bc,
+                ];
+                if !d.built_at(u, v) {
+                    continue;
+                }
+                let h = k * 4096 + n as u64;
+                let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
+                let [hlo, hhi] = g.height_m;
+                let height = (hlo + (hhi - hlo) * unit(STREAM_HEIGHT, h) as f32) * rise;
+                houses.push(Building {
+                    footprint: OrientedRect {
+                        centre: to_site(u, v),
+                        half: [slot.half[0] * width, slot.half[1]],
+                        yaw: turn + yaw + slot.yaw,
+                    },
+                    height_m: height,
+                    form: g.form,
+                    material: g.material,
+                });
+            }
+            // The parish church stands in the yard of the district's middle block.
+            let [l, w, h] = CHURCH_M;
+            if church_row == Some(bj)
+                && centre[0] - 0.5 * pitch[0] <= 0.0
+                && 0.0 < centre[0] + 0.5 * pitch[0]
+                && size[0] >= l + 2.0 * g.house_m[1] + 4.0
+                && size[1] >= w + 2.0 * g.house_m[1] + 4.0
+                && d.built_at(centre[0], centre[1])
+            {
+                church_row = None;
+                houses.push(Building {
+                    footprint: OrientedRect {
+                        centre: to_site(centre[0], centre[1]),
+                        half: [l / 2.0, w / 2.0],
+                        yaw: turn + yaw,
+                    },
+                    height_m: h as f32,
+                    form: FORM_SHELTER,
+                    material: MATERIAL_MONUMENT,
+                });
+            }
+        }
+    }
+    // As many houses as the people need: the rest are gardens and waste ground, chosen by the
+    // seed (the church always stands).
+    let wanted = d.houses_wanted(site.style);
+    let total = houses.len() as f64;
+    if total > wanted {
+        let keep = wanted / total;
+        let mut k = 0;
+        houses.retain(|b| {
+            k += 1;
+            b.material == MATERIAL_MONUMENT || unit(STREAM_KEEP, k) < keep
+        });
+    }
+    Layout {
+        buildings: houses,
+        ..Layout::default()
+    }
+}
+
+/// A house slot in a block's own axes: its centre, half-sides (along its frontage, then its
+/// depth) and turn.
+struct Slot {
+    centre: [f64; 2],
+    half: [f64; 2],
+    yaw: f64,
+}
+
+/// Rows of houses along every side of a block `size` long and deep, wall to wall, `house`
+/// frontage by depth; the long sides run the block's whole length, the short ones fill
+/// between them. A block too shallow for two rows takes one along its middle.
+fn rows(size: [f64; 2], house: [f64; 2]) -> Vec<Slot> {
+    let [f, depth] = house;
+    let mut out = Vec::new();
+    let mut row = |along: f64, at: [f64; 2], axis_u: bool, flip: f64| {
+        let n = (along / f).floor().max(0.0) as usize;
+        if n == 0 {
+            return;
+        }
+        let pitch = along / n as f64;
+        for k in 0..n {
+            let t = -along / 2.0 + (k as f64 + 0.5) * pitch;
+            let (centre, yaw) = if axis_u {
+                ([at[0] + t, at[1]], 0.0)
+            } else {
+                ([at[0], at[1] + t], flip * std::f64::consts::FRAC_PI_2)
+            };
+            out.push(Slot {
+                centre,
+                half: [(pitch - PARTY_GAP_M) / 2.0, depth / 2.0],
+                yaw,
+            });
+        }
+    };
+    if size[1] < 2.0 * depth {
+        row(size[0], [0.0, 0.0], true, 1.0);
+        return out;
+    }
+    let edge_v = size[1] / 2.0 - depth / 2.0;
+    row(size[0], [0.0, -edge_v], true, 1.0);
+    row(size[0], [0.0, edge_v], true, 1.0);
+    let inner = size[1] - 2.0 * depth;
+    if size[0] >= 2.0 * depth + f {
+        let edge_u = size[0] / 2.0 - depth / 2.0;
+        row(inner, [-edge_u, 0.0], false, 1.0);
+        row(inner, [edge_u, 0.0], false, -1.0);
+    }
+    out
+}
+
+/// Plots filling a block `size` long and deep, `house` wide and deep, wall to wall.
+fn packed(size: [f64; 2], house: [f64; 2]) -> Vec<Slot> {
+    let nu = (size[0] / house[0]).floor().max(1.0);
+    let nv = (size[1] / house[1]).floor().max(1.0);
+    let pitch = [size[0] / nu, size[1] / nv];
+    let mut out = Vec::new();
+    for j in 0..nv as usize {
+        for i in 0..nu as usize {
+            out.push(Slot {
+                centre: [
+                    -size[0] / 2.0 + (i as f64 + 0.5) * pitch[0],
+                    -size[1] / 2.0 + (j as f64 + 0.5) * pitch[1],
+                ],
+                half: [
+                    (pitch[0] - PARTY_GAP_M) / 2.0,
+                    (pitch[1] - PARTY_GAP_M) / 2.0,
+                ],
+                yaw: 0.0,
+            });
+        }
+    }
+    out
+}
+
+/// Whether `CELL_M`-celled districts are the documented 500 m.
+const _: () = assert!(CELL_M as u32 * DISTRICT_CELLS == 500);
+
+#[cfg(test)]
+mod tests;

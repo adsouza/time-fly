@@ -1,0 +1,206 @@
+use super::*;
+use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::settlement::KitId;
+
+/// A city footprint at London's point, `side` × `side` cells, built where `built` says.
+fn footprint(style: Style, side: u32, built: impl Fn(u32, u32) -> u8) -> CityFootprint {
+    let centre = geo_to_render(latlon_to_geo(51.51, -0.12));
+    let mut cells = Vec::new();
+    for j in 0..side {
+        for i in 0..side {
+            cells.push(built(i, j));
+        }
+    }
+    CityFootprint {
+        name: "Test".into(),
+        people: 500_000.0,
+        style,
+        frame: RegionFrame { center: centre }.basis(),
+        seed: 7,
+        cell_m: CELL_M,
+        half: side / 2,
+        cells,
+    }
+}
+
+fn site(style: Style, district: District, seed: u32) -> Site {
+    Site {
+        origin: SiteOrigin::Fabric(district),
+        tier: Tier::Town,
+        kit: KitId(0),
+        centre: geo_to_render(latlon_to_geo(51.51, -0.12)),
+        seed,
+        buildings: 0,
+        city: false,
+        farming: false,
+        platform_top_m: None,
+        setting: Setting::OPEN,
+        style,
+        room_m: None,
+    }
+}
+
+fn full(style: Style) -> District {
+    District {
+        mask: (1 << 25) - 1,
+        core: 128,
+        cell_m: CELL_M as f32,
+        turn: 0.0,
+        per_ha: density_per_ha(style) as f32,
+        main: Surface::Cobbles,
+        lanes: Surface::Earth,
+    }
+}
+
+const STYLES: [Style; 9] = [
+    Style::Medieval,
+    Style::Wards,
+    Style::Medina,
+    Style::Tell,
+    Style::Hippodamian,
+    Style::Castrum,
+    Style::Plaza,
+    Style::Colonial,
+    Style::Modern,
+];
+
+#[test]
+fn a_footprint_is_cut_into_districts_of_its_built_cells() {
+    // 10 × 10 cells, the west half built: the two western districts whole, the eastern ones
+    // empty.
+    let fp = footprint(Style::Medieval, 10, |i, _| u8::from(i < 5) * 200);
+    let ds = districts(&fp);
+    assert_eq!(ds.len(), 2);
+    for (ab, d) in &ds {
+        assert_eq!(ab[0], 0);
+        assert_eq!(d.mask, (1 << 25) - 1);
+        assert_eq!(d.core, 200);
+    }
+    // Their centres lie 250 m west of the city's centre, 250 m north and south of it.
+    for (ab, _) in &ds {
+        let (x, z) = fp.frame.dir_to_local(district_centre(&fp, *ab)).unwrap();
+        assert!((x + 250.0).abs() < 1e-3, "{x}");
+        assert!((z.abs() - 250.0).abs() < 1e-3, "{z}");
+        // Near the city's centre its frame and the district's agree.
+        assert!(turn_at(&fp, district_centre(&fp, *ab)).unwrap().abs() < 1e-3);
+    }
+}
+
+#[test]
+fn every_style_fills_a_district_with_about_the_houses_its_people_need() {
+    for style in STYLES {
+        let d = full(style);
+        let l = layout(d, &site(style, d, 11));
+        let wanted = d.houses_wanted(style);
+        let n = l.buildings.len() as f64;
+        assert!(n > 100.0, "{style:?}: {n}");
+        // Never more than wanted (a church aside); a packed grain may hold fewer slots.
+        assert!(n <= 1.06 * wanted + 2.0, "{style:?}: {n} for {wanted}");
+        assert!(n >= 0.5 * wanted, "{style:?}: {n} for {wanted}");
+        // Every house stands in the district, off its main streets' middle lines.
+        let half = d.side_m() / 2.0;
+        for b in &l.buildings {
+            let [x, z] = b.footprint.centre;
+            assert!(x.abs() < half && z.abs() < half, "{style:?}: {x} {z}");
+            assert!(b.height_m > 2.0, "{style:?}");
+        }
+    }
+}
+
+#[test]
+fn houses_never_overlap() {
+    for style in STYLES {
+        let d = full(style);
+        let l = layout(d, &site(style, d, 3));
+        let bs = &l.buildings;
+        for (i, a) in bs.iter().enumerate() {
+            for b in &bs[i + 1..] {
+                let corners_in = |p: &OrientedRect, q: &OrientedRect| {
+                    p.corners().iter().any(|c| q.contains(c[0], c[1], -0.05))
+                };
+                let (pa, pb) = (&a.footprint, &b.footprint);
+                assert!(
+                    !corners_in(pa, pb) && !corners_in(pb, pa),
+                    "{style:?}: {pa:?} {pb:?}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn houses_stand_only_on_built_cells() {
+    // Only the district's north-west cell is built.
+    let d = District {
+        mask: 1,
+        ..full(Style::Medieval)
+    };
+    let l = layout(d, &site(Style::Medieval, d, 5));
+    assert!(!l.buildings.is_empty());
+    for b in &l.buildings {
+        let [x, z] = b.footprint.centre;
+        assert!(x < -150.0 && z < -150.0, "{x} {z}");
+    }
+}
+
+#[test]
+fn a_district_turned_to_its_city_turns_its_houses() {
+    let style = Style::Wards;
+    let flat = full(style);
+    let turned = District { turn: 0.3, ..flat };
+    let (a, b) = (
+        layout(flat, &site(style, flat, 9)),
+        layout(turned, &site(style, turned, 9)),
+    );
+    assert_eq!(a.buildings.len(), b.buildings.len());
+    for (p, q) in a.buildings.iter().zip(&b.buildings) {
+        assert!((q.footprint.yaw - p.footprint.yaw - 0.3).abs() < 1e-6);
+        let [x, z] = p.footprint.centre;
+        let (s, c) = f64::from(0.3f32).sin_cos();
+        let want = [x * c + z * s, -x * s + z * c];
+        assert!((q.footprint.centre[0] - want[0]).abs() < 1e-6);
+        assert!((q.footprint.centre[1] - want[1]).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn the_core_stands_taller_than_the_edge() {
+    let style = Style::Medieval;
+    let mean = |core: u8| {
+        let d = District {
+            core,
+            ..full(style)
+        };
+        let l = layout(d, &site(style, d, 2));
+        l.buildings
+            .iter()
+            .map(|b| f64::from(b.height_m))
+            .sum::<f64>()
+            / l.buildings.len() as f64
+    };
+    assert!(mean(255) > 1.3 * mean(1), "{} {}", mean(255), mean(1));
+}
+
+#[test]
+fn the_layout_is_a_pure_function_of_the_site() {
+    let d = full(Style::Medina);
+    let s = site(Style::Medina, d, 21);
+    assert_eq!(layout(d, &s), layout(d, &s));
+    assert_ne!(layout(d, &s), layout(d, &site(Style::Medina, d, 22)));
+}
+
+#[test]
+fn streets_are_laid_by_style_and_year() {
+    use Surface::*;
+    assert_eq!(surfaces(Style::Medieval, 1526.0), (Cobbles, Earth));
+    assert_eq!(surfaces(Style::Medieval, 1776.0), (Setts, Cobbles));
+    assert_eq!(surfaces(Style::Modern, 1929.0), (Macadam, Setts));
+    assert_eq!(surfaces(Style::Wards, 1776.0), (Earth, Earth));
+    assert_eq!(surfaces(Style::Medina, 1776.0), (Earth, Earth));
+    assert_eq!(surfaces(Style::Castrum, 100.0), (Stone, Stone));
+    assert_eq!(surfaces(Style::Plaza, 1500.0), (Plaster, Earth));
+    assert_eq!(surfaces(Style::Colonial, 1700.0), (Earth, Earth));
+    assert_eq!(surfaces(Style::Grid, 1776.0), (Earth, Earth));
+    let code = Surface::code(Setts, Cobbles, 11.0);
+    assert_eq!((code & 15, code >> 4 & 15, code >> 8), (2, 1, 11));
+}

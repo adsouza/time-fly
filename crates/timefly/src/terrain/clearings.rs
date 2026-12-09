@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge), `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
@@ -69,6 +69,9 @@ pub struct TerrainClearings {
     /// How many rects after the wandering ones are a wall's verge: no field or pasture there,
     /// crop parcels there turned to grass (`terrain.wesl`'s `verge`).
     pub verges: usize,
+    /// The street codes of the rects after the verges that are a city district's paved
+    /// ground ([`timefly_core::settlement::SettlementField::paved`]), one each.
+    pub paved: Vec<u32>,
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
@@ -78,21 +81,24 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        self.set_land(rects, 0, 0, Vec::new(), centre_m);
+        self.set_land(rects, 0, 0, Vec::new(), Vec::new(), centre_m);
     }
-    /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks' and
-    /// the `verges` after them as a wall's verge.
+    /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks', the
+    /// `verges` after them as a wall's verge, and the `paved.len()` after those as city
+    /// districts' paved ground with their street codes.
     pub fn set_land(
         &mut self,
         rects: Vec<OrientedRect>,
         wandering: usize,
         verges: usize,
+        paved: Vec<u32>,
         farms: Vec<FieldPatch>,
         centre_m: [f64; 2],
     ) {
         if rects == self.rects
             && wandering == self.wandering
             && verges == self.verges
+            && paved == self.paved
             && farms == self.farms
             && centre_m == self.centre_m
         {
@@ -100,6 +106,7 @@ impl TerrainClearings {
         }
         self.wandering = wandering;
         self.verges = verges;
+        self.paved = paved;
         self.farms = farms;
         self.rects = rects;
         self.centre_m = centre_m;
@@ -142,6 +149,20 @@ pub fn land_slots_with(
     clearings: &[OrientedRect],
     wandering: usize,
     verges: usize,
+    farms: &[FieldPatch],
+    centre_m: [f64; 2],
+) -> Vec<PatchInstance> {
+    land_slots_paved(clearings, wandering, verges, &[], farms, centre_m)
+}
+
+/// [`land_slots_with`] with the `paved.len()` clearings after the verges marked as a city
+/// district's paved ground (`cells.z` its street code, `cells.w` 3): the paint lays its streets'
+/// surfaces under its houses near the camera, in place of the roofscape.
+pub fn land_slots_paved(
+    clearings: &[OrientedRect],
+    wandering: usize,
+    verges: usize,
+    paved: &[u32],
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
@@ -229,6 +250,7 @@ pub fn land_slots_with(
             Some(j) => [farms[j].lane_m as f32, farms[j].strip_m as f32].map(f32::to_bits),
             None if i < wandering => [0, 1],
             None if i < wandering + verges => [0, 2],
+            None if i < wandering + verges + paved.len() => [paved[i - wandering - verges], 3],
             None => [0, 0],
         };
         slots[rect0 + k] = PatchInstance {

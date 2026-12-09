@@ -71,6 +71,9 @@ pub struct SettlementField {
     clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
     /// The region's built works, reserved like footprints.
     works: Option<std::sync::Arc<crate::works::Works>>,
+    /// Each city district's square and its streets' code ([`super::fabric::Surface::code`]),
+    /// which the terrain paint lays under its houses.
+    paved: Vec<(OrientedRect, u32)>,
 }
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
@@ -128,6 +131,20 @@ impl SettlementField {
             };
             let to_region = |p: [f64; 2]| carry.point(basis, p);
             let turn = carry.turn;
+            if let super::SiteOrigin::Fabric(d) = site.origin
+                && let Some(centre) = to_region([0.0, 0.0])
+            {
+                let half = d.side_m() / 2.0;
+                let main_m = super::fabric::grain(site.style).main_m;
+                f.paved.push((
+                    OrientedRect {
+                        centre: [centre.0, centre.1],
+                        half: [half, half],
+                        yaw: f64::from(d.turn) + turn,
+                    },
+                    super::fabric::Surface::code(d.main, d.lanes, main_m),
+                ));
+            }
             if let Some(bounds) = urban_bounds(site, layout)
                 && let Some(centre) = to_region(bounds.centre)
             {
@@ -137,7 +154,10 @@ impl SettlementField {
                     ..bounds
                 });
             }
-            if let Some(bounds) = built_bounds(layout, CLEARING_MARGIN_M)
+            // A city's districts clear no green round their houses: the roofscape and its
+            // streets run on under them ([`super::fabric`]).
+            if !matches!(site.origin, super::SiteOrigin::Fabric(_))
+                && let Some(bounds) = built_bounds(layout, CLEARING_MARGIN_M)
                 && let Some(centre) = to_region(bounds.centre)
             {
                 f.add_clearing(OrientedRect {
@@ -200,6 +220,11 @@ impl SettlementField {
     pub fn with_works(mut self, works: std::sync::Arc<crate::works::Works>) -> SettlementField {
         self.works = (!works.is_empty()).then_some(works);
         self
+    }
+
+    /// Each city district's square (region-local) and its streets' code (module docs).
+    pub fn paved(&self) -> &[(OrientedRect, u32)] {
+        &self.paved
     }
 
     /// The region's built works this field reserves, if any.

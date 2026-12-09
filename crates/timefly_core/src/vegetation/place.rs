@@ -69,7 +69,7 @@ use crate::region::biome::{
 use crate::region::frame::FrameBasis;
 use crate::region::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
 use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
-use crate::region::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
+use crate::region::grid::{LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
     LodSettings, blend_weight, blended_height_m, blended_surface_m, blended_water, drawn_ground_m,
@@ -351,11 +351,13 @@ pub(crate) fn decide_cell(
     exact_p: bool,
 ) -> Decision {
     if class == SizeClass::Boulder {
-        // Boulders keep off settled ground, and off a town's or a city's built-up ground.
+        // Boulders keep off settled ground, off a town's or a city's built-up ground, and off
+        // the roofscape the terrain paints.
         let settled = |(x, z): (f64, f64)| {
             field
                 .settlements
                 .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
+                || town_factor(field.grid, x, z) < 1.0
         };
         if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
             return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
@@ -436,7 +438,10 @@ pub(crate) fn decide_cell(
         riparian,
         biome,
     );
-    d.p = expected * f64::from(factor) * clearing_factor(class, grid, x, z, slope);
+    d.p = expected
+        * f64::from(factor)
+        * clearing_factor(class, grid, x, z, slope)
+        * town_factor(grid, x, z);
     if d.keep >= d.p {
         return d;
     }
@@ -529,6 +534,21 @@ fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
         LANDUSE_UNKNOWN => 0,
         b => b,
     }) * (255.0 / SHARE_SCALE)
+}
+
+/// The built shares over which plants thin out to none: from where `terrain.wesl`'s `town_at`
+/// starts its roofscape on average (`TOWN_BUILT.x`) to where it covers about half the ground,
+/// so no tree or tuft of grass stands on a city's roofs (city fabric, the 1776 London renders)
+/// while thinly built suburbs keep theirs.
+pub const TOWN_PLANT_BUILT: (f32, f32) = (0.18, 0.35);
+
+/// What a roofscape leaves of the plants at region-local `(x, z)`: 1 where the built share is
+/// at most [`TOWN_PLANT_BUILT`]`.0`, falling to 0 at its `.1`.
+pub(crate) fn town_factor(grid: &RegionGrid, x: f64, z: f64) -> f64 {
+    let built = land_share(grid, x, z, LANDUSE_BUILT);
+    let (lo, hi) = TOWN_PLANT_BUILT;
+    let t = ((built - lo) / (hi - lo)).clamp(0.0, 1.0);
+    f64::from(1.0 - t * t * (3.0 - 2.0 * t))
 }
 
 /// The share of region-local `(x, z)` the terrain paint lays out as fields or pasture
