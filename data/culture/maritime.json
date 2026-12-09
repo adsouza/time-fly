@@ -4635,12 +4635,8 @@
         "name": "New York Bay",
         "points": [
           [
-            40.75,
-            -74.015
-          ],
-          [
-            40.7,
-            -74.025
+            40.67,
+            -74.035
           ],
           [
             40.64,
@@ -4651,7 +4647,7 @@
             -74.045
           ]
         ],
-        "note": "along Manhattan's west shore and down the Upper Bay to the Narrows, between the Lenape villages of Manhattan, Brooklyn and Staten Island; until the Dutch town (1624) and its sloops"
+        "note": "from the Upper Bay off Manhattan's tip down through the Narrows, between the Lenape villages of Manhattan, Brooklyn and Staten Island; the Hudson along Manhattan's west shore is hudson-dugout's (the era's continental pass draws that narrow water as land, so no waypoint can sit in it); until the Dutch town (1624) and its sloops"
       },
       "era": [
         "1000 CE",
