@@ -207,7 +207,10 @@ pub fn entry(r: &Row) -> Entry {
         category: "stadium".into(),
         anchor: r.anchor,
         yaw_deg: r.yaw_deg,
-        footprint: Footprint { rect: r.rect },
+        footprint: Footprint {
+            rect: r.rect,
+            clear_m: None,
+        },
         ground: Ground {
             kind: GroundKind::Pad,
             shoulder_m: SHOULDER_M,

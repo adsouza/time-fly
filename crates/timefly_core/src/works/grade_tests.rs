@@ -418,3 +418,27 @@ mod lit {
         assert_eq!(n, surface_normal(&bare, [x, z], x, z));
     }
 }
+
+#[test]
+fn rushmore_keeps_plants_off_its_cleared_middle_only() {
+    // The footprint clears only the ground under the granite; between it and the footprint's
+    // edge the pines stand (2026-12-09 renders: a bare pad round the mountain's foot).
+    let g = grid(2026, 43.878944, -103.458921);
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .expect("Mount Rushmore stands at present");
+    let clear = rushmore.clear_half();
+    assert!(clear.x < rushmore.half.x && clear.y < rushmore.half.y);
+    let at = |along: f64, across: f64| {
+        let p = rushmore.point(along, across);
+        works.reserved(p.x, p.y)
+    };
+    assert!(at(0.0, 0.0));
+    assert!(at(clear.x - 1.0, clear.y - 1.0));
+    // Inside the footprint, past the cleared middle: no reservation.
+    assert!(!at(clear.x + 20.0, 0.0));
+    assert!(!at(0.0, -(clear.y + 20.0)));
+    assert!(!at(rushmore.half.x - 5.0, rushmore.half.y - 5.0));
+}

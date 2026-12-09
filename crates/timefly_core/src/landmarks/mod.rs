@@ -93,6 +93,18 @@ impl Placed {
         self.centre + self.axis * along + self.axis.perp() * across
     }
 
+    /// Half the cleared ground's length and width (m): [`table::Footprint::cleared`].
+    pub fn clear_half(&self) -> DVec2 {
+        DVec2::from(self.entry.footprint.cleared()) / 2.0
+    }
+
+    /// Whether region-local `p` lies on the cleared ground, widened by `margin` metres.
+    pub fn in_clearing(&self, p: DVec2, margin: f64) -> bool {
+        let (d, half) = (p - self.centre, self.clear_half());
+        d.dot(self.axis).abs() <= half.x + margin
+            && d.dot(self.axis.perp()).abs() <= half.y + margin
+    }
+
     /// Whether region-local `p` lies inside the footprint, widened by `margin` metres.
     pub fn contains(&self, p: DVec2, margin: f64) -> bool {
         let d = p - self.centre;

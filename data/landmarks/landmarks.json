@@ -3667,14 +3667,15 @@
       "anchor": [43.878944, -103.458921],
       "yaw_deg": 19.0,
       "footprint": {
-        "rect": [842, 962]
+        "rect": [842, 962],
+        "clear_m": [400, 160]
       },
       "precinct": {
         "anchor": [43.878944, -103.458921],
         "rect": [1142.0, 1262.0],
         "yaw_deg": 19.0,
         "sources": [
-          "Schematic: the footprint with 150 m of margin all round, so no painted field reaches under the mountain's foot where the clearing's edge swings in (Tony, 2026-12-09: cropland showed partly under the mountain); the slopes round the carving are Black Hills pine forest and park land, not farmland. Wild, not open (2026-12-09 renders: an open precinct painted a bare khaki square round the mountain): no field, pasture or house, the forest kept"
+          "Schematic: the footprint with 150 m of margin all round, so no painted field reaches under the mountain's foot where the clearing's edge swings in (Tony, 2026-12-09: cropland showed partly under the mountain); the slopes round the carving are Black Hills pine forest and park land, not farmland. Wild, not open (2026-12-09 renders: an open precinct painted a bare khaki square round the mountain): no field, pasture or house, the forest kept. The footprint clears only its middle 400 by 160 m (clear_m), under the granite (2026-12-09 renders: the whole footprint read as a bare pad round the foot)"
         ],
         "ground": "wild"
       },

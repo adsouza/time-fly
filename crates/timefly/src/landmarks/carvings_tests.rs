@@ -277,3 +277,31 @@ fn no_painted_field_reaches_under_rushmore_s_foot() {
         );
     }
 }
+
+#[test]
+fn rushmore_s_cleared_ground_lies_under_its_granite() {
+    // The footprint holds the whole massif down to its skirt, but only its middle is cleared
+    // (no tree, and no clearing in the paint): the rest keeps the land's pines (2026-12-09
+    // renders: the whole footprint read as a bare, straight-edged pad round the foot). Every
+    // stage's rock stands at least 55 m over the skirt's floor along the cleared ground's edge,
+    // so the granite hides it from every side.
+    let e = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "mount-rushmore")
+        .expect("the Mount Rushmore entry");
+    let [l, w] = e.footprint.cleared();
+    assert!(l < e.footprint.rect[0] / 2.0 && w < e.footprint.rect[1] / 2.0);
+    let (hl, hw) = ((l / 2.0) as f32, (w / 2.0) as f32);
+    for s in &e.stages {
+        let crag = Crag::from_params(&s.params).unwrap();
+        let ms = &crag.massif;
+        for i in 0..=20 {
+            let t = -1.0 + i as f32 / 10.0;
+            for (x, z) in [(t * hl, -hw), (t * hl, hw), (-hl, t * hw), (hl, t * hw)] {
+                let h = ms.height(x, z * crag.facing);
+                assert!(h >= 55.0 - ms.skirt, "{}: {h} at {x} {z}", s.from);
+            }
+        }
+    }
+}

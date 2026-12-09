@@ -62,6 +62,11 @@ fn the_validator_refuses_bad_tables() {
             "duplicate id",
         ),
         (
+            "\"clear_m\": [400, 160]",
+            "\"clear_m\": [900, 160]",
+            "cleared ground must be positive and within the footprint",
+        ),
+        (
             "[-700.0, 860.0, 1709.4, 400.0]",
             "[-700.0, 860.0, 1709.4, 4.0]",
             "a relief knob lies too far, or its top or radius is out of range",

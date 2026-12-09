@@ -68,6 +68,19 @@ pub struct Ground {
 #[serde(deny_unknown_fields)]
 pub struct Footprint {
     pub rect: [f64; 2],
+    /// The cleared ground `[length, width]` (m), centred on the footprint and on its axes: no
+    /// plant, crop or house stands there and the terrain paints it as a clearing. Unset, the
+    /// whole footprint is cleared. A landmark whose model fills only the middle of its
+    /// footprint (Mount Rushmore's granite among its pines) keeps the land's own cover round it.
+    #[serde(default)]
+    pub clear_m: Option<[f64; 2]>,
+}
+
+impl Footprint {
+    /// The cleared ground's `[length, width]` (m): [`Footprint::clear_m`], else the rectangle.
+    pub fn cleared(&self) -> [f64; 2] {
+        self.clear_m.unwrap_or(self.rect)
+    }
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -247,6 +260,11 @@ impl Table {
             let [l, w] = e.footprint.rect;
             if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
                 return bad("footprint must have positive sizes");
+            }
+            if let Some([cl, cw]) = e.footprint.clear_m
+                && !(cl > 0.0 && cw > 0.0 && cl <= l && cw <= w)
+            {
+                return bad("cleared ground must be positive and within the footprint");
             }
             if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
                 return bad("shoulder must be finite and not negative");

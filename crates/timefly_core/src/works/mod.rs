@@ -4,8 +4,8 @@
 //!
 //! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
 //! ground within their clearance of the centre line, water strips excepted. A landmark reserves
-//! its footprint and [`LANDMARK_MARGIN_M`] round it; a wall piece (the Great Wall), the ground
-//! within [`WALL_RESERVE_M`] of its course.
+//! its cleared ground (its footprint unless the entry clears less) and [`LANDMARK_MARGIN_M`]
+//! round it; a wall piece (the Great Wall), the ground within [`WALL_RESERVE_M`] of its course.
 
 use crate::aviation::{self, Strip};
 use crate::landmarks::lines::{self, Piece, Sections};
@@ -44,7 +44,7 @@ impl Work {
     fn holds(&self, p: DVec2, margin: f64) -> bool {
         match self {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
-            Work::Landmark(l) => l.contains(p, LANDMARK_MARGIN_M + margin),
+            Work::Landmark(l) => l.in_clearing(p, LANDMARK_MARGIN_M + margin),
             Work::Wall(w) => w.distance(p) < WALL_RESERVE_M + margin,
             Work::Open(a) => {
                 let d = p - a.centre;

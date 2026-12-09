@@ -854,7 +854,8 @@ pub(super) fn wall_verges(
     runs.iter().map(|(_, a)| area_clearing(a)).collect()
 }
 
-/// The ground a landmark's pad takes in the paint: its footprint and its shoulder.
+/// The ground a landmark's pad takes in the paint: its cleared ground (the footprint unless the
+/// entry clears less) and its shoulder.
 pub(super) fn landmark_clearing(
     l: &timefly_core::landmarks::Placed,
 ) -> timefly_core::settlement::OrientedRect {
@@ -862,7 +863,7 @@ pub(super) fn landmark_clearing(
     area_clearing(&timefly_core::landmarks::Area {
         centre: l.centre,
         axis: l.axis,
-        half: l.half + shoulder,
+        half: l.clear_half() + shoulder,
     })
 }
 
