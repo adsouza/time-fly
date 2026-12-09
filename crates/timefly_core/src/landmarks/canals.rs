@@ -11,7 +11,11 @@
 //!   a texel and a half of the course are lowered just under the level, so the water has
 //!   thickness everywhere across its width ([`CARVE_M`]). Pound levels follow the ground along
 //!   the course, a lock wherever the cut would grow deeper than [`MAX_CUT_M`] or the water would
-//!   come within [`MIN_CUT_M`] of the bank's top ([`levels`]).
+//!   come within [`MIN_CUT_M`] of the bank's top ([`levels`]). A reach with a surveyed level
+//!   ([`Reach::level_m`]: the Panama Canal's sea-level reaches, Gatun Lake's 26 m and
+//!   Miraflores Lake's 16.5 m) is one pound at that level from end to end, cut down through
+//!   whatever ground it crosses (the Culebra Cut), and left to the lake wherever the ground lies
+//!   more than [`MAX_CUT_M`] under it; its locks are landmarks of their own.
 //!
 //! Texels that already hold water (rivers, lakes, the sea) are never written: a canal meets a
 //! river or a lake and yields to it, as the Grand Canal crosses the Yangtze and the Yellow River.
@@ -151,6 +155,10 @@ pub struct Reach {
     pub name: String,
     pub width_m: f64,
     pub depth_m: f64,
+    /// The pound's level (m above sea level) where it is surveyed: one pound the whole reach,
+    /// in place of the levels [`levels`] finds from the ground.
+    #[serde(default)]
+    pub level_m: Option<f64>,
     pub stages: Vec<Stage>,
 }
 
@@ -181,6 +189,7 @@ pub enum TableError {
     StagesOutOfOrder(String),
     NoSources(String, i32),
     BadSize(String),
+    BadLevel(String),
 }
 
 impl Table {
@@ -214,6 +223,9 @@ impl Table {
             if sizes.flatten().any(|v| !(v > 0.0 && v < 1_000.0)) {
                 return Err(TableError::BadSize(r.id.clone()));
             }
+            if r.level_m.is_some_and(|l| !(-500.0..=5_000.0).contains(&l)) {
+                return Err(TableError::BadLevel(r.id.clone()));
+            }
         }
         Ok(())
     }
@@ -246,6 +258,8 @@ pub struct Look {
     pub state: State,
     pub width_m: f64,
     pub depth_m: f64,
+    /// The reach's surveyed level ([`Reach::level_m`]).
+    pub level_m: Option<f64>,
     pub caption: String,
 }
 
@@ -257,6 +271,7 @@ pub fn look_at(reach: &Reach, year: i32) -> Option<Look> {
         state: stage.state,
         width_m: stage.width_m.unwrap_or(reach.width_m),
         depth_m: reach.depth_m,
+        level_m: reach.level_m,
         caption: stage.caption.clone(),
     })
 }
@@ -424,8 +439,19 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             let j = (i..course.len())
                 .find(|&j| ground[j].is_nan())
                 .unwrap_or(course.len());
-            for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
-                level[i + k] = l;
+            match piece.look.level_m {
+                // Where the ground lies well under a surveyed pound, the water there is a
+                // lake's (Gatun's, Miraflores'), not the canal's to stand over the land.
+                Some(l) => {
+                    for (pound, &g) in level[i..j].iter_mut().zip(&ground[i..j]) {
+                        *pound = if g < l - MAX_CUT_M { f64::NAN } else { l };
+                    }
+                }
+                None => {
+                    for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
+                        level[i + k] = l;
+                    }
+                }
             }
             i = j + 1;
         }
