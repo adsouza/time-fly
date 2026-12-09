@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests"]
+# ///
+"""Bake the traced city walls (`data/culture/cities/walls.tfl`) from OpenStreetMap.
+
+For each wall of `data/culture/cities/walls.json` this reads OSM's `barrier=city_wall` ways and
+areas in its box (Overture Maps' base theme, type `infrastructure`, class `city_wall`) and
+reduces them to the wall's centre lines: everything is drawn onto a grid of CELL_M cells (ways
+widened to WAY_WIDTH_M, wall areas filled), thinned to a one-cell skeleton, and traced into
+lines. Spurs shorter than SPUR_M (towers and bastions drawn as areas, stubs at a gate) are cut
+off, lines simplified to SIMPLIFY_M, and lines shorter than MIN_LINE_M dropped. An area wider
+than MAX_AREA_WIDTH_M (a precinct mapped round its wall) keeps only its outline.
+
+    uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl [CACHE_DIR]
+
+Output: the TFL1 layout `timefly_core::landmarks::lines::Sections::parse` reads, every section
+of era City (8) with the wall's build and its year built. The game matches sections to entries
+by their box (`timefly_core::settlement::walls`).
+"""
+
+import json
+import math
+import os
+import pickle
+import struct
+import sys
+
+import numpy as np
+import shapely
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bake_harbours import fetch
+
+CELL_M = 3.0
+WAY_WIDTH_M = 8.0
+SPUR_M = 45.0
+SIMPLIFY_M = 3.0
+MIN_LINE_M = 50.0
+MAX_AREA_WIDTH_M = 60.0
+ERA_CITY = 8
+BUILDS = {"masonry": 0, "earth": 1, "trench": 2, "rampart": 3}
+M_PER_DEG = 111_195.0
+
+
+def frame(lat, lon):
+    k = math.cos(math.radians(lat))
+    to_m = lambda la, lo: ((lo - lon) * k * M_PER_DEG, (la - lat) * M_PER_DEG)
+    to_deg = lambda x, y: (lat + y / M_PER_DEG, lon + x / (k * M_PER_DEG))
+    return to_m, to_deg
+
+
+def project(g, to_m):
+    return shapely.transform(g, lambda c: np.array([to_m(la, lo) for lo, la in c]))
+
+
+def halves(entry):
+    """The box's half sides (m), east-west and north-south: `half_km` is one number or two."""
+    h = entry["half_km"]
+    hx, hy = (h, h) if isinstance(h, (int, float)) else h
+    return hx * 1000.0, hy * 1000.0
+
+
+def rows_for(entry, release, cache):
+    lat, lon = entry["at"]
+    hx, hy = halves(entry)
+    dlat = hy / M_PER_DEG
+    dlon = hx / (M_PER_DEG * math.cos(math.radians(lat)))
+    path = cache and os.path.join(cache, f"{entry['id']}.pkl")
+    if path and os.path.exists(path):
+        return pickle.load(open(path, "rb"))
+    rows = [
+        r
+        for r in fetch(
+            release, "infrastructure", lon - dlon, lat - dlat, lon + dlon, lat + dlat
+        )
+        if r["class"] == "city_wall"
+    ]
+    if path:
+        os.makedirs(cache, exist_ok=True)
+        pickle.dump(rows, open(path, "wb"))
+    return rows
+
+
+def wall_shapes(rows, to_m, hx, hy):
+    """The walls as shapes in metres, clipped to the box: ways widened, wall areas as they
+    are, wide areas as their outline widened."""
+    box = shapely.box(-hx, -hy, hx, hy)
+    out = []
+    for r in rows:
+        g = project(shapely.from_wkb(r["geometry"]), to_m)
+        polys = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
+        if polys:
+            for p in polys:
+                width = 2.0 * p.area / max(p.exterior.length, 1e-9)
+                if width > MAX_AREA_WIDTH_M:
+                    out.append(p.exterior.buffer(WAY_WIDTH_M / 2.0))
+                else:
+                    out.append(p.buffer(WAY_WIDTH_M / 4.0))
+        else:
+            out.append(g.buffer(WAY_WIDTH_M / 2.0, cap_style="flat"))
+    return [s.intersection(box) for s in out if not s.is_empty]
+
+
+def raster(shapes, half):
+    from rasterio import features
+    from rasterio.transform import from_origin
+
+    n = int(math.ceil(2 * half / CELL_M))
+    t = from_origin(-half, half, CELL_M, CELL_M)
+    grid = features.rasterize(
+        [(s, 1) for s in shapes], out_shape=(n, n), transform=t, fill=0, dtype="uint8"
+    )
+    return grid.astype(bool), n
+
+
+NEIGH = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+
+
+def trace(skel):
+    """The skeleton's lines as lists of (row, col), split at junctions and ends."""
+    on = set(zip(*np.nonzero(skel)))
+
+    def neigh(p):
+        # m-adjacency: a diagonal neighbour counts only where no orthogonal pixel joins the
+        # two already, so a staircase is one line, not a chain of little triangles.
+        out = []
+        for a, b in NEIGH:
+            q = (p[0] + a, p[1] + b)
+            if q not in on:
+                continue
+            if a and b and ((p[0] + a, p[1]) in on or (p[0], p[1] + b) in on):
+                continue
+            out.append(q)
+        return out
+
+    degree = {p: len(neigh(p)) for p in on}
+    nodes = {p for p, d in degree.items() if d != 2}
+    seen = set()
+    lines = []
+    for start in sorted(nodes):
+        for nb in neigh(start):
+            if (start, nb) in seen:
+                continue
+            line = [start, nb]
+            seen.add((start, nb))
+            seen.add((nb, start))
+            prev, cur = start, nb
+            while cur not in nodes:
+                nxt = [q for q in neigh(cur) if q != prev and (cur, q) not in seen]
+                if not nxt:
+                    break
+                prev, cur = cur, nxt[0]
+                seen.add((prev, cur))
+                seen.add((cur, prev))
+                line.append(cur)
+            lines.append(line)
+    # Closed loops with no junction.
+    rest = {
+        p for p in on if p not in nodes and not any((p, q) in seen for q in neigh(p))
+    }
+    while rest:
+        start = min(rest)
+        line, prev, cur = [start], None, start
+        while True:
+            nxt = [
+                q for q in neigh(cur) if q != prev and q in rest and q not in line[-3:]
+            ]
+            rest.discard(cur)
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            line.append(cur)
+        line.append(start)
+        lines.append(line)
+    return lines, degree
+
+
+def to_lines(cells, half):
+    return [
+        shapely.LineString(
+            [(-half + (c + 0.5) * CELL_M, half - (r + 0.5) * CELL_M) for r, c in line]
+        )
+        for line in cells
+        if len(line) >= 2
+    ]
+
+
+def prune(lines, degree):
+    """Drops spurs: lines shorter than SPUR_M with a free end."""
+    out = []
+    for cells, geom in lines:
+        free = degree.get(cells[0], 2) == 1 or degree.get(cells[-1], 2) == 1
+        if free and geom.length < SPUR_M:
+            continue
+        out.append(geom)
+    return out
+
+
+def centre_lines(rows, to_m, hx, hy):
+    from skimage.morphology import skeletonize
+
+    half = max(hx, hy)
+    shapes = wall_shapes(rows, to_m, hx, hy)
+    if not shapes:
+        return []
+    grid, _ = raster(shapes, half)
+    skel = skeletonize(grid)
+    cells, degree = trace(skel)
+    geoms = to_lines(cells, half)
+    kept = prune(list(zip(cells, geoms)), degree)
+    merged = shapely.line_merge(shapely.union_all(kept)) if kept else None
+    if merged is None or merged.is_empty:
+        return []
+    parts = list(getattr(merged, "geoms", [merged]))
+    # Keep whole connected wall systems of MIN_LINE_M or more, short joins and all.
+    groups = shapely.union_all([p.buffer(CELL_M) for p in parts])
+    out = []
+    for g in getattr(groups, "geoms", [groups]):
+        members = [p for p in parts if g.covers(p)]
+        if sum(p.length for p in members) >= MIN_LINE_M:
+            out += [p.simplify(SIMPLIFY_M) for p in members]
+    return out
+
+
+def bake(config, release, cache=None):
+    sections = []
+    for entry in config["walls"]:
+        lat, lon = entry["at"]
+        to_m, to_deg = frame(lat, lon)
+        rows = rows_for(entry, release, cache)
+        lines = centre_lines(rows, to_m, *halves(entry))
+        total = sum(l.length for l in lines)
+        print(
+            f"{entry['id']:12} {len(rows):4} ways/areas -> {len(lines):3} lines, {total / 1000:.1f} km",
+            flush=True,
+        )
+        for l in lines:
+            pts = [to_deg(x, y) for x, y in l.coords]
+            sections.append((ERA_CITY, BUILDS[entry["build"]], entry["built"], pts))
+    return sections
+
+
+def to_bytes(sections):
+    out = bytearray(b"TFL1")
+    out += struct.pack("<I", len(sections))
+    for era, build, built, points in sections:
+        out += struct.pack("<BBhI", era, build, built, len(points))
+        for lat, lon in points:
+            out += struct.pack("<ii", round(lat * 1e6), round(lon * 1e6))
+    return bytes(out)
+
+
+def main(config_path, out_path, cache=None):
+    config = json.load(open(config_path, encoding="utf-8"))
+    sections = bake(config, config["release"], cache)
+    data = to_bytes(sections)
+    open(out_path, "wb").write(data)
+    print(f"{len(sections)} sections, {len(data)} bytes -> {out_path}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

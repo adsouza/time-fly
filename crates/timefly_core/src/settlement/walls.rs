@@ -22,9 +22,15 @@
 //! - **Laid** as line landmarks of [`Era::City`] ([`crate::landmarks::lines`]): the shell sweeps
 //!   them as it sweeps the Great Wall, and the works index keeps houses and plants off them.
 //!
-//! These rules stand until the real outlines of the best-recorded walls replace them (plan
-//! step 6, second half). Like a footprint, a wall is a function of the city, the age and the
-//! drawn ground, so overlapping regions agree to their ground's interpolation.
+//! - **Traced walls** ([`traced`]): the best-recorded walls that still stand largely whole
+//!   (Xi'an, Nanjing, Rome's Aurelian Walls, Constantinople's, Seoul's, Fez, York and some
+//!   thirty in all) keep their real course, traced from OpenStreetMap into
+//!   `data/culture/cities/walls.tfl` (`packaging/bake_city_walls.py`; listed with their dates in
+//!   `walls.json`). One stands from its year built to the year it came down, at every age,
+//!   the modern stops too, and its city lays no wall by rule from its year built on.
+//!
+//! Like a footprint, a rule wall is a function of the city, the age and the drawn ground, so
+//! overlapping regions agree to their ground's interpolation.
 
 use std::sync::Arc;
 
@@ -114,7 +120,8 @@ pub struct CityWall {
     pub runs: Vec<Vec<[f64; 2]>>,
 }
 
-/// The walls of the recorded cities whose footprints `grid` lays ([`region_footprints`]).
+/// The walls by rule of the recorded cities whose footprints `grid` lays
+/// ([`region_footprints`]), save those a [`traced`] wall stands for.
 pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
     let age = grid.spec.snapshot;
     let year = age.calendar_year();
@@ -126,6 +133,9 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
                 return None;
             }
             let city = city_of(fp)?;
+            if traced_for(city).is_some_and(|t| year >= f64::from(t.built)) {
+                return None;
+            }
             if demolished(city).is_some_and(|y| year >= y) {
                 return None;
             }
@@ -174,6 +184,126 @@ fn wall_of(
     })
 }
 
+/// A wall traced from OpenStreetMap (module docs): its entry in `walls.json`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TracedWall {
+    pub id: String,
+    /// The recorded city it walled, if one of the fabric's.
+    pub city: Option<String>,
+    /// Its box: centre `[lat, lon]` and half sides (m) east-west and north-south.
+    pub at: [f64; 2],
+    pub half_m: [f64; 2],
+    pub built: i32,
+    /// The year it came down, if it did.
+    pub until: Option<i32>,
+    pub build: Build,
+}
+
+impl TracedWall {
+    /// Whether `[lat, lon]` lies in its box.
+    pub fn holds(&self, p: [f64; 2]) -> bool {
+        let k = self.at[0].to_radians().cos();
+        ((p[1] - self.at[1]) * k * M_PER_DEG).abs() <= self.half_m[0] + 1.0
+            && ((p[0] - self.at[0]) * M_PER_DEG).abs() <= self.half_m[1] + 1.0
+    }
+
+    /// Whether it stands in calendar `year`.
+    pub fn stands(&self, year: f64) -> bool {
+        year >= f64::from(self.built) && self.until.is_none_or(|u| year < f64::from(u))
+    }
+}
+
+const M_PER_DEG: f64 = 111_195.0;
+
+/// Parses `walls.json` (module docs).
+pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
+    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let walls = v["walls"].as_array().ok_or("no walls")?;
+    walls
+        .iter()
+        .map(|w| {
+            let id = w["id"].as_str().ok_or("an id")?.to_owned();
+            let bad = |what: &str| format!("{id}: {what}");
+            let pair = |v: &serde_json::Value| -> Option<[f64; 2]> {
+                Some([v.get(0)?.as_f64()?, v.get(1)?.as_f64()?])
+            };
+            let half = match &w["half_km"] {
+                serde_json::Value::Number(n) => n.as_f64().map(|h| [h, h]),
+                other => pair(other),
+            }
+            .ok_or_else(|| bad("half_km"))?;
+            Ok(TracedWall {
+                city: w["city"].as_str().map(str::to_owned),
+                at: pair(&w["at"]).ok_or_else(|| bad("at"))?,
+                half_m: [half[0] * 1000.0, half[1] * 1000.0],
+                built: w["built"].as_i64().ok_or_else(|| bad("built"))? as i32,
+                until: w["until"].as_i64().map(|u| u as i32),
+                build: match w["build"].as_str() {
+                    Some("masonry") => Build::Masonry,
+                    Some("earth") => Build::Earth,
+                    Some("rampart") => Build::Rampart,
+                    _ => return Err(bad("build")),
+                },
+                id,
+            })
+        })
+        .collect()
+}
+
+/// The traced walls and their sections, each section with the index of its wall.
+pub type Traced = (Vec<TracedWall>, Vec<(usize, Section)>);
+
+/// The shipped traced walls and their sections (`walls.json`, `walls.tfl`): each section with
+/// the index of the wall whose box holds its first point.
+pub fn traced() -> &'static Traced {
+    static DATA: std::sync::OnceLock<Traced> = std::sync::OnceLock::new();
+    DATA.get_or_init(|| {
+        let walls = traced_from_json(include_str!("../../../../data/culture/cities/walls.json"))
+            .expect("the shipped wall table");
+        let lines = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
+            .expect("the baked walls");
+        let sections = lines
+            .sections()
+            .iter()
+            .filter_map(|s| {
+                let i = walls.iter().position(|w| w.holds(s.points[0]))?;
+                Some((i, s.clone()))
+            })
+            .collect();
+        (walls, sections)
+    })
+}
+
+/// The traced wall standing for `city`, if there is one.
+fn traced_for(city: &RecordedCity) -> Option<&'static TracedWall> {
+    traced().0.iter().find(|w| {
+        w.city.as_deref() == Some(city.name.as_str()) && w.holds([city.lat_deg, city.lon_deg])
+    })
+}
+
+/// The sections of the traced walls standing in calendar `year` whose box comes within
+/// `reach_m` of `[lat, lon]`.
+pub fn traced_standing(
+    year: f64,
+    at: [f64; 2],
+    reach_m: f64,
+) -> impl Iterator<Item = &'static Section> {
+    let (walls, sections) = traced();
+    let near: Vec<bool> = walls
+        .iter()
+        .map(|w| {
+            let k = w.at[0].to_radians().cos();
+            let dx = ((at[1] - w.at[1]) * k * M_PER_DEG).abs() - w.half_m[0];
+            let dy = ((at[0] - w.at[0]) * M_PER_DEG).abs() - w.half_m[1];
+            dx.max(0.0).hypot(dy.max(0.0)) <= reach_m && w.stands(year)
+        })
+        .collect();
+    sections
+        .iter()
+        .filter(move |(i, _)| near[*i])
+        .map(|(_, s)| s)
+}
+
 /// The walls of [`walls`] as line sections of [`Era::City`].
 pub fn sections_of(walls: &[CityWall]) -> Sections {
     Sections::new(
@@ -199,8 +329,9 @@ thread_local! {
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
-/// The city walls of the region `grid` as sections ([`walls`], [`sections_of`]), found once
-/// per region and thread.
+/// The city walls of the region `grid` as sections: its rule walls ([`walls`], [`sections_of`])
+/// and the traced walls standing at its age ([`traced_standing`]), found once per region and
+/// thread.
 pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
     let key = region_key(grid);
     if let Some(found) = KEPT.with(|k| {
@@ -211,7 +342,12 @@ pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
     }) {
         return found;
     }
-    let out = Arc::new(sections_of(&walls(grid)));
+    let year = grid.spec.snapshot.calendar_year();
+    // Within the region's half-diagonal (300 km side) of its centre.
+    let (lat, lon) = geo_to_latlon(render_to_geo(grid.spec.center));
+    let mut all = sections_of(&walls(grid)).sections().to_vec();
+    all.extend(traced_standing(year, [lat, lon], crate::region::REGION_SIZE_M).cloned());
+    let out = Arc::new(Sections::new(all));
     KEPT.with(|k| {
         let mut k = k.borrow_mut();
         k.retain(|(kk, _)| *kk != key);

@@ -262,3 +262,82 @@ fn print_walls() {
         }
     }
 }
+
+#[test]
+fn every_traced_section_belongs_to_a_wall_in_the_table() {
+    let (walls, sections) = traced();
+    assert_eq!(walls.len(), 30);
+    let all = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
+        .expect("baked walls");
+    assert_eq!(sections.len(), all.sections().len());
+    for (i, w) in walls.iter().enumerate() {
+        assert!(
+            sections.iter().any(|(j, _)| *j == i),
+            "{} has no sections",
+            w.id
+        );
+    }
+    assert!(sections.iter().all(|(_, s)| s.era == Era::City));
+}
+
+#[test]
+fn rome_in_1500_keeps_its_aurelian_wall_and_lays_no_rule_wall() {
+    let grid = flat_grid(41.9, 12.5, 1500);
+    assert!(
+        !walls(&grid).iter().any(|w| w.name == "Rome"),
+        "Rome's rule wall gives way to its traced one"
+    );
+    let rome = traced().0.iter().find(|w| w.id == "rome").expect("rome");
+    let secs = region_walls(&grid);
+    let traced_here = secs
+        .sections()
+        .iter()
+        .filter(|s| rome.holds(s.points[0]))
+        .count();
+    assert!(traced_here > 0);
+    assert!(
+        secs.sections()
+            .iter()
+            .filter(|s| rome.holds(s.points[0]))
+            .all(|s| s.build == Build::Masonry && s.built == 271)
+    );
+}
+
+#[test]
+fn traced_walls_stand_from_their_building_and_only_near_the_region() {
+    let xian = traced().0.iter().find(|w| w.id == "xian").expect("xian");
+    let near = |year: f64, at: [f64; 2]| {
+        traced_standing(year, at, REGION_SIZE_M)
+            .filter(|s| xian.holds(s.points[0]))
+            .count()
+    };
+    assert!(near(2020.0, [34.26, 108.94]) > 0);
+    assert_eq!(near(1300.0, [34.26, 108.94]), 0, "built 1370");
+    assert_eq!(near(2020.0, [51.5, -0.1]), 0, "far from London");
+}
+
+#[test]
+fn the_wall_table_parses_and_rejects_a_bad_build() {
+    let text = r#"{"walls": [{"id": "x", "city": null, "at": [1.0, 2.0], "half_km": [1.5, 2],
+        "built": 1200, "until": 1800, "build": "masonry"}]}"#;
+    let w = &traced_from_json(text).expect("parses")[0];
+    assert_eq!(w.half_m, [1500.0, 2000.0]);
+    assert!(w.stands(1500.0) && !w.stands(1800.0) && !w.stands(1100.0));
+    assert!(w.holds([1.0, 2.0]) && !w.holds([1.1, 2.0]));
+    let bad = text.replace("masonry", "glass");
+    assert!(traced_from_json(&bad).is_err());
+}
+
+#[test]
+fn every_named_city_of_the_wall_table_is_a_recorded_city_in_its_box() {
+    for w in &traced().0 {
+        let Some(name) = &w.city else { continue };
+        assert!(
+            shipped_cities()
+                .iter()
+                .any(|c| &c.name == name && w.holds([c.lat_deg, c.lon_deg])),
+            "{}: no recorded {name} in its box",
+            w.id
+        );
+    }
+}

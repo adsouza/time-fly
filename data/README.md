@@ -29,6 +29,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
+| City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -655,12 +656,36 @@ joins rows of different tables that name the same city within 15 km (or lie with
 Chandler's figure where two tables give the same year, and writes one city per line with its
 populations as `[year, people]` pairs (astronomical years: 1 BCE is 0; 0 people where the city
 stood empty). Before joining, it moves the rows `data/culture/cities/points.json` lists: hand-written
-moves of 17 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
+moves of 20 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
 a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
 matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
 its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
 Natural Earth 5.1.2's populated places and countries. The committed table holds 1,722 cities and 10,258 figures; the core compiles it in
 (`settlement::recorded`). The game's dense city fabric sizes each city from it.
+
+## City walls
+
+The [city wall database](culture/cities/walls.tfl) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds the
+courses of 30 city walls that still stand largely whole (Xi'an, Nanjing, Seoul, Rome's Aurelian
+Wall, the Theodosian Walls, Fez, York, Valletta, Carcassonne and others), traced by
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and read from the
+[Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=infrastructure`,
+`class=city_wall`) inside the boxes of [`culture/cities/walls.json`](culture/cities/walls.json).
+That table is hand-written: each wall's box, the year it was built (its standing circuit, not
+the first wall on the site), its build (masonry, earth or the 12 m Chinese rampart) and a
+source. The bake rasterises each box's wall ways and areas on a 3 m grid, thins them to centre
+lines, drops spurs under 45 m and pieces under 50 m, and simplifies to 3 m, writing TFL1 line
+sections of the city era. Run from the repository root:
+
+```sh
+uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl
+```
+
+The 98,896-byte output had SHA-256
+`8980ba4cd923b9e848e73a2c2cdb6aee6342ce56fc7642813fa3a165cd6669d2`. The core lays a traced wall
+from its year on and its city's wall by rule (`settlement::walls`) gives way to it; walls that
+were pulled down (Beijing, Paris, London, Vienna, Moscow) are not in OSM and keep the rule wall.
 
 ## Human arrival
 
