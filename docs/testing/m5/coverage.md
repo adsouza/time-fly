@@ -42,6 +42,14 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   except that from 1950, where it is timber and thatch (`coverage::MODERN_VILLAGE_ROWS`: Europe,
   North America, Australia, southern Chile, northern Eurasia), they build the modern family's
   houses, and from 1970 the present-day family's suburban houses.
+- **Contact dates** (`contact::native_family`, data `data/culture/contact.json`): a colonial row
+  (timber and thatch, Mediterranean stone) from 1500 CE does not apply everywhere at once. The
+  table cuts the Americas and Australia into 47 areas, each with the year Europeans settled it
+  (New Amsterdam 1624, Iroquoia 1790, the Plains 1870, Cusco 1533, the Petén 1697, Australia
+  1788). Before that year a site in the area builds its people's own family (`eastern-woodlands`
+  bark longhouses and wigwams, `plains` earth lodges and tipis, the Andean and Maya adobe and
+  stone, camps), and its style rule is the area's or its culture's, not the colonial one. Rows
+  that are not colonial are left alone.
 - **One family per combination.** A band of five centuries in a region the size of a continent
   hides variety, and the notes say where. The known compromises: South Asia's wet south and
   east built in timber and thatch, not the Indus family's mud brick; the Amazon's forest villages
@@ -68,6 +76,8 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Sub-Saharan thatch round houses | `african-round-house` |
 | Mesoamerican and Andean adobe and stone | `american-adobe-stone` |
 | North American longhouse, pueblo and earth lodge | `north-american` |
+| Eastern Woodlands bark longhouses and wigwams | `eastern-woodlands` |
+| Plains earth lodges and tipis | `plains` |
 | Steppe yurts | `steppe-yurt` |
 | South and Southeast Asian timber on stilts | `asian-stilts` |
 | Pacific islands | `pacific-islands` |

@@ -104,12 +104,17 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
     Ok(out)
 }
 
-/// The compiled-in documented sites (`data/culture/sites/indus.json`, baked from `indus.csv`),
-/// parsed once.
+/// The compiled-in documented sites (`data/culture/sites/indus.json`, baked from `indus.csv`,
+/// then `americas.json`: Cahokia and the Lenape villages), parsed once.
 pub fn shipped_sites() -> &'static [DocumentedSite] {
     static DATA: std::sync::OnceLock<Vec<DocumentedSite>> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
-        sites_from_json(include_str!("../../../../data/culture/sites/indus.json"))
-            .expect("the shipped site table")
+        [
+            include_str!("../../../../data/culture/sites/indus.json"),
+            include_str!("../../../../data/culture/sites/americas.json"),
+        ]
+        .into_iter()
+        .flat_map(|t| sites_from_json(t).expect("the shipped site table"))
+        .collect()
     })
 }

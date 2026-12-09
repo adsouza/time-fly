@@ -87,7 +87,7 @@ pub const FORMS: [FormId; 6] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 17] = [
+const BASE_MESHES: [&str; 19] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -105,6 +105,8 @@ const BASE_MESHES: [&str; 17] = [
     "tower",
     "flats",
     "porch_house",
+    "bark_longhouse",
+    "earth_lodge",
 ];
 
 pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
@@ -139,6 +141,17 @@ const HUT_SHOULDER_Y: f32 = 0.6;
 const HUT_SHOULDER_IN: f32 = 0.78;
 /// A pit house's ridge, as a share of the footprint's side along x.
 const PIT_RIDGE: f32 = 0.35;
+/// A bark longhouse's walls (share of its height) and the segments of its arched roof: walls
+/// about 2.5 m high under a round roof rising to 6 m (Snow 1994).
+const LONGHOUSE_WALL: f32 = 0.4;
+const LONGHOUSE_ARCH_STEPS: usize = 6;
+/// An earth lodge's dome: its depth along z (share of the footprint, the rest its entry
+/// passage on +z), its rings (height, share of the full width), the smoke hole's platform at
+/// the top (share of the width), and the passage's half width, height and inner end.
+const LODGE_DEPTH: f32 = 0.8;
+const LODGE_RINGS: [(f32, f32); 2] = [(0.4, 0.92), (0.75, 0.6)];
+const LODGE_TOP: f32 = 0.2;
+const LODGE_PASSAGE: [f32; 3] = [0.09, 0.32, 0.15];
 
 /// The most triangles a form's mesh may have.
 pub const MAX_FORM_TRIANGLES: usize = 160;
@@ -1105,6 +1118,116 @@ fn pit_house() -> Mesh {
     b.mesh()
 }
 
+/// Adds the convex polygon `corners` facing away from `inside` (a point within the solid).
+fn outward(b: &mut Builder, mut corners: Vec<Vec3>, inside: Vec3, part: Part) {
+    let normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]);
+    let mid = corners.iter().copied().sum::<Vec3>() / corners.len() as f32;
+    if normal.dot(mid - inside) < 0.0 {
+        corners.reverse();
+    }
+    b.polygon(&corners, part, false);
+}
+
+/// A bark longhouse: low walls along x under a round arched roof of bark that runs its whole
+/// length, its doors in the end walls (the Haudenosaunee, Wendat, Lenape and Powhatan
+/// longhouses, 20–60 m long, 6–7 m wide and as high: Snow 1994; Nabokov & Easton 1989).
+fn bark_longhouse() -> Mesh {
+    use std::f32::consts::PI;
+    let mut b = Builder::default();
+    let inside = Vec3::new(0.0, 0.3, 0.0);
+    // The cross-section (z, y), from the +z wall's foot over the roof to the −z wall's foot.
+    let mut profile = vec![(0.5, 0.0)];
+    profile.extend((0..=LONGHOUSE_ARCH_STEPS).map(|k| {
+        let a = PI * k as f32 / LONGHOUSE_ARCH_STEPS as f32;
+        (
+            0.5 * a.cos(),
+            LONGHOUSE_WALL + (1.0 - LONGHOUSE_WALL) * a.sin(),
+        )
+    }));
+    profile.push((-0.5, 0.0));
+    let at = |x: f32, (z, y): (f32, f32)| Vec3::new(x, y, z);
+    b.openings = Openings::None;
+    for pair in profile.windows(2) {
+        let part = if pair[0].1.min(pair[1].1) > LONGHOUSE_WALL - 1e-4 {
+            Part::Roof
+        } else {
+            Part::Wall
+        };
+        outward(
+            &mut b,
+            vec![
+                at(-0.5, pair[0]),
+                at(0.5, pair[0]),
+                at(0.5, pair[1]),
+                at(-0.5, pair[1]),
+            ],
+            inside,
+            part,
+        );
+    }
+    // The floor.
+    outward(
+        &mut b,
+        vec![
+            at(-0.5, (-0.5, 0.0)),
+            at(0.5, (-0.5, 0.0)),
+            at(0.5, (0.5, 0.0)),
+            at(-0.5, (0.5, 0.0)),
+        ],
+        inside,
+        Part::Wall,
+    );
+    // The end walls, each with its door.
+    b.openings = Openings::ShelterDoor;
+    for x in [-0.5, 0.5] {
+        outward(
+            &mut b,
+            profile.iter().map(|&p| at(x, p)).collect(),
+            inside,
+            Part::Wall,
+        );
+    }
+    b.mesh()
+}
+
+/// An earth lodge: a dome of earth and sod over a timber frame, [`LODGE_DEPTH`] of the
+/// footprint deep, a flat platform round its smoke hole at the top, its covered entry passage
+/// running out to the footprint's +z edge (the Mandan, Hidatsa, Arikara and Pawnee lodges,
+/// 10–15 m across: Wilson 1934). Earth all over: every face is the roof part.
+fn earth_lodge() -> Mesh {
+    let mut b = Builder::default();
+    let centre_z = LODGE_DEPTH / 2.0 - 0.5;
+    let ring = |y: f32, scale: f32| -> Vec<Vec3> {
+        octagon(y, scale)
+            .iter()
+            .map(|v| Vec3::new(v.x, v.y, v.z * LODGE_DEPTH + centre_z))
+            .collect()
+    };
+    let inside = Vec3::new(0.0, 0.3, centre_z);
+    let mut rings = vec![ring(0.0, 1.0)];
+    rings.extend(LODGE_RINGS.iter().map(|&(y, s)| ring(y, s)));
+    rings.push(ring(1.0, LODGE_TOP));
+    b.openings = Openings::None;
+    for pair in rings.windows(2) {
+        let (lo, hi) = (&pair[0], &pair[1]);
+        for k in 0..ROUND_SIDES {
+            let j = (k + 1) % ROUND_SIDES;
+            outward(&mut b, vec![lo[k], lo[j], hi[j], hi[k]], inside, Part::Roof);
+        }
+    }
+    outward(&mut b, rings[rings.len() - 1].clone(), inside, Part::Roof);
+    outward(&mut b, rings[0].clone(), inside, Part::Roof);
+    let [half, height, start] = LODGE_PASSAGE;
+    b.cuboid(
+        Vec3::new(-half, 0.0, start),
+        Vec3::new(half, height, 0.5),
+        Part::Roof,
+        Part::Roof,
+        false,
+    );
+    b.mesh()
+}
+
 /// The stone sphere: rings of [`SPHERE_SIDES`] facets at its [`SPHERE_LATITUDES`] between a
 /// flat foot and a cap of triangles round the pole, every face wall (the kit's monument
 /// stone), flat-shaded as every form is.
@@ -1173,6 +1296,8 @@ pub fn form_meshes() -> Vec<Mesh> {
         tower(),
         flats(),
         porch_house(),
+        bark_longhouse(),
+        earth_lodge(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
     shapes
@@ -1604,6 +1729,53 @@ mod tests {
         let cone = n.iter().find(|v| v.y > 0.1).unwrap();
         let pitch = cone.y.acos().to_degrees();
         assert!(pitch < 45.0, "{pitch}");
+    }
+
+    /// The bark longhouse: low walls under a round roof, a door in each end wall and nowhere
+    /// else; the earth lodge: earth all over, its passage out to the +z edge.
+    #[test]
+    fn the_longhouse_has_end_doors_and_the_earth_lodge_its_passage() {
+        let all = form_meshes();
+        let mesh = |name| &all[mesh_index(name).unwrap()];
+        let parts = |m: &Mesh| -> Vec<(Vec3, Vec3, u8, u8)> {
+            let p = attribute3(m, Mesh::ATTRIBUTE_POSITION);
+            let n = attribute3(m, Mesh::ATTRIBUTE_NORMAL);
+            let Some(VertexAttributeValues::Float32x4(c)) = m.attribute(Mesh::ATTRIBUTE_COLOR)
+            else {
+                panic!("no colours")
+            };
+            (0..p.len())
+                .map(|k| {
+                    (
+                        p[k],
+                        n[k],
+                        (c[k][0] * 255.0).round() as u8,
+                        (c[k][2] * 255.0).round() as u8,
+                    )
+                })
+                .collect()
+        };
+        for (p, n, part, opening) in parts(mesh("bark_longhouse")) {
+            let end = n.x.abs() > 0.99;
+            assert_eq!(opening == Openings::ShelterDoor as u8, end, "{n:?}");
+            if p.y > LONGHOUSE_WALL + 1e-3 && !end {
+                assert_eq!(part, Part::Roof as u8, "{p:?}");
+            }
+        }
+        let lodge = parts(mesh("earth_lodge"));
+        assert!(
+            lodge
+                .iter()
+                .all(|&(_, _, part, _)| part == Part::Roof as u8)
+        );
+        let front = lodge.iter().map(|q| q.0.z).fold(f32::MIN, f32::max);
+        assert!((front - 0.5).abs() < 1e-6);
+        let passage_top = lodge
+            .iter()
+            .filter(|q| q.0.z > 0.45)
+            .map(|q| q.0.y)
+            .fold(0.0f32, f32::max);
+        assert!((passage_top - LODGE_PASSAGE[1]).abs() < 1e-6);
     }
 
     /// Only the stilt house is drawn taller than its layout's height.

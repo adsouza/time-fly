@@ -2,7 +2,7 @@
 
 The tables here place real settlements where the record puts them (M5 plan D7, ruling O15).
 `timefly-bake sites --csv indus.csv --out indus.json` checks a table and compiles it; the core
-compiles `indus.json` in (`settlement::shipped_sites`). The columns are described in
+compiles `indus.json` and `americas.json` in (`settlement::shipped_sites`). The columns are described in
 `tools/bake/timefly_bake/sites.py`.
 
 ## `indus.csv`: the Harappan sites
@@ -48,3 +48,21 @@ coordinates and infobox, or its text where the infobox has no area or dates).
 | `wp-shortugai` | [Shortugai](https://en.wikipedia.org/wiki/Shortugai) |
 | `wp-pirak` | [Pirak](https://en.wikipedia.org/wiki/Pirak) |
 | `possehl2002` | Possehl, G. L. (2002). *The Indus Civilization: A Contemporary Perspective*. AltaMira. The default phase bounds (D7). |
+
+## `americas.json`: Cahokia and the Lenape villages
+
+Written by hand in the compiled form (the bake's `start-end` phases are years BCE and can't
+spell CE dates, which the JSON writes as negative years BCE: `-1049` is 1050 CE). Cahokia's
+central precinct round its Grand Plaza (the town's houses spread far wider at its height,
+1050–1200 CE; left by about 1350), and the Lenape (Munsee) villages and landings of Manhattan and
+western Long Island the Dutch records and the place-name studies name, from about 1300 CE (the
+Late Woodland villages) to their sale and abandonment in the 1630s and 1640s. Their areas are
+calls: a hamlet of a few longhouses (Kraft 2001).
+
+| Key | Source |
+|---|---|
+| `pauketat2004` | Pauketat, T. R. (2004). *Ancient Cahokia and the Mississippians*. Cambridge University Press. |
+| `wp-cahokia` | [Cahokia](https://en.wikipedia.org/wiki/Cahokia) |
+| `grumet1981` | Grumet, R. S. (1981). *Native American Place Names in New York City*. Museum of the City of New York. |
+| `bolton1922` | Bolton, R. P. (1922). *Indian Paths in the Great Metropolis*. Museum of the American Indian, Heye Foundation. |
+| `sanderson2009` | Sanderson, E. W. (2009). *Mannahatta: A Natural History of New York City*. Abrams. |

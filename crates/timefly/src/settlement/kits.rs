@@ -672,6 +672,33 @@ mod tests {
         );
     }
 
+    /// The Native families of 1500 CE on (the contact table): bark longhouses and wigwams in
+    /// the eastern woods, earth lodges and tipis on the Plains; the Lenape's documented villages
+    /// and Cahokia build with them.
+    #[test]
+    fn the_native_kits_draw_longhouses_wigwams_earth_lodges_and_tipis() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let mesh = |family: &str, form, climate| {
+            let f = t.family(t.kits.for_family(family));
+            crate::settlement::meshes::MESHES[usize::from(f.mesh(form, climate))]
+        };
+        for c in Climate::ALL {
+            assert_eq!(mesh("eastern-woodlands", FORM_SHELTER, c), "bark_longhouse");
+            assert_eq!(mesh("eastern-woodlands", FORM_HOUSE, c), "brush_hut");
+            assert_eq!(mesh("plains", FORM_HOUSE, c), "earth_lodge");
+            assert_eq!(mesh("plains", FORM_SHELTER, c), "hide_tent");
+        }
+        assert_eq!(
+            t.kits.for_culture(Some("Lenape")),
+            t.kits.for_family("eastern-woodlands")
+        );
+        assert_eq!(
+            t.kits.for_culture(Some("Mississippian")),
+            t.kits.for_family("north-american")
+        );
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {
