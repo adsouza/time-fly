@@ -18,6 +18,12 @@ case, accents, spaces or hyphens) within ``SAME_CITY_KM``, or when they lie with
 ``SAME_POINT_KM`` whatever their names (Al Ahsa and Al-Hasa). Where two tables give the same
 year, Chandler's figure stands. Within one table every row is its own city (Chandler's two
 Londons are in England and Ontario). Years are written astronomically: ``BC_n`` is ``1 - n``.
+
+A few rows put their city far from where it stood (a lost minus sign, a namesake elsewhere): the
+hand-written ``data/culture/cities/points.json`` moves each such row, matched by name, country and
+point, to the city's historic centre before the tables are joined (``move_points``); a move with
+``into`` joins the row into its own table's row of that name (one city listed twice). A move that
+matches no row is refused, so the list can't go stale.
 """
 
 from __future__ import annotations
@@ -46,6 +52,8 @@ SOURCE_KEYS = {
     "modelskiModernV2.csv": "modelski2003",
 }
 HEAD = ("City", "OtherName", "Country", "Latitude", "Longitude", "Certainty")
+# A point move matches a row whose point lies this close (degrees) to its ``from``.
+POINT_MATCH_DEG = 0.01
 # Rows of two tables with matching names this close (km) are one city.
 SAME_CITY_KM = 15.0
 # Rows of two tables this close (km) are one city whatever their names.
@@ -94,7 +102,9 @@ def read_table(text: str, source: str) -> list[dict]:
     reader = csv.reader(io.StringIO(text))
     header = next(reader, None)
     if header is None or tuple(header[: len(HEAD)]) != HEAD:
-        raise CitiesError(f"{source}: header {header[:6] if header else None} is not {list(HEAD)}")
+        raise CitiesError(
+            f"{source}: header {header[:6] if header else None} is not {list(HEAD)}"
+        )
     years = [year_of(c) for c in header[len(HEAD) :]]
     cities = []
     for row_no, row in enumerate(reader, start=2):
@@ -145,6 +155,64 @@ def read_table(text: str, source: str) -> list[dict]:
     return cities
 
 
+def read_points(text: str) -> list[dict]:
+    """The point moves of ``points.json``: name, country, ``from`` and ``to`` as (lat, lon)."""
+    moves = json.loads(text)["points"]
+    for m in moves:
+        where = f"points.json ({m.get('name')})"
+        if not m.get("why"):
+            raise CitiesError(f"{where}: no reason")
+        for key in ("from", "to"):
+            lat, lon = m[key]
+            if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+                raise CitiesError(f"{where}: {key} out of range")
+    return moves
+
+
+def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
+    """Moves each row a point move matches (every table's) to its ``to``; refuses a move that
+    matches no row."""
+    for m in moves:
+        hits = 0
+        for table in tables:
+            for city in list(table):
+                if (
+                    city["name"] == m["name"]
+                    and city["country"] == m["country"]
+                    and abs(city["lat"] - m["from"][0]) <= POINT_MATCH_DEG
+                    and abs(city["lon"] - m["from"][1]) <= POINT_MATCH_DEG
+                ):
+                    city["lat"], city["lon"] = (
+                        round(m["to"][0], 5),
+                        round(m["to"][1], 5),
+                    )
+                    hits += 1
+                    if m.get("into"):
+                        _join_into(table, city, m["into"])
+        if not hits:
+            raise CitiesError(
+                f"points.json: {m['name']} ({m['country']}) matches no row"
+            )
+
+
+def _join_into(table: list[dict], city: dict, into: str) -> None:
+    """Joins ``city`` into the row of its own table named ``into`` (the same city under another
+    name, as Chandler's Sverdlovs'k and Yekaterinburg): its years that row lacks and its names."""
+    target = next((c for c in table if c is not city and c["name"] == into), None)
+    if target is None:
+        raise CitiesError(
+            f"points.json: {city['name']} joins {into!r}, which no row names"
+        )
+    have = {y for y, _ in target["pop"]}
+    target["pop"] = sorted(target["pop"] + [p for p in city["pop"] if p[0] not in have])
+    known = {name_key(n) for n in [target["name"], *target["other"]]}
+    for other in [city["name"], *city["other"]]:
+        if name_key(other) not in known:
+            target["other"].append(other)
+            known.add(name_key(other))
+    table.remove(city)
+
+
 def _same(a: dict, b: dict) -> bool:
     d = distance_km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     if d <= SAME_POINT_KM:
@@ -169,9 +237,13 @@ def merge(tables: list[list[dict]]) -> list[dict]:
                 merged.append({**city, "pop": [list(p) for p in city["pop"]]})
                 continue
             have = {y for y, _ in match["pop"]}
-            match["pop"] = sorted(match["pop"] + [p for p in city["pop"] if p[0] not in have])
+            match["pop"] = sorted(
+                match["pop"] + [p for p in city["pop"] if p[0] not in have]
+            )
             for other in [city["name"], *city["other"]]:
-                if name_key(other) not in {name_key(n) for n in [match["name"], *match["other"]]}:
+                if name_key(other) not in {
+                    name_key(n) for n in [match["name"], *match["other"]]
+                }:
                     match["other"].append(other)
             for key in city["source"]:
                 if key not in match["source"]:
@@ -190,9 +262,15 @@ def cities_json(cities: list[dict]) -> str:
 
 
 @traced
-def bake_cities(raw: Path, out: Path) -> list[dict]:
-    """Reads the raw tables under ``raw`` and writes the compiled city table."""
-    tables = [read_table((raw / name).read_text(encoding="latin-1"), name) for name in TABLES]
+def bake_cities(raw: Path, out: Path, points: Path | None = None) -> list[dict]:
+    """Reads the raw tables under ``raw``, moves the points ``points`` lists (by default
+    ``points.json`` beside ``out``) and writes the compiled city table."""
+    tables = [
+        read_table((raw / name).read_text(encoding="latin-1"), name) for name in TABLES
+    ]
+    points = points or out.parent / "points.json"
+    if points.exists():
+        move_points(tables, read_points(points.read_text(encoding="utf-8")))
     cities = merge(tables)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(cities_json(cities), encoding="utf-8")
@@ -204,8 +282,12 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="timefly-bake cities", description=__doc__.splitlines()[0]
     )
-    parser.add_argument("--raw", type=Path, required=True, help="the fetched cities/ directory")
-    parser.add_argument("--out", type=Path, required=True, help="the compiled JSON to write")
+    parser.add_argument(
+        "--raw", type=Path, required=True, help="the fetched cities/ directory"
+    )
+    parser.add_argument(
+        "--out", type=Path, required=True, help="the compiled JSON to write"
+    )
     parser.add_argument("--log-level", default="INFO")
     return parser
 
