@@ -12,7 +12,7 @@ use timefly_core::{
 };
 
 pub(super) const BASE: usize = mangroves::INDEX + 1;
-use timefly_core::fauna::camel_range;
+use timefly_core::fauna::{Camel, camel_range};
 
 fn sand(g: &RegionGrid, p: DVec2) -> bool {
     let (x, z) = (p.x, p.y);
@@ -35,17 +35,29 @@ fn sand(g: &RegionGrid, p: DVec2) -> bool {
 }
 
 pub(super) fn caravan(h: &herds::Habitat<'_>, seed: u32) -> Vec<(usize, DVec3, f32, f32)> {
-    let mut out = Vec::new();
     let id = herds::mix(seed);
     if !id.is_multiple_of(13) {
-        return out;
+        return Vec::new();
     }
     let g = &h.view.grid;
     let c = h.centre;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(c.x, c.y)));
     let Some(kind) = camel_range(g.spec.snapshot, lat, lon) else {
-        return out;
+        return Vec::new();
     };
+    caravan_at(h, c, id, kind)
+}
+
+/// A caravan of `kind` camels strung out across the dunes at `c`, rolled by `id`: none when
+/// `c` is not on sand.
+pub(super) fn caravan_at(
+    h: &herds::Habitat<'_>,
+    c: DVec2,
+    id: u32,
+    kind: Camel,
+) -> Vec<(usize, DVec3, f32, f32)> {
+    let mut out = Vec::new();
+    let g = &h.view.grid;
     if !sand(g, c) {
         return out;
     }
@@ -237,6 +249,38 @@ fn scorpion() -> [Painted; 2] {
     [painted(shell, [98, 56, 29]), painted(tail, [68, 37, 21])]
 }
 
+/// Open dune sand away from water, where a scorpion can be.
+pub(super) fn dunes(g: &RegionGrid, p: DVec2) -> bool {
+    sand(g, p) && !near_drawn_water(g, p.x, p.y)
+}
+
+/// A scorpion at `p` turned `yaw`, tilted onto the sand: its ground point, rotation and phase.
+/// `None` where the sand slopes too much for it to sit flat.
+pub(super) fn scorpion_pose(v: &PlantView, p: DVec2, yaw: f32) -> Option<(DVec3, Quat, f32)> {
+    let ground = |p: DVec2| drawn_ground_m(&v.grid, &v.settings, p.x, p.y, 0);
+    let dx = DVec2::X * 0.1;
+    let dz = DVec2::Y * 0.1;
+    let up = Vec3::new(
+        ground(p - dx) - ground(p + dx),
+        0.2,
+        ground(p - dz) - ground(p + dz),
+    )
+    .normalize();
+    (up.y >= 0.98).then(|| {
+        (
+            DVec3::new(p.x, ground(p) as f64, p.y),
+            Quat::from_rotation_arc(Vec3::Y, up) * Quat::from_rotation_y(yaw),
+            yaw,
+        )
+    })
+}
+
+/// How near the camera a marked scorpion is put on the sand (m); it draws within 8 m.
+const MARKED_SCORPION_REACH_M: f64 = 12.0;
+
+/// The scorpion slots: one per patch cell, and one for a marked scorpion ([`super::sightings`]).
+const SLOTS: usize = 10;
+
 #[derive(Component)]
 struct Segment(usize, bool);
 pub(super) fn install(app: &mut App) {
@@ -258,7 +302,7 @@ fn setup(
             emissive: crate::ships::shade_floor_emissive(color),
             ..default()
         });
-        for slot in 0..9 {
+        for slot in 0..SLOTS {
             commands.spawn((
                 Segment(slot, i == 1),
                 Mesh3d(m.clone()),
@@ -291,7 +335,6 @@ impl Patch {
         self.cell = cell;
         self.grid = Arc::downgrade(&v.grid);
         self.spots.clear();
-        let ground = |p: DVec2| drawn_ground_m(&v.grid, &v.settings, p.x, p.y, 0);
         for j in -1..=1 {
             for i in -1..=1 {
                 let c = cell + IVec2::new(i, j);
@@ -303,7 +346,7 @@ impl Patch {
                 let p = c.as_dvec2() * 9.
                     + DVec2::new((seed % 700) as f64, ((seed >> 12) % 700) as f64) * 0.01
                     + DVec2::ONE;
-                if !sand(&v.grid, p) || near_drawn_water(&v.grid, p.x, p.y) {
+                if !dunes(&v.grid, p) {
                     continue;
                 }
                 let rect = timefly_core::vegetation::lattice::TileRect {
@@ -316,23 +359,9 @@ impl Patch {
                     Some(Some(Some(f))) if f.cleared(p.x, p.y) => continue,
                     _ => {}
                 }
-                let dx = DVec2::X * 0.1;
-                let dz = DVec2::Y * 0.1;
-                let up = Vec3::new(
-                    ground(p - dx) - ground(p + dx),
-                    0.2,
-                    ground(p - dz) - ground(p + dz),
-                )
-                .normalize();
-                if up.y < 0.98 {
-                    continue;
+                if let Some(pose) = scorpion_pose(v, p, (seed % 628) as f32 * 0.01) {
+                    self.spots.push(pose);
                 }
-                let yaw = (seed % 628) as f32 * 0.01;
-                self.spots.push((
-                    DVec3::new(p.x, ground(p) as f64, p.y),
-                    Quat::from_rotation_arc(Vec3::Y, up) * Quat::from_rotation_y(yaw),
-                    yaw,
-                ));
             }
         }
     }
@@ -342,6 +371,7 @@ fn draw(
     origin: Res<RenderOrigin>,
     time: Res<Time>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
+    sightings: Option<Res<super::sightings::Sightings>>,
     mut patch: Local<Patch>,
     mut parts: Query<(&Segment, &mut Transform, &mut Visibility)>,
 ) {
@@ -349,9 +379,21 @@ fn draw(
     if let Some(v) = &active {
         patch.refresh(v, settlements.as_deref());
     }
+    // A marked scorpion takes the slot after the patch's own.
+    let marked = active
+        .as_ref()
+        .zip(sightings.as_deref())
+        .and_then(|(v, s)| {
+            let (at, yaw) = s.scorpion_near(v.camera_local_m, MARKED_SCORPION_REACH_M)?;
+            scorpion_pose(v, at.xz(), yaw)
+        });
     for (segment, mut t, mut visible) in &mut parts {
-        let Some((v, &(at, rotation, phase))) = active.as_ref().zip(patch.spots.get(segment.0))
-        else {
+        let spot = match segment.0.cmp(&patch.spots.len()) {
+            std::cmp::Ordering::Less => patch.spots.get(segment.0).copied(),
+            std::cmp::Ordering::Equal => marked,
+            std::cmp::Ordering::Greater => None,
+        };
+        let Some((v, (at, rotation, phase))) = active.as_ref().zip(spot) else {
             visible.set_if_neq(Visibility::Hidden);
             continue;
         };

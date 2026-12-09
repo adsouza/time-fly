@@ -323,7 +323,8 @@ tables, compiled in, and answers that depend only on the place and the age.
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
   The stops split into the Palaeozoic and dinosaur stops (`ancient`), fossil Cenozoic
   assemblages from 50 Ma (`cenozoic`) and living animals in the last 21,000 years (`modern`).
-  Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water.
+  Real penguin colonies (`colonies`) and the rare animals worth marking from the air
+  (`sightings`) are fauna rules too. Marine wildlife (`maritime::wildlife`) seeds ocean encounters on the drawn water.
 - **Crops and farms** (`landuse::crops`, `settlement::farms`): which crop a field grows
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
@@ -559,6 +560,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   plugin registers aquatic encounters, which share the boats’ water surface and wake assets.
   Animals take poses suited to them: grazers swish their tails, cats lie down or rest on
   boughs, grizzlies rear against trees, herds gather and penguins crowd ice-shelf edges.
+  Animals exist only within a few hundred metres of the camera, so penguin colonies and rare
+  animals on snow, ice and sand are picked ahead of it and marked with black dots that show
+  from altitude (`colonies`, `sightings`, `marks`); the survey puts the animal on its spot.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
   and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only
