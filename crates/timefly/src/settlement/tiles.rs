@@ -801,6 +801,14 @@ pub(super) fn paint_clearings(
             .iter()
             .flat_map(|s| wall_verges(&s.works, &s.grid, centre)),
     );
+    // A skyline's open ground (Central Park) is grass, not the land use's fields, which no
+    // building hides there.
+    rects.extend(tiles.source.iter().flat_map(|s| {
+        timefly_core::settlement::skyline::open_ground(
+            &s.grid.spec.frame().basis(),
+            s.grid.spec.snapshot,
+        )
+    }));
     let verges = rects.len() - wandering;
     rects.extend(
         signature

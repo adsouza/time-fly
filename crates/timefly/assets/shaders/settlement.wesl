@@ -116,6 +116,22 @@ const GLASS_VARY: f32 = 0.35;
 const GLASS_ROUGHNESS: f32 = 0.12;
 // The value of `opening`'s x on glass.
 const GLASS_CODE: f32 = 2.0;
+// The block tier's facades (a wall entry's `look.means` w, `Facade`): windows, and glass
+// curtain walls on buildings at least this tall (m; the skyline's towers); how much of a
+// curtain wall and of a block of flats' wall is glass, which the pattern fades to as its floors
+// shrink under a few pixels; and how far a building's brick or panels shift in hue (red to
+// brown to buff, or blue-grey steel to bronze), one building to the next.
+const FACADE_WINDOWS: u32 = 1u;
+const FACADE_GLAZED: u32 = 2u;
+const FACADE_TOWER_M: f32 = 45.0;
+const CURTAIN_GLASS_SHARE: f32 = 0.7;
+const FLATS_GLASS_SHARE: f32 = 0.22;
+const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
+    vec3<f32>(1.0, 1.0, 1.0),
+    vec3<f32>(0.78, 0.74, 0.74),
+    vec3<f32>(1.28, 1.22, 1.08),
+    vec3<f32>(1.1, 0.92, 0.84),
+);
 
 // Weathering on walls: the tone wanders by up to this share over a few metres, and the foot of
 // a wall, up to this height (m), is darkened and dulled by splashed mud and damp.
@@ -443,12 +459,38 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         glazed,
     );
     let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
+    // A present-day wall's hue, building by building (the facade materials only).
+    let facade = u32(look.means[material * 2u].w + 0.5);
+    let hue = select(
+        vec3<f32>(1.0),
+        FACADE_HUES[pcg(seed ^ 0x2545f491u) & 3u],
+        facade > 0u && u32(in.part.x) == 0u,
+    );
     var albedo = select(
-        select(texel * surface.yzw * jitter * weather, opening_colour, painted),
+        select(texel * surface.yzw * jitter * weather * hue, opening_colour, painted),
         look.means[entry].rgb,
         block,
     );
     let pixel = length(fwidth(in.face_m));
+    // The block tier's sides take the wall's colour, not the roof's, and a facade material's
+    // its windows or glass, fading to their mean as the floors shrink under a few pixels.
+    if block && abs(face.y) < 0.5 {
+        albedo = look.means[material * 2u].rgb * jitter * hue;
+        if facade > 0u {
+            let tower = facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
+            let pane = select(
+                flats(in.face_m, in.openings.y, in.openings.z),
+                curtain(in.face_m, in.openings.y, in.openings.z),
+                tower,
+            );
+            let glass_colour = glass(in.face_m, seed);
+            let near = select(albedo, glass_colour, pane.x > 1.5);
+            let share = select(FLATS_GLASS_SHARE, CURTAIN_GLASS_SHARE, tower);
+            let far = mix(albedo, GLASS, share);
+            let floor_m = select(FLATS_FLOOR_M, CURTAIN_FLOOR_M, tower);
+            albedo = mix(near, far, smoothstep(0.12, 0.4, pixel / floor_m));
+        }
+    }
     // Surface layers: baked brick, whitewash and stone.
     let masonry = layer == 0 || layer == 2 || layer == 6;
     if wall && !painted && masonry && (tag >> 31u) != 0u && abs(face.y) < 0.08 {

@@ -31,10 +31,38 @@ pub const MAX_KIT_MATERIALS: usize = 4;
 #[derive(Clone, Debug, PartialEq)]
 pub struct KitMaterial {
     pub id: MaterialId,
+    /// What its walls show on the block tier's box, past the full meshes' range ([`Facade`]).
+    pub facade: Facade,
     pub wall: Surface,
     pub roof: Surface,
     pub wall_tint: [f32; 3],
     pub roof_tint: [f32; 3],
+}
+
+/// What a material's walls show on the block tier's box (`kits.json`'s optional `facade`), so
+/// a far town keeps its look: the full meshes paint their own windows and glass, the box only
+/// its wall colour unless the material names one of these.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Facade {
+    /// The wall's colour alone.
+    #[default]
+    Plain = 0,
+    /// A window to each room on every floor (`"windows"`: present-day brick).
+    Windows = 1,
+    /// A glass curtain wall on a tower, windows on a lower building (`"glazed"`: concrete and
+    /// glass).
+    Glazed = 2,
+}
+
+impl Facade {
+    fn from_name(name: &str) -> Option<Facade> {
+        match name {
+            "plain" => Some(Facade::Plain),
+            "windows" => Some(Facade::Windows),
+            "glazed" => Some(Facade::Glazed),
+            _ => None,
+        }
+    }
 }
 
 /// A kit family.
@@ -155,8 +183,15 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
                     .and_then(Surface::from_name)
                     .ok_or_else(|| err(&format!("{name}: an unknown {key} surface")))
             };
+            let facade = match m["facade"].as_str() {
+                None => Facade::Plain,
+                Some(f) => {
+                    Facade::from_name(f).ok_or_else(|| err(&format!("{name}: facade {f}")))?
+                }
+            };
             materials.push(KitMaterial {
                 id: mid,
+                facade,
                 wall: surface("wall")?,
                 roof: surface("roof")?,
                 wall_tint: tint(&m["wall_tint"], &err(name))?,
@@ -670,6 +705,28 @@ mod tests {
             (concrete.wall, concrete.roof),
             (Surface::Whitewash, Surface::Stone)
         );
+    }
+
+    /// Far off, the present-day towers show their glass and the lower blocks their brick and
+    /// windows (owner, 2026-12-09: the towers "look like cardboard"); other kits' boxes are
+    /// plain.
+    #[test]
+    fn the_present_day_kit_names_its_facades() {
+        let t = shipped_kits();
+        let metro = t.family(t.kits.for_family("metro"));
+        assert_eq!(metro.material(MATERIAL_MONUMENT).facade, Facade::Glazed);
+        assert_eq!(metro.material(MATERIAL_BAKED_BRICK).facade, Facade::Windows);
+        let look = super::super::material::SettlementLook::of(metro, 0.1);
+        assert_eq!(look.means[2 * usize::from(MATERIAL_MONUMENT.0)].w, 2.0);
+        assert_eq!(look.means[2 * usize::from(MATERIAL_BAKED_BRICK.0)].w, 1.0);
+        let indus = t.family(t.kits.for_family("indus"));
+        assert!(indus.materials.iter().all(|m| m.facade == Facade::Plain));
+        let bad = include_str!("../../../../data/culture/kits.json").replacen(
+            "\"facade\": \"glazed\"",
+            "\"facade\": \"mirrored\"",
+            1,
+        );
+        assert!(kits_from_json(&bad).is_err());
     }
 
     /// Every family the coverage table names is built (Task 17 complete).

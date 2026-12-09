@@ -3828,6 +3828,98 @@
           ]
         }
       ]
+    },
+    {
+      "id": "central-park",
+      "rank": 26,
+      "group": "new-york",
+      "name": "Central Park",
+      "category": "park",
+      "anchor": [40.78254, -73.96564],
+      "yaw_deg": 29.0,
+      "footprint": {
+        "rect": [4100.0, 830.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "park",
+          "params": {
+            "half_m": [2050.0, 415.0],
+            "seed": 1858,
+            "edge_trees_m": 14.0,
+            "scatter": 1500,
+            "waters": [
+              [409.0, 90.0, 920.0, 560.0, 0.0, 0.0],
+              [-169.0, 0.0, 557.0, 255.0, 0.0, 1.0],
+              [-855.0, -43.0, 420.0, 230.0, 20.0, 0.0],
+              [1952.0, 220.0, 150.0, 340.0, 0.0, 0.0],
+              [-1949.0, 250.0, 150.0, 110.0, 0.0, 0.0],
+              [-413.0, -95.0, 70.0, 220.0, 0.0, 0.0]
+            ],
+            "lawns": [
+              [-1432.0, -99.0, 330.0, 235.0],
+              [1262.0, 200.0, 380.0, 300.0]
+            ],
+            "woods": [
+              [-590.0, -94.0, 420.0, 330.0, 600.0],
+              [1633.0, -150.0, 520.0, 360.0, 650.0],
+              [-1812.0, 246.0, 120.0, 100.0, 50.0]
+            ]
+          },
+          "caption": "laid out 1858",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)",
+            "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)",
+            "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)",
+            "Builder's estimates (to cite): each water's and meadow's centre, size and turn read off the park's plan as ovals and rounded rectangles in the skyline's frame (data/culture/skylines.json), the woods' tree counts, and the park drawn level on one pad"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "altered",
+          "model": "park",
+          "params": {
+            "half_m": [2050.0, 415.0],
+            "seed": 1858,
+            "edge_trees_m": 14.0,
+            "scatter": 1500,
+            "waters": [
+              [409.0, 90.0, 920.0, 560.0, 0.0, 0.0],
+              [-855.0, -43.0, 420.0, 230.0, 20.0, 0.0],
+              [1952.0, 220.0, 150.0, 340.0, 0.0, 0.0],
+              [-1949.0, 250.0, 150.0, 110.0, 0.0, 0.0],
+              [-413.0, -95.0, 70.0, 220.0, 0.0, 0.0]
+            ],
+            "lawns": [
+              [-156.0, 3.0, 330.0, 205.0],
+              [-1432.0, -99.0, 330.0, 235.0],
+              [1262.0, 200.0, 380.0, 300.0]
+            ],
+            "woods": [
+              [-590.0, -94.0, 420.0, 330.0, 600.0],
+              [1633.0, -150.0, 520.0, 360.0, 650.0],
+              [-1812.0, 246.0, 120.0, 100.0, 50.0]
+            ]
+          },
+          "caption": "laid out 1858, Great Lawn 1937",
+          "top_m": 20.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Central_Park (843 acres between 59th and 110th Streets, Fifth Avenue and Central Park West, 2.5 mi by 0.5 mi; Greensward plan by Olmsted and Vaux chosen 1858, opened in stages from 1858, extended from 106th to 110th Street in 1863, largely complete by 1876; the Lake, the Ramble, Sheep Meadow, the North Woods and Harlem Meer; the old Receiving Reservoir drained in 1931 and filled to become the Great Lawn, opened 1937)",
+            "https://en.wikipedia.org/wiki/Jacqueline_Kennedy_Onassis_Reservoir (built 1858-1862, 106 acres / 43 ha, 86th to 96th Street)",
+            "https://en.wikipedia.org/wiki/Croton_Distributing_Reservoir and https://en.wikipedia.org/wiki/Great_Lawn_and_Turtle_Pond (the Receiving Reservoir of 1842, 1,826 by 836 ft, between 79th and 86th Streets; drained 1931; the Great Lawn's 13-acre oval opened 1937)",
+            "Builder's estimates (to cite): each water's and meadow's centre, size and turn read off the park's plan as ovals and rounded rectangles in the skyline's frame (data/culture/skylines.json), the woods' tree counts, and the park drawn level on one pad"
+          ]
+        }
+      ]
     }
   ]
 }

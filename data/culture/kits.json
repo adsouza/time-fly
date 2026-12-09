@@ -814,9 +814,10 @@
         "baked_brick": {
           "wall": "baked_brick",
           "roof": "stone",
+          "facade": "windows",
           "wall_tint": [1.04, 1.0, 0.96],
           "roof_tint": [0.62, 0.62, 0.66],
-          "note": "Suburban houses of brick or rendered block under asphalt shingle or slate, drawn as dark grey coursed stone."
+          "note": "Suburban houses and walk-up blocks of brick, red to brown to buff, under asphalt shingle, slate or gravel, drawn as dark grey coursed stone; far off, the box shows a window to each room."
         },
         "mud_brick": {
           "wall": "whitewash",
@@ -835,9 +836,10 @@
         "monument": {
           "wall": "whitewash",
           "roof": "stone",
-          "wall_tint": [0.78, 0.78, 0.8],
+          "facade": "glazed",
+          "wall_tint": [0.62, 0.68, 0.78],
           "roof_tint": [0.7, 0.7, 0.72],
-          "note": "Towers and blocks of flats: grey concrete and glass, flat roofs of gravel and membrane."
+          "note": "Towers and blocks of flats: blue-grey steel and glass, flat roofs of gravel and membrane; far off, a tower's box shows its glass curtain wall and a lower block its windows."
         }
       },
       "forms": {
