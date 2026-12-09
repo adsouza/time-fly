@@ -12,6 +12,7 @@ pub mod cenozoic;
 pub mod colonies;
 pub mod modern;
 pub mod ranges;
+pub mod sightings;
 
 use crate::deep_time::YearsBp;
 use crate::ranges::any;

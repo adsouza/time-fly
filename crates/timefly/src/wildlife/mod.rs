@@ -18,7 +18,9 @@ mod grazers;
 mod herds;
 mod llama;
 mod mangroves;
+pub(crate) mod marks;
 mod modern;
+mod sightings;
 mod snakes;
 pub(crate) mod tail;
 use crate::geometry::{Builder, oval, profile, taper};
@@ -41,10 +43,12 @@ pub(super) fn install(app: &mut App) {
     birds::install(app);
     desert::install(app);
     app.init_resource::<colonies::Colonies>();
+    app.init_resource::<sightings::Sightings>();
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
             colonies::update.after(PlantTileSystems),
+            sightings::update,
             populate.after(PlantTileSystems),
             attention::update,
             llama::animate_spit.after(RenderOriginSystems),
@@ -769,7 +773,7 @@ fn populate(
     models: Res<Models>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
-    colonies: Res<colonies::Colonies>,
+    (colonies, sightings): (Res<colonies::Colonies>, Res<sightings::Sightings>),
 ) {
     let (Some(view), Some(tiles)) = (view, tiles) else {
         return;
@@ -907,6 +911,45 @@ fn populate(
                     let yaw = (id % 628) as f32 * 0.01;
                     spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., id);
                     companions(&mut commands, kind, at, yaw, id);
+                }
+                continue;
+            }
+            // A rare animal marked from the air is always waiting at its spot.
+            if let Some(s) = sightings.in_tile(centre, half) {
+                use timefly_core::fauna::sightings::Sight;
+                match s.sight {
+                    Sight::Shore(animal) => {
+                        let kind = modern::BASE + animal as usize;
+                        spawn(
+                            &mut commands,
+                            &models,
+                            tile.entity,
+                            kind,
+                            s.at,
+                            s.yaw,
+                            1.,
+                            seed,
+                        );
+                        companions(&mut commands, kind, s.at, s.yaw, seed);
+                    }
+                    Sight::Caravan(camel) => {
+                        let id = herds::mix(seed);
+                        for (model, at, yaw, size) in
+                            desert::caravan_at(&habitat, s.at.xz(), id, camel)
+                        {
+                            spawn(
+                                &mut commands,
+                                &models,
+                                tile.entity,
+                                model,
+                                at,
+                                yaw,
+                                size,
+                                seed.wrapping_add(yaw.to_bits()),
+                            );
+                        }
+                    }
+                    Sight::Scorpion => {}
                 }
                 continue;
             }

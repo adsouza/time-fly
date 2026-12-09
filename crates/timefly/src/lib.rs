@@ -271,7 +271,7 @@ pub fn app(session: &Session) -> App {
         (
             TerrainCdlodPlugin,
             terrain::landing_mark::LandingMarkPlugin,
-            wildlife::colonies::ColonyMarkPlugin,
+            wildlife::marks::WildlifeMarkPlugin,
         ),
         sky::SkyPlugin,
         (
