@@ -12,6 +12,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Climate classes (region worlds) | Köppen-Geiger 1991–2020, Beck et al. (2023); see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | CC BY 4.0 | M2 Task 1 (`timefly_bake.koppen`) |
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
+| Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
 | Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/dev/hybrid/README.md) |
@@ -383,6 +384,36 @@ stores land spans with endpoints at 20-arcsecond longitude precision. The
 lookup interpolates the shore between adjacent parallels. At runtime, relative sea-level changes can flood low land or expose
 shelves. River discharge and a direct ocean receiver distinguish estuary
 channels from tidal water on the continental lattice.
+
+## Harbour shores
+
+The [harbour database](hydrology/harbours.bin) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds
+the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) inside the
+boxes of [`hydrology/harbours.json`](hydrology/harbours.json), read from the
+[Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=land` and
+`type=water`, which carry OSM's coastline land and water areas). The coast mask's rows lie
+1.85 km apart, so harbours and straits narrower than that read as land: Port Jackson under
+the Sydney Harbour Bridge, the East River, the Golden Horn and the Bosporus, the tidal Thames,
+the Venetian Lagoon, the Golden Gate, the Forth at Queensferry, the bay of Mont-Saint-Michel,
+Marina Bay, the Huangpu and Elliott Bay.
+
+Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
+area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
+in Natural Earth's land. Water and land narrower than 60 m are left out, and channels narrower
+than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
+unbroken. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
+coast mask across the box's outer 1.5 km. Run from the repository root:
+
+```sh
+uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin
+```
+
+The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
+over HTTPS). The 441,258-byte output had SHA-256 `3a423a0c76b16233a1268a9a33e73340fd5a1adf0c31eba21b6d4d7b2a449751`.
+The shore is today's: piers, reclaimed land and dredged channels stand at every stop, as Natural
+Earth's coastline does.
 
 ## Present-day lake map: Natural Earth
 
