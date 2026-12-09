@@ -264,11 +264,9 @@ pub fn strokes(
         let side = DVec3::new(-dir.z, 0.0, dir.x);
         let lines = (((2.0 * half_w) / step).floor() as usize + 1).min(MAX_FILL);
         for k in 0..lines {
-            let o = if lines == 1 {
-                0.0
-            } else {
-                -half_w + 2.0 * half_w * k as f64 / (lines - 1) as f64
-            };
+            // Each line in the middle of its strip across the body, so two or three lines
+            // still run most of its length (on its very edges they were stubs).
+            let o = half_w * ((2 * k + 1) as f64 / lines as f64 - 1.0);
             let along = if half_w > 0.0 {
                 half_len * (1.0 - (o / half_w).powi(2)).max(0.0).sqrt().max(0.3)
             } else {
@@ -334,32 +332,71 @@ struct Marked<'w, 's> {
     time: Res<'w, Time<Virtual>>,
 }
 
-/// One mark: its spot (region-local m), look and heading, and the level it lies at on water
-/// (on land it follows the ground).
-type Mark = (DVec3, Look, f32, Option<f64>);
+/// One mark: its spot (region-local m), look and heading, the level it lies at on water (on
+/// land it follows the ground), and its opacity: the look's own fade with distance, or a set
+/// opacity and no shadow (a diving animal's shape under the water).
+struct Mark {
+    at: DVec3,
+    look: Look,
+    yaw: f32,
+    level: Option<f64>,
+    under: Option<f64>,
+}
+
+impl Mark {
+    fn on_land(at: DVec3, look: Look, yaw: f32) -> Self {
+        Mark {
+            at,
+            look,
+            yaw,
+            level: None,
+            under: None,
+        }
+    }
+
+    fn on_water(at: DVec3, look: Look, yaw: f32) -> Self {
+        Mark {
+            level: Some(at.y),
+            ..Mark::on_land(at, look, yaw)
+        }
+    }
+}
 
 impl Marked<'_, '_> {
-    /// Every mark on `grid` (the shown region).
-    fn all(&self, grid: &Arc<RegionGrid>) -> Vec<Mark> {
+    /// Every mark on `grid` (the shown region) seen from `eye`.
+    fn all(&self, grid: &Arc<RegionGrid>, eye: DVec3) -> Vec<Mark> {
         let elapsed = self.time.elapsed_secs_f64();
         let mut marks: Vec<Mark> = self
             .colonies
             .spots
             .iter()
-            .map(|&s| (s, COLONY, 0.0, None))
+            .map(|&s| Mark::on_land(s, COLONY, 0.0))
             .collect();
         marks.extend(
             self.sightings
                 .all()
-                .map(|s| (s.at, sightings::look(s.sight), s.yaw, None)),
+                .map(|s| Mark::on_land(s.at, sightings::look(s.sight), s.yaw)),
         );
         if let Some(sea) = &self.sea {
-            marks.extend(sea.on(grid).map(|&(e, level)| {
+            for &(e, level) in sea.on(grid) {
                 let p = e.pose(elapsed);
                 let at = DVec3::new(p.position.x, level, p.position.y);
                 let yaw = (-p.heading.y).atan2(p.heading.x) as f32;
-                (at, aquatic::look(e.animal), yaw, Some(level))
-            }));
+                let look = aquatic::look(e.animal);
+                // Where the dash has faded for the animal, its shape shows under the water
+                // while it is down.
+                if let Some(shape) = aquatic::under(e.animal) {
+                    let shown = (1.0 - opacity(look, eye.distance(at)))
+                        * aquatic::submerged(e.animal, p.height);
+                    if shown > 0.01 {
+                        marks.push(Mark {
+                            under: Some(shown),
+                            ..Mark::on_water(at, shape, yaw)
+                        });
+                    }
+                }
+                marks.push(Mark::on_water(at, look, yaw));
+            }
         }
         if let Some(ships) = self
             .ships
@@ -375,8 +412,8 @@ impl Marked<'_, '_> {
                     continue;
                 };
                 let pose = boat_pose(grid, &shown.path, &vessels[shown.vessel], ship, elapsed);
-                let level = f64::from(pose.level_m);
-                marks.push((pose.at_m.with_y(level), look, pose.yaw(), Some(level)));
+                let at = pose.at_m.with_y(f64::from(pose.level_m));
+                marks.push(Mark::on_water(at, look, pose.yaw()));
             }
         }
         marks
@@ -403,25 +440,29 @@ fn draw(
         .iter()
         .next()
         .map_or(REGION_SUN_DIRECTION, |t| -t.forward().as_vec3());
-    for (spot, look, yaw, level) in marked.all(&view.grid) {
-        let (strokes, opacity) = match level {
+    for mark in marked.all(&view.grid, eye) {
+        let (spot, look, yaw) = (mark.at, mark.look, mark.yaw);
+        let (strokes, opacity) = match mark.level {
             Some(level) => strokes(spot, eye, look, yaw, |_, _| level),
             None => strokes(spot, eye, look, yaw, ground),
         };
         if strokes.is_empty() {
             continue;
         }
-        let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+        let opacity = mark.under.unwrap_or(opacity);
         let fade = |c: Srgba| c.with_alpha(c.alpha * opacity as f32);
-        let away = shadow_offset(sun, px);
-        for &stroke in &strokes {
-            put(
-                &mut shadows,
-                &origin,
-                eye_render,
-                stroke.moved(away),
-                fade(SHADOW),
-            );
+        if mark.under.is_none() {
+            let px = eye.distance(spot) * PX_DEG.to_radians().tan();
+            let away = shadow_offset(sun, px);
+            for &stroke in &strokes {
+                put(
+                    &mut shadows,
+                    &origin,
+                    eye_render,
+                    stroke.moved(away),
+                    fade(SHADOW),
+                );
+            }
         }
         for &stroke in &strokes {
             put(&mut gizmos, &origin, eye_render, stroke, fade(look.color));

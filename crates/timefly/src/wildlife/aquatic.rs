@@ -443,6 +443,39 @@ pub fn look(animal: Animal) -> marks::Look {
     }
 }
 
+/// A diving animal's shape under the water, for where its dash has faded but the animal is down
+/// out of sight ([`super::marks`]): its body's full size at any distance, dark and see-through.
+/// None for crocodiles and alligators, which never dive.
+pub fn under(animal: Animal) -> Option<marks::Look> {
+    if matches!(animal, Animal::Alligator | Animal::Crocodile) {
+        return None;
+    }
+    Some(marks::Look {
+        color: UNDER_WATER,
+        near_m: 0.0,
+        fade_m: marks::FAR_M,
+        ..look(animal)
+    })
+}
+
+/// The colour of a shape under the water: the deep water's, darker, half see-through.
+pub const UNDER_WATER: Srgba = Srgba::new(0.03, 0.08, 0.11, 0.45);
+
+/// How far under the water an animal `height` metres above its swimming line is, from 0 (its
+/// back breaks the surface) to 1 (a hand's breadth or more down): its back's height above its
+/// centre is the highest of its body's sections.
+pub fn submerged(animal: Animal, height: f64) -> f64 {
+    let back = match animal {
+        Animal::Alligator | Animal::Crocodile => 0.155,
+        Animal::Shark => -0.04,
+        Animal::Megalodon => -0.04 * 4.2,
+        Animal::Basilosaurus => 0.84,
+        Animal::Whale => 1.09,
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.285,
+    };
+    ((-0.1 - (height + back)) / 0.2).clamp(0.0, 1.0)
+}
+
 /// Sea animals sought ahead of the camera, out to [`SIGHT_REACH_M`], so they can be marked from
 /// the air: each [`SEA_TILE_M`] tile's animals ([`sighted`]) with the water's level at their
 /// centres. They are the same animals the pool draws when the camera comes near ([`nearby`]).
@@ -734,9 +767,35 @@ mod tests {
         assert_eq!(q.iter(world).count(), 20 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
-    /// Every animal's tail is its own piece behind the joint, overlapping the body so the
-    /// joint stays closed, and it beats: flukes up and down, a shark's or crocodile's tail side
-    /// to side, each school member out of step.
+    #[test]
+    fn diving_animals_show_their_shape_under_the_water_up_close() {
+        assert!(under(Animal::Crocodile).is_none() && under(Animal::Alligator).is_none());
+        // A dolphin is out of sight at the bottom of its dive and in plain sight mid-leap.
+        assert_eq!(submerged(Animal::Dolphin, -3.), 1.);
+        assert_eq!(submerged(Animal::Dolphin, 1.55), 0.);
+        assert_eq!(submerged(Animal::Whale, -2.57), 1.);
+        assert_eq!(submerged(Animal::Whale, -0.33), 0.);
+        // Its shape is the body's full size near and far, dark and see-through.
+        let shape = under(Animal::Whale).unwrap();
+        assert_eq!(shape.color, UNDER_WATER);
+        for d in [40., 600., RANGE - 200.] {
+            let (strokes, _) =
+                marks::strokes(DVec3::ZERO, DVec3::new(0., d, 0.), shape, 0., |_, _| 0.);
+            let longest = strokes
+                .iter()
+                .map(|s| match *s {
+                    marks::Stroke::Line { a, b } => a.distance(b),
+                    marks::Stroke::Ring { .. } => 0.,
+                })
+                .fold(0., f64::max);
+            let length = 2. * shape.body.half_len_m;
+            assert!(
+                longest > 0.85 * length && longest <= length + 1e-6,
+                "{d}: {longest}"
+            );
+        }
+    }
+
     #[test]
     fn sea_animals_are_dashes_in_their_own_colours_till_they_draw() {
         let looks: Vec<_> = ANIMALS.iter().map(|&a| (a, look(a))).collect();
@@ -759,6 +818,9 @@ mod tests {
         assert!(len(Animal::Megalodon) > 3. * len(Animal::Shark));
     }
 
+    /// Every animal's tail is its own piece behind the joint, overlapping the body so the
+    /// joint stays closed, and it beats: flukes up and down, a shark's or crocodile's tail side
+    /// to side, each school member out of step.
     #[test]
     fn tails_bend_at_their_joint() {
         for animal in [
