@@ -360,52 +360,63 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 221 | 1469 | 1,469 CE | 557 | india | Kingdom of Kandy | Civilization | sri-lanka | until 1,815 CE |  |
 | 222 | 1472 | 1,472 CE | 554 | maghreb | Wattasids | Civilization | morocco | until 1,554 CE |  |
 | 223 | 1479 | 1,479 CE | 547 | frangistan | Spain | Civilization | spain | until 1,850 CE |  |
-| 224 | 1500 | 1,500 CE | 526 | central-asia | Khanate of Bukhara | Civilization | central-asia | until 1,920 CE | large region |
-| 225 | 1501 | 1,501 CE | 525 | persia | Safavids | Civilization | persia | until 1,736 CE |  |
-| 226 | 1504 | 1,504 CE | 522 | nilo-saharan | Funj sultanate | Civilization | nilo-saharan | until 1,821 CE | large region |
-| 227 | 1508 | 1,508 CE | 518 | mesopotamia | Safavids | Civilization | mesopotamia | until 1,534 CE |  |
-| 228 | 1510 | 1,510 CE | 516 | southeast-asia | Taungoo | Civilization | myanmar | until 1,752 CE |  |
-| 229 | 1516 | 1,516 CE | 510 | levant | Ottomans | Civilization | levant | until 1,918 CE |  |
-| 229 | 1516 | 1,516 CE | 510 | maghreb | Ottomans | Civilization | maghreb | until 1,830 CE |  |
-| 230 | 1517 | 1,517 CE | 509 | egypt | Ottomans | Civilization | egypt | until 1,805 CE |  |
-| 231 | 1521 | 1,521 CE | 505 | mesoamerica | New Spain | Civilization | mesoamerica | until 1,821 CE |  |
-| 232 | 1523 | 1,523 CE | 503 | frangistan | Kingdom of Sweden | Civilization | sweden | until 1,850 CE |  |
-| 233 | 1524 | 1,524 CE | 502 | frangistan | Denmark–Norway | Civilization | denmark-norway | until 1,814 CE |  |
-| 234 | 1526 | 1,526 CE | 500 | india | Mughals | Civilization | india | until 1,857 CE |  |
-| 235 | 1532 | 1,532 CE | 494 | amazonia-and-caribbean | Colonial Brazil | Civilization | brazil-coast | until 1,822 CE |  |
-| 236 | 1534 | 1,534 CE | 492 | mesopotamia | Ottomans | Civilization | mesopotamia | until 1,918 CE |  |
-| 237 | 1540 | 1,540 CE | 486 | southern-africa | Merina kingdom | Civilization | merina | until 1,897 CE |  |
-| 238 | 1542 | 1,542 CE | 484 | andes | Viceroyalty of Peru | Civilization | andes | until 1,824 CE |  |
-| 238 | 1542 | 1,542 CE | 484 | frangistan | Kingdom of Ireland | Civilization | ireland | until 1,800 CE |  |
-| 239 | 1565 | 1,565 CE | 461 | southeast-asia | Spanish Philippines | Civilization | philippines | until 1,898 CE |  |
-| 240 | 1569 | 1,569 CE | 457 | frangistan | Polish–Lithuanian Commonwealth | Civilization | poland-lithuania | until 1,795 CE |  |
-| 241 | 1581 | 1,581 CE | 445 | frangistan | Dutch Republic | Civilization | netherlands | until 1,795 CE |  |
-| 242 | 1585 | 1,585 CE | 441 | southern-africa | Luba kingdom | Civilization | luba | until 1,889 CE |  |
-| 243 | 1600 | 1,600 CE | 426 | west-africa | Oyo empire | Civilization | oyo | until 1,836 CE |  |
-| 243 | 1600 | 1,600 CE | 426 | arctic | Inuit | Civilization | arctic | until 1,950 CE | large region |
-| 244 | 1603 | 1,603 CE | 423 | japan-and-korea | Edo | Civilization | japan-and-korea | until 1,868 CE |  |
-| 245 | 1607 | 1,607 CE | 419 | north-america | Thirteen Colonies | Civilization | thirteen-colonies | until 1,783 CE |  |
-| 246 | 1610 | 1,610 CE | 416 | india | Kingdom of Mysore | Civilization | mysore | until 1,950 CE |  |
-| 247 | 1644 | 1,644 CE | 382 | china | Qing | Civilization | china | until 1,912 CE | large region |
-| 248 | 1652 | 1,652 CE | 374 | southern-africa | Cape Colony | Civilization | cape | until 1,910 CE |  |
-| 249 | 1666 | 1,666 CE | 360 | maghreb | Alaouites | Civilization | morocco | until 1,950 CE |  |
-| 250 | 1674 | 1,674 CE | 352 | india | Marathas | Civilization | maratha | until 1,818 CE |  |
-| 251 | 1691 | 1,691 CE | 335 | steppes | Qing | Civilization | mongolia | until 1,911 CE |  |
-| 252 | 1701 | 1,701 CE | 325 | west-africa | Ashanti empire | Civilization | ashanti | until 1,901 CE |  |
-| 253 | 1707 | 1,707 CE | 319 | frangistan | Great Britain | Civilization | great-britain | until 1,850 CE |  |
-| 254 | 1712 | 1,712 CE | 314 | sahel | Bamana empire | Civilization | western-sahel | until 1,861 CE |  |
-| 255 | 1721 | 1,721 CE | 305 | frangistan | Russian Empire | Civilization | rus | until 1,850 CE |  |
-| 255 | 1721 | 1,721 CE | 305 | steppes | Russian Empire | Civilization | northern-eurasia | until 1,917 CE |  |
-| 256 | 1751 | 1,751 CE | 275 | persia | Zand | Civilization | persia | until 1,794 CE |  |
-| 257 | 1752 | 1,752 CE | 274 | southeast-asia | Konbaung | Civilization | myanmar | until 1,885 CE |  |
-| 258 | 1782 | 1,782 CE | 244 | southeast-asia | Siam | Civilization | thailand | until 1,939 CE |  |
-| 259 | 1800 | 1,800 CE | 226 | southeast-asia | Dutch East Indies | Civilization | indonesia | until 1,949 CE |  |
-| 260 | 1821 | 1,821 CE | 205 | mesoamerica | Mexico | Civilization | mexico | until 1,950 CE |  |
-| 261 | 1858 | 1,858 CE | 168 | india | British Raj | Civilization | india | until 1,947 CE |  |
-| 262 | 1868 | 1,868 CE | 158 | japan-and-korea | Empire of Japan | Civilization | japan-and-korea | until 1,947 CE |  |
-| 263 | 1912 | 1,912 CE | 114 | china | Republic of China | Civilization | china | until 1,949 CE | large region |
-| 264 | 1921 | 1,921 CE | 105 | mesopotamia | Kingdom of Iraq | Civilization | mesopotamia | until 1,950 CE |  |
-| 265 | 1922 | 1,922 CE | 104 | egypt | Kingdom of Egypt | Civilization | egypt | until 1,950 CE |  |
-| 265 | 1922 | 1,922 CE | 104 | steppes | Soviet Union | Civilization | northern-eurasia | until 1,950 CE |  |
-| 266 | 1923 | 1,923 CE | 103 | anatolia | Republic of Turkey | Civilization | anatolia | until 1,950 CE |  |
-| 267 | 1925 | 1,925 CE | 101 | persia | Pahlavi Iran | Civilization | persia | until 1,950 CE |  |
+| 224 | 1493 | 1,493 CE | 533 | amazonia-and-caribbean | Spanish Hispaniola | Civilization | hispaniola | until 1,697 CE |  |
+| 225 | 1500 | 1,500 CE | 526 | central-asia | Khanate of Bukhara | Civilization | central-asia | until 1,920 CE | large region |
+| 226 | 1501 | 1,501 CE | 525 | persia | Safavids | Civilization | persia | until 1,736 CE |  |
+| 227 | 1504 | 1,504 CE | 522 | nilo-saharan | Funj sultanate | Civilization | nilo-saharan | until 1,821 CE | large region |
+| 228 | 1508 | 1,508 CE | 518 | mesopotamia | Safavids | Civilization | mesopotamia | until 1,534 CE |  |
+| 228 | 1508 | 1,508 CE | 518 | amazonia-and-caribbean | Spanish Puerto Rico | Civilization | puerto-rico | until 1,898 CE |  |
+| 229 | 1509 | 1,509 CE | 517 | amazonia-and-caribbean | Spanish Jamaica | Civilization | jamaica | until 1,655 CE |  |
+| 230 | 1510 | 1,510 CE | 516 | southeast-asia | Taungoo | Civilization | myanmar | until 1,752 CE |  |
+| 231 | 1511 | 1,511 CE | 515 | amazonia-and-caribbean | Spanish Cuba | Civilization | cuba | until 1,898 CE |  |
+| 232 | 1516 | 1,516 CE | 510 | levant | Ottomans | Civilization | levant | until 1,918 CE |  |
+| 232 | 1516 | 1,516 CE | 510 | maghreb | Ottomans | Civilization | maghreb | until 1,830 CE |  |
+| 233 | 1517 | 1,517 CE | 509 | egypt | Ottomans | Civilization | egypt | until 1,805 CE |  |
+| 234 | 1521 | 1,521 CE | 505 | mesoamerica | New Spain | Civilization | mesoamerica | until 1,821 CE |  |
+| 235 | 1523 | 1,523 CE | 503 | frangistan | Kingdom of Sweden | Civilization | sweden | until 1,850 CE |  |
+| 236 | 1524 | 1,524 CE | 502 | frangistan | Denmark–Norway | Civilization | denmark-norway | until 1,814 CE |  |
+| 237 | 1526 | 1,526 CE | 500 | india | Mughals | Civilization | india | until 1,857 CE |  |
+| 238 | 1532 | 1,532 CE | 494 | amazonia-and-caribbean | Colonial Brazil | Civilization | brazil-coast | until 1,822 CE |  |
+| 239 | 1534 | 1,534 CE | 492 | mesopotamia | Ottomans | Civilization | mesopotamia | until 1,918 CE |  |
+| 240 | 1540 | 1,540 CE | 486 | southern-africa | Merina kingdom | Civilization | merina | until 1,897 CE |  |
+| 241 | 1542 | 1,542 CE | 484 | andes | Viceroyalty of Peru | Civilization | andes | until 1,824 CE |  |
+| 241 | 1542 | 1,542 CE | 484 | frangistan | Kingdom of Ireland | Civilization | ireland | until 1,800 CE |  |
+| 242 | 1565 | 1,565 CE | 461 | southeast-asia | Spanish Philippines | Civilization | philippines | until 1,898 CE |  |
+| 243 | 1569 | 1,569 CE | 457 | frangistan | Polish–Lithuanian Commonwealth | Civilization | poland-lithuania | until 1,795 CE |  |
+| 244 | 1581 | 1,581 CE | 445 | frangistan | Dutch Republic | Civilization | netherlands | until 1,795 CE |  |
+| 245 | 1585 | 1,585 CE | 441 | southern-africa | Luba kingdom | Civilization | luba | until 1,889 CE |  |
+| 246 | 1600 | 1,600 CE | 426 | west-africa | Oyo empire | Civilization | oyo | until 1,836 CE |  |
+| 246 | 1600 | 1,600 CE | 426 | arctic | Inuit | Civilization | arctic | until 1,950 CE | large region |
+| 247 | 1603 | 1,603 CE | 423 | japan-and-korea | Edo | Civilization | japan-and-korea | until 1,868 CE |  |
+| 248 | 1607 | 1,607 CE | 419 | north-america | Thirteen Colonies | Civilization | thirteen-colonies | until 1,783 CE |  |
+| 249 | 1610 | 1,610 CE | 416 | india | Kingdom of Mysore | Civilization | mysore | until 1,950 CE |  |
+| 250 | 1644 | 1,644 CE | 382 | china | Qing | Civilization | china | until 1,912 CE | large region |
+| 251 | 1652 | 1,652 CE | 374 | southern-africa | Cape Colony | Civilization | cape | until 1,910 CE |  |
+| 252 | 1655 | 1,655 CE | 371 | amazonia-and-caribbean | Colony of Jamaica | Civilization | jamaica | until 1,950 CE |  |
+| 253 | 1666 | 1,666 CE | 360 | maghreb | Alaouites | Civilization | morocco | until 1,950 CE |  |
+| 254 | 1674 | 1,674 CE | 352 | india | Marathas | Civilization | maratha | until 1,818 CE |  |
+| 255 | 1691 | 1,691 CE | 335 | steppes | Qing | Civilization | mongolia | until 1,911 CE |  |
+| 256 | 1697 | 1,697 CE | 329 | amazonia-and-caribbean | Saint-Domingue | Civilization | western-hispaniola | until 1,804 CE |  |
+| 257 | 1697 | 1,697 CE | 329 | amazonia-and-caribbean | Santo Domingo | Civilization | eastern-hispaniola | until 1,821 CE |  |
+| 258 | 1701 | 1,701 CE | 325 | west-africa | Ashanti empire | Civilization | ashanti | until 1,901 CE |  |
+| 259 | 1707 | 1,707 CE | 319 | frangistan | Great Britain | Civilization | great-britain | until 1,850 CE |  |
+| 260 | 1712 | 1,712 CE | 314 | sahel | Bamana empire | Civilization | western-sahel | until 1,861 CE |  |
+| 261 | 1721 | 1,721 CE | 305 | frangistan | Russian Empire | Civilization | rus | until 1,850 CE |  |
+| 261 | 1721 | 1,721 CE | 305 | steppes | Russian Empire | Civilization | northern-eurasia | until 1,917 CE |  |
+| 262 | 1751 | 1,751 CE | 275 | persia | Zand | Civilization | persia | until 1,794 CE |  |
+| 263 | 1752 | 1,752 CE | 274 | southeast-asia | Konbaung | Civilization | myanmar | until 1,885 CE |  |
+| 264 | 1782 | 1,782 CE | 244 | southeast-asia | Siam | Civilization | thailand | until 1,939 CE |  |
+| 265 | 1800 | 1,800 CE | 226 | southeast-asia | Dutch East Indies | Civilization | indonesia | until 1,949 CE |  |
+| 266 | 1804 | 1,804 CE | 222 | amazonia-and-caribbean | Haiti | Civilization | western-hispaniola | until 1,950 CE |  |
+| 267 | 1821 | 1,821 CE | 205 | mesoamerica | Mexico | Civilization | mexico | until 1,950 CE |  |
+| 268 | 1844 | 1,844 CE | 182 | amazonia-and-caribbean | Dominican Republic | Civilization | eastern-hispaniola | until 1,950 CE |  |
+| 269 | 1858 | 1,858 CE | 168 | india | British Raj | Civilization | india | until 1,947 CE |  |
+| 270 | 1868 | 1,868 CE | 158 | japan-and-korea | Empire of Japan | Civilization | japan-and-korea | until 1,947 CE |  |
+| 271 | 1898 | 1,898 CE | 128 | amazonia-and-caribbean | US Puerto Rico | Civilization | puerto-rico | until 1,950 CE |  |
+| 272 | 1902 | 1,902 CE | 124 | amazonia-and-caribbean | Republic of Cuba | Civilization | cuba | until 1,950 CE |  |
+| 273 | 1912 | 1,912 CE | 114 | china | Republic of China | Civilization | china | until 1,949 CE | large region |
+| 274 | 1921 | 1,921 CE | 105 | mesopotamia | Kingdom of Iraq | Civilization | mesopotamia | until 1,950 CE |  |
+| 275 | 1922 | 1,922 CE | 104 | egypt | Kingdom of Egypt | Civilization | egypt | until 1,950 CE |  |
+| 275 | 1922 | 1,922 CE | 104 | steppes | Soviet Union | Civilization | northern-eurasia | until 1,950 CE |  |
+| 276 | 1923 | 1,923 CE | 103 | anatolia | Republic of Turkey | Civilization | anatolia | until 1,950 CE |  |
+| 277 | 1925 | 1,925 CE | 101 | persia | Pahlavi Iran | Civilization | persia | until 1,950 CE |  |

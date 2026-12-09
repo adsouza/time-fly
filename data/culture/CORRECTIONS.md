@@ -688,3 +688,39 @@ table's Region is the sheet's column, and `mapping.json` places each entry in it
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).
 - **Yayoi, 900 BCE.** Radiocarbon dates put the start about 900 BCE; the traditional date is about 300 BCE.
 - **bronze (Ban Chiang), 1000 BCE.** Earlier claims of about 2000 BCE are disputed (Higham, Higham & Douka 2015).
+
+## The Caribbean after the Taíno (2026-12-09)
+
+The Taíno entry ends in 1520 and nothing followed it, so Havana in 1776 and the Greater Antilles
+at every stop since 1526 had no caption (the owner asked to fix Havana, 2026-12-09). These rows
+add the islands' colonies and states, each in its own caption region in `region_outlines.json`
+(Cuba, Hispaniola and its west and east after 1697, Jamaica, Puerto Rico), ending at the modern
+towns (1950) or where the island changed hands.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Spanish Hispaniola | Amazonia and Caribbean | 1493 CE | Moya Pons, F. (1998). *The Dominican Republic: A National History*. Markus Wiener. (La Isabela, 1493; Santo Domingo from 1496.) |
+| Spanish Puerto Rico | Amazonia and Caribbean | 1508 CE | Ayala, C. J. & Bernabe, R. (2007). *Puerto Rico in the American Century*. North Carolina. (Ponce de León's Caparra, 1508.) |
+| Spanish Jamaica | Amazonia and Caribbean | 1509 CE | Black, C. V. (1983). *The History of Jamaica*. Longman. (Esquivel's Sevilla la Nueva, 1509.) |
+| Spanish Cuba | Amazonia and Caribbean | 1511 CE | Thomas, H. (1971). *Cuba: The Pursuit of Freedom*. Harper & Row. (Velázquez's conquest from 1511.) |
+| Colony of Jamaica | Amazonia and Caribbean | 1655 CE | Black 1983. |
+| Saint-Domingue | Amazonia and Caribbean | 1697 CE | Dubois, L. (2004). *Avengers of the New World: The Story of the Haitian Revolution*. Harvard. (The Treaty of Ryswick, 1697.) |
+| Santo Domingo | Amazonia and Caribbean | 1697 CE | Moya Pons 1998. |
+| Haiti | Amazonia and Caribbean | 1804 CE | Dubois 2004. |
+| Dominican Republic | Amazonia and Caribbean | 1844 CE | Moya Pons 1998. (Independence from Haiti, 27 February 1844.) |
+| US Puerto Rico | Amazonia and Caribbean | 1898 CE | Ayala & Bernabe 2007. |
+| Republic of Cuba | Amazonia and Caribbean | 1902 CE | Pérez, L. A. Jr. (2015). *Cuba: Between Reform and Revolution* (5th ed.). Oxford. (The republic from 20 May 1902.) |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `amazonia-and-caribbean-spanish-hispaniola-ce1493` | 1697 CE | The Treaty of Ryswick, 1697, left the island's west to France (Moya Pons 1998). |
+| `amazonia-and-caribbean-spanish-puerto-rico-ce1508` | 1898 CE | Spain ceded Puerto Rico to the United States in 1898 (Ayala & Bernabe 2007). |
+| `amazonia-and-caribbean-spanish-jamaica-ce1509` | 1655 CE | England took Jamaica in 1655 (Black 1983). |
+| `amazonia-and-caribbean-spanish-cuba-ce1511` | 1898 CE | Spain gave up Cuba by the Treaty of Paris, 1898 (Thomas 1971). |
+| `amazonia-and-caribbean-colony-of-jamaica-ce1655` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950 (independence followed in 1962). |
+| `amazonia-and-caribbean-saint-domingue-ce1697` | 1804 CE | Haiti declared its independence on 1 January 1804 (Dubois 2004). |
+| `amazonia-and-caribbean-santo-domingo-ce1697` | 1821 CE | Santo Domingo broke from Spain in 1821 and Haiti took it in 1822 (Moya Pons 1998). |
+| `amazonia-and-caribbean-haiti-ce1804` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
+| `amazonia-and-caribbean-dominican-republic-ce1844` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
+| `amazonia-and-caribbean-us-puerto-rico-ce1898` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
+| `amazonia-and-caribbean-republic-of-cuba-ce1902` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
