@@ -72,6 +72,10 @@ pub const EDGE_NOISE: f64 = 0.35;
 const EDGE_NOISE_CELL_M: f64 = 700.0;
 /// Planned capitals' rectangles are this many times wider (east–west) than deep.
 pub const WARDS_ASPECT: f64 = 1.2;
+/// Growth cost inside a traced wall, and of a step out through it, against open ground
+/// (`settlement::walls::traced_interior`).
+pub const INSIDE_WALL_FACTOR: f64 = 0.1;
+pub const LEAVE_WALL_FACTOR: f64 = 30.0;
 /// The growth looks no farther (m) than this from the centre.
 pub const MAX_REACH_M: f64 = 25_000.0;
 /// Cities whose centre lies this far (m) outside the inner square still lay their footprint.
@@ -267,6 +271,7 @@ fn grow(
     half: u32,
     cells_wanted: usize,
     seed: u32,
+    inside: Option<&[bool]>,
     mut ground: impl FnMut(f64, f64) -> Ground,
 ) -> Vec<u8> {
     let side = half * 2;
@@ -354,7 +359,13 @@ fn grow(
                     steep * bank * (1.0 + EDGE_NOISE * edge_noise(seed, x, z))
                 }
             };
-            let c = cost[k] + step * factor;
+            // Within a traced wall the city fills its enclosure first; leaving it costs.
+            let walled = inside.map_or(1.0, |inside| match (inside[k], inside[m]) {
+                (_, true) => INSIDE_WALL_FACTOR,
+                (true, false) => LEAVE_WALL_FACTOR,
+                (false, false) => 1.0,
+            });
+            let c = cost[k] + step * factor * walled;
             if c < cost[m] {
                 cost[m] = c;
                 // Costs are positive, so their bits order as the values do.
@@ -441,7 +452,13 @@ pub fn footprint_of(
     let cell_m = cell_m_for(hectares);
     let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
     let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
-    let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4).min((MAX_REACH_M / cell_m) as u32);
+    // A traced wall standing round the city: the grid takes it all in, and the city fills
+    // what it encloses before it spills past it.
+    let wall = super::walls::traced_standing_for(city, age.calendar_year());
+    let reach_m = wall.map_or(0.0, |w| super::walls::traced_reach_m(city, w));
+    let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4)
+        .max((reach_m / cell_m).ceil() as u32 + 2)
+        .min((MAX_REACH_M / cell_m) as u32);
     let frame = RegionFrame {
         center: geo_to_render(city.centre),
     }
@@ -452,11 +469,31 @@ pub fn footprint_of(
         city: frame,
         half_extent_m,
     };
+    let inside = wall.and_then(|w| {
+        // The drawn water by cell, where a walled shore needs no wall.
+        let side = half * 2;
+        let water: Vec<bool> = (0..side * side)
+            .map(|k| {
+                let (x, z) = cell_centre(cell_m, half, k % side, k / side);
+                probe
+                    .local(x, z)
+                    .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
+            })
+            .collect();
+        super::walls::traced_interior(w, &frame, cell_m, half, reach_m, &water)
+    });
     let ground = |x: f64, z: f64| probe.ground(x, z);
-    let cells = if style == Style::Wards {
+    let cells = if style == Style::Wards && inside.is_none() {
         rectangle(cell_m, half, wanted, ground)
     } else {
-        grow(cell_m, half, wanted, city_seed(city), ground)
+        grow(
+            cell_m,
+            half,
+            wanted,
+            city_seed(city),
+            inside.as_deref(),
+            ground,
+        )
     };
     CityFootprint {
         name: city.name.clone(),
@@ -633,7 +670,7 @@ mod tests {
 
     #[test]
     fn growth_on_open_ground_takes_its_area_round_the_centre() {
-        let cells = grow(CELL_M, 40, 1_000, 7, flat);
+        let cells = grow(CELL_M, 40, 1_000, 7, None, flat);
         let built = cells.iter().filter(|c| **c > 0).count();
         assert_eq!(built, 1_000);
         // Round-ish: nothing farther than twice the disc's radius.
@@ -662,7 +699,7 @@ mod tests {
                 }
             }
         };
-        let cells = grow(CELL_M, 40, 800, 3, river);
+        let cells = grow(CELL_M, 40, 800, 3, None, river);
         let mut east = 0;
         let mut west = 0;
         for (k, &c) in cells.iter().enumerate() {
@@ -693,7 +730,7 @@ mod tests {
                 }
             }
         };
-        let cells = grow(CELL_M, 60, 600, 5, shore);
+        let cells = grow(CELL_M, 60, 600, 5, None, shore);
         let (mut wide, mut deep) = (0.0f64, 0.0f64);
         for (k, &c) in cells.iter().enumerate() {
             if c > 0 {
@@ -711,7 +748,7 @@ mod tests {
             slope: if x > 500.0 { 0.4 } else { 0.0 },
             bank: false,
         };
-        let cells = grow(CELL_M, 40, 400, 1, hill);
+        let cells = grow(CELL_M, 40, 400, 1, None, hill);
         for (k, &c) in cells.iter().enumerate() {
             if c > 0 {
                 let (x, _) = cell_centre(CELL_M, 40, k as u32 % 80, k as u32 / 80);

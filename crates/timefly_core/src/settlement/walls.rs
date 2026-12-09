@@ -27,7 +27,9 @@
 //!   thirty in all) keep their real course, traced from OpenStreetMap into
 //!   `data/culture/cities/walls.tfl` (`packaging/bake_city_walls.py`; listed with their dates in
 //!   `walls.json`). One stands from its year built to the year it came down, at every age,
-//!   the modern stops too, and its city lays no wall by rule from its year built on.
+//!   the modern stops too, and its city lays no wall by rule from its year built on. While it
+//!   stands, its city's footprint fills what it encloses ([`traced_interior`]: the wall, or
+//!   the water a walled shore stops at, on most sides) before spilling past it.
 //!
 //! Like a footprint, a rule wall is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -302,6 +304,119 @@ pub fn traced_standing(
         .iter()
         .filter(move |(i, _)| near[*i])
         .map(|(_, s)| s)
+}
+
+/// The traced wall standing for `city` in calendar `year`, if there is one.
+pub(super) fn traced_standing_for(city: &RecordedCity, year: f64) -> Option<usize> {
+    let w = traced_for(city)?;
+    w.stands(year)
+        .then(|| traced().0.iter().position(|t| t.id == w.id))
+        .flatten()
+}
+
+/// How far (m) from `city`'s point the box of traced wall `wall` reaches.
+pub(super) fn traced_reach_m(city: &RecordedCity, wall: usize) -> f64 {
+    let w = &traced().0[wall];
+    let k = w.at[0].to_radians().cos();
+    let dx = ((city.lon_deg - w.at[1]) * k * M_PER_DEG).abs() + w.half_m[0];
+    let dy = ((city.lat_deg - w.at[0]) * M_PER_DEG).abs() + w.half_m[1];
+    dx.hypot(dy)
+}
+
+/// Rays a cell casts to find whether a traced wall encloses it, and the share of them that
+/// must meet the wall: a gap where a stretch fell, or a river or shore the wall left open,
+/// lets a few through.
+const ENCLOSE_RAYS: usize = 24;
+const ENCLOSE_SHARE: f64 = 0.625;
+
+/// The cells of a footprint grid (`cell_m`, `half`, in `frame`) that traced wall `wall`
+/// encloses, its own cells among them: a cell is enclosed when at least [`ENCLOSE_SHARE`] of
+/// [`ENCLOSE_RAYS`] rays from it meet the wall, or the drawn water (`water`, by cell) a walled
+/// shore stops at, within `reach_m`. Water cells are never enclosed. `None` if it encloses
+/// fewer cells than it covers (a stretch of wall, not a circuit).
+pub(super) fn traced_interior(
+    wall: usize,
+    frame: &crate::region::frame::FrameBasis,
+    cell_m: f64,
+    half: u32,
+    reach_m: f64,
+    water: &[bool],
+) -> Option<Vec<bool>> {
+    let side = (half * 2) as usize;
+    let mut mask = vec![false; side * side];
+    let cell = |x: f64, z: f64| -> Option<usize> {
+        let i = (x / cell_m + f64::from(half)).floor();
+        let j = (z / cell_m + f64::from(half)).floor();
+        (i >= 0.0 && j >= 0.0 && i < side as f64 && j < side as f64)
+            .then(|| j as usize * side + i as usize)
+    };
+    let local = |[lat, lon]: [f64; 2]| {
+        frame.dir_to_local(geo_to_render(crate::geo::latlon_to_geo(lat, lon)))
+    };
+    for (_, s) in traced().1.iter().filter(|(i, _)| *i == wall) {
+        for w in s.points.windows(2) {
+            let (Some(a), Some(b)) = (local(w[0]), local(w[1])) else {
+                continue;
+            };
+            let steps = ((b.0 - a.0).hypot(b.1 - a.1) / (cell_m / 4.0))
+                .ceil()
+                .max(1.0) as usize;
+            for t in 0..=steps {
+                let f = t as f64 / steps as f64;
+                if let Some(k) = cell(a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f) {
+                    mask[k] = true;
+                }
+            }
+        }
+    }
+    let band = mask.iter().filter(|m| **m).count();
+    if band == 0 {
+        return None;
+    }
+    let need = (ENCLOSE_RAYS as f64 * ENCLOSE_SHARE).ceil() as usize;
+    let dirs: Vec<(f64, f64)> = (0..ENCLOSE_RAYS)
+        .map(|r| {
+            let a = std::f64::consts::TAU * r as f64 / ENCLOSE_RAYS as f64;
+            (a.cos(), a.sin())
+        })
+        .collect();
+    let step = cell_m / 2.0;
+    let steps = (reach_m / step).ceil() as usize;
+    // Only cells within the wall's bounding box can be enclosed.
+    let (mut lo, mut hi) = ((side, side), (0, 0));
+    for (k, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
+        let (i, j) = (k % side, k / side);
+        lo = (lo.0.min(i), lo.1.min(j));
+        hi = (hi.0.max(i), hi.1.max(j));
+    }
+    let mut inside = mask.clone();
+    for j in lo.1..=hi.1 {
+        for i in lo.0..=hi.0 {
+            let k = j * side + i;
+            if mask[k] || water[k] {
+                continue;
+            }
+            let (x, z) = (
+                (i as f64 - f64::from(half) + 0.5) * cell_m,
+                (j as f64 - f64::from(half) + 0.5) * cell_m,
+            );
+            let mut hits = 0;
+            for (n, (dx, dz)) in dirs.iter().enumerate() {
+                // Too few rays left to reach `need`.
+                if hits + (ENCLOSE_RAYS - n) < need {
+                    break;
+                }
+                let hit = (1..=steps).any(|s| {
+                    let d = s as f64 * step;
+                    cell(x + dx * d, z + dz * d).is_some_and(|m| mask[m] || water[m])
+                });
+                hits += usize::from(hit);
+            }
+            inside[k] = hits >= need;
+        }
+    }
+    let enclosed = inside.iter().filter(|m| **m).count() - band;
+    (enclosed >= band).then_some(inside)
 }
 
 /// The walls of [`walls`] as line sections of [`Era::City`].

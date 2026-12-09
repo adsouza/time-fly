@@ -341,3 +341,75 @@ fn every_named_city_of_the_wall_table_is_a_recorded_city_in_its_box() {
         );
     }
 }
+
+/// The share of `name`'s footprint at `[lat, lon]` in `year` that its traced wall encloses,
+/// and the share of the enclosure it fills.
+fn walled_shares(name: &str, lat: f64, lon: f64, year: i32) -> (f64, f64) {
+    let grid = flat_grid(lat, lon, year);
+    let fps = region_footprints(&grid);
+    let fp = fps.iter().find(|f| f.name == name).expect(name);
+    let city = city_of(fp).expect("recorded");
+    let wall = traced_standing_for(city, f64::from(year)).expect("a traced wall");
+    let reach = traced_reach_m(city, wall);
+    let dry = vec![false; fp.cells.len()];
+    let inside =
+        traced_interior(wall, &fp.frame, fp.cell_m, fp.half, reach, &dry).expect("enclosed");
+    let built: Vec<bool> = fp.cells.iter().map(|c| *c > 0).collect();
+    let both = built
+        .iter()
+        .zip(&inside)
+        .filter(|(b, i)| **b && **i)
+        .count() as f64;
+    let n_built = built.iter().filter(|b| **b).count() as f64;
+    let n_inside = inside.iter().filter(|i| **i).count() as f64;
+    eprintln!("{name} {year}: {n_built} built, {n_inside} enclosed, {both} both");
+    (both / n_built, both / n_inside)
+}
+
+#[test]
+fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
+    // Xi'an in 1500 and Rome (its Aurelian Wall far bigger than the town) keep inside.
+    let (xian_in, _) = walled_shares("Xian", 34.261, 108.9423, 1500);
+    assert!(xian_in > 0.9, "{xian_in}");
+    let (rome_in, _) = walled_shares("Rome", 41.9, 12.48, 1500);
+    assert!(rome_in > 0.9, "{rome_in}");
+    // Fez in 1500 outgrows Fes el-Bali: it fills the walls before the suburbs.
+    let (_, fez_filled) = walled_shares("Fez", 34.0646, -4.9735, 1500);
+    assert!(fez_filled > 0.8, "{fez_filled}");
+}
+
+#[test]
+fn seoul_fills_its_circuit_over_the_gaps_where_it_fell() {
+    let (seoul_in, _) = walled_shares("Seoul", 37.57, 126.98, 1500);
+    assert!(seoul_in > 0.75, "{seoul_in}");
+}
+
+#[test]
+fn a_walled_shore_closes_against_the_water() {
+    // Istanbul's land wall and its broken sea walls enclose the old city only with the sea
+    // that bounds it: here the Marmara to the south and the Bosporus and Golden Horn to the
+    // east and north, drawn coarsely.
+    let grid = flat_grid(41.01, 28.97, 1500);
+    let fps = region_footprints(&grid);
+    let fp = fps.iter().find(|f| f.name == "Istanbul").expect("Istanbul");
+    let city = city_of(fp).expect("recorded");
+    let wall = traced_standing_for(city, 1500.0).expect("traced");
+    let reach = traced_reach_m(city, wall);
+    let side = fp.side();
+    let sea: Vec<bool> = (0..side * side)
+        .map(|k| {
+            let (x, z) = fp.cell_centre(k % side, k / side);
+            let (lat, lon) = geo_to_latlon(render_to_geo(fp.frame.local_to_dir(x, z)));
+            lat < 41.0 || lon > 28.985 || (lat > 41.022 && lon > 28.94)
+        })
+        .collect();
+    let dry = vec![false; sea.len()];
+    let count = |m: Option<Vec<bool>>| m.map_or(0, |m| m.iter().filter(|c| **c).count());
+    let open = count(traced_interior(
+        wall, &fp.frame, fp.cell_m, fp.half, reach, &dry,
+    ));
+    let shut = count(traced_interior(
+        wall, &fp.frame, fp.cell_m, fp.half, reach, &sea,
+    ));
+    assert!(shut > open * 2 && shut > 800, "{open} → {shut}");
+}
