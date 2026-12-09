@@ -47,6 +47,11 @@ pub const BUILDING_FULL_RANGE_M: f32 = 600.0;
 pub const BUILDING_BLOCK_RANGE_M: f32 = 12_000.0;
 /// The full and block tiers crossfade over this band (m), centred on the full range.
 pub const TIER_BAND_M: f32 = 40.0;
+/// A city district's houses give way to its street blocks' boxes here (m; city fabric, the
+/// middle band): the houses draw inside it, the boxes beyond, out to the block range.
+pub const CITY_NEAR_RANGE_M: f32 = 1_500.0;
+/// The houses and the block boxes crossfade over this band (m), centred on the near range.
+pub const CITY_BAND_M: f32 = 100.0;
 
 /// Settlements: the material, the assets and the streaming.
 pub struct SettlementPlugin;

@@ -492,7 +492,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
     use timefly::settlement::meshes::{block_mesh, form_meshes, platform_mesh};
     use timefly::settlement::pools::spawn_tile;
     use timefly::settlement::textures::kit_texture_arrays;
-    use timefly::settlement::tiles::{PlacedBuilding, TileLayout};
+    use timefly::settlement::tiles::{Band, PlacedBuilding, TileLayout};
     use timefly_core::geo::RenderDir;
     use timefly_core::settlement::{KitId, Site, SiteOrigin, Tier, layout};
 
@@ -576,6 +576,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
                 platform_base_m: raised.then_some(-0.3),
                 stone_platform: false,
                 temperate: true,
+                band: Band::Any,
             });
         }
     }
