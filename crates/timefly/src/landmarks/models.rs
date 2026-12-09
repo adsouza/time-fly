@@ -205,6 +205,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "pyramid" => pyramid(params, lod),
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),
+        "stadium" => super::stadium::stadium(params, lod),
         _ => None,
     }
 }

@@ -378,6 +378,23 @@ mod tests {
     }
 
     #[test]
+    fn a_generic_stadium_keeps_houses_off_its_ground_and_forecourt() {
+        // Old Trafford (1910): its footprint reserved, its forecourt a precinct, from opening.
+        let s = spec(2026, 53.46314, -2.29138);
+        let works = Works::for_region(&s);
+        let p = works
+            .landmarks()
+            .find(|l| l.entry.id == "stadium-old-trafford")
+            .expect("Old Trafford reserved");
+        assert!(works.reserved(p.centre.x, p.centre.y));
+        let out = p.point(p.half.x + 20.0, 0.0);
+        assert!(!works.reserved(out.x, out.y));
+        assert!(works.in_precinct(out.x, out.y));
+        let early = Works::for_region(&spec(1900, 53.46314, -2.29138));
+        assert!(!early.reserved(p.centre.x, p.centre.y));
+    }
+
+    #[test]
     fn touches_finds_works_near_a_square() {
         let works = Works::for_region(&spec(2026, 29.98, 31.13));
         let khufu = works

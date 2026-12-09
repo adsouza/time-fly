@@ -16,6 +16,7 @@
 //! flatten its ground.
 
 pub mod models;
+pub mod stadium;
 pub mod stones;
 pub mod wall_scene;
 pub mod walls;

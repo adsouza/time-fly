@@ -7,6 +7,7 @@
 pub mod canals;
 pub mod lines;
 pub mod marks;
+pub mod stadiums;
 pub mod table;
 
 pub use table::{
@@ -131,9 +132,17 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
     out
 }
 
-/// The shipped landmarks that reach the region at its age (plan D2).
+/// The shipped landmarks that reach the region at its age (plan D2), with the generic
+/// stadiums standing there then ([`stadiums`]; one pulled down or built over is left out).
 pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
-    for_region_in(table::shipped(), spec)
+    let mut out = for_region_in(table::shipped(), spec);
+    out.extend(
+        for_region_in(stadiums::shipped(), spec)
+            .into_iter()
+            .filter(|p| p.stage.state != State::Destroyed),
+    );
+    out.sort_by(|a, b| a.entry.id.cmp(&b.entry.id));
+    out
 }
 
 /// The fewest metres a landmark captions from (plan D7): the Sphinx's own shoulder.

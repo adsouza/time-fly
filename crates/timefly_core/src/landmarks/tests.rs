@@ -158,7 +158,9 @@ fn every_stop_resolves_giza_deterministically() {
             .iter()
             .filter(|e| e.group == "giza")
             .count();
-        assert_eq!(ids.len() == giza, built, "{:?} {ids:?}", stop.age);
+        // Cairo's generic stadiums share the region; count Giza's own.
+        let standing = a.iter().filter(|p| p.entry.group == "giza").count();
+        assert_eq!(standing == giza, built, "{:?} {ids:?}", stop.age);
     }
 }
 
