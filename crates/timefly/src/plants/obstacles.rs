@@ -73,11 +73,29 @@ pub struct NearTreeTops(pub Vec<TreeTop>);
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
 
-/// The drawn buildings and hulls of the region, as [`Obstacle::OrientedBox`]es (region-local),
-/// for [`NearObstacles`] to take the nearest of. The settlement and boat drawing replace the
-/// whole list when what they draw changes; the list is compared by pointer.
+/// The drawn buildings of the region, as [`Obstacle::OrientedBox`]es (region-local), for
+/// [`NearObstacles`] to take the nearest of: one chunk per settlement tile, made once when the
+/// tile is drawn, so a change of tiles copies only the chunks' pointers. The settlement drawing
+/// replaces the list when its tiles change; the list is compared by pointer.
 #[derive(Resource, Clone, Debug, Default)]
-pub struct BoxObstacles(pub Arc<Vec<Obstacle>>);
+pub struct BoxObstacles(pub Arc<Vec<Arc<[Obstacle]>>>);
+
+impl BoxObstacles {
+    /// Every box, chunk by chunk.
+    pub fn iter(&self) -> impl Iterator<Item = &Obstacle> {
+        self.0.iter().flat_map(|c| c.iter())
+    }
+
+    /// How many boxes there are.
+    pub fn len(&self) -> usize {
+        self.0.iter().map(|c| c.len()).sum()
+    }
+
+    /// Whether there are none.
+    pub fn is_empty(&self) -> bool {
+        self.0.iter().all(|c| c.is_empty())
+    }
+}
 
 /// The moving hulls and masts of the region (region-local), rewritten every frame from the
 /// boats' poses (`crate::ships`, M5 Task 13): [`NearObstacles`] takes those within reach of the
@@ -208,11 +226,11 @@ fn tile_near(tile: &PlacedTile, at: DVec2) -> bool {
 /// The obstacles within [`OBSTACLE_REACH_M`] of `fly` (along the ground) among the shown
 /// tiles of `tiles` (under each class's cap distance `cap_m`), the rapids `rocks` and the
 /// buildings and hulls `boxes`, nearest first, at most [`MAX_OBSTACLES`].
-pub fn near_obstacles<'a>(
+pub fn near_obstacles<'a, 'b>(
     tiles: impl Iterator<Item = &'a PlacedTile>,
     cap_m: impl Fn(SizeClass) -> f32,
     rocks: &[ScatterInstance],
-    boxes: &[Obstacle],
+    boxes: impl IntoIterator<Item = &'b Obstacle>,
     fly: DVec3,
 ) -> Vec<Obstacle> {
     let at = fly.xz();
@@ -301,7 +319,6 @@ fn update_near_obstacles(
     };
     let p = fly.pos_m;
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
-    let box_set: &[Obstacle] = boxes.as_deref().map_or(&[], |b| &b.0);
     let voxel_set: &[Obstacle] = voxel.as_deref().map_or(&[], |v| &v.0);
     let print = fingerprint(
         tiles.placed(),
@@ -329,13 +346,12 @@ fn update_near_obstacles(
         .at
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
     if moved || print != build.fingerprint {
-        let shaped: Vec<Obstacle>;
-        let box_set = if voxel_set.is_empty() {
-            box_set
-        } else {
-            shaped = box_set.iter().chain(voxel_set).copied().collect();
-            &shaped[..]
-        };
+        // The settlement chunks and the rock, read in place (no copy of either list).
+        let box_set = boxes
+            .as_deref()
+            .into_iter()
+            .flat_map(|b| b.iter())
+            .chain(voxel_set);
         build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
         let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), p);
         if tops.0 != found {
