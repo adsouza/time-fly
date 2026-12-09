@@ -82,3 +82,21 @@ def test_a_box_across_two_tiles_bakes(tmp_path):
 def test_a_box_off_whole_arcseconds_is_refused(tmp_path):
     with pytest.raises(ValueError):
         rs.read_box(tmp_path, [9.99001, 45.5, 10.01, 45.51])
+
+
+def test_an_outline_box_takes_its_water_from_the_rings():
+    # A square lake from 10.0 to 10.01 E, 45.5 to 45.51 N; a box over its eastern shore on
+    # points 3 arc-seconds apart.
+    ring = np.array([[10.0, 45.5], [10.01, 45.5], [10.01, 45.51], [10.0, 45.51], [10.0, 45.5]])
+    box = [10.005, 45.5025, 10.0175, 45.5075]
+    water = rs.outline_mask(box, 3, [[ring]])
+    assert water.shape == (7, 16)
+    # Columns 0..5 lie at 10.005..10.00917 E (inside), 6 on 10.01 E (the edge, outside).
+    assert water[:, :6].all() and not water[:, 6:].any()
+    d = rs.signed_distance(water, 45.5, 3 / 3600.0)
+    assert (d[:, :6] < 0).all() and (d[:, 6:] > 0).all()
+
+
+def test_an_outline_box_off_its_grid_is_refused():
+    with pytest.raises(ValueError):
+        rs.outline_mask([10.0, 45.5, 10.0101, 45.51], 3, [])

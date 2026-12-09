@@ -131,6 +131,9 @@ pub(crate) mod harbours {
         rows: usize,
         /// Rows south to north, each west to east, in [`STEP_M`].
         distance: Vec<i8>,
+        /// How far (m) inside its edge the box takes over entirely: [`BLEND_M`] unless its
+        /// table says otherwise ([`Harbour::with_blend_m`]).
+        blend_m: f64,
     }
 
     impl Harbour {
@@ -142,6 +145,16 @@ pub(crate) mod harbours {
         #[cfg(test)]
         pub(crate) fn south(&self) -> f64 {
             self.south
+        }
+
+        /// The same box blended in over `blend_m` (m) instead of [`BLEND_M`].
+        pub(crate) fn with_blend_m(self, blend_m: f64) -> Self {
+            Self { blend_m, ..self }
+        }
+
+        /// West, south, east and north (degrees).
+        pub(crate) fn bounds(&self) -> [f64; 4] {
+            [self.west, self.south, self.east(), self.north()]
         }
 
         fn east(&self) -> f64 {
@@ -157,7 +170,8 @@ pub(crate) mod harbours {
             lat >= self.south && lat <= self.north() && lon >= self.west && lon <= self.east()
         }
 
-        /// The bilinear distance (m) and the box's weight at a point inside the box.
+        /// The bilinear distance (m) and the box's weight at a point inside the box: 0 on its edge,
+        /// 1 from its blend distance inside it on.
         pub(crate) fn at(&self, lat: f64, lon: f64) -> Option<(f64, f64)> {
             let x = (lon - self.west) / self.cell;
             let y = (lat - self.south) / self.cell;
@@ -176,7 +190,7 @@ pub(crate) mod harbours {
             let north = v(i, j + 1) + (v(i + 1, j + 1) - v(i, j + 1)) * fx;
             let metres_per_cell = self.cell.to_radians() * crate::region::frame::EARTH_RADIUS_M;
             let edge_cells = (x.min(last_x - x) * lat.to_radians().cos()).min(y.min(last_y - y));
-            let t = (edge_cells * metres_per_cell / BLEND_M).clamp(0.0, 1.0);
+            let t = (edge_cells * metres_per_cell / self.blend_m).clamp(0.0, 1.0);
             Some((south + (north - south) * fy, t * t * (3.0 - 2.0 * t)))
         }
     }
@@ -213,6 +227,7 @@ pub(crate) mod harbours {
                     cols,
                     rows,
                     distance: out.into_iter().map(|b| b as i8).collect(),
+                    blend_m: BLEND_M,
                 };
                 (id, h)
             })

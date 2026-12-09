@@ -13,6 +13,12 @@ bay) are dropped by an opening and a closing. The stored value is the signed dis
 positive on land) to the nearest cell of the other kind, measured between cell centres and
 less half a cell, in units of STEP_M, clamped to +-127.
 
+A box whose ``source`` is ``outline`` (the generated walls' boxes, M6 Task 21) takes its water
+from the Global Dam Watch outlines instead: every listed reservoir within ``LEVEL_TOL_M`` of the
+box's level, rasterised at the box's ``cell_arcsec`` (cell centres inside a ring). It needs the
+GDW zip (``--gdw-zip``), not the DEM. Its ``blend_m`` (optional, both sources) is read by the
+game, not here.
+
 Tiles are GLO-30 COGs named as on ``copernicus-dem-30m.s3.amazonaws.com``
 (``Copernicus_DSM_COG_10_N22_00_E031_00_DEM.tif``): 3600 rows of pixels whose centres lie on
 whole arc-seconds, the first row on the tile's northern edge.
@@ -55,7 +61,8 @@ def tile_name(lat: int, lon: int) -> str:
 
 def _arcsec(deg: float) -> int:
     s = deg * 3600.0
-    if abs(s - round(s)) > 1e-6:
+    # Boxes are written to six decimals of a degree (0.0036 arc-seconds).
+    if abs(s - round(s)) > 5e-3:
         raise ValueError(f"{deg} is not on a whole arc-second")
     return round(s)
 
@@ -92,9 +99,41 @@ def read_box(dem_dir, box) -> np.ndarray:
     return out
 
 
+# How far (m) another reservoir's level may stand from a box's for its outline to count as the
+# box's water: the game's own tolerance (lakemap::reservoir_shores::LEVEL_TOL_M).
+LEVEL_TOL_M = 5.0
+
+
+def outline_mask(box, cell_arcsec: int, rings_list) -> np.ndarray:
+    """Water from outlines over ``box`` = [west, south, east, north] (whole multiples of
+    ``cell_arcsec`` arc-seconds), on points ``cell_arcsec`` apart, rows south to north, each
+    west to east, edges included: the points inside any of ``rings_list``'s polygons."""
+    from timefly_bake.lakemap import _cells_inside
+
+    w, s, e, n = (_arcsec(v) for v in box)
+    if not (w < e and s < n) or any(v % cell_arcsec for v in (w, s, e, n)):
+        raise ValueError(f"box {box} is not on the {cell_arcsec}\" grid")
+    cols, rows = (e - w) // cell_arcsec + 1, (n - s) // cell_arcsec + 1
+    step = cell_arcsec / 3600.0
+    north_edge, west_edge = n / 3600.0 + step / 2, w / 3600.0 - step / 2
+    water = np.zeros((rows, cols), dtype=bool)
+    for rings in rings_list:
+        for row, c0, c1 in _cells_inside(rings, north_edge, west_edge, step, rows, cols):
+            water[rows - 1 - row, c0:c1] = True
+    return water
+
+
+def _bounds(rings) -> tuple[float, float, float, float]:
+    pts = np.concatenate(rings)
+    (w, s), (e, n) = pts.min(0), pts.max(0)
+    return float(w), float(s), float(e), float(n)
+
+
 def _shift(a: np.ndarray, dy: int, dx: int, fill: bool) -> np.ndarray:
     out = np.full_like(a, fill)
     h, w = a.shape
+    if abs(dy) >= h or abs(dx) >= w:
+        return out
     ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
     xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
     out[yd, xd] = a[ys, xs]
@@ -124,11 +163,11 @@ def water_mask(dem: np.ndarray, level: float) -> np.ndarray:
     return _erode(_dilate(water))
 
 
-def signed_distance(water: np.ndarray, lat_deg: float) -> np.ndarray:
+def signed_distance(water: np.ndarray, lat_deg: float, cell_deg: float = CELL_DEG) -> np.ndarray:
     """The distance (m, positive on land) from each cell's centre to the nearest cell of the
-    other kind, less half a cell, clamped to +-REACH_M; cells ``CELL_DEG`` apart at
+    other kind, less half a cell, clamped to +-REACH_M; cells ``cell_deg`` apart at
     ``lat_deg``."""
-    dy_m = math.radians(CELL_DEG) * EARTH_RADIUS_M
+    dy_m = math.radians(cell_deg) * EARTH_RADIUS_M
     dx_m = dy_m * math.cos(math.radians(lat_deg))
     reach = REACH_M + dy_m
     best = np.full(water.shape, np.inf)
@@ -149,9 +188,9 @@ def signed_distance(water: np.ndarray, lat_deg: float) -> np.ndarray:
 
 
 @traced
-def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
+def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE, gdw_zip=None) -> dict:
     """Bakes every listed shore box to ``out_path`` and returns a summary. Each box must hold
-    both water and land."""
+    both water and land. Boxes from ``outline`` need ``gdw_zip``; the others ``dem_dir``."""
     import zstandard
 
     rows = read_table(table_path)
@@ -159,22 +198,46 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
     ids = [s["id"] for _, s in boxes]
     if len(set(ids)) != len(ids):
         raise ValueError(f"shore ids listed twice: {ids}")
+    outlines = []
+    if any(s.get("source") == "outline" for _, s in boxes):
+        if gdw_zip is None:
+            raise ValueError("outline shore boxes need the GDW zip (--gdw-zip)")
+        from timefly_bake.reservoirlakes import gdw_features
+
+        feats = gdw_features(gdw_zip, [r["gdw_id"] for r in rows])
+        outlines = [(r["level_m"], feats[r["gdw_id"]][1]) for r in rows]
+        outlines = [(level, rings, _bounds(rings)) for level, rings in outlines]
     out = bytearray(MAGIC + struct.pack("<I", len(boxes)))
     summary = {}
     for r, s in boxes:
-        west, south, _east, north = s["box"]
-        dem = read_box(dem_dir, s["box"])
-        water = water_mask(dem, r["level_m"])
+        west, south, east, north = s["box"]
+        cell = CELL_DEG
+        if s.get("source") == "outline":
+            cell_arcsec = int(s["cell_arcsec"])
+            cell = cell_arcsec / 3600.0
+            near = [
+                rings
+                for level, rings, (w, so, e, n) in outlines
+                if abs(level - r["level_m"]) <= LEVEL_TOL_M
+                and w <= east and e >= west and so <= north and n >= south
+            ]
+            water = outline_mask(s["box"], cell_arcsec, near)
+        elif s.get("source", "dem") == "dem":
+            dem = read_box(dem_dir, s["box"])
+            water = water_mask(dem, r["level_m"])
+        else:
+            raise ValueError(f"{s['id']}: unknown source {s['source']!r}")
         share = float(water.mean())
         if not 0.0 < share < 1.0:
             raise ValueError(f"{s['id']}: water share {share}")
-        dist = signed_distance(water, 0.5 * (south + north))
+        dist = signed_distance(water, 0.5 * (south + north), cell)
         steps = np.clip(np.round(dist / STEP_M), -127, 127).astype(np.int8)
         packed = zstandard.ZstdCompressor(level=19).compress(steps.tobytes())
         rows_n, cols = steps.shape
         name = s["id"].encode()
         out += struct.pack("<B", len(name)) + name
-        out += struct.pack("<ddd", west, south, CELL_DEG)
+        # West and south as the exact multiple of the cell, so the grid sits on it.
+        out += struct.pack("<ddd", _arcsec(west) / 3600.0, _arcsec(south) / 3600.0, cell)
         out += struct.pack("<III", cols, rows_n, len(packed)) + packed
         summary[s["id"]] = {"cells": cols * rows_n, "water": round(share, 3)}
     Path(out_path).write_bytes(bytes(out))
@@ -185,7 +248,7 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
 
 @traced
 def main(argv=None) -> int:
-    """``timefly-bake reservoir-shores --dem-dir DIR --out FILE``."""
+    """``timefly-bake reservoir-shores --dem-dir DIR --gdw-zip ZIP --out FILE``."""
     import argparse
 
     from timefly_bake import log
@@ -194,7 +257,10 @@ def main(argv=None) -> int:
         prog="timefly-bake reservoir-shores",
         description="Bake reservoir lakes' fine shores from Copernicus GLO-30 (M6 Task 20).",
     )
-    p.add_argument("--dem-dir", type=Path, required=True, help="GLO-30 tiles")
+    p.add_argument("--dem-dir", type=Path, help="GLO-30 tiles (boxes from the DEM)")
+    p.add_argument(
+        "--gdw-zip", type=Path, help="the GDW v1.0 shapefile zip (boxes from outlines)"
+    )
     p.add_argument(
         "--out", type=Path, required=True, help="output file (reservoir_shores.bin)"
     )
@@ -205,11 +271,17 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     log.configure(None, args.log_level)
     try:
-        bake_reservoir_shores(args.dem_dir, args.out, args.table)
+        bake_reservoir_shores(args.dem_dir, args.out, args.table, args.gdw_zip)
     except Exception as exc:  # already logged with its traceback by @traced
         _log.error("reservoir shore bake failed: %s", exc)
         return 1
     return 0
 
 
-__all__ = ["bake_reservoir_shores", "read_box", "signed_distance", "water_mask"]
+__all__ = [
+    "bake_reservoir_shores",
+    "outline_mask",
+    "read_box",
+    "signed_distance",
+    "water_mask",
+]

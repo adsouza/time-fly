@@ -18,7 +18,13 @@ or more from the dam (a reservoir filled after the survey, or a sloping run-of-r
 Walls: at the GDW dam point, square to the reservoir (the outline's centroid within 3 km), then
 turned (±45°) and slid (±300 m) onto the line whose ground stands highest above the water.
 
-Usage: ``python3 -I tools/dev/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``.
+Shores: each wall gets a fine-shore box (``shores``, source ``outline``): about 6 km square,
+centred upstream of the wall, its downstream edges :data:`SHORE_BELOW_M` below it. Then
+``timefly-bake reservoir-shores`` draws the shore there from the GDW outline at 3″, so the lake
+reaches the wall where the game's 1′ terrain has no gorge.
+
+Usage: ``python3 -I tools/dev/reservoir_table.py --zip GDW_v1_0_shp.zip --dem DIR [--fetch]``;
+``--shores-only`` recomputes the shore boxes from ``dam_walls.json`` alone.
 """
 
 from __future__ import annotations
@@ -244,6 +250,64 @@ def wall(dem: Dem, rings, dam, level, attrs, fill_year, name):
     }
 
 
+# A wall's fine-shore box: SHORE_SIDE_M square, centred SHORE_UP_M upstream of the wall, its
+# downstream-facing edges SHORE_BELOW_M below it, blended in over SHORE_BLEND_M.
+SHORE_SIDE_M = 6000.0
+SHORE_UP_M = 2750.0
+SHORE_BELOW_M = 300.0
+SHORE_BLEND_M = 250.0
+SHORE_CELL_ARCSEC = 3
+
+
+def shore_box(w):
+    """The fine-shore box for wall ``w`` (a ``dam_walls.json`` row): [west, south, east, north]
+    on whole multiples of :data:`SHORE_CELL_ARCSEC`, holding the wall."""
+    lat0, lon0 = w["anchor"]
+    c = math.cos(math.radians(lat0))
+    up = math.radians(w["yaw_deg"] + 90.0)
+    ue, un = math.sin(up), math.cos(up)
+    ce, cn = ue * SHORE_UP_M, un * SHORE_UP_M
+    half = SHORE_SIDE_M / 2
+    west, east, south, north = ce - half, ce + half, cn - half, cn + half
+    # Clip the edges the water faces away from to just below the wall.
+    if un > 0.2:
+        south = max(south, -SHORE_BELOW_M)
+    if un < -0.2:
+        north = min(north, SHORE_BELOW_M)
+    if ue > 0.2:
+        west = max(west, -SHORE_BELOW_M)
+    if ue < -0.2:
+        east = min(east, SHORE_BELOW_M)
+    q = 3600 / SHORE_CELL_ARCSEC
+    snap = lambda v, f: f(v * q) / q  # noqa: E731
+    return [
+        round(snap(lon0 + west / (M_PER_DEG * c), math.floor), 6),
+        round(snap(lat0 + south / M_PER_DEG, math.floor), 6),
+        round(snap(lon0 + east / (M_PER_DEG * c), math.ceil), 6),
+        round(snap(lat0 + north / M_PER_DEG, math.ceil), 6),
+    ]
+
+
+def shores_of(w):
+    return [{"id": f"dam-gdw-{w['gdw_id']}", "box": shore_box(w), "source": "outline",
+             "cell_arcsec": SHORE_CELL_ARCSEC, "blend_m": SHORE_BLEND_M}]
+
+
+def shores_only() -> int:
+    """Recomputes every generated row's ``shores`` from ``dam_walls.json``."""
+    table = json.loads((ROOT / "data" / "hydrology" / "reservoir_lakes.json").read_text("utf-8"))
+    walls = json.loads((ROOT / "data" / "landmarks" / "dam_walls.json").read_text("utf-8"))["walls"]
+    by_id = {w["gdw_id"]: w for w in walls}
+    rows = [r for r in table["reservoirs"] if r["gdw_id"] != NASSER]
+    for r in rows:
+        r.pop("shores", None)
+        if r["gdw_id"] in by_id:
+            r["shores"] = shores_of(by_id[r["gdw_id"]])
+    write_tables(rows, walls)
+    print(f"{sum('shores' in r for r in rows)} shore boxes")
+    return 0
+
+
 def dam_points(zf):
     """GDW id -> (lat, lon) of each barrier point."""
     stem = "GDW_v1_0_shp/GDW_barriers_v1_0"
@@ -260,10 +324,15 @@ def dam_points(zf):
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--zip", type=Path, required=True)
-    p.add_argument("--dem", type=Path, required=True)
+    p.add_argument("--zip", type=Path)
+    p.add_argument("--dem", type=Path)
     p.add_argument("--fetch", action="store_true")
+    p.add_argument("--shores-only", action="store_true")
     args = p.parse_args()
+    if args.shores_only:
+        return shores_only()
+    if args.zip is None or args.dem is None:
+        p.error("--zip and --dem are required")
     with zipfile.ZipFile(args.zip) as zf:
         recs = lakemap._read_dbf(rl._member(zf, "dbf"))
         shx, shp = rl._member(zf, "shx"), rl._member(zf, "shp")
@@ -309,6 +378,7 @@ def main() -> int:
         w = wall(dem, rings, points[g], level, a, fill_year, row["dam"])
         if w:
             walls.append(w)
+            row["shores"] = shores_of(w)
     write_tables(rows, walls)
     print(f"{len(rows)} reservoirs, {len(walls)} walls")
     return 0

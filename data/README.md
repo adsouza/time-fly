@@ -493,8 +493,13 @@ shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --de
 --out ../../data/hydrology/reservoir_shores.bin` reads the GLO-30 tiles the boxes touch (from
 `copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
 DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
-shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
-bytes. The 367 outlines occupy 40,180 bytes.
+shores' layout (magic `TFR1`). Each generated wall has a box too (`source: "outline"`, about 6 km
+square, centred upstream of the wall and ending 300 m below it, blended in over its own 250 m):
+its water is the Global Dam Watch outline of every listed reservoir within 5 m of its level,
+rasterised at three arc-seconds (`--gdw-zip <GDW_v1_0_shp.zip>`; `reservoir_table.py
+--shores-only` recomputes these boxes from `dam_walls.json`), so the lake reaches the wall where
+the 1′ terrain has no gorge. The 368 boxes (Abu Simbel and the High Dam's neck 45,218 bytes, the
+walls' about 1.3 KB each) occupy 538,995 bytes. The 367 outlines occupy 40,180 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
