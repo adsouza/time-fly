@@ -395,12 +395,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 402);
+    assert_eq!(c.entries().len(), 413);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 103);
+    assert_eq!(r.all().len(), 109);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -684,6 +684,34 @@ fn harbour_cities_caption_their_culture_across_the_coastal_slack() {
             .containing_by_coast(latlon_to_geo(-30.0, -15.0))
             .is_empty()
     );
+}
+
+/// The Greater Antilles after the Taíno (2026-12-09: Havana in 1776 had no caption): each
+/// island's colony or state at each stop, Havana by the coastal slack.
+#[test]
+fn the_greater_antilles_caption_their_colonies_and_states() {
+    let first = |lat: f64, lon: f64, year: f64| {
+        cultures(lat, lon, ce(year))
+            .first()
+            .cloned()
+            .unwrap_or_default()
+    };
+    for (lat, lon, year, culture) in [
+        (23.13, -82.36, 1526.0, "Spanish Cuba"),
+        (23.13, -82.36, 1776.0, "Spanish Cuba"),
+        (23.13, -82.36, 1929.0, "Republic of Cuba"),
+        (18.47, -69.89, 1526.0, "Spanish Hispaniola"),
+        (18.47, -69.89, 1776.0, "Santo Domingo"),
+        (18.47, -69.89, 1929.0, "Dominican Republic"),
+        (19.0, -72.6, 1776.0, "Saint-Domingue"),
+        (18.54, -72.34, 1929.0, "Haiti"),
+        (18.0, -76.8, 1526.0, "Spanish Jamaica"),
+        (18.0, -76.8, 1776.0, "Colony of Jamaica"),
+        (18.2, -66.5, 1776.0, "Spanish Puerto Rico"),
+        (18.2, -66.5, 1929.0, "US Puerto Rico"),
+    ] {
+        assert_eq!(first(lat, lon, year), culture, "{lat}, {lon} in {year}");
+    }
 }
 
 /// A culture whose region bears its own name is placed by its sheet column's region instead, so
