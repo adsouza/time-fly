@@ -2199,6 +2199,171 @@
           ]
         }
       ]
+    },
+    {
+      "id": "mount-rushmore",
+      "rank": 35,
+      "group": "mount-rushmore",
+      "name": "Mount Rushmore",
+      "category": "statue",
+      "anchor": [43.878944, -103.458921],
+      "yaw_deg": 19.0,
+      "footprint": {
+        "rect": [522.0, 602.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 1620.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "begun",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [0.25, 0.0, 0.0, 0.0],
+            "beard": [3],
+            "talus_m": 3,
+            "face": "right"
+          },
+          "caption": "carving begun 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "begun",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [1.0, 0.0, 0.0, 0.0],
+            "beard": [3],
+            "talus_m": 15,
+            "face": "right"
+          },
+          "caption": "Washington dedicated 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "begun",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [1.0, 1.0, 0.3, 0.4],
+            "beard": [3],
+            "talus_m": 30,
+            "face": "right"
+          },
+          "caption": "Jefferson dedicated 1936",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        },
+        {
+          "from": 1937,
+          "state": "begun",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [1.0, 1.0, 0.45, 1.0],
+            "beard": [3],
+            "talus_m": 36,
+            "face": "right"
+          },
+          "caption": "Lincoln dedicated 1937",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        },
+        {
+          "from": 1939,
+          "state": "begun",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [1.0, 1.0, 1.0, 1.0],
+            "beard": [3],
+            "talus_m": 42,
+            "face": "right"
+          },
+          "caption": "Roosevelt dedicated 1939",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        },
+        {
+          "from": 1941,
+          "state": "built",
+          "model": "summit_heads",
+          "params": {
+            "massif_m": [260, 300, 150],
+            "knobs_m": [[0, -60, 95, 100, 116, 1], [-100, -60, 60, 70, 92, 1.6], [95, -55, 55, 60, 78, 1.8], [-180, -80, 65, 75, 70, 2], [170, -100, 70, 75, 80, 1.5], [-25, -160, 80, 70, 100, 1.4], [75, -175, 70, 70, 90, 1.6], [-125, -185, 70, 70, 72, 1.8], [150, -215, 70, 65, 55, 2], [-200, -215, 50, 60, 40, 2], [0, -80, 258, 218, 50, 3], [-195, 35, 55, 45, 15, 2], [200, 25, 50, 50, 12, 2], [-60, -15, 18, 20, 70, 1], [62, -20, 16, 18, 55, 1], [-140, -120, 20, 22, 98, 1], [120, -150, 18, 20, 95, 1]],
+            "face_m": [38, 12],
+            "skirt_m": 85.0,
+            "seed": 35,
+            "heads_m": [[-22.5, 80.0, 18.0, -8.0, 0.0], [-7.3, 83.0, 18.0, 12.0, 3.0], [8.8, 78.0, 18.0, 0.0, 5.0], [21.1, 75.0, 18.0, 10.0, 1.0]],
+            "carved": [1.0, 1.0, 1.0, 1.0],
+            "beard": [3],
+            "talus_m": 46,
+            "face": "right"
+          },
+          "caption": "completed 1941",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mount_Rushmore (60 ft / 18 m heads of Washington, Jefferson, Roosevelt and Lincoln, left to right as seen; the summit 5,725 ft / 1,745 m; the faces looking south-east; about 450,000 short tons of rock blasted off; meant to reach the waist until the money ran out; Jefferson first begun on Washington's other side, dynamited and recarved)",
+            "https://home.nps.gov/moru/learn/historyculture/timeline.htm (first carving 4 October 1927; Washington dedicated 4 July 1930, Jefferson 30 August 1936, Lincoln 17 September 1937, Roosevelt 2 July 1939; final drilling 31 October 1941)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the four heads (nodes 11872642649-11872642652), the carving (way 550692883, 82.9 by 31.6 m on a bearing of 19 degrees), the scree below it (way 823076723) and the summit (node 357100300, ele 1725)",
+            "Builder's estimates (to cite): the mountain as drawn (rounded granite knobs and spires on a broad hill over a 520 m by 450 m massif, the tallest 118 m over a base at 1,620 m and their feet 85 m under it, down to the drawn ground at about 1,538 m, since the terrain's grid smooths the peak away; the escarpment leaning back 12 degrees, flat for 76 m across the carving and cut back round Jefferson, Roosevelt and Lincoln), each head's height, turn and recess (from the surveyed nodes), the work done on each head by stage, and the talus's height"
+          ]
+        }
+      ]
     }
   ]
 }

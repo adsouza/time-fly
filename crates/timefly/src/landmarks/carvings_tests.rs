@@ -97,6 +97,55 @@ fn before_the_western_buddha_its_niche_is_solid_cliff() {
 }
 
 #[test]
+fn rushmore_s_heads_grow_from_rough_masses_to_shaded_faces() {
+    let finished = stage("mount-rushmore", 1941);
+    let crag = Crag::from_params(&finished).unwrap();
+    assert_eq!(crag.heads.len(), 4);
+    let ms = &crag.massif;
+    let f = crag.facing;
+    let m = summit_heads(&finished, Lod::Full).unwrap();
+    within_footprint("mount-rushmore", &m);
+    // How far the carving stands out of the face along a head's middle, above its chin.
+    let nose = |m: &Model, h: &Head| {
+        m.triangles()
+            .flatten()
+            .filter(|q| (q.x - h.x).abs() < 1.5 && q.y > h.chin + 0.3 * h.size)
+            .map(|q| q.z * f - ms.face_z(q.x, q.y))
+            .fold(f32::MIN, f32::max)
+    };
+    for h in &crag.heads {
+        // Each head stands well out of the face, and its face stops the fly.
+        assert!(
+            nose(&m, h) > 0.4 * h.size,
+            "head at {}: {}",
+            h.x,
+            nose(&m, h)
+        );
+        let p = Vec3::new(h.x, h.chin + 0.5 * h.size, ms.face_z(h.x, h.chin) + 1.0);
+        assert!(hits(&m, Vec3::new(p.x, p.y, p.z * f)), "head at {}", h.x);
+    }
+    // The finished heads are pale, shaded in their hollows, so they read in any light.
+    let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+    for c in [HEAD_LIGHT, HEAD_SHADOW, CUT_GRANITE] {
+        assert!(colours.contains(&c), "{c:?}");
+    }
+    // In 1927 only Washington is begun, as a rough mass standing less far out; Lincoln is
+    // plain rock.
+    let early = stage("mount-rushmore", 1927);
+    let m27 = summit_heads(&early, Lod::Full).unwrap();
+    let w = &crag.heads[0];
+    assert!(
+        nose(&m, w) > nose(&m27, w) + 1.0,
+        "{} {}",
+        nose(&m, w),
+        nose(&m27, w)
+    );
+    assert!(nose(&m27, &crag.heads[3]) < 0.5);
+    let colours: Vec<[u8; 3]> = m27.meshes().into_iter().map(|(c, _)| c).collect();
+    assert!(!colours.contains(&HEAD_LIGHT));
+}
+
+#[test]
 fn bad_parameters_build_nothing() {
     let p = stage("bamiyan-buddhas", 618);
     for (key, value) in [
@@ -119,4 +168,87 @@ fn bad_parameters_build_nothing() {
         q.insert(key.into(), value);
         assert!(cliff_niches(&q, Lod::Full).is_none(), "{key}");
     }
+    let p = stage("mount-rushmore", 1941);
+    for (key, value) in [
+        ("carved", serde_json::json!([1.0, 1.0, 1.0])),
+        ("carved", serde_json::json!([1.0, 1.0, 1.0, 2.0])),
+        ("beard", serde_json::json!([9])),
+        ("talus_m", serde_json::json!(-1.0)),
+        ("heads_m", serde_json::json!([[0.0, 100.0, 18.0, 0.0, 0.0]])),
+        (
+            "knobs_m",
+            serde_json::json!([[0.0, -70.0, 400.0, 120.0, 118.0]]),
+        ),
+        ("knobs_m", serde_json::json!([])),
+    ] {
+        let mut q = p.clone();
+        q.insert(key.into(), value);
+        assert!(summit_heads(&q, Lod::Full).is_none(), "{key}");
+    }
+}
+
+#[test]
+fn rushmore_s_mountain_is_knobs_of_granite_cut_into_an_escarpment() {
+    let p = stage("mount-rushmore", 1941);
+    let crag = Crag::from_params(&p).unwrap();
+    let ms = &crag.massif;
+    let f = crag.facing;
+    let m = summit_heads(&p, Lod::Mid).unwrap();
+    within_footprint("mount-rushmore", &m);
+    // Weathered granite in its tones, fresh-cut granite on the face, the talus, and scrub and
+    // pines on the ledges.
+    let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+    for c in [
+        GRANITE_DARK,
+        GRANITE,
+        GRANITE_LIGHT,
+        CUT_GRANITE,
+        TALUS,
+        SCRUB,
+        PINES,
+    ] {
+        assert!(colours.contains(&c), "{c:?}");
+    }
+    // The foot meets the drawn ground under the base all round; the summit stands over the
+    // heads.
+    let (lo, hi) = m
+        .triangles()
+        .flatten()
+        .fold((f32::MAX, f32::MIN), |(a, b), q| (a.min(q.y), b.max(q.y)));
+    assert!((lo + ms.skirt).abs() < 0.5, "{lo}");
+    let crowns = crag
+        .heads
+        .iter()
+        .map(|h| h.chin + h.size)
+        .fold(0.0, f32::max);
+    assert!(hi > crowns, "{hi} {crowns}");
+    // The skyline is knobbly: along the ridge the height rises and falls several times.
+    let ridge: Vec<f32> = (0..=52)
+        .map(|i| {
+            let x = -ms.half + 10.0 * i as f32;
+            (0..=30)
+                .map(|k| ms.height(x, -ms.back + 15.0 * k as f32))
+                .fold(f32::MIN, f32::max)
+        })
+        .collect();
+    let peaks = ridge
+        .windows(3)
+        .filter(|w| w[1] > w[0] && w[1] > w[2])
+        .count();
+    assert!(peaks >= 3, "{peaks} peaks: {ridge:?}");
+    // The escarpment leans back: halfway up it stands behind its foot, and the rock behind
+    // it stops the fly while the air in front of it doesn't.
+    let x = crag.heads[1].x + 30.0;
+    assert!(ms.face_z(x, 50.0) < ms.foot_z(x) - 5.0);
+    assert!(hits(&m, Vec3::new(x, 50.0, (ms.face_z(x, 50.0) - 6.0) * f)));
+    assert!(!hits(
+        &m,
+        Vec3::new(x, 50.0, (ms.face_z(x, 50.0) + 12.0) * f)
+    ));
+    assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
+    // The face runs flat across the carving and stops short of the ends, where the knobs keep
+    // their own shapes.
+    assert!(ms.face_top(0.0) > crowns);
+    assert!(ms.face_top(ms.face_half + 60.0) < 1.0);
+    assert!(ms.height(ms.half * 0.98, 0.0) < 0.0);
 }
