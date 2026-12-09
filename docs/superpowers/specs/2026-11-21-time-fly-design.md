@@ -416,7 +416,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `aviation` | dated landing areas and movement windows | shared, region |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
 | `landmarks` | large human-made features, their dated stages and footprints | shared, region |
-| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, landmarks, region |
+| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, hydrology, landmarks, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |
 | `works` | the ground built works take in a region: airport strips and landmarks | shared, aviation, landmarks, region |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
