@@ -31,6 +31,13 @@ pub fn stage_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
         .last()
 }
 
+/// The stage `entry` stands in at its own footprint at `age`: [`stage_at`], unless that stage is
+/// [`State::Moved`], when the structure stands at its new site's entry instead (Abu Simbel's
+/// temples, raised onto their new hill in 1968) and nothing is left here to draw or caption.
+pub fn standing_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
+    stage_at(entry, age).filter(|s| s.state != State::Moved)
+}
+
 /// One landmark resolved for a region and age.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Placed {
@@ -82,7 +89,7 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
     let half_region = REGION_SIZE_M / 2.0;
     let mut out = Vec::new();
     for entry in &table.entries {
-        let Some(stage) = stage_at(entry, spec.snapshot) else {
+        let Some(stage) = standing_at(entry, spec.snapshot) else {
             continue;
         };
         let [lat, lon] = entry.anchor;
@@ -136,16 +143,54 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Placed> {
     for_region_in(table::shipped(), spec)
 }
 
-/// The fewest metres a landmark captions from (plan D7): the Sphinx's own shoulder.
+/// The fewest metres beyond its footprint a landmark captions from (plan D7): the Sphinx's own
+/// shoulder.
 pub const CAPTION_RADIUS_MIN_M: f64 = 400.0;
 /// The most: a long dam or a city of canals still captions only from nearby.
 pub const CAPTION_RADIUS_MAX_M: f64 = 5_000.0;
-/// The caption radius as a multiple of the footprint's reach.
-const CAPTION_REACH_FACTOR: f64 = 4.0;
+/// The caption margin as a multiple of the footprint's half width plus its shoulder. The width,
+/// not the length: a long bridge captions near its deck, not across the city round its middle.
+const CAPTION_WIDTH_FACTOR: f64 = 4.0;
+/// The caption margin as a multiple of a stage's top ([`Stage::top_m`]): a tower is seen
+/// from farther than its footprint suggests.
+const CAPTION_HEIGHT_FACTOR: f64 = 3.0;
 
-/// How far from its anchor (m) a landmark captions (plan D7): scaled by its size.
-pub fn caption_radius_m(entry: &Entry) -> f64 {
-    (CAPTION_REACH_FACTOR * entry.reach_m()).clamp(CAPTION_RADIUS_MIN_M, CAPTION_RADIUS_MAX_M)
+/// How far beyond its footprint (m) `entry` captions in `stage` (plan D7): scaled by its width
+/// and, for a tall stage, its height.
+pub fn caption_radius_m(entry: &Entry, stage: &Stage) -> f64 {
+    let [l, w] = entry.footprint.rect;
+    let width = CAPTION_WIDTH_FACTOR * (0.5 * l.min(w) + entry.ground.shoulder_m);
+    let height = CAPTION_HEIGHT_FACTOR * stage.top_m.unwrap_or(0.0);
+    width
+        .max(height)
+        .clamp(CAPTION_RADIUS_MIN_M, CAPTION_RADIUS_MAX_M)
+}
+
+/// Metres from `geo` to `entry`'s footprint rectangle along the ground, 0 inside it.
+pub fn footprint_distance_m(entry: &Entry, geo: GeoDir) -> f64 {
+    let [lat, lon] = entry.anchor;
+    let a = latlon_to_geo(lat, lon).0;
+    let cos = a.dot(geo.0);
+    if cos <= 0.0 {
+        return f64::INFINITY;
+    }
+    // North and east at the anchor, from points a little that way.
+    let tangent = |p: GeoDir| (p.0 - a * a.dot(p.0)).normalize();
+    let north = tangent(latlon_to_geo(lat + 0.01, lon));
+    let east = tangent(latlon_to_geo(lat, lon + 0.01));
+    let east = (east - north * north.dot(east)).normalize();
+    // On the plane touching the globe at the anchor; a few kilometres out the error is
+    // centimetres.
+    let d = (geo.0 / cos - a) * EARTH_RADIUS_KM * 1_000.0;
+    let (n, e) = (d.dot(north), d.dot(east));
+    // The length axis is `yaw_deg` clockwise from north.
+    let (sin, cos) = entry.yaw_deg.to_radians().sin_cos();
+    let along = n * cos + e * sin;
+    let across = e * cos - n * sin;
+    let [l, w] = entry.footprint.rect;
+    let out_along = (along.abs() - l / 2.0).max(0.0);
+    let out_across = (across.abs() - w / 2.0).max(0.0);
+    out_along.hypot(out_across)
 }
 
 /// The caption line for `entry` in `stage` (ruling L3): the name and the stage shown, *Great
@@ -160,36 +205,45 @@ pub struct Near {
     pub entry: &'static Entry,
     /// The index of the stage in force in `entry.stages`.
     pub stage: usize,
-    /// Metres from the ground point to the anchor, along the surface.
+    /// Metres from the ground point to the footprint, 0 inside it
+    /// ([`footprint_distance_m`]).
     pub distance_m: f64,
 }
 
-/// The landmarks of `table` standing at `age` whose caption radius holds `geo`, nearest first
-/// (ties by ID). Parts of another landmark's scene ([`Entry::part_of`]) don't caption.
+/// The landmarks of `table` standing at `age` whose caption reach holds `geo`, nearest
+/// footprint first (ties by the nearer anchor, then ID). Parts of another landmark's scene
+/// ([`Entry::part_of`]) don't caption.
 pub fn near_in(table: &'static Table, geo: GeoDir, age: YearsBp) -> Vec<Near> {
-    let mut out: Vec<Near> = table
+    let anchor_m = |entry: &Entry| {
+        let [lat, lon] = entry.anchor;
+        let cos = latlon_to_geo(lat, lon).0.dot(geo.0).clamp(-1.0, 1.0);
+        cos.acos() * EARTH_RADIUS_KM * 1_000.0
+    };
+    let mut out: Vec<(Near, f64)> = table
         .entries
         .iter()
         .filter(|entry| entry.part_of.is_none())
         .filter_map(|entry| {
-            let stage = stage_at(entry, age)?;
+            let stage = standing_at(entry, age)?;
             let index = entry.stages.iter().position(|s| std::ptr::eq(s, stage))?;
-            let [lat, lon] = entry.anchor;
-            let cos = latlon_to_geo(lat, lon).0.dot(geo.0).clamp(-1.0, 1.0);
-            let distance_m = cos.acos() * EARTH_RADIUS_KM * 1_000.0;
-            (distance_m <= caption_radius_m(entry)).then_some(Near {
-                entry,
-                stage: index,
-                distance_m,
+            let distance_m = footprint_distance_m(entry, geo);
+            (distance_m <= caption_radius_m(entry, stage)).then(|| {
+                let near = Near {
+                    entry,
+                    stage: index,
+                    distance_m,
+                };
+                (near, anchor_m(entry))
             })
         })
         .collect();
-    out.sort_by(|a, b| {
+    out.sort_by(|(a, a_anchor), (b, b_anchor)| {
         a.distance_m
             .total_cmp(&b.distance_m)
+            .then(a_anchor.total_cmp(b_anchor))
             .then_with(|| a.entry.id.cmp(&b.entry.id))
     });
-    out
+    out.into_iter().map(|(near, _)| near).collect()
 }
 
 /// The shipped landmarks within captioning reach of `geo` at `age`, nearest first (plan D7).

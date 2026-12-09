@@ -272,3 +272,210 @@ counted once.
   17.85 ms. Dover passes both benches.
 - **Dover's load has a 545 ms frame** (R11 is gated only in Chrome) and New Orleans' a 1.6 s
   continental-pass wait for 1926 (1566 ms wall, reported against 1000 ms).
+
+## Task 22: final benches
+
+Measured on 2026-12-09 (UTC) on the M4: the region bench, the low-flight bench and the journey
+bench, every region, one run each.
+
+**These runs rendered 1920 × 958, not 2560 × 1440.** The monitor was off, so the Mac had only a
+virtual display with one mode (1920 × 1080 at 1×), and the window was clamped to it. That is half
+the pixels of Tasks 15, 18 and 21 and of the budgets (`manual-checks.md`: 16.67 ms p95 at
+2560 × 1440). A PASS below is a pass at 1920 × 958 only; a FAIL at half the pixels is not expected
+to pass at the full size. The 2560 × 1440 runs are still to do, with the monitor on.
+
+| Check | Result at 1920 × 958 | What failed |
+|---|---|---|
+| Metal start-up | PASS | nothing: the first launch came up on `Apple M4 (Metal)`, with no error or panic in any run's log |
+| Region bench | **FAIL** in 1 of 8 gated regions | Indus tributaries (p95 17.35 ms) |
+| Low-flight bench | **FAIL** in 6 of 11 gated regions | Boreal Finland, Sonoran, Alps scree, the village near Mohenjo-daro, the Ganges town, Fuji crater |
+| Journey bench | **FAIL** on two memory gates | hop memory (+349.2 MiB against +64) and memory cycles (+18.1% against +10%) |
+
+### How they were run
+
+- **Build.** `release` at `64bb871` (main after #292), copied out of `target/`; every block's
+  `build:` line names it. Built with `--config 'profile.release.package.timefly.codegen-units=15'`
+  (the default is 16). Main has since gained #293 and #294, which this build lacks.
+- **Machine.** Apple M4 (Metal), macOS 27.2.1 (26B131), 16 GiB; MSAA 4;
+  `render resolution: 1920x958` in every block. No `cargo` or `rustc` ran during any run (sampled
+  every 20 s). After the three runs 59% of memory was free, with 1.9 GB of swap in use.
+- **Launch.** As Task 21: a scratch `.app` with `open -n -W`, a fresh `TIMEFLY_LOG_DIR` per run,
+  `TIMEFLY_LOG=warn,timefly=info,timefly::hop_memory=trace`,
+  `--keep-going --target-fps 60 --window 2560x1440`, under `caffeinate -dimsu`. The screen stayed
+  unlocked (`CGSSessionScreenIsLocked` absent before and after every run).
+- **Runs.** `--region-bench` (19 min 49 s), `--low-flight-bench` (19 min 24 s) and
+  `--journey-bench` (7 min 31 s), in that order; none hung or crashed. The tables are these runs.
+  The region bench was this binary's first launch, so it ran on a cold Metal cache. Two repeats
+  followed, to see whether the two new failures repeat: the journey bench once more, and
+  `--region-bench --region=32.5,74.5,0` (Indus tributaries alone).
+- **Pacing.** Uncapped (`AutoNoVsync` requested; flight medians 8–16 ms), as Task 15 and unlike
+  Task 21, so the pass rule is p95 ≤ 16.67 ms. GPU medians of 8–16 ms show that the main pass
+  drew. Two low-flight regions, the Amazon and the Sonoran, had medians within 5% of 16.67 ms, so
+  the bench called them display-paced and judged them by the missed-frame rule. Nothing about the
+  window had changed, so they are more likely slow uncapped flights than paced ones.
+
+### The region bench
+
+**FAIL on one gate.** Seven of the eight gated regions pass R14; **Indus tributaries** fails.
+
+| Pose | Generation | Load (worst frame) | Flight median / p95 / worst | Stalls | Missed > 25 ms | GPU median / p95 | Memory before → peak | Result |
+|---|---|---|---|---|---|---|---|---|
+| Pangaea interior | 428 ms (+545 ms continental pass wait) | 4.00 s (88.00 ms) | 11.93 / 14.87 / 694.32 ms | 1 | 20 (0.29%) | 11.95 / 14.51 ms | 1584.3 → 1771.5 MiB | PASS, reported only |
+| Red Sea | 873 ms | 3.89 s (187.75 ms) | 9.40 / 14.26 / 1375.01 ms | 5 | 18 (0.23%) | 9.45 / 13.76 ms | 1558.7 → 1844.1 MiB | PASS, reported only |
+| Himalayas | 1383 ms | 4.39 s (32.46 ms) | 11.73 / 13.95 / 31.91 ms | 0 | 21 (0.32%) | 11.68 / 13.69 ms | 1442.1 → 1967.9 MiB | PASS |
+| Indus tributaries | 1258 ms | 4.27 s (35.32 ms) | 12.26 / **17.35** / 486.62 ms | **173** | 195 (3.51%) | 12.15 / 15.18 ms | 1322.3 → 2085.7 MiB | **FAIL** |
+| Sundaland | 1126 ms (+2111 ms) | 6.25 s (25.90 ms) | 9.86 / 12.23 / 27.56 ms | 0 | 17 (0.21%) | 10.01 / 11.92 ms | 1614.7 → 2067.8 MiB | PASS |
+| Japan | 468 ms (+1982 ms) | 5.47 s (43.99 ms) | 10.38 / 14.01 / 36.18 ms | 1 | 12 (0.16%) | 10.43 / 12.39 ms | 1519.0 → 1971.2 MiB | PASS |
+| Beringia | 1162 ms | 4.17 s (25.25 ms) | 10.88 / 12.91 / 27.78 ms | 0 | 11 (0.15%) | 10.81 / 12.43 ms | 1750.7 → 2040.1 MiB | PASS |
+| Rockies ice margin | 770 ms | 3.79 s (24.15 ms) | 10.16 / 11.68 / 27.40 ms | 0 | 10 (0.13%) | 10.23 / 11.44 ms | 1746.9 → 2024.8 MiB | PASS |
+| Panama | 1153 ms (+443 ms) | 4.62 s (24.87 ms) | 8.83 / 12.53 / 48.30 ms | 2 | 7 (0.08%) | 8.81 / 12.24 ms | 1608.4 → 2006.1 MiB | PASS |
+| Indus at Mohenjo-daro, Mature Harappan | 1056 ms (+2156 ms) | 6.23 s (57.71 ms) | 12.83 / 16.33 / 646.64 ms | 4 | 46 (0.73%) | 12.83 / 16.07 ms | 1763.3 → 2183.6 MiB | PASS |
+| Harappa on the Ravi, Mature Harappan | 1203 ms | 4.21 s (30.34 ms) | 11.89 / 18.62 / 34.14 ms | 1 | 30 (0.45%) | 12.05 / 17.79 ms | 1968.9 → 2233.1 MiB | FAIL, reported only |
+| New Orleans harbour, 1929 | 1339 ms (+2388 ms) | 6.73 s (70.16 ms) | 11.04 / 16.72 / 31.82 ms | 0 | 16 (0.23%) | 11.07 / 16.52 ms | 1784.3 → 2206.5 MiB | FAIL, reported only (R47) |
+| Strait of Dover | 950 ms (+2322 ms) | 6.28 s (709.60 ms) | 10.63 / 16.47 / 59.50 ms | 2 | 13 (0.18%) | 10.74 / 15.88 ms | 1986.7 → 2721.1 MiB | PASS, reported only |
+
+Segments (frames, median, worst in ms):
+
+| Pose | Low pass | Climb | Coast run | Apron sweep | High pass |
+|---|---|---|---|---|---|
+| Pangaea interior | 1005, 14.47, 694.32 | 1210, 12.20, 30.57 | 1097, 13.98, 30.82 | 1223, 12.01, 30.53 | 2456, 5.46, 24.37 |
+| Red Sea | 1368, 9.98, 1375.01 | 1672, 8.88, 25.65 | 1404, 10.74, 28.40 | 1095, 11.21, 537.53 | 2255, 5.91, 27.17 |
+| Himalayas | 1187, 12.35, 31.91 | 1225, 12.23, 28.99 | 1146, 13.10, 28.82 | 1312, 11.21, 30.14 | 1779, 8.24, 26.83 |
+| Indus tributaries | **338**, 16.91, 486.62 | 1091, 13.00, 114.52 | 1054, 14.49, 29.73 | 1201, 12.13, 29.71 | 1873, 7.45, 27.00 |
+| Sundaland | 1285, 11.72, 27.55 | 1434, 10.36, 27.24 | 1371, 11.04, 27.56 | 1639, 8.91, 23.77 | 2251, 6.37, 25.80 |
+| Japan | 1241, 12.18, 28.78 | 1412, 10.61, 28.64 | 1301, 11.98, 36.18 | 1423, 10.43, 25.34 | 2224, 6.37, 24.33 |
+| Beringia | 1273, 11.92, 26.05 | 1368, 10.92, 27.69 | 1267, 12.16, 26.22 | 1381, 10.72, 25.75 | 2010, 6.97, 27.78 |
+| Rockies ice margin | 1405, 10.63, 26.75 | 1432, 10.45, 27.40 | 1358, 11.00, 26.92 | 1568, 9.38, 24.73 | 2060, 7.06, 24.58 |
+| Panama | 1431, 10.54, 23.94 | 1652, 8.98, 25.58 | 1373, 11.60, 48.30 | 1527, 9.22, 24.67 | 2528, 5.63, 23.63 |
+| Mohenjo-daro | 1087, 12.67, 646.64 | 1155, 13.04, 28.40 | 983, 15.76, 33.34 | 1076, 13.59, 28.89 | 2037, 6.61, 25.63 |
+| Harappa | 878, 16.40, 34.14 | 1085, 13.07, 28.53 | 1160, 13.04, 27.30 | 1302, 11.38, 31.31 | 2211, 6.21, 24.77 |
+| New Orleans | 945, 16.36, 31.82 | 1293, 11.14, 26.15 | 1069, 14.98, 31.36 | 1326, 11.32, 29.73 | 2203, 6.55, 23.41 |
+| Dover | 1362, 11.16, 24.65 | 1408, 10.54, 28.27 | 1077, 14.83, 59.50 | 1235, 11.95, 28.65 | 2124, 6.60, 24.20 |
+
+- **Indus tributaries stalls through its low pass, and that repeats.** Its low pass drew 338
+  frames where the other regions drew 878–1431, with 173 stalls in the flight. The plants' tiles
+  first settled 16.10 s into the path (2.4–3.8 s elsewhere), one plant placement took 64.5 ms on
+  the main thread, and the settlements' block tier sat at its cap (20,106 blocks against 20,000).
+  The GPU's p95 was 15.18 ms, so the tail is the CPU's. Run alone afterwards it read p95
+  **15.33 ms, a PASS**, with the same stalls: 183 of them, 185 missed frames (3.25%), 348 frames
+  in the low pass, the first tiles settled at 16.08 s and a 64.1 ms placement. So the p95 falls
+  either side of the gate and the stalls are steady. The region passed at Task 15. What stalls was
+  not split out.
+- **Mohenjo-daro passes** at p95 16.33 ms (GPU 12.83 / 16.07 ms). At Task 15 it failed at 16.74 ms
+  (GPU 14.19 / 16.56 ms) with twice the pixels, so 0.34 ms of room here does not show that it
+  passes at 2560 × 1440.
+- **Reported only.** Harappa's p95 is 18.62 ms (20.47 ms alone at Task 15). New Orleans' is
+  16.72 ms, 0.05 ms over, with 0.23% of frames missed; at Task 21 it missed 3.26% at 2560 × 1440
+  (R47). Dover passes at 16.47 ms, as it did at Task 21.
+- **Single long frames** in the low passes of Pangaea (694 ms), the Red Sea (1375 ms, which the
+  bench counts as a host stall, and 538 ms in its apron sweep) and Mohenjo-daro (647 ms); Dover's
+  load has a 710 ms frame (545 ms at Task 21). This was the binary's first launch. Not chased.
+- **Every other gate passes.** GPU medians 8.8–12.8 ms, little under Task 15's 9.9–14.2 ms at
+  twice the pixels. First-region worst frame 88.00 ms (27.45 ms at Task 15); warm generation
+  median 1348 ms, the slowest 1360 ms (1338 ms); first entries 428–1383 ms; the globe pan from
+  Beringia 2.47 / 2.87 ms. Memory cycles +1.3% (2381.7 MiB on the globe after the first, 2413.0
+  the highest; +0.4% at about 1800 MiB at Task 15).
+- **Continental passes** took 397–2385 ms wall (4.3 ka: 2153 ms, against 1922 ms at Task 15;
+  the target is 1000 ms, reported). The session's first, for today, took 8415 ms wall for 1504 ms
+  of CPU while the app was starting.
+
+### The low-flight bench
+
+**FAIL in 6 of the 11 gated regions** on R14, and the Amazon passes only by the paced rule.
+
+| Pose | Generation | Load (worst frame) | Flight median / p95 / worst | Stalls | Missed > 25 ms | GPU median / p95 | Render scale | Memory before → peak | Bounces / lowest | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Boreal Finland | 949 ms (+1034 ms) | 5.00 s (60.61 ms) | 13.99 / 17.34 / 634.07 ms | 6 | 16 (0.31%) | 10.82 / 17.05 ms | 0.90–1.00, median 1.00, 2 switches | 1269.2 → 2251.3 MiB | 9 / 1.97 m | **FAIL** |
+| Amazon | 1414 ms | 4.42 s (25.91 ms) | 16.20 / 18.51 / 191.46 ms | 3 | 12 (0.26%) | 13.17 / 17.05 ms | 0.90–1.00, median 0.95, 4 switches | 1962.4 → 2583.4 MiB | 43 / 1.94 m | PASS (paced rule) |
+| Sonoran | 900 ms | 3.93 s (30.21 ms) | 15.83 / 19.30 / 51.42 ms | 4 | 108 (2.27%) | 15.39 / 16.99 ms | 0.70–1.00, median 0.70, 2 switches | 1898.1 → 2294.3 MiB | 0 / 2.00 m | **FAIL** (paced rule) |
+| Alps scree | 1210 ms | 4.22 s (65.16 ms) | 15.26 / 17.65 / 35.78 ms | 2 | 23 (0.47%) | 15.09 / 17.15 ms | 0.85–1.00, median 0.90, 6 switches | 1977.6 → 2433.7 MiB | 0 / 2.00 m | **FAIL** |
+| Carboniferous swamp | 741 ms (+644 ms) | 4.41 s (26.43 ms) | 11.93 / 15.92 / 30.48 ms | 0 | 12 (0.20%) | 10.73 / 15.84 ms | 1.00 | 2247.9 → 2527.4 MiB | 6 / 1.98 m | PASS |
+| Ice-age Europe | 769 ms (+2167 ms) | 5.95 s (29.17 ms) | 14.70 / 15.79 / 59.96 ms | 2 | 31 (0.60%) | 14.71 / 15.47 ms | 1.00 | 2303.0 → 2434.1 MiB | 0 / 2.00 m | PASS |
+| Village near Mohenjo-daro | 1046 ms (+2094 ms) | 6.15 s (51.84 ms) | 15.56 / 17.32 / 62.52 ms | 3 | 27 (0.53%) | 15.61 / 16.81 ms | 0.95–1.00, median 1.00, 2 switches | 1985.3 → 2492.3 MiB | 0 / 2.00 m | **FAIL** |
+| Mohenjo-daro town | 1049 ms | 4.07 s (50.54 ms) | 8.46 / 15.89 / 31.18 ms | 0 | 14 (0.18%) | 8.45 / 15.59 ms | 1.00 | 2156.1 → 2416.7 MiB | 0 / 3.10 m | PASS |
+| Ganges town near Patna | 1383 ms (+2120 ms) | 6.51 s (104.97 ms) | 13.78 / **36.79** / 178.09 ms | **276** | **470 (11.11%)** | 13.36 / 18.28 ms | **0.55**–1.00, median **0.70**, 16 switches | 1875.0 → 2768.7 MiB | 0 / 2.00 m | **FAIL** |
+| New Orleans harbour, 1929 | 1296 ms (+2342 ms) | 6.66 s (64.25 ms) | 12.42 / 18.16 / 36.70 ms | 2 | 15 (0.26%) | 12.39 / 17.47 ms | 0.80–1.00, median 1.00, 7 switches | 2511.2 → 2679.8 MiB | 3 / 2.00 m | FAIL, reported only (R47) |
+| Strait of Dover | 923 ms | 3.94 s (676.53 ms) | 14.36 / 16.24 / 30.95 ms | 0 | 20 (0.38%) | 14.35 / 15.56 ms | 1.00 | 1949.6 → 2713.6 MiB | 0 / 2.00 m | PASS, reported only |
+| Fuji crater | 1200 ms | 4.22 s (183.41 ms) | 15.35 / 18.01 / 33.18 ms | 0 | 45 (0.91%) | 15.13 / 17.05 ms | 0.85–1.00, median 0.85, 6 switches | 2450.1 → 2820.1 MiB | 0 / 2.00 m | **FAIL** |
+| Crater Lake | 1041 ms | 4.06 s (27.20 ms) | 12.02 / 16.46 / 34.13 ms | 1 | 9 (0.15%) | 9.70 / 16.09 ms | 0.95–1.00, median 1.00, 1 switch | 2296.4 → 2731.2 MiB | 10 / 1.99 m | PASS |
+
+Segments (frames, median, worst in ms):
+
+| Pose | Descend | Skim | Weave | Treetop | Climb |
+|---|---|---|---|---|---|
+| Boreal Finland | 938, 14.65, 634.07 | 1111, 13.36, 20.97 | 1056, 13.99, 33.55 | 1072, 13.81, 25.44 | 970, 15.36, 40.97 |
+| Amazon | 868, 16.82, 191.46 | 905, 16.20, 20.41 | 932, 16.04, 19.77 | 980, 15.54, 32.24 | 917, 16.44, 33.83 |
+| Sonoran | 861, 16.66, 51.42 | 1085, 13.80, 28.86 | 972, 15.41, 29.26 | 917, 16.32, 30.95 | 918, 16.37, 33.75 |
+| Alps scree | 930, 15.98, 35.78 | 977, 15.37, 31.94 | 975, 15.34, 33.95 | 1073, 13.93, 26.81 | 974, 15.78, 29.85 |
+| Carboniferous swamp | 1101, 12.84, 30.48 | 1318, 11.29, 13.50 | 1268, 11.74, 24.31 | 1222, 12.13, 24.15 | 1038, 15.18, 30.17 |
+| Ice-age Europe | 1005, 15.11, 59.96 | 1112, 13.44, 48.24 | 1030, 14.51, 28.69 | 1018, 14.72, 30.67 | 990, 15.16, 29.51 |
+| Village near Mohenjo-daro | 958, 15.95, 33.74 | 1199, 12.40, 27.09 | 1105, 13.70, 62.52 | 929, 15.93, 33.35 | 936, 16.03, 29.37 |
+| Mohenjo-daro town | 1434, 8.98, 27.92 | 1865, 7.76, 30.25 | 1862, 7.87, 28.27 | 1560, 8.72, 26.86 | 977, 15.33, 31.18 |
+| Ganges town near Patna | 532, 14.64, 178.09 | 1147, 12.98, 121.87 | 975, 13.43, 102.47 | 854, 15.21, 107.36 | 721, 17.64, 72.23 |
+| New Orleans | 1120, 12.34, 33.47 | 1200, 12.49, 25.62 | 1115, 14.21, 29.12 | 1317, 10.94, 28.52 | 999, 16.01, 36.70 |
+| Dover | 1044, 14.30, 28.67 | 1133, 13.13, 24.38 | 1074, 13.95, 26.51 | 1001, 14.96, 27.99 | 997, 15.00, 30.95 |
+| Fuji crater | 964, 15.44, 31.71 | 1019, 15.08, 29.45 | 1075, 14.01, 27.93 | 925, 16.08, 30.98 | 982, 15.50, 33.18 |
+| Crater Lake | 1220, 12.14, 27.02 | 1320, 11.20, 20.01 | 1268, 11.70, 15.69 | 1165, 12.92, 21.97 | 985, 15.46, 34.13 |
+
+- **Against Task 15** (`0950257`, 2560 × 1440), where all eight regions failed: at half the pixels
+  the Carboniferous swamp, Ice-age Europe and Mohenjo-daro town pass (p95 15.92, 15.79 and
+  15.89 ms, from 17.21, 17.66 and 16.90 ms); Boreal Finland, the Sonoran, the Alps scree and the
+  village still fail (17.34, 19.30, 17.65 and 17.32 ms, from 20.62, 21.84, 21.59 and 18.83 ms).
+- **The Amazon's PASS is the rule's, not the frame times'.** Its median of 16.20 ms put it under
+  the display-paced rule (0.26% of frames missed). Its p95 of 18.51 ms (23.75 ms at Task 15) fails
+  the p95 rule the other regions were judged by, which would make 7 of 11.
+- **The town pose fails both of its budgets.** The Ganges town's p95 is 36.79 ms with 276 stalls
+  and 11.11% of frames missed, and its render scale fell to 0.55 (median 0.70) against 0.85. The
+  main thread stalls as it did at Task 18, and by more: the plants' streaming has a p95 of
+  23.39 ms and a worst of 65.82 ms (12.97 and 39.29 ms then), the rock's a p95 of 7.57 ms. The GPU
+  is short too: median 13.36 ms, p95 18.28 ms, at a median scale of 0.70 and half the pixels.
+  Task 18 read 2.69 / 4.14 ms at 2560 × 1440 and took the GPU to have room to spare. The two do
+  not fit. A frame median at 16.7 ms with a GPU median of 2–3 ms is what Task 15's runs read
+  once the screen had locked and nothing drew, so that run may not have measured the GPU; or
+  the scene has grown since #142. Which was not checked. Mohenjo-daro town passes, at scale
+  1.00.
+- **The two volcano poses** (new, both gated): Fuji crater fails at p95 18.01 ms, held by the GPU
+  (15.13 / 17.05 ms with the scale down to 0.85). Crater Lake passes at 16.46 ms, 0.21 ms under.
+- **The render scale fell below 1.00 in 9 of the 13 regions** at half the pixels. Where the GPU's
+  median is within a millisecond of the flight's (the Sonoran, the Alps scree, the village, Fuji
+  crater) the GPU sets the frame time.
+- **Reported only (R47).** New Orleans fails at p95 18.16 ms with 0.26% of frames missed and a
+  median scale of 1.00; at Task 21 it missed 47.03% at 2560 × 1440 with a median scale of 0.65.
+  Dover passes at 16.24 ms.
+- **Every other gate passes.** Warm generation median 874 ms (869 ms at Task 15); memory cycles
+  +0.5%; first-region worst frame 60.61 ms. Boreal Finland's descent has a 634 ms frame and
+  Dover's load a 677 ms one.
+- **Colliders** were not read: the summary prints the bounces, not the obstacle count that
+  `manual-checks.md` asks for (the list is cut at `MAX_OBSTACLES`, 512, in code).
+
+### The journey bench
+
+**FAIL on two memory gates in the run; every frame-time, hold and swap gate passes.** The repeat
+failed on hop memory alone.
+
+| Run | Flight p95, pooled (Indus) | Indus step holds | Swap worst frame | Hop memory, worst | Hops over +64 | Memory cycles | Result |
+|---|---|---|---|---|---|---|---|
+| 1 | 12.99 ms (13.60) | 2044–2086 ms | 49.55 ms | **+349.2 MiB** (Mt Fuji hop 1) | 9 of 12 | **+18.1%** (Andes 1527.4 → 1803.2 MiB) | FAIL |
+| 2 (the repeat) | 12.95 ms (13.52) | 2067–2189 ms | 54.18 ms | **+262.8 MiB** (Mt Fuji hop 1) | 9 of 12 | −9.5% (Andes 1575.3 → 1425.8 MiB) | FAIL |
+
+- **Hop memory fails in both runs, by more than before:** +104.5 MiB at Task 15, +63.0 and
+  +135.3 MiB after #121. Mt Fuji's first hop is the worst in every failing run. The other hops
+  over the gate read +68 to +98 MiB in run 1 and +85 to +122 MiB in the repeat.
+- **Memory cycles fail in one run of two** (+18.1%, then −9.5%), after −6.9% and −6.4%
+  following #121 and +50.8% before it. As "What held the journey's memory" says, the footprint
+  counts malloc's cached freed blocks while memory is free. Here 59% of it was free and the
+  window drew; the #121 runs had the Mac under pressure and the screen locked. The gate does
+  not read the same from run to run on this Mac.
+- **Frame time.** Every route is under 16.67 ms (p95 11.87–13.60 ms; 14.00 ms pooled at Task 15
+  with twice the pixels). Route medians are 2.8–10.1 ms.
+- **Holds.** Dives 548–1154 ms, hops 30–192 ms, climbs 25–35 ms; the Indus route's six date
+  steps 2044–2086 ms each (2.16–2.22 s at Task 15) against 3 s (R13). The route checks pass.
+- **Continental passes** took 590–2103 ms wall, the Indus date steps about 1.69 s each (reported
+  against 1000 ms).
+
+### Still to do
+
+- The three benches at 2560 × 1440, with the monitor on.
+- What stalls Indus tributaries' low pass, the plants' streaming at the Ganges town, the GPU's
+  cost at Fuji crater and in the dry regions, and the hop peak at Mt Fuji. None was looked into
+  here.

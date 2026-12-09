@@ -319,6 +319,241 @@
           ]
         }
       ]
+    },
+    {
+      "id": "panama-canal",
+      "name": "Panama Canal",
+      "rank": 10,
+      "reaches": [
+        {
+          "id": "panama-atlantic",
+          "name": "Atlantic entrance",
+          "width_m": 152.0,
+          "depth_m": 13.7,
+          "level_m": 0.0,
+          "stages": [
+            {
+              "from": 1914,
+              "state": "water",
+              "caption": "opened 1914",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_locks (opened 15 August 1914)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)",
+                "builder's estimate (to cite): the 1914 entrance and lake channels 500 ft / 152 m wide, and depths from the 1914 locks' sills"
+              ]
+            },
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-gatun-lake",
+          "name": "Gatun Lake channel",
+          "width_m": 152.0,
+          "depth_m": 13.7,
+          "level_m": 26.0,
+          "stages": [
+            {
+              "from": 1914,
+              "state": "water",
+              "caption": "opened 1914",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_locks (opened 15 August 1914)",
+                "https://en.wikipedia.org/wiki/Culebra_Cut (91 m / 299 ft wide at the bottom as built; the water 26 m / 85 ft above sea level; 12.6 km from Pedro Miguel to the Chagres arm of the lake)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)",
+                "builder's estimate (to cite): the 1914 entrance and lake channels 500 ft / 152 m wide, and depths from the 1914 locks' sills"
+              ]
+            },
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-culebra",
+          "name": "Culebra Cut",
+          "width_m": 192.0,
+          "depth_m": 12.8,
+          "level_m": 26.0,
+          "stages": [
+            {
+              "from": 1914,
+              "state": "water",
+              "width_m": 91.0,
+              "caption": "opened 1914",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Culebra_Cut (91 m / 299 ft wide at the bottom as built; the water 26 m / 85 ft above sea level; 12.6 km from Pedro Miguel to the Chagres arm of the lake)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
+              ]
+            },
+            {
+              "from": 1971,
+              "state": "water",
+              "width_m": 152.0,
+              "caption": "opened 1914",
+              "sources": [
+                "builder's estimate (to cite): the cut widened to 152 m by 1971, as the Panama Canal Authority's account of the 2001 widening implies (from 152 m)"
+              ]
+            },
+            {
+              "from": 2001,
+              "state": "water",
+              "caption": "opened 1914",
+              "sources": [
+                "https://pancanal.com/en/culebra-cut-widening-completed/ (the cut widened from 152 m to 192 m on its straight stretches and up to 222 m on its curves, completed 7 November 2001)"
+              ]
+            },
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-miraflores",
+          "name": "Miraflores Lake",
+          "width_m": 152.0,
+          "depth_m": 12.8,
+          "level_m": 16.5,
+          "stages": [
+            {
+              "from": 1914,
+              "state": "water",
+              "caption": "opened 1914",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_locks (opened 15 August 1914)",
+                "https://en.wikipedia.org/wiki/Miraflores_Locks (vessels lifted 54 ft / 16.5 m in two stages from the Pacific to Miraflores Lake)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)",
+                "builder's estimate (to cite): the 1914 entrance and lake channels 500 ft / 152 m wide, and depths from the 1914 locks' sills"
+              ]
+            },
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-pacific",
+          "name": "Pacific entrance",
+          "width_m": 152.0,
+          "depth_m": 13.7,
+          "level_m": 0.0,
+          "stages": [
+            {
+              "from": 1914,
+              "state": "water",
+              "caption": "opened 1914",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_locks (opened 15 August 1914)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)",
+                "builder's estimate (to cite): the 1914 entrance and lake channels 500 ft / 152 m wide, and depths from the 1914 locks' sills"
+              ]
+            },
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-agua-clara-sea",
+          "name": "Atlantic access channel",
+          "width_m": 218.0,
+          "depth_m": 15.5,
+          "level_m": 0.0,
+          "stages": [
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-agua-clara-lake",
+          "name": "Agua Clara upper approach",
+          "width_m": 218.0,
+          "depth_m": 15.5,
+          "level_m": 26.0,
+          "stages": [
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-cocoli-sea",
+          "name": "Pacific south access channel",
+          "width_m": 218.0,
+          "depth_m": 15.5,
+          "level_m": 0.0,
+          "stages": [
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "panama-cocoli-cut",
+          "name": "Pacific north access channel",
+          "width_m": 218.0,
+          "depth_m": 15.5,
+          "level_m": 26.0,
+          "embanked": true,
+          "stages": [
+            {
+              "from": 2016,
+              "state": "water",
+              "caption": "opened 1914, expanded 2016",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (commercial operation from 26 June 2016; the new access channels at least 218 m wide; the Atlantic access channel 3.2 km; the Pacific north access channel 6.2 km and the south 1.8 km)",
+                "https://en.wikipedia.org/wiki/Panama_Canal_Expansion (the Pacific north access channel held at Gatun Lake's level apart from Miraflores Lake by the Borinquen dams)",
+                "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the canal's centrelines (waterway=canal), one lane through each flight, cut at the locks' footprints (packaging/bake_panama.py)"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

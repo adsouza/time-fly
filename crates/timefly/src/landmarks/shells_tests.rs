@@ -1,0 +1,125 @@
+use super::*;
+
+fn entry() -> &'static timefly_core::landmarks::table::Entry {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "sydney-opera-house")
+        .expect("the Sydney Opera House entry")
+}
+
+fn stage(year: i32) -> Map<String, Value> {
+    entry()
+        .stages
+        .iter()
+        .find(|s| s.from == year)
+        .expect("a stage from that year")
+        .params
+        .clone()
+}
+
+fn model(year: i32, lod: Lod) -> Model {
+    shell_house(&stage(year), lod).expect("the shipped parameters make a building")
+}
+
+fn bounds(m: &Model) -> (Vec3, Vec3) {
+    m.triangles().flatten().fold(
+        (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY)),
+        |(a, b), p| (a.min(p), b.max(p)),
+    )
+}
+
+fn hits(m: &Model, p: Vec3) -> bool {
+    m.colliders
+        .iter()
+        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
+}
+
+#[test]
+fn closer_tiers_carry_more_detail() {
+    let n = |lod| model(1973, lod).triangles().count();
+    let (full, mid, far) = (n(Lod::Full), n(Lod::Mid), n(Lod::Far));
+    assert!(full > mid && mid > far, "{full} {mid} {far}");
+    assert!(full < 60_000, "{full} triangles at full detail");
+}
+
+#[test]
+fn the_shells_rise_from_the_podium_to_67_m_within_the_footprint() {
+    let h = ShellHouse::from_params(&stage(1973)).unwrap();
+    assert_eq!(h.halves.len(), 20);
+    let m = model(1973, Lod::Full);
+    let (lo, hi) = bounds(&m);
+    assert!((hi.y - 67.0).abs() < 0.5, "top {}", hi.y);
+    let [l, w] = entry().footprint.rect;
+    assert!(
+        f64::from(lo.x.abs().max(hi.x.abs())) <= l / 2.0 + 0.5,
+        "{lo} {hi}"
+    );
+    assert!(
+        f64::from(lo.z.abs().max(hi.z.abs())) <= w / 2.0 + 0.5,
+        "{lo} {hi}"
+    );
+    for half in &h.halves {
+        // Every corner stands over the podium, the pedestal on it.
+        for c in half.corners {
+            assert!(inside(&h.podium, Vec2::new(c.x, c.z)), "{c}");
+        }
+        assert!((half.corners[0].y - h.podium_h).abs() < 1e-3);
+        // The shell bulges up and out: its middle stands above the plane of its corners.
+        let mid = half.at([1.0 / 3.0; 3], (half.corners[0] - half.centre).length());
+        let flat = (half.corners[0] + half.corners[1] + half.corners[2]) / 3.0;
+        assert!(mid.y > flat.y, "{mid} {flat}");
+    }
+    // The tallest shell's tip stops the fly; the air over the podium's middle under the
+    // roof's height but between the halls doesn't.
+    let tip = h
+        .halves
+        .iter()
+        .map(|x| x.corners[x.tip])
+        .fold(Vec3::ZERO, |a, b| if b.y > a.y { b } else { a });
+    assert!(hits(&m, tip - Vec3::Y));
+    assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
+}
+
+#[test]
+fn the_stages_show_the_fort_the_depot_and_the_building_going_up() {
+    let top = |year| bounds(&model(year, Lod::Mid)).1.y;
+    // The fort's keep and the depot's turrets are low; the half-built podium lower still.
+    assert!(top(1821) < 20.0 && top(1902) < 20.0);
+    assert!(top(1959) < 10.0);
+    // The shells rise to under half the roof in 1963, and are finished by 1967.
+    assert!(top(1963) > 15.0 && top(1963) < 40.0, "{}", top(1963));
+    assert!((top(1967) - 67.0).abs() < 0.5);
+    // The glass walls go in for the opening.
+    let n = |year| model(year, Lod::Mid).triangles().count();
+    assert!(n(1973) > n(1967));
+    // The fort's keep stops the fly where it stood.
+    let p = stage(1821);
+    let at = pair(&p, "old_at_m").unwrap();
+    assert!(hits(&model(1821, Lod::Mid), Vec3::new(at[0], 10.0, at[1])));
+}
+
+#[test]
+fn bad_parameters_make_no_building() {
+    use serde_json::json;
+    let with = |f: &dyn Fn(&mut Map<String, Value>)| {
+        let mut p = stage(1973);
+        f(&mut p);
+        shell_house(&p, Lod::Far).is_none()
+    };
+    // No sphere that small through the corners; a shell on a missing hall; a ridge running
+    // backwards; an unknown site.
+    assert!(with(&|p| {
+        p.insert("sphere_radius_m".into(), json!(5.0));
+    }));
+    assert!(with(&|p| {
+        p["shells"][0]["hall"] = json!(7);
+    }));
+    assert!(with(&|p| {
+        p["shells"][0]["ridge_m"] = json!([34.4, 0.0]);
+    }));
+    assert!(with(&|p| {
+        p.insert("site".into(), json!("castle"));
+    }));
+    assert!(!with(&|_| {}));
+}
