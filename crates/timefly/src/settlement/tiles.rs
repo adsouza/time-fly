@@ -15,7 +15,10 @@
 //!   another generation is dropped ([`SettlementTiles::accepts`]).
 //! - **Drawing** ([`super::pools`]): a placed tile gets one entity anchored at its corner and, under
 //!   it, each building twice: its form's full mesh out to [`BUILDING_FULL_RANGE_M`] and the block
-//!   tier's box from there to [`BUILDING_BLOCK_RANGE_M`], crossfading over [`TIER_BAND_M`].
+//!   tier's box from there to [`BUILDING_BLOCK_RANGE_M`], crossfading over [`TIER_BAND_M`]. A
+//!   recorded city's district ([`Band`]) draws its houses out to [`CITY_NEAR_RANGE_M`] only, and
+//!   one box per street block ([`Layout::masses`]) from there out, crossfading over
+//!   [`CITY_BAND_M`].
 //! - **Reservation.** Plants keep off footprints and paths: a plant tile is placed with the
 //!   [`SettlementField`] of every settlement tile whose sites can reach it
 //!   ([`SettlementTiles::field_for`]), and waits until those are placed.
@@ -41,15 +44,17 @@ use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
-    SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
-    first_farming, shipped_sites,
+    SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
+    climate_at, first_farming, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::kits::{KitTable, shipped_kits};
 use super::meshes::{COURTYARD_SHARE, has_courtyard, height_scale};
-use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
+use super::{
+    BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, CITY_BAND_M, CITY_NEAR_RANGE_M, TIER_BAND_M,
+};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
 use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
@@ -134,6 +139,38 @@ pub struct PlacedBuilding {
     pub stone_platform: bool,
     /// Site climate permits climbing ivy on masonry.
     pub temperate: bool,
+    /// Which tiers draw it, and how far.
+    pub band: Band,
+}
+
+/// Which tiers draw a placed building, and how far ([`Band::block_reach`]).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Band {
+    /// Full, then block, out to [`BUILDING_BLOCK_RANGE_M`].
+    #[default]
+    Any,
+    /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
+    CityHouse,
+    /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
+    /// out to [`BUILDING_BLOCK_RANGE_M`].
+    CityBlock,
+}
+
+impl Band {
+    /// Whether the full tier draws it.
+    pub fn full(self) -> bool {
+        self != Band::CityBlock
+    }
+
+    /// The distances (m) between which the block tier draws it: its start and end crossfades'
+    /// middles.
+    pub fn block_reach(self) -> (f32, f32) {
+        match self {
+            Band::Any => (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M),
+            Band::CityHouse => (BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M),
+            Band::CityBlock => (CITY_NEAR_RANGE_M, BUILDING_BLOCK_RANGE_M),
+        }
+    }
 }
 
 /// A terrace's least height (m) above the highest ground under its house: the Tairona's
@@ -479,11 +516,18 @@ impl TileJob {
             Stage::Seat(mut seat) => {
                 let (site, laid) = &self.sites[seat.index];
                 let family = source.kits.family(site.kit);
-                let all = &laid.buildings;
-                let end = (seat.next + BUILDINGS_PER_STEP).min(all.len());
-                for b in all[seat.next..end]
-                    .iter()
-                    .filter_map(|b| seat.carry.building(&basis, b))
+                // The houses, then a city district's block boxes.
+                let houses = laid.buildings.len();
+                let count = houses + laid.masses.len();
+                let city = matches!(site.origin, SiteOrigin::Fabric(_));
+                let end = (seat.next + BUILDINGS_PER_STEP).min(count);
+                for (b, band) in (seat.next..end)
+                    .map(|i| match i.checked_sub(houses) {
+                        None if city => (&laid.buildings[i], Band::CityHouse),
+                        None => (&laid.buildings[i], Band::Any),
+                        Some(j) => (&laid.masses[j], Band::CityBlock),
+                    })
+                    .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
                 {
                     let f = &b.footprint;
                     if std::iter::once(f.centre)
@@ -523,19 +567,29 @@ impl TileJob {
                         height_m: b.height_m * height_scale(mesh),
                         ..b
                     };
+                    // A street block's box carries its houses' grain in its seed.
+                    let seed = match band {
+                        Band::CityBlock => {
+                            let g = timefly_core::settlement::fabric::grain(site.style);
+                            let packed = g.fill == timefly_core::settlement::fabric::Fill::Packed;
+                            super::material::city_block_seed(building_seed(&b), g.house_m, packed)
+                        }
+                        _ => building_seed(&b),
+                    };
                     self.buildings.push(PlacedBuilding {
                         building: b,
                         ground_m,
-                        seed: building_seed(&b),
+                        seed,
                         kit: site.kit,
                         mesh,
                         platform_base_m,
                         stone_platform,
                         temperate: seat.climate == Climate::Temperate,
+                        band,
                     });
                 }
                 seat.next = end;
-                if end < all.len() {
+                if end < count {
                     Stage::Seat(seat)
                 } else {
                     stand_on_mounds(&mut self.buildings[seat.first..]);
@@ -1096,15 +1150,30 @@ pub(super) fn stream_settlement_tiles(
     }
 }
 
-/// The full tier's range and the block tier's: they share the band at
-/// [`BUILDING_FULL_RANGE_M`], so one fades in as the other fades out, with no gap.
-pub fn tier_ranges() -> (
+/// The full tier's range and the block tier's for a building of `band`: they share the band at
+/// [`BUILDING_FULL_RANGE_M`], so one fades in as the other fades out, with no gap. A city
+/// district's houses and its block boxes share the band at [`CITY_NEAR_RANGE_M`] the same way.
+pub fn tier_ranges(
+    band: Band,
+) -> (
     bevy::camera::visibility::VisibilityRange,
     bevy::camera::visibility::VisibilityRange,
 ) {
     use bevy::camera::visibility::VisibilityRange;
-    let (f, b) = (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M);
+    let f = BUILDING_FULL_RANGE_M;
     let half = TIER_BAND_M / 2.0;
+    let city = CITY_BAND_M / 2.0;
+    let (start, end) = band.block_reach();
+    let start_margin = if start == f {
+        f - half..f + half
+    } else {
+        start - city..start + city
+    };
+    let end_margin = if end == BUILDING_BLOCK_RANGE_M {
+        end - 2.0 * TIER_BAND_M..end
+    } else {
+        end - city..end + city
+    };
     (
         VisibilityRange {
             start_margin: 0.0..0.0,
@@ -1112,8 +1181,8 @@ pub fn tier_ranges() -> (
             use_aabb: false,
         },
         VisibilityRange {
-            start_margin: f - half..f + half,
-            end_margin: b - 2.0 * TIER_BAND_M..b,
+            start_margin,
+            end_margin,
             use_aabb: false,
         },
     )

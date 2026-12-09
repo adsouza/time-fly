@@ -204,3 +204,67 @@ fn streets_are_laid_by_style_and_year() {
     let code = Surface::code(Setts, Cobbles, 11.0);
     assert_eq!((code & 15, code >> 4 & 15, code >> 8), (2, 1, 11));
 }
+
+#[test]
+fn each_block_box_covers_its_houses_and_none_overlap() {
+    for style in STYLES {
+        let d = full(style);
+        let l = layout(d, &site(style, d, 3));
+        assert!(!l.masses.is_empty(), "{style:?}");
+        // Far fewer boxes than houses: one per block.
+        assert!(l.masses.len() * 4 < l.buildings.len(), "{style:?}");
+        // Every house but the church lies inside a box.
+        for b in l
+            .buildings
+            .iter()
+            .filter(|b| b.material != MATERIAL_MONUMENT)
+        {
+            let inside = |m: &Building| {
+                b.footprint
+                    .corners()
+                    .iter()
+                    .all(|c| m.footprint.contains(c[0], c[1], 0.01))
+            };
+            assert!(l.masses.iter().any(inside), "{style:?}: {b:?}");
+        }
+        // Blocks have streets between them.
+        for (i, a) in l.masses.iter().enumerate() {
+            for b in &l.masses[i + 1..] {
+                let corners_in = |p: &OrientedRect, q: &OrientedRect| {
+                    p.corners().iter().any(|c| q.contains(c[0], c[1], -0.05))
+                };
+                let (pa, pb) = (&a.footprint, &b.footprint);
+                assert!(
+                    !corners_in(pa, pb) && !corners_in(pb, pa),
+                    "{style:?}: {pa:?} {pb:?}"
+                );
+            }
+        }
+        // As tall as the houses on average.
+        let mean = |bs: &[Building]| bs.iter().map(|b| b.height_m).sum::<f32>() / bs.len() as f32;
+        let houses: Vec<Building> = l
+            .buildings
+            .iter()
+            .copied()
+            .filter(|b| b.material != MATERIAL_MONUMENT)
+            .collect();
+        assert!(
+            (mean(&l.masses) - mean(&houses)).abs() < 0.25 * mean(&houses),
+            "{style:?}"
+        );
+    }
+}
+
+#[test]
+fn a_part_built_district_boxes_only_its_built_blocks() {
+    let d = District {
+        mask: 1,
+        ..full(Style::Medieval)
+    };
+    let l = layout(d, &site(Style::Medieval, d, 5));
+    assert!(!l.masses.is_empty());
+    for m in &l.masses {
+        let [x, z] = m.footprint.centre;
+        assert!(x < -100.0 && z < -100.0, "{x} {z}");
+    }
+}

@@ -2145,6 +2145,7 @@ fn reservation_reaches_across_bucket_edges() {
         ],
         fields: vec![],
         landing: None,
+        masses: vec![],
     };
     let field = SettlementField::new(&basis, &[(site, l)]);
     for (x, z) in [
@@ -3667,11 +3668,18 @@ fn a_recorded_city_is_drawn_as_its_districts() {
         .filter(|s| matches!(s.origin, SiteOrigin::Fabric(_)))
         .collect();
     assert!(districts.len() > 60, "{}", districts.len());
-    let houses: usize = districts.iter().map(|s| layout(s).buildings.len()).sum();
+    let laid: Vec<Layout> = districts.iter().map(|s| layout(s)).collect();
+    let houses: usize = laid.iter().map(|l| l.buildings.len()).sum();
     let need = fp.people / fabric::PEOPLE_PER_HOUSE;
     assert!(
         (0.6 * need..1.3 * need).contains(&(houses as f64)),
         "{houses} houses for {need}"
+    );
+    // The middle band: a box per street block, a few dozen a district, far fewer than houses.
+    let masses: usize = laid.iter().map(|l| l.masses.len()).sum();
+    assert!(
+        masses > 10 * districts.len() && masses * 10 < houses,
+        "{masses} boxes, {houses} houses"
     );
     for s in sites
         .iter()
