@@ -11,7 +11,8 @@ pub mod stadiums;
 pub mod table;
 
 pub use table::{
-    Entry, Footprint, Ground, GroundKind, Kind, Precinct, Stage, State, Table, TableError,
+    Entry, Footprint, Ground, GroundKind, Kind, Precinct, PrecinctGround, Stage, State, Table,
+    TableError,
 };
 
 use crate::deep_time::YearsBp;
@@ -71,6 +72,15 @@ impl Area {
 }
 
 impl Placed {
+    /// Whether the precinct, if any, is left wild ([`table::PrecinctGround::Wild`]): no house
+    /// or field there, but the land's own trees.
+    pub fn wild_precinct(&self) -> bool {
+        self.entry
+            .precinct
+            .as_ref()
+            .is_some_and(|p| p.ground == table::PrecinctGround::Wild)
+    }
+
     /// North at the anchor, as a unit direction in the region frame: the length axis turned
     /// back by the entry's yaw.
     pub fn north(&self) -> DVec2 {

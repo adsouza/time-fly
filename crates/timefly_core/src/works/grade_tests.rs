@@ -305,6 +305,44 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
     assert!(relief_knobs(&sea, &works).is_empty());
 }
 
+#[test]
+fn a_wild_precinct_has_its_fields_taken_out_of_the_land_use() {
+    // Mount Rushmore's precinct: every texel within a texel of it loses its fields, pasture,
+    // built ground and felled clearing; the land beyond keeps its own.
+    let mut g = grid(2026, 43.878944, -103.458921);
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .unwrap();
+    let area = rushmore.precinct.expect("its precinct");
+    // Some unknown land use stays unknown.
+    let unknown = texel(&g.inner, area.centre.x, area.centre.y);
+    g.inner.landuse_mut()[unknown] = crate::region::grid::LANDUSE_NONE;
+    grade_with(&mut g.inner, &works);
+    let n = g.inner.res() as usize;
+    let widened = crate::landmarks::Area {
+        half: area.half + step(),
+        ..area
+    };
+    let (mut cleared, mut kept) = (0, 0);
+    for i in 0..n * n {
+        let (x, z) = g.inner.local_of((i / n) as u32, (i % n) as u32);
+        let lu = g.inner.landuse()[i];
+        if i == unknown {
+            assert_eq!(lu, crate::region::grid::LANDUSE_NONE);
+        } else if widened.contains(DVec2::new(x, z)) {
+            assert_eq!(lu, [0; 4], "{x} {z}");
+            cleared += 1;
+        } else if (DVec2::new(x, z) - area.centre).length() > 3_000.0 {
+            assert_eq!(lu, [40, 30, 20, 10]);
+            kept += 1;
+        }
+    }
+    assert!(cleared >= 4, "{cleared}");
+    assert!(kept > 0);
+}
+
 /// Ground rising `grade` m per m toward -x (west), level along z.
 fn slope(grade: f32) -> Field {
     let n = N as usize;

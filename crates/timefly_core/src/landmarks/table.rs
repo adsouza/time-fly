@@ -160,6 +160,22 @@ pub struct Precinct {
     pub rect: [f64; 2],
     pub yaw_deg: f64,
     pub sources: Vec<String>,
+    /// What the ground there is: cleared and open (the default), or left wild.
+    #[serde(default)]
+    pub ground: PrecinctGround,
+}
+
+/// A precinct's ground.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PrecinctGround {
+    /// Open ground: no field, painted canopy, tree or house (the Giza plateau).
+    #[default]
+    Open,
+    /// Wild ground: no field, pasture or house, and the land's own forest or scrub kept (the
+    /// pine slopes round Mount Rushmore). The works grade clears its land use from the grid,
+    /// so the paint and the plants read the same ground.
+    Wild,
 }
 
 impl Entry {

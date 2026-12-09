@@ -3674,8 +3674,9 @@
         "rect": [1142.0, 1262.0],
         "yaw_deg": 19.0,
         "sources": [
-          "Schematic: the footprint with 150 m of margin all round, so no painted field reaches under the mountain's foot where the clearing's edge swings in (Tony, 2026-12-09: cropland showed partly under the mountain); the slopes round the carving are Black Hills pine forest and park land, not farmland"
-        ]
+          "Schematic: the footprint with 150 m of margin all round, so no painted field reaches under the mountain's foot where the clearing's edge swings in (Tony, 2026-12-09: cropland showed partly under the mountain); the slopes round the carving are Black Hills pine forest and park land, not farmland. Wild, not open (2026-12-09 renders: an open precinct painted a bare khaki square round the mountain): no field, pasture or house, the forest kept"
+        ],
+        "ground": "wild"
       },
       "relief": {
         "knobs_m": [

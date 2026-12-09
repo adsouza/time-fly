@@ -779,11 +779,13 @@ pub(super) fn paint_clearings(
         return;
     }
     // Landmarks first: their footprints and shoulders carry no field or painted canopy either.
-    // Their wide edges wander, where a village's stays near its houses.
+    // Their wide edges wander, where a village's stays near its houses. A wild precinct is no
+    // clearing: the works grade took its fields out of the land use, and its forest stays.
     let landmarks = tiles.source.iter().flat_map(|s| s.works.landmarks());
     let mut rects: Vec<_> = landmarks
         .flat_map(|l| {
-            std::iter::once(landmark_clearing(l)).chain(l.precinct.map(|a| area_clearing(&a)))
+            let open = l.precinct.filter(|_| !l.wild_precinct());
+            std::iter::once(landmark_clearing(l)).chain(open.map(|a| area_clearing(&a)))
         })
         .chain(
             tiles

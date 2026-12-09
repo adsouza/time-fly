@@ -229,6 +229,17 @@ impl Works {
             .any(|a| a.contains(p))
     }
 
+    /// Whether region-local `(x, z)` lies in a precinct of open ground or the open ground round
+    /// a ground mark, where no tree stands either; a wild precinct keeps its trees.
+    pub fn in_open_precinct(&self, x: f64, z: f64) -> bool {
+        let p = DVec2::new(x, z);
+        self.landmarks()
+            .filter(|l| !l.wild_precinct())
+            .filter_map(|l| l.precinct)
+            .chain(self.open_areas().copied())
+            .any(|a| a.contains(p))
+    }
+
     /// The wall pieces among the works (the Great Wall standing at the region's age).
     pub fn walls(&self) -> impl Iterator<Item = &Piece> {
         self.works.iter().filter_map(|w| match w {
@@ -423,6 +434,34 @@ mod tests {
         assert!(field.in_crown_reach(out.x, out.y));
         let far = stones.centre + DVec2::new(2_000.0, 0.0);
         assert!(!field.in_crown_reach(far.x, far.y));
+    }
+
+    #[test]
+    fn rushmore_s_wild_precinct_keeps_houses_off_and_its_trees_on() {
+        // Tony, 2026-12-09: cropland ran under the mountain; then an open precinct painted a
+        // bare square round it, where the real slopes are pine forest.
+        let works = std::sync::Arc::new(Works::for_region(&spec(2026, 43.878944, -103.458921)));
+        let rushmore = works
+            .landmarks()
+            .find(|l| l.entry.id == "mount-rushmore")
+            .unwrap();
+        assert!(rushmore.wild_precinct());
+        // 100 m out from the footprint's end: in the precinct, clear of the footprint.
+        let out = rushmore.point(rushmore.half.x + 100.0, 0.0);
+        assert!(!works.reserved(out.x, out.y));
+        assert!(works.in_precinct(out.x, out.y));
+        assert!(!works.in_open_precinct(out.x, out.y));
+        let field = crate::settlement::SettlementField::default().with_works(works.clone());
+        assert!(!field.in_crown_reach(out.x, out.y));
+        // Giza's plateau stays open ground: no tree there.
+        let giza = Works::for_region(&spec(2026, 29.98, 31.13));
+        let khufu = giza
+            .landmarks()
+            .find(|l| l.entry.id == "giza-khufu")
+            .unwrap();
+        assert!(!khufu.wild_precinct());
+        let west = khufu.point(-khufu.half.x - 200.0, 0.0);
+        assert!(giza.in_open_precinct(west.x, west.y));
     }
 
     #[test]

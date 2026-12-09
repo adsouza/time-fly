@@ -145,6 +145,42 @@ pub fn grade_with(f: &mut Field, works: &Works) {
             grade_pad(f, &pad, step);
         }
     }
+    for area in works
+        .landmarks()
+        .filter(|l| l.wild_precinct())
+        .filter_map(|l| l.precinct)
+    {
+        leave_wild(f, &area, step);
+    }
+}
+
+/// Clears the land use (fields, pasture, built ground and felled clearing) from every texel
+/// within a texel of a wild precinct ([`crate::landmarks::table::PrecinctGround::Wild`]), so
+/// neither the painted fields nor the plants' clearing reach into it and the land's own cover
+/// stands there. Unknown land use stays unknown.
+pub fn leave_wild(f: &mut Field, area: &crate::landmarks::Area, step: f64) {
+    let n = f.res() as usize;
+    let reach = area.half.length() + step;
+    let size = f.size_m;
+    let idx = |v: f64| ((v + size / 2.0) / step).clamp(0.0, (n - 1) as f64) as usize;
+    let (lo, hi) = (area.centre - reach, area.centre + reach);
+    let widened = crate::landmarks::Area {
+        half: area.half + step,
+        ..*area
+    };
+    for row in idx(lo.y)..=idx(hi.y) {
+        for col in idx(lo.x)..=idx(hi.x) {
+            let (x, z) = f.local_of(row as u32, col as u32);
+            if !widened.contains(DVec2::new(x, z)) {
+                continue;
+            }
+            for share in &mut f.landuse_mut()[row * n + col] {
+                if *share != crate::region::grid::LANDUSE_UNKNOWN {
+                    *share = 0;
+                }
+            }
+        }
+    }
 }
 
 fn step_m(f: &Field) -> f64 {
