@@ -367,3 +367,40 @@ fn detailed_ranks_follow_the_owners_lines() {
         assert!(!detailed_rank(r), "{r}");
     }
 }
+
+#[test]
+fn abu_simbel_stands_at_one_site_at_a_time() {
+    let (old, new) = (entry("abu-simbel-original"), entry("abu-simbel"));
+    // Placed in a region round the old site: the old temples until they were cut up in 1964,
+    // the new ones from 1968 (the two sites are 208 m apart, in the same region).
+    let placed = |year: i32| -> Vec<&str> {
+        let [lat, lon] = old.anchor;
+        for_region_in(table::shipped(), &spec(lat, lon, year))
+            .iter()
+            .map(|p| p.entry.id.as_str())
+            .filter(|id| id.starts_with("abu-simbel"))
+            .collect()
+    };
+    assert_eq!(placed(1929), ["abu-simbel-original"]);
+    assert!(placed(1966).is_empty());
+    assert_eq!(placed(1991), ["abu-simbel"]);
+    // Only the standing site captions.
+    let near = |year: i32| -> Vec<&str> {
+        let [lat, lon] = new.anchor;
+        near_in(
+            table::shipped(),
+            latlon_to_geo(lat, lon),
+            YearsBp::of_year(year),
+        )
+        .iter()
+        .map(|n| n.entry.id.as_str())
+        .collect()
+    };
+    assert_eq!(near(1929), ["abu-simbel-original"]);
+    assert_eq!(near(2026), ["abu-simbel"]);
+    assert_eq!(
+        stage_at(old, YearsBp::of_year(2026)).map(|s| s.state),
+        Some(State::Moved)
+    );
+    assert_eq!(standing_at(old, YearsBp::of_year(2026)), None);
+}

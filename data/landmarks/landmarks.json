@@ -1689,6 +1689,403 @@
           ]
         }
       ]
+    },
+    {
+      "id": "abu-simbel",
+      "rank": 11,
+      "group": "abu-simbel",
+      "name": "Abu Simbel",
+      "category": "ancient",
+      "anchor": [22.337467, 31.625537],
+      "yaw_deg": 14.7,
+      "footprint": {
+        "rect": [340.0, 226.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "restored",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "moved here 1964–1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abu-simbel-original",
+      "rank": 11,
+      "group": "abu-simbel",
+      "name": "Abu Simbel",
+      "category": "ancient",
+      "anchor": [22.336992, 31.627493],
+      "yaw_deg": 14.7,
+      "footprint": {
+        "rect": [340.0, 226.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1264,
+          "state": "built",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right"
+          },
+          "caption": "carved for Ramesses II",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimate (to cite): the original site 208 m out from the new one, on the façade's facing bearing"
+          ]
+        },
+        {
+          "from": -1245,
+          "state": "altered",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "a colossus broken by an earthquake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions"
+          ]
+        },
+        {
+          "from": -550,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 6.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "sand to the colossi's knees",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 14.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "half buried in sand",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "ruined",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 28.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "buried to the frieze",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "Builder's estimates (to cite): the drift's depth by stage (6 m at the knees in the sixth century BCE, 14 m by 1000 CE, 28 m by 1700, with only the frieze above it), from Burckhardt's account and the Greek mercenaries' graffiti on the broken colossus's leg"
+          ]
+        },
+        {
+          "from": 1910,
+          "state": "restored",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "cleared of sand 1909–1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)",
+            "Builder's estimates (to cite): the hill's length, depth and height (340, 110 and 42 m), the Small Temple's width (28 m), the terrace (from the model), and the figures' proportions",
+            "https://en.wikipedia.org/wiki/Abu_Simbel (Belzoni dug to the doorway in 1817; Alessandro Barsanti cleared the façade in 1909-1910)"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "moved",
+          "model": "rock_temple",
+          "params": {
+            "hill_m": [340.0, 110.0, 42.0],
+            "great_m": [-64.0, 38.0, 33.0],
+            "colossus_m": 20.0,
+            "small_m": [64.0, 28.0, 12.0],
+            "small_out_m": 85.0,
+            "figures": 6,
+            "sand_m": 0.0,
+            "face": "right",
+            "broken": 1
+          },
+          "caption": "moved 1964–1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Abu_Simbel (the Great Temple's façade 33 m high and 38 m wide, its four seated colossi of Ramesses II about 20 m; the Small Temple's façade of six standing figures about 10 m, four of the king and two of Nefertari; built c. 1264-1244 BCE; the colossus left of the doorway broke in an earthquake soon after; by the sixth century BCE sand covered the colossi to their knees; Burckhardt in 1813 saw only the top frieze; cut into blocks and raised 65 m and 200 m back from the river, 1964-1968, into an artificial hill)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the Great Temple's colossi (nodes from 22.336993, 31.625483 to 22.336788, 31.625425, a façade on a bearing of 14.7 degrees facing 104.7) and the Small Temple (its relation's centre about 128 m north along the cliff and 85-100 m farther out)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahu-tongariki",
+      "rank": 12,
+      "group": "moai",
+      "name": "Ahu Tongariki",
+      "category": "statue",
+      "anchor": [-27.125788, -109.276965],
+      "yaw_deg": 31.0,
+      "footprint": {
+        "rect": [222.0, 80.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "standing",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "15 moai raised",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "toppled",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "moai toppled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "scattered",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "scattered by the 1960 tsunami",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [100.0, 3.0, 8.0],
+            "wings_m": [60.0, 1.2],
+            "moai_m": [5.6, 6.2, 7.0, 6.4, 7.8, 9.0, 6.9, 5.9, 6.6, 7.3, 6.0, 7.5, 6.3, 5.8, 6.1],
+            "pukao": [4],
+            "pose": "standing",
+            "face": "left",
+            "seed": 7.0
+          },
+          "caption": "restored 1992–1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Tongariki (Ahu Tongariki: 15 moai, the tallest about 9 m and 86 t, one wearing a pukao; built between 1250 and 1500; the figures had been toppled when the 1960 Chilean tsunami swept the ahu and carried them inland; restored 1992-1996 with a Tadano crane)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221696391, 218.8 by 18.0 m on a bearing of 31 degrees, the figures facing inland to the north-west)",
+            "Builder's estimates (to cite): the platform's length, height and depth (100, 3 and 8 m) and its low wings (60 m each, 1.2 m high, to the surveyed 219 m), each figure's height, which figure wears the pukao, the toppling's date (1800), and how far the tsunami carried them (up to 30 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ahu-akivi",
+      "rank": 12,
+      "group": "moai",
+      "name": "Ahu Akivi",
+      "category": "statue",
+      "anchor": [-27.115034, -109.395079],
+      "yaw_deg": 175.5,
+      "footprint": {
+        "rect": [82.0, 30.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1460,
+          "state": "built",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "standing",
+            "face": "right"
+          },
+          "caption": "seven moai raised",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "ruined",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "toppled",
+            "face": "right"
+          },
+          "caption": "moai toppled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "moai_row",
+          "params": {
+            "ahu_m": [45.0, 2.0, 6.0],
+            "moai_m": [4.9, 4.9, 4.9, 4.9, 4.9, 4.9, 4.9],
+            "pose": "standing",
+            "face": "right"
+          },
+          "caption": "restored 1960",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moai (figures carved from Rano Raraku's lapilli tuff, set on ahu with their backs to the sea; pukao of red scoria from Puna Pau; all were toppled by the islanders between the late eighteenth century and 1868)",
+            "https://en.wikipedia.org/wiki/Ahu_Akivi (seven moai of equal size, about 4.9 m, the only ones facing the sea; dated to about 1460; restored in 1960 by William Mulloy and Gonzalo Figueroa)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09: the ahu (way 221755582, 81.7 by 12.1 m on a bearing of 175.5 degrees, the figures facing west)",
+            "Builder's estimates (to cite): the ahu's length, height and depth (45, 2 and 6 m) and the toppling's date (1800)"
+          ]
+        }
+      ]
     }
   ]
 }
