@@ -34,15 +34,19 @@ const RUBBLE: [u8; 3] = [150, 128, 104];
 const CARMINE: [u8; 3] = [150, 52, 42];
 const LAPIS: [u8; 3] = [72, 88, 128];
 const WORN: [u8; 3] = [158, 120, 96];
-/// Mount Rushmore's weathered granite, its fresh-cut faces, and the talus.
-const GRANITE: [u8; 3] = [146, 142, 136];
-const CUT_GRANITE: [u8; 3] = [198, 194, 186];
-const TALUS: [u8; 3] = [172, 166, 156];
+/// Mount Rushmore's weathered granite (pale, a little warm), its fresh-cut faces, the talus,
+/// and the pine-grown slopes of the apron the crag stands on.
+const GRANITE: [u8; 3] = [176, 168, 156];
+const CUT_GRANITE: [u8; 3] = [216, 208, 196];
+const TALUS: [u8; 3] = [184, 176, 164];
+const APRON: [u8; 3] = [104, 110, 90];
 
 /// The cliff's and the crag's tops fall over this share of their length at each end.
 const END_RAMP: f32 = 0.18;
 /// How far (m) apart the cliff's and the crag's colliders are along the face.
 const COLLIDER_STEP_M: f32 = 30.0;
+/// The apron's colliders step down its slope in this many steps.
+const APRON_STEPS: usize = 6;
 
 fn floats(params: &Map<String, Value>, key: &str) -> Option<Vec<f32>> {
     params
@@ -102,6 +106,9 @@ struct Mass {
     size: Vec3,
     /// How far (m) under the base its face and sides reach, to meet the drawn ground below it.
     skirt: f32,
+    /// How far out (m) the skirt slopes as an apron round all four sides, the face's foot
+    /// included, so the mass sits on a mound; 0 for sheer skirt walls.
+    apron: f32,
 }
 
 impl Mass {
@@ -120,6 +127,8 @@ impl Mass {
             && self.size.min_element() > 1.0
             && self.skirt.is_finite()
             && self.skirt >= 0.0
+            && self.apron.is_finite()
+            && self.apron >= 0.0
     }
 
     /// The top behind the face, smooth shaded, at the LOD's spacing.
@@ -146,8 +155,24 @@ impl Mass {
                 }
             }
         }
-        // The skirt round the back and the ends, down to under the base.
-        if self.skirt > 0.0 {
+        // The skirt round the back and the ends, down to under the base: sheer walls, or an
+        // apron sloping out on all four sides with the corners filled.
+        if self.skirt > 0.0 && self.apron > 0.0 {
+            let b = m.part(APRON);
+            for [p, q, out] in self.apron_sides() {
+                let o = out * self.apron + Vec3::new(0.0, -self.skirt, 0.0);
+                let quad = [p, q, q + o, p + o];
+                face(b, &quad.map(to), to(out + Vec3::Y) - to(Vec3::ZERO));
+            }
+            for [c, u, v] in self.apron_corners() {
+                let down = Vec3::new(0.0, -self.skirt, 0.0);
+                let (a, d) = (c + u * self.apron + down, c + v * self.apron + down);
+                let e = c + (u + v) * self.apron + down;
+                for t in [[c, a, e], [c, e, d]] {
+                    face(b, &t.map(to), to(u + v + Vec3::Y) - to(Vec3::ZERO));
+                }
+            }
+        } else if self.skirt > 0.0 {
             let y = -self.skirt;
             for (p, q, out) in [
                 (
@@ -168,6 +193,71 @@ impl Mass {
             ] {
                 let quad = [p.with_y(y), q.with_y(y), q, p];
                 face(b, &quad.map(to), to(out) - to(Vec3::ZERO));
+            }
+        }
+    }
+
+    /// The apron's four sides: each side's two ends at the base, and its outward direction.
+    fn apron_sides(&self) -> [[Vec3; 3]; 4] {
+        let (half, depth) = (self.size.x / 2.0, self.size.z);
+        let c = |x: f32, z: f32| Vec3::new(x, 0.0, z);
+        [
+            [c(-half, 0.0), c(half, 0.0), Vec3::Z],
+            [c(-half, -depth), c(half, -depth), Vec3::NEG_Z],
+            [c(-half, 0.0), c(-half, -depth), Vec3::NEG_X],
+            [c(half, 0.0), c(half, -depth), Vec3::X],
+        ]
+    }
+
+    /// The apron's four corners: each corner at the base and the two directions out from it.
+    fn apron_corners(&self) -> [[Vec3; 3]; 4] {
+        let (half, depth) = (self.size.x / 2.0, self.size.z);
+        let c = |x: f32, z: f32| Vec3::new(x, 0.0, z);
+        [
+            [c(-half, 0.0), Vec3::NEG_X, Vec3::Z],
+            [c(half, 0.0), Vec3::X, Vec3::Z],
+            [c(-half, -depth), Vec3::NEG_X, Vec3::NEG_Z],
+            [c(half, -depth), Vec3::X, Vec3::NEG_Z],
+        ]
+    }
+
+    /// Where the face's foot stands: on the apron's top edge, or at the skirt's bottom.
+    fn foot(&self) -> f32 {
+        if self.apron > 0.0 { 0.0 } else { -self.skirt }
+    }
+
+    /// Boxes under the apron's slope, in steps whose tops stay under it.
+    fn apron_colliders(&self, m: &mut Model, to: &dyn Fn(Vec3) -> Vec3) {
+        if self.apron <= 0.0 || self.skirt <= 0.0 {
+            return;
+        }
+        let (half, depth) = (self.size.x / 2.0, self.size.z);
+        for k in 0..APRON_STEPS {
+            let (r0, r1) = (
+                self.apron * k as f32 / APRON_STEPS as f32,
+                self.apron * (k + 1) as f32 / APRON_STEPS as f32,
+            );
+            let top = -self.skirt * (k + 1) as f32 / APRON_STEPS as f32;
+            let bottom = -self.skirt - 1.0;
+            for (lo, hi) in [
+                (
+                    Vec3::new(-half - r1, bottom, r0),
+                    Vec3::new(half + r1, top, r1),
+                ),
+                (
+                    Vec3::new(-half - r1, bottom, -depth - r1),
+                    Vec3::new(half + r1, top, -depth - r0),
+                ),
+                (
+                    Vec3::new(-half - r1, bottom, -depth),
+                    Vec3::new(-half - r0, top, 0.0),
+                ),
+                (
+                    Vec3::new(half + r0, bottom, -depth),
+                    Vec3::new(half + r1, top, 0.0),
+                ),
+            ] {
+                collide(m, lo, hi, to);
             }
         }
     }
@@ -271,6 +361,7 @@ impl Cliff {
         let mass = Mass {
             size: Vec3::from(size),
             skirt: num(params, "skirt_m").unwrap_or(0.0),
+            apron: num(params, "apron_m").unwrap_or(0.0),
         };
         let shapes = rows(params, "niches_m", 4)?;
         let heights = floats(params, "figures_m")?;
@@ -394,7 +485,7 @@ pub fn cliff_niches(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     xs.dedup_by(|a, b| (*a - *b).abs() < 1e-3);
     let foot = |x: f32| match cliff.niche_at(x) {
         Some(n) => n.top(x),
-        None => -mass.skirt,
+        None => mass.foot(),
     };
     let face_b = m.part(CONGLOMERATE);
     mass.draw_face(face_b, &xs, &foot, &to);
@@ -427,6 +518,7 @@ pub fn cliff_niches(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     }
     // Colliders: the cliff's mass in steps, set back behind any niche it crosses, and the
     // rock over each niche's arch.
+    mass.apron_colliders(&mut m, &to);
     let n_steps = (mass.size.x / COLLIDER_STEP_M).ceil() as usize;
     for i in 0..n_steps {
         let x0 = -half + mass.size.x * i as f32 / n_steps as f32;
@@ -634,6 +726,7 @@ impl Crag {
         let mass = Mass {
             size: Vec3::from(size),
             skirt: num(params, "skirt_m").unwrap_or(0.0),
+            apron: num(params, "apron_m").unwrap_or(0.0),
         };
         let shapes = rows(params, "heads_m", 5)?;
         let carved = floats(params, "carved")?;
@@ -706,7 +799,8 @@ pub fn summit_heads(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         .map(|i| (-half + step * i as f32).min(half))
         .collect();
     let b = m.part(GRANITE);
-    mass.draw_face(b, &xs, &|_| -mass.skirt, &to);
+    let foot = mass.foot();
+    mass.draw_face(b, &xs, &|_| foot, &to);
     for h in crag.heads.iter().filter(|h| h.carved > 0.0) {
         head(&mut m, h, lod, &to);
     }
@@ -729,6 +823,7 @@ pub fn summit_heads(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             &to,
         );
     }
+    mass.apron_colliders(&mut m, &to);
     let n_steps = (mass.size.x / COLLIDER_STEP_M).ceil() as usize;
     for i in 0..n_steps {
         let x0 = -half + mass.size.x * i as f32 / n_steps as f32;

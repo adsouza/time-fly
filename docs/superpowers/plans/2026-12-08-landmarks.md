@@ -464,7 +464,7 @@ Each task lists the tooling it adds. Scene groups are built together.
 | 14 | 8, 9 | Golden Gate, Tower Bridge | truss and bascule parts |
 | 15 | 10 | Panama Canal and Gatun Lake | locks in flights, a dam-made lake |
 | 16 | 11, 12 | Abu Simbel, Easter Island moai | rock-cut temples whose model carries its own hill on a pad (the `cut` ground kind waits for Task 17's faces), a moved stage (State::Moved: nothing drawn or captioned at the old site from 1964; the new hill from 1968); ahu with wings, standing, toppled, tsunami-scattered and re-erected stages (generated) |
-| 17 | 13, 35 | Bamiyan Buddhas, Mount Rushmore | carvings whose model carries its own cliff or crag (`cliff_niches` on a pad, `summit_heads` on fixed ground with a skirt down to the drawn ground), destroyed stage, construction stages head by head |
+| 17 | 13, 35 | Bamiyan Buddhas, Mount Rushmore | carvings whose model carries its own cliff or crag (`cliff_niches` on a pad, `summit_heads` on fixed ground with a skirt sloping out as an apron down to the drawn ground), destroyed stage, construction stages head by head |
 | 18 | 14, 15 | Sydney Harbour Bridge, Opera House | steel arch, shell parts |
 | 19 | 16, 18 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
 | 20 | 17 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |

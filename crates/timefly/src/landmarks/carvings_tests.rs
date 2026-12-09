@@ -169,3 +169,32 @@ fn bad_parameters_build_nothing() {
         assert!(summit_heads(&q, Lod::Full).is_none(), "{key}");
     }
 }
+
+#[test]
+fn rushmore_s_crag_sits_on_a_sloping_apron_down_to_the_drawn_ground() {
+    let p = stage("mount-rushmore", 1941);
+    let crag = Crag::from_params(&p).unwrap();
+    let mass = crag.mass;
+    assert!(mass.apron > 0.0 && mass.skirt > 0.0);
+    let m = summit_heads(&p, Lod::Mid).unwrap();
+    within_footprint("mount-rushmore", &m);
+    let pts: Vec<Vec3> = m.triangles().flatten().collect();
+    // The apron's foot reaches out past the crag's ends at the skirt's depth.
+    let out = mass.size.x / 2.0 + mass.apron;
+    assert!(
+        pts.iter()
+            .any(|q| (q.x.abs() - out).abs() < 0.5 && (q.y + mass.skirt).abs() < 0.5)
+    );
+    // No sheer wall: nothing below the base within the crag's own outline but the footings
+    // of the face.
+    let half = mass.size.x / 2.0;
+    assert!(!pts.iter().any(|q| q.x.abs() < half - 1.0
+        && q.z * crag.facing < -1.0
+        && q.z * crag.facing > -mass.size.z + 1.0
+        && q.y < -1.0));
+    // Halfway down the apron's slope in front of the face, the fly meets a collider under
+    // the surface but not far above it.
+    let z = mass.apron / 2.0 * crag.facing;
+    assert!(hits(&m, Vec3::new(0.0, -mass.skirt * 0.6, z)));
+    assert!(!hits(&m, Vec3::new(0.0, -mass.skirt * 0.2, z)));
+}
