@@ -777,6 +777,12 @@ pub(super) fn paint_clearings(
         .flat_map(|l| {
             std::iter::once(landmark_clearing(l)).chain(l.precinct.map(|a| area_clearing(&a)))
         })
+        .chain(
+            tiles
+                .source
+                .iter()
+                .flat_map(|s| s.works.open_areas().map(area_clearing)),
+        )
         .collect();
     let wandering = rects.len();
     // The Great Wall's verge near the camera: the ground its crops and houses keep off
