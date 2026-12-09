@@ -8911,9 +8911,8 @@
         "rect": [1658, 37]
       },
       "ground": {
-        "kind": "fixed",
-        "shoulder_m": 0.0,
-        "height_m": 87.0
+        "kind": "pad",
+        "shoulder_m": 20.0
       },
       "tier": 1,
       "kind": "surveyed",
@@ -8931,7 +8930,8 @@
             "height_m": 22.0,
             "crest_width_m": 7.9,
             "base_width_m": 19.6,
-            "sluices": [180, 2.0, 7.0, 4.0]
+            "sluices": [180, 2.0, 7.0, 4.0],
+            "footing_m": 30.0
           },
           "caption": "opened 1902",
           "top_m": 23.2,
@@ -8939,7 +8939,7 @@
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled)",
-            "Builder's estimates (to cite): the riverbed at 87 m (the 1933 reservoir's 121 m level and a 2 m freeboard, less 36 m), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
+            "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         },
         {
@@ -8955,7 +8955,8 @@
             "height_m": 27.0,
             "crest_width_m": 7.9,
             "base_width_m": 22.2,
-            "sluices": [180, 2.0, 7.0, 4.0]
+            "sluices": [180, 2.0, 7.0, 4.0],
+            "footing_m": 30.0
           },
           "caption": "raised 1912",
           "top_m": 28.2,
@@ -8963,7 +8964,7 @@
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled)",
-            "Builder's estimates (to cite): the riverbed at 87 m (the 1933 reservoir's 121 m level and a 2 m freeboard, less 36 m), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
+            "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         },
         {
@@ -8979,7 +8980,8 @@
             "height_m": 36.0,
             "crest_width_m": 7.9,
             "base_width_m": 27.0,
-            "sluices": [180, 2.0, 7.0, 4.0]
+            "sluices": [180, 2.0, 7.0, 4.0],
+            "footing_m": 30.0
           },
           "caption": "raised again 1933",
           "top_m": 37.2,
@@ -8987,7 +8989,7 @@
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled)",
-            "Builder's estimates (to cite): the riverbed at 87 m (the 1933 reservoir's 121 m level and a 2 m freeboard, less 36 m), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
+            "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         }
       ]

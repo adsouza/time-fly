@@ -50,6 +50,8 @@ struct Dam {
     height: f32,
     width: f32,
     style: Style,
+    /// How far (m) the faces reach plumb below the riverbed.
+    footing: f32,
 }
 
 impl Dam {
@@ -65,6 +67,7 @@ impl Dam {
             .collect::<Option<_>>()?;
         let height = num(params, "height_m")?;
         let width = num(params, "crest_width_m")?;
+        let footing = num(params, "footing_m").unwrap_or(0.0);
         let style = match text(params, "style")? {
             "embankment" => {
                 let [up, down] = pair(params, "slopes")?;
@@ -81,6 +84,8 @@ impl Dam {
             && crest.windows(2).all(|w| (w[1] - w[0]).length() > 1.0)
             && height > 0.0
             && width > 0.0
+            && footing.is_finite()
+            && footing >= 0.0
             && match style {
                 Style::Embankment { up, down } => up > 0.0 && down > 0.0,
                 Style::Masonry { base, sluices } => {
@@ -94,6 +99,7 @@ impl Dam {
             height,
             width,
             style,
+            footing,
         })
     }
 
@@ -166,7 +172,8 @@ fn strip(
 
 /// A dam: `crest_m` (`[x, z]` points), `height_m` (the crest over the riverbed),
 /// `crest_width_m`, and `style`: `embankment` with `slopes` (`[upstream, downstream]` run per
-/// rise) or `masonry` with `base_width_m` and `sluices` (`[count, width, height, sill]`).
+/// rise) or `masonry` with `base_width_m` and `sluices` (`[count, width, height, sill]`);
+/// `footing_m` (default 0) carries the faces plumb below the riverbed.
 pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let d = Dam::from_params(params)?;
     let frames = d.frames();
@@ -206,6 +213,28 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 sluice_gates(&mut m, &d, &frames, sluices);
             }
         }
+    }
+    // The footing: the faces carried plumb below the riverbed, so a dam standing on ground
+    // above a drawn channel still closes it.
+    if d.footing > 0.0 {
+        let (upstream, downstream) = match d.style {
+            Style::Embankment { .. } => (RIP_RAP, ROCKFILL),
+            Style::Masonry { .. } => (ASHLAR, ASHLAR),
+        };
+        strip(
+            m.part(upstream),
+            &frames,
+            (up0, 0.0),
+            (up0, -d.footing),
+            1.0,
+        );
+        strip(
+            m.part(downstream),
+            &frames,
+            (-down0, 0.0),
+            (-down0, -d.footing),
+            -1.0,
+        );
     }
     // Close the ends (the valley's walls usually bury them).
     let ends = [

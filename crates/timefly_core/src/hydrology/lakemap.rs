@@ -359,6 +359,12 @@ pub(crate) mod reservoir_shores {
         })
     }
 
+    /// Whether any box holds the point: a cheap test before a search for the lake.
+    pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all().iter().any(|(_, h)| h.holds(lat, lon))
+    }
+
     /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
     /// stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with the
     /// box's weight: 0 on its edge, 1 from the harbours' blend inside it on.

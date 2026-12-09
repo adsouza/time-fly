@@ -64,9 +64,12 @@ fn the_low_dam_rises_with_its_raisings_and_shows_its_sluices_close_up() {
         .map(|&y| Dam::from_params(&stage("aswan-low-dam", y)).unwrap().height)
         .collect();
     assert_eq!(heights, [22.0, 27.0, 36.0]);
-    let base = entry("aswan-low-dam").ground.height_m.unwrap();
-    assert!((base + 36.0 - 123.0).abs() < 0.5);
+    // On a pad at the drawn ground, its faces carried 30 m down to close the drawn river.
+    let ground = &entry("aswan-low-dam").ground;
+    assert_eq!(ground.kind, timefly_core::landmarks::table::GroundKind::Pad);
     let p = stage("aswan-low-dam", 1933);
+    let (lo, _) = bounds(&dam(&p, Lod::Far).unwrap());
+    assert!((lo.y + 30.0).abs() < 0.01, "{lo}");
     let full = dam(&p, Lod::Full).unwrap();
     let mid = dam(&p, Lod::Mid).unwrap();
     let tris = |m: &Model| m.triangles().count();
@@ -140,5 +143,8 @@ fn bad_parameters_make_no_dam() {
     }));
     assert!(with(&|p| {
         p.insert("crest_m".into(), json!([[0.0, 0.0]]));
+    }));
+    assert!(with(&|p| {
+        p.insert("footing_m".into(), json!(-1.0));
     }));
 }
