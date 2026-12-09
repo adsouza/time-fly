@@ -17,10 +17,13 @@
 //! and its model is told the drawn ground's height at the two ends of its footprint
 //! (`approach_end_m`), so its approaches run down to the streets.
 
+pub mod abbey;
 pub mod arches;
 pub mod bascules;
 pub mod bridges;
 pub mod carvings;
+pub mod causeways;
+pub mod lattice;
 pub mod locks;
 pub mod moai;
 pub mod models;
