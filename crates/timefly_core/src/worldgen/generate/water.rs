@@ -14,8 +14,9 @@
 //!         lake = that lake's tap (the highest such, shore_steps 0); else, if one's reach lies
 //!         LAKE_EDGE_TEXELS texels farther, h1 = max(h1, L + BANK_FREEBOARD_M) (the dam:
 //!         a lake's water never ends over lower ground)
-//! shore (reservoir_water, reservoir_shore_m; past every reach, a reservoir's shore box over
-//!         surveyed water gives lake = the nearby lake at its level; then, with a lake, the
+//! shore (reservoir_water, reservoir_shore_m; a reservoir's shore box over surveyed water
+//!         gives lake = the nearby lake at its level, unless a higher lake's tap is there;
+//!         then, with a lake, the
 //!         box's survey raises its land over L and sinks its water under it, by the box weight)
 //! rt    = rivers[field].texel(dir, h1, texel_m); h = rt.h_m   (the stored height)
 //! candidates (level, river texel):
@@ -102,8 +103,9 @@ pub(super) fn reservoir_shore_m(dir: RenderDir, h0: f64, h1: f64, lake: &LakeTap
     h1 + weight * (surveyed - h1)
 }
 
-/// A reservoir lake's tap at a texel no lake reaches, or on a lake's dam, where one of the
-/// reservoir's shore boxes holds surveyed water (box weight over a half): the nearest lake
+/// A reservoir lake's tap where one of the reservoir's shore boxes holds surveyed water (box
+/// weight over a half), for a texel no lake reaches, on a lake's dam, or under a lower lake's
+/// tap (the caller keeps the higher): the nearest lake
 /// within [`RESERVOIR_WATER_REACH_SPACINGS`] lattice spacings whose level matches the box's
 /// reservoir (ties: the lower index), with no shore distance. The lattice's footprint can end
 /// kilometres short of the real shore: Lake Nasser stopped 2 to 3 km behind the High Dam, and
