@@ -491,7 +491,7 @@ No build or capture ran during either; swap 3.4 GB before and after, 7 GB free d
 
 | | 64bb871 (before #311) | 0a68ac7 (#311) |
 |---|---|---|
-| Hop memory, worst (gate +64 MiB) | **+278.0 MiB** (Mt Fuji hop 1; 3 of 12 over) | +51.6 MiB (Andes hop 2); Mt Fuji hop 1 +50 |
+| Hop memory, worst (gate +64 MiB) | **+278.0 MiB** (Mt Fuji hop 1; 5 of 12 over) | +51.6 MiB (Andes hop 2); Mt Fuji hop 1 +50 |
 | Memory cycles (gate +10%) | +3.0% | +1.2% |
 | Swap worst frame (gate 100 ms) | 45.3 ms (Indus dive) | 79.8 ms (Indus dive) |
 | First Andes dive, worst frame | 42.3 ms | 45.5 ms |
