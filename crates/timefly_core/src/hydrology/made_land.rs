@@ -1,0 +1,173 @@
+//! Made land: ground a city filled out of its harbour, water before the year it was made
+//! (2026-12-09, the owner: the shore of New York harbour was today's at every stop).
+//!
+//! **Why.** The survey's shore ([`coastmask`](super::coastmask), OpenStreetMap's inside the
+//! harbour boxes) is today's. Lower Manhattan's East River shore ran along Pearl Street until
+//! the waterfront moved out to Water Street (1730), Front Street (1780) and South Street (1800);
+//! its Hudson shore along Greenwich Street, with Battery Park City (finished 1976) and the
+//! Battery (from 1855) still river. Drawn with today's shore, 1526 and 1776 stood on a
+//! waterfront up to 400 m too far out.
+//!
+//! **The rule.** `data/hydrology/made_land.json` holds, per piece of made land, the year it was
+//! made (`made_ce`, when the fill reached its outer edge) and its outline (`ring`, `[lat, lon]`
+//! degrees, its seaward side drawn out past today's shore). Before `made_ce` the outline is
+//! water: the survey's land function there is no more than minus the distance to its edge
+//! ([`unmade_m`]), so the drawn shore runs along the outline's landward side. A region floods
+//! the survey's water over the made ground as it floods any channel the DEM reads as ground.
+//! Pieces may nest (Water Street's inside Front Street's); each counts on its own.
+//!
+//! The outlines are traced by hand from the sources each names.
+
+use std::sync::OnceLock;
+
+use serde::Deserialize;
+
+/// The shipped made land's JSON.
+pub const MADE_LAND_JSON: &str = include_str!("../../../../data/hydrology/made_land.json");
+
+const METRES_PER_DEG: f64 = 111_195.0;
+
+/// One piece of made land.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Piece {
+    pub id: String,
+    pub name: String,
+    /// The year (CE) the fill reached the outline's seaward edge; water before it.
+    pub made_ce: i32,
+    pub source: String,
+    /// The outline, `[lat, lon]` degrees, not closed (the last point joins the first).
+    pub ring: Vec<[f64; 2]>,
+    /// `[west, south, east, north]` degrees, from the ring.
+    #[serde(skip)]
+    bbox: [f64; 4],
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Table {
+    #[allow(dead_code)]
+    comment: String,
+    pieces: Vec<Piece>,
+}
+
+impl Piece {
+    /// How far (m) `(lat, lon)` lies inside the outline, or `None` outside it.
+    pub fn inside_m(&self, lat: f64, lon: f64) -> Option<f64> {
+        let [w, s, e, n] = self.bbox;
+        if !((w..=e).contains(&lon) && (s..=n).contains(&lat)) {
+            return None;
+        }
+        // Local metres about the point: x east, y north.
+        let k = lat.to_radians().cos() * METRES_PER_DEG;
+        let at = |[a, b]: [f64; 2]| ((b - lon) * k, (a - lat) * METRES_PER_DEG);
+        let mut inside = false;
+        let mut nearest = f64::INFINITY;
+        let n = self.ring.len();
+        for i in 0..n {
+            let (x0, y0) = at(self.ring[i]);
+            let (x1, y1) = at(self.ring[(i + 1) % n]);
+            if (y0 > 0.0) != (y1 > 0.0) && x0 + (0.0 - y0) * (x1 - x0) / (y1 - y0) > 0.0 {
+                inside = !inside;
+            }
+            let (dx, dy) = (x1 - x0, y1 - y0);
+            let t = (-(x0 * dx + y0 * dy) / (dx * dx + dy * dy).max(f64::EPSILON)).clamp(0.0, 1.0);
+            nearest = nearest.min((x0 + dx * t).hypot(y0 + dy * t));
+        }
+        inside.then_some(nearest)
+    }
+
+    fn check(&mut self) -> Result<(), String> {
+        if self.ring.len() < 3 || self.source.trim().is_empty() || self.name.trim().is_empty() {
+            return Err(format!(
+                "{}: needs three points, a name and a source",
+                self.id
+            ));
+        }
+        if let Some(p) = self
+            .ring
+            .iter()
+            .find(|[lat, lon]| !(-90.0..=90.0).contains(lat) || !(-180.0..=180.0).contains(lon))
+        {
+            return Err(format!("{}: {p:?} is no [lat, lon]", self.id));
+        }
+        let lats = self.ring.iter().map(|p| p[0]);
+        let lons = self.ring.iter().map(|p| p[1]);
+        self.bbox = [
+            lons.clone().fold(f64::INFINITY, f64::min),
+            lats.clone().fold(f64::INFINITY, f64::min),
+            lons.fold(f64::NEG_INFINITY, f64::max),
+            lats.fold(f64::NEG_INFINITY, f64::max),
+        ];
+        Ok(())
+    }
+}
+
+/// Parses `{ "comment", "pieces": [{ "id", "name", "made_ce", "source", "ring" }] }`.
+pub fn parse(json: &str) -> Result<Vec<Piece>, String> {
+    let mut t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    for p in &mut t.pieces {
+        p.check()?;
+    }
+    let mut ids: Vec<&str> = t.pieces.iter().map(|p| p.id.as_str()).collect();
+    ids.sort_unstable();
+    if let Some(w) = ids.windows(2).find(|w| w[0] == w[1]) {
+        return Err(format!("{}: listed twice", w[0]));
+    }
+    Ok(t.pieces)
+}
+
+/// The shipped made land, parsed once. Its tests guarantee it parses.
+pub fn shipped() -> &'static [Piece] {
+    static PIECES: OnceLock<Vec<Piece>> = OnceLock::new();
+    PIECES.get_or_init(|| parse(MADE_LAND_JSON).expect("the shipped made land parses"))
+}
+
+/// How far (m) `(lat, lon)` lies inside made land not yet made in `year_ce` (the most over
+/// every such piece holding it), or `None` where none holds it.
+pub fn unmade_m(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64) -> Option<f64> {
+    pieces
+        .iter()
+        .filter(|p| f64::from(p.made_ce) > year_ce)
+        .filter_map(|p| p.inside_m(lat, lon))
+        .reduce(f64::max)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SQUARE: &str = r#"{"comment": "", "pieces": [
+        {"id": "a", "name": "A", "made_ce": 1800, "source": "s",
+         "ring": [[40.0, -74.0], [40.0, -73.99], [40.01, -73.99], [40.01, -74.0]]},
+        {"id": "b", "name": "B", "made_ce": 1900, "source": "s",
+         "ring": [[40.0, -74.0], [40.0, -73.995], [40.01, -73.995], [40.01, -74.0]]}
+    ]}"#;
+
+    #[test]
+    fn made_land_is_water_before_its_year_and_land_after() {
+        let p = parse(SQUARE).unwrap();
+        // 0.005° east of the west edge: about 426 m in from it, 426 m from the east edge.
+        let (lat, lon) = (40.005, -73.995);
+        let d = unmade_m(&p, lat, lon, 1700.0).expect("water in 1700");
+        assert!((d - 426.0).abs() < 5.0, "{d}");
+        // Inside B (made 1900) only on its edge here; well inside it nearer the west.
+        assert!(unmade_m(&p, lat, -73.998, 1850.0).is_some());
+        assert!(unmade_m(&p, lat, -73.992, 1850.0).is_none());
+        assert_eq!(unmade_m(&p, lat, lon, 1900.0), None);
+        assert_eq!(unmade_m(&p, 40.02, lon, 1700.0), None);
+    }
+
+    #[test]
+    fn a_bad_piece_is_refused() {
+        assert!(parse(r#"{"comment": "", "pieces": [{"id": "a", "name": "A", "made_ce": 1, "source": "", "ring": [[0,0],[0,1],[1,1]]}]}"#).is_err());
+        assert!(parse(r#"{"comment": "", "pieces": [{"id": "a", "name": "A", "made_ce": 1, "source": "s", "ring": [[0,0],[0,1]]}]}"#).is_err());
+        let twice = SQUARE.replace(r#""id": "b""#, r#""id": "a""#);
+        assert!(parse(&twice).unwrap_err().contains("twice"));
+    }
+
+    #[test]
+    fn the_shipped_made_land_parses() {
+        assert!(!shipped().is_empty());
+    }
+}
