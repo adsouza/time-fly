@@ -463,7 +463,7 @@ Each task lists the tooling it adds. Scene groups are built together.
 | 13 | 6, 19, 22, 26 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
 | 14 | 8, 9 | Golden Gate, Tower Bridge | truss and bascule parts |
 | 15 | 10 | Panama Canal and Gatun Lake | locks in flights, a dam-made lake |
-| 16 | 11, 12 | Abu Simbel, Easter Island moai | `cut` feature, a moved stage (on its new hill before Lake Nasser arrives in Task 20); ahu, standing, toppled and re-erected stages (scan or generated) |
+| 16 | 11, 12 | Abu Simbel, Easter Island moai | rock-cut temples whose model carries its own hill on a pad (the `cut` ground kind waits for Task 17's faces), a moved stage (State::Moved: nothing drawn or captioned at the old site from 1964; the new hill from 1968); ahu with wings, standing, toppled, tsunami-scattered and re-erected stages (generated) |
 | 17 | 13, 35 | Bamiyan Buddhas, Mount Rushmore | carvings in `cut` faces, destroyed stage, construction stages |
 | 18 | 14, 15 | Sydney Harbour Bridge, Opera House | steel arch, shell parts |
 | 19 | 16, 18 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |

@@ -31,6 +31,13 @@ pub fn stage_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
         .last()
 }
 
+/// The stage `entry` stands in at its own footprint at `age`: [`stage_at`], unless that stage is
+/// [`State::Moved`], when the structure stands at its new site's entry instead (Abu Simbel's
+/// temples, raised onto their new hill in 1968) and nothing is left here to draw or caption.
+pub fn standing_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
+    stage_at(entry, age).filter(|s| s.state != State::Moved)
+}
+
 /// One landmark resolved for a region and age.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Placed {
@@ -82,7 +89,7 @@ pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
     let half_region = REGION_SIZE_M / 2.0;
     let mut out = Vec::new();
     for entry in &table.entries {
-        let Some(stage) = stage_at(entry, spec.snapshot) else {
+        let Some(stage) = standing_at(entry, spec.snapshot) else {
             continue;
         };
         let [lat, lon] = entry.anchor;
@@ -217,7 +224,7 @@ pub fn near_in(table: &'static Table, geo: GeoDir, age: YearsBp) -> Vec<Near> {
         .iter()
         .filter(|entry| entry.part_of.is_none())
         .filter_map(|entry| {
-            let stage = stage_at(entry, age)?;
+            let stage = standing_at(entry, age)?;
             let index = entry.stages.iter().position(|s| std::ptr::eq(s, stage))?;
             let distance_m = footprint_distance_m(entry, geo);
             (distance_m <= caption_radius_m(entry, stage)).then(|| {

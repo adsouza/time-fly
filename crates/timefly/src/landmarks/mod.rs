@@ -19,10 +19,12 @@
 
 pub mod bascules;
 pub mod bridges;
+pub mod moai;
 pub mod models;
 pub mod parts;
 pub mod statues;
 pub mod stones;
+pub mod temples;
 pub mod towers;
 pub mod wall_scene;
 pub mod walls;
