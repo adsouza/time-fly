@@ -157,7 +157,7 @@ fn tiles_fill_nearest_first_and_report_once() {
     assert!(full > 0 && block > 0 && full + block < 2 * buildings);
     assert_eq!(count::<SettlementBuilding>(&mut app), full + block);
     assert!(colliders > buildings, "no courtyard houses: {colliders}");
-    assert_eq!(app.world().resource::<BoxObstacles>().0.len(), colliders);
+    assert_eq!(app.world().resource::<BoxObstacles>().len(), colliders);
     // Settled: more frames change nothing and report nothing more.
     for _ in 0..3 {
         app.update();
@@ -354,7 +354,7 @@ fn leaving_the_region_despawns_every_building() {
     app.update();
     assert_eq!(count::<SettlementBuilding>(&mut app), 0);
     assert_eq!(count::<SettlementTileEntity>(&mut app), 0);
-    assert!(app.world().resource::<BoxObstacles>().0.is_empty());
+    assert!(app.world().resource::<BoxObstacles>().is_empty());
     assert_eq!(app.world().resource::<SettlementTiles>().shown().count(), 0);
 }
 

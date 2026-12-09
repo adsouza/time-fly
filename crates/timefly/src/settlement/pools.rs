@@ -293,6 +293,7 @@ pub(super) fn install_settlement_tiles(
             ShownTile {
                 kite_roofs,
                 pens,
+                obstacles: layout_obstacles(&layout.buildings),
                 layout: Arc::new(layout),
                 field: Arc::new(field),
                 entity,
@@ -305,18 +306,19 @@ pub(super) fn install_settlement_tiles(
     }
     tiles.ready = kept;
     if tiles.dirty || (tiles.shown.is_empty() && !boxes.0.is_empty()) {
-        let list: Vec<Obstacle> = tiles
-            .shown
-            .values()
-            .flat_map(|t| {
-                t.layout
-                    .buildings
-                    .iter()
-                    .flat_map(PlacedBuilding::obstacles)
-            })
-            .collect();
-        boxes.0 = Arc::new(list);
+        // One chunk per tile, made once at its install: a change copies the chunks' pointers,
+        // never every building's boxes (a dense region rebuilt a list of ~100,000 boxes, about
+        // 10 MB, at every install, and macOS kept each freed list's pages dirty; M5 Task 22).
+        boxes.0 = Arc::new(tiles.shown.values().map(|t| t.obstacles.clone()).collect());
     }
+}
+
+/// A tile's colliders, allocated once at exactly their count.
+fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
+    buildings
+        .iter()
+        .flat_map(PlacedBuilding::obstacles)
+        .collect()
 }
 
 /// The distance (m) within which the `cap` nearest of `distances` lie: the cap'th smallest, or
@@ -338,6 +340,11 @@ pub(super) struct CapState {
     tiles: usize,
     /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
     pending: bool,
+    /// Scratch lists kept between frames: the buildings' distances in each tier's band and the
+    /// spawns wanted.
+    full_d: Vec<f32>,
+    block_d: Vec<f32>,
+    spawns: Vec<(f32, SettlementTileKey, usize, bool)>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
 }
@@ -380,8 +387,11 @@ pub(super) fn apply_caps(
     };
     let full_reach = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
     let near_block = BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0;
-    let mut full_d = Vec::new();
-    let mut block_d = Vec::new();
+    // The scratch lists live in the state, so a frame reuses the last one's memory (M5 Task 22).
+    let mut full_d = std::mem::take(&mut state.full_d);
+    let mut block_d = std::mem::take(&mut state.block_d);
+    full_d.clear();
+    block_d.clear();
     for t in tiles.shown.values() {
         for b in &t.layout.buildings {
             let d = far(b);
@@ -419,7 +429,8 @@ pub(super) fn apply_caps(
     ];
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
     let tiles = tiles.bypass_change_detection();
-    let mut spawns: Vec<(f32, SettlementTileKey, usize, bool)> = Vec::new();
+    let mut spawns = std::mem::take(&mut state.spawns);
+    spawns.clear();
     for (key, t) in tiles.shown.iter_mut() {
         for (k, b) in t.layout.buildings.iter().enumerate() {
             let d = far(b);
@@ -457,7 +468,7 @@ pub(super) fn apply_caps(
     spawns.sort_by(|a, b| a.0.total_cmp(&b.0));
     state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
     spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
-    for (_, key, k, block) in spawns {
+    for &(_, key, k, block) in &spawns {
         let Some(t) = tiles.shown.get_mut(&key) else {
             continue;
         };
@@ -488,4 +499,7 @@ pub(super) fn apply_caps(
             }
         }
     }
+    state.full_d = full_d;
+    state.block_d = block_d;
+    state.spawns = spawns;
 }

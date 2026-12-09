@@ -7,7 +7,7 @@
 > order, and how each step is checked. Where the two disagree, the owner rulings in the scope
 > doc win and this file is corrected.
 
-**Goal:** stand all 127 ranked landmarks in the region's close-up detail at the stops where
+**Goal:** stand all 131 ranked landmarks in the region's close-up detail at the stops where
 they stood, in the stage they were in, on ground graded or cut for them, with their water
 (reservoirs, canals, moats, reclaimed land), collision, captions and a far tier visible from
 region heights.
@@ -15,8 +15,8 @@ region heights.
 **Order:** landmarks start now, in rank order, after the shared tooling. The first chosen street
 site (scope doc, "From airports to M6") is a separate track and is not blocked by this plan.
 A landmark that a later chosen site contains keeps its ID and dated stages, and the site's
-layout places it (scope doc Part 2). Canals for the period (§2.5) follow the 127 as Phase F,
-reusing the canal tooling built for ranks 4, 10 and 24. Trains (owner, 2026-12-07) come after
+layout places it (scope doc Part 2). Canals for the period (§2.5) follow the 131 as Phase F,
+reusing the canal tooling built for ranks 4, 10 and 25. Trains (owner, 2026-12-07) come after
 this plan.
 
 ## Entry and baseline
@@ -57,8 +57,8 @@ On main as of 2026-12-08 (`1365304`):
 
 From the scope doc, spec and project rulings:
 
-- All 127 entries and all three tiers are in scope, built in the 2026-12-07 rank order
-  (Codex PR #213), with scene groups built together (Aswan with Abu Simbel).
+- All 131 entries and all three tiers are in scope, built in the 2026-12-07 rank order
+  (Codex PR #213, with the owner's moves of 2026-12-08 and four additions on 2026-12-09), with scene groups built together (Aswan with Abu Simbel).
 - Recent stops are 1526, 1776, 1929, 1991 and Present. No new stops without the owner's
   explicit OK. Stages between stops keep their dates. A structure shows under construction
   only where the record supports that stage. Calendar years for construction and destruction.
@@ -67,7 +67,7 @@ From the scope doc, spec and project rulings:
 - Every GRanD reservoir over about 100 km² appears from its filling date. Listed dams are
   modelled; the others get simple walls. Lake Volta and Kariba hold water by 1991; Three Gorges
   first impounds at Present.
-- The Battery Park City landfill is part of the WTC entry (rank 22).
+- The Battery Park City landfill is part of the WTC entry (rank 23).
 - Venice is a chosen-site candidate (PR 240); its canals come with the site, not this plan.
 - Canals: navigation table, irrigation from HYDE irrigated land, city canals by chosen sites
   (§2.5). Grand Canal stages 486 BCE, 605–610 CE, 1293.
@@ -87,16 +87,16 @@ owner answered all three on 2026-12-08.
 
 | ID | Question | Recommended | Ruling |
 |---|---|---|---|
-| L1 | Close-up detail | Tiered by rank: ranks 1–41 detailed close up (columns, windows, carved figures, worn stone); ranks 42–127 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08); widened by the owner the same day: ranks 42–79 (through the Arc de Triomphe) and 92–99 (through Notre-Dame) are detailed too |
-| L2 | Can the fly go inside? | Open-air spaces only: arenas, courtyards, arches, under bridges, through lattices. Roofed buildings are solid | **Add a few great interiors** (2026-12-08): open-air spaces as recommended, plus the insides of a few domed buildings such as the Pantheon, Hagia Sophia and St. Peter's, entered through doors, built after all 127 stand (Phase G) |
+| L1 | Close-up detail | Tiered by rank: ranks 1–44 detailed close up (columns, windows, carved figures, worn stone); ranks 45–131 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08); widened by the owner the same day: ranks 45–83 (through the Arc de Triomphe) and 96–103 (through Notre-Dame) are detailed too (ranks as renumbered 2026-12-09) |
+| L2 | Can the fly go inside? | Open-air spaces only: arenas, courtyards, arches, under bridges, through lattices. Roofed buildings are solid | **Add a few great interiors** (2026-12-08): open-air spaces as recommended, plus the insides of a few domed buildings such as the Pantheon, Hagia Sophia and St. Peter's, entered through doors, built after all 131 stand (Phase G) |
 | L3 | Caption wording | Name and the stage shown, for example "Great Pyramid of Khufu · built around 2560 BCE", "Parthenon · in ruins since 1687" | Recommended option (2026-12-08) |
 
 **L1 detail.** Every landmark is true size, cited, in the right stage, with collision and a far
-tier. The tiers differ only in close-up parts: a detailed landmark (ranks 1–41, 42–79 and
-92–99) gets its secondary parts (colonnades, statues, windows, cable fans, carved relief) and
-surface wear; the rest (80–91 and 100–127) get the massing and the parts that read from 200 m.
+tier. The tiers differ only in close-up parts: a detailed landmark (ranks 1–44, 45–83 and
+96–103) gets its secondary parts (colonnades, statues, windows, cable fans, carved relief) and
+surface wear; the rest (84–95 and 104–131) get the massing and the parts that read from 200 m.
 The owner widened the detailed set on 2026-12-08: P1 is built first, then P2 through the Arc de
-Triomphe (79), then P3 through Notre-Dame (99), each in rank order. Any landmark can be upgraded later without rework,
+Triomphe (83), then P3 through Notre-Dame (103), each in rank order. Any landmark can be upgraded later without rework,
 because the parts come from the same kit.
 
 **L2 detail.** Until Phase G, every roofed building is solid and its doors are drawn shut.
@@ -114,7 +114,7 @@ style.
 Recorded here so the work doesn't stop on them. Each is reversible.
 
 - **B1. One table, many files.** `data/landmarks/landmarks.json` holds one entry per landmark
-  (127 ranks, more entries where a rank covers a group: Giza's three pyramids, Sydney's two).
+  (131 ranks, more entries where a rank covers a group: Giza's three pyramids, Sydney's two).
   Outlines and paths live in `data/landmarks/outlines/<id>.geojson` (WGS84, simplified to 1 m
   for buildings and 20 m for long lines) with `source`, `licence` and `kind`
   (surveyed or schematic) per feature. OSM-derived geometry goes in the separate ODbL asset
@@ -199,7 +199,9 @@ Rules, enforced by `landmark_table_validates`:
   ground (Bamiyan's niches are a `destroyed` stage with a `niche` model).
 - Every stage cites at least one source. Every number in `params` is either cited or derived
   in a comment from cited numbers.
-- IDs are unique and stable; ranks 1–127 are each covered exactly once.
+- IDs are unique and stable; ranks 1–131 are each covered exactly once.
+  *(2026-12-09: the catalog grew from 127 to 131. `landmarks.json`, the `1..=127` range check and
+  the L1 tier lines in `table.rs` still use the old numbers; Task 19b moves them to the new ones.)*
 - A stage's footprint lies inside the entry's footprint.
 - No stage starts before 12 ka (positions stay in modern coordinates).
 
@@ -329,9 +331,9 @@ landmarks on.
 |---|---|---|
 | 0. Groundwork | 0 | Plan, rulings and testing docs merged |
 | A. Shared tooling with Giza | 1–9 | Giza (ranks 1–2) passes every stop in both directions on the Mac |
-| B. P1 (ranks 3–41) | 10–27 | The scope doc's "Recent stops to verify" table passes |
-| C. P2 (ranks 42–91) | 28–37 | All P2 scene groups pass their stop pairs |
-| D. P3 (ranks 92–127) | 38–43 | All 127 ranks in the table and drawn |
+| B. P1 (ranks 3–44) | 10–27 | The scope doc's "Recent stops to verify" table passes |
+| C. P2 (ranks 45–95) | 28–37 | All P2 scene groups pass their stop pairs |
+| D. P3 (ranks 96–131) | 38–43 | All 131 ranks in the table and drawn |
 | E. Verification | 44 | Benches, captures and the owner's playtest list |
 | F. Canals for the period | 45–47 | §2.5 acceptance |
 | G. Great interiors (L2) | 48–50 | Fly in through each door, round the interior and out, at every stop in the building's life |
@@ -451,7 +453,7 @@ Giza is the end-to-end proof: three pyramids with a casing stage, the Sphinx's s
 - [ ] Mac renders at 5 ka, 26 CE, 1026, 1526, 1776, 1929 and Present, both directions.
 - [ ] Region prep at Giza within 5% of the baseline.
 
-### Phase B: P1, ranks 3–41
+### Phase B: P1, ranks 3–44
 
 Each task lists the tooling it adds. Scene groups are built together.
 
@@ -460,50 +462,51 @@ Each task lists the tooling it adds. Scene groups are built together.
 | 10 | 3 | Great Wall | line landmarks streamed in ODbL tiles (railway pattern), dynasty sections, ribbon far tier |
 | 11 | 4 | Grand Canal | canals: still water per pound, locks, banks, dated stages |
 | 12 | 5, 7 | Stonehenge, Nazca lines | `line` paint feature, standing stones with fallen and re-erected stages |
-| 13 | 6, 19, 22, 26 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
+| 13 | 6, 20, 23, 27 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
 | 14 | 8, 9 | Golden Gate, Tower Bridge | truss and bascule parts |
 | 15 | 10 | Panama Canal and Gatun Lake | locks in flights, a dam-made lake |
 | 16 | 11, 12 | Abu Simbel, Easter Island moai | rock-cut temples whose model carries its own hill on a pad (the `cut` ground kind waits for Task 17's faces), a moved stage (State::Moved: nothing drawn or captioned at the old site from 1964; the new hill from 1968); ahu with wings, standing, toppled, tsunami-scattered and re-erected stages (generated) |
 | 17 | 13 | Bamiyan Buddhas | carvings whose model carries its own cliff (`cliff_niches` on a pad), figures faced, faceless and destroyed |
-| 17b | 35 | Mount Rushmore | `summit_heads` on fixed ground: rounded granite knobs and spires (smooth union over a broad hill), the main knob cut into a leaning escarpment with grid rows following its edges, heads in relief shaded by their own hollows so they read backlit, a talus fan; construction stages head by head |
+| 17b | 36 | Mount Rushmore | `summit_heads` on fixed ground: rounded granite knobs and spires (smooth union over a broad hill), the main knob cut into a leaning escarpment with grid rows following its edges, heads in relief shaded by their own hollows so they read backlit, a talus fan; construction stages head by head |
 | 18 | 14, 15 | Sydney Harbour Bridge, Opera House | `arch_bridge` (two-hinged truss arch on fixed ground, granite pylons pierced for the outer lanes, approach spans on piers; stages: approaches and pylon bases, half-arches on tie-backs with creeper cranes, arch closed before the deck, opened, tram tracks paved); `shell_house` (podium from the mapped outline, shells as pairs of spherical triangles of radius 75.2 m through each pedestal and ridge, glass or louvre mouths; stages: Fort Macquarie, the tram depot, podium, shells rising, glazing) |
-| 19 | 16, 18 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
-| 20 | 17 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |
+| 19 | 16, 19 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
+| 19b | 17 | Central Park | park ground in the New York scene (Task 13): lawns and meadows kept open, woods, the Reservoir, the Lake and Harlem Meer as dated water, the street grid's edge at 59th and 110th Street; caption "Central Park · laid out 1858"; nothing at stops before 1858 |
+| 20 | 18 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |
 | 21 | — | Every GRanD reservoir over about 100 km² | worldwide reservoir table, generated walls, B9 checks |
-| 22 | 20, 21, 23, 24 | Taj Mahal, Angkor Wat, Hoover Dam and Lake Mead, Suez Canal | Mughal parts, moats, arch dam, sea-level canal |
-| 23 | 25, 27, 30 | Machu Picchu, Colosseum, St. Peter's | `terraces`, open arena (L2), domes and colonnades dated separately |
-| 24 | 28, 29, 31 | Sagrada Família, Teotihuacán, Three Gorges | construction stages, Present-only reservoir |
-| 25 | 32, 33, 34 | Bagan, Forbidden City, Sigiriya | instanced temple fields, palace courtyards, rock summit |
-| 26 | 36, 37, 38 | Daisen Kofun, Versailles, Chichén Itzá | keyhole mound with moats, formal gardens and canals, stepped pyramid |
-| 27 | 39, 40, 41 | Christ the Redeemer, Hagia Sophia, Leshan Giant Buddha; **checkpoint B** | statue on a summit, domes (interior in Phase G), a cliff carving in a `cut` face |
+| 22 | 21, 22, 24, 25 | Taj Mahal, Angkor Wat, Hoover Dam and Lake Mead, Suez Canal | Mughal parts, moats, arch dam, sea-level canal |
+| 23 | 26, 28, 31 | Machu Picchu, Colosseum, St. Peter's | `terraces`, open arena (L2), domes and colonnades dated separately |
+| 24 | 29, 30, 32 | Sagrada Família, Teotihuacán, Three Gorges | construction stages, Present-only reservoir |
+| 25 | 33, 34, 35 | Bagan, Forbidden City, Sigiriya | instanced temple fields, palace courtyards, rock summit |
+| 26 | 37, 38, 39, 40 | Daisen Kofun, Agra Fort, Versailles, Chichén Itzá | keyhole mound with moats, red sandstone fort walls with marble palaces (Task 22's Mughal parts), formal gardens and canals, stepped pyramid |
+| 27 | 41, 42, 43, 44 | Christ the Redeemer, Hagia Sophia, Leshan Giant Buddha, St Paul's Cathedral; **checkpoint B** | statue on a summit, domes (interior in Phase G), a cliff carving in a `cut` face, Wren's dome in the London scene (Task 14) with Old St Paul's at earlier stops |
 
 Checkpoint B flies the scope doc's "Recent stops to verify" table forward and backward.
 
-### Phase C: P2, ranks 42–91
+### Phase C: P2, ranks 45–95
 
 | Task | Ranks | Adds |
 |---|---|---|
-| 28 | 42, 43, 44, 45, 46 | Meroë, Potala Palace (ridge-fitted complex), Göbekli Tepe, Parthenon (1687), Monks Mound |
-| 29 | 47, 48, 49, 50 | Round City of Baghdad, Hadrian's Wall (line), Burj Khalifa, Mecca |
-| 30 | 51, 52, 53, 54, 55 | Lalibela (`cut`), Kremlin and St. Basil's, Temple of Heaven, Alhambra, Himeji |
-| 31 | 56, 57, 58, 59, 60 | Tikal, Cholula, Djoser, Great Zimbabwe, Atacama Giant |
-| 32 | 61, 62, 63, 64, 65 | Shwedagon, Petra, Serpent Mound, Ur, Pont du Gard (aqueduct tiers) |
-| 33 | 66, 67, 68, 69, 80 | Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
-| 34 | 70, 71, 72, 73, 74 | Karnak, Borobudur, Banaue terraces (with the farmland layer), Brasília, Fort Bourtange |
-| 35 | 75, 76, 77, 78, 79 | Arecibo (collapse stage), National Mall, Kansai (airport island), Mir, Arc de Triomphe |
-| 36 | 81, 82, 83, 91 | Bingham, Westminster, Garzweiler (`pit`), The World |
-| 37 | 84–90 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
+| 28 | 45, 46, 47, 48, 49 | Meroë, Potala Palace (ridge-fitted complex), Göbekli Tepe, Parthenon (1687), Monks Mound |
+| 29 | 50, 51, 52, 53 | Round City of Baghdad, Hadrian's Wall (line), Burj Khalifa, Mecca |
+| 30 | 54, 55, 56, 57, 58 | Lalibela (`cut`), Kremlin and St. Basil's, Temple of Heaven, Alhambra, Himeji |
+| 31 | 59, 60, 61, 62, 63 | Tikal, Cholula, Djoser, Great Zimbabwe, Atacama Giant |
+| 32 | 64, 65, 66, 67, 68, 69 | Red Fort (Task 22's Mughal parts), Shwedagon, Petra, Serpent Mound, Ur, Pont du Gard (aqueduct tiers) |
+| 33 | 70, 71, 72, 73, 84 | Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
+| 34 | 74, 75, 76, 77, 78 | Karnak, Borobudur, Banaue terraces (with the farmland layer), Brasília, Fort Bourtange |
+| 35 | 79, 80, 81, 82, 83 | Arecibo (collapse stage), National Mall, Kansai (airport island), Mir, Arc de Triomphe |
+| 36 | 85, 86, 87, 95 | Bingham, Westminster, Garzweiler (`pit`), The World |
+| 37 | 88–94 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
 
-### Phase D: P3, ranks 92–127
+### Phase D: P3, ranks 96–131
 
 | Task | Ranks | Notes |
 |---|---|---|
-| 38 | 92–97 | Blue Mosque, Qin mound, Golden Temple, Djenné, Sacsayhuamán, Prambanan |
-| 39 | 98–104 | Pantheon, Notre-Dame (2019 fire, 2024 reopening), Dome of the Rock, Carnac, Newgrange, Uffington, Segovia |
-| 40 | 105–111 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
-| 41 | 112–119 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
-| 42 | 120–126 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |
-| 43 | 127 | Channel Tunnel terminals and rail approaches; **checkpoint D** |
+| 38 | 96–101 | Blue Mosque, Qin mound, Golden Temple, Djenné, Sacsayhuamán, Prambanan |
+| 39 | 102–108 | Pantheon, Notre-Dame (2019 fire, 2024 reopening), Dome of the Rock, Carnac, Newgrange, Uffington, Segovia |
+| 40 | 109–115 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
+| 41 | 116–123 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
+| 42 | 124–130 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |
+| 43 | 131 | Channel Tunnel terminals and rail approaches; **checkpoint D** |
 
 ### Phase E: Verification
 

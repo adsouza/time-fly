@@ -306,6 +306,39 @@ pub(crate) fn harbour_water(dir: RenderDir) -> bool {
     harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| weight > 0.5 && fine < 0.0)
 }
 
+/// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
+/// only at a corner. `neighbour(dx, dz)` is the texel `dx` columns east and `dz` rows south of
+/// it in the region's grid.
+///
+/// A channel narrower than a texel or two (the Thames through the City, 250 to 350 m against
+/// texels 293 m apart) reads water at one texel per row, so where it runs aslant two wet texels
+/// often touch only at a corner. The terrain is bilinear, so between them the two dry corners
+/// raise a land neck across the water: the Thames stopped 600 m west of Tower Bridge and went
+/// on from the next row up (renders, 2026-12-09). Of the two dry texels beside such a corner,
+/// the one nearer the water (less [`land_metres`], both if equal) is water too. Both texels
+/// read the same four points, so they agree on which one it is.
+pub(crate) fn harbour_bridge(dir: RenderDir, neighbour: impl Fn(i32, i32) -> RenderDir) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    if !harbours::shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5) {
+        return false;
+    }
+    let here = land_metres(lat, lon);
+    if here <= 0.0 {
+        return false;
+    }
+    let land = |dx: i32, dz: i32| land_m(neighbour(dx, dz).0);
+    // East, south, west, north: each with the next is a corner's two sides.
+    const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+    let wet = SIDES.map(|(dx, dz)| land(dx, dz) <= 0.0);
+    (0..4).any(|k| {
+        let (a, b) = (SIDES[k], SIDES[(k + 1) % 4]);
+        wet[k] && wet[(k + 1) % 4] && {
+            let across = land(a.0 + b.0, a.1 + b.1);
+            across > 0.0 && here <= across
+        }
+    })
+}
+
 /// The highest ground a region floods where the survey holds water at `dir`:
 /// [`SURVEYED_CHANNEL_GROUND_M`], rising to [`HARBOUR_CHANNEL_GROUND_M`] inside a harbour box
 /// (across its edge band, with its weight).
@@ -330,7 +363,15 @@ pub(crate) fn water(
     below: bool,
     shift: impl FnOnce() -> Option<f64>,
 ) -> Option<bool> {
-    let surveyed = surveyed_water(dir);
+    water_if(surveyed_water(dir), below, shift)
+}
+
+/// [`water`] where the survey holds water if `surveyed`.
+pub(crate) fn water_if(
+    surveyed: bool,
+    below: bool,
+    shift: impl FnOnce() -> Option<f64>,
+) -> Option<bool> {
     if surveyed == below {
         return None;
     }
@@ -494,6 +535,76 @@ mod harbour_tests {
                 land_metres(lat, lon)
             );
         }
+    }
+
+    /// On a region's grid of texels 293 m apart, the Thames reads as one channel from
+    /// Westminster Bridge to Tower Bridge however the grid falls: where its texels step aslant,
+    /// [`harbour_bridge`] joins them along a side. Without it, most of the grids tried meet
+    /// only at a corner somewhere (the land neck west of Tower Bridge, renders 2026-12-09).
+    #[test]
+    fn a_narrow_channel_stays_joined_on_any_grid() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::region::frame::RegionFrame;
+        use std::collections::VecDeque;
+        let texel = 300_000.0 / 1024.0;
+        let frame = RegionFrame {
+            center: geo_to_render(latlon_to_geo(51.5055, -0.0754)),
+        }
+        .basis();
+        let local = |lat: f64, lon: f64| {
+            frame
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap()
+        };
+        let (from, to) = (local(51.5008, -0.1216), local(51.5055, -0.0754));
+        let (cols, rows) = (18, 10);
+        let (west, north) = (from.0 - 2.0 * texel, from.1.min(to.1) - 4.0 * texel);
+        let mut broken = 0;
+        for k in 0..36 {
+            let (ox, oz) = (
+                f64::from(k % 6) / 6.0 * texel,
+                f64::from(k / 6) / 6.0 * texel,
+            );
+            let at = |i: i32, j: i32| {
+                frame.local_to_dir(
+                    west + ox + f64::from(i) * texel,
+                    north + oz + f64::from(j) * texel,
+                )
+            };
+            let wet = |i: i32, j: i32| {
+                let d = at(i, j);
+                surveyed_water(d) || harbour_bridge(d, |dx, dz| at(i + dx, j + dz))
+            };
+            let grid: Vec<bool> = (0..rows * cols).map(|n| wet(n % cols, n / cols)).collect();
+            let wet_near = |(x, z): (f64, f64)| {
+                let (i, j) = (
+                    ((x - west - ox) / texel).round() as i32,
+                    ((z - north - oz) / texel).round() as i32,
+                );
+                [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
+                    .into_iter()
+                    .map(|(a, b)| (i + a, j + b))
+                    .find(|&(i, j)| grid[(j * cols + i) as usize])
+                    .expect("water within a texel of the probe")
+            };
+            let (start, goal) = (wet_near(from), wet_near(to));
+            let mut seen = vec![false; grid.len()];
+            let mut queue = VecDeque::from([start]);
+            seen[(start.1 * cols + start.0) as usize] = true;
+            while let Some((i, j)) = queue.pop_front() {
+                for (a, b) in [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)] {
+                    let n = (b * cols + a) as usize;
+                    if (0..cols).contains(&a) && (0..rows).contains(&b) && grid[n] && !seen[n] {
+                        seen[n] = true;
+                        queue.push_back((a, b));
+                    }
+                }
+            }
+            if !seen[(goal.1 * cols + goal.0) as usize] {
+                broken += 1;
+            }
+        }
+        assert_eq!(broken, 0, "grids whose Thames breaks between the bridges");
     }
 
     /// Across every box's edge the land function changes smoothly: the blend leaves no step
