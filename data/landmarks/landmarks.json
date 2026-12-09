@@ -9000,7 +9000,7 @@
       "anchor": [24.03612, 32.873891],
       "yaw_deg": 68.91,
       "footprint": {
-        "rect": [2520, 37]
+        "rect": [2020, 37]
       },
       "ground": {
         "kind": "pad",
@@ -9016,8 +9016,8 @@
           "params": {
             "style": "masonry",
             "crest_m": [
-              [-1250.0, 9.6],
-              [819.0, 9.6]
+              [-819.0, 9.6],
+              [1000.0, 9.6]
             ],
             "height_m": 22.0,
             "crest_width_m": 7.9,
@@ -9030,7 +9030,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
-            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 431 m west over them, past the published 1,950 m, so it closes the game's river, drawn there)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 181 m east, so it closes the game's river, drawn at its eastern end)",
             "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         },
@@ -9041,8 +9041,8 @@
           "params": {
             "style": "masonry",
             "crest_m": [
-              [-1250.0, 9.6],
-              [819.0, 9.6]
+              [-819.0, 9.6],
+              [1000.0, 9.6]
             ],
             "height_m": 27.0,
             "crest_width_m": 7.9,
@@ -9055,7 +9055,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
-            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 431 m west over them, past the published 1,950 m, so it closes the game's river, drawn there)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 181 m east, so it closes the game's river, drawn at its eastern end)",
             "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         },
@@ -9066,8 +9066,8 @@
           "params": {
             "style": "masonry",
             "crest_m": [
-              [-1250.0, 9.6],
-              [819.0, 9.6]
+              [-819.0, 9.6],
+              [1000.0, 9.6]
             ],
             "height_m": 36.0,
             "crest_width_m": 7.9,
@@ -9080,7 +9080,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Aswan_Low_Dam (a gravity-buttress dam of rubble masonry faced with red ashlar granite, opened 10 December 1902; raised by 5 m in 1907-1912 and by 9 m in 1929-1933; 1,950 m long, its crest 36 m above the original riverbed; a lock on the western bank)",
             "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Nile (the dam, pierced by 180 sluices, a wall 2,000 yards long and 26 ft wide at the top; a ladder of four locks on the western side)",
-            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 431 m west over them, past the published 1,950 m, so it closes the game's river, drawn there)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-09: the dam's outline (its straight body 1,638 m on a bearing of 68.9 degrees, about 27 m wide; the lock walls on the western bank not yet modelled: the wall runs on 181 m east, so it closes the game's river, drawn at its eastern end)",
             "Builder's estimates (to cite): the wall stands on a pad at the drawn ground, its footing 30 m deep so it closes the drawn river (the game's Nile there is one narrow channel and its floodplain stands near the old reservoir's level, so a riverbed at the surveyed 87 m buried all but the crest), the heights before 1933 (22 m in 1902 and 27 m in 1912, from the raisings), the 27 m base and a downstream batter kept through the raisings, the sluices as one row of 180 gates 2 m wide and 7 m high from 4 m up"
           ]
         }
