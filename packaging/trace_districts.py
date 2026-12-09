@@ -4,7 +4,8 @@
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
-Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport, which the game draws as water
+Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Kai Tak's runway, West
+Kowloon and Chek Lap Kok in Hong Kong, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
 A district's outline is its neighbourhood (Overture Maps divisions, OpenStreetMap boundaries)
@@ -48,9 +49,17 @@ SEASHOLES = (
     f"via Overture Maps {made.RELEASE}"
 )
 
+HONG_KONG = (
+    "Wikipedia, Kai Tak Airport (the runway into Kowloon Bay 1956-1958, lengthened 1974), West "
+    "Kowloon Reclamation (1990s, for the Airport Core Programme) and Hong Kong International "
+    "Airport (Chek Lap Kok, opened July 1998); outlines from OpenStreetMap via Overture Maps "
+    f"{made.RELEASE}"
+)
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
 # name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("polygon",
-# [(lon, lat), ...]) drawn by hand), and the streets on old land through it.
+# [(lon, lat), ...]) or ("corridor", [(lon, lat), ...], half-width m) drawn by hand), and the
+# streets on old land through it.
 AREAS = [
     {
         "harbour": "boston",
@@ -70,6 +79,23 @@ AREAS = [
             ("logan-airport", "Logan Airport", 1970,
              "The first airfield of 1923 was a sliver of today's; any year between the 1929 and 1991 stops draws the same.",
              ("airport",), []),
+        ],
+    },
+    {
+        "harbour": "hong-kong",
+        "bbox": (113.88, 22.20, 114.30, 22.38),
+        "source": HONG_KONG,
+        "pieces": [
+            ("kai-tak-runway", "Kai Tak's runway in Kowloon Bay", 1958,
+             "Built out into the bay from 1956 and lengthened in 1974; drawn by hand along the runway; any year between the 1929 and 1991 stops draws the same.",
+             ("corridor", [(114.1990, 22.3220), (114.2185, 22.2995)], 230.0), []),
+            ("west-kowloon", "The West Kowloon Reclamation", 1995,
+             "Its old shore drawn by hand west of Ferry Street.",
+             ("polygon", [(114.1655, 22.2995), (114.1640, 22.3080), (114.1610, 22.3160), (114.1600, 22.3250),
+                          (114.1400, 22.3250), (114.1400, 22.2995)]), []),
+            ("chek-lap-kok-airport", "Hong Kong International Airport, Chek Lap Kok", 1998,
+             "The islands of Chek Lap Kok and Lam Chau, levelled into the platform, are drawn as sea before it too.",
+             ("district", "赤鱲角 Chek Lap Kok"), []),
         ],
     },
 ]
@@ -110,6 +136,9 @@ def trace(area, harbours_path):
             hood = hoods[outline[1]]
             others = unary_union([g for k, g in hoods.items() if k != outline[1]])
             shape = hood.union(hood.buffer(REACH_M).difference(others)).intersection(reach)
+        elif outline[0] == "corridor":
+            line = LineString([metres(*p) for p in outline[1]])
+            shape = line.buffer(outline[2], cap_style="flat").intersection(reach)
         elif outline[0] == "polygon":
             shape = Polygon([metres(*p) for p in outline[1]]).intersection(reach)
         else:

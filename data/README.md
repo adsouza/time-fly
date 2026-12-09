@@ -500,7 +500,9 @@ uv run --script packaging/trace_islands.py data/hydrology/harbours.bin data/hydr
 City districts on filled land are pieces too: Boston's South End (1870, either side of the Neck,
 which stays land 120 m either side of Washington Street), Back Bay (1882), South Bay (1900, drawn
 by hand), the South Boston Flats now the Seaport (1915), and Logan Airport (1970), dated after
-Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003). Each is its
+Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003); and in Hong Kong,
+Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport platform
+(1998), the first two drawn by hand. Each district is its
 neighbourhood from the Overture divisions theme (OpenStreetMap boundaries) drawn 80 m out over the
 water and kept off the neighbourhoods beside it; the airport is the hull of its runways and
 taxiways (the Overture infrastructure theme), 150 m out:

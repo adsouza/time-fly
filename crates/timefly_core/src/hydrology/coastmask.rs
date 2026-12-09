@@ -707,6 +707,31 @@ mod harbour_tests {
         }
     }
 
+    /// Hong Kong's newer fill is sea before it was made ([`super::super::made_land`]): Kai
+    /// Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport
+    /// platform (1998); Tsim Sha Tsui and Kowloon City stay land.
+    #[test]
+    fn hong_kongs_newer_fill_is_sea_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Kai Tak's runway", 22.3110, 114.2070, 1958.0),
+            ("West Kowloon", 22.3050, 114.1600, 1995.0),
+            ("Chek Lap Kok", 22.3100, 113.9200, 1998.0),
+        ] {
+            assert!(water(lat, lon, 1929.0), "{place} in 1929");
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Tsim Sha Tsui", 22.2975, 114.1720),
+            ("Kowloon City", 22.3290, 114.1900),
+        ] {
+            assert!(!water(lat, lon, 1929.0), "{place} in 1929");
+        }
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).
