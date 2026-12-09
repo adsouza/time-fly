@@ -425,6 +425,264 @@ The sheet's rows stop at 960 CE, so the Andes captioned the Manteños Guancavilc
 |---|---|---|
 | `andes-inca-ce1438` | 1533 CE | Pizarro took Cusco in November 1533, after Atahualpa's execution (Hemming, J. 1970, *The Conquest of the Incas*); the contact table's `andes` area builds the Andes as their own until 1533 too. |
 
+## The later centuries (2026-12-09)
+
+The sheet's rows stop at 960 CE, so from the 11th century on most of the world had no caption
+and its towns no culture's style (China's fell to the plain grid after the Song). The owner
+asked to fill in the later centuries (2026-12-09). These rows add the cultures and states the
+game's settlements depict at the stops after 960 CE (1026, 1526, 1776 and 1929), following the
+caption rules of 2026-12-04: names only, each ending where the region's towns change style
+(the modern towns from 1850 in Europe, 1880 in North America and Australia, 1950 elsewhere) or
+where the culture's own towns ended. A few that came and went between stops (the Mamluks, the
+Crusader states, the Seljuks, the Mali empire, the Delhi Sultanate, the Yuan, the Mongols, the
+Aztecs) are kept for the data and their towns' styles, and are not captioned. Most new places
+are new regions in `region_outlines.json`, drawn from modern borders or boxes as stand-ins; the
+table's Region is the sheet's column, and `mapping.json` places each entry in its region.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Byzantines | Anatolia | 395 CE | Treadgold, W. (1997). *A History of the Byzantine State and Society*. Stanford. (The empire's division, 395.) |
+| Makuria | Nilo-Saharan | 580 CE | Welsby, D. A. (2002). *The Medieval Kingdoms of Nubia*. British Museum Press. (Christian Makuria from about 580.) |
+| Al-Andalus | Frangistan | 711 CE | Kennedy, H. (1996). *Muslim Spain and Portugal*. Longman. (The conquest from 711.) |
+| Heian | Japan and Korea | 794 CE | Hall, J. W. et al. (Eds.) (1999). *The Cambridge History of Japan*, vol. 2: *Heian Japan*. Cambridge. (Heian-kyō laid out on Chang'an's plan, 794.) |
+| Kara-Khanids | Central Asia | 840 CE | Golden, P. B. (1990). The Karakhanids and early Islam. In D. Sinor (Ed.), *The Cambridge History of Early Inner Asia*. Cambridge. |
+| Scotland | Frangistan | 843 CE | Broun, D. (2007). *Scottish Independence and the Idea of Britain*. Edinburgh. (Kenneth MacAlpin, about 843.) |
+| Cholas | India | 848 CE | Sastri, K. A. N. (1955). *The Cōlas* (2nd ed.). University of Madras. (Vijayalaya took Thanjavur about 848.) |
+| Pagan | Southeast Asia | 849 CE | Aung-Thwin, M. (1985). *Pagan: The Origins of Modern Burma*. Hawaii. (Pagan's walls dated 849.) |
+| Kievan Rus' | Frangistan | 882 CE | Franklin, S. & Shepard, J. (1996). *The Emergence of Rus 750–1200*. Longman. (Oleg took Kiev, 882.) |
+| Goryeo | Japan and Korea | 918 CE | Seth, M. J. (2010). *A History of Korea*. Rowman & Littlefield. (Wang Geon founded Goryeo in 918.) |
+| England | Frangistan | 927 CE | Stenton, F. M. (1971). *Anglo-Saxon England* (3rd ed.). Oxford. (Æthelstan's kingdom of England, 927.) |
+| Buyids | Persia | 934 CE | Kennedy 2004 (as for Mesopotamia). |
+| Buyids | Mesopotamia | 945 CE | Kennedy, H. (2004). *The Prophet and the Age of the Caliphates* (2nd ed.). Longman. (The Buyids took Baghdad in 945.) |
+| Postclassic Maya | Mesoamerica | 950 CE | Sharer, R. J. & Traxler, L. P. (2006). *The Ancient Maya* (6th ed.). Stanford. (Chichén Itzá, then Mayapán.) |
+| Tu‘i Tonga | Oceania | 950 CE | Kirch, P. V. (2000). *On the Road of the Winds*. California. |
+| Holy Roman Empire | Frangistan | 962 CE | Wilson, P. H. (2016). *Heart of Europe: A History of the Holy Roman Empire*. Harvard. (Otto I crowned 962.) |
+| Fatimids | Egypt | 969 CE | Brett, M. (2017). *The Fatimid Empire*. Edinburgh University Press. (Jawhar took Fustat in 969.) |
+| Fatimids | Levant | 970 CE | Brett 2017 (as for Egypt): Fatimid armies took Damascus in 970. |
+| Zirids | Maghreb | 972 CE | Abun-Nasr, J. M. (1987). *A History of the Maghrib in the Islamic Period*. Cambridge. (The Fatimids left Ifriqiya to the Zirids in 972.) |
+| Kingdom of France | Frangistan | 987 CE | Hallam, E. M. & West, C. (2020). *Capetian France 987–1328* (3rd ed.). Routledge. (Hugh Capet, 987.) |
+| Hausa kingdoms | Sahel | 1000 CE | Smith, M. G. (1997). *Government in Kano, 1350–1950*. Westview; Last, M. (1967). *The Sokoto Caliphate*. Longman. (Walled Hausa towns from about 1000.) |
+| Kingdom of Hungary | Frangistan | 1000 CE | Engel, P. (2001). *The Realm of St Stephen*. I.B. Tauris. (Stephen crowned 1000.) |
+| Kipchaks | Steppes | 1000 CE | Golden, P. B. (1992). *An Introduction to the History of the Turkic Peoples*. Harrassowitz. |
+| Lenape | North America | 1000 CE | Kraft, H. C. (2001). *The Lenape-Delaware Indian Heritage: 10,000 BC to AD 2000*. Lenape Books. (Late Woodland villages from about 1000.) |
+| Plains peoples | North America | 1000 CE | Wood, W. R. (Ed.) (1998). *Archaeology on the Great Plains*. Kansas. (Plains Village earth-lodge towns from about 1000; tipi camps after the horse.) |
+| Taíno | Amazonia and Caribbean | 1000 CE | Rouse, I. (1992). *The Tainos*. Yale. |
+| Thule | Arctic | 1000 CE | Friesen, T. M. & Arnold, C. D. (2008). *American Antiquity* 73:527. (Thule spread east from Alaska after about 1000.) |
+| Tupinambá | Amazonia and Caribbean | 1000 CE | Fausto, C. (2000). *Os índios antes do Brasil*. Zahar. (Tupi villages along the coast by about 1000.) |
+| Dai Viet | Southeast Asia | 1009 CE | Taylor, K. W. (2013). *A History of the Vietnamese*. Cambridge. (The Lý dynasty from 1009.) |
+| Byzantines | Frangistan | 1018 CE | Treadgold 1997 (Basil II's conquest of Bulgaria, 1018). |
+| Ghaznavids | India | 1021 CE | Bosworth, C. E. (1977). *The Later Ghaznavids*. Edinburgh. (Mahmud annexed the Punjab with Lahore in 1021.) |
+| Kingdom of Poland | Frangistan | 1025 CE | Davies, N. (2005). *God's Playground*, vol. 1. Oxford. (Bolesław I crowned 1025.) |
+| Seljuks | Anatolia | 1077 CE | Cahen, C. (2001). *The Formation of Turkey*. Longman. (The Sultanate of Rum from 1077.) |
+| Crusader states | Levant | 1099 CE | Riley-Smith, J. (2005). *The Crusades: A History* (2nd ed.). Yale. |
+| Italian city-states | Frangistan | 1100 CE | Jones, P. (1997). *The Italian City-State: From Commune to Signoria*. Clarendon. |
+| Mapuche | Andes | 1100 CE | Dillehay, T. D. (2007). *Monuments, Empires, and Resistance: The Araucanian Polity and Ritual Narratives*. Cambridge. (El Vergel from about 1100.) |
+| Portugal | Frangistan | 1139 CE | Disney, A. R. (2009). *A History of Portugal and the Portuguese Empire*, vol. 1. Cambridge. (Afonso I king from 1139.) |
+| Benin kingdom | West Africa | 1180 CE | Ryder, A. F. C. (1969). *Benin and the Europeans, 1485–1897*. Longman; Connah, G. (1975). *The Archaeology of Benin*. Clarendon. (The Oba dynasty and Benin City's walls from about 1180.) |
+| Ancient Hawaii | Oceania | 1200 CE | Kirch, P. V. (2012). *A Shark Going Inland Is My Chief*. California. (Settlement about 1000–1200.) |
+| Delhi sultanate | India | 1206 CE | Jackson, P. (1999). *The Delhi Sultanate*. Cambridge. |
+| Mongols | Steppes | 1206 CE | Morgan, D. (2007). *The Mongols* (2nd ed.). Blackwell. |
+| Mali empire | Sahel | 1235 CE | Levtzion, N. (1973). *Ancient Ghana and Mali*. Methuen. (Sundiata's victory at Kirina, about 1235.) |
+| Mamluks | Egypt | 1250 CE | Irwin, R. (1986). *The Middle East in the Middle Ages: The Early Mamluk Sultanate 1250–1382*. Croom Helm. |
+| Ethiopian empire | East Africa | 1270 CE | Tamrat, T. (1972). *Church and State in Ethiopia, 1270–1527*. Clarendon. (Yekuno Amlak's Solomonic restoration, 1270.) |
+| Yuan | China | 1271 CE | Mote, F. W. (1999). *Imperial China 900–1800*. Harvard. (Khubilai proclaimed the Yuan in 1271.) |
+| Māori | Oceania | 1280 CE | Wilmshurst, J. M. et al. (2011). *PNAS* 108:1815. (Settlement about 1280.) |
+| Grand Duchy of Moscow | Frangistan | 1283 CE | Martin, J. (2007). *Medieval Russia, 980–1584* (2nd ed.). Cambridge. |
+| Mamluks | Levant | 1291 CE | Irwin 1986 (as for Egypt). |
+| Majapahit | Southeast Asia | 1293 CE | Ricklefs, M. C. (2008). *A History of Modern Indonesia since c. 1200* (4th ed.). Palgrave. |
+| Ottomans | Anatolia | 1299 CE | Finkel, C. (2005). *Osman's Dream*. John Murray. (Osman's beylik, conventionally 1299.) |
+| Buganda | East Africa | 1300 CE | Reid, R. J. (2002). *Political Power in Pre-Colonial Buganda*. James Currey. (The kingdom from about the 14th century.) |
+| Pueblo peoples | North America | 1300 CE | Cordell, L. S. & McBrinn, M. E. (2012). *Archaeology of the Southwest* (3rd ed.). Left Coast. (The aggregated pueblos after 1300.) |
+| Aztecs | Mesoamerica | 1325 CE | Smith, M. E. (2012). *The Aztecs* (3rd ed.). Wiley-Blackwell. (Tenochtitlan founded about 1325.) |
+| Muromachi | Japan and Korea | 1336 CE | Yamamura, K. (Ed.) (1990). *The Cambridge History of Japan*, vol. 3: *Medieval Japan*. Cambridge. |
+| Vijayanagara | India | 1336 CE | Stein, B. (1989). *Vijayanagara*. Cambridge. |
+| Ayutthaya | Southeast Asia | 1351 CE | Baker, C. & Phongpaichit, P. (2017). *A History of Ayutthaya*. Cambridge. |
+| Lan Xang | Southeast Asia | 1353 CE | Stuart-Fox, M. (1998). *The Lao Kingdom of Lān Xāng*. White Lotus. |
+| Ming | China | 1368 CE | Mote 1999. |
+| Northern Yuan | Steppes | 1368 CE | Atwood, C. P. (2004). *Encyclopedia of Mongolia and the Mongol Empire*. Facts on File. |
+| Bornu | Sahel | 1380 CE | Lange, D. (2004). *Ancient Kingdoms of West Africa*. Röll. (The Sayfawa moved from Kanem to Bornu about 1380.) |
+| Kingdom of Kongo | Southern Africa | 1390 CE | Thornton, J. K. (1983). *The Kingdom of Kongo: Civil War and Transition, 1641–1718*. Wisconsin; Thornton (2001), *J. African History* 42:89. (Founded about 1390.) |
+| Joseon | Japan and Korea | 1392 CE | Seth 2010. (Hanyang laid out as the capital from 1394.) |
+| Mutapa | Southern Africa | 1430 CE | Beach, D. N. (1980). *The Shona and Zimbabwe 900–1850*. Heinemann. (Nyatsimba Mutota's conquests about 1430.) |
+| Haudenosaunee | North America | 1450 CE | Snow, D. R. (1994). *The Iroquois*. Blackwell. (The League from about 1450.) |
+| Ottomans | Frangistan | 1453 CE | Finkel 2005 (Constantinople, 1453; the Balkans conquered 1371–1460). |
+| Songhai empire | Sahel | 1464 CE | Hunwick, J. O. (2003). *Timbuktu and the Songhay Empire*. Brill. (Sunni Ali's conquests from 1464.) |
+| Kazakh khanate | Steppes | 1465 CE | Soucek 2000 (as for Central Asia). |
+| Kingdom of Kandy | India | 1469 CE | De Silva, K. M. (1981). *A History of Sri Lanka*. Hurst. |
+| Wattasids | Maghreb | 1472 CE | Abun-Nasr 1987: the Wattasids took Fez in 1472. |
+| Spain | Frangistan | 1479 CE | Elliott, J. H. (1963). *Imperial Spain 1469–1716*. Arnold. (The crowns of Castile and Aragon joined in 1479.) |
+| Khanate of Bukhara | Central Asia | 1500 CE | Soucek, S. (2000). *A History of Inner Asia*. Cambridge. (Muhammad Shaybani took Samarkand and Bukhara, 1500.) |
+| Safavids | Persia | 1501 CE | Newman 2006 (Ismail I crowned at Tabriz, 1501). |
+| Funj sultanate | Nilo-Saharan | 1504 CE | O'Fahey, R. S. & Spaulding, J. L. (1974). *Kingdoms of the Sudan*. Methuen. (Sennar founded 1504.) |
+| Safavids | Mesopotamia | 1508 CE | Newman, A. J. (2006). *Safavid Iran*. I.B. Tauris. (Ismail I took Baghdad in 1508.) |
+| Taungoo | Southeast Asia | 1510 CE | Lieberman, V. (1984). *Burmese Administrative Cycles*. Princeton. |
+| Ottomans | Levant | 1516 CE | Winter 1992; Rogan, E. (2015). *The Fall of the Ottomans*. Basic Books. |
+| Ottomans | Maghreb | 1516 CE | Abun-Nasr 1987: Oruç Reis took Algiers in 1516; the regencies of Algiers, Tunis and Tripoli followed. |
+| Ottomans | Egypt | 1517 CE | Winter, M. (1992). *Egyptian Society under Ottoman Rule, 1517–1798*. Routledge. |
+| New Spain | Mesoamerica | 1521 CE | Gibson, C. (1964). *The Aztecs under Spanish Rule*. Stanford. |
+| Kingdom of Sweden | Frangistan | 1523 CE | Roberts, M. (1968). *The Early Vasas: A History of Sweden 1523–1611*. Cambridge. |
+| Denmark–Norway | Frangistan | 1524 CE | Derry, T. K. (1979). *A History of Scandinavia*. Minnesota. (Frederick I king of both, 1524.) |
+| Mughals | India | 1526 CE | Richards, J. F. (1993). *The Mughal Empire*. Cambridge. (Panipat, April 1526.) |
+| Colonial Brazil | Amazonia and Caribbean | 1532 CE | Schwartz, S. B. (1985). *Sugar Plantations in the Formation of Brazilian Society*. Cambridge. (São Vicente, 1532.) |
+| Ottomans | Mesopotamia | 1534 CE | Newman 2006; Rogan 2015. |
+| Merina kingdom | Southern Africa | 1540 CE | Campbell, G. (2005). *An Economic History of Imperial Madagascar*. Cambridge. (Andriamanelo's Merina kingdom about 1540.) |
+| Kingdom of Ireland | Frangistan | 1542 CE | Canny, N. (2001). *Making Ireland British, 1580–1650*. Oxford. (The Crown of Ireland Act, 1542.) |
+| Viceroyalty of Peru | Andes | 1542 CE | Andrien, K. J. (2001). *Andean Worlds*. New Mexico. |
+| Spanish Philippines | Southeast Asia | 1565 CE | Phelan, J. L. (1959). *The Hispanization of the Philippines*. Wisconsin. (Legazpi at Cebu, 1565.) |
+| Polish–Lithuanian Commonwealth | Frangistan | 1569 CE | Davies 2005. |
+| Dutch Republic | Frangistan | 1581 CE | Israel, J. I. (1995). *The Dutch Republic*. Oxford. (The Act of Abjuration, 1581.) |
+| Luba kingdom | Southern Africa | 1585 CE | Reefe, T. Q. (1981). *The Rainbow and the Kings: A History of the Luba Empire to 1891*. California. |
+| Inuit | Arctic | 1600 CE | Friesen & Arnold 2008. |
+| Oyo empire | West Africa | 1600 CE | Law, R. (1977). *The Oyo Empire c.1600–c.1836*. Clarendon. |
+| Edo | Japan and Korea | 1603 CE | Hall, J. W. (Ed.) (1991). *The Cambridge History of Japan*, vol. 4: *Early Modern Japan*. Cambridge. |
+| Thirteen Colonies | North America | 1607 CE | Taylor, A. (2001). *American Colonies*. Viking. (Jamestown, 1607.) |
+| Kingdom of Mysore | India | 1610 CE | Stein, B. (1998). *A History of India*. Blackwell. (Raja Wodeyar took Srirangapatna in 1610.) |
+| Qing | China | 1644 CE | Mote 1999; Rowe, W. T. (2009). *China's Last Empire*. Harvard. |
+| Cape Colony | Southern Africa | 1652 CE | Elphick, R. & Giliomee, H. (Eds.) (1989). *The Shaping of South African Society, 1652–1840*. Wesleyan. (Van Riebeeck's station, 1652.) |
+| Alaouites | Maghreb | 1666 CE | Abun-Nasr 1987: Moulay al-Rashid took Fez in 1666. |
+| Marathas | India | 1674 CE | Gordon, S. (1993). *The Marathas 1600–1818*. Cambridge. (Shivaji crowned 1674.) |
+| Qing | Steppes | 1691 CE | Rowe 2009 (the Dolon Nor assembly, 1691). |
+| Ashanti empire | West Africa | 1701 CE | Wilks, I. (1975). *Asante in the Nineteenth Century*. Cambridge. (Osei Tutu's victory at Feyiase, 1701.) |
+| Great Britain | Frangistan | 1707 CE | Colley, L. (1992). *Britons: Forging the Nation 1707–1837*. Yale. |
+| Bamana empire | Sahel | 1712 CE | Roberts, R. L. (1987). *Warriors, Merchants, and Slaves*. Stanford. (Biton Coulibaly's Ségou from about 1712.) |
+| Russian Empire | Steppes | 1721 CE | Hosking, G. (1997). *Russia: People and Empire*. Harvard. |
+| Russian Empire | Frangistan | 1721 CE | Hosking 1997. |
+| Zand | Persia | 1751 CE | Perry, J. R. (1979). *Karim Khan Zand*. Chicago. |
+| Konbaung | Southeast Asia | 1752 CE | Lieberman 1984; Myint-U, T. (2001). *The Making of Modern Burma*. Cambridge. |
+| Siam | Southeast Asia | 1782 CE | Baker, C. & Phongpaichit, P. (2014). *A History of Thailand* (3rd ed.). Cambridge. (Bangkok founded 1782.) |
+| Dutch East Indies | Southeast Asia | 1800 CE | Ricklefs 2008. (The VOC's possessions passed to the Dutch state in 1800.) |
+| Mexico | Mesoamerica | 1821 CE | Meyer, M. C., Sherman, W. L. & Deeds, S. M. (2014). *The Course of Mexican History* (10th ed.). Oxford. |
+| British Raj | India | 1858 CE | Metcalf, B. D. & Metcalf, T. R. (2006). *A Concise History of Modern India* (2nd ed.). Cambridge. |
+| Empire of Japan | Japan and Korea | 1868 CE | Jansen, M. B. (2000). *The Making of Modern Japan*. Harvard. |
+| Republic of China | China | 1912 CE | Rowe 2009; Spence, J. D. (1990). *The Search for Modern China*. Norton. |
+| Kingdom of Iraq | Mesopotamia | 1921 CE | Tripp, C. (2007). *A History of Iraq* (3rd ed.). Cambridge. (Faisal I crowned 1921.) |
+| Kingdom of Egypt | Egypt | 1922 CE | Vatikiotis, P. J. (1991). *The History of Modern Egypt* (4th ed.). Johns Hopkins. (Independence declared February 1922.) |
+| Soviet Union | Steppes | 1922 CE | Service, R. (2005). *A History of Modern Russia* (2nd ed.). Harvard. |
+| Republic of Turkey | Anatolia | 1923 CE | Zürcher, E. J. (2004). *Turkey: A Modern History* (3rd ed.). I.B. Tauris. |
+| Pahlavi Iran | Persia | 1925 CE | Abrahamian, E. (2008). *A History of Modern Iran*. Cambridge. |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `anatolia-byzantines-ce395` | 1071 CE | The Seljuks broke Byzantine Anatolia at Manzikert in 1071 (Treadgold 1997); the medina rule starts then. |
+| `nilo-saharan-makuria-ce580` | 1312 CE | A Muslim king took Dongola's throne in 1317, after the Mamluk campaigns of the 1310s (Welsby 2002); about 1312. |
+| `frangistan-al-andalus-ce711` | 1492 CE | Granada surrendered in 1492 (Kennedy 1996). |
+| `japan-and-korea-heian-ce794` | 1185 CE | The Genpei War ended in 1185 and the Kamakura shogunate began (Cambridge History of Japan vol. 3). |
+| `central-asia-kara-khanids-ce840` | 1212 CE | The Khwarazmshah ended the western Kara-Khanids in 1212 (Golden 1990). |
+| `frangistan-scotland-ce843` | 1707 CE | The Acts of Union, 1707. |
+| `india-cholas-ce848` | 1279 CE | The Pandyas ended the Chola line about 1279 (Sastri 1955). |
+| `southeast-asia-pagan-ce849` | 1297 CE | The kingdom fell after the Mongol invasions, 1287–1297 (Aung-Thwin 1985). |
+| `frangistan-kievan-rus-ce882` | 1240 CE | The Mongols sacked Kiev in 1240 (Franklin & Shepard 1996). |
+| `japan-and-korea-goryeo-ce918` | 1392 CE | Yi Seong-gye founded Joseon in 1392 (Seth 2010). |
+| `frangistan-england-ce927` | 1707 CE | The Acts of Union made Great Britain in 1707. |
+| `persia-buyids-ce934` | 1062 CE | The Seljuks ended the last Buyid emirate in 1062 (Kennedy 2004). |
+| `mesopotamia-buyids-ce945` | 1055 CE | The Seljuk Tughril Beg entered Baghdad in 1055 (Kennedy 2004). |
+| `mesoamerica-postclassic-maya-ce950` | 1697 CE | Spain took Nojpetén, the last Maya kingdom's capital, in 1697 (Sharer & Traxler 2006). |
+| `oceania-tui-tonga-ce950` | 1865 CE | The Tu‘i Tonga line ended in 1865 (Kirch 2000). |
+| `frangistan-holy-roman-empire-ce962` | 1806 CE | Francis II dissolved the empire in 1806 (Wilson 2016). |
+| `egypt-fatimids-ce969` | 1171 CE | Saladin abolished the Fatimid caliphate in 1171 (Brett 2017). |
+| `levant-fatimids-ce970` | 1099 CE | The First Crusade took Jerusalem in 1099 (Riley-Smith, J. 2005, *The Crusades: A History*). |
+| `maghreb-zirids-ce972` | 1148 CE | The Normans of Sicily took Mahdia in 1148 (Abun-Nasr 1987). |
+| `frangistan-kingdom-of-france-ce987` | 1792 CE | The monarchy was abolished in 1792. |
+| `sahel-hausa-kingdoms-ce1000` | 1808 CE | The Sokoto jihad took the Hausa capitals by 1808 (Last 1967). |
+| `frangistan-kingdom-of-hungary-ce1000` | 1541 CE | The Ottomans took Buda in 1541 (Engel 2001). |
+| `steppes-kipchaks-ce1000` | 1240 CE | The Mongol conquest of the western steppe, 1237–1240 (Golden 1992). |
+| `north-america-lenape-ce1000` | 1665 CE | The contact table builds Lenapehoking as colonial from 1624 (Manhattan) to 1665 (north Jersey). |
+| `north-america-plains-peoples-ce1000` | 1870 CE | The contact table builds the Plains as their own until 1870; the reservations followed. |
+| `amazonia-and-caribbean-taino-ce1000` | 1520 CE | By 1520 Spain held Hispaniola, Puerto Rico, Jamaica and Cuba (Rouse 1992). |
+| `arctic-thule-ce1000` | 1600 CE | Thule culture is conventionally called Inuit from about 1600 (Friesen & Arnold 2008). |
+| `amazonia-and-caribbean-tupinamba-ce1000` | 1600 CE | Portugal held the coast by about 1600 (Hemming, J. 1978, *Red Gold*). |
+| `southeast-asia-dai-viet-ce1009` | 1802 CE | Gia Long founded the Nguyễn dynasty's Vietnam in 1802 (Taylor 2013). |
+| `frangistan-byzantines-ce1018` | 1204 CE | The Fourth Crusade took Constantinople in 1204 (Treadgold 1997). |
+| `india-ghaznavids-ce1021` | 1186 CE | Muhammad of Ghor took Lahore in 1186 (Bosworth 1977). |
+| `frangistan-kingdom-of-poland-ce1025` | 1569 CE | The Union of Lublin made the Commonwealth in 1569 (Davies 2005). |
+| `anatolia-seljuks-ce1077` | 1308 CE | The Sultanate of Rum ended about 1308 (Cahen 2001). |
+| `levant-crusader-states-ce1099` | 1291 CE | Acre fell to the Mamluks in 1291 (Riley-Smith 2005). |
+| `frangistan-italian-city-states-ce1100` | 1797 CE | Napoleon ended the Venetian republic in 1797 (Jones 1997). |
+| `andes-mapuche-ce1100` | 1883 CE | Chile's occupation of the Araucanía ended in 1883 (Dillehay 2007). |
+| `frangistan-portugal-ce1139` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
+| `west-africa-benin-kingdom-ce1180` | 1897 CE | The British punitive expedition took Benin City in 1897 (Ryder 1969). |
+| `oceania-ancient-hawaii-ce1200` | 1795 CE | Kamehameha's conquest of Oʻahu, 1795 (Kirch 2012). |
+| `india-delhi-sultanate-ce1206` | 1526 CE | Babur defeated Ibrahim Lodi at Panipat in 1526 (Jackson 1999). |
+| `steppes-mongols-ce1206` | 1368 CE | The Yuan fell in 1368 (Morgan 2007). |
+| `sahel-mali-empire-ce1235` | 1468 CE | Songhai's Sunni Ali took Timbuktu in 1468 and Djenné by 1473; Mali kept only its Mande heartland (Levtzion 1973). |
+| `egypt-mamluks-ce1250` | 1517 CE | Selim I took Cairo in January 1517 (Winter, M. 1992, *Egyptian Society under Ottoman Rule*). |
+| `east-africa-ethiopian-empire-ce1270` | 1950 CE | The highlands' towns are the game's modern towns from 1950. |
+| `china-yuan-ce1271` | 1368 CE | The Ming took Dadu in 1368 (Mote 1999). |
+| `oceania-maori-ce1280` | 1840 CE | The Treaty of Waitangi, 1840. |
+| `frangistan-grand-duchy-of-moscow-ce1283` | 1547 CE | Ivan IV was crowned tsar in 1547 (Martin 2007). |
+| `levant-mamluks-ce1291` | 1516 CE | Selim I's victory at Marj Dabiq, 1516 (Winter 1992). |
+| `southeast-asia-majapahit-ce1293` | 1527 CE | Demak took the last Majapahit capital about 1527 (Ricklefs 2008). |
+| `anatolia-ottomans-ce1299` | 1922 CE | The sultanate was abolished in 1922 (Finkel 2005). |
+| `east-africa-buganda-ce1300` | 1950 CE | The Great Lakes' towns are the game's modern towns from 1950 (the kingdom survives). |
+| `north-america-pueblo-peoples-ce1300` | 1785 CE | North America's settlements are the colonial township grids from 1785. |
+| `mesoamerica-aztecs-ce1325` | 1521 CE | Tenochtitlan fell in August 1521 (Smith 2012). |
+| `japan-and-korea-muromachi-ce1336` | 1573 CE | Oda Nobunaga drove out the last Ashikaga shogun in 1573 (Yamamura 1990). |
+| `india-vijayanagara-ce1336` | 1646 CE | The last Vijayanagara ruler lost his fortresses in the 1640s (Stein 1989). |
+| `southeast-asia-ayutthaya-ce1351` | 1767 CE | The Burmese sacked Ayutthaya in 1767 (Baker & Phongpaichit 2017). |
+| `southeast-asia-lan-xang-ce1353` | 1707 CE | Lan Xang split into three kingdoms in 1707 (Stuart-Fox 1998). |
+| `china-ming-ce1368` | 1644 CE | The Qing took Beijing in 1644 (Mote 1999). |
+| `steppes-northern-yuan-ce1368` | 1635 CE | Ligdan Khan's heir submitted to the Manchus in 1635 (Atwood 2004). |
+| `sahel-bornu-ce1380` | 1893 CE | Rabih az-Zubayr conquered Bornu in 1893 (Lange 2004). |
+| `southern-africa-kingdom-of-kongo-ce1390` | 1914 CE | Portugal ended the kingdom after the 1914 revolt (Thornton 1983). |
+| `japan-and-korea-joseon-ce1392` | 1897 CE | Joseon became the Korean Empire in 1897 (Seth 2010). |
+| `southern-africa-mutapa-ce1430` | 1760 CE | Mutapa had broken up into small chiefdoms by about 1760 (Beach 1980). |
+| `north-america-haudenosaunee-ce1450` | 1790 CE | The contact table builds Iroquoia as colonial from 1790, after the Revolution's land cessions. |
+| `frangistan-ottomans-ce1453` | 1830 CE | Greece's independence and Serbia's autonomy, 1830 (Finkel 2005). |
+| `sahel-songhai-empire-ce1464` | 1591 CE | Morocco's army defeated Songhai at Tondibi in 1591 (Hunwick 2003). |
+| `steppes-kazakh-khanate-ce1465` | 1847 CE | Kenesary's revolt, the last of the khanate, was crushed in 1847 (Soucek 2000). |
+| `india-kingdom-of-kandy-ce1469` | 1815 CE | Britain took Kandy in 1815 (De Silva 1981). |
+| `maghreb-wattasids-ce1472` | 1554 CE | The Saadians took Fez in 1554 (Abun-Nasr 1987). |
+| `frangistan-spain-ce1479` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
+| `central-asia-khanate-of-bukhara-ce1500` | 1920 CE | The Red Army took Bukhara in 1920 (Soucek 2000). |
+| `persia-safavids-ce1501` | 1736 CE | Nader Shah deposed the last Safavid in 1736 (Newman 2006). |
+| `nilo-saharan-funj-sultanate-ce1504` | 1821 CE | Muhammad Ali's army took Sennar in 1821 (O'Fahey & Spaulding 1974). |
+| `mesopotamia-safavids-ce1508` | 1534 CE | Suleiman took Baghdad in 1534 (Newman 2006). |
+| `southeast-asia-taungoo-ce1510` | 1752 CE | Mon forces took Ava in 1752 (Lieberman 1984). |
+| `levant-ottomans-ce1516` | 1918 CE | Ottoman rule in Syria and Palestine ended with the armistice of Mudros, 1918 (Rogan 2015). |
+| `maghreb-ottomans-ce1516` | 1830 CE | France took Algiers in 1830 (Abun-Nasr 1987). |
+| `egypt-ottomans-ce1517` | 1805 CE | Muhammad Ali became governor in 1805 and ruled Egypt as his own (Fahmy, K. 1997, *All the Pasha's Men*). |
+| `mesoamerica-new-spain-ce1521` | 1821 CE | Mexico's independence, 1821. |
+| `frangistan-kingdom-of-sweden-ce1523` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
+| `frangistan-denmark-norway-ce1524` | 1814 CE | The Treaty of Kiel parted Norway from Denmark in 1814 (Derry 1979). |
+| `india-mughals-ce1526` | 1857 CE | Britain deposed the last emperor after the 1857 rising (Richards 1993). |
+| `amazonia-and-caribbean-colonial-brazil-ce1532` | 1822 CE | Brazil's independence, 1822. |
+| `mesopotamia-ottomans-ce1534` | 1918 CE | British forces held Mesopotamia by the armistice of 1918 (Rogan 2015). |
+| `southern-africa-merina-kingdom-ce1540` | 1897 CE | France deposed Queen Ranavalona III in 1897 (Campbell 2005). |
+| `frangistan-kingdom-of-ireland-ce1542` | 1800 CE | The Act of Union, 1800. |
+| `andes-viceroyalty-of-peru-ce1542` | 1824 CE | Ayacucho, 1824 (Andrien 2001). |
+| `southeast-asia-spanish-philippines-ce1565` | 1898 CE | Spain ceded the islands in 1898. |
+| `frangistan-polish-lithuanian-commonwealth-ce1569` | 1795 CE | The third partition, 1795 (Davies 2005). |
+| `frangistan-dutch-republic-ce1581` | 1795 CE | The French-backed Batavian Republic replaced it in 1795 (Israel 1995). |
+| `southern-africa-luba-kingdom-ce1585` | 1889 CE | The kingdom broke up in the succession wars of the late 1880s (Reefe 1981). |
+| `arctic-inuit-ce1600` | 1950 CE | Settlement in permanent government towns from the 1950s. |
+| `west-africa-oyo-empire-ce1600` | 1836 CE | Old Oyo was abandoned about 1836 (Law 1977). |
+| `japan-and-korea-edo-ce1603` | 1868 CE | The Meiji Restoration, 1868 (Hall 1991). |
+| `north-america-thirteen-colonies-ce1607` | 1783 CE | The Treaty of Paris, 1783 (Taylor 2001). |
+| `india-kingdom-of-mysore-ce1610` | 1950 CE | South Asia's towns are the game's modern towns from 1950 (Mysore joined India in 1950). |
+| `china-qing-ce1644` | 1912 CE | The last emperor abdicated in 1912 (Rowe 2009). |
+| `southern-africa-cape-colony-ce1652` | 1910 CE | The Cape joined the Union of South Africa in 1910. |
+| `maghreb-alaouites-ce1666` | 1950 CE | The Maghreb's towns are the game's modern towns from 1950 (the dynasty reigns still). |
+| `india-marathas-ce1674` | 1818 CE | The British defeated the Peshwa in 1818 (Gordon 1993). |
+| `steppes-qing-ce1691` | 1911 CE | Outer Mongolia declared independence in 1911 (Atwood 2004). |
+| `west-africa-ashanti-empire-ce1701` | 1901 CE | Britain annexed Asante in 1901 (Wilks 1975). |
+| `frangistan-great-britain-ce1707` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
+| `sahel-bamana-empire-ce1712` | 1861 CE | Umar Tall took Ségou in 1861 (Roberts 1987). |
+| `steppes-russian-empire-ce1721` | 1917 CE | The Russian Revolution, 1917 (Hosking 1997). |
+| `frangistan-russian-empire-ce1721` | 1850 CE | Europe's towns are the game's modern towns from 1850. |
+| `persia-zand-ce1751` | 1794 CE | Agha Mohammad Khan Qajar killed the last Zand ruler in 1794 (Perry 1979). |
+| `southeast-asia-konbaung-ce1752` | 1885 CE | Britain took Mandalay in 1885 (Myint-U 2001). |
+| `southeast-asia-siam-ce1782` | 1939 CE | Siam was renamed Thailand in 1939 (Baker & Phongpaichit 2014). |
+| `southeast-asia-dutch-east-indies-ce1800` | 1949 CE | The Netherlands recognised Indonesia in 1949 (Ricklefs 2008). |
+| `mesoamerica-mexico-ce1821` | 1950 CE | Mesoamerica's towns are the game's modern towns from 1950. |
+| `india-british-raj-ce1858` | 1947 CE | India and Pakistan became independent in 1947 (Metcalf & Metcalf 2006). |
+| `japan-and-korea-empire-of-japan-ce1868` | 1947 CE | The 1947 constitution (Jansen 2000); Japan's towns are modern from 1950. |
+| `china-republic-of-china-ce1912` | 1949 CE | The People's Republic was proclaimed in 1949 (Spence 1990); China's towns are modern from 1950. |
+| `mesopotamia-kingdom-of-iraq-ce1921` | 1950 CE | Mesopotamia's towns are the game's modern towns from 1950. |
+| `egypt-kingdom-of-egypt-ce1922` | 1950 CE | Egypt's towns are the game's modern towns from 1950. |
+| `steppes-soviet-union-ce1922` | 1950 CE | Northern Eurasia's towns are the game's modern towns from 1950. |
+| `anatolia-republic-of-turkey-ce1923` | 1950 CE | Anatolia's towns are the game's modern towns from 1950. |
+| `persia-pahlavi-iran-ce1925` | 1950 CE | Persia's towns are the game's modern towns from 1950. |
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).

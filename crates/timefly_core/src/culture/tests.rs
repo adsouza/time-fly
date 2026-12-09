@@ -395,12 +395,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 283);
+    assert_eq!(c.entries().len(), 402);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 51);
+    assert_eq!(r.all().len(), 103);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -558,7 +558,7 @@ fn regions_list_smallest_first() {
         .iter()
         .map(|&r| regions().get(r).id.as_str())
         .collect();
-    assert_eq!(ids, ["aegean", "frangistan"]);
+    assert_eq!(ids, ["aegean", "balkans", "frangistan"]);
 }
 
 #[test]
@@ -593,4 +593,54 @@ fn cusco_is_inca_in_1526() {
     assert_eq!(at(1526.0)[0], "Inca");
     assert!(at(1430.0).iter().all(|c| c != "Inca"));
     assert!(at(1600.0).iter().all(|c| c != "Inca"));
+}
+
+/// The later centuries (2026-12-09): the culture under a place at the stops after 960 CE.
+#[test]
+fn the_later_centuries_caption_their_cultures_at_the_stops() {
+    let first = |lat: f64, lon: f64, year: f64| {
+        cultures(lat, lon, YearsBp(2026.0 - year))
+            .first()
+            .cloned()
+            .unwrap_or_default()
+    };
+    for (lat, lon, year, culture) in [
+        (39.91, 116.39, 1526.0, "Ming"),
+        (39.91, 116.39, 1776.0, "Qing"),
+        (39.91, 116.39, 1929.0, "Republic of China"),
+        (37.88, -4.78, 1026.0, "Al-Andalus"),
+        (37.88, -4.78, 1776.0, "Spain"),
+        (48.85, 2.35, 1526.0, "Kingdom of France"),
+        (50.94, 6.96, 1776.0, "Holy Roman Empire"),
+        (51.51, -0.13, 1776.0, "Great Britain"),
+        (39.93, 32.85, 1526.0, "Ottomans"),
+        (30.05, 31.25, 1026.0, "Fatimids"),
+        (28.61, 77.21, 1776.0, "Mughals"),
+        (28.61, 77.21, 1929.0, "British Raj"),
+        (15.33, 76.46, 1526.0, "Vijayanagara"),
+        (16.77, -3.0, 1526.0, "Songhai empire"),
+        (12.0, 8.52, 1776.0, "Hausa kingdoms"),
+        (37.57, 126.98, 1776.0, "Joseon"),
+        (35.01, 135.77, 1026.0, "Heian"),
+        (35.68, 139.69, 1776.0, "Edo"),
+        (19.43, -99.13, 1776.0, "New Spain"),
+        (20.68, -88.57, 1026.0, "Postclassic Maya"),
+        (42.36, -71.06, 1776.0, "Thirteen Colonies"),
+        (43.05, -76.15, 1776.0, "Haudenosaunee"),
+        (-38.14, 176.25, 1776.0, "Māori"),
+    ] {
+        assert_eq!(first(lat, lon, year), culture, "{lat}, {lon} in {year}");
+    }
+    // Cultures that came and went between stops are kept but caption no stop.
+    assert_eq!(first(19.43, -99.13, 1400.0), "Aztecs");
+    assert!(first(19.43, -99.13, 1526.0) != "Aztecs");
+    // No culture is open at the present.
+    for (lat, lon) in [
+        (39.91, 116.39),
+        (48.85, 2.35),
+        (28.61, 77.21),
+        (19.43, -99.13),
+    ] {
+        assert_eq!(first(lat, lon, 2026.0), "", "{lat}, {lon}");
+    }
 }
