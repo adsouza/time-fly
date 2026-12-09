@@ -16,7 +16,7 @@ pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, D
     let s = coastal(v.grid.spec.snapshot, lat, lon, seed)?;
     let ground = |p: DVec2| drawn_ground_m(&v.grid, &v.settings, p.x, p.y, 0);
     let h = ground(centre);
-    if !(0.03..12.).contains(&h) || blended_water(&v.grid, x, z).level_m >= h {
+    if !(0.03..shore_top_m(s)).contains(&h) || blended_water(&v.grid, x, z).level_m >= h {
         return None;
     }
     let mut sea = false;
@@ -34,6 +34,13 @@ pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, D
         DVec3::new(x, h as f64, z),
         (seed % 628) as f32 * 0.01,
     ))
+}
+
+/// How high above the sea a shore animal may stand (m). Most of Antarctica's coast is the
+/// flat top of an ice shelf or ice cliff 20 to 50 m above the water, where penguins gather at
+/// the edge; walruses and polar bears keep to low shores and beaches.
+fn shore_top_m(s: Animal) -> f32 {
+    if s == Penguin { 60. } else { 12. }
 }
 
 pub(super) fn footprint(s: Animal) -> (f32, f32, f32, f64) {
@@ -1543,6 +1550,25 @@ mod tests {
             seen[s as usize] = true;
         }
         assert_eq!(coastal(0., 66., 14., 0), None);
+        // Penguins on the northern Antarctic Peninsula and the sub-Antarctic islands too (Port
+        // Lockroy, South Georgia, the Falklands, Kerguelen, Macquarie), but not on the
+        // continents' coasts to the north, nor before the last glacial maximum's end.
+        for (lat, lon) in [
+            (-64.8, -63.5),
+            (-54.3, -36.5),
+            (-51.7, -59.),
+            (-49.3, 69.5),
+            (-54.6, 158.9),
+        ] {
+            assert_eq!(coastal(0., lat, lon, 0), Some(Penguin), "{lat}, {lon}");
+            assert_eq!(coastal(30000., lat, lon, 0), None, "{lat}, {lon}");
+        }
+        for (lat, lon) in [(-54.8, -68.3), (-34.2, 18.4), (-43.5, 172.7)] {
+            assert_eq!(coastal(0., lat, lon, 0), None, "{lat}, {lon}");
+        }
+        // They may stand on an ice shelf's top at the edge; the others keep to low shores.
+        assert!(shore_top_m(Penguin) > 40.);
+        assert_eq!(shore_top_m(Walrus), 12.);
         assert_eq!(choose(0., Americas, 37., -112., Steppe, 1200., 0), None);
         assert_eq!(
             choose(1000., Americas, 37., -112., Steppe, 1200., 0),
