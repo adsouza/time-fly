@@ -199,9 +199,8 @@ Rules, enforced by `landmark_table_validates`:
   ground (Bamiyan's niches are a `destroyed` stage with a `niche` model).
 - Every stage cites at least one source. Every number in `params` is either cited or derived
   in a comment from cited numbers.
-- IDs are unique and stable; ranks 1–131 are each covered exactly once.
-  *(2026-12-09: the catalog grew from 127 to 131. `landmarks.json`, the `1..=127` range check and
-  the L1 tier lines in `table.rs` still use the old numbers; Task 19b moves them to the new ones.)*
+- IDs are unique and stable; ranks 1–131 are each covered exactly once (the catalog grew from
+  127 to 131 on 2026-12-09; `MAX_RANK` and the L1 lines in `table.rs` follow it).
 - A stage's footprint lies inside the entry's footprint.
 - No stage starts before 12 ka (positions stay in modern coordinates).
 
@@ -470,7 +469,7 @@ Each task lists the tooling it adds. Scene groups are built together.
 | 17b | 36 | Mount Rushmore | `summit_heads` on fixed ground: rounded granite knobs and spires (smooth union over a broad hill), the main knob cut into a leaning escarpment with grid rows following its edges, heads in relief shaded by their own hollows so they read backlit, a talus fan; construction stages head by head |
 | 18 | 14, 15 | Sydney Harbour Bridge, Opera House | `arch_bridge` (two-hinged truss arch on fixed ground, granite pylons pierced for the outer lanes, approach spans on piers; stages: approaches and pylon bases, half-arches on tie-backs with creeper cranes, arch closed before the deck, opened, tram tracks paved); `shell_house` (podium from the mapped outline, shells as pairs of spherical triangles of radius 75.2 m through each pedestal and ridge, glass or louvre mouths; stages: Fort Macquarie, the tram depot, podium, shells rising, glazing) |
 | 19 | 16, 19 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
-| 19b | 17 | Central Park | park ground in the New York scene (Task 13): lawns and meadows kept open, woods, the Reservoir, the Lake and Harlem Meer as dated water, the street grid's edge at 59th and 110th Street; caption "Central Park · laid out 1858"; nothing at stops before 1858 |
+| 19b | 17 | Central Park | built with the New York city fabric (skyline work, entry `central-park`, group `new-york`); park ground in the New York scene (Task 13): lawns and meadows kept open, woods, the Reservoir, the Lake and Harlem Meer as dated water, the street grid's edge at 59th and 110th Street; caption "Central Park · laid out 1858"; nothing at stops before 1858 |
 | 20 | 18 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |
 | 21 | — | Every GRanD reservoir over about 100 km² | worldwide reservoir table, generated walls, B9 checks |
 | 22 | 21, 22, 24, 25 | Taj Mahal, Angkor Wat, Hoover Dam and Lake Mead, Suez Canal | Mughal parts, moats, arch dam, sea-level canal |

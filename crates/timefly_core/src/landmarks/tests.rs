@@ -34,7 +34,7 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 128,", "rank out of 1..=127"),
+        ("\"rank\": 1,", "\"rank\": 132,", "rank out of 1..=131"),
         ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",
@@ -362,10 +362,11 @@ fn parts_do_not_caption() {
 #[test]
 fn detailed_ranks_follow_the_owners_lines() {
     use super::table::detailed_rank;
-    for r in [1, 41, 42, 79, 92, 99] {
+    // Central Park 17, Agra Fort 38, St Paul's 44 and the Red Fort 64 (added 2026-12-09) are in.
+    for r in [1, 17, 38, 44, 45, 64, 83, 96, 103] {
         assert!(detailed_rank(r), "{r}");
     }
-    for r in [80, 91, 100, 127] {
+    for r in [84, 95, 104, 131] {
         assert!(!detailed_rank(r), "{r}");
     }
 }

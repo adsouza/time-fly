@@ -6,12 +6,14 @@ use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-/// The highest rank in the catalog (scope doc §2.3).
-pub const MAX_RANK: u32 = 127;
-/// Whether a rank gets the detailed close-up (ruling L1): ranks 1–41 as ruled, widened by the
-/// owner on 2026-12-08 to P2 through the Arc de Triomphe (79) and P3 through Notre-Dame (99).
+/// The highest rank in the catalog (scope doc §2.3): 127, plus the four the owner added on
+/// 2026-12-09 (Central Park 17, Agra Fort 38, St Paul's Cathedral 44, the Red Fort 64).
+pub const MAX_RANK: u32 = 131;
+/// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
+/// 2026-12-08 to P2 through the Arc de Triomphe (83) and P3 through Notre-Dame (103). The
+/// 2026-12-09 additions kept the lines on the same landmarks.
 pub fn detailed_rank(rank: u32) -> bool {
-    matches!(rank, 1..=79 | 92..=99)
+    matches!(rank, 1..=83 | 96..=103)
 }
 
 /// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
@@ -195,7 +197,7 @@ impl Table {
                 return bad("duplicate id");
             }
             if !(1..=MAX_RANK).contains(&e.rank) {
-                return bad("rank out of 1..=127");
+                return bad("rank out of 1..=131");
             }
             let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
             if e.tier != expected_tier {
