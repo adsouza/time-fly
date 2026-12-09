@@ -16,7 +16,7 @@
 //!   empty, and so does one in the plan's open ground (Central Park).
 //! - **Buildings:** a lot as tall as [`TOWER_M`] or more is a glass tower ([`FORM_STEPPED`] in
 //!   the kit's concrete and glass) set back from the lot's sides; a lower one fills its lot round
-//!   a yard ([`FORM_COURTYARD_HOUSE`]: the "flats"), brick up to [`BRICK_M`], concrete above.
+//!   a yard ([`FORM_COURTYARD_HOUSE`]: the "flats"), brick up to [`BRICK_M`], steel and glass above.
 //! - **Sites:** each district (`district_m`, edges along the park's) is one [`Site`] of the
 //!   present-day kit, so its layout stays within a settlement tile's reach and its built
 //!   ground never spans the park. A block belongs to the district holding its centre, and its
@@ -43,8 +43,10 @@ use crate::spatial::TileRect;
 
 /// A lot this tall (m) or taller is a tower.
 pub const TOWER_M: f32 = 45.0;
-/// A block of flats up to this tall (m) is brick (the walk-ups and tenements), taller concrete.
-pub const BRICK_M: f32 = 30.0;
+/// A block of flats up to this tall (m) is brick (the walk-ups, tenements and prewar apartment
+/// blocks, every building under a tower's height: owner, 2026-12-09, "brick for small ones &
+/// steel+glass for tall ones"), taller concrete and glass.
+pub const BRICK_M: f32 = TOWER_M;
 /// The lowest building (m).
 pub const MIN_HEIGHT_M: f32 = 8.0;
 /// A lot in a cell less than this share under buildings stays empty.
@@ -114,6 +116,9 @@ pub struct Skyline {
     district_origin_m: [f64; 2],
     /// Open ground: `[u range, v range]` (m).
     pub open: Vec<[[f64; 2]; 2]>,
+    /// The age from which each of [`Self::open`] is open ground (Central Park from 1858),
+    /// whatever the skyline's own.
+    pub open_from: Vec<YearsBp>,
     cell_m: f64,
     grid_origin_m: [f64; 2],
     columns: usize,
@@ -435,9 +440,25 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
         })
         .transpose()?
         .unwrap_or_default();
+    let from = YearsBp::of_year(num(&plan["from_year"], "from_year")? as i32);
+    let open_from = plan["open"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .map(|o| match o.get("from_year") {
+                    None => Ok(from),
+                    Some(y) => y
+                        .as_i64()
+                        .map(|y| YearsBp::of_year(y as i32))
+                        .ok_or_else(|| bad("open from_year")),
+                })
+                .collect::<Result<Vec<_>, SkylineError>>()
+        })
+        .transpose()?
+        .unwrap_or_default();
     let mut s = Skyline {
         name: plan["name"].as_str().unwrap_or(&id).to_string(),
-        from: YearsBp::of_year(num(&plan["from_year"], "from_year")? as i32),
+        from,
         origin: RegionFrame {
             center: geo_to_render(latlon_to_geo(lat, lon)),
         }
@@ -462,6 +483,7 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
         district_m: pair(&plan["district_m"], "district")?,
         district_origin_m: pair(&plan["district_origin_m"], "district origin")?,
         open,
+        open_from,
         cell_m: num(&baked["cell_m"], "cell")?,
         grid_origin_m: [num(&baked["u0_m"], "u0")?, num(&baked["v0_m"], "v0")?],
         columns,
@@ -530,6 +552,33 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims(u, v)))
+}
+
+/// The plans' open ground (Central Park) open at `age`, as rects in the region-local frame of
+/// `basis`: the terrain's paint lays no field parcel there (owner, 2026-12-09: "Why does
+/// Central Park have a weird brown zigzag on it? It should just be all green").
+pub fn open_ground(basis: &FrameBasis, age: YearsBp) -> Vec<OrientedRect> {
+    let mut out = Vec::new();
+    for s in shipped() {
+        for (&[[u0, u1], [v0, v1]], from) in s.open.iter().zip(&s.open_from) {
+            if age.0 > from.0 {
+                continue;
+            }
+            let (uc, vc) = ((u0 + u1) / 2.0, (v0 + v1) / 2.0);
+            let (Some(c), Some(e)) = (
+                basis.dir_to_local(s.dir(uc, vc)),
+                basis.dir_to_local(s.dir(uc + 1.0, vc)),
+            ) else {
+                continue;
+            };
+            out.push(OrientedRect {
+                centre: [c.0, c.1],
+                half: [(u1 - u0) / 2.0, (v1 - v0) / 2.0],
+                yaw: (-(e.1 - c.1)).atan2(e.0 - c.0),
+            });
+        }
+    }
+    out
 }
 
 /// The sites of the skyline districts standing at `age` whose centres lie in the region-local
@@ -731,6 +780,35 @@ mod tests {
         assert!(s.in_open(lawn[0], lawn[1], 0.0));
         let fifth = s.uv(at(40.7750, -73.9620)).unwrap();
         assert!(!s.in_open(fifth[0], fifth[1], 0.0), "{fifth:?}");
+    }
+
+    /// Central Park's ground is open from 1858, in the region's frame along the avenues.
+    #[test]
+    fn central_parks_open_ground_runs_along_the_avenues_from_1858() {
+        let basis = RegionFrame {
+            center: at(40.7826, -73.9656),
+        }
+        .basis();
+        let park = open_ground(&basis, YearsBp::of_year(1900));
+        assert_eq!(park.len(), 1);
+        let p = park[0];
+        assert!(p.centre[0].hypot(p.centre[1]) < 300.0, "{:?}", p.centre);
+        assert!((p.half[0] - 415.0).abs() < 1.0 && (p.half[1] - 2050.0).abs() < 1.0);
+        // The long side runs 29° east of north: the u axis 29° south of east.
+        assert!(
+            (p.yaw.to_degrees().abs() - 29.0).abs() < 1.0,
+            "{}",
+            p.yaw.to_degrees()
+        );
+        // The Great Lawn inside, the Met's block across Fifth Avenue outside.
+        let lawn = basis.dir_to_local(at(40.7812, -73.9665)).unwrap();
+        let fifth = basis.dir_to_local(at(40.7794, -73.9610)).unwrap();
+        let inside = |q: (f64, f64)| {
+            let l = p.to_local(q.0, q.1);
+            l[0].abs() < p.half[0] && l[1].abs() < p.half[1]
+        };
+        assert!(inside(lawn) && !inside(fifth));
+        assert!(open_ground(&basis, YearsBp::of_year(1850)).is_empty());
     }
 
     #[test]

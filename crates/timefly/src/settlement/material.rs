@@ -38,7 +38,8 @@ pub fn building_tag(material: u16, seed: u32, temperate: bool) -> u32 {
 pub struct SettlementLook {
     /// Per material and part (`material × 2 + part`): x the surface's layer, yzw its tint.
     pub surfaces: [Vec4; 8],
-    /// The same entries' mean colours (linear RGB, tint applied), for the block tier.
+    /// The same entries' mean colours (linear RGB, tint applied), for the block tier; a wall
+    /// entry's w is its material's [`super::kits::Facade`].
     pub means: [Vec4; 8],
     /// x: the metres one texture spans; y: the shade floor (the terrain's); z: Earth's radius
     /// (m, the curvature drop); w: the seed's colour jitter (± share).
@@ -86,6 +87,7 @@ impl SettlementLook {
                     Vec4::new(surface.layer() as f32, tint[0], tint[1], tint[2]);
                 look.means[2 * k + part] = mean_linear(surface, tint).extend(1.0);
             }
+            look.means[2 * k].w = f32::from(m.facade as u8);
         }
         look
     }

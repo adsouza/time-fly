@@ -25,7 +25,7 @@
       "district_origin_m": [-15.0, 10.0],
       "district_note": "Districts are each one site; their edges run along Central Park's, so no district's built ground spans the park.",
       "open": [
-        { "name": "Central Park", "u_m": [-845.0, -15.0], "v_m": [10.0, 4110.0] }
+        { "name": "Central Park", "u_m": [-845.0, -15.0], "v_m": [10.0, 4110.0], "from_year": 1858 }
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/Commissioners%27_Plan_of_1811 (grid 29 degrees east of true north; 200 ft blocks, 60 ft streets, 100 ft wide streets)",
