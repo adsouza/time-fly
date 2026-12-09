@@ -305,6 +305,11 @@ pub fn decide_cell(
     if super::skyline::claims(cell.dir, inputs.age()) {
         return d;
     }
+    // A recorded city draws its own houses over its footprint.
+    let cities = super::footprint::region_footprints(inputs.grid);
+    if super::footprint::covers(&cities, cell.dir, super::footprint::CITY_CLEARANCE_M) {
+        return d;
+    }
     let lu = (inputs.landuse)(render_to_geo(cell.dir));
     d.inhabited = lu.inhabited;
     if lu.inhabited != Some(true) {

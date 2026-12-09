@@ -7,9 +7,13 @@
 //!   straight where one of them is 0 (the city stood empty). Records farther apart than
 //!   [`MAX_GAP_YEARS`] are not joined: each holds for [`HOLD_YEARS`] toward the other, and
 //!   between those the record is silent.
-//! - **Before the first record** the first figure holds for [`HOLD_YEARS`]; **after the last**,
-//!   the last does, except that a city recorded from [`LIVING_FROM_YEAR`] on holds to the
-//!   present (the tables stop at 1975 and 2000; the modern stops take their outlines from GHSL).
+//! - **Before the first record** the city grows in: over [`LEAD_YEARS`] back from it the
+//!   population falls on a log scale to [`LEAD_FLOOR_PEOPLE`], and before that the record is
+//!   silent. A town first listed in 1900 (Chandler lists only the larger towns of each year, and
+//!   Bournemouth was founded in 1810) is no city in 1776. **After the last record** the last figure
+//!   holds for [`HOLD_YEARS`], except that a city recorded from [`LIVING_FROM_YEAR`] on holds to
+//!   the present (the tables stop at 1975 and 2000; the modern stops take their outlines from
+//!   GHSL).
 //! - Where the record is silent the city is not a recorded city: the lattice draws whatever
 //!   HYDE's density puts there.
 
@@ -20,6 +24,10 @@ use crate::geo::{EARTH_RADIUS_KM, GeoDir, latlon_to_geo};
 pub const MAX_GAP_YEARS: f64 = 300.0;
 /// A record stands this many years beyond itself where no other record is near.
 pub const HOLD_YEARS: f64 = 150.0;
+/// A city grows in over this many years before its first record...
+pub const LEAD_YEARS: f64 = 100.0;
+/// ...from this many people.
+pub const LEAD_FLOOR_PEOPLE: f64 = 2_000.0;
 /// A city whose last record is from this year (CE) or later holds to the present.
 pub const LIVING_FROM_YEAR: f64 = 1900.0;
 
@@ -43,7 +51,16 @@ impl RecordedCity {
         let pop = &self.pop;
         let (first, last) = (pop.first()?, pop.last()?);
         if year < first.0 {
-            return (first.0 - year <= HOLD_YEARS).then_some(first.1);
+            let t = (first.0 - year) / LEAD_YEARS;
+            if t > 1.0 {
+                return None;
+            }
+            let floor = LEAD_FLOOR_PEOPLE.min(first.1);
+            return Some(if floor > 0.0 {
+                (first.1.ln() + t * (floor.ln() - first.1.ln())).exp()
+            } else {
+                first.1 * (1.0 - t)
+            });
         }
         if year >= last.0 {
             let living = last.0 >= LIVING_FROM_YEAR;
@@ -204,14 +221,24 @@ mod tests {
     }
 
     #[test]
-    fn a_city_holds_a_while_before_and_after_its_record() {
-        let ancient = city(&[(-1700.0, 60_000.0), (-300.0, 100_000.0)]);
-        assert_eq!(ancient.people_in(-1800.0), Some(60_000.0));
-        assert_eq!(ancient.people_in(-2000.0), None);
+    fn a_city_grows_in_before_its_record_and_holds_after_it() {
+        let ancient = city(&[
+            (-1700.0, 60_000.0),
+            (-1500.0, 100_000.0),
+            (-300.0, 100_000.0),
+        ]);
+        let lead = ancient.people_in(-1750.0).unwrap();
+        assert!(
+            (lead - (60_000.0f64 * 2_000.0).sqrt()).abs() < 1.0,
+            "{lead}"
+        );
+        assert_eq!(ancient.people_in(-1850.0), None);
         assert_eq!(ancient.people_in(-200.0), Some(100_000.0));
         assert_eq!(ancient.people_in(0.0), None);
         let living = city(&[(1900.0, 50_000.0)]);
         assert_eq!(living.people_in(2026.0), Some(50_000.0));
+        assert_eq!(living.people_in(1776.0), None);
+        assert!(living.people_in(1850.0).unwrap() < 20_000.0);
     }
 
     #[test]

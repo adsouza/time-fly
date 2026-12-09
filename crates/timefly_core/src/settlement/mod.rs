@@ -32,6 +32,7 @@ pub mod coverage;
 pub mod documented;
 pub mod farms;
 pub mod field;
+pub mod footprint;
 pub mod layout;
 pub mod params;
 pub mod recorded;
