@@ -310,9 +310,9 @@ pub(crate) mod reservoir_shores {
 
     const MAGIC: &[u8; 4] = b"TFR1";
     const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_shores.bin");
-    /// The landmark boxes from GLO-30 and one small box from the GDW outline at each generated
-    /// dam wall (Task 21, ~1.3 KB each).
-    const _: () = assert!(BYTES.len() <= 640 * 1024, "the shore boxes stay small");
+    /// The landmark boxes from GLO-30 and one box from the GDW outline at each generated dam
+    /// wall (Task 21, ~4 KB each).
+    const _: () = assert!(BYTES.len() <= 2 * 1024 * 1024, "the shore boxes stay small");
     /// How far (m) a lake's drawn level may stand from its reservoir's table level for the
     /// reservoir's shore to hold: the era's terrain shift moves it a little.
     pub(crate) const LEVEL_TOL_M: f32 = 5.0;
@@ -337,10 +337,43 @@ pub(crate) mod reservoir_shores {
         /// a few hundred metres below it keeps the coarse terrain.
         #[serde(default)]
         blend_m: Option<f64>,
+        /// A generated dam wall in the box: [lat, lon, yaw, length]; the reservoir lies at yaw
+        /// + 90°.
+        #[serde(default)]
+        wall: Option<[f64; 4]>,
     }
 
+    /// A generated dam wall in a shore box: the box's land below it holds no lake ([`below_wall`]).
+    #[derive(Copy, Clone, Debug, PartialEq)]
+    pub(crate) struct Wall {
+        lat: f64,
+        lon: f64,
+        /// The reservoir's direction (east, north), a unit vector.
+        up: (f64, f64),
+    }
+
+    impl Wall {
+        fn new([lat, lon, yaw_deg, _length_m]: [f64; 4]) -> Self {
+            let up = (yaw_deg + 90.0).to_radians();
+            Self {
+                lat,
+                lon,
+                up: (up.sin(), up.cos()),
+            }
+        }
+
+        /// Whether a point (longitude in [-180, 180)) lies on the wall's downstream side.
+        fn below(&self, lat: f64, lon: f64) -> bool {
+            let north = lat - self.lat;
+            let east = (lon - self.lon) * self.lat.to_radians().cos();
+            east * self.up.0 + north * self.up.1 < 0.0
+        }
+    }
+    /// One box: its reservoir's level, its distances and its wall, if any.
+    pub(crate) type ShoreBox = (f32, Harbour, Option<Wall>);
+
     /// The boxes with their reservoir's level, checked against the table's ids in order.
-    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<(f32, Harbour)>, String> {
+    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<ShoreBox>, String> {
         let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
         let want: Vec<(&Shore, f32)> = table
             .reservoirs
@@ -362,23 +395,26 @@ pub(crate) mod reservoir_shores {
         Ok(boxes
             .into_iter()
             .zip(want)
-            .map(|((_, h), (s, level))| match s.blend_m {
-                Some(m) => (level, h.with_blend_m(m)),
-                None => (level, h),
+            .map(|((_, h), (s, level))| {
+                let h = match s.blend_m {
+                    Some(m) => h.with_blend_m(m),
+                    None => h,
+                };
+                (level, h, s.wall.map(Wall::new))
             })
             .collect())
     }
 
     /// The boxes, with the boxes touching each whole-degree cell.
     pub(crate) struct Shores {
-        boxes: Vec<(f32, Harbour)>,
+        boxes: Vec<ShoreBox>,
         cells: HashMap<(i32, i32), Vec<u32>>,
     }
 
     impl Shores {
-        fn new(boxes: Vec<(f32, Harbour)>) -> Self {
+        fn new(boxes: Vec<ShoreBox>) -> Self {
             let mut cells: HashMap<(i32, i32), Vec<u32>> = HashMap::new();
-            for (k, (_, h)) in boxes.iter().enumerate() {
+            for (k, (_, h, _)) in boxes.iter().enumerate() {
                 let [w, s, e, n] = h.bounds();
                 for lat in s.floor() as i32..=n.floor() as i32 {
                     for lon in w.floor() as i32..=e.floor() as i32 {
@@ -390,7 +426,7 @@ pub(crate) mod reservoir_shores {
         }
 
         /// The boxes that may hold a point (longitude in [-180, 180)), in the table's order.
-        fn near(&self, lat: f64, lon: f64) -> impl Iterator<Item = &(f32, Harbour)> {
+        fn near(&self, lat: f64, lon: f64) -> impl Iterator<Item = &ShoreBox> {
             let ks = self.cells.get(&(lat.floor() as i32, lon.floor() as i32));
             ks.into_iter().flatten().map(|&k| &self.boxes[k as usize])
         }
@@ -409,7 +445,7 @@ pub(crate) mod reservoir_shores {
     /// Whether any box holds the point: a cheap test before a search for the lake.
     pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
-        all().near(lat, lon).any(|(_, h)| h.holds(lat, lon))
+        all().near(lat, lon).any(|(_, h, _)| h.holds(lat, lon))
     }
 
     /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
@@ -417,10 +453,25 @@ pub(crate) mod reservoir_shores {
     /// box's weight: 0 on its edge, 1 from the box's blend inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
-        all().near(lat, lon).find_map(|(level, h)| {
+        all().near(lat, lon).find_map(|(level, h, _)| {
             ((level - level_m).abs() <= LEVEL_TOL_M && h.holds(lat, lon))
                 .then(|| h.at(lat, lon))
                 .flatten()
+        })
+    }
+
+    /// The weight of a box whose wall the point lies below, where the box holds land there and
+    /// its reservoir stands within [`LEVEL_TOL_M`] of `level_m`: the lake's coarse footprint
+    /// straddles the dam, and Itaipu's lake ran 4 to 5 km on past its wall (Task 21 round 2).
+    pub(crate) fn below_wall(lat: f64, lon: f64, level_m: f32) -> Option<f64> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all().near(lat, lon).find_map(|(level, h, wall)| {
+            let wall = wall.as_ref()?;
+            if (level - level_m).abs() > LEVEL_TOL_M || !h.holds(lat, lon) {
+                return None;
+            }
+            let (d, weight) = h.at(lat, lon)?;
+            (d >= 0.0 && wall.below(lat, lon)).then_some(weight)
         })
     }
 }
@@ -759,7 +810,7 @@ mod tests {
 
     #[test]
     fn every_generated_wall_has_a_shore_box_with_water_above_it() {
-        use reservoir_shores::shore_m;
+        use reservoir_shores::{below_wall, shore_m};
         let walls: serde_json::Value =
             serde_json::from_str(include_str!("../../../../data/landmarks/dam_walls.json"))
                 .unwrap();
@@ -773,7 +824,7 @@ mod tests {
                 .level_m
         };
         let walls = walls["walls"].as_array().unwrap();
-        let mut watered = 0;
+        let (mut watered, mut dry_below) = (0, 0);
         for w in walls {
             let (lat, lon) = (
                 w["anchor"][0].as_f64().unwrap(),
@@ -794,8 +845,23 @@ mod tests {
                 })
             });
             watered += usize::from(found);
+            // A kilometre below the wall the box holds land, and no lake; above it, none of that.
+            let at = |k: f64| {
+                let (north, east) = (k * up.cos() / m, k * up.sin() / m);
+                (lat + north, lon + east / lat.to_radians().cos())
+            };
+            let (b_lat, b_lon) = at(-1000.0);
+            if below_wall(b_lat, b_lon, level_m).is_some_and(|w| w > 0.5) {
+                dry_below += 1;
+            }
+            let (a_lat, a_lon) = at(1000.0);
+            assert!(below_wall(a_lat, a_lon, level_m).is_none(), "{}", w["dam"]);
         }
-        // Liujiaxia's gorge is narrower than the box's 3″ cells.
+        assert!(
+            dry_below + 5 >= walls.len(),
+            "{dry_below} of {} walls",
+            walls.len()
+        );
         assert!(
             watered + 2 >= walls.len(),
             "{watered} of {} walls",

@@ -1694,8 +1694,18 @@ impl<F: CoarseField> Sampler<'_, F> {
             {
                 carved.lake = Some(tap);
             }
+            // Below a generated dam wall the coarse lake's footprint, which straddles the dam,
+            // gives way to the valley (Itaipu's lake ran on 4 to 5 km past its wall).
             if let Some(tap) = carved.lake.filter(|_| hydro.data_lakes) {
-                h1 = water::reservoir_shore_m(dir, h0, h1, &tap);
+                match water::below_wall(dir, &tap) {
+                    Some(weight) => {
+                        h1 += weight * (h0 - h1);
+                        if weight > 0.5 {
+                            carved.lake = None;
+                        }
+                    }
+                    None => h1 = water::reservoir_shore_m(dir, h0, h1, &tap),
+                }
             }
             ground = h1;
             let (h, hit) = match &self.rivers[kind.index()] {

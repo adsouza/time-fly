@@ -15,9 +15,14 @@ less half a cell, in units of STEP_M, clamped to +-127.
 
 A box whose ``source`` is ``outline`` (the generated walls' boxes, M6 Task 21) takes its water
 from the Global Dam Watch outlines instead: every listed reservoir within ``LEVEL_TOL_M`` of the
-box's level, rasterised at the box's ``cell_arcsec`` (cell centres inside a ring). It needs the
-GDW zip (``--gdw-zip``), not the DEM. Its ``blend_m`` (optional, both sources) is read by the
-game, not here.
+box's level, rasterised at the box's ``cell_arcsec`` (cell centres inside a ring), and the
+Copernicus GLO-90 cells within ``FLAT_TOL_M`` of the level near them (GDW's outlines date from
+about 2000, the elevation, like the game's terrain, from about 2013: Mangla was raised in 2009).
+Water narrower than three cells is widened by two (a gorge narrower than the game's texels
+would draw no water: Kariba). Below the box's ``wall`` ([lat, lon, yaw, length]: the reservoir
+lies at yaw + 90°) nothing within ``WALL_CLEAR_M`` of its ends is water. It needs the GDW zip
+(``--gdw-zip``) and the GLO-90 tiles (``--glo90-dir``). Its ``blend_m`` (optional, both
+sources) is read by the game, not here.
 
 Tiles are GLO-30 COGs named as on ``copernicus-dem-30m.s3.amazonaws.com``
 (``Copernicus_DSM_COG_10_N22_00_E031_00_DEM.tif``): 3600 rows of pixels whose centres lie on
@@ -97,6 +102,81 @@ def read_box(dem_dir, box) -> np.ndarray:
     if np.isnan(out).any():
         raise ValueError(f"box {box}: tiles missing")
     return out
+
+
+# How far (m) a GLO-90 cell may stand from the level to count as the reservoir's flat surface,
+# and how far (m) from the outlines it may lie.
+FLAT_TOL_M = 0.5
+FLAT_REACH_M = 1000.0
+# How far (m) past a wall's ends the water below it is cleared.
+WALL_CLEAR_M = 300.0
+
+
+def glo90_name(lat: int, lon: int) -> str:
+    """The GLO-90 tile whose south-west corner is (lat, lon)."""
+    ns = f"{'N' if lat >= 0 else 'S'}{abs(lat):02d}"
+    ew = f"{'E' if lon >= 0 else 'W'}{abs(lon):03d}"
+    return f"Copernicus_DSM_COG_30_{ns}_00_{ew}_00_DEM.tif"
+
+
+def read_glo90(dem_dir, box, cell_arcsec: int) -> np.ndarray:
+    """GLO-90 heights (nearest pixel; NaN where a tile is missing) on ``box``'s points
+    ``cell_arcsec`` apart, rows south to north, each west to east."""
+    import tifffile
+
+    w, s, e, n = (_arcsec(v) for v in box)
+    lats = np.arange(s, n + 1, cell_arcsec) / 3600.0
+    lons = np.arange(w, e + 1, cell_arcsec) / 3600.0
+    out = np.full((len(lats), len(lons)), np.nan, dtype=np.float32)
+    for la in range(math.floor(lats[0]), math.floor(lats[-1]) + 1):
+        for lo in range(math.floor(lons[0]), math.floor(lons[-1]) + 1):
+            path = Path(dem_dir) / glo90_name(la, lo)
+            if not path.exists():
+                continue
+            tile = tifffile.imread(path)
+            h, wd = tile.shape
+            rows = np.flatnonzero((np.floor(lats) == la))
+            cols = np.flatnonzero((np.floor(lons) == lo))
+            r = np.clip(np.rint((la + 1 - lats[rows]) * h).astype(int), 0, h - 1)
+            c = np.clip(np.rint((lons[cols] - lo) * wd).astype(int), 0, wd - 1)
+            out[np.ix_(rows, cols)] = tile[np.ix_(r, c)]
+    return out
+
+
+def _grow(a: np.ndarray, times: int) -> np.ndarray:
+    for _ in range(times):
+        a = _dilate(a)
+    return a
+
+
+def wall_clear(box, cell_arcsec: int, wall) -> np.ndarray:
+    """The points of ``box`` below ``wall`` = [lat, lon, yaw, length] and within
+    :data:`WALL_CLEAR_M` of its ends, rows south to north."""
+    lat0, lon0, yaw, length = wall
+    w, s, e, n = (_arcsec(v) for v in box)
+    lats = np.arange(s, n + 1, cell_arcsec) / 3600.0
+    lons = np.arange(w, e + 1, cell_arcsec) / 3600.0
+    north = np.radians(lats - lat0)[:, None] * EARTH_RADIUS_M
+    east = np.radians(lons - lon0)[None, :] * EARTH_RADIUS_M * math.cos(math.radians(lat0))
+    up = math.radians(yaw + 90.0)
+    along = east * math.sin(math.radians(yaw)) + north * math.cos(math.radians(yaw))
+    across = east * math.sin(up) + north * math.cos(up)
+    return (across < 0) & (np.abs(along) <= length / 2 + WALL_CLEAR_M)
+
+
+def outline_water(box, cell_arcsec: int, rings_list, heights, level, wall) -> np.ndarray:
+    """A generated wall's box water (see the module doc), rows south to north."""
+    water = outline_mask(box, cell_arcsec, rings_list)
+    cell_m = math.radians(cell_arcsec / 3600.0) * EARTH_RADIUS_M
+    if heights is not None:
+        flat = np.abs(heights - np.float32(level)) <= FLAT_TOL_M
+        flat = _dilate(_erode(flat))
+        water |= flat & _grow(water, math.ceil(FLAT_REACH_M / cell_m))
+    thin = water & ~_dilate(_erode(water))
+    water |= _grow(thin, 2)
+    if wall is not None:
+        water &= ~wall_clear(box, cell_arcsec, wall)
+    return water
 
 
 # How far (m) another reservoir's level may stand from a box's for its outline to count as the
@@ -188,9 +268,12 @@ def signed_distance(water: np.ndarray, lat_deg: float, cell_deg: float = CELL_DE
 
 
 @traced
-def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE, gdw_zip=None) -> dict:
+def bake_reservoir_shores(
+    dem_dir, out_path, table_path=TABLE, gdw_zip=None, glo90_dir=None
+) -> dict:
     """Bakes every listed shore box to ``out_path`` and returns a summary. Each box must hold
-    both water and land. Boxes from ``outline`` need ``gdw_zip``; the others ``dem_dir``."""
+    both water and land. Boxes from ``outline`` need ``gdw_zip`` and ``glo90_dir``; the
+    others ``dem_dir``."""
     import zstandard
 
     rows = read_table(table_path)
@@ -200,8 +283,8 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE, gdw_zip=None) -> 
         raise ValueError(f"shore ids listed twice: {ids}")
     outlines = []
     if any(s.get("source") == "outline" for _, s in boxes):
-        if gdw_zip is None:
-            raise ValueError("outline shore boxes need the GDW zip (--gdw-zip)")
+        if gdw_zip is None or glo90_dir is None:
+            raise ValueError("outline shore boxes need --gdw-zip and --glo90-dir")
         from timefly_bake.reservoirlakes import gdw_features
 
         feats = gdw_features(gdw_zip, [r["gdw_id"] for r in rows])
@@ -221,7 +304,10 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE, gdw_zip=None) -> 
                 if abs(level - r["level_m"]) <= LEVEL_TOL_M
                 and w <= east and e >= west and so <= north and n >= south
             ]
-            water = outline_mask(s["box"], cell_arcsec, near)
+            heights = read_glo90(glo90_dir, s["box"], cell_arcsec)
+            water = outline_water(
+                s["box"], cell_arcsec, near, heights, r["level_m"], s.get("wall")
+            )
         elif s.get("source", "dem") == "dem":
             dem = read_box(dem_dir, s["box"])
             water = water_mask(dem, r["level_m"])
@@ -248,7 +334,7 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE, gdw_zip=None) -> 
 
 @traced
 def main(argv=None) -> int:
-    """``timefly-bake reservoir-shores --dem-dir DIR --gdw-zip ZIP --out FILE``."""
+    """``timefly-bake reservoir-shores --dem-dir DIR --gdw-zip ZIP --glo90-dir DIR --out FILE``."""
     import argparse
 
     from timefly_bake import log
@@ -262,6 +348,9 @@ def main(argv=None) -> int:
         "--gdw-zip", type=Path, help="the GDW v1.0 shapefile zip (boxes from outlines)"
     )
     p.add_argument(
+        "--glo90-dir", type=Path, help="GLO-90 tiles round the walls (boxes from outlines)"
+    )
+    p.add_argument(
         "--out", type=Path, required=True, help="output file (reservoir_shores.bin)"
     )
     p.add_argument(
@@ -271,7 +360,9 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     log.configure(None, args.log_level)
     try:
-        bake_reservoir_shores(args.dem_dir, args.out, args.table, args.gdw_zip)
+        bake_reservoir_shores(
+            args.dem_dir, args.out, args.table, args.gdw_zip, args.glo90_dir
+        )
     except Exception as exc:  # already logged with its traceback by @traced
         _log.error("reservoir shore bake failed: %s", exc)
         return 1
@@ -281,6 +372,8 @@ def main(argv=None) -> int:
 __all__ = [
     "bake_reservoir_shores",
     "outline_mask",
+    "outline_water",
+    "wall_clear",
     "read_box",
     "signed_distance",
     "water_mask",
