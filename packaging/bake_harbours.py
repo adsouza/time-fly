@@ -15,7 +15,7 @@ positive on land, on a grid `cell_arcsec` apart. The game blends it over the coa
 
 Water is OSM's sea (outside the coastline's land) and every river, canal, dock or other water
 area joined to it inside the box, or to one of the box's `seeds`. Lakes and ponds that touch
-no sea stay land, as in Natural Earth's land.
+no sea stay land, as in Natural Earth's land, unless a seed lies in one (the IJsselmeer).
 
     uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
 
@@ -135,9 +135,15 @@ def water_area(land_rows, water_rows, frame, seeds):
     land = shapely.unary_union(polygons(land_rows, lambda r: r["subtype"] == "land" and r["class"] in LAND_CLASSES))
     sea = frame.difference(land)
     areas = polygons(water_rows, lambda r: (r["subtype"], r["class"]) in WATER)
+    # A lake holding a seed is water too: the IJsselmeer, the Zuiderzee closed off in 1932.
+    seed_points = [shapely.Point(p) for p in seeds]
+    areas += [
+        g
+        for g in polygons(water_rows, lambda r: r["subtype"] == "lake")
+        if any(g.contains(q) for q in seed_points)
+    ]
     joined = shapely.unary_union([sea, *areas]).intersection(frame)
     parts = getattr(joined, "geoms", [joined])
-    seed_points = [shapely.Point(p) for p in seeds]
     # A part is sea where the coastline's sea fills more than a sliver of it.
     keep = [
         p
