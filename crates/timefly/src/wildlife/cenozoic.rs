@@ -607,10 +607,13 @@ fn beast(s: Species) -> Model {
             }
         }
     }
+    // A hanging tail swishes at the flies; a glyptodont's armoured club lies still.
+    let mut tail = Builder::default();
+    let root = Vec3::new(-1.34, h, 0.);
     curve(
-        &mut body,
+        if shell { &mut body } else { &mut tail },
         &[
-            Vec3::new(-1.34, h, 0.),
+            root,
             Vec3::new(-1.65, h * 0.5, 0.),
             Vec3::new(if shell { -2.22 } else { -1.64 }, 0.19, 0.),
         ],
@@ -784,6 +787,9 @@ fn beast(s: Species) -> Model {
         (painted(head, coat), nod),
         (painted(marks, DARK), nod),
     ];
+    if !tail.is_empty() {
+        parts.push((painted(tail, coat), Motion::Swish(root, false)));
+    }
     if !trim.is_empty() {
         parts.push((painted(trim, IVORY), nod));
     }

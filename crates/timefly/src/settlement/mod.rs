@@ -67,6 +67,10 @@ impl Plugin for SettlementPlugin {
                 kites::fly
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
+            )
+            .add_systems(
+                PostUpdate,
+                livestock::swish_tails.before(bevy::transform::TransformSystems::Propagate),
             );
         add_settlement_systems(app);
     }

@@ -121,13 +121,16 @@ pub(super) fn camel(two: bool) -> Model {
         0.32,
         0.164,
     );
+    // The tail and its tuft, swishing at the flies.
+    let mut tail = Builder::default();
+    let root = v(-0.91, 1.63, 0.);
     cenozoic::curve(
-        &mut dark,
-        &[v(-0.91, 1.63, 0.), v(-1.18, 1.29, 0.), v(-1.21, 0.75, 0.)],
+        &mut tail,
+        &[root, v(-1.18, 1.29, 0.), v(-1.21, 0.75, 0.)],
         0.052,
         0.029,
     );
-    oval(&mut dark, v(-1.21, 0.7, 0.), v(0.064, 0.142, 0.067));
+    oval(&mut tail, v(-1.21, 0.7, 0.), v(0.064, 0.142, 0.067));
     let pivot = v(1.63, 2.32, 0.);
     oval(&mut face, v(1.739, 2.371, 0.), v(0.284, 0.214, 0.197));
     oval(&mut face, v(1.984, 2.325, 0.), v(0.228, 0.121, 0.156));
@@ -167,6 +170,7 @@ pub(super) fn camel(two: bool) -> Model {
         (painted(face, colour), look),
         (painted(features, [44, 31, 25]), look),
         (painted(jaw, colour), Motion::Chew(v(1.77, 2.22, 0.))),
+        (painted(tail, [90, 57, 33]), Motion::Swish(root, false)),
     ]
 }
 

@@ -17,6 +17,7 @@ mod llama;
 mod mangroves;
 mod modern;
 mod snakes;
+pub(crate) mod tail;
 use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
@@ -73,6 +74,9 @@ enum Motion {
     Feed(modern::Arm),
     /// A jaw that chews what the arm brought, and gapes like `Jaw` when the animal is alert.
     Munch(Vec3, f32),
+    /// A tail that swishes about its root now and then ([`tail::swish`]); `true` once spawned
+    /// if the body it hangs from breathes, so the root rises and falls with the rump.
+    Swish(Vec3, bool),
 }
 
 #[derive(Component)]
@@ -1178,6 +1182,7 @@ fn spawn_parts(
         Attention::new(parts, at, yaw, scale).map(|a| commands.spawn((ChildOf(parent), a)).id());
     let size = parts.first().map_or(Size::Body(0.), |p| p.size);
     let (fade, end) = size.fade(scale);
+    let breathes = parts.iter().any(|p| matches!(p.motion, Motion::Breathe));
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
             if let Some(id) = watcher
@@ -1212,7 +1217,7 @@ fn spawn_parts(
                 phase: (seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
                 attention: if matches!(
                     part.motion,
-                    Motion::Still | Motion::Breathe | Motion::Forelimbs(_)
+                    Motion::Still | Motion::Breathe | Motion::Forelimbs(_) | Motion::Swish(..)
                 ) {
                     None
                 } else {
@@ -1220,6 +1225,7 @@ fn spawn_parts(
                 },
                 motion: match part.motion {
                     Motion::Drink(p, _) => Motion::Drink(p, dip),
+                    Motion::Swish(root, _) => Motion::Swish(root, breathes),
                     other => other,
                 },
             },
@@ -1228,6 +1234,10 @@ fn spawn_parts(
             entity.insert(NotShadowCaster);
         }
     }
+}
+/// How much a breathing body stretches up at `clock` (s), as a share of its height.
+fn breath(clock: f32, phase: f32) -> f32 {
+    0.036 * (clock * 1.45 + phase).sin()
 }
 fn animate(
     time: Res<Time>,
@@ -1262,7 +1272,15 @@ fn animate(
                 t.translation += t.rotation * (pivot - turn * pivot) * pose.scale;
                 t.rotation *= turn;
             }
-            Motion::Breathe => t.scale.y += 0.036 * (clock * 1.45 + pose.phase).sin(),
+            Motion::Breathe => t.scale.y += breath(clock, pose.phase),
+            Motion::Swish(root, breathes) => {
+                if breathes {
+                    t.scale.y += breath(clock, pose.phase);
+                }
+                let turn = tail::swish(clock, pose.phase, tail::SWISH_RAD);
+                t.translation += t.rotation * (t.scale * tail::shift(root, turn));
+                t.rotation *= turn;
+            }
             Motion::Tusks(root) => {
                 // Short juvenile tusks stay seated at the upper jaw.
                 if pose.scale < 0.7 {
@@ -1386,6 +1404,58 @@ mod tests {
                 .iter()
                 .all(|v| v.is_finite() && v.x <= 2.05 && v.y >= 0.)
         );
+    }
+
+    /// Grazers' tails are parts of their own, hanging from their roots and swishing about
+    /// them; a hunter's tail, or a glyptodont's armoured club, lies still in the body.
+    #[test]
+    fn grazers_swish_their_tails() {
+        const GRAZERS: &[&str] = &[
+            "modern_Zebra",
+            "modern_Giraffe",
+            "modern_Moose",
+            "modern_drinking_Zebra",
+            "cenozoic_Bison",
+            "cenozoic_Aurochs",
+            "cenozoic_Buffalo",
+            "cenozoic_GiantDeer",
+            "desert_Dromedary",
+            "desert_Bactrian",
+        ];
+        const STILL: &[&str] = &[
+            "modern_Lion",
+            "modern_Lioness",
+            "modern_Tiger",
+            "modern_Leopard",
+            "cenozoic_Glyptodont",
+        ];
+        for (name, model) in named_models() {
+            let tails: Vec<(&Mesh, Vec3)> = model
+                .iter()
+                .filter_map(|(Painted(mesh, ..), motion)| match motion {
+                    Motion::Swish(root, _) => Some((mesh, *root)),
+                    _ => None,
+                })
+                .collect();
+            if GRAZERS.contains(&name.as_str()) {
+                assert_eq!(tails.len(), 1, "{name}");
+            }
+            if STILL.contains(&name.as_str()) {
+                assert!(tails.is_empty(), "{name}");
+            }
+            for (mesh, root) in tails {
+                let p = mesh
+                    .attribute(Mesh::ATTRIBUTE_POSITION)
+                    .and_then(|a| a.as_float3())
+                    .expect("positions");
+                let top = p.iter().map(|q| q[1]).fold(f32::MIN, f32::max);
+                assert!((top - root.y).abs() < 0.1, "{name}: root {root}, top {top}");
+                assert!(
+                    p.iter().all(|q| q[0] < root.x + 0.1),
+                    "{name}: the tail reaches forward of its root"
+                );
+            }
+        }
     }
 
     #[test]

@@ -2,7 +2,7 @@
 //! stream, hide and unload with it. Which animals a farm keeps follows
 //! [`herded`]: no pen is laid out where none were herded yet.
 use super::tiles::PlacedBuilding;
-use crate::geometry::{Builder, oval, profile, shaded_mesh, taper};
+use crate::geometry::{Builder, oval, profile, shaded_mesh, shaded_mesh_in, taper};
 use crate::terrain::TERRAIN_LAYER;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
@@ -27,7 +27,39 @@ const POSES: usize = 2;
 pub(super) struct LivestockAssets {
     /// `[kind][coat][pose]`, kinds in [`Livestock::ALL`] order.
     meshes: Vec<[[Handle<Mesh>; POSES]; COATS]>,
+    /// `[kind][coat]`: the tail that swishes on its own, and where it hangs from, for the kinds
+    /// that swish ([`Beast::tail`]).
+    tails: Vec<[Option<Tail>; COATS]>,
     hide: Handle<StandardMaterial>,
+}
+
+/// A swishing tail's mesh and the point it hangs from (model metres).
+type Tail = (Handle<Mesh>, Vec3);
+
+/// A farm animal's tail, swishing about its root now and then
+/// ([`crate::wildlife::tail::swish`]) by the animal's own `phase`.
+#[derive(Component)]
+pub(super) struct Swish {
+    root: Vec3,
+    phase: f32,
+}
+
+/// Swish the tails in view. Those out of view keep their last pose.
+pub(super) fn swish_tails(
+    time: Res<Time>,
+    mut tails: Query<(&Swish, &mut Transform, &ViewVisibility)>,
+) {
+    use crate::wildlife::tail;
+    let clock = time.elapsed_secs();
+    for (swish, mut transform, seen) in &mut tails {
+        if !seen.get() {
+            continue;
+        }
+        let turn = tail::swish(clock, swish.phase, tail::SWISH_RAD);
+        transform.set_if_neq(
+            Transform::from_translation(tail::shift(swish.root, turn)).with_rotation(turn),
+        );
+    }
 }
 
 pub(super) fn load(
@@ -35,17 +67,30 @@ pub(super) fn load(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let meshes = Livestock::ALL
+    let beasts: Vec<[Beast; COATS]> = Livestock::ALL
         .iter()
-        .map(|&kind| {
+        .map(|&kind| std::array::from_fn(|coat| model(kind, coat)))
+        .collect();
+    let tails = beasts
+        .iter()
+        .map(|coats| {
             std::array::from_fn(|coat| {
-                let beast = model(kind, coat);
-                [false, true].map(|graze| meshes.add(beast.mesh(graze)))
+                let beast = &coats[coat];
+                (!beast.tail.is_empty()).then(|| (meshes.add(beast.tail_mesh()), beast.tail_root))
+            })
+        })
+        .collect();
+    let meshes = beasts
+        .iter()
+        .map(|coats| {
+            std::array::from_fn(|coat| {
+                [false, true].map(|graze| meshes.add(coats[coat].mesh(graze, false)))
             })
         })
         .collect();
     commands.insert_resource(LivestockAssets {
         meshes,
+        tails,
         // The colours, gradients included, ride in the vertices.
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
@@ -113,12 +158,16 @@ fn coat_colours(kind: Livestock, coat: usize) -> ([u8; 3], [u8; 3]) {
 }
 
 /// An animal in coloured layers: the body stays put, the neck turns about the shoulder
-/// (`pivot`) and the head about the poll (`poll`), so one model also bows to graze.
+/// (`pivot`) and the head about the poll (`poll`), so one model also bows to graze. A long
+/// tail that swishes at the flies (cattle, zebu, buffalo, horses) is drawn on its own, turning
+/// about `tail_root`.
 #[derive(Default)]
 struct Beast {
     body: Vec<(Builder, [u8; 3])>,
     neck: Vec<(Builder, [u8; 3])>,
     head: Vec<(Builder, [u8; 3])>,
+    tail: Vec<(Builder, [u8; 3])>,
+    tail_root: Vec3,
     pivot: Vec3,
     poll: Vec3,
     /// The tip of the muzzle (or beak), standing.
@@ -150,6 +199,9 @@ impl Beast {
     fn head(&mut self, c: [u8; 3]) -> &mut Builder {
         layer(&mut self.head, c)
     }
+    fn tail(&mut self, c: [u8; 3]) -> &mut Builder {
+        layer(&mut self.tail, c)
+    }
 
     /// The neck's and head's turns (radians, about +z: negative bows forward and down) for
     /// the pose: none standing; grazing, the neck by `bow` and the head on until the muzzle
@@ -166,6 +218,16 @@ impl Beast {
         (neck, reach - aim)
     }
 
+    /// The swishing tail on its own, shaded as part of the standing animal.
+    fn tail_mesh(&self) -> Mesh {
+        let height = [&self.body, &self.neck, &self.head, &self.tail]
+            .into_iter()
+            .flatten()
+            .flat_map(|(b, _)| b.positions().iter().map(|p| p.y))
+            .fold(0.0f32, f32::max);
+        shaded_mesh_in(&self.tail, height)
+    }
+
     /// The muzzle's tip in the pose.
     #[cfg(test)]
     fn muzzle_at(&self, graze: bool) -> Vec3 {
@@ -174,11 +236,18 @@ impl Beast {
         poll + Quat::from_rotation_z(head) * (self.muzzle - self.poll)
     }
 
-    fn mesh(&self, graze: bool) -> Mesh {
+    /// The animal in the pose, with its swishing tail at rest if `tail` (the tail is otherwise
+    /// a mesh of its own).
+    fn mesh(&self, graze: bool, tail: bool) -> Mesh {
         let (neck, head) = self.turns(graze);
         let (bend, nod) = (Quat::from_rotation_z(neck), Quat::from_rotation_z(head));
         let poll = self.pivot + bend * (self.poll - self.pivot);
         let mut layers: Vec<(Builder, [u8; 3])> = self.body.clone();
+        if tail {
+            for (b, c) in &self.tail {
+                layer(&mut layers, *c).append_with(b, |p| p);
+            }
+        }
         for (b, c) in &self.neck {
             layer(&mut layers, *c).append_with(b, |p| self.pivot + bend * (p - self.pivot));
         }
@@ -303,15 +372,11 @@ fn bovine(kind: Livestock, coat: [u8; 3], face: [u8; 3]) -> Beast {
     );
     // Tail and switch.
     let tail_end = if zebu { 0.32 } else { 0.45 };
-    taper(
-        b.body(coat),
-        v(-0.96, 1.16 + lift, 0.),
-        v(-1.02, tail_end, 0.),
-        0.035,
-        0.02,
-    );
+    b.tail_root = v(-0.96, 1.16 + lift, 0.);
+    let root = b.tail_root;
+    taper(b.tail(coat), root, v(-1.02, tail_end, 0.), 0.035, 0.02);
     oval(
-        b.body(DARK),
+        b.tail(DARK),
         v(-1.02, tail_end - 0.03, 0.),
         v(0.045, 0.09, 0.045),
     );
@@ -627,13 +692,9 @@ fn horse(coat: [u8; 3], mane: [u8; 3]) -> Beast {
         0.,
     );
     four_legs(&mut b, coat, DARK, 0.5, -0.6, 0.15, 1.08, 0.09);
-    taper(
-        b.body(mane),
-        v(-0.76, 1.32, 0.),
-        v(-0.86, 0.62, 0.),
-        0.07,
-        0.045,
-    );
+    b.tail_root = v(-0.76, 1.32, 0.);
+    let root = b.tail_root;
+    taper(b.tail(mane), root, v(-0.86, 0.62, 0.), 0.07, 0.045);
     taper(b.neck(coat), pivot, poll - v(0.02, 0.02, 0.), 0.22, 0.12);
     // The mane along the crest of the neck.
     for i in 0..6 {
@@ -802,7 +863,7 @@ pub(super) fn stock(
             let at = turn * Vec3::new(p.x, 0., p.y);
             ground_at(cx + f64::from(at.x), cz + f64::from(at.z)) - floor_m
         };
-        let mut animal = commands.spawn((
+        let animal = commands.spawn((
             Mesh3d(assets.meshes[kind as usize][coat][pose].clone()),
             MeshMaterial3d(assets.hide.clone()),
             Transform::from_xyz(p.x, rise, p.y).with_rotation(Quat::from_rotation_y(yaw)),
@@ -814,14 +875,39 @@ pub(super) fn stock(
                 use_aabb: false,
             },
         ));
+        let animal = animal.id();
         if matches!(
             kind,
             Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
         ) {
-            animal.insert(NotShadowCaster);
+            commands.entity(animal).insert(NotShadowCaster);
+        }
+        if let Some((mesh, root)) = &assets.tails[kind as usize][coat] {
+            // The thin tail fades out sooner than the body, and casts no shadow.
+            commands.spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(assets.hide.clone()),
+                Transform::IDENTITY,
+                ChildOf(animal),
+                RenderLayers::layer(TERRAIN_LAYER),
+                VisibilityRange {
+                    start_margin: 0.0..0.0,
+                    end_margin: TAIL_RANGE_M,
+                    use_aabb: false,
+                },
+                NotShadowCaster,
+                Swish {
+                    root: *root,
+                    phase: (mix(r ^ 0x5157) % 1000) as f32 * 0.01,
+                },
+            ));
         }
     }
 }
+
+/// Where a farm animal's swishing tail fades out (m): past it the tail is under a pixel or two
+/// wide, and the animal draws without it.
+const TAIL_RANGE_M: std::ops::Range<f32> = 70.0..90.0;
 
 /// Every kind in each coat and pose, by name, as the stockyards draw them (the `animal_sheet`
 /// example).
@@ -834,7 +920,7 @@ pub fn sheet() -> Vec<(String, Mesh)> {
                 let pose = if graze { "grazing" } else { "standing" };
                 (
                     format!("farm_{kind:?}_{coat}_{pose}"),
-                    model(kind, coat).mesh(graze),
+                    model(kind, coat).mesh(graze, true),
                 )
             })
         })
@@ -863,13 +949,52 @@ mod tests {
         }
     }
 
+    /// Cattle, zebu, buffalo and horses draw their tails on their own, hanging from the rump
+    /// just under the hide, and the rest keep theirs in the body.
+    #[test]
+    fn long_tails_swish_on_their_own() {
+        for kind in Livestock::ALL {
+            let beast = model(kind, 0);
+            let swishes = matches!(
+                kind,
+                Livestock::Cattle | Livestock::Zebu | Livestock::Buffalo | Livestock::Horse
+            );
+            assert_eq!(!beast.tail.is_empty(), swishes, "{kind:?}");
+            if !swishes {
+                continue;
+            }
+            let tail = beast.tail_mesh();
+            let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
+                tail.attribute(Mesh::ATTRIBUTE_POSITION)
+            else {
+                panic!("{kind:?}'s tail has no positions");
+            };
+            // The tail hangs behind the rump, its root its top, and well clear of the ground.
+            let top = p.iter().map(|q| q[1]).fold(f32::MIN, f32::max);
+            let low = p.iter().map(|q| q[1]).fold(f32::MAX, f32::min);
+            let front = p.iter().map(|q| q[0]).fold(f32::MIN, f32::max);
+            assert!(
+                (top - beast.tail_root.y).abs() < 0.08,
+                "{kind:?}: top {top}"
+            );
+            assert!(low > 0.15, "{kind:?}: tip at {low}");
+            assert!(front < -0.6, "{kind:?}: front {front}");
+            // The body without its tail is the whole animal less the tail.
+            let count = |m: &Mesh| m.count_vertices();
+            assert_eq!(
+                count(&beast.mesh(false, true)),
+                count(&beast.mesh(false, false)) + count(&tail)
+            );
+        }
+    }
+
     #[test]
     fn every_kind_stands_on_the_ground_and_grazes_at_it() {
         for kind in Livestock::ALL {
             for coat in 0..COATS {
                 let beast = model(kind, coat);
                 for graze in [false, true] {
-                    let mesh = beast.mesh(graze);
+                    let mesh = beast.mesh(graze, true);
                     let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
                         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
                     else {

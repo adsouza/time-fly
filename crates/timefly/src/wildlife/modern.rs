@@ -837,12 +837,14 @@ fn quadruped(s: Animal, mane: bool) -> Model {
         ));
         return parts;
     }
+    // A grazer's tail is a part of its own, swishing at the flies; a hunter's lies still.
+    let mut tail = Builder::default();
+    let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
     if cat || s == Dragon || neck {
         let end = if s == Dragon { -1.87 } else { -1.56 * l };
-        let base = V::new(-0.82 * l, h + 0.13 * r, 0.);
         let tip = V::new(end, 0.108, 0.);
         cenozoic::curve(
-            &mut body,
+            if neck { &mut tail } else { &mut body },
             &[base, V::new(-1.13 * l, h * 0.68, 0.), tip],
             if s == Dragon { 0.138 } else { 0.048 },
             0.018,
@@ -857,6 +859,9 @@ fn quadruped(s: Animal, mane: bool) -> Model {
         [coat, BLACK, mark],
         [l, h, r, w, x, y, q, leg],
     );
+    if !tail.is_empty() {
+        parts.push((painted(tail, coat), Motion::Swish(base, false)));
+    }
     parts.extend(face);
     if let Some((reach, height)) = bite(s) {
         let mut jaw = Builder::default();
@@ -958,13 +963,11 @@ pub(super) fn drinking_zebra(pivot: V) -> Model {
         Builder::default(),
     );
     blob(&mut body, [0., 1.1, 0.], [1., 0.485, 0.38]);
+    let mut tail = Builder::default();
+    let root = V::new(-0.82, 1.16, 0.);
     cenozoic::curve(
-        &mut body,
-        &[
-            V::new(-0.82, 1.16, 0.),
-            V::new(-1.13, 0.75, 0.),
-            V::new(-1.56, 0.108, 0.),
-        ],
+        &mut tail,
+        &[root, V::new(-1.13, 0.75, 0.), V::new(-1.56, 0.108, 0.)],
         0.048,
         0.018,
     );
@@ -986,6 +989,7 @@ pub(super) fn drinking_zebra(pivot: V) -> Model {
     for (_, motion) in &mut parts {
         *motion = Motion::Still;
     }
+    parts.push((painted(tail, WHITE), Motion::Swish(root, false)));
     let head = V::new(1.34, 0.411, 0.);
     taper(&mut hide, pivot, head, 0.38, 0.201);
     oval(&mut hide, head, V::new(0.256, 0.269, 0.238));
