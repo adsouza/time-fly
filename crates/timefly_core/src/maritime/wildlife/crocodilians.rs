@@ -121,16 +121,18 @@ fn suitable(
         })
 }
 
+/// The crocodilians whose centres `keep` takes in `tile`, the ranges gated at the tile's middle.
 pub(super) fn scan(
     grid: &RegionGrid,
-    camera: DVec2,
     tile: TileRect,
     ocean: &impl Fn(crate::geo::RenderDir) -> bool,
+    keep: &impl Fn(DVec2) -> bool,
     out: &mut Vec<Encounter>,
 ) {
     let age = grid.spec.snapshot.0;
     let basis = grid.spec.frame().basis();
-    let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(camera.x, camera.y)));
+    let mid = DVec2::from(tile.min_m) + tile.size_m / 2.;
+    let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(mid.x, mid.y)));
     if age > 8e6
         || !(-26.1..35.6).contains(&lat)
         || !((-106.1..-61.9).contains(&lon)
@@ -154,9 +156,7 @@ pub(super) fn scan(
             continue;
         };
         let centre = DVec2::new(x, z);
-        if centre.distance_squared(camera) <= (RANGE + 250.).powi(2)
-            && x.abs().max(z.abs()) + 26. < grid.inner.size_m / 2.
-        {
+        if keep(centre) && x.abs().max(z.abs()) + 26. < grid.inner.size_m / 2. {
             let animal = if gator && suitable(grid, centre, Habitat::Inland, ocean) {
                 Animal::Alligator
             } else if croc.is_some_and(|habitat| suitable(grid, centre, habitat, ocean)) {
