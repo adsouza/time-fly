@@ -284,7 +284,11 @@ runs every generator from eight headings and asserts it never ends inside.
 ### D7. Captions
 
 `Subject::Landmark(id, stage)`, worded per L3, shown when the fly is within a landmark's
-caption radius (scaled by size) and no culture caption is fading, one at a time.
+caption reach and no culture caption is fading, one at a time, nearest first. Distance is
+measured to the footprint rectangle (0 inside), not its centre, and the reach beyond it scales
+with the footprint's width plus shoulder (×4) or, for a stage that gives its top (`top_m`),
+three times its height, within 400–5,000 m. So a long bridge captions near its deck rather
+than across the city round its middle, and a tower captions from the water a kilometre off.
 
 ### D8. Water
 
