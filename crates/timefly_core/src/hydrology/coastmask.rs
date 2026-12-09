@@ -1,5 +1,11 @@
 //! Natural Earth 1:10m land at one arcminute. The run table stays in the compiled bytes.
+//!
+//! Harbours and straits narrower than its rows (1.85 km apart) take OpenStreetMap's shore
+//! instead ([`harbours`]): Port Jackson under the Sydney Harbour Bridge, the East River, the
+//! Golden Horn and the Bosporus, the tidal Thames, the Venetian Lagoon.
 use bevy_math::{DVec2, DVec3};
+use std::io::Read;
+use std::sync::OnceLock;
 
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 
@@ -63,7 +69,7 @@ fn edge_distance(row: usize, x: f64) -> f64 {
     left.min(right).min(LIMIT)
 }
 
-/// The survey's signed land function at a point, in [`LON_UNITS`] of longitude: positive on
+/// The coast mask's signed land function at a point, in [`LON_UNITS`] of longitude: positive on
 /// land, negative in water, zero on the coastline; continuous, and clamped to four units.
 fn land_units(lat: f64, lon: f64) -> f64 {
     let y = ((90.0 - lat) * 60.0 - 0.5).clamp(0.0, (HEIGHT - 1) as f64);
@@ -75,13 +81,152 @@ fn land_units(lat: f64, lon: f64) -> f64 {
 }
 
 pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
-    land_units(lat, lon) > 0.0
+    land_metres(lat, lon) > 0.0
 }
 
-/// The survey's land function at `dir` in metres of longitude (east-west), positive on land.
+/// The survey's land function in metres, positive on land: the coast mask's east-west
+/// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
+/// box holds the point ([`harbours::shore_m`]), blended across the box's edge.
+fn land_metres(lat: f64, lon: f64) -> f64 {
+    let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
+    match harbours::shore_m(lat, lon) {
+        Some((fine, weight)) => coarse + (fine - coarse) * weight,
+        None => coarse,
+    }
+}
+
+/// The survey's land function at `dir` in metres, positive on land ([`land_metres`]).
 fn land_m(dir: DVec3) -> f64 {
     let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(dir)));
-    land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01)
+    land_metres(lat, lon)
+}
+
+/// Fine shores for harbours and straits (`data/hydrology/harbours.bin`, baked from
+/// OpenStreetMap by `packaging/bake_harbours.py`; ODbL 1.0, a separate database, see
+/// data/README.md "Harbour shores"). The coast mask's rows lie 1.85 km apart, so a harbour or
+/// strait narrower than that read as land: the Sydney Harbour Bridge and the Opera House stood
+/// on dry ground 15 to 21 m up, and the Brooklyn Bridge crossed no East River (landmarks,
+/// 2026-12-09). Each box holds the signed distance (m) to the shore on a grid two arcseconds
+/// apart, positive on land; water narrower than 60 m (a creek) and land narrower than that (a
+/// pier) are left out.
+pub(crate) mod harbours {
+    use super::*;
+
+    /// The file's magic: "Time Fly harbours", version 1.
+    const MAGIC: &[u8; 4] = b"TFH1";
+    const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/harbours.bin");
+    /// The stored distance's unit (m).
+    const STEP_M: f64 = 8.0;
+    /// How far (m) inside a box's edge its shore takes over from the coast mask entirely. The
+    /// two surveys draw a shore up to a kilometre apart; across the band the drawn one slides
+    /// from one to the other, without a step at the edge.
+    pub(crate) const BLEND_M: f64 = 1_500.0;
+
+    /// One box's distances.
+    pub(crate) struct Harbour {
+        west: f64,
+        south: f64,
+        cell: f64,
+        cols: usize,
+        rows: usize,
+        /// Rows south to north, each west to east, in [`STEP_M`].
+        distance: Vec<i8>,
+    }
+
+    impl Harbour {
+        #[cfg(test)]
+        pub(crate) fn west(&self) -> f64 {
+            self.west
+        }
+
+        #[cfg(test)]
+        pub(crate) fn south(&self) -> f64 {
+            self.south
+        }
+
+        fn east(&self) -> f64 {
+            self.west + (self.cols - 1) as f64 * self.cell
+        }
+
+        fn north(&self) -> f64 {
+            self.south + (self.rows - 1) as f64 * self.cell
+        }
+
+        /// The bilinear distance (m) and the box's weight at a point inside the box.
+        fn at(&self, lat: f64, lon: f64) -> Option<(f64, f64)> {
+            let x = (lon - self.west) / self.cell;
+            let y = (lat - self.south) / self.cell;
+            let last_x = (self.cols - 1) as f64;
+            let last_y = (self.rows - 1) as f64;
+            if !(0.0..=last_x).contains(&x) || !(0.0..=last_y).contains(&y) {
+                return None;
+            }
+            let (i, j) = (
+                (x.floor() as usize).min(self.cols - 2),
+                (y.floor() as usize).min(self.rows - 2),
+            );
+            let (fx, fy) = (x - i as f64, y - j as f64);
+            let v = |i: usize, j: usize| f64::from(self.distance[j * self.cols + i]) * STEP_M;
+            let south = v(i, j) + (v(i + 1, j) - v(i, j)) * fx;
+            let north = v(i, j + 1) + (v(i + 1, j + 1) - v(i, j + 1)) * fx;
+            let metres_per_cell = self.cell.to_radians() * crate::region::frame::EARTH_RADIUS_M;
+            let edge_cells = (x.min(last_x - x) * lat.to_radians().cos()).min(y.min(last_y - y));
+            let t = (edge_cells * metres_per_cell / BLEND_M).clamp(0.0, 1.0);
+            Some((south + (north - south) * fy, t * t * (3.0 - 2.0 * t)))
+        }
+    }
+
+    fn parse(bytes: &[u8]) -> Vec<Harbour> {
+        assert_eq!(&bytes[..4], MAGIC, "harbours.bin magic");
+        let mut at = 4;
+        let mut take = |n: usize| {
+            let s = &bytes[at..at + n];
+            at += n;
+            s
+        };
+        let u32_at = |b: &[u8]| u32::from_le_bytes(b.try_into().unwrap()) as usize;
+        let f64_at = |b: &[u8]| f64::from_le_bytes(b.try_into().unwrap());
+        let count = u32_at(take(4));
+        (0..count)
+            .map(|_| {
+                let len = take(1)[0] as usize;
+                let id = String::from_utf8(take(len).to_vec()).expect("harbour id");
+                let (west, south, cell) = (f64_at(take(8)), f64_at(take(8)), f64_at(take(8)));
+                let (cols, rows, packed) = (u32_at(take(4)), u32_at(take(4)), u32_at(take(4)));
+                let mut out = Vec::with_capacity(cols * rows);
+                ruzstd::decoding::StreamingDecoder::new(take(packed))
+                    .expect("harbour zstd")
+                    .read_to_end(&mut out)
+                    .expect("harbour zstd");
+                assert_eq!(out.len(), cols * rows, "harbour {id} size");
+                Harbour {
+                    west,
+                    south,
+                    cell,
+                    cols,
+                    rows,
+                    distance: out.into_iter().map(|b| b as i8).collect(),
+                }
+            })
+            .collect()
+    }
+
+    /// The baked boxes, decoded on first use.
+    pub(crate) fn all() -> &'static [Harbour] {
+        static ALL: OnceLock<Vec<Harbour>> = OnceLock::new();
+        ALL.get_or_init(|| parse(BYTES))
+    }
+
+    /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
+    /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
+    pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all().iter().find_map(|h| {
+            (lat >= h.south && lat <= h.north() && lon >= h.west && lon <= h.east())
+                .then(|| h.at(lat, lon))
+                .flatten()
+        })
+    }
 }
 
 /// The surveyed coastline near a point ([`surveyed_coast`]).
@@ -144,6 +289,31 @@ pub(crate) const SURVEYED_WATER_DEPTH_M: f64 = 10.0;
 /// two wide reads up to about this beside its bluffs (the Hudson under the Palisades, 10 to
 /// 20 m). Higher ground is a hill the survey and the DEM disagree about, and stays dry.
 pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
+
+/// The highest ground a region floods where a harbour box's survey ([`harbours`]) holds water,
+/// in place of [`SURVEYED_CHANNEL_GROUND_M`]. Its water is OpenStreetMap's, traced to within
+/// tens of metres, so a channel a few hundred metres wide between steep banks is no hill the
+/// survey disagrees about: the one-arcminute DEM averages Port Jackson under the Harbour Bridge
+/// with its headlands into cells of 22 to 36 m, and the Bosporus at the Rumeli Fortress with its
+/// slopes into cells of 54 to 78 m (ETOPO 2022), which left the harbour speckled with land.
+pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
+
+/// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
+/// a half (inside its edge band's middle): where a region's rivers end (the river builder's
+/// `end_in_harbours`).
+pub(crate) fn harbour_water(dir: RenderDir) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| weight > 0.5 && fine < 0.0)
+}
+
+/// The highest ground a region floods where the survey holds water at `dir`:
+/// [`SURVEYED_CHANNEL_GROUND_M`], rising to [`HARBOUR_CHANNEL_GROUND_M`] inside a harbour box
+/// (across its edge band, with its weight).
+pub(crate) fn channel_ground_m(dir: RenderDir) -> f64 {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let weight = harbours::shore_m(lat, lon).map_or(0.0, |(_, w)| w);
+    SURVEYED_CHANNEL_GROUND_M + (HARBOUR_CHANNEL_GROUND_M - SURVEYED_CHANNEL_GROUND_M) * weight
+}
 
 /// How far the sea must stand above today's before surveyed land the DEM reads as sea floor
 /// floods. Tidal flats and polders (the Indus delta, the Fens) sit a metre or two below the
@@ -269,5 +439,93 @@ mod coast_tests {
         assert!(crossed, "the line never crossed the coast");
         let inland = geo_to_render(latlon_to_geo(37.5, -4.0));
         assert_eq!(surveyed_coast(inland, 600.0), None);
+    }
+}
+
+#[cfg(test)]
+mod harbour_tests {
+    use super::*;
+
+    /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
+    /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
+    /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).
+    #[test]
+    fn narrow_harbours_hold_water_beside_their_landmarks() {
+        let water = [
+            ("Port Jackson under the Harbour Bridge", -33.8510, 151.2105),
+            ("Port Jackson off the Opera House", -33.8555, 151.2185),
+            (
+                "the East River under the Brooklyn Bridge",
+                40.7055,
+                -73.9975,
+            ),
+            ("the Thames under Tower Bridge", 51.5055, -0.0754),
+            ("the Thames at Westminster Bridge", 51.5008, -0.1216),
+            ("the Golden Horn at the Galata Bridge", 41.0203, 28.9730),
+            ("the Bosporus at the Rumeli Fortress", 41.0845, 29.0620),
+            ("the Giudecca Canal, Venice", 45.4290, 12.3260),
+            ("the Golden Gate under its bridge", 37.8170, -122.4780),
+            (
+                "the Firth of Forth under the Forth Bridge",
+                56.0030,
+                -3.3880,
+            ),
+            ("the Huangpu off the Bund", 31.2390, 121.4890),
+            ("the Hudson beside Manhattan", 40.7500, -74.0150),
+        ];
+        for (name, lat, lon) in water {
+            assert!(
+                !land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as land: {}",
+                land_metres(lat, lon)
+            );
+        }
+        let land = [
+            ("Observatory Hill, Sydney", -33.8590, 151.2040),
+            ("Lower Manhattan", 40.7100, -74.0060),
+            ("the Tower of London", 51.5081, -0.0759),
+            ("Sultanahmet, Istanbul", 41.0055, 28.9770),
+            ("Venice's San Marco", 45.4340, 12.3390),
+        ];
+        for (name, lat, lon) in land {
+            assert!(
+                land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as water: {}",
+                land_metres(lat, lon)
+            );
+        }
+    }
+
+    /// Across every box's edge the land function changes smoothly: the blend leaves no step
+    /// where the coast mask's shore meets OpenStreetMap's.
+    #[test]
+    fn harbour_boxes_meet_the_coast_mask_without_a_step() {
+        for (b, h) in harbours::all().iter().enumerate() {
+            let (w, s) = (h.west(), h.south());
+            // Walk west to east across the box's west edge and south to north across its south
+            // edge, every 20 m, along a few lines through the box.
+            for k in 1..8 {
+                let f = f64::from(k) / 8.0;
+                let lat = s + f * 0.1;
+                let lon = w + f * 0.1;
+                let step = 20.0 / 111_320.0;
+                let mut prev_x: Option<f64> = None;
+                let mut prev_y: Option<f64> = None;
+                for i in -200..200 {
+                    let t = f64::from(i) * step;
+                    let x = land_metres(lat, w + t / lat.to_radians().cos());
+                    let y = land_metres(s + t, lon);
+                    for (p, v, what) in [(&mut prev_x, x, "west"), (&mut prev_y, y, "south")] {
+                        if let Some(q) = *p {
+                            assert!(
+                                (v - q).abs() < 250.0,
+                                "box {b} {what} edge steps {q} -> {v} at {t}"
+                            );
+                        }
+                        *p = Some(v);
+                    }
+                }
+            }
+        }
     }
 }

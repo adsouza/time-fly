@@ -284,7 +284,11 @@ runs every generator from eight headings and asserts it never ends inside.
 ### D7. Captions
 
 `Subject::Landmark(id, stage)`, worded per L3, shown when the fly is within a landmark's
-caption radius (scaled by size) and no culture caption is fading, one at a time.
+caption reach and no culture caption is fading, one at a time, nearest first. Distance is
+measured to the footprint rectangle (0 inside), not its centre, and the reach beyond it scales
+with the footprint's width plus shoulder (×4) or, for a stage that gives its top (`top_m`),
+three times its height, within 400–5,000 m. So a long bridge captions near its deck rather
+than across the city round its middle, and a tower captions from the water a kilometre off.
 
 ### D8. Water
 
@@ -459,9 +463,10 @@ Each task lists the tooling it adds. Scene groups are built together.
 | 13 | 6, 19, 22, 26 | Brooklyn Bridge, Statue of Liberty, WTC with Battery Park City, Empire State | suspension bridge parts, tower grammar, reclamation (D8), city context (B10) |
 | 14 | 8, 9 | Golden Gate, Tower Bridge | truss and bascule parts |
 | 15 | 10 | Panama Canal and Gatun Lake | locks in flights, a dam-made lake |
-| 16 | 11, 12 | Abu Simbel, Easter Island moai | `cut` feature, a moved stage (on its new hill before Lake Nasser arrives in Task 20); ahu, standing, toppled and re-erected stages (scan or generated) |
-| 17 | 13, 35 | Bamiyan Buddhas, Mount Rushmore | carvings in `cut` faces, destroyed stage, construction stages |
-| 18 | 14, 15 | Sydney Harbour Bridge, Opera House | steel arch, shell parts |
+| 16 | 11, 12 | Abu Simbel, Easter Island moai | rock-cut temples whose model carries its own hill on a pad (the `cut` ground kind waits for Task 17's faces), a moved stage (State::Moved: nothing drawn or captioned at the old site from 1964; the new hill from 1968); ahu with wings, standing, toppled, tsunami-scattered and re-erected stages (generated) |
+| 17 | 13 | Bamiyan Buddhas | carvings whose model carries its own cliff (`cliff_niches` on a pad), figures faced, faceless and destroyed |
+| 17b | 35 | Mount Rushmore | `summit_heads` on fixed ground: the granite massif and its carved escarpment, construction stages head by head; held back from Task 17 until the mountain reads as one in game renders |
+| 18 | 14, 15 | Sydney Harbour Bridge, Opera House | `arch_bridge` (two-hinged truss arch on fixed ground, granite pylons pierced for the outer lanes, approach spans on piers; stages: approaches and pylon bases, half-arches on tie-backs with creeper cranes, arch closed before the deck, opened, tram tracks paved); `shell_house` (podium from the mapped outline, shells as pairs of spherical triangles of radius 75.2 m through each pedestal and ridge, glass or louvre mouths; stages: Fort Macquarie, the tram depot, podium, shells rising, glazing) |
 | 19 | 16, 18 | Eiffel Tower, Mont-Saint-Michel | lattice tower, tidal flats and dated causeway |
 | 20 | 17 | Aswan dams and Lake Nasser | GRanD reservoirs (D8), dam walls; Abu Simbel's old site drowns |
 | 21 | — | Every GRanD reservoir over about 100 km² | worldwide reservoir table, generated walls, B9 checks |

@@ -39,11 +39,16 @@ pub enum Kind {
     Schematic,
 }
 
-/// The ground a landmark's footprint takes (plan D4). Task 1 knows pads only.
+/// The ground a landmark's footprint takes (plan D4).
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum GroundKind {
+    /// Flattened to one height and feathered into the land over the shoulder.
     Pad,
+    /// Left as drawn: the model stands at `height_m` above sea level, where it meets the
+    /// water or the land only at its own feet (a bridge on its river, its approaches running
+    /// down to the streets).
+    Fixed,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -77,6 +82,10 @@ pub struct Stage {
     pub params: serde_json::Map<String, serde_json::Value>,
     /// The caption's stage phrase (ruling L3), after the name.
     pub caption: String,
+    /// The structure's highest point above its ground (m), given where it stands much taller
+    /// than its footprint is wide: a tower captions from farther out (plan D7).
+    #[serde(default)]
+    pub top_m: Option<f64>,
     pub sources: Vec<String>,
 }
 
@@ -203,6 +212,10 @@ impl Table {
             if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
                 return bad("shoulder must be finite and not negative");
             }
+            if e.ground.kind == GroundKind::Fixed && !e.ground.height_m.is_some_and(f64::is_finite)
+            {
+                return bad("fixed ground needs its height");
+            }
             if e.stages.is_empty() {
                 return bad("no stages");
             }
@@ -237,6 +250,9 @@ impl Table {
                 }
                 if s.model.is_empty() || s.caption.is_empty() {
                     return bad("a stage needs a model and a caption");
+                }
+                if s.top_m.is_some_and(|t| !(t > 0.0 && t.is_finite())) {
+                    return bad("a stage's top must be positive");
                 }
             }
         }

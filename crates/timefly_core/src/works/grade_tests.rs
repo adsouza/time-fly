@@ -198,7 +198,14 @@ fn small_pads_lie_flat_among_the_ground_features() {
     let mut g = grid(2026, 29.98, 31.13);
     g.inner = plateau();
     g.apron = plateau();
-    let works = Works::for_region(&g.spec);
+    // Giza's own works: Cairo's generic stadiums share the region but not this test.
+    let works = Works::of(
+        Works::for_region(&g.spec)
+            .works()
+            .iter()
+            .filter(|w| matches!(w, Work::Landmark(l) if l.entry.group == "giza"))
+            .cloned(),
+    );
     let pads: Vec<Pad> = works
         .landmarks()
         .filter_map(Pad::of)
@@ -206,7 +213,10 @@ fn small_pads_lie_flat_among_the_ground_features() {
         .collect();
     assert!(pads.len() >= 4, "{}", pads.len());
     let before = g.clone();
-    grade(&mut g);
+    // As `grade` does, over those works alone.
+    grade_with(&mut g.inner, &works);
+    let laid = analytic_pads(&g.inner, &works);
+    g.inner.crater.extend(laid);
     assert_eq!(digest(&g.inner), digest(&before.inner));
     assert_eq!(g.craters().len(), before.craters().len() + pads.len());
     // The ground the CPU and shader read: the inner field, then each crater record in turn.

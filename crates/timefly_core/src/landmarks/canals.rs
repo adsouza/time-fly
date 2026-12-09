@@ -11,7 +11,13 @@
 //!   a texel and a half of the course are lowered just under the level, so the water has
 //!   thickness everywhere across its width ([`CARVE_M`]). Pound levels follow the ground along
 //!   the course, a lock wherever the cut would grow deeper than [`MAX_CUT_M`] or the water would
-//!   come within [`MIN_CUT_M`] of the bank's top ([`levels`]).
+//!   come within [`MIN_CUT_M`] of the bank's top ([`levels`]). A reach with a surveyed level
+//!   ([`Reach::level_m`]: the Panama Canal's sea-level reaches, Gatun Lake's 26 m and
+//!   Miraflores Lake's 16.5 m) is one pound at that level from end to end, cut down through
+//!   whatever ground it crosses (the Culebra Cut), and left to the lake wherever the ground lies
+//!   more than [`MAX_CUT_M`] under it, unless it is embanked ([`Reach::embanked`]: its channel's
+//!   ground raised to the pound); its locks are landmarks of their own. No canal texel holds
+//!   water over ground more than [`MAX_CUT_M`] under it.
 //!
 //! Texels that already hold water (rivers, lakes, the sea) are never written: a canal meets a
 //! river or a lake and yields to it, as the Grand Canal crosses the Yangtze and the Yellow River.
@@ -151,6 +157,15 @@ pub struct Reach {
     pub name: String,
     pub width_m: f64,
     pub depth_m: f64,
+    /// The pound's level (m above sea level) where it is surveyed: one pound the whole reach,
+    /// in place of the levels [`levels`] finds from the ground.
+    #[serde(default)]
+    pub level_m: Option<f64>,
+    /// Whether the surveyed pound runs on banks over low ground (Cocolí's approach, held up by
+    /// the Borinquen dams) instead of leaving it to a lake: there the channel's ground is raised
+    /// to the pound.
+    #[serde(default)]
+    pub embanked: bool,
     pub stages: Vec<Stage>,
 }
 
@@ -181,6 +196,7 @@ pub enum TableError {
     StagesOutOfOrder(String),
     NoSources(String, i32),
     BadSize(String),
+    BadLevel(String),
 }
 
 impl Table {
@@ -214,6 +230,9 @@ impl Table {
             if sizes.flatten().any(|v| !(v > 0.0 && v < 1_000.0)) {
                 return Err(TableError::BadSize(r.id.clone()));
             }
+            if r.level_m.is_some_and(|l| !(-500.0..=5_000.0).contains(&l)) {
+                return Err(TableError::BadLevel(r.id.clone()));
+            }
         }
         Ok(())
     }
@@ -246,6 +265,10 @@ pub struct Look {
     pub state: State,
     pub width_m: f64,
     pub depth_m: f64,
+    /// The reach's surveyed level ([`Reach::level_m`]).
+    pub level_m: Option<f64>,
+    /// Whether it runs on banks over low ground ([`Reach::embanked`]).
+    pub embanked: bool,
     pub caption: String,
 }
 
@@ -257,6 +280,8 @@ pub fn look_at(reach: &Reach, year: i32) -> Option<Look> {
         state: stage.state,
         width_m: stage.width_m.unwrap_or(reach.width_m),
         depth_m: reach.depth_m,
+        level_m: reach.level_m,
+        embanked: reach.embanked,
         caption: stage.caption.clone(),
     })
 }
@@ -370,6 +395,9 @@ struct Claim {
     level: f64,
     /// The course's direction there (unit, region-local).
     along: DVec2,
+    /// Whether the texel's ground is raised to the pound: an embanked reach's channel
+    /// ([`Reach::embanked`]), within half a texel of its width.
+    raise: bool,
 }
 
 /// Write the region's canals holding water into its inner field ([module docs](self)).
@@ -424,8 +452,20 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             let j = (i..course.len())
                 .find(|&j| ground[j].is_nan())
                 .unwrap_or(course.len());
-            for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
-                level[i + k] = l;
+            match piece.look.level_m {
+                // Where the ground lies well under a surveyed pound, the water there is a
+                // lake's (Gatun's, Miraflores'), not the canal's to stand over the land.
+                Some(l) => {
+                    for (pound, &g) in level[i..j].iter_mut().zip(&ground[i..j]) {
+                        let low = g < l - MAX_CUT_M && !piece.look.embanked;
+                        *pound = if low { f64::NAN } else { l };
+                    }
+                }
+                None => {
+                    for (k, l) in levels(&ground[i..j]).into_iter().enumerate() {
+                        level[i + k] = l;
+                    }
+                }
             }
             i = j + 1;
         }
@@ -489,6 +529,7 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
                             half,
                             level: pound,
                             along: d / len2.sqrt(),
+                            raise: piece.look.embanked && dist <= half + 0.5 * step,
                         });
                     }
                 }
@@ -499,6 +540,13 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         let Some(c) = claim else {
             continue;
         };
+        // Water never stands over land lying far under it (a valley beside the course, within
+        // the claim's reach): that would float, and its surface would cast a shadow over the
+        // land beside it. An embanked channel raises its ground instead.
+        let ground = f64::from(f.elevation_m()[i]);
+        if !c.raise && ground < c.level - MAX_CUT_M {
+            continue;
+        }
         let level = c.level as f32;
         let ribbon = (c.half - c.offset.abs()) as f32;
         f.water_level_m_mut()[i] = level;
@@ -506,7 +554,11 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         let flow = c.along * CANAL_FLOW_MPS;
         f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
         let h = &mut f.elevation_m_mut()[i];
-        *h = h.min(level - CARVE_M);
+        *h = if c.raise {
+            level - CARVE_M
+        } else {
+            h.min(level - CARVE_M)
+        };
     }
 }
 

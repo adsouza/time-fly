@@ -11,12 +11,26 @@
 //!   the tier changes. Each colour's material carries the shade floor
 //!   ([`crate::ships::shade_floor_emissive`]), so faces turned from the sun are not black.
 //!
-//! A landmark is seated on the lowest drawn ground under its footprint's centre, corners and
-//! edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan Task 3) will
-//! flatten its ground.
+//! A landmark on a pad is seated on the lowest drawn ground under its footprint's centre,
+//! corners and edge midpoints, sunk [`EMBED_M`], so no corner floats; the analytic pad (plan
+//! Task 3) flattens its ground. A landmark on fixed ground (a bridge) stands at its table height,
+//! and its model is told the drawn ground's height at the two ends of its footprint
+//! (`approach_end_m`), so its approaches run down to the streets.
 
+pub mod arches;
+pub mod bascules;
+pub mod bridges;
+pub mod carvings;
+pub mod locks;
+pub mod moai;
 pub mod models;
+pub mod parts;
+pub mod shells;
+pub mod stadium;
+pub mod statues;
 pub mod stones;
+pub mod temples;
+pub mod towers;
 pub mod wall_scene;
 pub mod walls;
 
@@ -27,7 +41,7 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
-use timefly_core::landmarks::{self, Placed};
+use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
 
@@ -68,6 +82,9 @@ struct Shown {
     size_m: f64,
     /// The base height (m), seated on the drawn ground.
     base_m: f64,
+    /// The drawn ground's height above the base at the footprint's two ends, for a landmark on
+    /// fixed ground.
+    ends: Option<[f32; 2]>,
     drawn: Option<(Lod, Entity)>,
     /// The colliders of its full model, in model space.
     colliders: Arc<Vec<models::Collider>>,
@@ -107,6 +124,30 @@ pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
         - EMBED_M
 }
 
+/// How far in from each end of a fixed landmark's footprint (m) the street is sampled.
+const END_INSET_M: f64 = 2.0;
+/// The lowest a fixed landmark's street ends may stand above its base (m), should an end fall
+/// on water.
+const END_FLOOR_M: f64 = 0.5;
+
+/// Where `p` stands: its base height (m) and, on fixed ground, the drawn ground's height above
+/// that base at its footprint's two ends.
+pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Option<[f32; 2]>) {
+    match p.entry.ground.kind {
+        GroundKind::Pad => (seat_m(grid, settings, p), None),
+        GroundKind::Fixed => {
+            let base = p.entry.ground.height_m.unwrap_or(0.0);
+            let end = |along: f64| {
+                let q = p.point(along, 0.0);
+                let ground = f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0));
+                ((ground - base - EMBED_M).max(END_FLOOR_M)) as f32
+            };
+            let reach = p.half.x - END_INSET_M;
+            (base, Some([end(-reach), end(reach)]))
+        }
+    }
+}
+
 /// The turn about `+y` that takes model `+x` onto the footprint's axis.
 pub fn yaw_of(p: &Placed) -> f32 {
     -(p.axis.y.atan2(p.axis.x)) as f32
@@ -140,8 +181,15 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     }
 }
 
-fn model_of(p: &Placed, lod: Lod) -> Option<Model> {
-    models::build(&p.stage.model, &p.stage.params, lod)
+fn model_of(p: &Placed, lod: Lod, ends: Option<[f32; 2]>) -> Option<Model> {
+    match ends {
+        Some([a, b]) => {
+            let mut params = p.stage.params.clone();
+            params.insert("approach_end_m".into(), serde_json::json!([a, b]));
+            models::build(&p.stage.model, &params, lod)
+        }
+        None => models::build(&p.stage.model, &p.stage.params, lod),
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -164,13 +212,15 @@ fn sync(
         if let Some(v) = scene.as_ref() {
             s.grid = Arc::downgrade(&v.grid);
             for placed in landmarks::for_region(&v.grid.spec) {
-                let Some(full) = model_of(&placed, Lod::Full) else {
+                let (base_m, ends) = seat(&v.grid, &v.settings, &placed);
+                let Some(full) = model_of(&placed, Lod::Full, ends) else {
                     warn!(id = %placed.entry.id, model = %placed.stage.model, "no generator for this landmark's model");
                     continue;
                 };
                 s.shown.push(Shown {
                     size_m: 2.0 * placed.half.max_element(),
-                    base_m: seat_m(&v.grid, &v.settings, &placed),
+                    base_m,
+                    ends,
                     colliders: Arc::new(full.colliders),
                     placed,
                     drawn: None,
@@ -193,7 +243,7 @@ fn sync(
             }
             if let Some(lod) = want {
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                    model_of(p, lod)
+                    model_of(p, lod, shown.ends)
                         .map(|m| m.meshes())
                         .unwrap_or_default()
                         .into_iter()
@@ -288,7 +338,7 @@ mod tests {
             .into_iter()
             .find(|p| p.entry.id == "giza-khufu")
             .unwrap();
-        let m = model_of(&khufu, Lod::Full).unwrap();
+        let m = model_of(&khufu, Lod::Full, None).unwrap();
         let boxes = obstacles(&khufu, 60.0, &m.colliders);
         let lowest = boxes
             .iter()

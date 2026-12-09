@@ -52,6 +52,11 @@ fn the_validator_refuses_bad_tables() {
             "tier must be 1 for ranks 1-79 and 92-99 and 2 otherwise (ruling L1)",
         ),
         (
+            "\"shoulder_m\": 0.0,\n        \"height_m\": 0.0",
+            "\"shoulder_m\": 0.0",
+            "fixed ground needs its height",
+        ),
+        (
             "\"id\": \"giza-khafre\"",
             "\"id\": \"giza-khufu\"",
             "duplicate id",
@@ -158,7 +163,9 @@ fn every_stop_resolves_giza_deterministically() {
             .iter()
             .filter(|e| e.group == "giza")
             .count();
-        assert_eq!(ids.len() == giza, built, "{:?} {ids:?}", stop.age);
+        // Cairo's generic stadiums share the region; count Giza's own.
+        let standing = a.iter().filter(|p| p.entry.group == "giza").count();
+        assert_eq!(standing == giza, built, "{:?} {ids:?}", stop.age);
     }
 }
 
@@ -210,37 +217,106 @@ fn far_regions_hold_no_landmarks() {
     );
 }
 
+/// The ground point `north_m` and `east_m` metres from `[lat, lon]`.
+fn offset([lat, lon]: [f64; 2], north_m: f64, east_m: f64) -> crate::geo::GeoDir {
+    let m_per_deg = 111_195.0;
+    latlon_to_geo(
+        lat + north_m / m_per_deg,
+        lon + east_m / (m_per_deg * lat.to_radians().cos()),
+    )
+}
+
+/// The ground point `along` and `across` metres from `entry`'s anchor in its footprint frame.
+fn in_frame(entry: &Entry, along: f64, across: f64) -> crate::geo::GeoDir {
+    let (sin, cos) = entry.yaw_deg.to_radians().sin_cos();
+    offset(
+        entry.anchor,
+        along * cos - across * sin,
+        along * sin + across * cos,
+    )
+}
+
 #[test]
 fn caption_radius_scales_with_size() {
     let (khufu, sphinx) = (entry("giza-khufu"), entry("giza-sphinx"));
-    assert!(caption_radius_m(khufu) > caption_radius_m(sphinx));
+    let last = |e: &'static Entry| -> &'static Stage { e.stages.last().unwrap() };
+    assert!(caption_radius_m(khufu, last(khufu)) > caption_radius_m(sphinx, last(sphinx)));
     for e in &table::shipped().entries {
-        let r = caption_radius_m(e);
-        assert!(
-            (CAPTION_RADIUS_MIN_M..=CAPTION_RADIUS_MAX_M).contains(&r),
-            "{}",
-            e.id
-        );
-        assert!(
-            r >= e.reach_m(),
-            "{} captions from inside its own footprint",
-            e.id
-        );
+        for s in &e.stages {
+            let r = caption_radius_m(e, s);
+            assert!(
+                (CAPTION_RADIUS_MIN_M..=CAPTION_RADIUS_MAX_M).contains(&r),
+                "{}",
+                e.id
+            );
+        }
     }
-    // At its anchor it captions; well past its radius it does not.
-    let at = |lat: f64, lon: f64| {
-        near(latlon_to_geo(lat, lon), YearsBp(0.0))
+    // At its anchor it captions; well past its reach it does not.
+    let at = |geo| {
+        near(geo, YearsBp(0.0))
             .iter()
             .any(|n| n.entry.id == "giza-sphinx")
     };
-    let [lat, lon] = sphinx.anchor;
-    assert!(at(lat, lon));
-    let step = 1.2 * caption_radius_m(sphinx) / 111_195.0;
-    assert!(!at(lat - step, lon));
+    assert!(at(in_frame(sphinx, 0.0, 0.0)));
+    let past = sphinx.reach_m() + 1.2 * caption_radius_m(sphinx, last(sphinx));
+    assert!(!at(offset(sphinx.anchor, -past, 0.0)));
     assert_eq!(
-        near(latlon_to_geo(lat, lon), YearsBp(0.0))[0].entry.id,
+        near(in_frame(sphinx, 0.0, 0.0), YearsBp(0.0))[0].entry.id,
         "giza-sphinx"
     );
+}
+
+#[test]
+fn footprint_distance_is_zero_inside_and_grows_off_each_side() {
+    for id in ["giza-sphinx", "brooklyn-bridge", "world-trade-center"] {
+        let e = entry(id);
+        let [l, w] = e.footprint.rect;
+        let d = |along: f64, across: f64| footprint_distance_m(e, in_frame(e, along, across));
+        assert_eq!(d(0.0, 0.0), 0.0, "{id}");
+        assert_eq!(d(0.45 * l, -0.45 * w), 0.0, "{id}");
+        for (along, across) in [(l / 2.0 + 100.0, 0.0), (0.0, -(w / 2.0 + 100.0))] {
+            assert!(
+                (d(along, across) - 100.0).abs() < 1.0,
+                "{id}: {}",
+                d(along, across)
+            );
+        }
+        let corner = d(l / 2.0 + 30.0, w / 2.0 + 40.0);
+        assert!((corner - 50.0).abs() < 1.0, "{id}: {corner}");
+    }
+}
+
+#[test]
+fn a_long_bridge_captions_near_its_deck_not_across_the_city() {
+    let bridge = entry("brooklyn-bridge");
+    let wtc = entry("world-trade-center");
+    let present = YearsBp(0.0);
+    // At either end of the deck the bridge comes first, though the towers are closer to its
+    // Manhattan end than its own middle is.
+    let half = bridge.footprint.rect[0] / 2.0;
+    for end in [-1.0, 1.0] {
+        let here = near(in_frame(bridge, end * (half - 20.0), 0.0), present);
+        assert_eq!(here[0].entry.id, "brooklyn-bridge", "{end}");
+    }
+    // A kilometre west of the towers, out on the Hudson, the trade center captions and the
+    // bridge, 2 km off, does not.
+    let hudson = offset(wtc.anchor, 0.0, -1_000.0);
+    let here: Vec<&str> = near(hudson, present)
+        .iter()
+        .map(|n| n.entry.id.as_str())
+        .collect();
+    assert_eq!(here.first(), Some(&"world-trade-center"), "{here:?}");
+    assert!(!here.contains(&"brooklyn-bridge"), "{here:?}");
+    // A tall stage reaches farther than the same footprint lying low.
+    let stage = |year: i32| wtc.stages.iter().find(|s| s.from == year).unwrap();
+    assert!(caption_radius_m(wtc, stage(1973)) > caption_radius_m(wtc, stage(2002)));
+}
+
+#[test]
+fn a_stage_top_must_be_positive() {
+    let bad = table::shipped_text().replacen("\"top_m\": 227.4", "\"top_m\": -1.0", 1);
+    assert_ne!(bad, table::shipped_text());
+    assert!(Table::parse(&bad).is_err());
 }
 
 #[test]
@@ -292,4 +368,41 @@ fn detailed_ranks_follow_the_owners_lines() {
     for r in [80, 91, 100, 127] {
         assert!(!detailed_rank(r), "{r}");
     }
+}
+
+#[test]
+fn abu_simbel_stands_at_one_site_at_a_time() {
+    let (old, new) = (entry("abu-simbel-original"), entry("abu-simbel"));
+    // Placed in a region round the old site: the old temples until they were cut up in 1964,
+    // the new ones from 1968 (the two sites are 208 m apart, in the same region).
+    let placed = |year: i32| -> Vec<&str> {
+        let [lat, lon] = old.anchor;
+        for_region_in(table::shipped(), &spec(lat, lon, year))
+            .iter()
+            .map(|p| p.entry.id.as_str())
+            .filter(|id| id.starts_with("abu-simbel"))
+            .collect()
+    };
+    assert_eq!(placed(1929), ["abu-simbel-original"]);
+    assert!(placed(1966).is_empty());
+    assert_eq!(placed(1991), ["abu-simbel"]);
+    // Only the standing site captions.
+    let near = |year: i32| -> Vec<&str> {
+        let [lat, lon] = new.anchor;
+        near_in(
+            table::shipped(),
+            latlon_to_geo(lat, lon),
+            YearsBp::of_year(year),
+        )
+        .iter()
+        .map(|n| n.entry.id.as_str())
+        .collect()
+    };
+    assert_eq!(near(1929), ["abu-simbel-original"]);
+    assert_eq!(near(2026), ["abu-simbel"]);
+    assert_eq!(
+        stage_at(old, YearsBp::of_year(2026)).map(|s| s.state),
+        Some(State::Moved)
+    );
+    assert_eq!(standing_at(old, YearsBp::of_year(2026)), None);
 }

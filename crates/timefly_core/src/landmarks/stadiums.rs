@@ -1,0 +1,282 @@
+//! Generic stadiums (owner request 2026-12-09: "add a stadium model to the city kit & add
+//! stadiums to major cities that had/have them"): the Roman amphitheatres and circuses of the
+//! empire's towns and the large stadiums of the modern cities, from a cited table
+//! (`data/landmarks/stadiums.json`), each drawn by its era's generic model at its real site
+//! between the years it stood.
+//!
+//! They are not named landmarks: they don't caption and carry no rank. Each becomes a landmark
+//! [`Entry`] (rank 0, group `stadiums`) so that it reaches a region, reserves its ground from
+//! houses, plants and fields, grades its pad and draws its tiers exactly as a landmark does.
+//! A stadium that a named landmark already stands on or beside (the Colosseum, Wembley, the
+//! Maracanã) is left to the landmark ([`covered_by`]), so that ground never holds both.
+
+use super::table::{self, Entry, Footprint, Ground, GroundKind, Kind, Precinct, Stage, State};
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use std::sync::LazyLock;
+
+/// The rank every generic stadium carries: below the catalog's 1..=127.
+pub const GENERIC_RANK: u32 = 0;
+/// The landmark group they draw in.
+pub const GROUP: &str = "stadiums";
+/// The feather band (m) round a stadium's pad.
+pub const SHOULDER_M: f64 = 20.0;
+/// A modern stadium's forecourt, concourse and car parks, which no house, field or tree takes:
+/// its footprint grown by this share each way.
+pub const FORECOURT_SCALE: f64 = 1.35;
+/// A generic stadium gives way to a named landmark whose footprint comes within this (m) of its
+/// own: the same ground, or the next plot to it.
+pub const LANDMARK_CLEARANCE_M: f64 = 150.0;
+
+/// A stadium's era style: which generic model draws it.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum Style {
+    /// An oval of stone seating round a sand arena, arcaded outside (the Roman amphitheatre,
+    /// 1st century BCE to 4th century CE).
+    Amphitheatre,
+    /// A long sand track round a central barrier (spina), seats down both sides and round one
+    /// rounded end, the starting gates across the other (the Roman circus).
+    Circus,
+    /// An open bowl of concrete terraces round a pitch and running track, floodlight towers
+    /// at its corners (the 20th-century stadium).
+    Bowl,
+    /// Steep stands close round the pitch under a ring roof open over it (stadiums since about
+    /// 1990).
+    Canopy,
+    /// A fixed or retractable roof over the whole (the domed stadiums since the Astrodome).
+    Dome,
+}
+
+impl Style {
+    /// Its name in the table and in the stage's params.
+    pub fn name(self) -> &'static str {
+        match self {
+            Style::Amphitheatre => "amphitheatre",
+            Style::Circus => "circus",
+            Style::Bowl => "bowl",
+            Style::Canopy => "canopy",
+            Style::Dome => "dome",
+        }
+    }
+
+    /// Whether it is an ancient style, which falls to ruin rather than being pulled down.
+    pub fn ancient(self) -> bool {
+        matches!(self, Style::Amphitheatre | Style::Circus)
+    }
+}
+
+/// One row of the table.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Row {
+    pub id: String,
+    pub city: String,
+    /// Its own name, for the table's readers (never captioned).
+    pub name: String,
+    pub style: Style,
+    /// `[lat, lon]` of the footprint's centre.
+    pub anchor: [f64; 2],
+    /// The footprint's length axis, degrees clockwise from north.
+    pub yaw_deg: f64,
+    /// `[length, width]` (m) of the outer wall.
+    pub rect: [f64; 2],
+    /// The year it opened (CE; negative BCE, no year zero).
+    pub built: i32,
+    /// An ancient stadium's last games, after which it stands in ruin.
+    #[serde(default)]
+    pub disused: Option<i32>,
+    /// The year it was pulled down, quarried away or built over.
+    #[serde(default)]
+    pub gone: Option<i32>,
+    /// Its seats, where recorded.
+    #[serde(default)]
+    pub capacity: Option<u32>,
+    pub kind: Kind,
+    pub sources: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct File {
+    version: u32,
+    stadiums: Vec<Row>,
+}
+
+/// Why the table was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StadiumsError {
+    Malformed(String),
+    Row(String, &'static str),
+}
+
+/// Parses and checks a stadium table.
+pub fn parse(text: &str) -> Result<Vec<Row>, StadiumsError> {
+    let file: File =
+        serde_json::from_str(text).map_err(|e| StadiumsError::Malformed(e.to_string()))?;
+    let mut ids = std::collections::HashSet::new();
+    for r in &file.stadiums {
+        let bad = |why| Err(StadiumsError::Row(r.id.clone(), why));
+        if r.id.is_empty()
+            || !r
+                .id
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return bad("id must be lowercase letters, digits and hyphens");
+        }
+        if !ids.insert(r.id.as_str()) {
+            return bad("duplicate id");
+        }
+        let [lat, lon] = r.anchor;
+        if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
+            return bad("anchor out of range");
+        }
+        let [l, w] = r.rect;
+        if !(l.is_finite() && w.is_finite() && l >= w && w >= 20.0 && l <= 700.0) {
+            return bad("rect must be [length, width] with 20 <= width <= length <= 700 m");
+        }
+        let year_ok = |y: i32| {
+            y != 0 && (table::OLDEST_YEAR..=crate::deep_time::PRESENT_YEAR_CE).contains(&y)
+        };
+        if !year_ok(r.built) {
+            return bad("built out of range or year zero");
+        }
+        let mut last = r.built;
+        for y in [r.disused, r.gone].into_iter().flatten() {
+            if !year_ok(y) || y <= last {
+                return bad("disused and gone must follow built, in order");
+            }
+            last = y;
+        }
+        if r.disused.is_some() && !r.style.ancient() {
+            return bad("only an ancient stadium falls to ruin");
+        }
+        if r.sources.iter().all(|s| s.trim().is_empty()) {
+            return bad("no source");
+        }
+    }
+    Ok(file.stadiums)
+}
+
+/// The landmark entry a row draws as: built, then (ancient) in ruin, then gone (a `destroyed`
+/// stage, which [`super::for_region`] leaves out for generic stadiums).
+pub fn entry(r: &Row) -> Entry {
+    let params = |state: &str| {
+        let mut p = Map::new();
+        p.insert("style".into(), json!(r.style.name()));
+        p.insert("state".into(), json!(state));
+        p.insert("length_m".into(), json!(r.rect[0]));
+        p.insert("width_m".into(), json!(r.rect[1]));
+        p.insert("seed".into(), json!(seed_of(&r.id)));
+        if let Some(c) = r.capacity {
+            p.insert("capacity".into(), json!(c));
+        }
+        p
+    };
+    let stage = |from: i32, state: State, label: &str, caption: &str| Stage {
+        from,
+        state,
+        model: "stadium".into(),
+        params: params(label),
+        caption: caption.into(),
+        top_m: None,
+        sources: r.sources.clone(),
+    };
+    let mut stages = vec![stage(r.built, State::Built, "standing", "in use")];
+    if let Some(y) = r.disused {
+        stages.push(stage(y, State::Ruined, "ruined", "in ruin"));
+    }
+    if let Some(y) = r.gone {
+        stages.push(stage(y, State::Destroyed, "gone", "gone"));
+    }
+    let precinct = (!r.style.ancient()).then(|| Precinct {
+        anchor: r.anchor,
+        rect: r.rect.map(|s| s * FORECOURT_SCALE),
+        yaw_deg: r.yaw_deg,
+        sources: r.sources.clone(),
+    });
+    Entry {
+        id: format!("stadium-{}", r.id),
+        rank: GENERIC_RANK,
+        group: GROUP.into(),
+        name: r.name.clone(),
+        category: "stadium".into(),
+        anchor: r.anchor,
+        yaw_deg: r.yaw_deg,
+        footprint: Footprint { rect: r.rect },
+        ground: Ground {
+            kind: GroundKind::Pad,
+            shoulder_m: SHOULDER_M,
+            height_m: None,
+        },
+        tier: 2,
+        kind: r.kind,
+        stages,
+        part_of: None,
+        precinct,
+    }
+}
+
+/// A stable seed from a row's id (FNV-1a), for the model's colours and ruin.
+fn seed_of(id: &str) -> u32 {
+    id.bytes().fold(0x811C_9DC5u32, |h, b| {
+        (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
+    })
+}
+
+/// Whether a named landmark of `named` stands on or beside `e`'s ground: their footprints'
+/// circles come within [`LANDMARK_CLEARANCE_M`].
+pub fn covered_by(e: &Entry, named: &table::Table) -> bool {
+    let reach = |x: &Entry| 0.5 * x.footprint.rect[0].hypot(x.footprint.rect[1]);
+    named.entries.iter().any(|n| {
+        let d = distance_m(e.anchor, n.anchor);
+        d < reach(e) + reach(n) + LANDMARK_CLEARANCE_M
+    })
+}
+
+/// The great-circle distance (m) between two `[lat, lon]` points.
+fn distance_m(a: [f64; 2], b: [f64; 2]) -> f64 {
+    use crate::geo::{EARTH_RADIUS_KM, latlon_to_geo};
+    let cos = latlon_to_geo(a[0], a[1])
+        .0
+        .dot(latlon_to_geo(b[0], b[1]).0)
+        .clamp(-1.0, 1.0);
+    cos.acos() * EARTH_RADIUS_KM * 1_000.0
+}
+
+/// The shipped table's text.
+pub fn shipped_text() -> &'static str {
+    include_str!("../../../../data/landmarks/stadiums.json")
+}
+
+static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {
+    let rows = parse(shipped_text()).expect("the shipped stadium table validates");
+    table::Table {
+        version: 1,
+        entries: rows
+            .iter()
+            .map(entry)
+            .filter(|e| !covered_by(e, table::shipped()))
+            .collect(),
+    }
+});
+
+/// The shipped generic stadiums as landmark entries, less those a named landmark covers.
+pub fn shipped() -> &'static table::Table {
+    &SHIPPED
+}
+
+/// Whether `entry` is a generic stadium.
+pub fn is_generic(entry: &Entry) -> bool {
+    entry.rank == GENERIC_RANK && entry.group == GROUP
+}
+
+/// The params of a stage as the model reads them (for tests and tools).
+pub fn style_of(stage: &Stage) -> Option<&str> {
+    stage.params.get("style").and_then(Value::as_str)
+}
+
+#[cfg(test)]
+#[path = "stadiums_tests.rs"]
+mod tests;
