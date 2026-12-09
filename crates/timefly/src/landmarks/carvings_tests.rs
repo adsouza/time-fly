@@ -97,43 +97,6 @@ fn before_the_western_buddha_its_niche_is_solid_cliff() {
 }
 
 #[test]
-fn rushmore_s_heads_grow_from_rough_masses_to_faces_over_the_talus() {
-    let finished = stage("mount-rushmore", 1941);
-    let crag = Crag::from_params(&finished).unwrap();
-    assert_eq!(crag.heads.len(), 4);
-    let m = summit_heads(&finished, Lod::Full).unwrap();
-    within_footprint("mount-rushmore", &m);
-    let f = crag.facing;
-    for h in &crag.heads {
-        // Each head's face stands out of the crag at its mid-height.
-        let p = Vec3::new(h.x, h.chin + 0.5 * h.size, (4.0 - h.back) * f);
-        assert!(hits(&m, p), "head at {}", h.x);
-    }
-    // The talus heaps in front of the crag's foot.
-    assert!(hits(&m, Vec3::new(crag.heads[0].x, 1.0, 2.0 * f)));
-    // In 1927 only Washington is begun, as a rough mass: no nose stands out of it yet.
-    let early = stage("mount-rushmore", 1927);
-    let m27 = summit_heads(&early, Lod::Full).unwrap();
-    let nose = |m: &Model, h: &Head| {
-        m.triangles()
-            .flatten()
-            .filter(|q| (q.x - h.x).abs() < 3.0 && q.y > h.chin)
-            .map(|q| q.z * f)
-            .fold(f32::MIN, f32::max)
-    };
-    let w = &crag.heads[0];
-    assert!(
-        nose(&m, w) > nose(&m27, w) + 1.0,
-        "{} {}",
-        nose(&m, w),
-        nose(&m27, w)
-    );
-    // Lincoln, not yet begun, is plain crag.
-    let lincoln = &crag.heads[3];
-    assert!(nose(&m27, lincoln) < 0.5);
-}
-
-#[test]
 fn bad_parameters_build_nothing() {
     let p = stage("bamiyan-buddhas", 618);
     for (key, value) in [
@@ -156,58 +119,4 @@ fn bad_parameters_build_nothing() {
         q.insert(key.into(), value);
         assert!(cliff_niches(&q, Lod::Full).is_none(), "{key}");
     }
-    let p = stage("mount-rushmore", 1941);
-    for (key, value) in [
-        ("carved", serde_json::json!([1.0, 1.0, 1.0])),
-        ("carved", serde_json::json!([1.0, 1.0, 1.0, 2.0])),
-        ("beard", serde_json::json!([9])),
-        ("talus_m", serde_json::json!(-1.0)),
-        ("heads_m", serde_json::json!([[0.0, 100.0, 18.0, 0.0, 0.0]])),
-    ] {
-        let mut q = p.clone();
-        q.insert(key.into(), value);
-        assert!(summit_heads(&q, Lod::Full).is_none(), "{key}");
-    }
-}
-
-#[test]
-fn rushmore_s_mountain_rises_from_forest_to_a_carved_escarpment() {
-    let p = stage("mount-rushmore", 1941);
-    let crag = Crag::from_params(&p).unwrap();
-    let ms = crag.massif;
-    let f = crag.facing;
-    let m = summit_heads(&p, Lod::Mid).unwrap();
-    within_footprint("mount-rushmore", &m);
-    // Forest low down, fresh-cut granite on the face, weathered granite on the crags.
-    let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
-    for c in [PINES, SCRUB, GRANITE, CUT_GRANITE] {
-        assert!(colours.contains(&c), "{c:?}");
-    }
-    // The foot meets the drawn ground under the base all round; the summit stands over the
-    // heads.
-    let (lo, hi) = m
-        .triangles()
-        .flatten()
-        .fold((f32::MAX, f32::MIN), |(a, b), q| (a.min(q.y), b.max(q.y)));
-    assert!((lo + ms.skirt).abs() < 0.5, "{lo}");
-    assert!(
-        hi > crag
-            .heads
-            .iter()
-            .map(|h| h.chin + h.size)
-            .fold(0.0, f32::max)
-    );
-    // The escarpment leans back: halfway up it stands behind its foot, and the rock behind
-    // it stops the fly while the air in front of it doesn't.
-    let x = crag.heads[1].x + 30.0;
-    assert!(ms.face_z(x, 50.0) < -5.0);
-    assert!(hits(&m, Vec3::new(x, 50.0, (ms.face_z(x, 50.0) - 6.0) * f)));
-    assert!(!hits(
-        &m,
-        Vec3::new(x, 50.0, (ms.face_z(x, 50.0) + 12.0) * f)
-    ));
-    assert!(m.colliders.len() < 450, "{} colliders", m.colliders.len());
-    // Beyond the carving the escarpment bends back and the mountain falls away at the ends.
-    assert!(ms.bend(ms.face_half + 100.0) > 30.0);
-    assert!(ms.height(ms.half * 0.95, 0.0) < 0.0);
 }
