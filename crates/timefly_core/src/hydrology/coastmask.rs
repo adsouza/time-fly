@@ -841,6 +841,7 @@ mod harbour_tests {
             ("Sant'Elena", 45.4290, 12.3600, 1900.0),
             ("Tronchetto", 45.4420, 12.3070, 1961.0),
             ("Sacca Fisola", 45.4265, 12.3130, 1965.0),
+            ("Sacca Sessola", 45.4060, 12.3210, 1870.0),
         ] {
             assert!(water(lat, lon, made - 1.0), "{place} before {made}");
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
