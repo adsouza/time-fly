@@ -24,6 +24,7 @@ pub mod bridges;
 pub mod carvings;
 pub mod causeways;
 pub mod dams;
+pub mod khmer;
 pub mod lattice;
 pub mod locks;
 pub mod moai;

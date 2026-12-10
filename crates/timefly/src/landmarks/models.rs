@@ -223,6 +223,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "causeway" => super::causeways::causeway(params, lod),
         "dam" => super::dams::dam(params, lod),
         "mughal" => super::mughal::mughal(params, lod),
+        "khmer_temple" => super::khmer::khmer_temple(params, lod),
         _ => None,
     }
 }
