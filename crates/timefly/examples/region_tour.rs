@@ -4,7 +4,33 @@
 //!
 //! Like `ui_tour`, the camera renders into an offscreen image of the window's size and that is
 //! what gets saved: window-surface screenshots of a process started from an agent's shell come
-//! back blank on macOS. The window itself stays empty while the tour runs.
+//! back blank on macOS. So the window is opened hidden and unfocused: the tour never shows it or
+//! takes the focus (on macOS the app is not activated), and runs as fast as a focused window
+//! would. `--show-window`, anywhere among the arguments, opens it shown and focused as before;
+//! `time` without `--offscreen` draws to the window, so it always shows it.
+//!
+//! `--batch <shots.txt>` (or `--batch=<shots.txt>`, beside nothing but `--show-window`) takes
+//! many shots in one run, so the app starts once: each line of the file is one shot, written as
+//! this command line's arguments without the program's name, e.g.
+//!
+//! ```text
+//! # out_dir WxH LAT,LON,AGE_YEARS prefix mode AGL_M, flags anywhere
+//! renders/taj 1600x900 27.175,78.042,0 taj-high high 1500 --heading=200
+//! renders/taj 1600x900 27.175,78.042,0 taj-close shaded 200 --eye-agl=40
+//! renders/repro 1600x900 0,0,0 shot907 --from-shot "/Users/me/Pictures/Time Fly/x.json"
+//! ```
+//!
+//! Blank lines and `#` comments are skipped; quotes keep a path with spaces in one argument;
+//! relative paths are the working directory's. The shots run in order, each as its own run would
+//! (leaving the last shot's region, then over the globe asking for the next or restoring its bug
+//! shot), and write the same files. Every line must give the same window size and scene flags
+//! (`--night`, `--no-dunes`, `--noise`, `--render-scale`, `--no-rivers`, `--no-water`,
+//! `--minimap`, `--web-plants`), which the app is built with: split a batch where they change.
+//! A `--from-shot` line keeps the batch's noise and render scale (a lone repro takes its shot's
+//! unless pinned): pin them with `--noise=`/`--render-scale=` on every line to match a shot.
+//! The timing run (`time`, `cloudtime`, …), `dive`/`divekey` and `hop`/`hop1` run alone. A shot
+//! that fails is reported and the batch goes on; each shot prints a `region tour batch: shot N of
+//! M (prefix) done` line, and the run exits with an error naming the failed prefixes if any.
 //!
 //! `cargo run -p timefly --example region_tour -- <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix]
 //! [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|…|globedescent] [AGL_M]` (run through cargo, or set `BEVY_ASSET_ROOT=crates/timefly`, so the assets are
@@ -236,7 +262,7 @@ use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clam
 use timefly::fly_camera::flight_surface_m;
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MAX_PITCH_DEG,
-    MIN_PITCH_DEG, Obstacle,
+    MIN_PITCH_DEG, Obstacle, START_PITCH_DEG,
 };
 use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
@@ -249,18 +275,19 @@ use timefly::region::launch::launch_request;
 use timefly::region::navigate::{LEAVE_KEY, World};
 use timefly::region::navigate::{NavPhase, Navigation, NavigationSystems, same_region};
 use timefly::region::{
-    ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionRequested, RegionState,
+    ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionLeaveRequested, RegionRequested,
+    RegionState,
 };
 use timefly::render_origin::RenderOrigin;
 use timefly::settlement::SettlementTiles;
 use timefly::terrain::view::RegionCamera;
 use timefly::terrain::{
-    NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, WIREFRAME_KEY,
-    ground_under_m,
+    NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, TerrainSettings,
+    WIREFRAME_KEY, ground_under_m,
 };
 use timefly::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
-    HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
+    HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotPose, ShotRestore, ShotTarget, load_shot,
 };
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
@@ -435,6 +462,22 @@ enum Mode {
     LowPath,
 }
 
+impl Mode {
+    /// Whether [`shot_tour`] drives the shot (it starts on the globe) instead of [`tour`].
+    fn uses_shot_tour(self) -> bool {
+        matches!(
+            self,
+            Mode::Bug { globe: true } | Mode::FromShot | Mode::GlobeDescent
+        )
+    }
+
+    /// Whether the shot can be one line of a `--batch`: the timing run and the modes with tours
+    /// of their own (the dive and the hop) run alone.
+    fn batchable(self) -> bool {
+        !matches!(self, Mode::Time | Mode::Dive { .. } | Mode::Hop { .. })
+    }
+}
+
 /// The flight the scripted segments hold, as speed multiples in the fly's local axes (`y` the
 /// climb, `z` the negated cruise), written into the flight intent every frame. It is what held
 /// keys used to be: a segment sets it and clears it when the segment ends.
@@ -527,6 +570,24 @@ struct Tour {
     low_shots: (f32, f32),
     low_shot_n: u32,
     low_trees_placed: usize,
+    /// One shot of a `--batch`: it never exits the app; [`run_batch`] moves on when it is done.
+    batch: bool,
+    /// When the shot began (real seconds; 0 for the first): its give-up times count from here.
+    started: f32,
+    /// The shot failed (a batch's shot; a lone run exits with an error instead).
+    failed: bool,
+}
+
+/// Ends the shot with an error: a lone run exits; a batch's shot is marked failed and done, so
+/// the batch goes on to the next.
+fn fail(tour: &mut Tour, exit: &mut MessageWriter<AppExit>) {
+    if tour.batch {
+        tour.failed = true;
+        tour.step = Step::Done;
+        tour.frames = DONE_FRAMES;
+    } else {
+        exit.write(AppExit::error());
+    }
 }
 
 /// The noise state at a shot's capture frame, for the log line that names the shot.
@@ -641,11 +702,13 @@ fn render_offscreen(
         return;
     }
     let (w, h) = tour.size;
-    // The globe camera carries the UI on the globe.
-    let diving = matches!(
-        tour.mode,
-        Mode::Dive { .. } | Mode::Bug { .. } | Mode::FromShot | Mode::GlobeDescent
-    );
+    // The globe camera carries the UI on the globe. A batch draws it offscreen too: its shots
+    // may start on the globe, and the hidden window then has no camera at all.
+    let diving = tour.batch
+        || matches!(
+            tour.mode,
+            Mode::Dive { .. } | Mode::Bug { .. } | Mode::FromShot | Mode::GlobeDescent
+        );
     for camera in cameras.iter().filter(|(_, globe)| diving || !globe) {
         let camera = camera.0;
         let target = tour
@@ -791,7 +854,7 @@ fn tour(
     if held_still {
         if timed_flight && !on_course {
             error!("region tour: left the selected region during the timing run");
-            exit.write(AppExit::error());
+            fail(&mut tour, &mut exit);
             return;
         }
         if let Some(r) = region.as_ref() {
@@ -803,7 +866,7 @@ fn tour(
                     max_agl_m = CAMERA_CEILING_M - surface,
                     "region tour: requested height is outside the flight limits"
                 );
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
                 return;
             }
             fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
@@ -812,21 +875,28 @@ fn tour(
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
             } else if let Some(heading) = tour.heading_deg {
                 fly.yaw = -heading.to_radians();
+            } else if tour.batch {
+                // As a lone run starts: facing north (the last shot may have turned the fly).
+                fly.yaw = 0.0;
             }
             if let Some(pitch) = tour.pitch_deg {
                 fly.pitch = pitch.to_radians();
+            } else if tour.batch {
+                fly.pitch = -START_PITCH_DEG.to_radians();
             }
         }
     }
     match tour.step {
         Step::WaitRegion => {
             let failed = tour.left_generating && *state.get() == RegionState::Globe;
-            if failed || now > GIVE_UP_SECS {
+            if failed || now - tour.started > GIVE_UP_SECS {
                 error!(failed, "region tour: the region never appeared");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
                 return;
             }
-            let ready = if timed_flight {
+            // A batch's later shots start over the globe after another region: only the
+            // requested region, flown in, will do.
+            let ready = if timed_flight || tour.batch {
                 on_course
             } else {
                 entered.read().last().is_some() || scene.is_some() && tour.target.is_some()
@@ -1074,7 +1144,7 @@ fn tour(
                 )
             {
                 error!(phase = ?nav.phase, "region tour: the cloud never gathered");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             }
         }
         Step::CloudHalf | Step::CloudFull => {
@@ -1100,13 +1170,13 @@ fn tour(
             }
             if *state.get() == RegionState::Globe {
                 error!(phase = ?nav.phase, "region tour: the snapshot change did not finish");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             }
         }
         Step::LowGather => {
             if !matches!(nav.phase, NavPhase::Climbing { .. }) {
                 error!(phase = ?nav.phase, "region tour: the climb ended before its shots");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             } else if tour.frames == 1 {
                 tour.pin = Some(0.5);
                 shoot(&mut commands, &tour, "climb-05");
@@ -1129,7 +1199,7 @@ fn tour(
                 tour.frames = 0;
             } else if tour.frames > 600 {
                 error!(phase = ?nav.phase, "region tour: the climb never reached the globe");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             }
         }
         Step::Low => {
@@ -1159,9 +1229,10 @@ fn tour(
                 shoot(&mut commands, &tour, "older");
                 tour.step = Step::Done;
                 tour.frames = 0;
-            } else if *state.get() == RegionState::Globe || now > GIVE_UP_SECS * 2.0 {
+            } else if *state.get() == RegionState::Globe || now - tour.started > GIVE_UP_SECS * 2.0
+            {
                 error!(phase = ?nav.phase, "region tour: the snapshot change did not finish");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             }
         }
         Step::SkimAim | Step::SkimIn | Step::SkimRest | Step::SkimGlance => {
@@ -1177,7 +1248,7 @@ fn tour(
             };
             if now - tour.since > SKIM_GIVE_UP_SECS {
                 error!(step = ?tour.step, "region tour: the skim stage never finished");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
                 return;
             }
             match tour.step {
@@ -1322,13 +1393,13 @@ fn tour(
                 tour.frames = 0;
             } else if now - tour.since > SHOT_GIVE_UP_SECS {
                 error!("region tour: the bug shot was never written");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
             }
         }
         Step::LowPoise | Step::LowFly => {
             let (Some(low), Some(r)) = (tour.low.clone(), region.as_deref()) else {
                 error!("region tour: no region for the low path");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
                 return;
             };
             let settings = timefly_core::terrain::LodSettings::region();
@@ -1394,7 +1465,7 @@ fn tour(
         Step::Done => {
             // Let the screenshots reach the disk: the readback and the PNG encode take more
             // than WIRE_FRAMES frames when frames are fast.
-            if tour.frames >= DONE_FRAMES {
+            if tour.frames >= DONE_FRAMES && !tour.batch {
                 exit.write(AppExit::Success);
             }
         }
@@ -1836,7 +1907,7 @@ struct ShotTour {
 fn shot_tour(
     mut drive: ResMut<Drive>,
     mut shot: ResMut<ShotTour>,
-    tour: Res<Tour>,
+    mut tour: ResMut<Tour>,
     real: Res<Time<Real>>,
     status: Option<Res<GlobeRenderStatus>>,
     restore: Option<Res<ShotRestore>>,
@@ -1850,9 +1921,10 @@ fn shot_tour(
 ) {
     let now = real.elapsed_secs();
     shot.frames += 1;
-    if now > GIVE_UP_SECS && matches!(shot.step, ShotStep::Wait) {
+    if now - tour.started > GIVE_UP_SECS && matches!(shot.step, ShotStep::Wait) {
         error!("region tour: the globe or the shot's pose never appeared");
-        exit.write(AppExit::error());
+        fail(&mut tour, &mut exit);
+        shot.step = ShotStep::Done;
         return;
     }
     match shot.step {
@@ -1905,7 +1977,8 @@ fn shot_tour(
                 // The camera must still be the shot's.
                 if held.is_none() {
                     error!("region tour: the repro's camera was released before its shot");
-                    exit.write(AppExit::error());
+                    fail(&mut tour, &mut exit);
+                    shot.step = ShotStep::Done;
                     return;
                 }
                 shoot(&mut commands, &tour, "repro");
@@ -1922,7 +1995,8 @@ fn shot_tour(
                 shot.frames = 0;
             } else if now - shot.since > SHOT_GIVE_UP_SECS {
                 error!("region tour: the bug shot was never written");
-                exit.write(AppExit::error());
+                fail(&mut tour, &mut exit);
+                shot.step = ShotStep::Done;
             }
         }
         ShotStep::Descending | ShotStep::DescendingB => {
@@ -1953,7 +2027,7 @@ fn shot_tour(
             }
         }
         ShotStep::Done => {
-            if shot.frames >= DONE_FRAMES {
+            if shot.frames >= DONE_FRAMES && !tour.batch {
                 exit.write(AppExit::Success);
             }
         }
@@ -2090,6 +2164,8 @@ struct BoatFollow {
     azimuth_deg: f64,
     vessel: Option<String>,
     moored: bool,
+    /// The batch's shot it is for (0 alone): a new shot chooses its boat afresh.
+    shot: usize,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -2103,7 +2179,14 @@ fn follow_boat(
     mut logged: Local<bool>,
     mut chosen: Local<Option<(usize, u32)>>,
     mut chosen_moored: Local<Option<Entity>>,
+    mut for_shot: Local<usize>,
 ) {
+    if *for_shot != follow.shot {
+        *for_shot = follow.shot;
+        *logged = false;
+        *chosen = None;
+        *chosen_moored = None;
+    }
     let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
         return;
     };
@@ -2195,27 +2278,71 @@ fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     }
 }
 
-fn main() -> AppExit {
+/// The settings a whole run shares, fixed when the app is built. Every line of a batch gives the
+/// same ones.
+#[derive(Clone, Debug, PartialEq)]
+struct RunSettings {
+    /// The window's logical size, and the offscreen image's pixels.
+    size: (u32, u32),
+    no_dunes: bool,
+    night: bool,
+    noise: NoiseMode,
+    render_scale: Option<RenderScaleArg>,
+    offscreen: bool,
+    minimap: bool,
+    no_rivers: bool,
+    no_water: bool,
+    web_plants: Option<u32>,
+    /// `--show-window`: open the window shown and focused, as before the background default.
+    show_window: bool,
+}
+
+/// One shot: a `region_tour` command line, or one line of a batch.
+#[derive(Clone)]
+struct ShotSpec {
+    settings: RunSettings,
+    out: PathBuf,
+    region: timefly::args::RegionArg,
+    prefix: String,
+    mode: Mode,
+    agl_m: f32,
+    later_s: Option<f32>,
+    timed_cloud: Option<f32>,
+    skim_time: bool,
+    eye_agl: Option<EyeAgl>,
+    drift_m: Option<f32>,
+    heading_deg: Option<f32>,
+    pitch_deg: Option<f32>,
+    boat_follow: Option<BoatFollow>,
+    macro_view: Option<Macro>,
+    low_shots: (f32, f32),
+    from_shot: Option<String>,
+    shot_pose: Option<ShotPose>,
+}
+
+/// The usage line.
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--show-window] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+     [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
+     [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
+
+/// Reads one shot's arguments (a command line's, or a batch line's).
+fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
     // The flags and `--from-shot <json>` may come anywhere; the rest are positional.
-    const FLAGS: [&str; 6] = [
+    const FLAGS: [&str; 7] = [
         "--night",
         "--no-dunes",
         "--offscreen",
         "--no-rivers",
         "--no-water",
         "--minimap",
+        "--show-window",
     ];
-    let mut argv: Vec<String> = std::env::args().skip(1).collect();
-    let mut from_shot = None;
     let mut eye_agl = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--eye-agl=")) {
         let flag = argv.remove(i);
         match flag["--eye-agl=".len()..].parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => eye_agl = Some(EyeAgl(v)),
-            _ => {
-                eprintln!("bad {flag:?}: want --eye-agl=<positive metres>");
-                return AppExit::error();
-            }
+            _ => return Err(format!("bad {flag:?}: want --eye-agl=<positive metres>")),
         }
     }
     let mut drift_m = None;
@@ -2223,10 +2350,7 @@ fn main() -> AppExit {
         let flag = argv.remove(i);
         match flag["--drift=".len()..].parse::<f32>() {
             Ok(v) if v.is_finite() => drift_m = Some(v),
-            _ => {
-                eprintln!("bad {flag:?}: want --drift=<metres>");
-                return AppExit::error();
-            }
+            _ => return Err(format!("bad {flag:?}: want --drift=<metres>")),
         }
     }
     let mut heading_deg = None;
@@ -2235,8 +2359,9 @@ fn main() -> AppExit {
         match flag["--heading=".len()..].parse::<f32>() {
             Ok(v) if v.is_finite() => heading_deg = Some(v),
             _ => {
-                eprintln!("bad {flag:?}: want --heading=<degrees clockwise from north>");
-                return AppExit::error();
+                return Err(format!(
+                    "bad {flag:?}: want --heading=<degrees clockwise from north>"
+                ));
             }
         }
     }
@@ -2246,11 +2371,10 @@ fn main() -> AppExit {
         match flag["--pitch=".len()..].parse::<f32>() {
             Ok(v) if (MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&v) => pitch_deg = Some(v),
             _ => {
-                eprintln!(
+                return Err(format!(
                     "bad {flag:?}: want --pitch=<degrees from {MIN_PITCH_DEG} (looking down) \
                      to {MAX_PITCH_DEG} (looking up)>"
-                );
-                return AppExit::error();
+                ));
             }
         }
     }
@@ -2274,13 +2398,13 @@ fn main() -> AppExit {
                     azimuth_deg: number(1).unwrap_or(30.0),
                     vessel: raw.get(2).filter(|t| !t.is_empty()).map(|t| t.to_string()),
                     moored: raw.len() == 4,
+                    shot: 0,
                 })
             }
             _ => {
-                eprintln!(
+                return Err(format!(
                     "bad {flag:?}: want --boat=<metres>[,<degrees>[,<vessel type>[,moored]]]"
-                );
-                return AppExit::error();
+                ));
             }
         }
     }
@@ -2296,8 +2420,9 @@ fn main() -> AppExit {
             Some(v) => match v.parse::<u32>() {
                 Ok(d) if d > 0 => web_plants = Some(d),
                 _ => {
-                    eprintln!("bad {flag:?}: want --web-plants[=<positive divisor>]");
-                    return AppExit::error();
+                    return Err(format!(
+                        "bad {flag:?}: want --web-plants[=<positive divisor>]"
+                    ));
                 }
             },
             None => unreachable!(),
@@ -2313,19 +2438,10 @@ fn main() -> AppExit {
             });
         match parsed {
             Some((a, b)) if a >= 0.0 && b > a => low_shots = (a, b),
-            _ => {
-                eprintln!("bad {flag:?}: want --low-shots=<from s>,<to s>");
-                return AppExit::error();
-            }
+            _ => return Err(format!("bad {flag:?}: want --low-shots=<from s>,<to s>")),
         }
     }
-    let render_scale = match take_render_scale_flag(&mut argv) {
-        Ok(scale) => scale,
-        Err(e) => {
-            eprintln!("{e}");
-            return AppExit::error();
-        }
-    };
+    let render_scale = take_render_scale_flag(&mut argv)?;
     let mut macro_view = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--macro=")) {
         let flag = argv.remove(i);
@@ -2338,20 +2454,19 @@ fn main() -> AppExit {
                 });
             }
             _ => {
-                eprintln!("bad {flag:?}: want --macro=<positive metres>[,<degrees>]");
-                return AppExit::error();
+                return Err(format!(
+                    "bad {flag:?}: want --macro=<positive metres>[,<degrees>]"
+                ));
             }
         }
     }
+    let mut from_shot = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--from-shot")) {
         let flag = argv.remove(i);
         from_shot = match flag.strip_prefix("--from-shot=") {
             Some(path) => Some(path.to_string()),
             None if flag == "--from-shot" && i < argv.len() => Some(argv.remove(i)),
-            None => {
-                eprintln!("--from-shot wants the sidecar's path");
-                return AppExit::error();
-            }
+            None => return Err("--from-shot wants the sidecar's path".into()),
         };
     }
     let shot_pose = match from_shot
@@ -2359,33 +2474,18 @@ fn main() -> AppExit {
         .map(|p| load_shot(std::path::Path::new(p)))
     {
         Some(Ok(pose)) => Some(pose),
-        Some(Err(e)) => {
-            eprintln!("--from-shot: {e}");
-            return AppExit::error();
-        }
+        Some(Err(e)) => return Err(format!("--from-shot: {e}")),
         None => None,
     };
     let (flags, args): (Vec<String>, Vec<String>) =
         argv.into_iter().partition(|a| FLAGS.contains(&a.as_str()));
-    let no_dunes = flags.iter().any(|f| f == "--no-dunes");
-    let noise = match noise {
-        Ok(noise) => noise,
-        Err(e) => {
-            eprintln!("{e}");
-            return AppExit::error();
-        }
-    };
-    let offscreen = flags.iter().any(|f| f == "--offscreen");
-    let minimap = flags.iter().any(|f| f == "--minimap");
-    let no_rivers = flags.iter().any(|f| f == "--no-rivers");
-    let no_water = flags.iter().any(|f| f == "--no-water");
+    let flag = |name: &str| flags.iter().any(|f| f == name);
+    let noise = noise?;
+    if let Some(unknown) = args.iter().find(|a| a.starts_with("--")) {
+        return Err(format!("unknown flag {unknown:?}\n{USAGE}"));
+    }
     let Some(out) = args.first().map(PathBuf::from) else {
-        eprintln!(
-            "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
-             [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
-             [--from-shot <json>]"
-        );
-        return AppExit::error();
+        return Err(USAGE.to_string());
     };
     let size = args
         .get(1)
@@ -2400,8 +2500,10 @@ fn main() -> AppExit {
         _ => "46.5,10,0",
     };
     let Some(region) = parse_region(region_text) else {
-        eprintln!("bad region {:?}: want LAT,LON,AGE_YEARS", args.get(2));
-        return AppExit::error();
+        return Err(format!(
+            "bad region {:?}: want LAT,LON,AGE_YEARS",
+            args.get(2)
+        ));
     };
     let prefix = args.get(3).cloned().unwrap_or_else(|| "cdlod".to_string());
     let timed_cloud = match args.get(4).map(String::as_str) {
@@ -2434,21 +2536,13 @@ fn main() -> AppExit {
     } else {
         mode
     };
-    // These start on the globe.
-    let diving = matches!(
-        mode,
-        Mode::Dive { .. } | Mode::Bug { globe: true } | Mode::FromShot | Mode::GlobeDescent
-    );
     let agl_m = match args.get(5) {
         None if mode == (Mode::Bug { globe: true }) => (GLOBE_BUG_ALTITUDE_KM * 1000.0) as f32,
         None if mode == Mode::GlobeDescent => (GLOBE_MAX_ALTITUDE_KM * 1000.0) as f32,
         None => CAMERA_START_ALTITUDE_M,
         Some(s) => match s.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => v,
-            _ => {
-                eprintln!("bad AGL_M {s:?}: want a positive number of metres");
-                return AppExit::error();
-            }
+            _ => return Err(format!("bad AGL_M {s:?}: want a positive number of metres")),
         },
     };
     let later_s = match args.get(6) {
@@ -2456,24 +2550,258 @@ fn main() -> AppExit {
         Some(s) => match s.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Some(v),
             _ => {
-                eprintln!("bad LATER_S {s:?}: want a positive number of seconds");
+                return Err(format!(
+                    "bad LATER_S {s:?}: want a positive number of seconds"
+                ));
+            }
+        },
+    };
+    if args.len() > 7 {
+        return Err(format!("too many arguments: {:?}\n{USAGE}", &args[7..]));
+    }
+    Ok(ShotSpec {
+        settings: RunSettings {
+            size,
+            no_dunes: flag("--no-dunes"),
+            night: flag("--night"),
+            noise,
+            render_scale,
+            offscreen: flag("--offscreen"),
+            minimap: flag("--minimap"),
+            no_rivers: flag("--no-rivers"),
+            no_water: flag("--no-water"),
+            web_plants,
+            show_window: flag("--show-window"),
+        },
+        out,
+        region,
+        prefix,
+        mode,
+        agl_m,
+        later_s,
+        timed_cloud,
+        skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
+        eye_agl,
+        drift_m,
+        heading_deg,
+        pitch_deg,
+        boat_follow,
+        macro_view,
+        low_shots,
+        from_shot,
+        shot_pose,
+    })
+}
+
+/// Splits a batch line into arguments: blanks separate them, and single or double quotes keep
+/// blanks inside one (a path with spaces). A `#` outside quotes starts a comment.
+fn split_line(line: &str) -> Result<Vec<String>, String> {
+    let mut args = Vec::new();
+    let mut current: Option<String> = None;
+    let mut quote = None;
+    for c in line.chars() {
+        match quote {
+            Some(q) if c == q => quote = None,
+            Some(_) => current.get_or_insert_default().push(c),
+            None if c == '\'' || c == '"' => {
+                quote = Some(c);
+                current.get_or_insert_default();
+            }
+            None if c == '#' && current.is_none() => break,
+            None if c.is_whitespace() => args.extend(current.take()),
+            None => current.get_or_insert_default().push(c),
+        }
+    }
+    if quote.is_some() {
+        return Err("unclosed quote".into());
+    }
+    args.extend(current);
+    Ok(args)
+}
+
+/// Reads a batch file: one shot per line, as a `region_tour` command line's arguments (no
+/// program name), with blank lines and `#` comments skipped. `extra` (the batch command line's
+/// own `--show-window`) is added to every line. Each shot is returned with its line number.
+fn parse_batch(text: &str, extra: &[String]) -> Result<Vec<(usize, ShotSpec)>, String> {
+    let mut shots = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let n = i + 1;
+        let mut argv = split_line(line).map_err(|e| format!("line {n}: {e}"))?;
+        if argv.is_empty() {
+            continue;
+        }
+        argv.extend(extra.iter().cloned());
+        let shot = parse_shot(argv).map_err(|e| format!("line {n}: {e}"))?;
+        shots.push((n, shot));
+    }
+    let Some((_, first)) = shots.first() else {
+        return Err("the batch has no shots".into());
+    };
+    let settings = first.settings.clone();
+    for (n, shot) in &shots {
+        if !shot.mode.batchable() {
+            return Err(format!(
+                "line {n}: this mode runs alone: the timing run (time, cloudtime, cloudtime1, \
+                 skimtime), dive, divekey, hop and hop1 are not batched"
+            ));
+        }
+        if shot.settings != settings {
+            return Err(format!(
+                "line {n}: a batch shares one window size and one set of scene flags \
+                 (--night, --no-dunes, --noise, --render-scale, --no-rivers, --no-water, \
+                 --minimap, --web-plants); this line's {:?} differ from line {}'s {:?}. \
+                 Give each line the same, or split the batch",
+                shot.settings, shots[0].0, settings
+            ));
+        }
+    }
+    Ok(shots)
+}
+
+/// Takes `--batch <file>` (or `--batch=<file>`) out of the arguments, wherever it is.
+fn take_batch_flag(argv: &mut Vec<String>) -> Result<Option<PathBuf>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--batch")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    match flag.strip_prefix("--batch=") {
+        Some(path) if !path.is_empty() => Ok(Some(PathBuf::from(path))),
+        None if flag == "--batch" && i < argv.len() => Ok(Some(PathBuf::from(argv.remove(i)))),
+        _ => Err("--batch wants the shot list's path".into()),
+    }
+}
+
+/// The tour's state for a shot. `batch` shots start `started` real seconds into the run.
+fn tour_for(shot: &ShotSpec, batch: bool, started: f32) -> Tour {
+    Tour {
+        out: shot.out.clone(),
+        prefix: shot.prefix.clone(),
+        size: shot.settings.size,
+        target: None,
+        mode: shot.mode,
+        requested: launch_request(&shot.region),
+        agl_m: shot.agl_m,
+        later_s: shot.later_s,
+        burst: 0,
+        drift_m: shot.drift_m,
+        heading_deg: shot.heading_deg,
+        pitch_deg: shot.pitch_deg,
+        drifted: false,
+        shot_at: 0.0,
+        step: Step::WaitRegion,
+        changing: false,
+        shot_taken: false,
+        since: 0.0,
+        frames: 0,
+        left_generating: false,
+        frame_ms: Vec::new(),
+        gpu_ms: Vec::new(),
+        patches: Vec::new(),
+        camera_agl_m: 0.0,
+        noise_label: String::new(),
+        noise_reduction: 0.0,
+        noise_tally: NoiseTally::default(),
+        scale_label: String::new(),
+        scale_now: 1.0,
+        scale_tally: ScaleTally::default(),
+        pin: shot.timed_cloud,
+        offscreen: shot.settings.offscreen,
+        skim_time: shot.skim_time,
+        skim_trunk: None,
+        skim_shots: 0,
+        bumps: 0,
+        low: (shot.mode == Mode::LowPath).then(LowPath::plan),
+        low_frame: 0,
+        low_shots: shot.low_shots,
+        low_shot_n: 0,
+        low_trees_placed: 0,
+        batch,
+        started,
+        failed: false,
+    }
+}
+
+/// The [`ShotTour`] of a shot that has one (`globebug`, `globedescent`, `--from-shot`).
+fn shot_tour_for(shot: &ShotSpec) -> Option<ShotTour> {
+    shot.mode.uses_shot_tour().then(|| ShotTour {
+        descend: shot.mode == Mode::GlobeDescent,
+        globe: (shot.mode != Mode::FromShot).then_some((
+            shot.region.lat_deg,
+            shot.region.lon_deg,
+            shot.region.years,
+            f64::from(shot.agl_m) / 1000.0,
+        )),
+        step: ShotStep::Wait,
+        since: 0.0,
+        frames: 0,
+    })
+}
+
+fn main() -> AppExit {
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    let shots = match take_batch_flag(&mut argv) {
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+        Ok(Some(path)) => {
+            if argv.iter().any(|a| a != "--show-window") {
+                eprintln!("--batch takes only --show-window beside it: put the rest on its lines");
+                return AppExit::error();
+            }
+            let parsed = std::fs::read_to_string(&path)
+                .map_err(|e| format!("cannot read {}: {e}", path.display()))
+                .and_then(|text| {
+                    parse_batch(&text, &argv).map_err(|e| format!("{}: {e}", path.display()))
+                });
+            match parsed {
+                Ok(shots) => shots.into_iter().map(|(_, shot)| shot).collect::<Vec<_>>(),
+                Err(e) => {
+                    eprintln!("{e}");
+                    return AppExit::error();
+                }
+            }
+        }
+        Ok(None) => match parse_shot(argv) {
+            Ok(shot) => vec![shot],
+            Err(e) => {
+                eprintln!("{e}");
                 return AppExit::error();
             }
         },
     };
-    if let Err(e) = std::fs::create_dir_all(&out) {
-        eprintln!("cannot create {}: {e}", out.display());
-        return AppExit::error();
+    let batch = shots.len() > 1;
+    for shot in &shots {
+        if let Err(e) = std::fs::create_dir_all(&shot.out) {
+            eprintln!("cannot create {}: {e}", shot.out.display());
+            return AppExit::error();
+        }
     }
+    let first = shots[0].clone();
+    let settings = first.settings.clone();
+    let mode = first.mode;
+    // These start on the globe.
+    let diving = matches!(
+        mode,
+        Mode::Dive { .. } | Mode::Bug { globe: true } | Mode::FromShot | Mode::GlobeDescent
+    );
+    // Every tour renders into an offscreen image but `time` (without `--offscreen`), which
+    // draws to the window as the game does: the window stays hidden and never takes the focus.
+    let background = !settings.show_window && (mode != Mode::Time || settings.offscreen);
     let session = diagnostics::start(LaunchArgs {
-        window: Some(size),
+        window: Some(settings.size),
         // The dive starts on the globe.
-        region: (!diving).then_some(region),
-        no_dunes,
-        night: flags.iter().any(|f| f == "--night"),
-        noise,
-        render_scale,
-        from_shot: shot_pose.is_some().then(|| from_shot.clone()).flatten(),
+        region: (!diving).then_some(first.region),
+        no_dunes: settings.no_dunes,
+        night: settings.night,
+        noise: settings.noise,
+        render_scale: settings.render_scale,
+        from_shot: first
+            .shot_pose
+            .is_some()
+            .then(|| first.from_shot.clone())
+            .flatten(),
+        background,
         ..default()
     });
     let mut app = timefly::app(&session);
@@ -2507,19 +2835,41 @@ fn main() -> AppExit {
             .before(timefly::globe_flight::GlobeFlightSystems::Step),
         );
     }
-    if no_rivers {
+    if settings.no_rivers {
         app.insert_resource(HydroSettings {
             enabled: false,
             ..default()
         });
     }
-    if no_water {
+    if settings.no_water {
         app.add_systems(
             PostUpdate,
             hide_water.before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
         );
     }
-    if mode == Mode::Time {
+    if batch {
+        // One tour or shot tour per shot; then the batch moves to the next shot.
+        app.insert_resource(Batch {
+            shots: shots.clone(),
+            current: 0,
+            leaving_since: None,
+            failed: Vec::new(),
+            finished: false,
+        })
+        .add_systems(
+            PreUpdate,
+            (
+                tour.run_if(tour_drives_shot),
+                shot_tour.run_if(resource_exists::<ShotTour>),
+                run_batch,
+            )
+                .chain()
+                .after(bevy::input::InputSystems),
+        );
+        if let Some(shot) = shot_tour_for(&first) {
+            app.insert_resource(shot);
+        }
+    } else if mode == Mode::Time {
         // The game adds the GPU frame timer (it feeds the quality ladder).
         app.add_systems(Startup, uncap_frames).add_systems(
             Update,
@@ -2530,7 +2880,7 @@ fn main() -> AppExit {
         );
     } else if let Mode::Dive { backspace } = mode {
         app.insert_resource(DiveTour {
-            region,
+            region: first.region,
             backspace,
             step: DiveStep::WaitGlobe,
             since: 0.0,
@@ -2551,91 +2901,47 @@ fn main() -> AppExit {
             PreUpdate,
             (tour, hop_tour).chain().after(bevy::input::InputSystems),
         );
-    } else if matches!(
-        mode,
-        Mode::Bug { globe: true } | Mode::FromShot | Mode::GlobeDescent
-    ) {
-        app.insert_resource(ShotTour {
-            descend: mode == Mode::GlobeDescent,
-            globe: (mode != Mode::FromShot).then_some((
-                region.lat_deg,
-                region.lon_deg,
-                region.years,
-                f64::from(agl_m) / 1000.0,
-            )),
-            step: ShotStep::Wait,
-            since: 0.0,
-            frames: 0,
-        })
-        .add_systems(PreUpdate, shot_tour.after(bevy::input::InputSystems));
+    } else if let Some(shot) = shot_tour_for(&first) {
+        app.insert_resource(shot)
+            .add_systems(PreUpdate, shot_tour.after(bevy::input::InputSystems));
     } else {
         app.add_systems(PreUpdate, tour.after(bevy::input::InputSystems));
     }
-    if let Some(eye) = eye_agl {
-        app.insert_resource(eye)
-            .add_systems(Update, lower_eye.after(FlySystems::Apply));
+    // The per-shot camera holds run while their resource is in (a batch swaps them per shot).
+    app.add_systems(
+        Update,
+        (
+            lower_eye
+                .run_if(resource_exists::<EyeAgl>)
+                .after(FlySystems::Apply),
+            macro_eye
+                .run_if(resource_exists::<Macro>)
+                .after(FlySystems::Apply),
+            follow_boat
+                .run_if(resource_exists::<BoatFollow>)
+                .before(FlySystems::Step),
+        ),
+    );
+    if let Some(eye) = first.eye_agl {
+        app.insert_resource(eye);
     }
-    if let Some(view) = macro_view {
-        app.insert_resource(view)
-            .add_systems(Update, macro_eye.after(FlySystems::Apply));
+    if let Some(view) = first.macro_view {
+        app.insert_resource(view);
     }
-    if let Some(follow) = boat_follow {
-        app.insert_resource(follow)
-            .add_systems(Update, follow_boat.before(FlySystems::Step));
+    if let Some(follow) = first.boat_follow.clone() {
+        app.insert_resource(follow);
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.
-        app.insert_resource(ShotFolder(Some(out.clone())));
+        app.insert_resource(ShotFolder(Some(first.out.clone())));
     }
-    app.insert_resource(Tour {
-        out,
-        prefix,
-        size,
-        target: None,
-        mode,
-        requested: launch_request(&region),
-        agl_m,
-        later_s,
-        burst: 0,
-        drift_m,
-        heading_deg,
-        pitch_deg,
-        drifted: false,
-        shot_at: 0.0,
-        step: Step::WaitRegion,
-        changing: false,
-        shot_taken: false,
-        since: 0.0,
-        frames: 0,
-        left_generating: false,
-        frame_ms: Vec::new(),
-        gpu_ms: Vec::new(),
-        patches: Vec::new(),
-        camera_agl_m: 0.0,
-        noise_label: String::new(),
-        noise_reduction: 0.0,
-        noise_tally: NoiseTally::default(),
-        scale_label: String::new(),
-        scale_now: 1.0,
-        scale_tally: ScaleTally::default(),
-        pin: timed_cloud,
-        offscreen,
-        skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
-        skim_trunk: None,
-        skim_shots: 0,
-        bumps: 0,
-        low: (mode == Mode::LowPath).then(LowPath::plan),
-        low_frame: 0,
-        low_shots,
-        low_shot_n: 0,
-        low_trees_placed: 0,
-    })
-    .add_systems(
-        Update,
-        (render_offscreen, record_patches, record_noise, record_scale),
-    )
-    .add_systems(Update, pin_cloud.after(NavigationSystems));
-    if let Some(div) = web_plants {
+    app.insert_resource(tour_for(&first, batch, 0.0))
+        .add_systems(
+            Update,
+            (render_offscreen, record_patches, record_noise, record_scale),
+        )
+        .add_systems(Update, pin_cloud.after(NavigationSystems));
+    if let Some(div) = settings.web_plants {
         app.insert_resource(PlantSettings {
             tier: PlantTier::Web,
             mode: GenMode::Budgeted {
@@ -2644,12 +2950,196 @@ fn main() -> AppExit {
             caps: PlantTier::Web.caps(),
         });
     }
-    if minimap {
+    if settings.minimap {
         app.insert_resource(timefly::ui::minimap::MinimapShown(true));
     }
     let exit = app.run();
     session.finish(&exit);
     exit
+}
+
+/// Seconds a batch waits for the fly to be back over the globe after leaving a shot's region.
+const LEAVE_GIVE_UP_SECS: f32 = 120.0;
+
+/// `--batch`: the shots, the one being taken, and how the run is going.
+#[derive(Resource)]
+struct Batch {
+    shots: Vec<ShotSpec>,
+    current: usize,
+    /// The region was left for the next shot at this real time; waiting for the globe.
+    leaving_since: Option<f32>,
+    /// The prefixes of the shots that failed.
+    failed: Vec<String>,
+    /// The exit is written.
+    finished: bool,
+}
+
+/// Whether the tour system drives this shot (the [`ShotTour`] shots have their own).
+fn tour_drives_shot(tour: Res<Tour>) -> bool {
+    !tour.mode.uses_shot_tour()
+}
+
+/// What the batch resets and starts between shots.
+#[derive(bevy::ecs::system::SystemParam)]
+struct NextShot<'w> {
+    time: GlobeTimeWriter<'w>,
+    requests: MessageWriter<'w, RegionRequested>,
+    leave: MessageWriter<'w, RegionLeaveRequested>,
+    keys: ResMut<'w, ButtonInput<KeyCode>>,
+    drive: ResMut<'w, Drive>,
+    last_shot: ResMut<'w, LastShot>,
+    terrain: Option<ResMut<'w, TerrainSettings>>,
+}
+
+/// `--batch`: once a shot is done (or has failed), leaves its region and, back over the globe,
+/// starts the next as its own run would start; after the last, exits (an error if any shot
+/// failed, naming them).
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+fn run_batch(
+    mut batch: ResMut<Batch>,
+    mut tour: ResMut<Tour>,
+    shot: Option<Res<ShotTour>>,
+    real: Res<Time<Real>>,
+    state: Res<State<RegionState>>,
+    nav: Res<Navigation>,
+    mut next: NextShot,
+    mut commands: Commands,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if batch.finished {
+        return;
+    }
+    let now = real.elapsed_secs();
+    let on_globe = *state.get() == RegionState::Globe && nav.phase == NavPhase::Globe;
+    if let Some(since) = batch.leaving_since {
+        if on_globe {
+            batch.leaving_since = None;
+            start_shot(&mut batch, &mut tour, now, &mut next, &mut commands);
+        } else if now - since > LEAVE_GIVE_UP_SECS {
+            error!("region tour batch: the region was never left for the next shot");
+            batch.finished = true;
+            exit.write(AppExit::error());
+        }
+        return;
+    }
+    let done = tour.failed
+        || if tour.mode.uses_shot_tour() {
+            shot.is_some_and(|s| s.step == ShotStep::Done && s.frames >= DONE_FRAMES)
+        } else {
+            tour.step == Step::Done && tour.frames >= DONE_FRAMES
+        };
+    if !done {
+        return;
+    }
+    let (n, total) = (batch.current + 1, batch.shots.len());
+    let seconds = now - tour.started;
+    if tour.failed {
+        error!(
+            shot = n,
+            total,
+            prefix = tour.prefix,
+            "region tour batch: shot failed"
+        );
+        println!(
+            "region tour batch: shot {n} of {total} ({}) FAILED",
+            tour.prefix
+        );
+        let prefix = tour.prefix.clone();
+        batch.failed.push(prefix);
+    } else {
+        info!(
+            shot = n,
+            total,
+            prefix = tour.prefix,
+            seconds,
+            "region tour batch: shot done"
+        );
+        println!(
+            "region tour batch: shot {n} of {total} ({}) done in {seconds:.0} s",
+            tour.prefix
+        );
+    }
+    if n == total {
+        batch.finished = true;
+        if batch.failed.is_empty() {
+            println!("region tour batch: all {total} shots done");
+            exit.write(AppExit::Success);
+        } else {
+            println!(
+                "region tour batch: {} of {total} shots failed: {}",
+                batch.failed.len(),
+                batch.failed.join(", ")
+            );
+            exit.write(AppExit::error());
+        }
+        return;
+    }
+    batch.current += 1;
+    if on_globe {
+        start_shot(&mut batch, &mut tour, now, &mut next, &mut commands);
+    } else {
+        next.leave.write(RegionLeaveRequested);
+        batch.leaving_since = Some(now);
+    }
+}
+
+/// Starts the batch's current shot over the globe: what the last shot held is let go, the
+/// shot's own holds go in, and its region is asked for (or its shot tour starts).
+fn start_shot(
+    batch: &mut Batch,
+    tour: &mut Tour,
+    now: f32,
+    next: &mut NextShot,
+    commands: &mut Commands,
+) {
+    let shot = &batch.shots[batch.current];
+    let target = tour.target.take();
+    *tour = tour_for(shot, true, now);
+    tour.target = target;
+    commands.remove_resource::<ShotTour>();
+    commands.remove_resource::<ShotRestore>();
+    commands.remove_resource::<HeldCamera>();
+    commands.remove_resource::<EyeAgl>();
+    commands.remove_resource::<Macro>();
+    commands.remove_resource::<BoatFollow>();
+    next.keys.release_all();
+    *next.drive = Drive::default();
+    *next.last_shot = LastShot::default();
+    if let Some(terrain) = next.terrain.as_deref_mut() {
+        terrain.wireframe = false;
+    }
+    if let Some(eye) = shot.eye_agl {
+        commands.insert_resource(eye);
+    }
+    if let Some(view) = shot.macro_view {
+        commands.insert_resource(view);
+    }
+    if let Some(follow) = &shot.boat_follow {
+        commands.insert_resource(BoatFollow {
+            shot: batch.current,
+            ..follow.clone()
+        });
+    }
+    if matches!(shot.mode, Mode::Bug { .. }) {
+        commands.insert_resource(ShotFolder(Some(shot.out.clone())));
+    }
+    if let Some(shot_tour) = shot_tour_for(shot) {
+        commands.insert_resource(shot_tour);
+    }
+    if let Some(pose) = &shot.shot_pose {
+        // The game's repro, as `--from-shot` starts it: the era, then the region or the globe.
+        commands.insert_resource(ShotRestore::new(pose.clone()));
+    } else if !shot.mode.uses_shot_tour() {
+        let request = launch_request(&shot.region);
+        next.time.set(request.snapshot, TimeChangeCause::Capture);
+        next.requests.write(request);
+    }
+    info!(
+        shot = batch.current + 1,
+        total = batch.shots.len(),
+        prefix = shot.prefix,
+        "region tour batch: starting the shot"
+    );
 }
 
 #[cfg(test)]
@@ -2731,10 +3221,127 @@ mod tests {
                 low_shots: (6.0, 15.0),
                 low_shot_n: 0,
                 low_trees_placed: 0,
+                batch: false,
+                started: 0.0,
+                failed: false,
             })
             .init_resource::<Drive>()
             .add_systems(Update, tour);
         app
+    }
+
+    fn line(text: &str) -> Vec<String> {
+        split_line(text).unwrap()
+    }
+
+    #[test]
+    fn batch_lines_split_on_blanks_keep_quoted_blanks_and_drop_comments() {
+        assert_eq!(
+            line("out 800x600  1,2,0 p shaded 300 # a comment"),
+            ["out", "800x600", "1,2,0", "p", "shaded", "300"]
+        );
+        assert_eq!(
+            line(r#"--from-shot "/Users/a/Pictures/Time Fly/x.json" 'my out'"#),
+            ["--from-shot", "/Users/a/Pictures/Time Fly/x.json", "my out"]
+        );
+        assert_eq!(line("a#b"), ["a#b"]);
+        assert_eq!(line(r#"a "" b"#), ["a", "", "b"]);
+        assert!(line("   # only a comment").is_empty());
+        assert!(line("").is_empty());
+        assert!(split_line(r#"out "unclosed"#).is_err());
+    }
+
+    #[test]
+    fn a_batch_reads_each_line_as_a_command_line() {
+        let text = "\
+# the Taj from two heights
+out 800x600 27.175,78.042,0 taj-high high 1500 --heading=200
+
+out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
+";
+        let shots = parse_batch(text, &[]).unwrap();
+        assert_eq!(shots.iter().map(|(n, _)| *n).collect::<Vec<_>>(), [2, 4]);
+        let (_, high) = &shots[0];
+        assert_eq!(high.mode, Mode::High);
+        assert_eq!(high.prefix, "taj-high");
+        assert_eq!(high.agl_m, 1500.0);
+        assert_eq!(high.heading_deg, Some(200.0));
+        assert_eq!(high.settings.size, (800, 600));
+        let (_, low) = &shots[1];
+        assert_eq!(low.mode, Mode::Shaded);
+        assert_eq!(low.eye_agl.map(|e| e.0), Some(40.0));
+        assert_eq!(low.pitch_deg, Some(-10.0));
+        assert_eq!(low.heading_deg, None);
+        assert!(!low.settings.show_window);
+        // The batch command line's `--show-window` goes to every line.
+        let shown = parse_batch(text, &["--show-window".into()]).unwrap();
+        assert!(shown.iter().all(|(_, s)| s.settings.show_window));
+    }
+
+    #[test]
+    fn a_batch_shares_its_window_and_scene_flags_and_runs_no_lone_modes() {
+        let err = |text: &str| parse_batch(text, &[]).err().unwrap();
+        assert!(err("").contains("no shots"));
+        assert!(err("# nothing\n\n").contains("no shots"));
+        let size = err("out 800x600 1,2,0 a shaded\nout 640x480 1,2,0 b shaded\n");
+        assert!(size.starts_with("line 2:"), "{size}");
+        let night = err("out 800x600 1,2,0 a shaded\n--night out 800x600 1,2,0 b shaded\n");
+        assert!(night.starts_with("line 2:"), "{night}");
+        for lone in ["time", "cloudtime", "dive", "divekey", "hop", "hop1"] {
+            let e = err(&format!(
+                "out 800x600 1,2,0 a shaded\nout 800x600 1,2,0 b {lone}\n"
+            ));
+            assert!(
+                e.starts_with("line 2:") && e.contains("alone"),
+                "{lone}: {e}"
+            );
+        }
+        let bad = err("out 800x600 1,2,0 a shaded --heading=north\n");
+        assert!(bad.starts_with("line 1: bad \"--heading=north\""), "{bad}");
+        let unknown = err("out 800x600 1,2,0 a shaded --hedding=10\n");
+        assert!(
+            unknown.contains("unknown flag \"--hedding=10\""),
+            "{unknown}"
+        );
+        // The scene flags may sit anywhere on a line, as on the command line.
+        let ok = "--night out 800x600 1,2,0 a shaded\nout 800x600 --night 1,2,0 b high 900\n";
+        assert_eq!(parse_batch(ok, &[]).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn the_batch_flag_takes_its_path_from_anywhere() {
+        let mut argv: Vec<String> = ["--show-window", "--batch", "shots.txt"]
+            .map(String::from)
+            .into();
+        assert_eq!(
+            take_batch_flag(&mut argv),
+            Ok(Some(PathBuf::from("shots.txt")))
+        );
+        assert_eq!(argv, ["--show-window"]);
+        let mut eq: Vec<String> = vec!["--batch=a b.txt".into()];
+        assert_eq!(take_batch_flag(&mut eq), Ok(Some(PathBuf::from("a b.txt"))));
+        let mut none: Vec<String> = vec!["out".into()];
+        assert_eq!(take_batch_flag(&mut none), Ok(None));
+        for bad in [&["--batch"][..], &["--batch="][..]] {
+            let mut argv: Vec<String> = bad.iter().map(|a| a.to_string()).collect();
+            assert!(take_batch_flag(&mut argv).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_failed_batch_shot_is_done_and_a_lone_run_exits() {
+        let mut app = timing_app(400.0, 0.0);
+        app.world_mut().resource_mut::<Tour>().batch = true;
+        app.add_systems(
+            Update,
+            |mut tour: ResMut<Tour>, mut exit: MessageWriter<AppExit>| {
+                fail(&mut tour, &mut exit);
+            },
+        );
+        app.update();
+        let tour = app.world().resource::<Tour>();
+        assert!(tour.failed && tour.step == Step::Done);
+        assert_eq!(app.should_exit(), None);
     }
 
     #[test]

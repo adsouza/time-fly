@@ -117,6 +117,12 @@ pub fn primary_window(args: &LaunchArgs) -> Window {
         if args.scrub_bench || args.region_bench || args.low_flight_bench || args.journey_bench {
             window.present_mode = PresentMode::AutoNoVsync;
         }
+        if args.background {
+            // No camera draws to a hidden window, so Bevy never acquires its surface; unfocused
+            // at creation, so winit does not activate the app on macOS.
+            window.visible = false;
+            window.focused = false;
+        }
     }
     #[cfg(target_arch = "wasm32")]
     let _ = args;
@@ -259,6 +265,12 @@ pub fn app(session: &Session) -> App {
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
     app.add_plugins(plugins);
+    // A hidden window is never focused: update as fast as a focused one would, not at the
+    // unfocused low-power rate.
+    #[cfg(not(target_arch = "wasm32"))]
+    if args.background {
+        app.insert_resource(bevy::winit::WinitSettings::continuous());
+    }
     // After `DefaultPlugins`, whose clipboard the notice's copyable text would otherwise add first.
     diagnostics::add_pending_in_game_notice(&mut app);
     app.add_plugins((
@@ -663,5 +675,21 @@ mod tests {
         // one or `packaging/web/index.html`) shows the game across the whole window, not at the
         // engine's default size in the top-left corner. Natively the setting does nothing.
         assert!(primary_window(&LaunchArgs::default()).fit_canvas_to_parent);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_background_launch_opens_its_window_hidden_and_unfocused() {
+        // The capture tours render offscreen: the window must neither show nor take the focus
+        // (on macOS an unfocused first window also keeps winit from activating the app).
+        let shown = primary_window(&LaunchArgs::default());
+        assert!(shown.visible && shown.focused);
+        let hidden = primary_window(&LaunchArgs {
+            background: true,
+            window: Some((800, 600)),
+            ..LaunchArgs::default()
+        });
+        assert!(!hidden.visible && !hidden.focused);
+        assert_eq!(hidden.resolution.width(), 800.0);
     }
 }

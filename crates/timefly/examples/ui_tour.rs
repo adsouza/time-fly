@@ -6,7 +6,9 @@
 //! The globe camera (and so the UI, which draws on it) renders into an offscreen image of the
 //! window's size, which is what gets saved: window-surface screenshots of a process started
 //! from an agent's shell came back blank on macOS (even for a bare Bevy app), so the tour does
-//! not depend on them. The window itself stays empty while the tour runs.
+//! not depend on them. So the window opens hidden and unfocused: the tour never shows it or
+//! takes the focus. `--show-window`, anywhere among the arguments, shows it as before; `time`
+//! always does (its frame times are the window's).
 //!
 //! `cargo run --release -p timefly --example ui_tour -- <out_dir> [WxH] [time]` (run through
 //! cargo, or set `BEVY_ASSET_ROOT=crates/timefly`, so the assets are found). Exits with an error
@@ -358,9 +360,10 @@ fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
 }
 
 fn main() -> AppExit {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (flags, args): (Vec<String>, Vec<String>) =
+        std::env::args().skip(1).partition(|a| a == "--show-window");
     let Some(out) = args.first().map(PathBuf::from) else {
-        eprintln!("usage: ui_tour <out_dir> [WxH]");
+        eprintln!("usage: ui_tour [--show-window] <out_dir> [WxH] [time]");
         return AppExit::error();
     };
     let size = args
@@ -374,6 +377,7 @@ fn main() -> AppExit {
     }
     let session = diagnostics::start(LaunchArgs {
         window: Some(size),
+        background: !timing && flags.is_empty(),
         ..default()
     });
     let mut app = timefly::app(&session);
