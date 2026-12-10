@@ -44,6 +44,7 @@ pub mod mughal;
 pub mod pagan;
 pub mod park;
 pub mod parts;
+pub mod redeemer;
 pub mod shells;
 pub mod sinhala;
 pub mod stadium;
