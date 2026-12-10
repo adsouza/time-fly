@@ -25,7 +25,7 @@ CONTEXTS = {
     "cube": {"geo"},
     "deep_time": set(),
     "sha256": set(),
-    "packed": set(),
+    "packed": {"sha256"},
     "render_scale": set(),
     "surface": set(),
     "geodynamics": {"geo", "cube"},
@@ -60,7 +60,7 @@ OWNS = {
     "cube": "the cube-map convention",
     "deep_time": "game age (`YearsBp`), slider scale, snapshots, reference year, labels",
     "sha256": "naming a bake revision",
-    "packed": "the compiled-in data tables build.rs deflates",
+    "packed": "the large data tables: compiled in natively, fetched by the web build",
     "render_scale": "the region view's dynamic render scale controller",
     "surface": "the timeline of frames, the bridge, sea level, frame selection",
     "geodynamics": "plates, rotations, footprints, crust positions, the resolver",
@@ -162,7 +162,7 @@ PRESENTATION = ("airports", "art", "boulders", "cloud", "clusters", "creature", 
                 "landmarks", "plants", "railways", "scatter", "settlement", "ships", "sky", "terrain",
                 "textures", "ui", "volcano", "voxel", "water", "wildlife")
 SHELL_SUPPORT = ("args", "bench", "build_features", "check_data", "diagnostics", "gpu", "hydro_check",
-                 "ridged_bake", "task_pools", "world_consistency")
+                 "ridged_bake", "tables", "task_pools", "world_consistency")
 SHELL_LAYERS = set(STATE_LAYER) | set(ADAPTERS) | set(PRESENTATION) | set(SHELL_SUPPORT)
 ADAPTER_SEAMS = {
     # Resume checks `GlobeRenderStatus` so it only autosaves once the globe is interactive.

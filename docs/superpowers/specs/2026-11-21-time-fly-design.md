@@ -404,11 +404,11 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 |---|---|---|
 | `deep_time` | game age (`YearsBp`), slider scale, snapshots, reference year, labels | – |
 | `geo` | geographic and render frames | – |
-| `packed` | the compiled-in data tables build.rs deflates | – |
 | `render_scale` | the region view's dynamic render scale controller | – |
 | `sha256` | naming a bake revision | – |
 | `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
 | `cube` | the cube-map convention | geo |
+| `packed` | the large data tables: compiled in natively, fetched by the web build | sha256 |
 | `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time |
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
 | `formats` | readers for the bake's binary formats | geodynamics |

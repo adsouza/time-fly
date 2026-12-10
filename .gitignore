@@ -28,6 +28,8 @@ rustc-ice-*.txt
 target/
 data/raw/
 crates/timefly/assets/data/
+# The web build's fetched tables, staged for the development runner (packaging/stage_tables.py).
+crates/timefly/assets/tables/
 crates/timefly/assets/wgsl-dump/
 .superpowers/
 tools/bake/.venv/
