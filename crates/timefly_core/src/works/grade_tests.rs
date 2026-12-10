@@ -61,14 +61,16 @@ fn digest(f: &Field) -> u64 {
 /// The fields the airport grade gave before it moved here (`aviation::grade`, main a540f9b).
 /// Newark 1929 was re-pinned when Central Park (a pad from 1858) joined the landmark table: its
 /// east end lies inside this 32.768 km grid, so the grade now flattens the park's pad too. The
-/// airport's own grade is unchanged (without the park the old digest still holds).
+/// airport's own grade is unchanged (without the park the old digest still holds). Re-pinned
+/// again 2026-12-10, all but Chek Lap Kok 2026, when the small landmark pads nearby took the
+/// detail relief off their footprints (`smooth_under`: water fade bytes only).
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
-    (1929, 51.36, -0.12, 0xec864c8fd480cd59),
-    (1991, 51.4775, -0.4614, 0x5c0d4b690a2e40ea),
-    (2026, 51.4775, -0.4614, 0x6c579a6ab8a15140),
-    (1991, 22.31355, 114.2055, 0xe7448f7f20a7bb08),
+    (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
+    (1991, 51.4775, -0.4614, 0x12f670e177632a22),
+    (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
+    (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0xf532b501eb3f215b),
+    (1929, 40.69, -74.17, 0xc6ee32701269f5bb),
 ];
 
 #[test]
@@ -125,7 +127,15 @@ fn large_pads_grade_once() {
     assert!(!khufu.grid_graded(step()));
     let mut f = rolling();
     grade_with(&mut f, &works);
-    assert_eq!(digest(&f), digest(&rolling()));
+    // Only the water fade under the small pads changes (`smooth_under`); the ground is the
+    // analytic features' to flatten.
+    let mut unfaded = f.clone();
+    let mut plain = rolling();
+    for e in unfaded.ecology_mut().iter_mut().chain(plain.ecology_mut()) {
+        e[3] = 0;
+    }
+    assert_eq!(digest(&unfaded), digest(&plain));
+    assert_ne!(digest(&f), digest(&rolling()));
 
     let large = pad(1_200.0, 900.0, 200.0, Some(12.0), 30.0);
     assert!(large.grid_graded(step()));
@@ -444,4 +454,83 @@ fn rushmore_keeps_plants_off_its_cleared_middle_only() {
     assert!(!at(clear.x + 20.0, 0.0));
     assert!(!at(0.0, -(clear.y + 20.0)));
     assert!(!at(rushmore.half.x - 5.0, rushmore.half.y - 5.0));
+}
+
+#[test]
+fn a_knob_beside_water_narrows_rather_than_going() {
+    // Machu Picchu's ridge above the Urubamba (2026-12-10 renders): a knob whose inner half
+    // reaches drawn water keeps its summit, narrowed until its inner half is dry.
+    let g = grid(2026, 43.878944, -103.458921);
+    let works = Works::for_region(&g.spec);
+    let rushmore = works
+        .landmarks()
+        .find(|l| l.entry.id == "mount-rushmore")
+        .unwrap();
+    let [e, n, _, radius] = rushmore.entry.relief.as_ref().unwrap().knobs_m[0];
+    let at = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
+    let mut f = plateau();
+    let step = f.spacing_m();
+    // Water on the knob's row of texels, between a texel and a texel plus its full radius off
+    // its centre: within its reach (the inner half and a texel's margin), not within the
+    // narrowest knob's.
+    let n = f.res() as usize;
+    let texel_of = |v: f64| ((v + f.size_m / 2.0) / step).round() as usize;
+    let row = texel_of(at.y);
+    let (i, d) = (0..n)
+        .map(|c| {
+            let (x, z) = f.local_of(row as u32, c as u32);
+            (row * n + c, DVec2::new(x, z).distance(at))
+        })
+        .filter(|&(_, d)| d > step + 20.0 && d < step + radius / 2.0 - 20.0)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .expect("a texel in the band");
+    f.water_level_m_mut()[i] = f.elevation_m()[i] + 5.0;
+    let knobs = relief_knobs(&f, &works);
+    let knob = knobs
+        .iter()
+        .find(|k| {
+            let [x, z, ..] = k.center_radius_rim;
+            (f64::from(x) - at.x).abs() < 0.01 && (f64::from(z) - at.y).abs() < 0.01
+        })
+        .unwrap_or_else(|| panic!("the knob went: step {step} m, water {d} m off"));
+    let r = knob.center_radius_rim[2];
+    assert!(f64::from(r) < radius, "{r} of {radius}");
+    assert!(
+        f64::from(r) / 2.0 + step < d + step,
+        "{r} with water {d} m off"
+    );
+}
+
+#[test]
+fn an_analytic_pad_takes_the_detail_relief_off_its_footprint() {
+    // St. Peter's piazza drew as grass (2026-12-10 renders): the terrain's detail relief rose
+    // over the paving on a pad too small for the grid. Every texel whose cell reaches the pad
+    // loses its water fade, so the bilinear fade is 0 all over the footprint; far off the
+    // land keeps its own.
+    let mut f = rolling();
+    let p = pad(250.0, 180.0, 20.0, None, 30.0);
+    assert!(!p.grid_graded(step()));
+    let n = f.res() as usize;
+    for e in f.ecology_mut() {
+        e[3] = 255;
+    }
+    smooth_under(&mut f, &p, step());
+    for (u, v) in [(0.0, 0.0), (1.0, 1.0), (-1.0, 0.5), (0.3, -1.0)] {
+        let q = point(&p, u * 125.0, v * 90.0);
+        // The four texels round the point.
+        let (fx, fz) = (
+            (q.x + f.size_m / 2.0) / step(),
+            (q.y + f.size_m / 2.0) / step(),
+        );
+        for (r, c) in [
+            (fz.floor(), fx.floor()),
+            (fz.floor(), fx.ceil()),
+            (fz.ceil(), fx.floor()),
+            (fz.ceil(), fx.ceil()),
+        ] {
+            assert_eq!(f.ecology()[r as usize * n + c as usize][3], 0, "{u} {v}");
+        }
+    }
+    let far = point(&p, 3_000.0, 0.0);
+    assert_eq!(f.ecology()[texel(&f, far.x, far.y)][3], 255);
 }
