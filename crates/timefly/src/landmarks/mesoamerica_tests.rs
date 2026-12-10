@@ -1,0 +1,141 @@
+use super::*;
+use timefly_core::landmarks::table::{Entry, shipped};
+
+fn teotihuacan() -> Vec<&'static Entry> {
+    let v: Vec<_> = shipped()
+        .entries
+        .iter()
+        .filter(|e| e.group == "teotihuacan")
+        .collect();
+    assert!(v.len() >= 8, "{} Teotihuacán entries", v.len());
+    v
+}
+
+fn entry(id: &str) -> &'static Entry {
+    shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == id)
+        .unwrap_or_else(|| panic!("the {id} entry"))
+}
+
+fn params(id: &str, from: i32) -> Map<String, Value> {
+    entry(id)
+        .stages
+        .iter()
+        .find(|s| s.from == from)
+        .expect("that stage")
+        .params
+        .clone()
+}
+
+fn top(m: &Model) -> f32 {
+    m.triangles()
+        .flatten()
+        .map(|p| p.y)
+        .fold(f32::MIN, f32::max)
+}
+
+fn hits(m: &Model, p: Vec3) -> bool {
+    m.colliders
+        .iter()
+        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
+}
+
+#[test]
+fn every_stage_builds_inside_its_footprint() {
+    for e in teotihuacan() {
+        let [l, w] = e.footprint.rect;
+        for s in &e.stages {
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let m = talud_tablero(&s.params, lod)
+                    .unwrap_or_else(|| panic!("{} {} builds", e.id, s.from));
+                assert!(
+                    m.triangles().flatten().all(|p| f64::from(p.x.abs()) <= l / 2.0
+                        && f64::from(p.z.abs()) <= w / 2.0),
+                    "{} {} leaves its footprint",
+                    e.id,
+                    s.from
+                );
+                assert!((top(&m) - summit(&s.params).unwrap()).abs() < 0.01);
+            }
+        }
+    }
+}
+
+#[test]
+fn the_sun_stands_to_its_surveyed_tiers_and_slumps_as_a_ruin() {
+    let built = summit(&params("teotihuacan-sun", 200)).unwrap();
+    let ruin = summit(&params("teotihuacan-sun", 550)).unwrap();
+    let rebuilt = summit(&params("teotihuacan-sun", 1905)).unwrap();
+    // About 75 m with its temple; 65 m as rebuilt (the 3D survey's top tier); lower, rounded
+    // and bare of its stair and temple in between.
+    assert!((built - 75.0).abs() < 0.01, "{built}");
+    assert!((rebuilt - 65.0).abs() < 0.01, "{rebuilt}");
+    assert!(ruin < rebuilt - 5.0 && ruin > 50.0, "{ruin}");
+    let tris = |from| {
+        talud_tablero(&params("teotihuacan-sun", from), Lod::Full)
+            .unwrap()
+            .triangles()
+            .count()
+    };
+    assert!(tris(550) < tris(1905));
+    let m = talud_tablero(&params("teotihuacan-sun", 1905), Lod::Mid).unwrap();
+    assert!(hits(&m, Vec3::new(0.0, 40.0, 0.0)));
+    assert!(!hits(&m, Vec3::new(0.0, 40.0, -100.0)));
+}
+
+#[test]
+fn the_feathered_serpent_wears_its_heads_close_up_and_the_adosada_from_350() {
+    let site = |from| Site::from_params(&params("teotihuacan-ciudadela", from)).unwrap();
+    let fs = |s: &Site| s.pyramids.iter().filter(|p| p.heads_m.is_some()).count();
+    assert_eq!(fs(&site(200)), 1);
+    // The Adosada joins the pyramids in front of it.
+    assert_eq!(site(350).pyramids.len(), site(200).pyramids.len() + 1);
+    let n = |lod| {
+        talud_tablero(&params("teotihuacan-ciudadela", 1917), lod)
+            .unwrap()
+            .triangles()
+            .count()
+    };
+    let (full, mid, far) = (n(Lod::Full), n(Lod::Mid), n(Lod::Far));
+    assert!(full > mid && mid > far, "{full} {mid} {far}");
+    assert!(full < 40_000, "{full} triangles at full detail");
+}
+
+#[test]
+fn the_avenue_steps_down_its_cross_walls() {
+    for e in teotihuacan()
+        .into_iter()
+        .filter(|e| e.id.starts_with("teotihuacan-avenue-") && e.id != "teotihuacan-avenue-south")
+    {
+        let s = Site::from_params(&e.stages[0].params).unwrap();
+        assert_eq!(s.walls.len(), 1, "{}", e.id);
+        let w = &s.walls[0];
+        // Across the avenue at the section's downhill (southern) end, reaching below it.
+        assert!(w.bottom_m < -1.0 && w.top_m > 1.0);
+        assert!(f64::from(w.from_m[0]) < -e.footprint.rect[0] / 2.0 + 5.0);
+        assert!((w.from_m[0] - w.to_m[0]).abs() < 0.01);
+    }
+}
+
+#[test]
+fn bad_parameters_make_no_site() {
+    let good = params("teotihuacan-sun", 1905);
+    assert!(talud_tablero(&good, Lod::Full).is_some());
+    let bad = |edit: &dyn Fn(&mut Value)| {
+        let mut v = Value::Object(good.clone());
+        edit(&mut v);
+        talud_tablero(v.as_object().unwrap(), Lod::Full).is_none()
+    };
+    assert!(bad(&|v| v["finish"] = "marble".into()));
+    assert!(bad(&|v| v["pyramids"] = Value::Array(vec![])));
+    assert!(bad(&|v| v["pyramids"][1]["bodies"][0][2] = 20.0.into()));
+    assert!(bad(&|v| v["pyramids"][1]["rect_m"][2] = (-200.0).into()));
+    assert!(bad(&|v| v["pyramids"][1]["stairs"][0]["first"] = 5.into()));
+    assert!(bad(&|v| v["pyramids"][1]["stairs"][0]["face"] = "up".into()));
+    assert!(bad(&|v| v["pyramids"][1]["colour"] = "red".into()));
+    assert!(bad(&|v| v["walls"] = serde_json::json!([{
+        "from_m": [0.0, 0.0], "to_m": [0.0, 0.0], "thick_m": 1.0, "bottom_m": 0.0, "top_m": 1.0
+    }])));
+}

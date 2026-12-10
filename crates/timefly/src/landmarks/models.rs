@@ -236,6 +236,10 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "colosseum" => super::colosseum::colosseum(params, lod),
         "st_peters" => super::basilica::st_peters(params, lod),
         "terraces" => super::inca::terraces(params, lod),
+        "sagrada_familia" => super::gaudi::sagrada_familia(params, lod),
+        "talud_tablero" => super::mesoamerica::talud_tablero(params, lod),
+        "gravity_dam" => super::gorges::gravity_dam(params, lod),
+        "ship_lift" => super::gorges::ship_lift(params, lod),
         _ => None,
     }
 }

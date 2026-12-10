@@ -12728,6 +12728,5562 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sagrada-familia",
+      "rank": 29,
+      "group": "barcelona",
+      "name": "Sagrada Família",
+      "category": "religious",
+      "anchor": [41.403589, 2.174349],
+      "yaw_deg": 134.0,
+      "footprint": {
+        "rect": [120.0, 92.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1882,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 4.0,
+              "chapels": 7,
+              "stone": "nativity"
+            }
+          },
+          "caption": "crypt begun 1882",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the church's outline, the twelve apostles' towers' feet and heights (Nativity 98 and 107 m, Passion 107 and 112 m), the central towers' feet, and the Tower of Jesus Christ's steps (a 41 m square mass to 60 m, 36 m to 80 m, 33 m to 100 m, then 20.4 m at 110 m narrowing to 12 m at 150 m); the axis on a bearing of 134 degrees from the Virgin Mary's tower through Jesus Christ's",
+            "Builder's estimates (to cite): the apse's walls 30 m with a pinnacle of 12 m over each of its seven chapels and the vault's roof to 75 m; the aisles' walls 32 m, the clerestory 50 m and the ridge 65 m; the Nativity porch 40 m under a gable to 60 m and the Passion porch 30 m to 48 m, each 7 m deep; the apostles' towers' profiles (a shaft to 45%, the parabolic spire to 82%, the mosaic pinnacle above); the unfinished Nativity towers at 85, 85 and 75 m in 1925; the nave's walls 20 m in 1986; the Evangelists' towers at 110 m and the Tower of Jesus Christ at 110 m in 2021, the latter at 140 m in 2023; the Evangelists' towers 9 m and the Virgin Mary's 14 m across"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            }
+          },
+          "caption": "apse walls by 1894",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity",
+                "built_m": 85.0
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity",
+                "built_m": 85.0
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity",
+                "built_m": 75.0
+              }
+            ]
+          },
+          "caption": "Nativity façade, St. Barnabas tower crowned 1925",
+          "top_m": 98.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              }
+            ]
+          },
+          "caption": "Nativity towers finished 1930",
+          "top_m": 107.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "Passion towers finished 1976",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 20.0,
+              "open": true
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "nave walls rising from 1986",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "open": true
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "nave vaulted 2000",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "roofed and consecrated 2010",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new",
+                "built_m": 110.0
+              }
+            ]
+          },
+          "caption": "Virgin Mary's tower crowned 2021",
+          "top_m": 138.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new",
+                "built_m": 140.0
+              }
+            ]
+          },
+          "caption": "Evangelists' towers crowned 2022–2023",
+          "top_m": 140.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new"
+              }
+            ]
+          },
+          "caption": "Tower of Jesus Christ crowned 2026",
+          "top_m": 172.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teotihuacan-sun",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Teotihuacán",
+      "category": "ancient",
+      "anchor": [19.692419, -98.843586],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [236, 250]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [16.25, 13, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "temple_m": [10.0, 4.0]
+              }
+            ]
+          },
+          "caption": "built around 200 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "https://revistas.inah.gob.mx/index.php/arqueologia/article/download/18327/19713/39517 (Pirámide del Sol: 66 m high, 224 m base, four bodies; excavated, consolidated and partly rebuilt by Leopoldo Batres 1905–1907)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [12.25, 11, 0, 2],
+                  [4.0, 3, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [12.25, 11, 0, 2],
+                  [4.0, 3, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1905–1907",
+          "sources": [
+            "https://revistas.inah.gob.mx/index.php/arqueologia/article/download/18327/19713/39517 (Pirámide del Sol: 66 m high, 224 m base, four bodies; excavated, consolidated and partly rebuilt by Leopoldo Batres 1905–1907)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "precinct": {
+        "anchor": [19.690143, -98.845163],
+        "rect": [2270.0, 600.0],
+        "yaw_deg": 14.5,
+        "sources": [
+          "Schematic: the rectangle round the Teotihuacán entries (the Ciudadela to the south, the Plaza of the Moon to the north, the avenue's west platforms, the Sun's east side) with about 30 m of margin; the archaeological zone's open ground"
+        ]
+      }
+    },
+    {
+      "id": "teotihuacan-moon",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Pyramid of the Moon",
+      "category": "ancient",
+      "anchor": [19.698787, -98.844164],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [331, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "built about 100–400 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Moon (about 147 m east–west by 130 m north–south, 43 m high; seven buildings, the fourth by about 250 CE, the last about 400 CE, with talud-tablero and an adosada platform)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-ciudadela",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Ciudadela and the Feathered Serpent Pyramid",
+      "category": "ancient",
+      "anchor": [19.682048, -98.846721],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [415, 408]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "built about 150–250 CE",
+          "sources": [
+            "https://www.metmuseum.org/en/essays/teotihuacan-ciudadela (Ciudadela about 150–250 CE: four platforms about 400 m a side, 15 temples on them, the Feathered Serpent Pyramid's talud-tablero with projecting heads; the Adosada buried its west façade about a century later)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "the Adosada built over its front about 350",
+          "sources": [
+            "https://www.metmuseum.org/en/essays/teotihuacan-ciudadela (Ciudadela about 150–250 CE: four platforms about 400 m a side, 15 temples on them, the Feathered Serpent Pyramid's talud-tablero with projecting heads; the Adosada buried its west façade about a century later)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "dug out 1917–1922",
+          "sources": [
+            "Gamio, M. (1922) La población del Valle de Teotihuacán, Secretaría de Agricultura y Fomento, Mexico (the Ciudadela and the Temple of Quetzalcóatl excavated 1917–1922)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-north",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.695757, -98.845183],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [371, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-sun",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.692864, -98.845972],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [290, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-columns",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.690894, -98.84651],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [160, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-west-plaza",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.689493, -98.846892],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [160, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-south",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.686582, -98.847686],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [505, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "three-gorges-dam",
+      "rank": 32,
+      "group": "three-gorges",
+      "name": "Three Gorges Dam",
+      "category": "dam",
+      "anchor": [30.823483, 111.00454],
+      "yaw_deg": 224.07,
+      "footprint": {
+        "rect": [2116.0, 177.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 65.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "gravity_dam",
+          "params": {
+            "height_m": 120.0,
+            "crest_width_m": 40.0,
+            "base_width_m": 115.0,
+            "footing_m": 60.0,
+            "spill_m": 93.0,
+            "powerhouse_m": [60.0, 30.0],
+            "sections": [
+              {
+                "from_m": -1057.0,
+                "to_m": -857.0,
+                "kind": "solid"
+              },
+              {
+                "from_m": -857.0,
+                "to_m": -202.0,
+                "kind": "powerhouse",
+                "units": 14
+              },
+              {
+                "from_m": -202.0,
+                "to_m": -85.0,
+                "kind": "solid"
+              },
+              {
+                "from_m": -85.0,
+                "to_m": 398.0,
+                "kind": "spillway",
+                "bays": 22
+              },
+              {
+                "from_m": 398.0,
+                "to_m": 923.0,
+                "kind": "powerhouse",
+                "units": 12
+              },
+              {
+                "from_m": 923.0,
+                "to_m": 1057.0,
+                "kind": "solid"
+              }
+            ],
+            "face_z_m": 87.5
+          },
+          "caption": "built 1994–2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Three_Gorges_Dam (a concrete gravity dam 2,335 m long, 181 m high, its crest at 185 m, 40 m wide at the crest and 115 m at the base; begun 14 December 1994, the reservoir filling from 2003, the dam body finished 2006; 14 units on the north side, 12 on the south, 6 underground; two lines of five-stage locks, chambers 280 m by 35 m; a ship lift of 113 m, its basin 120 by 18 by 3.5 m, in service 2016; normal pool 175 m, 110 m over the river below)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the dam's upstream face (三峡大坝, 1,858 m between its ends at bearing 224°), the 34 generating units' positions (the north and south powerhouses at the toe, 130 m downstream of the face) and the ship lift's outline (三峡升船机)",
+            "Builder's estimates (to cite): the riverbed at 65 m (the 175 m pool less 110 m), the section lengths along the crest (the powerhouses from the units' spacing, the spillway 483 m with 22 surface bays and its crest at 158 m), the halls 60 m deep and 30 m over the river, the locks' steps evened to the game's 157.5 m reservoir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three-gorges-ship-lift",
+      "rank": 32,
+      "group": "three-gorges",
+      "name": "Three Gorges Ship Lift",
+      "category": "dam",
+      "anchor": [30.830296, 111.012908],
+      "yaw_deg": 314.07,
+      "footprint": {
+        "rect": [272.0, 80.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 62.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "ship_lift",
+          "params": {
+            "towers_m": [120.0, 16.0, 134.0],
+            "chamber_m": [132.0, 23.0, 10.0],
+            "chamber_at_m": 1.0,
+            "upper_head_m": [75.0, 123.0]
+          },
+          "caption": "in service 2016",
+          "top_m": 134.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Three_Gorges_Dam (a concrete gravity dam 2,335 m long, 181 m high, its crest at 185 m, 40 m wide at the crest and 115 m at the base; begun 14 December 1994, the reservoir filling from 2003, the dam body finished 2006; 14 units on the north side, 12 on the south, 6 underground; two lines of five-stage locks, chambers 280 m by 35 m; a ship lift of 113 m, its basin 120 by 18 by 3.5 m, in service 2016; normal pool 175 m, 110 m over the river below)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the dam's upstream face (三峡大坝, 1,858 m between its ends at bearing 224°), the 34 generating units' positions (the north and south powerhouses at the toe, 130 m downstream of the face) and the ship lift's outline (三峡升船机)",
+            "Builder's estimates (to cite): the riverbed at 65 m (the 175 m pool less 110 m), the section lengths along the crest (the powerhouses from the units' spacing, the spillway 483 m with 22 surface bays and its crest at 158 m), the halls 60 m deep and 30 m over the river, the locks' steps evened to the game's 157.5 m reservoir"
+          ]
+        }
+      ],
+      "part_of": "three-gorges-dam"
+    },
+    {
+      "id": "three-gorges-ship-locks",
+      "rank": 32,
+      "group": "three-gorges",
+      "name": "Three Gorges Ship Locks",
+      "category": "canal",
+      "anchor": [30.836886, 111.019145],
+      "yaw_deg": 288.0,
+      "footprint": {
+        "rect": [1850.0, 155.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0,
+        "height_m": 63.7
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "lock_flight",
+          "params": {
+            "lanes": 2,
+            "chamber_m": [280.0, 34.0],
+            "levels_m": [1.3, 19.8, 38.3, 56.8, 75.3, 93.8],
+            "gate_m": 25.0,
+            "centre_wall_m": 57.0,
+            "side_wall_m": 15.0,
+            "depth_m": 6.0,
+            "freeboard_m": 3.0,
+            "approach_m": [200.0, 100.0],
+            "gates": "mitre"
+          },
+          "caption": "opened 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Three_Gorges_Dam (a concrete gravity dam 2,335 m long, 181 m high, its crest at 185 m, 40 m wide at the crest and 115 m at the base; begun 14 December 1994, the reservoir filling from 2003, the dam body finished 2006; 14 units on the north side, 12 on the south, 6 underground; two lines of five-stage locks, chambers 280 m by 35 m; a ship lift of 113 m, its basin 120 by 18 by 3.5 m, in service 2016; normal pool 175 m, 110 m over the river below)",
+            "Copernicus GLO-30 DEM (produced using Copernicus WorldDEM-30, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA), read 2026-12-10: the lock flight's cut stepping down at bearing 108° from about 175 m to 95 m north-east of the dam",
+            "Builder's estimates (to cite): the riverbed at 65 m (the 175 m pool less 110 m), the section lengths along the crest (the powerhouses from the units' spacing, the spillway 483 m with 22 surface bays and its crest at 158 m), the halls 60 m deep and 30 m over the river, the locks' steps evened to the game's 157.5 m reservoir"
+          ]
+        }
+      ],
+      "part_of": "three-gorges-dam"
     }
   ]
 }
