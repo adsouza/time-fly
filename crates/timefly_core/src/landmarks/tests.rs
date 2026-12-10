@@ -67,6 +67,16 @@ fn the_validator_refuses_bad_tables() {
             "cleared ground must be positive and within the footprint",
         ),
         (
+            "[-591.7, -593.8, 7.4]",
+            "[-591.7, -593.8, 0.0]",
+            "cleared spots must have a radius and lie within the footprint",
+        ),
+        (
+            "[-591.7, -593.8, 7.4]",
+            "[-991.7, -593.8, 7.4]",
+            "cleared spots must have a radius and lie within the footprint",
+        ),
+        (
             "[-700.0, 860.0, 1709.4, 400.0]",
             "[-700.0, 860.0, 1709.4, 4.0]",
             "a relief knob lies too far, or its top or radius is out of range",

@@ -977,6 +977,48 @@ fn landmark_pads_clear_the_paint() {
 }
 
 #[test]
+fn bagan_clears_the_paint_round_its_great_temples_only() {
+    // A field of monuments clears a square round each large spot (Ananda's fields reached its
+    // walls in the 2026-12-10 renders), and none over the ground between.
+    let main = timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "bagan")
+        .unwrap();
+    let spec = RegionSpec::new(
+        geo_to_render(latlon_to_geo(main.anchor[0], main.anchor[1])),
+        timefly_core::deep_time::YearsBp(0.0),
+        7,
+    );
+    let l = timefly_core::landmarks::for_region(&spec)
+        .into_iter()
+        .find(|l| l.entry.id == "bagan")
+        .expect("bagan");
+    let rects = super::tiles::landmark_clearings(&l);
+    let spots = l.entry.footprint.spots_m.as_ref().unwrap();
+    let big: Vec<_> = spots.iter().filter(|s| s[2] >= 20.0).collect();
+    // The lesser monuments' spots are not painted.
+    let small = spots.iter().find(|s| {
+        s[2] < 10.0
+            && big
+                .iter()
+                .all(|b| (b[0] - s[0]).hypot(b[1] - s[1]) > b[2] + s[2] + 5.0)
+    });
+    assert!(!big.is_empty() && rects.len() == big.len());
+    let held = |p: bevy::math::DVec2| {
+        rects.iter().any(|r| {
+            let [u, v] = r.to_local(p.x, p.y);
+            u.abs() <= r.half[0] && v.abs() <= r.half[1]
+        })
+    };
+    for &&[a, c, r] in &big {
+        assert!(held(l.point(a, c)) && held(l.point(a + r - 1.0, c - r + 1.0)));
+    }
+    let [a, c, _] = *small.expect("a lesser monument apart from the great ones");
+    assert!(!held(l.point(a, c)));
+}
+
+#[test]
 fn the_giza_plateau_carries_no_fields() {
     let spec = RegionSpec::new(
         geo_to_render(latlon_to_geo(29.98, 31.13)),

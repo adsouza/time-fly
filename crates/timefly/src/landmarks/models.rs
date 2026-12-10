@@ -242,6 +242,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "ship_lift" => super::gorges::ship_lift(params, lod),
         "rock_citadel" => super::sinhala::rock_citadel(params, lod),
         "palace_halls" => super::imperial::palace_halls(params, lod),
+        "temple_field" => super::pagan::temple_field(params, lod),
         _ => None,
     }
 }

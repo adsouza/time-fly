@@ -847,7 +847,9 @@ pub(super) fn paint_clearings(
     let mut rects: Vec<_> = landmarks
         .flat_map(|l| {
             let open = l.precinct.filter(|_| !l.wild_precinct());
-            std::iter::once(landmark_clearing(l)).chain(open.map(|a| area_clearing(&a)))
+            landmark_clearings(l)
+                .into_iter()
+                .chain(open.map(|a| area_clearing(&a)))
         })
         .chain(
             tiles
@@ -946,6 +948,32 @@ pub(super) fn landmark_clearing(
         axis: l.axis,
         half: l.clear_half() + shoulder,
     })
+}
+
+/// The smallest cleared spot (radius, m) a field of monuments clears in the paint: the great
+/// temples' grounds carry no field, while the lesser ones' are too small to read and the paint's
+/// rect budget is shared with the villages.
+const PAINTED_SPOT_M: f64 = 20.0;
+
+/// The ground a landmark takes in the paint: [`landmark_clearing`], or for a field of monuments
+/// ([`timefly_core::landmarks::table::Footprint::spots_m`]) a square round each large spot.
+pub(super) fn landmark_clearings(
+    l: &timefly_core::landmarks::Placed,
+) -> Vec<timefly_core::settlement::OrientedRect> {
+    let Some(spots) = &l.entry.footprint.spots_m else {
+        return vec![landmark_clearing(l)];
+    };
+    spots
+        .iter()
+        .filter(|s| s[2] >= PAINTED_SPOT_M)
+        .map(|&[a, c, r]| {
+            area_clearing(&timefly_core::landmarks::Area {
+                centre: l.point(a, c),
+                axis: l.axis,
+                half: bevy::math::DVec2::splat(r),
+            })
+        })
+        .collect()
 }
 
 /// A region-frame rectangle (a precinct, or a pad widened by its shoulder) as a clearing.
