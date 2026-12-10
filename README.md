@@ -54,9 +54,12 @@ To run the same build in a WebGPU browser, run the following from the repository
 
 ```sh
 cargo install --locked wasm-server-runner
+python3 packaging/stage_tables.py data crates/timefly/assets/tables
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
+
+The web build fetches its large data tables (`data/fetched_tables.txt`) at startup instead of compiling them in, so stage them again after a table changes.
 
 The land-use data (HYDE 3.3) and the cultural tables are already committed, so they need no bake step.
 

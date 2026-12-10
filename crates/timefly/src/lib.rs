@@ -44,6 +44,7 @@ pub mod settlement;
 pub mod ships;
 pub mod sky;
 pub mod storage;
+pub mod tables;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;
 pub mod terrain;

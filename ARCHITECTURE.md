@@ -656,6 +656,12 @@ The same code builds for both targets. The main differences are:
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
   assets.
+- **Data tables on the web.** The large tables in `data/fetched_tables.txt` (rivers, GHSL city
+  outlines, coast and harbour masks, landmarks and others) stay out of the wasm: native builds
+  compile them in (JSON deflated by `timefly_core`'s `build.rs`), and the web build fetches them
+  from `assets/tables/` before the game starts (`tables`), checks each against the size and
+  SHA-256 it was built with, and installs them into the core (`packed::install`). This keeps the
+  wasm under Pages' 100 MB per file, and a table edit doesn't change the wasm.
 
 ## Testing
 

@@ -1,0 +1,20 @@
+# The compiled-in data tables that the web build fetches at startup instead
+# (crates/timefly_core/build.rs, packaging/stage_tables.py), so the wasm stays small and a
+# table can change without the wasm changing. Native builds compile them in, JSON deflated.
+# One path under data/ per line.
+hydrology/rivers_hybrid.json
+hydrology/rivers_today.json
+hydrology/made_land.json
+hydrology/harbours.bin
+hydrology/coast_mask.bin
+hydrology/ridged_steps.bin
+hydrology/course_floors.bin
+aviation/fields.json
+culture/cities/cities.json
+culture/cities/ghsl_E1990.bin
+culture/cities/ghsl_E2020.bin
+culture/regions.json
+culture/maritime.json
+culture/chronology.json
+landmarks/landmarks.json
+landmarks/stadiums.json
