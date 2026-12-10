@@ -145,7 +145,11 @@ NEW_YORK = (
     "48 acres, filled 1803-1813; outline after the Ratzer (1767) and Viele (1865) maps, drawn by "
     "hand); Jersey City's Harsimus Cove (the Erie and Pennsylvania railroads' yards, filled from the "
     "1850s to the 1890s) and Communipaw Cove (the Central Railroad of New Jersey's terminal, from "
-    "1864, and the flats now Liberty State Park, into the 1920s), drawn by hand; street lines from "
+    "1864, and the flats now Liberty State Park, into the 1920s), drawn by hand; East River Park "
+    "(opened 1939, partly on landfill beyond the FDR Drive, Montgomery to 12th Street); the Brooklyn "
+    "Navy Yard (Wallabout Bay filled north of Flushing Avenue through the 19th century, approximate); "
+    "Red Hook's Atlantic Basin (built in the 1840s, dredged 1850) and Erie Basin (dredged 1864, its "
+    "breakwater filled after), approximate; street lines from "
     f"OpenStreetMap via Overture Maps {made.RELEASE}"
 )
 
@@ -270,7 +274,7 @@ AREAS = [
     },
     {
         "harbour": "new-york",
-        "bbox": (-74.06, 40.68, -73.85, 40.80),
+        "bbox": (-74.06, 40.665, -73.85, 40.80),
         "source": NEW_YORK,
         "pieces": [
             ("manhattan-washington-street", "The Village's Hudson shore, Washington Street out to West Street", 1870,
@@ -307,6 +311,18 @@ AREAS = [
              "The Central Railroad of New Jersey's terminal from 1864 and the flats filled south of it into the 1920s; any year between the 1776 and 1929 stops draws the same.",
              ("polygon", [(-74.0598, 40.6900), (-74.0490, 40.6880), (-74.0470, 40.6930), (-74.0460, 40.7030), (-74.0415, 40.7040),
                           (-74.0330, 40.7045), (-74.0330, 40.7105), (-74.0480, 40.7108), (-74.0560, 40.7110), (-74.0598, 40.7060)]), []),
+            ("east-river-park", "East River Park, beyond the FDR Drive", 1939,
+             "Built out on landfill and the old bulkheads for the park that opened in 1939, Montgomery Street to 12th Street; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["FDR Drive"], (-73.985, 40.7105, -73.9708, 40.7265)), []),
+            ("brooklyn-navy-yard", "The Brooklyn Navy Yard, over Wallabout Bay", 1900,
+             "Wallabout Bay reached south to about Flushing Avenue; the yard filled it from 1801 into the 1900s (approximate); any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Flushing Avenue"], (-73.976, 40.6960, -73.963, 40.7075)), []),
+            ("red-hook-atlantic-basin", "Red Hook's Atlantic Basin piers, beyond Imlay Street", 1850,
+             "Built out by the Atlantic Dock Company in the 1840s round the basin dredged in 1850 (approximate); any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Imlay Street"], (-74.0165, 40.6796, -74.0055, 40.6834)), []),
+            ("red-hook-erie-basin", "Red Hook's Erie Basin, beyond Beard Street", 1870,
+             "The Erie Basin was dredged in 1864 and its breakwater and piers filled after (approximate); any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Beard Street"], (-74.0164, 40.6680, -74.0113, 40.6757)), []),
         ],
     },
     {
