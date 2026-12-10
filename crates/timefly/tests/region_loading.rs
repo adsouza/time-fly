@@ -4780,3 +4780,100 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
     );
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+/// Landmark plan Task 23 follow-up: why a surface laid on a pad (St. Peter's piazza) doesn't
+/// show. `TIMEFLY_SEAT_PROBE` lists `LAT,LON,AGE_YEARS,ID` places separated by `;`. For each it
+/// enters the region and prints the landmark's pad (grid-graded or analytic, its level), its seat,
+/// and the drawn ground over its footprint at LODs 0, 3 and 5, with the detail ecology.
+#[test]
+#[ignore = "probe: prints a landmark's pad, seat and drawn ground; reads the real bake"]
+fn landmark_seat_probe() {
+    use timefly_core::terrain::drawn_ground::detail_ecology;
+    use timefly_core::terrain::{LodSettings, drawn_ground_m};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let places = std::env::var("TIMEFLY_SEAT_PROBE")
+        .unwrap_or_else(|_| "41.896,12.474,0,st-peters-basilica".to_string());
+    for place in places.split(';') {
+        let v: Vec<&str> = place.split(',').map(str::trim).collect();
+        let (lat, lon, years, id) = (
+            v[0].parse::<f64>().unwrap(),
+            v[1].parse::<f64>().unwrap(),
+            v[2].parse::<f64>().unwrap(),
+            v[3],
+        );
+        let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+            use timefly::time::TimePlugin;
+            app.add_plugins((TimePlugin, HydroPlugin));
+        });
+        request(&mut app, lat, lon, years);
+        let deadline = Instant::now() + Duration::from_secs(900);
+        while state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(Instant::now() < deadline, "no region");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let grid = active(&app).grid.clone();
+        let settings = LodSettings::region();
+        let placed = timefly_core::landmarks::for_region(&grid.spec);
+        let Some(p) = placed.iter().find(|p| p.entry.id == id) else {
+            println!("== {place}: {id} not placed");
+            continue;
+        };
+        let step = grid.inner.size_m / f64::from(grid.inner.res() - 1);
+        println!(
+            "== {place}: {id} stage {} centre {:.1},{:.1} half {:.1},{:.1} step {step:.1} grid-graded {}",
+            p.stage.from,
+            p.centre.x,
+            p.centre.y,
+            p.half.x,
+            p.half.y,
+            2.0 * p.half.min_element() >= timefly_core::works::GRID_PAD_TEXELS * step
+        );
+        for c in grid.craters() {
+            let [x, z, r, rim] = c.center_radius_rim;
+            if c.is_pad() && (f64::from(x) - p.centre.x).hypot(f64::from(z) - p.centre.y) < 50.0 {
+                println!(
+                    "pad crater at {x:.1},{z:.1} r {r:.1} level {rim:.2} shape {:?}",
+                    c.depth_slope
+                );
+            }
+        }
+        let near = grid
+            .craters()
+            .iter()
+            .filter(|c| {
+                let [x, z, ..] = c.center_radius_rim;
+                (f64::from(x) - p.centre.x)
+                    .abs()
+                    .max((f64::from(z) - p.centre.y).abs())
+                    <= f64::from(c.reach())
+            })
+            .count();
+        println!("craters reaching the centre: {near}");
+        let seat = timefly::landmarks::seat_m(&grid, &settings, p);
+        println!("seat {seat:.2}");
+        for v in [-0.9, -0.5, 0.0, 0.5, 0.9] {
+            for u in [-0.9, -0.5, 0.0, 0.3, 0.64, 0.9] {
+                let q = p.centre + p.axis * (u * p.half.x) + p.axis.perp() * (v * p.half.y);
+                let g: Vec<String> = [0u32, 3, 5]
+                    .iter()
+                    .map(|&l| {
+                        format!(
+                            "{:+.2}",
+                            f64::from(drawn_ground_m(&grid, &settings, q.x, q.y, l)) - seat
+                        )
+                    })
+                    .collect();
+                let [rough, fade] = detail_ecology(&grid, q.x, q.y);
+                println!(
+                    "u {u:+.2} v {v:+.2}: ground over seat lod0/3/5 {} rough {rough:.2} fade {fade:.2}",
+                    g.join(" ")
+                );
+            }
+        }
+    }
+}

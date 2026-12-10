@@ -60,9 +60,10 @@ const SCRUB_CROWN_M: f32 = 3.2;
 const SCRUB_HEIGHT_M: f32 = 4.5;
 /// How far (m) the flare round the ground's edge runs out for each metre it falls.
 const FLARE_RUN: f32 = 1.0;
-/// How far (m) the flare falls: the relief fitted round the footprint lies within about this of
-/// the surveyed ground at its edge.
-const FLARE_DROP_M: f32 = 70.0;
+/// How far (m) the flare falls: the relief fitted round the footprint lies within about 40 m of
+/// the surveyed ground at its edge, and the drawn ground under the knobs may lie lower than the
+/// fit's (the 2026-12-10 renders showed a wall below a 70 m flare).
+const FLARE_DROP_M: f32 = 100.0;
 /// Where down the flare (shares of its run) the rows of crowns stand.
 const FLARE_ROWS: [f32; 5] = [0.1, 0.3, 0.5, 0.7, 0.9];
 /// The ground's colliders are blocks this many cells on a side.
