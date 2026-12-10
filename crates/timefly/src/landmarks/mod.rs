@@ -29,6 +29,7 @@ pub mod causeways;
 pub mod colosseum;
 pub mod dams;
 pub mod gaudi;
+pub mod gorges;
 pub mod inca;
 pub mod khmer;
 pub mod lattice;
