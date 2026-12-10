@@ -38,6 +38,9 @@ letter per cell), its terrace and free-standing walls (`[x, z, top, bottom]` poi
 houses (outline, floor, foot and gable box), in the entry's model frame, from OpenStreetMap
 (ODbL, via Overture) and Copernicus GLO-30. The stages only say which roofs stand and whether
 the forest has taken the site.
+`rikers-island.json` (model `footprint_blocks`) is Rikers Island's jail buildings: each outline
+(`[x, z]` points, split round its courtyards), its roof height and its material, from
+OpenStreetMap (ODbL, via Overture).
 
 ## Generic stadiums
 

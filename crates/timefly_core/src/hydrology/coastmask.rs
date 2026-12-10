@@ -1013,6 +1013,29 @@ mod harbour_tests {
         assert!(!water(40.6965, -73.9700, 1776.0));
     }
 
+    /// Rikers Island was about 90 acres until landfill grew it to about 415 by 1943: the
+    /// island of 1891 stands at every stop, the fill round it is the East River's before 1935.
+    #[test]
+    fn rikers_island_is_its_old_self_before_the_landfill() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon) in [
+            ("the old island's north end", 40.7965, -73.8865),
+            ("the old island's south end", 40.7890, -73.8865),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("the fill's east end", 40.7900, -73.8750),
+            ("the fill east of the old island", 40.7930, -73.8810),
+        ] {
+            assert!(water(lat, lon, 1929.0), "{place} in 1929");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+    }
+
     #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
