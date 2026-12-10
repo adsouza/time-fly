@@ -12347,6 +12347,1077 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sagrada-familia",
+      "rank": 29,
+      "group": "barcelona",
+      "name": "Sagrada Família",
+      "category": "religious",
+      "anchor": [41.403589, 2.174349],
+      "yaw_deg": 134.0,
+      "footprint": {
+        "rect": [120.0, 92.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1882,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 4.0,
+              "chapels": 7,
+              "stone": "nativity"
+            }
+          },
+          "caption": "crypt begun 1882",
+          "top_m": 16.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the church's outline, the twelve apostles' towers' feet and heights (Nativity 98 and 107 m, Passion 107 and 112 m), the central towers' feet, and the Tower of Jesus Christ's steps (a 41 m square mass to 60 m, 36 m to 80 m, 33 m to 100 m, then 20.4 m at 110 m narrowing to 12 m at 150 m); the axis on a bearing of 134 degrees from the Virgin Mary's tower through Jesus Christ's",
+            "Builder's estimates (to cite): the apse's walls 30 m with a pinnacle of 12 m over each of its seven chapels and the vault's roof to 75 m; the aisles' walls 32 m, the clerestory 50 m and the ridge 65 m; the Nativity porch 40 m under a gable to 60 m and the Passion porch 30 m to 48 m, each 7 m deep; the apostles' towers' profiles (a shaft to 45%, the parabolic spire to 82%, the mosaic pinnacle above); the unfinished Nativity towers at 85, 85 and 75 m in 1925; the nave's walls 20 m in 1986; the Evangelists' towers at 110 m and the Tower of Jesus Christ at 110 m in 2021, the latter at 140 m in 2023; the Evangelists' towers 9 m and the Virgin Mary's 14 m across"
+          ]
+        },
+        {
+          "from": 1894,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            }
+          },
+          "caption": "apse walls by 1894",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity",
+                "built_m": 85.0
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity",
+                "built_m": 85.0
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity",
+                "built_m": 75.0
+              }
+            ]
+          },
+          "caption": "Nativity façade, St. Barnabas tower crowned 1925",
+          "top_m": 98.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1930,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              }
+            ]
+          },
+          "caption": "Nativity towers finished 1930",
+          "top_m": 107.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "Passion towers finished 1976",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 1986,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 20.0,
+              "open": true
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "nave walls rising from 1986",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "begun",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity"
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "open": true
+            },
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "nave vaulted 2000",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              }
+            ]
+          },
+          "caption": "roofed and consecrated 2010",
+          "top_m": 112.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new",
+                "built_m": 110.0
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new",
+                "built_m": 110.0
+              }
+            ]
+          },
+          "caption": "Virgin Mary's tower crowned 2021",
+          "top_m": 138.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new",
+                "built_m": 140.0
+              }
+            ]
+          },
+          "caption": "Evangelists' towers crowned 2022–2023",
+          "top_m": 140.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "sagrada_familia",
+          "params": {
+            "apse": {
+              "centre_x_m": -23.4,
+              "radius_m": 21.0,
+              "wall_m": 30.0,
+              "chapels": 7,
+              "stone": "nativity",
+              "roof_m": 75.0
+            },
+            "nave": {
+              "x_m": [16.0, 54.0],
+              "half_m": 23.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "transept": {
+              "x_m": [-33.0, 33.0],
+              "half_m": 18.0,
+              "centre_m": -2.0,
+              "wall_m": 32.0,
+              "clerestory_m": [50.0, 65.0]
+            },
+            "crossing_m": [
+              [60.0, 20.0],
+              [80.0, 18.0],
+              [100.0, 16.7]
+            ],
+            "facades": [
+              {
+                "z_m": -40.5,
+                "x_m": [-17.0, 19.0],
+                "depth_m": 7.0,
+                "porch_m": 40.0,
+                "gable_m": 60.0,
+                "stone": "nativity"
+              },
+              {
+                "z_m": 43.5,
+                "x_m": [-19.0, 18.0],
+                "depth_m": 7.0,
+                "porch_m": 30.0,
+                "gable_m": 48.0,
+                "stone": "passion"
+              }
+            ],
+            "towers": [
+              {
+                "at_m": [15.8, -34.1],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [8.5, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-6.9, -33.9],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 107.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.4, -34.4],
+                "kind": "apostle",
+                "radius_m": 3.4,
+                "top_m": 98.0,
+                "stone": "nativity"
+              },
+              {
+                "at_m": [-14.7, 36.4],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-7.5, 36.5],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [6.6, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 112.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [13.7, 36.1],
+                "kind": "apostle",
+                "radius_m": 4.2,
+                "top_m": 107.0,
+                "stone": "passion"
+              },
+              {
+                "at_m": [-10.9, -11.0],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-11.4, 10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.5, 11.2],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [10.9, -10.7],
+                "kind": "evangelist",
+                "radius_m": 4.5,
+                "top_m": 135.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [-23.4, 0.0],
+                "kind": "mary",
+                "radius_m": 7.0,
+                "top_m": 138.0,
+                "stone": "new"
+              },
+              {
+                "at_m": [0.0, 0.0],
+                "kind": "jesus",
+                "radius_m": 10.2,
+                "top_m": 172.5,
+                "stone": "new"
+              }
+            ]
+          },
+          "caption": "Tower of Jesus Christ crowned 2026",
+          "top_m": 172.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sagrada_Familia, https://www.catalannews.com/popes-visit/item/sagrada-familia-timeline-of-a-temple-under-construction-for-144-years and https://www.catalannews.com/society-science/item/sagrada-familia-reaches-1725-metres (the crypt begun 1882, the apse's façade 1894, St. Barnabas's tower crowned 1925 and the other Nativity towers about 1930; the Passion façade begun 1954 and its towers finished 1976; the nave's foundations from the mid-1980s and its central vault 2000; the church roofed and consecrated on 7 November 2010; the Virgin Mary's tower crowned with its star in December 2021, the Evangelists' towers 2022-2023 at 135 m; the Tower of Jesus Christ completed on 20 February 2026 at 172.5 m under a cross 17 m tall and 13.5 m wide; nave 90 m long and 45 m wide inside, its central vault 45 m high and the apse's 75 m)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -236,6 +236,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "colosseum" => super::colosseum::colosseum(params, lod),
         "st_peters" => super::basilica::st_peters(params, lod),
         "terraces" => super::inca::terraces(params, lod),
+        "sagrada_familia" => super::gaudi::sagrada_familia(params, lod),
         _ => None,
     }
 }

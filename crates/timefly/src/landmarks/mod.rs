@@ -28,6 +28,7 @@ pub mod carvings;
 pub mod causeways;
 pub mod colosseum;
 pub mod dams;
+pub mod gaudi;
 pub mod inca;
 pub mod khmer;
 pub mod lattice;
