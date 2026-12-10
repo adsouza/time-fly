@@ -485,7 +485,10 @@ off the old land beside it; Flevoland's two polders are split along the Knardijk
 island until 1939, is cut out of the Noordoostpolder where
 [Copernicus GLO-90](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
-the European Union and ESA) stands over 1 m about its village. So are the Zuiderzee's dikes, the
+the European Union and ESA) stands over 1 m about its village. Schokland, an island until the
+polder fell dry round it, is a hole in the Noordoostpolder (`holes`), drawn by hand along its
+ridge in that DSM and OpenStreetMap's woods and wetland on it (approximate). The Zuiderzee's
+dikes are pieces too, the
 Afsluitdijk (1932) and the Houtribdijk (1975), each a corridor 250 m either side of the road
 along it, and the Marker Wadden islands (2018), the hull of their land in the IJsselmeer's
 harbour box. Each script rewrites only its own pieces:
@@ -531,8 +534,8 @@ Communipaw Cove, now Liberty State Park (1900), both drawn by hand, East River P
 Drive (1939), and in Brooklyn the Navy Yard over Wallabout Bay beyond Flushing Avenue (1900) and
 Red Hook's Atlantic Basin beyond Imlay Street (1850) and Erie Basin beyond Beard Street (1870),
 all three approximate;
-Venice's Marittima (1880), Sant'Elena round its old monastery (1900), Tronchetto (1961) and Sacca
-Fisola (1965), drawn by hand; Singapore's Telok Ayer Reclamation beyond Telok Ayer Street (1890),
+Venice's Marittima (1880), Sant'Elena round its old monastery (1900), Tronchetto (1961), Sacca
+Fisola (1965) and Sacca Sessola (1870), drawn by hand; Singapore's Telok Ayer Reclamation beyond Telok Ayer Street (1890),
 Marina Bay beyond Shenton Way and Raffles Quay (1985), Marina South, East and Centre (1985, drawn
 by hand), Nicoll Highway beyond Beach Road (1965) and Marine Parade beyond East Coast and
 Mountbatten Roads (1975); beyond Telok Ayer Street, Shenton Way and Beach Road today's shore is

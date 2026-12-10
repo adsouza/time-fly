@@ -8,8 +8,8 @@ Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhatta
 East River shores above Lower Manhattan, Governors Island, Ellis Island, LaGuardia, the Collect Pond and
 Jersey City's coves; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
-seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
-and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
+seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca
+Fisola, Sacca Sessola and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
 Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; the
 bay of Mont-Saint-Michel's polders; Sydney's Circular Quay, Darling Harbour and Garden Island; Istanbul's Yenikapı; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
@@ -156,8 +156,9 @@ NEW_YORK = (
 VENICE = (
     "Wikipedia, Tronchetto (an artificial island built 1957-1961 for the car parks), Venezia "
     "Marittima (the cruise and passenger port, filled from 1869), Sacca Fisola (built up from "
-    "dredging spoil from the 1960s) and Sant'Elena (filled out round the old monastery island "
-    "from the 1870s into the 1920s); outlines drawn by hand over OpenStreetMap's shore via "
+    "dredging spoil from the 1960s), Sant'Elena (filled out round the old monastery island "
+    "from the 1870s into the 1920s) and Sacca Sessola (built 1860-1870 of the spoil of the port "
+    "works at Santa Marta, 16 ha); outlines drawn by hand over OpenStreetMap's shore via "
     f"Overture Maps {made.RELEASE}"
 )
 
@@ -327,7 +328,7 @@ AREAS = [
     },
     {
         "harbour": "venice",
-        "bbox": (12.29, 45.41, 12.38, 45.45),
+        "bbox": (12.29, 45.40, 12.38, 45.45),
         "source": VENICE,
         "pieces": [
             ("venezia-marittima", "Venezia Marittima", 1880,
@@ -340,6 +341,9 @@ AREAS = [
              ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
             ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
+            ("sacca-sessola", "Sacca Sessola", 1870,
+             "Built from 1860 to 1870 of the spoil of the port works at Santa Marta; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(12.3160, 45.4030), (12.3260, 45.4030), (12.3260, 45.4090), (12.3160, 45.4090)]), []),
         ],
     },
     {

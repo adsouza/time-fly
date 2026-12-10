@@ -20,7 +20,8 @@
 //! The Zuiderzee polders (the Wieringermeer 1930, the Noordoostpolder 1942, East Flevoland 1957,
 //! South Flevoland 1968) are pieces too: the coast mask holds the IJsselmeer as land, so before
 //! its year a polder is the survey's water and floods to sea level over its ground 3 to 5 m below
-//! it. Urk, an island until 1939, is cut out of the Noordoostpolder.
+//! it. Urk, an island until 1939, is cut out of the Noordoostpolder; Schokland, an island until
+//! the polder fell dry round it, is a hole in it (`holes`).
 //!
 //! Water dug out of the land the other way round (`"dug": true`, 2026-12-10): before its year
 //! a dug piece is ground, the survey's land function at least the distance into it
@@ -55,6 +56,10 @@ pub struct Piece {
     pub dug: bool,
     /// The outline, `[lat, lon]` degrees, not closed (the last point joins the first).
     pub ring: Vec<[f64; 2]>,
+    /// Ground inside the outline that is no part of the piece (an old island in a polder), each
+    /// ring as `ring` is.
+    #[serde(default)]
+    pub holes: Vec<Vec<[f64; 2]>>,
     /// `[west, south, east, north]` degrees, from the ring.
     #[serde(skip)]
     bbox: [f64; 4],
@@ -78,32 +83,40 @@ impl Piece {
         // Local metres about the point: x east, y north.
         let k = lat.to_radians().cos() * METRES_PER_DEG;
         let at = |[a, b]: [f64; 2]| ((b - lon) * k, (a - lat) * METRES_PER_DEG);
+        // Even-odd over the outline and its holes: inside a hole is outside the piece.
         let mut inside = false;
         let mut nearest = f64::INFINITY;
-        let n = self.ring.len();
-        for i in 0..n {
-            let (x0, y0) = at(self.ring[i]);
-            let (x1, y1) = at(self.ring[(i + 1) % n]);
-            if (y0 > 0.0) != (y1 > 0.0) && x0 + (0.0 - y0) * (x1 - x0) / (y1 - y0) > 0.0 {
-                inside = !inside;
+        for ring in std::iter::once(&self.ring).chain(&self.holes) {
+            let n = ring.len();
+            for i in 0..n {
+                let (x0, y0) = at(ring[i]);
+                let (x1, y1) = at(ring[(i + 1) % n]);
+                if (y0 > 0.0) != (y1 > 0.0) && x0 + (0.0 - y0) * (x1 - x0) / (y1 - y0) > 0.0 {
+                    inside = !inside;
+                }
+                let (dx, dy) = (x1 - x0, y1 - y0);
+                let t =
+                    (-(x0 * dx + y0 * dy) / (dx * dx + dy * dy).max(f64::EPSILON)).clamp(0.0, 1.0);
+                nearest = nearest.min((x0 + dx * t).hypot(y0 + dy * t));
             }
-            let (dx, dy) = (x1 - x0, y1 - y0);
-            let t = (-(x0 * dx + y0 * dy) / (dx * dx + dy * dy).max(f64::EPSILON)).clamp(0.0, 1.0);
-            nearest = nearest.min((x0 + dx * t).hypot(y0 + dy * t));
         }
         inside.then_some(nearest)
     }
 
     fn check(&mut self) -> Result<(), String> {
-        if self.ring.len() < 3 || self.source.trim().is_empty() || self.name.trim().is_empty() {
+        if self.ring.len() < 3
+            || self.holes.iter().any(|h| h.len() < 3)
+            || self.source.trim().is_empty()
+            || self.name.trim().is_empty()
+        {
             return Err(format!(
                 "{}: needs three points, a name and a source",
                 self.id
             ));
         }
-        if let Some(p) = self
-            .ring
-            .iter()
+        if let Some(p) = std::iter::once(&self.ring)
+            .chain(&self.holes)
+            .flatten()
             .find(|[lat, lon]| !(-90.0..=90.0).contains(lat) || !(-180.0..=180.0).contains(lon))
         {
             return Err(format!("{}: {p:?} is no [lat, lon]", self.id));
@@ -201,6 +214,22 @@ mod tests {
         // The dug piece is no fill: only B (filled 1900) counts as unmade.
         assert_eq!(unmade_m(&p, lat, lon, 1700.0), None);
         assert!(unmade_m(&p, lat, -73.998, 1700.0).is_some());
+    }
+
+    #[test]
+    fn a_hole_is_no_part_of_its_piece() {
+        let holed = SQUARE.replace(
+            r#""ring": [[40.0, -74.0], [40.0, -73.99], [40.01, -73.99], [40.01, -74.0]]}"#,
+            r#""ring": [[40.0, -74.0], [40.0, -73.99], [40.01, -73.99], [40.01, -74.0]],
+             "holes": [[[40.004, -73.993], [40.004, -73.991], [40.006, -73.991], [40.006, -73.993]]]}"#,
+        );
+        let p = parse(&holed).unwrap();
+        assert_eq!(p[0].holes.len(), 1);
+        // In the hole: no piece unmade there (B covers only the west half).
+        assert_eq!(unmade_m(&p, 40.005, -73.992, 1700.0), None);
+        // Beside it, the distance runs to the hole's edge (0.0015° of longitude, about 128 m).
+        let d = unmade_m(&p, 40.005, -73.9945, 1700.0).expect("A's water beside the hole");
+        assert!((d - 128.0).abs() < 5.0, "{d}");
     }
 
     #[test]
