@@ -28355,6 +28355,97 @@
         }
       ],
       "part_of": "chichen-itza"
+    },
+    {
+      "id": "christ-the-redeemer",
+      "rank": 41,
+      "group": "christ-the-redeemer",
+      "name": "Christ the Redeemer",
+      "category": "statue",
+      "anchor": [-22.951936, -43.210968],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [1810.0, 1810.0],
+        "clear_m": [40.0, 40.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1500,
+          "state": "built",
+          "model": "summit_statue",
+          "params": {
+            "site": "corcovado",
+            "statue": "none",
+            "station": false,
+            "seed": 41
+          },
+          "caption": "Corcovado's granite peak, before the statue",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Corcovado (the summit 710 m; the rack railway opened 1884); Copernicus GLO-30 DEM (ESA) for the peak's slopes, its smoothed spire drawn up to the summit"
+          ]
+        },
+        {
+          "from": 1884,
+          "state": "altered",
+          "model": "summit_statue",
+          "params": {
+            "site": "corcovado",
+            "statue": "none",
+            "station": true,
+            "seed": 41
+          },
+          "caption": "the rack railway reaches the summit, 1884",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Corcovado (the summit 710 m; the rack railway opened 1884); Copernicus GLO-30 DEM (ESA) for the peak's slopes, its smoothed spire drawn up to the summit",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the statue's and the station's positions",
+            "Builder's estimates: the figure's proportions from published photographs, the pedestal's side, the frame's height in 1929 and the station's size"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "begun",
+          "model": "summit_statue",
+          "params": {
+            "site": "corcovado",
+            "statue": "rising",
+            "station": true,
+            "seed": 41
+          },
+          "caption": "the statue rising, 1922–1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue) (30 m high on an 8 m pedestal, arms 28 m across; reinforced concrete and soapstone; built 1922–1931, opened 12 October 1931)",
+            "https://en.wikipedia.org/wiki/Corcovado (the summit 710 m; the rack railway opened 1884); Copernicus GLO-30 DEM (ESA) for the peak's slopes, its smoothed spire drawn up to the summit",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the statue's and the station's positions",
+            "Builder's estimates: the figure's proportions from published photographs, the pedestal's side, the frame's height in 1929 and the station's size"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "summit_statue",
+          "params": {
+            "site": "corcovado",
+            "statue": "built",
+            "station": true,
+            "seed": 41
+          },
+          "caption": "opened 12 October 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue) (30 m high on an 8 m pedestal, arms 28 m across; reinforced concrete and soapstone; built 1922–1931, opened 12 October 1931)",
+            "https://diariodorio.com/por-que-o-cristo-redentor-olha-para-niteroi-a-historia-da-lenda-que-une-cariocas-e-niteroienses/ (the statue faces east, over Guanabara Bay)",
+            "https://en.wikipedia.org/wiki/Corcovado (the summit 710 m; the rack railway opened 1884); Copernicus GLO-30 DEM (ESA) for the peak's slopes, its smoothed spire drawn up to the summit",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the statue's and the station's positions",
+            "Builder's estimates: the figure's proportions from published photographs, the pedestal's side, the frame's height in 1929 and the station's size"
+          ]
+        }
+      ]
     }
   ]
 }
