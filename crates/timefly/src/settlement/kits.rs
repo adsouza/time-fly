@@ -792,10 +792,13 @@ mod tests {
             (iron.wall, iron.roof),
             (Surface::Whitewash, Surface::RoofTile)
         );
-        // The iron reads grey, not the tile's terracotta.
-        let rgb = Surface::RoofTile.palette();
-        let grey: Vec<f32> = (0..3).map(|c| rgb[c] as f32 * iron.roof_tint[c]).collect();
-        assert!(grey.iter().all(|&c| (c - grey[0]).abs() < 20.0), "{grey:?}");
+        // The iron reads grey, not the tile's terracotta: the tint multiplies the palette in
+        // linear light, as the shader does (a tint checked on the sRGB bytes drew it brown).
+        let grey = crate::settlement::material::mean_linear(Surface::RoofTile, iron.roof_tint);
+        let srgb = |c: f32| 255.0 * bevy::color::Color::linear_rgb(c, c, c).to_srgba().red;
+        let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+        assert!(rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0), "{rgb:?}");
+        assert!((80.0..140.0).contains(&rgb[1]), "{rgb:?}");
         for c in Climate::ALL {
             let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, c))];
             assert_eq!(mesh(FORM_SHELTER), "gabled_house");

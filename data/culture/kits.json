@@ -990,8 +990,8 @@
           "wall": "whitewash",
           "roof": "roof_tile",
           "wall_tint": [0.98, 0.92, 0.78],
-          "roof_tint": [0.8, 1.3, 1.8],
-          "note": "Houses, stores and sheds under corrugated galvanised iron, imported from Britain from the 1850s, grey going to rust, their walls limewashed with ochre; the iron is drawn as the tile texture greyed, its ridges running down the slope."
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Houses, stores and sheds under corrugated galvanised iron, imported from Britain from the 1850s, weathered dull grey, their walls limewashed with ochre; the iron is drawn as the tile texture tinted dark grey (the tint multiplies in linear light), its ridges running down the slope."
         },
         "monument": {
           "wall": "whitewash",
