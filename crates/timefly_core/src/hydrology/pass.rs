@@ -14,7 +14,9 @@ use std::ops::Range;
 
 use super::climate::{Climate, ClimateSource, ClimateTable, SECONDS_PER_YEAR};
 use super::graph::{Down, GraphBuild, RiverGraph};
-use super::lakemap::{shipped_lake_map, shipped_reservoir_lakes, shipped_reservoir_map};
+use super::lakemap::{
+    canal_lake_year, shipped_lake_map, shipped_reservoir_lakes, shipped_reservoir_map,
+};
 use super::lakes::{Accumulation, Flats, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
@@ -279,7 +281,11 @@ impl NodeSource for SnapshotSource<'_> {
         let replaced = listed
             .reservoir_at(lat, lon)
             .filter(|&r| listed.lake(r).replaces_lake_map);
-        let (id, level, reservoir) = match map.lake_at(lat, lon).filter(|_| replaced.is_none()) {
+        let (id, level, reservoir) = match map
+            .lake_at(lat, lon)
+            .filter(|_| replaced.is_none())
+            .filter(|&id| canal_lake_year(id).is_none_or(|y| f64::from(y) <= self.year_ce))
+        {
             Some(id) => (id, map.level(id), false),
             None => {
                 let (r, level) = listed.filled_at(lat, lon, self.year_ce)?;
@@ -303,6 +309,12 @@ impl NodeSource for SnapshotSource<'_> {
         let listed = shipped_reservoir_lakes();
         if let Some(r) = listed.reservoir_at(lat, lon) {
             return Some(listed.lake(r).fill_year);
+        }
+        if let Some(year) = shipped_lake_map()
+            .lake_at(lat, lon)
+            .and_then(canal_lake_year)
+        {
+            return Some(year);
         }
         let map = shipped_reservoir_map();
         map.reservoir_at(lat, lon)

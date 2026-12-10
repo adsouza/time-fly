@@ -1065,6 +1065,20 @@ the `venice-` reaches and keeps the rest:
 uv run --script packaging/bake_venice.py crates/timefly/assets/landmarks/canals.tfc
 ```
 
+It also holds the Suez Canal's five reaches (landmark plan Task 22): OpenStreetMap contributors'
+centrelines (`waterway=canal`) named قناة السويس (the Suez Canal) and قناة السويس الجديدة (the
+New Suez Canal), read from the Overture Maps base theme (release 2026-11-18.0), each picked by
+its name and its two ends: Port Said to the junction south of Ismailia, the junction through
+the Bitter Lakes to Suez, the Port Said and Ballah bypasses (1980) and the parallel channel of
+2015, resampled every 20 m and simplified to 10 m: 106 points, 222 km (2026-12-10). All are
+still canals at sea level. The Great Bitter Lake, which the canal filled from the sea in 1869,
+is dated in [`hydrology/canal_lakes.json`](hydrology/canal_lakes.json): earlier eras draw its
+basin dry. `bake_suez.py` replaces the `suez-` reaches and keeps the rest:
+
+```sh
+uv run --script packaging/bake_suez.py crates/timefly/assets/landmarks/canals.tfc
+```
+
 ## Nazca lines
 
 The [Nazca database](landmarks/nazca.json) is distributed under

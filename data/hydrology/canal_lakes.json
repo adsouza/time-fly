@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "lakes": [
+    {
+      "name": "Great Bitter Lake",
+      "at": [30.33, 32.38],
+      "fill_year": 1869,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Great_Bitter_Lake (a salt lake between the north and south parts of the Suez Canal; before the canal it was a dry basin of salt beds, flooded from the sea when the canal was opened in 1869)",
+        "https://en.wikipedia.org/wiki/Suez_Canal (opened 17 November 1869)"
+      ]
+    }
+  ]
+}

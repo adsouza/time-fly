@@ -1,0 +1,120 @@
+use super::*;
+
+fn entry() -> &'static timefly_core::landmarks::table::Entry {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "taj-mahal")
+        .expect("the Taj Mahal entry")
+}
+
+fn params() -> Map<String, Value> {
+    entry().stages[0].params.clone()
+}
+
+fn top(m: &Model) -> f32 {
+    m.triangles()
+        .flatten()
+        .map(|p| p.y)
+        .fold(f32::MIN, f32::max)
+}
+
+fn hits(m: &Model, p: Vec3) -> bool {
+    m.colliders
+        .iter()
+        .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.0)
+}
+
+#[test]
+fn the_tomb_rises_to_its_finial_over_the_plinth() {
+    let m = mughal(&params(), Lod::Full).unwrap();
+    let stage = &entry().stages[0];
+    assert!(
+        (top(&m) - stage.top_m.unwrap() as f32).abs() < 0.01,
+        "{}",
+        top(&m)
+    );
+    let tomb = Complex::from_params(&params()).unwrap().blocks[0].at_m;
+    // The fly bounces off the dome and the plinth, not the garden's air.
+    assert!(hits(&m, Vec3::new(tomb[0], 50.0, tomb[1])));
+    assert!(hits(&m, Vec3::new(tomb[0] + 50.0, 3.0, tomb[1] + 50.0)));
+    assert!(!hits(&m, Vec3::new(tomb[0] - 300.0, 3.0, 40.0)));
+}
+
+#[test]
+fn the_complex_is_symmetric_about_its_axis() {
+    let m = mughal(&params(), Lod::Mid).unwrap();
+    let (mut zs, mut lo) = (0.0f64, 0.0f64);
+    for t in m.triangles() {
+        for p in t {
+            zs += f64::from(p.z);
+            lo = lo.min(f64::from(p.z));
+        }
+    }
+    let n = m.triangles().count() as f64 * 3.0;
+    assert!((zs / n).abs() < 0.5, "{}", zs / n);
+    let hi = m
+        .triangles()
+        .flatten()
+        .map(|p| p.z)
+        .fold(f32::MIN, f32::max);
+    assert!((f64::from(hi) + lo).abs() < 1.0);
+    // Everything inside the footprint.
+    let [l, w] = entry().footprint.rect;
+    assert!(
+        m.triangles()
+            .flatten()
+            .all(|p| f64::from(p.x.abs()) <= l / 2.0 && f64::from(p.z.abs()) <= w / 2.0)
+    );
+}
+
+#[test]
+fn closer_tiers_carry_more_detail_within_budget() {
+    let n = |lod| mughal(&params(), lod).unwrap().triangles().count();
+    let (full, mid, far) = (n(Lod::Full), n(Lod::Mid), n(Lod::Far));
+    assert!(full > mid && mid > far, "{full} {mid} {far}");
+    assert!(full < 80_000, "{full} triangles at full detail");
+    assert!(far < 10_000, "{far} triangles far");
+}
+
+#[test]
+fn a_lathe_is_closed_and_faces_out() {
+    let mut m = Model::default();
+    let dome = onion(16.5, 13.5, 38.5, 66.5);
+    lathe(m.smooth_part(DOME_MARBLE), Vec2::ZERO, &dome, 24, 0.0);
+    let vol: f32 = m.triangles().map(|[a, b, c]| a.dot(b.cross(c)) / 6.0).sum();
+    assert!(vol > 0.0);
+    // Close to the solid it bounds (a slice-wise sum of discs).
+    let discs: f32 = dome
+        .windows(2)
+        .map(|w| {
+            let (r0, y0, r1, y1) = (w[0].0, w[0].1, w[1].0, w[1].1);
+            std::f32::consts::PI * (y1 - y0) * (r0 * r0 + r0 * r1 + r1 * r1) / 3.0
+        })
+        .sum::<f32>();
+    assert!((vol / discs - 1.0).abs() < 0.03, "{vol} {discs}");
+}
+
+#[test]
+fn bad_parameters_make_no_complex() {
+    use serde_json::json;
+    let with = |f: &dyn Fn(&mut Map<String, Value>)| {
+        let mut p = params();
+        f(&mut p);
+        mughal(&p, Lod::Far).is_none()
+    };
+    // A dome narrower than its drum; an unknown face; a roof under its base; an unknown key.
+    assert!(with(&|p| {
+        p["blocks"][0]["domes"][0]["bulb_m"][0] = json!(5.0);
+    }));
+    assert!(with(&|p| {
+        p["blocks"][0]["arches"][0] = json!("north");
+    }));
+    assert!(with(&|p| {
+        p["blocks"][1]["top_m"] = json!(0.5);
+    }));
+    assert!(with(&|p| {
+        p.insert("gazebos".into(), json!([]));
+    }));
+    assert!(!with(&|_| {}));
+}
