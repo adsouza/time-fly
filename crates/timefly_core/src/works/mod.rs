@@ -305,6 +305,7 @@ mod tests {
             points: (0..=40)
                 .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
                 .collect(),
+            inside: None,
         }]);
         let s = spec(2026, 40.35, 116.0);
         let works = Works::for_region_with(&s, &[&walls]);

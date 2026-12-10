@@ -15,6 +15,7 @@ fn badaling(build: Build, era: Era) -> Section {
         build,
         built: era.built_year(),
         points,
+        inside: None,
     }
 }
 
@@ -181,6 +182,7 @@ fn sections_meeting_at_a_node_carry_on_into_the_straightest() {
         build: Build::Earth,
         built: 1474,
         points,
+        inside: None,
     };
     let node = [38.0, 106.0];
     let sections = Sections::new(vec![
@@ -220,6 +222,7 @@ fn long_runs_are_cut_short_and_pieces_mitre_into_their_neighbours() {
         build: Build::Trench,
         built: 1123,
         points: vec![[40.35, 115.98], [40.35, 116.015], [40.36, 116.02]],
+        inside: None,
     };
     let pieces = for_region(&Sections::new(vec![s]), &spec(1929));
     assert!(pieces.len() > 15);
@@ -259,6 +262,7 @@ fn verges_cover_the_course_in_few_straight_runs() {
         start_m: 0.0,
         before: None,
         after: None,
+        inside: None,
     };
     let verges = piece.verges(8.0);
     assert_eq!(verges.len(), 2, "{verges:?}");

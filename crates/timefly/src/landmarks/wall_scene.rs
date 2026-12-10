@@ -461,6 +461,7 @@ mod tests {
             start_m: x0,
             before: None,
             after: None,
+            inside: None,
         };
         let (a, b) = (piece(0.0), piece(200.0));
         let flat = |_: DVec2| 10.0;

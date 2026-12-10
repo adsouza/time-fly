@@ -745,15 +745,17 @@ Wall, the Theodosian Walls, Fez, York, Valletta, Carcassonne and others), traced
 That table is hand-written: each wall's box, the year it was built (its standing circuit, not
 the first wall on the site), its build (masonry, earth or the 12 m Chinese rampart) and a
 source. The bake rasterises each box's wall ways and areas on a 3 m grid, thins them to centre
-lines, drops spurs under 45 m and pieces under 50 m, and simplifies to 3 m, writing TFL1 line
-sections of the city era. Run from the repository root:
+lines, drops spurs under 45 m (again as cutting one leaves another), pulls links under 20 m
+between two junctions (the knots where bastions meet) to a point, cuts out an entry's `exclude`
+boxes (Seoul's palaces and shrine), drops pieces under 50 m, and simplifies to 3 m, writing TFL1
+line sections of the city era. Run from the repository root:
 
 ```sh
 uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl
 ```
 
-The 98,896-byte output had SHA-256
-`8980ba4cd923b9e848e73a2c2cdb6aee6342ce56fc7642813fa3a165cd6669d2`. The core lays a traced wall
+The 70,872-byte output (970 sections) had SHA-256
+`e409c10f7aba9eed2c184fc68fa42d58f5848339b52c9a7e0e9279fd32c7d004`. The core lays a traced wall
 from its year on and its city's wall by rule (`settlement::walls`) gives way to it; walls that
 were pulled down (Beijing, Paris, London, Vienna, Moscow) are not in OSM and keep the rule wall.
 

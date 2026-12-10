@@ -413,3 +413,56 @@ fn a_walled_shore_closes_against_the_water() {
     ));
     assert!(shut > open * 2 && shut > 800, "{open} → {shut}");
 }
+
+#[test]
+fn cairo_walls_in_stone_and_baghdad_in_mud_brick() {
+    let build = |lat, lon| {
+        walls(&flat_grid(lat, lon, 1500))
+            .into_iter()
+            .map(|w| (w.name, w.build))
+            .collect::<Vec<_>>()
+    };
+    let cairo = build(30.05, 31.25);
+    assert!(
+        cairo
+            .iter()
+            .any(|(n, b)| n == "Cairo" && *b == Build::Masonry),
+        "{cairo:?}"
+    );
+    let baghdad = build(33.34, 44.4);
+    assert!(
+        baghdad.iter().all(|(_, b)| *b != Build::Masonry),
+        "{baghdad:?}"
+    );
+}
+
+#[test]
+fn a_rule_walls_sections_know_the_town_inside_them() {
+    let w = walls(&flat_grid(39.9, 116.4, 1776));
+    let beijing = w
+        .iter()
+        .find(|w| w.name == "Beijing")
+        .expect("Beijing's wall");
+    let pts = beijing.runs.iter().flatten();
+    let (lo, hi) = pts.fold(
+        ([90.0f64, 180.0f64], [-90.0f64, -180.0f64]),
+        |(lo, hi), p| {
+            (
+                [lo[0].min(p[0]), lo[1].min(p[1])],
+                [hi[0].max(p[0]), hi[1].max(p[1])],
+            )
+        },
+    );
+    let [lat, lon] = beijing.inside;
+    assert!(
+        lat > lo[0] && lat < hi[0] && lon > lo[1] && lon < hi[1],
+        "{:?} in {lo:?}..{hi:?}",
+        beijing.inside
+    );
+    assert!(
+        sections_of(&w)
+            .sections()
+            .iter()
+            .all(|s| s.inside.is_some())
+    );
+}

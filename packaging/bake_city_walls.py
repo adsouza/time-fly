@@ -10,8 +10,13 @@ areas in its box (Overture Maps' base theme, type `infrastructure`, class `city_
 reduces them to the wall's centre lines: everything is drawn onto a grid of CELL_M cells (ways
 widened to WAY_WIDTH_M, wall areas filled), thinned to a one-cell skeleton, and traced into
 lines. Spurs shorter than SPUR_M (towers and bastions drawn as areas, stubs at a gate) are cut
-off, lines simplified to SIMPLIFY_M, and lines shorter than MIN_LINE_M dropped. An area wider
-than MAX_AREA_WIDTH_M (a precinct mapped round its wall) keeps only its outline.
+off, again and again as cutting one leaves another, and links shorter than KNOT_M between two
+junctions (the knots a skeleton ties where thick walls and bastions meet) are pulled to a point,
+so a bastioned front is a few long lines rather than hundreds of stubs. Lines are simplified to
+SIMPLIFY_M, and wall systems shorter than MIN_LINE_M dropped. An area wider than
+MAX_AREA_WIDTH_M (a precinct mapped round its wall) keeps only its outline. An entry's
+`exclude` boxes (`[south, west, north, east]` degrees) are cut out: walls in its box that are
+not the city's, such as a palace's.
 
     uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl [CACHE_DIR]
 
@@ -41,6 +46,7 @@ from timefly_bake.log import configure, traced
 CELL_M = 3.0
 WAY_WIDTH_M = 8.0
 SPUR_M = 45.0
+KNOT_M = 20.0
 SIMPLIFY_M = 3.0
 MIN_LINE_M = 50.0
 MAX_AREA_WIDTH_M = 60.0
@@ -193,24 +199,71 @@ def to_lines(cells, half):
             [(-half + (c + 0.5) * CELL_M, half - (r + 0.5) * CELL_M) for r, c in line]
         )
         for line in cells
-        if len(line) >= 2
+        if len(line) >= 2 and _length(line) > 0
     ]
 
 
+def _length(cells):
+    return CELL_M * sum(
+        math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(cells, cells[1:])
+    )
+
+
 @traced
-def prune(lines, degree):
-    """Drops spurs: lines shorter than SPUR_M with a free end."""
-    out = []
-    for cells, geom in lines:
-        free = degree.get(cells[0], 2) == 1 or degree.get(cells[-1], 2) == 1
-        if free and geom.length < SPUR_M:
+def prune(cells):
+    """The skeleton's lines with spurs cut and knots pulled tight, as lists of (row, col)
+    points (floats where a knot was pulled to its middle).
+
+    Repeats until nothing changes: drops lines shorter than SPUR_M with a free end, then
+    contracts lines shorter than KNOT_M whose both ends are junctions into one point."""
+    lines = [[tuple(map(float, c)) for c in line] for line in cells if len(line) >= 2]
+    while True:
+        ends = {}
+        for line in lines:
+            for e in (line[0], line[-1]):
+                ends[e] = ends.get(e, 0) + 1
+        kept = [
+            line
+            for line in lines
+            if not (
+                (ends[line[0]] == 1 or ends[line[-1]] == 1)
+                and line[0] != line[-1]
+                and _length(line) < SPUR_M
+            )
+            # A little ring hung on a junction (a knot pulled round a tower).
+            and not (
+                line[0] == line[-1] and ends[line[0]] > 2 and _length(line) < SPUR_M
+            )
+        ]
+        if len(kept) < len(lines):
+            lines = kept
             continue
-        out.append(geom)
-    return out
+        # Knots: one short link at a time, so links sharing a junction move together.
+        knot = next(
+            (
+                k
+                for k, line in enumerate(lines)
+                if line[0] != line[-1]
+                and ends[line[0]] >= 3
+                and ends[line[-1]] >= 3
+                and _length(line) < KNOT_M
+            ),
+            None,
+        )
+        if knot is None:
+            return lines
+        a, b = lines[knot][0], lines[knot][-1]
+        mid = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        moved = lambda e: mid if e in (a, b) else e
+        lines = [
+            [moved(line[0]), *line[1:-1], moved(line[-1])]
+            for k, line in enumerate(lines)
+            if k != knot
+        ]
 
 
 @traced
-def centre_lines(rows, to_m, hx, hy):
+def centre_lines(rows, to_m, hx, hy, exclude=()):
     from skimage.morphology import skeletonize
 
     half = max(hx, hy)
@@ -219,9 +272,11 @@ def centre_lines(rows, to_m, hx, hy):
         return []
     grid, _ = raster(shapes, half)
     skel = skeletonize(grid)
-    cells, degree = trace(skel)
-    geoms = to_lines(cells, half)
-    kept = prune(list(zip(cells, geoms)), degree)
+    cells, _ = trace(skel)
+    kept = to_lines(prune(cells), half)
+    if exclude:
+        cut = shapely.union_all(list(exclude))
+        kept = [p for g in kept for p in _parts(g.difference(cut))]
     merged = shapely.line_merge(shapely.union_all(kept)) if kept else None
     if merged is None or merged.is_empty:
         return []
@@ -236,6 +291,23 @@ def centre_lines(rows, to_m, hx, hy):
     return out
 
 
+def _parts(g):
+    return [
+        p
+        for p in getattr(g, "geoms", [g])
+        if p.geom_type == "LineString" and not p.is_empty
+    ]
+
+
+def _excluded(entry, to_m):
+    """The entry's `exclude` boxes as shapes in metres."""
+    out = []
+    for s, w, n, e in entry.get("exclude", []):
+        (x0, y0), (x1, y1) = to_m(s, w), to_m(n, e)
+        out.append(shapely.box(x0, y0, x1, y1))
+    return out
+
+
 @traced
 def bake(config, release, cache=None):
     sections = []
@@ -243,7 +315,7 @@ def bake(config, release, cache=None):
         lat, lon = entry["at"]
         to_m, to_deg = _frame(lat, lon)
         rows = rows_for(entry, release, cache)
-        lines = centre_lines(rows, to_m, *_halves(entry))
+        lines = centre_lines(rows, to_m, *_halves(entry), _excluded(entry, to_m))
         total = sum(l.length for l in lines)
         print(
             f"{entry['id']:12} {len(rows):4} ways/areas -> {len(lines):3} lines, {total / 1000:.1f} km",
