@@ -485,11 +485,14 @@ fn the_terrain_paints_every_sites_clearing() {
     let world = app.world();
     let clearings = world.resource::<TerrainClearings>();
     let tiles = world.resource::<SettlementTiles>();
-    let expected: usize = tiles.shown().map(|(_, t)| t.field.clearings().len()).sum();
+    let expected: usize = tiles
+        .shown()
+        .map(|(_, t)| t.field.painted_clearings().count())
+        .sum();
     assert!(expected > 0);
     assert_eq!(clearings.rects.len(), expected);
     for (_, t) in tiles.shown() {
-        for r in t.field.clearings() {
+        for r in t.field.painted_clearings() {
             assert!(clearings.rects.contains(r), "{r:?}");
         }
     }

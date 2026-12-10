@@ -20,6 +20,7 @@ fn footprint(style: Style, side: u32, built: impl Fn(u32, u32) -> u8) -> CityFoo
         cell_m: CELL_M,
         half: side / 2,
         cells,
+        towers: Vec::new(),
     }
 }
 
