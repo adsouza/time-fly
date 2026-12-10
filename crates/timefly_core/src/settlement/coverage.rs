@@ -184,6 +184,10 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("plains", "Plains earth lodges and tipis"),
     ("south-asian-brick", "South Asian brick, tile and iron"),
     (
+        "south-asian-brick-wet",
+        "South Asian brick, tile and iron, thatched kutcha",
+    ),
+    (
         "south-asian-village",
         "South Asian mud, thatch and country tile",
     ),
@@ -346,7 +350,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
             "modern"
         };
     }
-    let row = super::south_asia::family_for(row_family(geo, age), age);
+    let row = super::south_asia::family_for(row_family(geo, age), geo, age);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
@@ -2603,10 +2607,16 @@ mod tests {
                     "{lat},{lon} {year}"
                 );
             }
+            // The Raj's family, its kutcha houses thatched where the rains thatched them before.
+            let raj = if lat < 24.0 {
+                "south-asian-brick"
+            } else {
+                "south-asian-brick-wet"
+            };
             for year in [-1929.0, -2025.0] {
                 assert_eq!(
                     at(lat, lon, year, Tier::Village, Style::Grid),
-                    "south-asian-brick",
+                    raj,
                     "{lat},{lon} {year}"
                 );
             }

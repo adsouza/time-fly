@@ -3915,3 +3915,38 @@ fn before_the_raj_south_asias_village_roofs_follow_the_rains() {
         }
     }
 }
+
+/// Past 1858 the kutcha houses keep the roofs the rains gave them: a Bengal or Malabar village
+/// doesn't swap its thatch for flat mud roofs when the Raj's family takes over, while Sindh's
+/// stay flat.
+#[test]
+fn the_raj_keeps_thatched_kutcha_roofs_where_the_rains_do() {
+    use super::architecture::regional_layout;
+    use super::layout::MATERIAL_MUD_BRICK;
+    for (place, lat, lon) in [
+        ("Sindh", 23.94, 68.22),
+        ("Ganga", 25.6, 85.1),
+        ("Bengal", 23.2, 89.0),
+        ("Malabar", 11.25, 75.78),
+    ] {
+        let mut site = a_site(Tier::Village, 5, 60, false);
+        site.centre = dir(lat, lon);
+        let l = regional_layout(&site, YearsBp::of_year(1929));
+        let n = l.buildings.len();
+        let kutcha = |form| {
+            l.buildings
+                .iter()
+                .filter(|b| b.form == form && b.material == MATERIAL_MUD_BRICK)
+                .count()
+        };
+        let (flat, gabled) = (kutcha(FORM_HOUSE), kutcha(FORM_SHELTER));
+        if place == "Sindh" {
+            assert!(flat * 2 > n && gabled == 0, "{place}: {flat} flat of {n}");
+        } else {
+            assert!(
+                gabled * 2 > n && flat == 0,
+                "{place}: {gabled} thatched of {n}"
+            );
+        }
+    }
+}

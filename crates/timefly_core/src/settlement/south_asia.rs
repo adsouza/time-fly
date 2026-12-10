@@ -19,7 +19,9 @@
 //! [`FAMILY`] family ([`super::coverage::family_at`]), and [`mix`] gives each house its
 //! material and form by a share that grows after independence:
 //!
-//! - **Kutcha:** the mud house under its flat roof ([`MATERIAL_MUD_BRICK`], the layout's own).
+//! - **Kutcha:** the mud house under its flat roof ([`MATERIAL_MUD_BRICK`], the layout's own);
+//!   where the rains thatch it ([`Zone::wet`]) the [`WET_FAMILY`]'s mud walls under a thatched
+//!   gable ([`MATERIAL_MUD_BRICK`] on [`FORM_SHELTER`]).
 //! - **Brick and tile:** a gabled house of red brick under tile ([`MATERIAL_BAKED_BRICK`] on
 //!   [`FORM_SHELTER`], which the family draws as a gabled house).
 //! - **Plastered:** brick under limewash, a flat roof terrace ([`MATERIAL_MONUMENT`]); a town's
@@ -39,10 +41,15 @@ use super::layout::{
 use super::sites::seed_unit_at;
 use super::{Site, SiteOrigin, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{geo_to_latlon, render_to_geo};
+use crate::geo::{GeoDir, geo_to_latlon, render_to_geo};
 
-/// The kit family South Asia's villages and towns build with from [`RAJ_FROM`].
+/// The kit family South Asia's villages and towns build with from [`RAJ_FROM`] in the arid
+/// north-west ([`Zone::Arid`]), where the kutcha house keeps its flat mud roof.
 pub const FAMILY: &str = "south-asian-brick";
+/// The same from [`RAJ_FROM`] wherever the rains thatch the kutcha house ([`Zone::wet`]): its
+/// mud walls go under a thatched gable, as they did before the Raj, so a Bengal or Kerala
+/// village doesn't swap its thatch for flat roofs in 1858.
+pub const WET_FAMILY: &str = "south-asian-brick-wet";
 /// The family South Asia's villages and towns build with from [`VILLAGES_FROM`] to
 /// [`RAJ_FROM`].
 pub const VILLAGE_FAMILY: &str = "south-asian-village";
@@ -175,6 +182,11 @@ pub enum Zone {
 }
 
 impl Zone {
+    /// Whether its kutcha houses are thatched (all but the arid north-west).
+    pub fn wet(self) -> bool {
+        self != Zone::Arid
+    }
+
     /// The zone at (`lat`, `lon`) in degrees.
     pub fn at(lat: f64, lon: f64) -> Zone {
         let patch = |south: f64, north: f64, west: f64, east: f64| {
@@ -203,13 +215,19 @@ const STREAM_HOUSE: u32 = 61;
 /// The golden ratio's fractional part.
 const GOLDEN: f64 = 0.618_033_988_749_894_9;
 
-/// The family the coverage row `row` gives a site at `age`: for the Indus rows
-/// [`VILLAGE_FAMILY`] from [`VILLAGES_FROM`] and [`FAMILY`] from [`RAJ_FROM`], else the row's.
-pub fn family_for(row: &'static str, age: YearsBp) -> &'static str {
+/// The family the coverage row `row` gives a site at `geo` and `age`: for the Indus rows
+/// [`VILLAGE_FAMILY`] from [`VILLAGES_FROM`] and from [`RAJ_FROM`] [`FAMILY`] (or
+/// [`WET_FAMILY`] where the [`Zone`] is wet), else the row's.
+pub fn family_for(row: &'static str, geo: GeoDir, age: YearsBp) -> &'static str {
     if row != BEFORE {
         row
     } else if age.0 <= RAJ_FROM {
-        FAMILY
+        let (lat, lon) = geo_to_latlon(geo);
+        if Zone::at(lat, lon).wet() {
+            WET_FAMILY
+        } else {
+            FAMILY
+        }
     } else if age.0 <= VILLAGES_FROM {
         VILLAGE_FAMILY
     } else {
@@ -232,8 +250,9 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
         return;
     }
     let geo = render_to_geo(site.centre);
-    let shares = match super::coverage::family_at(geo, age, site.tier, site.style) {
-        FAMILY => Shares::at(site.tier, age),
+    let family = super::coverage::family_at(geo, age, site.tier, site.style);
+    let shares = match family {
+        FAMILY | WET_FAMILY => Shares::at(site.tier, age),
         VILLAGE_FAMILY => {
             let (lat, lon) = geo_to_latlon(geo);
             if site.tier >= Tier::MarketTown {
@@ -249,12 +268,13 @@ pub fn mix(site: &Site, age: YearsBp, out: &mut Layout) {
     let start = seed_unit_at(site.seed, STREAM_HOUSE, 0);
     for (k, b) in out.buildings.iter_mut().enumerate() {
         let roll = (start + k as f64 * GOLDEN).fract();
-        house(b, roll, shares);
+        house(b, roll, shares, family == WET_FAMILY);
     }
 }
 
-/// Builds `b` the way `roll` (in 0..1) falls among `shares`.
-fn house(b: &mut Building, roll: f64, s: Shares) {
+/// Builds `b` the way `roll` (in 0..1) falls among `shares`; a kutcha house goes under a
+/// gable if `thatched` (the [`WET_FAMILY`]'s mud walls under thatch).
+fn house(b: &mut Building, roll: f64, s: Shares, thatched: bool) {
     if b.material == MATERIAL_MONUMENT {
         return;
     }
@@ -273,6 +293,8 @@ fn house(b: &mut Building, roll: f64, s: Shares) {
         (FORM_HOUSE, MATERIAL_MONUMENT)
     } else if roll < s.tile + s.plastered + s.reed {
         (FORM_SHELTER, MATERIAL_REED)
+    } else if thatched {
+        (FORM_SHELTER, MATERIAL_MUD_BRICK)
     } else {
         (FORM_HOUSE, MATERIAL_MUD_BRICK)
     };
@@ -283,17 +305,62 @@ fn house(b: &mut Building, roll: f64, s: Shares) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::geo::latlon_to_geo;
+
+    fn sindh() -> GeoDir {
+        latlon_to_geo(23.94, 68.22)
+    }
+
+    #[test]
+    fn the_raj_family_keeps_thatch_where_the_rains_do() {
+        let raj = YearsBp::of_year(1929);
+        assert_eq!(
+            family_for("indus", latlon_to_geo(23.94, 68.22), raj),
+            FAMILY
+        );
+        for (lat, lon) in [(25.6, 85.1), (23.81, 90.41), (11.25, 75.78)] {
+            assert_eq!(
+                family_for("indus", latlon_to_geo(lat, lon), raj),
+                WET_FAMILY,
+                "{lat},{lon}"
+            );
+        }
+        let mut b = Building {
+            footprint: super::super::layout::OrientedRect {
+                centre: [0.0, 0.0],
+                half: [3.0, 3.0],
+                yaw: 0.0,
+            },
+            height_m: 3.0,
+            form: FORM_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+        };
+        house(&mut b, 0.99, Shares::RAJ_VILLAGE, true);
+        assert_eq!((b.form, b.material), (FORM_SHELTER, MATERIAL_MUD_BRICK));
+        b.form = FORM_HOUSE;
+        house(&mut b, 0.99, Shares::RAJ_VILLAGE, false);
+        assert_eq!((b.form, b.material), (FORM_HOUSE, MATERIAL_MUD_BRICK));
+    }
 
     #[test]
     fn the_indus_rows_turn_to_villages_from_1000_and_brick_from_1858() {
-        assert_eq!(family_for("indus", YearsBp::of_year(999)), "indus");
-        assert_eq!(family_for("indus", YearsBp::of_year(1000)), VILLAGE_FAMILY);
-        assert_eq!(family_for("indus", YearsBp::of_year(1857)), VILLAGE_FAMILY);
-        assert_eq!(family_for("indus", YearsBp::of_year(1858)), FAMILY);
-        assert_eq!(family_for("indus", YearsBp(0.0)), FAMILY);
-        assert_eq!(family_for("indus", YearsBp::of_year(-2500)), "indus");
+        assert_eq!(family_for("indus", sindh(), YearsBp::of_year(999)), "indus");
         assert_eq!(
-            family_for("european-timber", YearsBp(0.0)),
+            family_for("indus", sindh(), YearsBp::of_year(1000)),
+            VILLAGE_FAMILY
+        );
+        assert_eq!(
+            family_for("indus", sindh(), YearsBp::of_year(1857)),
+            VILLAGE_FAMILY
+        );
+        assert_eq!(family_for("indus", sindh(), YearsBp::of_year(1858)), FAMILY);
+        assert_eq!(family_for("indus", sindh(), YearsBp(0.0)), FAMILY);
+        assert_eq!(
+            family_for("indus", sindh(), YearsBp::of_year(-2500)),
+            "indus"
+        );
+        assert_eq!(
+            family_for("european-timber", sindh(), YearsBp(0.0)),
             "european-timber"
         );
     }

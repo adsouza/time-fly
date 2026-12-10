@@ -805,6 +805,23 @@ mod tests {
             assert_eq!(mesh(FORM_HOUSE), "house");
         }
         assert_eq!(sa.era_bce, (-1858.0, -2025.0));
+        // Where the rains thatch the kutcha house, the same family with mud under thatch.
+        let wet = t.family(
+            t.kits
+                .for_family(timefly_core::settlement::south_asia::WET_FAMILY),
+        );
+        assert_ne!(wet.id, sa.id);
+        let kutcha = wet.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (kutcha.wall, kutcha.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        for m in [MATERIAL_BAKED_BRICK, MATERIAL_REED, MATERIAL_MONUMENT] {
+            assert_eq!(wet.material(m), sa.material(m));
+        }
+        for c in Climate::ALL {
+            assert_eq!(wet.mesh(FORM_SHELTER, c), sa.mesh(FORM_SHELTER, c));
+        }
     }
 
     /// South Asia from 1000 CE to 1858: mud under a flat roof, mud under country tile or thatch

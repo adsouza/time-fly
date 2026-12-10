@@ -1021,6 +1021,62 @@
       ]
     },
     {
+      "id": "south-asian-brick-wet",
+      "name": "South Asian brick, tile and iron, thatched kutcha",
+      "cultures": [],
+      "era_bce": [-1858, -2025],
+      "region": "South Asia's villages and towns from 1858 wherever the rains thatch the kutcha house: the Ganga plain, the peninsula, Bengal and the east, the west coast (settlement::south_asia::Zone::wet); the arid north-west builds with south-asian-brick",
+      "climate": "the monsoon plains, the arid Indus valley and the Deccan",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.08, 0.94, 0.86],
+          "roof_tint": [0.96, 0.92, 0.9],
+          "note": "Pucca houses, schools, post offices, railway quarters and godowns of red brick from the clamp kilns that spread with the railways and canals, laid in lime, under gabled roofs of Mangalore pattern tile (made at Mangalore from 1865) or country tile."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.97, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Kutcha houses, still most of the village under the Raj: walls of mud, wattle and daub or in Bengal bamboo and mats (drawn as mud), under a gable of grass or rice-straw thatch, as before 1858."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.92, 0.78],
+          "roof_tint": [0.36, 1.05, 2.0],
+          "note": "Houses, stores and sheds under corrugated galvanised iron, imported from Britain from the 1850s, weathered dull grey, their walls limewashed with ochre; the iron is drawn as the tile texture tinted dark grey (the tint multiplies in linear light), its ridges running down the slope."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.98, 0.93],
+          "roof_tint": [0.9, 0.88, 0.84],
+          "note": "Temples, mosques, havelis and the better town houses of brick under lime plaster and limewash, flat roof terraces of lime concrete; after independence the painted houses of brick and concrete."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A town house or haveli round a courtyard under a flat roof terrace, limewashed or mud-plastered.",
+        "house": "A pucca house under limewash: a block under a flat roof within a low parapet, a doorway on the lane side and small windows.",
+        "shelter": "A gabled house: kutcha mud under thatch, brick under tile, or limewashed walls under corrugated iron, a doorway on the lane side and windows on the others.",
+        "stepped": "A town temple's platform in tiers."
+      },
+      "meshes": {
+        "shelter": "gabled_house"
+      },
+      "streets": "Villages of lanes between kutcha and pucca houses round a well, a temple or a mosque; towns of courtyard houses along the bazaar's lanes.",
+      "not_yet_drawn": "Wells, verandas and the bungalows' deep eaves and compounds, the civil lines and cantonments, railway stations and water tanks, brick kilns' chimneys, shop signs.",
+      "references": [
+        "King, A. D. (1984). The Bungalow: The Production of a Global Culture. Routledge & Kegan Paul.",
+        "Kerr, I. J. (1995). Building the Railways of the Raj, 1850-1900. Oxford University Press.",
+        "Metcalf, T. R. (1989). An Imperial Vision: Indian Architecture and Britain's Raj. University of California Press.",
+        "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
       "id": "south-asian-village",
       "name": "South Asian mud, thatch and country tile",
       "cultures": [],
