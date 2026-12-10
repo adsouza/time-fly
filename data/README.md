@@ -502,7 +502,13 @@ which stays land 120 m either side of Washington Street), Back Bay (1882), South
 by hand), the South Boston Flats now the Seaport (1915), and Logan Airport (1970), dated after
 Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003); and in Hong Kong,
 Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport platform
-(1998), the first two drawn by hand. Each district is its
+(1998), the first two drawn by hand; and Tokyo Bay's fill in four pieces, one per gap between
+stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
+Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
+Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the
+neighbourhoods filled in its years (every level of the divisions theme, grown out over the water
+only), with Ichikawa to Narashino, Chiba's port, Sodegaura and the Central Breakwater drawn by hand
+seaward of their old shore. Each Boston and Hong Kong district is its
 neighbourhood from the Overture divisions theme (OpenStreetMap boundaries) drawn 80 m out over the
 water and kept off the neighbourhoods beside it; the airport is the hull of its runways and
 taxiways (the Overture infrastructure theme), 150 m out:

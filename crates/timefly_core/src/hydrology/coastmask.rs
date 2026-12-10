@@ -732,6 +732,33 @@ mod harbour_tests {
         }
     }
 
+    #[test]
+    fn tokyo_bays_fill_is_sea_before_each_era_made_it() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Ginza", 35.6717, 139.7650, 1700.0),
+            ("Tsukishima", 35.6635, 139.7825, 1920.0),
+            ("Ariake", 35.6340, 139.7900, 1970.0),
+            ("the Central Breakwater", 35.5980, 139.8150, 1970.0),
+            ("Goi's waterfront, Ichihara", 35.5386, 140.0819, 1970.0),
+            ("Haneda's runway D", 35.5365, 139.8167, 2000.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        assert!(!water(35.6717, 139.7650, 1776.0), "Ginza in 1776");
+        for (place, lat, lon) in [
+            ("the Imperial Palace", 35.6852, 139.7528),
+            ("Nihonbashi Muromachi", 35.6866, 139.7735),
+            ("Funabashi", 35.7017, 139.9850),
+            ("Chiba", 35.6130, 140.1135),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
     /// Landmarks on harbours and straits the coast mask's rows are too far apart to see stand
     /// beside water: the Sydney Harbour Bridge and the Opera House, the Brooklyn Bridge, Tower
     /// Bridge, the Golden Horn and the Bosporus (landmarks, 2026-12-09).

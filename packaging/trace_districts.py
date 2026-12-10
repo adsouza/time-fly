@@ -5,7 +5,8 @@
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
 Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Kai Tak's runway, West
-Kowloon and Chek Lap Kok in Hong Kong, which the game draws as water
+Kowloon and Chek Lap Kok in Hong Kong; Tokyo Bay's fill from Edo's to
+Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
 A district's outline is its neighbourhood (Overture Maps divisions, OpenStreetMap boundaries)
@@ -26,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -56,10 +57,45 @@ HONG_KONG = (
     f"{made.RELEASE}"
 )
 
+TOKYO = (
+    "Wikipedia, Landfill in Tokyo Bay and the ward histories of Chuo, Koto, Minato, Shinagawa and "
+    "Ota (Edo's fill from the 1590s, Tsukishima from 1887, the Showa fill from 1931), Kawasaki "
+    "and Urayasu; outlines are OpenStreetMap's neighbourhoods via Overture Maps "
+    f"{made.RELEASE}, grouped by the stops between which each was filled"
+)
+EDO_FILL = [
+    "築地", "佃", "八丁堀", "新富", "銀座", "有楽町", "内幸町", "日比谷公園", "新川", "越中島", "永代",
+    "佐賀", "福住", "門前仲町", "木場", "東陽", "古石場", "牡丹", "冬木", "白河", "平野", "三好", "新橋",
+    ("湊", (139.78, 35.671)), "明石町", ("入船", (139.777, 35.672)), "深川", ("富岡", (139.799, 35.671)),
+    "石島", "千石", "扇橋", "猿江", "住吉", "毛利", "東新橋", "浜松町",
+]
+MEIJI_FILL = [
+    "月島", "勝どき", "芝浦", ("海岸", (139.758, 35.645)), "白石町", "扇町", "浅野町", "大川町", "安善町", "末広町",
+]
+SHOWA_FILL = [
+    "港南", "晴海", "豊洲", "東雲", "枝川", ("塩浜", (139.809, 35.663)), "東品川", "平和島", "昭和島", "辰巳",
+    "潮見", "新砂", "夢の島", "新木場", "若洲", "有明", "台場", "青海", "八潮", "東海", "京浜島", "城南島",
+    "浮島町", ("扇島", (139.712, 35.475)), ("扇島", (139.728, 35.482)), "東扇島", "水江町",
+    ("千鳥町", (139.757, 35.518)), "夜光", ("塩浜", (139.742, 35.525)), "舞浜", ("日の出", (139.93, 35.645)),
+    "明海", "高洲", ("入船", (139.916, 35.649)), "美浜", "今川", "鉄鋼通り", ("港", (139.908, 35.63)),
+    ("千鳥", (139.9, 35.624)), ("富岡", (139.903, 35.646)), "美浜区",
+    "八幡海岸通", "五井海岸", "五井南海岸", "千種海岸", "姉崎海岸", "羽田空港一丁目", "羽田空港二丁目",
+]
+# Ichikawa, Funabashi and Narashino seaward of their old shore (about Route 14), by hand.
+FUNABASHI_FILL = [(139.925, 35.690), (139.960, 35.695), (139.990, 35.688), (140.000, 35.684), (140.000, 35.620), (139.925, 35.620)]
+# Chiba's port and steelworks seaward of its old shore (about Route 16, Chiba-minato to Yawata).
+CHIBA_PORT_FILL = [(140.050, 35.612), (140.095, 35.612), (140.110, 35.601), (140.118, 35.585), (140.126, 35.565), (140.121, 35.549), (140.050, 35.549)]
+# Sodegaura's industrial fill seaward of its old shore (about Route 16).
+SODEGAURA_FILL = [(139.900, 35.500), (140.025, 35.500), (140.025, 35.462), (140.000, 35.452), (139.960, 35.447), (139.920, 35.443), (139.900, 35.443)]
+# The Central Breakwater's inner landfill (Umi-no-Mori, 1973-1987), all of the island but
+# Reiwa-jima, which the Heisei piece draws.
+CENTRAL_BREAKWATER = [(139.775, 35.575), (139.775, 35.605), (139.800, 35.622), (139.840, 35.622), (139.840, 35.575)]
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
 # name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("polygon",
-# [(lon, lat), ...]) or ("corridor", [(lon, lat), ...], half-width m) drawn by hand), and the
-# streets on old land through it.
+# [(lon, lat), ...]) or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
+# [area name or (name, (lon, lat) near it)], [hand-drawn rings]) for neighbourhoods of every
+# level grown out over the water only), and the streets on old land through it.
 AREAS = [
     {
         "harbour": "boston",
@@ -98,6 +134,25 @@ AREAS = [
              ("district", "赤鱲角 Chek Lap Kok"), []),
         ],
     },
+    {
+        "harbour": "tokyo-bay",
+        "bbox": (139.70, 35.40, 140.15, 35.72),
+        "source": TOKYO,
+        "pieces": [
+            ("tokyo-edo-fill", "Edo's fill: the Hibiya inlet, Ginza, Tsukiji and Fukagawa", 1700,
+             "Filled from the 1590s through the 17th century; any year between the 1526 and 1776 stops draws the same.",
+             ("names", EDO_FILL, []), []),
+            ("tokyo-meiji-fill", "Tokyo Bay's Meiji and Taisho fill: Tsukishima, Shibaura, the Keihin works", 1920,
+             "Filled from 1887 (Tsukishima) to 1928 (Asano's Tsurumi and Kawasaki works); any year between the 1776 and 1929 stops draws the same.",
+             ("names", MEIJI_FILL, []), []),
+            ("tokyo-showa-fill", "Tokyo Bay's Showa fill, Kawasaki to Sodegaura", 1970,
+             "Filled from 1931 (Harumi) to the 1980s; any year between the 1929 and 1991 stops draws the same. Ichikawa, Funabashi and Narashino's fill, Chiba's port and Sodegaura's works, which the map's areas leave out, are drawn by hand seaward of their old shore, and the Central Breakwater's inner landfill round its outer one.",
+             ("names", SHOWA_FILL, [FUNABASHI_FILL, CHIBA_PORT_FILL, SODEGAURA_FILL, CENTRAL_BREAKWATER]), []),
+            ("tokyo-heisei-fill", "Haneda's offshore runways and the Central Breakwater's outer landfill", 2000,
+             "Built from 1984 into the 2010s; any year between the 1991 and present stops draws the same.",
+             ("names", ["羽田空港三丁目", "令和島"], []), []),
+        ],
+    },
 ]
 
 
@@ -113,12 +168,26 @@ def trace(area, harbours_path):
 
     land = made.harbour_land(harbours_path, area["harbour"], bbox, metres)
     reach = land.buffer(REACH_M)
-    hoods = {}
+    hoods, areas = {}, []
     for row in made.overture("divisions", "division_area", ["names", "subtype", "class", "geometry"], bbox):
-        if row["class"] == "land" and row["subtype"] == "macrohood":
-            name = (row["names"] or {}).get("primary")
-            hoods.setdefault(name, []).append(local(shapely.from_wkb(row["geometry"])).buffer(0))
+        if row["class"] != "land" or row["subtype"] not in ("macrohood", "neighborhood", "microhood"):
+            continue
+        name = (row["names"] or {}).get("primary")
+        g = local(shapely.from_wkb(row["geometry"])).buffer(0)
+        areas.append((name, g))
+        if row["subtype"] == "macrohood":
+            hoods.setdefault(name, []).append(g)
     hoods = {k: unary_union(v) for k, v in hoods.items()}
+
+    def named(name):
+        """The area named `name` (a str, or (name, (lon, lat)) for the one nearest that point)."""
+        name, near = (name, None) if isinstance(name, str) else name
+        found = [g for n, g in areas if n == name]
+        assert found, f"no area named {name}"
+        if near is None:
+            return unary_union(found)
+        at = Point(metres(*near))
+        return min(found, key=lambda g: g.distance(at))
     streets = {s for piece in area["pieces"] for s in piece[5]}
     roads = made.segments(bbox, streets) if streets else []
     airfield = None
@@ -136,6 +205,10 @@ def trace(area, harbours_path):
             hood = hoods[outline[1]]
             others = unary_union([g for k, g in hoods.items() if k != outline[1]])
             shape = hood.union(hood.buffer(REACH_M).difference(others)).intersection(reach)
+        elif outline[0] == "names":
+            fill = unary_union([named(n) for n in outline[1]] + [Polygon([metres(*q) for q in r]) for r in outline[2]])
+            # Grown out over the water only, never into the old land beside it.
+            shape = fill.union(fill.buffer(REACH_M).difference(land)).intersection(reach)
         elif outline[0] == "corridor":
             line = LineString([metres(*p) for p in outline[1]])
             shape = line.buffer(outline[2], cap_style="flat").intersection(reach)
