@@ -13,7 +13,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
-| Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py) |
+| Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [districts](../packaging/trace_districts.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -485,6 +485,43 @@ harbour box. Each script rewrites only its own pieces:
 
 ```sh
 uv run --script packaging/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
+Islands built out at sea are pieces too: off Dubai, the Palm Jumeirah (2006), the Palm Jebel Ali
+and The World (2008), and Bluewaters Island with Dubai Harbour's breakwater (2018). Each outline
+is the convex hull of the land of its harbour box ([Harbour shores](#harbour-shores)) inside a
+box of its own and seaward of the old beach, drawn 80 m out; the water the hull holds between
+fronds and islets is sea at every stop anyway:
+
+```sh
+uv run --script packaging/trace_islands.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
+City districts on filled land are pieces too: Boston's South End (1870, either side of the Neck,
+which stays land 120 m either side of Washington Street), Back Bay (1882), South Bay (1900, drawn
+by hand), the South Boston Flats now the Seaport (1915), and Logan Airport (1970), dated after
+Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003); and in Hong Kong,
+Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport platform
+(1998), the first two drawn by hand, and its older harbour fronts, each everything seaward of a
+road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
+Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
+and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
+hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
+filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
+Tokyo Bay's fill in four pieces, one per gap between
+stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
+Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
+Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the
+neighbourhoods filled in its years (every level of the divisions theme, grown out over the water
+only), with Ichikawa to Narashino, Chiba's port, Sodegaura and the Central Breakwater drawn by hand
+seaward of their old shore. Each Boston and Hong Kong district is its
+neighbourhood from the Overture divisions theme (OpenStreetMap boundaries) drawn 80 m out over the
+water and kept off the neighbourhoods beside it; the airport is the hull of its runways and
+taxiways (the Overture infrastructure theme), 150 m out:
+
+```sh
+uv run --script packaging/trace_districts.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 
