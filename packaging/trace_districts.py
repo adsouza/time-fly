@@ -8,7 +8,8 @@ Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhatta
 East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
-and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; Tokyo Bay's fill from Edo's to
+and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
+Mission Bay, Marina and Treasure Island; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -149,6 +150,14 @@ VENICE = (
     f"Overture Maps {made.RELEASE}"
 )
 
+SAN_FRANCISCO = (
+    "Wikipedia, Yerba Buena Cove (the 1849 shore along Montgomery Street, filled through the "
+    "1850s and 1860s), Mission Bay (filled from the 1870s into the 1910s), Marina District (the "
+    "Harbor View marsh and cove filled for the 1915 Panama-Pacific Exposition) and Treasure Island "
+    "(built 1936-1937 for the Golden Gate International Exposition); street lines from "
+    f"OpenStreetMap via Overture Maps {made.RELEASE}"
+)
+
 SINGAPORE = (
     "Wikipedia, Land reclamation in Singapore (the shore along Telok Ayer Street and Beach Road in "
     "the 1820s; the Telok Ayer Reclamation 1879-1890s out to Robinson Road and Raffles Quay; "
@@ -269,6 +278,25 @@ AREAS = [
              ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
             ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
+        ],
+    },
+    {
+        "harbour": "san-francisco",
+        "bbox": (-122.46, 37.76, -122.35, 37.835),
+        "source": SAN_FRANCISCO,
+        "pieces": [
+            ("san-francisco-yerba-buena-cove", "Yerba Buena Cove, beyond Montgomery Street", 1860,
+             "Montgomery Street was the shore in 1849; filled out to the Embarcadero through the 1850s and 1860s; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Montgomery Street"], (-122.4045, 37.7895, -122.3880, 37.7985)), []),
+            ("san-francisco-mission-bay", "Mission Bay", 1900,
+             "Filled from the 1870s into the 1910s between Rincon Hill and Potrero Point; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3990, 37.7790), (-122.3870, 37.7790), (-122.3830, 37.7640), (-122.3985, 37.7640)]), []),
+            ("san-francisco-marina", "The Marina, beyond Chestnut Street", 1915,
+             "The Harbor View marsh and cove, filled in 1912-1915 for the Panama-Pacific Exposition; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Chestnut Street"], (-122.4480, 37.7995, -122.4290, 37.8100)), []),
+            ("treasure-island", "Treasure Island", 1937,
+             "Built on the shoals north of Yerba Buena Island in 1936-1937; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(-122.3800, 37.8150), (-122.3600, 37.8150), (-122.3600, 37.8330), (-122.3800, 37.8330)]), []),
         ],
     },
     {
