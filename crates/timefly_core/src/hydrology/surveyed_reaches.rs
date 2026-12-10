@@ -288,7 +288,7 @@ mod tests {
     fn the_yangtze_runs_through_the_three_gorges_dams_spillway() {
         // Both course tables take the reach whole, and it crosses the dam's middle (its
         // spillway), not past the dam's north-east end as the mapped course did.
-        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let reach: Vec<(f64, f64)> = shipped()
             .iter()
             .find(|r| r.id == "three-gorges")
@@ -298,7 +298,7 @@ mod tests {
             .map(|&[a, b]| (a, b))
             .collect();
         for json in [
-            TODAY_RIVERS_JSON,
+            today_rivers_json(),
             include_str!("../../../../data/hydrology/rivers_today.json"),
         ] {
             let rivers = parse_today_rivers(json).expect("the table parses");
