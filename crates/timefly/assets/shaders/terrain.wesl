@@ -202,6 +202,9 @@ const TOWN_YARD_M: f32 = 6.0;
 const TOWN_BLOCK_M: vec2<f32> = vec2<f32>(90.0, 56.0);
 const TOWN_STREET_M: f32 = 6.0;
 const TOWN_HOUSE_M: f32 = 8.0;
+// How far (m) a city's outline wanders from its footprint's cells: a broad warp and a finer
+// one (the land-use lookup above `town_at`).
+const TOWN_EDGE_WARP_M: vec2<f32> = vec2<f32>(130.0, 45.0);
 const TOWN_DISTRICT_M: f32 = 650.0;
 // The main streets along the districts' edges (m).
 const TOWN_MAIN_STREET_M: f32 = 14.0;
@@ -1486,6 +1489,15 @@ fn paint(
     let district = settlement_clearing(xz);
     let land = district.cover;
     var lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
+    // A city's outline: its built share read a little way off along a smooth warp, so an edge
+    // stepped like its footprint's cells (a present-day metro's are 300 m, as coarse as the
+    // texels: Cairo's desert edge drew in squares) wanders as a real one does. Only the built
+    // share moves; the farmed shares and the clearing keep the ground the plants were placed by.
+    if lu.z > 0.0 {
+        let warp = TOWN_EDGE_WARP_M.x * vec2<f32>(brush(xz, 700.0, 0x70b2u), brush(xz, 700.0, 0x70b3u))
+            + TOWN_EDGE_WARP_M.y * vec2<f32>(brush(xz, 220.0, 0x70b4u), brush(xz, 220.0, 0x70b5u));
+        lu.z = landuse_at(params, xz + warp).z * (1.0 - land.y);
+    }
     // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
     // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
     // instead bared the land's own ground: sand in Ningxia, forest floor at Badaling).
