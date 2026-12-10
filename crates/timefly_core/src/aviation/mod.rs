@@ -17,7 +17,7 @@ struct Record(i32, String, f64, Vec<[f64; 7]>, #[serde(default)] [f64; 2]);
 fn catalog() -> &'static [Record] {
     static DATA: OnceLock<Vec<Record>> = OnceLock::new();
     DATA.get_or_init(|| {
-        serde_json::from_str(include_str!("../../../../data/aviation/fields.json"))
+        serde_json::from_str(crate::packed::packed_text!("aviation/fields.json"))
             .expect("baked airfields")
     })
 }

@@ -234,7 +234,7 @@ mod tests {
     fn both_course_tables_carry_the_seine_through_paris() {
         // The hybrid table (through 250 years BP) and the historical baseline each have one
         // course that takes the Paris reach whole.
-        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let paris: Vec<(f64, f64)> = shipped()
             .iter()
             .find(|r| r.id == "paris")
@@ -244,8 +244,8 @@ mod tests {
             .map(|&[a, b]| (a, b))
             .collect();
         for json in [
-            TODAY_RIVERS_JSON,
-            include_str!("../../../../data/hydrology/rivers_today.json"),
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
         ] {
             let rivers = parse_today_rivers(json).expect("the table parses");
             let taking: Vec<_> = rivers
@@ -265,7 +265,7 @@ mod tests {
     fn the_urubamba_loops_round_machu_picchu() {
         // Only the hybrid table carries the Urubamba; its course takes the reach whole, so
         // the river runs round the site's ridge, 400 m or more from its plaza, not past it.
-        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let reach: Vec<(f64, f64)> = shipped()
             .iter()
             .find(|r| r.id == "machu-picchu")
@@ -274,7 +274,7 @@ mod tests {
             .iter()
             .map(|&[a, b]| (a, b))
             .collect();
-        let rivers = parse_today_rivers(TODAY_RIVERS_JSON).expect("the table parses");
+        let rivers = parse_today_rivers(today_rivers_json()).expect("the table parses");
         let taking = rivers
             .iter()
             .filter(|r| r.points.windows(reach.len()).any(|w| w == reach.as_slice()))

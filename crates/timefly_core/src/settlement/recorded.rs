@@ -150,7 +150,7 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
 pub fn shipped_cities() -> &'static [RecordedCity] {
     static DATA: std::sync::OnceLock<Vec<RecordedCity>> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
-        cities_from_json(include_str!("../../../../data/culture/cities/cities.json"))
+        cities_from_json(crate::packed::packed_text!("culture/cities/cities.json"))
             .expect("the shipped city table")
     })
 }

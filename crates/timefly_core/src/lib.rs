@@ -14,6 +14,7 @@ pub mod hydrology;
 pub mod landmarks;
 pub mod landuse;
 pub mod maritime;
+pub mod packed;
 pub mod ranges;
 pub mod region;
 pub mod render_scale;

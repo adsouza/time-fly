@@ -31,7 +31,9 @@ use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 /// The shipped table's JSON.
-pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_hybrid.json");
+pub fn today_rivers_json() -> &'static str {
+    crate::packed::packed_text!("hydrology/rivers_hybrid.json")
+}
 
 /// Reuse surveyed geography through 250 years BP. Modern engineered
 /// diversions and reservoir rules keep their own present-day gate.
@@ -39,11 +41,13 @@ pub(super) fn uses_hybrid(age: YearsBp) -> bool {
     age.0 <= 250.0
 }
 
-const HISTORICAL_JSON: &str = include_str!("../../../../data/hydrology/rivers_today.json");
+fn historical_json() -> &'static str {
+    crate::packed::packed_text!("hydrology/rivers_today.json")
+}
 
 fn historical_rivers() -> &'static [TodayRiver] {
     static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
-    BASE.get_or_init(|| parse_today_rivers(HISTORICAL_JSON).expect("curated historical baseline"))
+    BASE.get_or_init(|| parse_today_rivers(historical_json()).expect("curated historical baseline"))
 }
 
 /// One course: its name (empty where Natural Earth gives none) and its centreline (lat, lon
@@ -196,7 +200,7 @@ pub fn shipped_today_rivers() -> &'static [TodayRiver] {
     RIVERS.get_or_init(|| {
         // Validate the full document in tests. Avoid building a second, JSON-shaped
         // copy of half a million vertices when first creating the spatial index.
-        let mut reader = TodayRiverReader::new(TODAY_RIVERS_JSON);
+        let mut reader = TodayRiverReader::new(today_rivers_json());
         let mut rivers = Vec::new();
         while let Some(river) = reader.next_river().expect("the shipped rivers parse") {
             rivers.push(river);
@@ -1226,9 +1230,9 @@ impl TodayBurn {
             past: past.iter().map(|p| &p.river).collect(),
             next_past: 0,
             reader: TodayRiverReader::new(if uses_hybrid(age) {
-                TODAY_RIVERS_JSON
+                today_rivers_json()
             } else {
-                HISTORICAL_JSON
+                historical_json()
             }),
             next: 0,
             course: None,
@@ -1458,17 +1462,17 @@ mod tests {
     #[test]
     fn the_shipped_table_parses() {
         assert!(
-            TODAY_RIVERS_JSON.len() <= 10_500_000,
+            today_rivers_json().len() <= 10_500_000,
             "{}",
-            TODAY_RIVERS_JSON.len()
+            today_rivers_json().len()
         );
         let rivers = shipped_today_rivers();
-        assert_eq!(parse_today_rivers(TODAY_RIVERS_JSON).unwrap(), rivers);
+        assert_eq!(parse_today_rivers(today_rivers_json()).unwrap(), rivers);
         assert!(rivers.len() >= 15_000, "{}", rivers.len());
         assert!(rivers.iter().any(|r| r.name == "Indus"));
         assert!(rivers.iter().any(|r| r.name == "Jhelum"));
         // The reader alone reads the same rivers.
-        let mut reader = TodayRiverReader::new(TODAY_RIVERS_JSON);
+        let mut reader = TodayRiverReader::new(today_rivers_json());
         let mut k = 0;
         while let Some(r) = reader.next_river().unwrap() {
             assert_eq!(&r, &rivers[k]);
@@ -1531,7 +1535,7 @@ mod tests {
         assert_eq!(courses(YearsBp(251.0)), historical_rivers());
         let baseline = historical_rivers();
         assert_eq!(courses(bce_to_bp(1000.0)), baseline);
-        let hash = crate::hydrology::ridged::table_hash(HISTORICAL_JSON);
+        let hash = crate::hydrology::ridged::table_hash(historical_json());
         assert_eq!(
             crate::hydrology::ridged::historical_ridged_steps().table_hash,
             hash

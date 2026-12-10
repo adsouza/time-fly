@@ -19,12 +19,13 @@ APP = ROOT / "timefly"
 # the rules must stay acyclic. `region` is the shared kernel of a region world (frame, grid,
 # coarse field, tiles, noise, biome); only `worldgen`, region generation, may put the feature
 # contexts together, and nothing imports `worldgen`.
-SHARED = {"geo", "cube", "deep_time"}
+SHARED = {"geo", "cube", "deep_time", "packed"}
 CONTEXTS = {
     "geo": set(),
     "cube": {"geo"},
     "deep_time": set(),
     "sha256": set(),
+    "packed": set(),
     "render_scale": set(),
     "surface": set(),
     "geodynamics": {"geo", "cube"},
@@ -59,6 +60,7 @@ OWNS = {
     "cube": "the cube-map convention",
     "deep_time": "game age (`YearsBp`), slider scale, snapshots, reference year, labels",
     "sha256": "naming a bake revision",
+    "packed": "the compiled-in data tables build.rs deflates",
     "render_scale": "the region view's dynamic render scale controller",
     "surface": "the timeline of frames, the bridge, sea level, frame selection",
     "geodynamics": "plates, rotations, footprints, crust positions, the resolver",

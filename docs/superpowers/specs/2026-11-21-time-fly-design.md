@@ -404,6 +404,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 |---|---|---|
 | `deep_time` | game age (`YearsBp`), slider scale, snapshots, reference year, labels | – |
 | `geo` | geographic and render frames | – |
+| `packed` | the compiled-in data tables build.rs deflates | – |
 | `render_scale` | the region view's dynamic render scale controller | – |
 | `sha256` | naming a bake revision | – |
 | `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
