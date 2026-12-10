@@ -6,7 +6,10 @@ A reservoir lake's nodes lie on the lake map's 3 arc-minute grid, and the game's
 ETOPO 2022, which smooths the shore's bluffs below the lake's surface: Lake Nasser covered the
 promontory under Abu Simbel's new site, so the temples stood in open water a kilometre out. The
 DEM holds the reservoir's surface flat at its table level, so its water is every cell at exactly
-that level. Inside a box the game draws the shore from it (``timefly_core::hydrology::lakemap``).
+that level, or at the box's ``mask_level_m`` where the survey flattened the water there to
+another level than most of the outline (Three Gorges: 155 m at the dam, 157.5 m over the outline
+at 3 arc-seconds). Inside a box the game draws the shore from it
+(``timefly_core::hydrology::lakemap``).
 
 Specks of water or land a cell or two across (a flat patch of desert at the level, a rock in a
 bay) are dropped by an opening and a closing. The stored value is the signed distance (m,
@@ -164,7 +167,7 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
     for r, s in boxes:
         west, south, _east, north = s["box"]
         dem = read_box(dem_dir, s["box"])
-        water = water_mask(dem, r["level_m"])
+        water = water_mask(dem, s.get("mask_level_m", r["level_m"]))
         share = float(water.mean())
         if not 0.0 < share < 1.0:
             raise ValueError(f"{s['id']}: water share {share}")

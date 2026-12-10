@@ -285,6 +285,34 @@ mod tests {
     }
 
     #[test]
+    fn the_yangtze_runs_through_the_three_gorges_dams_spillway() {
+        // Both course tables take the reach whole, and it crosses the dam's middle (its
+        // spillway), not past the dam's north-east end as the mapped course did.
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let reach: Vec<(f64, f64)> = shipped()
+            .iter()
+            .find(|r| r.id == "three-gorges")
+            .expect("Three Gorges")
+            .points
+            .iter()
+            .map(|&[a, b]| (a, b))
+            .collect();
+        for json in [
+            today_rivers_json(),
+            include_str!("../../../../data/hydrology/rivers_today.json"),
+        ] {
+            let rivers = parse_today_rivers(json).expect("the table parses");
+            let taking = rivers
+                .iter()
+                .filter(|r| r.points.windows(reach.len()).any(|w| w == reach.as_slice()))
+                .count();
+            assert_eq!(taking, 1);
+        }
+        let (_, _, d) = locate(&reach, (30.8232, 111.0030));
+        assert!(d < 50.0, "{d} m");
+    }
+
+    #[test]
     fn a_course_through_the_box_takes_the_reach_and_keeps_the_rest() {
         // A straight course south to north, 2 km west of the reach.
         let mut course = vec![(47.8, 2.08), (48.05, 2.08), (48.15, 2.08), (48.4, 2.08)];
