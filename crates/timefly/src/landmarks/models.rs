@@ -87,6 +87,34 @@ impl Model {
         self.colliders.extend(other.colliders);
     }
 
+    /// Take in `other`'s parts and colliders turned by `yaw` (radians, from `+x` toward `+z`)
+    /// about `about` in the ground plane; each collider becomes the box round its turned self.
+    pub(super) fn extend_turned(&mut self, other: Model, about: Vec2, yaw: f32) {
+        let (sin, cos) = yaw.sin_cos();
+        let turn = |p: Vec3| {
+            let d = Vec2::new(p.x, p.z) - about;
+            Vec3::new(
+                about.x + d.x * cos - d.y * sin,
+                p.y,
+                about.y + d.x * sin + d.y * cos,
+            )
+        };
+        for (b, colour, smooth) in other.parts {
+            let mut t = Builder::default();
+            t.append_with(&b, turn);
+            self.parts.push((t, colour, smooth));
+        }
+        for c in other.colliders {
+            let centre = turn(c.centre);
+            let half = Vec3::new(
+                c.half.x * cos.abs() + c.half.z * sin.abs(),
+                c.half.y,
+                c.half.x * sin.abs() + c.half.z * cos.abs(),
+            );
+            self.colliders.push(Collider { centre, half });
+        }
+    }
+
     pub(super) fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
             centre,
