@@ -32,6 +32,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
 | Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../packaging/bake_modern_anchors.py) |
+| Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -919,6 +920,16 @@ rangeland) and built-up shares of the cell's land as `round(share × 254)`; 255 
 (HYDE's missing value, or no land). Each 0.25° cell sums the 3 × 3 HYDE cells in it, density
 weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc`,
 `grazing<year>.asc`, `uopp_<year>.asc` and `maxln_cr.asc`.
+
+### Recorded clearings
+
+HYDE's baked steps are 15′ cells, and islands smaller than a cell or two (Rapa Nui, Tahiti) have
+no value at any step, so they stayed natural: the climate's forest covered Rapa Nui at 1991 and
+the present, though it has been grassland since the seventeenth century. Each entry of
+[`landuse/recorded_clearings.json`](landuse/recorded_clearings.json) gives a box, the years its
+clearing ran between (linear from none to all) and the pasture and cropland shares it reaches;
+inside the box the land use is raised to at least those shares
+(`crates/timefly_core/src/landuse/recorded.rs`). Population stays as HYDE has it.
 
 ### Clearing floor (KK09)
 
