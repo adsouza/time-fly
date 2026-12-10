@@ -46,7 +46,7 @@ const PAD_SINK_M: f32 = super::EMBED_M as f32;
 const POOL_RIM_M: (f32, f32) = (1.5, PAD_SINK_M + 0.9);
 /// The pool's water sits this far (m) over the model's base, clear of the pad's ground even
 /// where the grid's slopes leave it a little high, and the void a little over the water.
-const POOL_WATER_M: f32 = PAD_SINK_M + 0.25;
+const POOL_WATER_M: f32 = super::models::GROUND_TOP_M;
 const POOL_VOID_M: f32 = POOL_WATER_M + 0.07;
 
 /// How far (m) the window columns stand proud of a face, so they never fight it.

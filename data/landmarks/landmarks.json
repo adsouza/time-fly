@@ -9804,52 +9804,52 @@
               },
               {
                 "rect_m": [-82.58, -254.71, -32.98, -180.11],
-                "top_m": 0.3,
+                "top_m": 0.6,
                 "stuff": "water"
               },
               {
                 "rect_m": [-85.48, -257.2, -30.88, -254.7],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [-84.68, -180.11, -30.08, -177.61],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [-85.08, -254.43, -82.58, -179.83],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [-32.98, -254.98, -30.48, -180.38],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [33.97, -255.86, 80.47, -179.36],
-                "top_m": 0.3,
+                "top_m": 0.6,
                 "stuff": "water"
               },
               {
                 "rect_m": [31.06, -258.36, 82.56, -255.86],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [31.89, -179.36, 83.39, -176.86],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [31.48, -255.6, 33.98, -179.1],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               },
               {
                 "rect_m": [80.47, -256.12, 82.97, -179.62],
-                "top_m": 0.7,
+                "top_m": 0.9,
                 "stuff": "laterite"
               }
             ],
@@ -10161,6 +10161,1175 @@
             "https://en.wikipedia.org/wiki/Angkor_Wat (constructed between 1113 and 1150 CE for Suryavarman II; a moat 190 m wide, over 5 km in perimeter, 1.5 km east to west and 1.3 km north to south; the outer wall 1,024 by 802 m and 4.5 m high, with a 30 m apron of open ground; the western causeway; the outer gallery 187 by 215 m, the second level's enclosure 100 by 115 m, the inner gallery 60 m square on the Bakan; a quincunx of towers, the central one 65 m above the ground)",
             "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the moat's banks (outer 1,496 by 1,297 m, inner 1,115 by 901 m), the enclosure wall (1,031 by 811 m) and its gates, the western entrance gallery (235 m), the causeways (the western across the moat, the eastern of earth), the raised walk (340 m), the libraries and the two ponds, the Terrace of Honour, the cruciform cloister, the three galleries and their terraces, and the five towers' tiers (the central from 23 to 62 m, the corners' to 43 m); the plan on a bearing of 0.6 degrees",
             "Builder's estimates (to cite): the levels (1, 5 and 21.5 m), the galleries' eaves and ridges (6 and 8.5 m, 9.5 and 11.5 m, 26 and 28 m) and widths (11, 7 and 6 m), the gate and corner pavilions, the Bakan's three tiers, the twelve stairs up it, the towers' tiers as octagons and the tip at 65 m, the corner towers' bases on the inner gallery's eaves (26 m) and tips (45 m), the entrance towers' truncated heights, the causeways' widths and heights (14 m and 1.8 m over the moat, 11 m and 1.5 m for the walk), the moat's laterite steps (3 m)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colosseum",
+      "rank": 28,
+      "group": "rome",
+      "name": "Colosseum",
+      "category": "ancient",
+      "anchor": [41.890178, 12.492366],
+      "yaw_deg": 120.4,
+      "footprint": {
+        "rect": [196.0, 164.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 80,
+          "state": "built",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "sand",
+            "masts": true
+          },
+          "caption": "opened 80 CE",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 1349,
+          "state": "ruined",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "earth",
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since the 1349 earthquake",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 1750,
+          "state": "altered",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "earth",
+            "stations": true,
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since 1349, Stations of the Cross 1750",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 1807,
+          "state": "restored",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "earth",
+            "stations": true,
+            "buttresses": [
+              {
+                "at_bay": 76.0,
+                "bays": 1.6,
+                "style": "sloped"
+              }
+            ],
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since 1349, buttressed 1807",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 1827,
+          "state": "restored",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "earth",
+            "stations": true,
+            "buttresses": [
+              {
+                "at_bay": 76.0,
+                "bays": 1.6,
+                "style": "sloped"
+              },
+              {
+                "at_bay": 43.0,
+                "bays": -2.6,
+                "style": "stepped"
+              }
+            ],
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since 1349, buttressed 1807 and 1827",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "altered",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "hypogeum",
+            "buttresses": [
+              {
+                "at_bay": 76.0,
+                "bays": 1.6,
+                "style": "sloped"
+              },
+              {
+                "at_bay": 43.0,
+                "bays": -2.6,
+                "style": "stepped"
+              }
+            ],
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since 1349, its arena dug out 1874",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "restored",
+          "model": "colosseum",
+          "params": {
+            "outer_m": [94.5, 78.0],
+            "bays": 80,
+            "storeys_m": [10.5, 11.9, 11.6, 14.5],
+            "wall_m": 2.4,
+            "cavea_m": [
+              [51.0, 4.0],
+              [47.0, 4.0],
+              [47.0, 4.6],
+              [39.0, 11.0],
+              [39.0, 13.0],
+              [27.0, 22.5],
+              [27.0, 24.0],
+              [15.0, 33.0],
+              [15.0, 37.0],
+              [9.0, 42.0],
+              [2.4, 42.0]
+            ],
+            "rings_m": [
+              [7.0, 2.0],
+              [13.6, 2.0]
+            ],
+            "arena": "hypogeum",
+            "buttresses": [
+              {
+                "at_bay": 76.0,
+                "bays": 1.6,
+                "style": "sloped"
+              },
+              {
+                "at_bay": 43.0,
+                "bays": -2.6,
+                "style": "stepped"
+              }
+            ],
+            "floor_x_m": [20.0, 44.0],
+            "standing": [43.5, 75.5],
+            "ruin_tops_m": [3.0, 24.0],
+            "seats": "stripped"
+          },
+          "caption": "in ruins since 1349, part of its arena floor rebuilt 2000",
+          "top_m": 48.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Colosseum (inaugurated 80 CE under Titus; an ellipse 189 by 156 m outside and 87 by 55 m for the arena, its outer wall 48 m high in three arcaded storeys of 80 arches with Tuscan, Ionic and Corinthian half-columns under an attic of Corinthian pilasters and small windows, with the corbels and sockets of the velarium's masts; seating in maeniana up to a portico; the hypogeum under the arena floor; the south side of the outer wall fell in the earthquake of 1349 and the stone was quarried for centuries; Pope Benedict XIV consecrated it in 1749 and set up the Stations of the Cross round the arena; Stern's brick buttress of 1807 and Valadier's of 1827 hold the standing wall's ends; the hypogeum dug out from 1810 and fully from 1874 (Rosa), when the Stations were removed; part of the arena floor rebuilt in 2000)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the building outline Colosseo (outer face fitted on the standing north side to an ellipse of half axes 94.4 by 78.0 m to 2.2 m rms; centre 41.890178, 12.492366; long axis on a bearing of 120.4 degrees), the 48.5 m parts of the standing outer wall on the north side and the inner ring's face 14 to 20 m in from the outer face on the south side, its parts 24 and 36 m high",
+            "Builder's estimates (to cite): the storeys (10.5, 11.9 and 11.6 m and the attic 14.5 m, 48.5 m in all), the outer wall 2.4 m thick, the inner rings 7 and 13.6 m in from the face and 2 m thick, the seats' profile (podium 4 m, maeniana to 42 m) and the portico over them, the standing outer wall as the 33 bays round the north side (arches XXIII to LIV and the north gate), the inner rings' ragged tops on the south side (3 and 24 m, rising towards the standing wall), the buttresses' lengths (1.6 and 2.6 bays) and steps, the Stations' size, the hypogeum's rows of walls 3.6 m apart drawn 3.5 m above the ground (the terrain cannot be cut down to its floor), and the rebuilt floor as the arena's east end"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-peters-basilica",
+      "rank": 31,
+      "group": "vatican",
+      "name": "St. Peter's Basilica",
+      "category": "religious",
+      "anchor": [41.902198, 12.455338],
+      "yaw_deg": 88.4,
+      "footprint": {
+        "rect": [500.0, 252.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 360,
+          "state": "built",
+          "model": "st_peters",
+          "params": {
+            "old": {
+              "nave_m": [-154.0, -62.0],
+              "width_m": [11.8, 32.0],
+              "nave_h_m": [30.0, 38.0],
+              "aisle_h_m": [20.0, 13.0],
+              "transept_m": [-172.0, -154.0, 45.0, 26.0, 33.0],
+              "apse_m": [-172.0, 10.0, 22.0],
+              "atrium_m": [-62.0, -2.0, 28.0, 7.0, 10.0],
+              "tower_m": [-8.0, -34.0, 9.0, 42.0, 8.0]
+            },
+            "rotundas_m": [
+              [-163.0, 62.0, 15.0, 22.0, 30.0],
+              [-135.0, 92.0, 14.0, 20.0, 28.0]
+            ],
+            "obelisk_m": [-110.0, 104.0, 2.0, 25.3]
+          },
+          "caption": "Old St. Peter's, built 319–360",
+          "top_m": 42.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        },
+        {
+          "from": 1506,
+          "state": "begun",
+          "model": "st_peters",
+          "params": {
+            "old": {
+              "nave_m": [-120.0, -62.0],
+              "width_m": [11.8, 32.0],
+              "nave_h_m": [30.0, 38.0],
+              "aisle_h_m": [20.0, 13.0],
+              "atrium_m": [-62.0, -2.0, 28.0, 7.0, 10.0],
+              "tower_m": [-8.0, -34.0, 9.0, 42.0, 8.0]
+            },
+            "rotundas_m": [
+              [-163.0, 62.0, 15.0, 22.0, 30.0],
+              [-135.0, 92.0, 14.0, 20.0, 28.0]
+            ],
+            "piers": {
+              "centre_m": [-163.0, 0.0],
+              "offset_m": 28.8,
+              "side_m": 16.0,
+              "spring_m": 30.0,
+              "top_m": 45.0,
+              "choir_m": [-235.0, -200.0, 22.0, 26.0]
+            },
+            "obelisk_m": [-110.0, 104.0, 2.0, 25.3]
+          },
+          "caption": "new basilica begun 1506, the old nave still standing",
+          "top_m": 50.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        },
+        {
+          "from": 1626,
+          "state": "built",
+          "model": "st_peters",
+          "params": {
+            "body": {
+              "outline_m": [
+                [-43.5, -40.7],
+                [-43.6, -35.3],
+                [-86.4, -36.6],
+                [-86.5, -47.6],
+                [-109.2, -47.9],
+                [-109.5, -52.6],
+                [-118.4, -52.8],
+                [-120.3, -49.7],
+                [-128.9, -50.2],
+                [-130.4, -54.2],
+                [-142.2, -61.4],
+                [-150.6, -74.9],
+                [-156.3, -78.0],
+                [-163.2, -78.7],
+                [-173.5, -74.1],
+                [-181.1, -64.1],
+                [-191.5, -58.8],
+                [-195.6, -54.2],
+                [-219.4, -56.5],
+                [-220.0, -43.2],
+                [-216.7, -43.3],
+                [-217.2, -35.8],
+                [-221.9, -33.3],
+                [-228.8, -24.2],
+                [-228.1, -21.1],
+                [-239.0, -14.6],
+                [-242.5, -7.8],
+                [-243.1, -0.4],
+                [-237.0, 11.3],
+                [-228.9, 15.8],
+                [-229.1, 18.3],
+                [-221.5, 28.6],
+                [-218.7, 28.7],
+                [-216.8, 39.5],
+                [-218.3, 52.1],
+                [-197.2, 51.5],
+                [-195.8, 55.7],
+                [-181.4, 62.5],
+                [-176.9, 72.1],
+                [-167.6, 77.4],
+                [-158.0, 77.0],
+                [-152.6, 74.1],
+                [-145.8, 63.2],
+                [-140.2, 60.7],
+                [-140.7, 72.7],
+                [-135.6, 72.7],
+                [-135.3, 58.0],
+                [-130.2, 52.4],
+                [-108.3, 54.0],
+                [-101.4, 52.9],
+                [-99.5, 50.2],
+                [-84.6, 50.0],
+                [-84.2, 39.5],
+                [-50.0, 40.4],
+                [-50.4, 57.8],
+                [-45.4, 61.2],
+                [-27.7, 60.9],
+                [-25.5, -54.0],
+                [-41.6, -54.1],
+                [-41.8, -40.7]
+              ],
+              "top_m": 45.0,
+              "nave_m": [-120.0, -33.5, 16.0, 56.0]
+            },
+            "facade": {
+              "x_m": -25.5,
+              "half_m": 57.3,
+              "depth_m": 8.0,
+              "top_m": 45.5,
+              "statues_m": 5.7
+            },
+            "dome": {
+              "at_m": [-163.0, 0.0],
+              "drum_m": [30.0, 44.0, 60.0],
+              "shell_m": [
+                [29.5, 60.0],
+                [29.05, 68.68],
+                [27.72, 77.1],
+                [25.55, 85.0],
+                [22.6, 92.14],
+                [18.96, 98.3],
+                [14.75, 103.3],
+                [10.09, 106.98],
+                [6.49, 108.78]
+              ],
+              "lantern_m": [6.3, 132.0],
+              "cross_m": 136.6
+            },
+            "minor_domes_m": [
+              [-198.5, -38.9, 9.5, 45.0, 78.0],
+              [-200.6, 35.6, 9.5, 45.0, 78.0],
+              [-126.5, 36.6, 9.5, 45.0, 78.0],
+              [-124.5, -37.8, 9.5, 45.0, 78.0]
+            ],
+            "rotundas_m": [
+              [-135.0, 92.0, 14.0, 20.0, 28.0]
+            ],
+            "obelisk_m": [159.4, -0.2, 8.3, 25.3],
+            "fountains_m": [
+              [158.8, -60.0, 6.0]
+            ]
+          },
+          "caption": "consecrated 1626",
+          "top_m": 136.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        },
+        {
+          "from": 1667,
+          "state": "altered",
+          "model": "st_peters",
+          "params": {
+            "body": {
+              "outline_m": [
+                [-43.5, -40.7],
+                [-43.6, -35.3],
+                [-86.4, -36.6],
+                [-86.5, -47.6],
+                [-109.2, -47.9],
+                [-109.5, -52.6],
+                [-118.4, -52.8],
+                [-120.3, -49.7],
+                [-128.9, -50.2],
+                [-130.4, -54.2],
+                [-142.2, -61.4],
+                [-150.6, -74.9],
+                [-156.3, -78.0],
+                [-163.2, -78.7],
+                [-173.5, -74.1],
+                [-181.1, -64.1],
+                [-191.5, -58.8],
+                [-195.6, -54.2],
+                [-219.4, -56.5],
+                [-220.0, -43.2],
+                [-216.7, -43.3],
+                [-217.2, -35.8],
+                [-221.9, -33.3],
+                [-228.8, -24.2],
+                [-228.1, -21.1],
+                [-239.0, -14.6],
+                [-242.5, -7.8],
+                [-243.1, -0.4],
+                [-237.0, 11.3],
+                [-228.9, 15.8],
+                [-229.1, 18.3],
+                [-221.5, 28.6],
+                [-218.7, 28.7],
+                [-216.8, 39.5],
+                [-218.3, 52.1],
+                [-197.2, 51.5],
+                [-195.8, 55.7],
+                [-181.4, 62.5],
+                [-176.9, 72.1],
+                [-167.6, 77.4],
+                [-158.0, 77.0],
+                [-152.6, 74.1],
+                [-145.8, 63.2],
+                [-140.2, 60.7],
+                [-140.7, 72.7],
+                [-135.6, 72.7],
+                [-135.3, 58.0],
+                [-130.2, 52.4],
+                [-108.3, 54.0],
+                [-101.4, 52.9],
+                [-99.5, 50.2],
+                [-84.6, 50.0],
+                [-84.2, 39.5],
+                [-50.0, 40.4],
+                [-50.4, 57.8],
+                [-45.4, 61.2],
+                [-27.7, 60.9],
+                [-25.5, -54.0],
+                [-41.6, -54.1],
+                [-41.8, -40.7]
+              ],
+              "top_m": 45.0,
+              "nave_m": [-120.0, -33.5, 16.0, 56.0]
+            },
+            "facade": {
+              "x_m": -25.5,
+              "half_m": 57.3,
+              "depth_m": 8.0,
+              "top_m": 45.5,
+              "statues_m": 5.7
+            },
+            "dome": {
+              "at_m": [-163.0, 0.0],
+              "drum_m": [30.0, 44.0, 60.0],
+              "shell_m": [
+                [29.5, 60.0],
+                [29.05, 68.68],
+                [27.72, 77.1],
+                [25.55, 85.0],
+                [22.6, 92.14],
+                [18.96, 98.3],
+                [14.75, 103.3],
+                [10.09, 106.98],
+                [6.49, 108.78]
+              ],
+              "lantern_m": [6.3, 132.0],
+              "cross_m": 136.6
+            },
+            "minor_domes_m": [
+              [-198.5, -38.9, 9.5, 45.0, 78.0],
+              [-200.6, 35.6, 9.5, 45.0, 78.0],
+              [-126.5, 36.6, 9.5, 45.0, 78.0],
+              [-124.5, -37.8, 9.5, 45.0, 78.0]
+            ],
+            "rotundas_m": [
+              [-135.0, 92.0, 14.0, 20.0, 28.0]
+            ],
+            "colonnade": {
+              "centres_m": [
+                [159.3, -27.9],
+                [159.3, 27.9]
+              ],
+              "radii_m": [68.0, 87.0],
+              "sweep_deg": 74.0,
+              "top_m": 17.3,
+              "statues_m": 3.2,
+              "wings_m": [
+                [-25.5, -54.0, 76.0, -49.5, 10.5],
+                [-27.7, 60.9, 73.3, 49.8, 10.5]
+              ]
+            },
+            "paving_m": [159.3, 0.0, 82.0, 96.0],
+            "obelisk_m": [159.4, -0.2, 8.3, 25.3],
+            "fountains_m": [
+              [158.8, -60.0, 6.0]
+            ]
+          },
+          "caption": "consecrated 1626, colonnade 1656–1667",
+          "top_m": 136.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        },
+        {
+          "from": 1677,
+          "state": "altered",
+          "model": "st_peters",
+          "params": {
+            "body": {
+              "outline_m": [
+                [-43.5, -40.7],
+                [-43.6, -35.3],
+                [-86.4, -36.6],
+                [-86.5, -47.6],
+                [-109.2, -47.9],
+                [-109.5, -52.6],
+                [-118.4, -52.8],
+                [-120.3, -49.7],
+                [-128.9, -50.2],
+                [-130.4, -54.2],
+                [-142.2, -61.4],
+                [-150.6, -74.9],
+                [-156.3, -78.0],
+                [-163.2, -78.7],
+                [-173.5, -74.1],
+                [-181.1, -64.1],
+                [-191.5, -58.8],
+                [-195.6, -54.2],
+                [-219.4, -56.5],
+                [-220.0, -43.2],
+                [-216.7, -43.3],
+                [-217.2, -35.8],
+                [-221.9, -33.3],
+                [-228.8, -24.2],
+                [-228.1, -21.1],
+                [-239.0, -14.6],
+                [-242.5, -7.8],
+                [-243.1, -0.4],
+                [-237.0, 11.3],
+                [-228.9, 15.8],
+                [-229.1, 18.3],
+                [-221.5, 28.6],
+                [-218.7, 28.7],
+                [-216.8, 39.5],
+                [-218.3, 52.1],
+                [-197.2, 51.5],
+                [-195.8, 55.7],
+                [-181.4, 62.5],
+                [-176.9, 72.1],
+                [-167.6, 77.4],
+                [-158.0, 77.0],
+                [-152.6, 74.1],
+                [-145.8, 63.2],
+                [-140.2, 60.7],
+                [-140.7, 72.7],
+                [-135.6, 72.7],
+                [-135.3, 58.0],
+                [-130.2, 52.4],
+                [-108.3, 54.0],
+                [-101.4, 52.9],
+                [-99.5, 50.2],
+                [-84.6, 50.0],
+                [-84.2, 39.5],
+                [-50.0, 40.4],
+                [-50.4, 57.8],
+                [-45.4, 61.2],
+                [-27.7, 60.9],
+                [-25.5, -54.0],
+                [-41.6, -54.1],
+                [-41.8, -40.7]
+              ],
+              "top_m": 45.0,
+              "nave_m": [-120.0, -33.5, 16.0, 56.0]
+            },
+            "facade": {
+              "x_m": -25.5,
+              "half_m": 57.3,
+              "depth_m": 8.0,
+              "top_m": 45.5,
+              "statues_m": 5.7
+            },
+            "dome": {
+              "at_m": [-163.0, 0.0],
+              "drum_m": [30.0, 44.0, 60.0],
+              "shell_m": [
+                [29.5, 60.0],
+                [29.05, 68.68],
+                [27.72, 77.1],
+                [25.55, 85.0],
+                [22.6, 92.14],
+                [18.96, 98.3],
+                [14.75, 103.3],
+                [10.09, 106.98],
+                [6.49, 108.78]
+              ],
+              "lantern_m": [6.3, 132.0],
+              "cross_m": 136.6
+            },
+            "minor_domes_m": [
+              [-198.5, -38.9, 9.5, 45.0, 78.0],
+              [-200.6, 35.6, 9.5, 45.0, 78.0],
+              [-126.5, 36.6, 9.5, 45.0, 78.0],
+              [-124.5, -37.8, 9.5, 45.0, 78.0]
+            ],
+            "rotundas_m": [
+              [-135.0, 92.0, 14.0, 20.0, 28.0]
+            ],
+            "colonnade": {
+              "centres_m": [
+                [159.3, -27.9],
+                [159.3, 27.9]
+              ],
+              "radii_m": [68.0, 87.0],
+              "sweep_deg": 74.0,
+              "top_m": 17.3,
+              "statues_m": 3.2,
+              "wings_m": [
+                [-25.5, -54.0, 76.0, -49.5, 10.5],
+                [-27.7, 60.9, 73.3, 49.8, 10.5]
+              ]
+            },
+            "paving_m": [159.3, 0.0, 82.0, 96.0],
+            "obelisk_m": [159.4, -0.2, 8.3, 25.3],
+            "fountains_m": [
+              [158.8, -60.0, 6.0],
+              [159.4, 60.0, 6.0]
+            ]
+          },
+          "caption": "consecrated 1626, colonnade 1656–1667",
+          "top_m": 136.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "altered",
+          "model": "st_peters",
+          "params": {
+            "body": {
+              "outline_m": [
+                [-43.5, -40.7],
+                [-43.6, -35.3],
+                [-86.4, -36.6],
+                [-86.5, -47.6],
+                [-109.2, -47.9],
+                [-109.5, -52.6],
+                [-118.4, -52.8],
+                [-120.3, -49.7],
+                [-128.9, -50.2],
+                [-130.4, -54.2],
+                [-142.2, -61.4],
+                [-150.6, -74.9],
+                [-156.3, -78.0],
+                [-163.2, -78.7],
+                [-173.5, -74.1],
+                [-181.1, -64.1],
+                [-191.5, -58.8],
+                [-195.6, -54.2],
+                [-219.4, -56.5],
+                [-220.0, -43.2],
+                [-216.7, -43.3],
+                [-217.2, -35.8],
+                [-221.9, -33.3],
+                [-228.8, -24.2],
+                [-228.1, -21.1],
+                [-239.0, -14.6],
+                [-242.5, -7.8],
+                [-243.1, -0.4],
+                [-237.0, 11.3],
+                [-228.9, 15.8],
+                [-229.1, 18.3],
+                [-221.5, 28.6],
+                [-218.7, 28.7],
+                [-216.8, 39.5],
+                [-218.3, 52.1],
+                [-197.2, 51.5],
+                [-195.8, 55.7],
+                [-181.4, 62.5],
+                [-176.9, 72.1],
+                [-167.6, 77.4],
+                [-158.0, 77.0],
+                [-152.6, 74.1],
+                [-145.8, 63.2],
+                [-140.2, 60.7],
+                [-140.7, 72.7],
+                [-135.6, 72.7],
+                [-135.3, 58.0],
+                [-130.2, 52.4],
+                [-108.3, 54.0],
+                [-101.4, 52.9],
+                [-99.5, 50.2],
+                [-84.6, 50.0],
+                [-84.2, 39.5],
+                [-50.0, 40.4],
+                [-50.4, 57.8],
+                [-45.4, 61.2],
+                [-27.7, 60.9],
+                [-25.5, -54.0],
+                [-41.6, -54.1],
+                [-41.8, -40.7]
+              ],
+              "top_m": 45.0,
+              "nave_m": [-120.0, -33.5, 16.0, 56.0]
+            },
+            "facade": {
+              "x_m": -25.5,
+              "half_m": 57.3,
+              "depth_m": 8.0,
+              "top_m": 45.5,
+              "statues_m": 5.7
+            },
+            "dome": {
+              "at_m": [-163.0, 0.0],
+              "drum_m": [30.0, 44.0, 60.0],
+              "shell_m": [
+                [29.5, 60.0],
+                [29.05, 68.68],
+                [27.72, 77.1],
+                [25.55, 85.0],
+                [22.6, 92.14],
+                [18.96, 98.3],
+                [14.75, 103.3],
+                [10.09, 106.98],
+                [6.49, 108.78]
+              ],
+              "lantern_m": [6.3, 132.0],
+              "cross_m": 136.6
+            },
+            "minor_domes_m": [
+              [-198.5, -38.9, 9.5, 45.0, 78.0],
+              [-200.6, 35.6, 9.5, 45.0, 78.0],
+              [-126.5, 36.6, 9.5, 45.0, 78.0],
+              [-124.5, -37.8, 9.5, 45.0, 78.0]
+            ],
+            "colonnade": {
+              "centres_m": [
+                [159.3, -27.9],
+                [159.3, 27.9]
+              ],
+              "radii_m": [68.0, 87.0],
+              "sweep_deg": 74.0,
+              "top_m": 17.3,
+              "statues_m": 3.2,
+              "wings_m": [
+                [-25.5, -54.0, 76.0, -49.5, 10.5],
+                [-27.7, 60.9, 73.3, 49.8, 10.5]
+              ]
+            },
+            "paving_m": [159.3, 0.0, 82.0, 96.0],
+            "obelisk_m": [159.4, -0.2, 8.3, 25.3],
+            "fountains_m": [
+              [158.8, -60.0, 6.0],
+              [159.4, 60.0, 6.0]
+            ]
+          },
+          "caption": "consecrated 1626, colonnade 1656–1667",
+          "top_m": 136.6,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Peter%27s_Basilica and https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica (Constantine's basilica built about 319–360 with a nave and double aisles, a transept and apse over the tomb, an atrium and a bell tower; the new basilica begun 1506 with Bramante's crossing piers while the old nave stood until 1605–1615; Michelangelo's dome finished 1590 by della Porta, 136.57 m to the cross; Maderno's nave and façade, 114.69 m wide and 45.55 m high with 13 statues, finished 1612–1614; consecrated 1626; Bernini's colonnade 1656–1667 in four rows of 284 columns with 140 statues; the obelisk moved to the square by Fontana in 1586; Maderno's fountain 1614 and its twin 1677; the rotunda of Sant'Andrea demolished in 1776 for the sacristy, Santa Petronilla in 1544)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the basilica's outline (simplified to 1.2 m), the dome's drum (54–60 m) and cupola (60–110 m, radius about 30.7 m), lantern (to 134 m) and cross (136.5 m), the four lesser domes' drums, the façade (to 47 m), Bernini's colonnade as two arcs of segments 17–21 m high fitted to circles centred 27.9 m either side of the axis with radii 67–87 m over ±74 degrees, the Braccio di Costantino and Braccio di Carlo Magno (17 m), the obelisk (27.5 m), the two fountains 60 m either side of it and the square; the axis on a bearing of 88.4 degrees from the dome's centre through the obelisk",
+            "Builder's estimates (to cite): the attic at 45 m and the nave's lead roof to 56 m, the drum's radius (30 m, 44–60 m) and the shell's profile, the lesser domes' sizes (9.5 m, to 78 m), the façade's depth, columns and openings, the colonnade's entablature and balustrade, the paving's ellipse and rays; the old basilica's plan after Alfarano's 1590 survey (nave 23.6 m and with aisles 64 m wide, walls 30 m and 20/13 m, transept 90 m wide, apse 10 m, atrium 60 by 56 m, bell tower 9 m square and 50 m), its west end under the new crossing and its façade 37 m behind the new one; Bramante's piers 16 m square on 57.6 m centres with arches to 45 m and the new choir's walls; the rotundas' and the old obelisk's places south of the old basilica"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "machu-picchu",
+      "rank": 26,
+      "group": "machu-picchu",
+      "name": "Machu Picchu",
+      "category": "ancient",
+      "anchor": [-13.163425, -72.545021],
+      "yaw_deg": 330.0,
+      "footprint": {
+        "rect": [480.0, 270.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 2400.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "relief": {
+        "knobs_m": [
+          [340.0, -1240.0, 2999.4, 800.0],
+          [1040.0, -860.0, 2811.1, 650.0],
+          [-1980.0, -80.0, 2771.6, 650.0],
+          [1620.0, -60.0, 2662.7, 400.0],
+          [-60.0, 920.0, 2549.7, 500.0],
+          [1460.0, -400.0, 2629.5, 400.0],
+          [-20.0, -500.0, 2621.7, 400.0],
+          [140.0, -1980.0, 2885.2, 400.0],
+          [1040.0, 720.0, 2519.9, 250.0],
+          [-160.0, 240.0, 2441.2, 200.0],
+          [-1960.0, 380.0, 2747.6, 500.0],
+          [-20.0, 100.0, 2429.3, 160.0],
+          [-160.0, 440.0, 2391.2, 320.0],
+          [260.0, 1100.0, 2463.4, 250.0],
+          [-80.0, -40.0, 2428.8, 130.0],
+          [-20.0, -140.0, 2448.6, 130.0],
+          [320.0, -500.0, 2513.3, 400.0],
+          [1640.0, 280.0, 2450.6, 160.0],
+          [-180.0, 20.0, 2385.8, 60.0],
+          [140.0, 1320.0, 2336.6, 250.0],
+          [760.0, -1120.0, 2882.5, 250.0],
+          [-140.0, -140.0, 2405.8, 200.0],
+          [60.0, 220.0, 2340.2, 60.0],
+          [-460.0, 820.0, 2370.6, 320.0],
+          [180.0, -200.0, 2428.2, 60.0],
+          [1860.0, 420.0, 2446.7, 250.0],
+          [100.0, 180.0, 2330.3, 130.0],
+          [100.0, -240.0, 2480.8, 60.0],
+          [-240.0, 80.0, 2342.6, 160.0],
+          [140.0, 60.0, 2336.1, 45.0],
+          [260.0, -680.0, 2623.5, 320.0],
+          [-460.0, 1120.0, 2323.4, 250.0],
+          [980.0, 500.0, 2348.7, 130.0],
+          [20.0, 260.0, 2337.7, 45.0],
+          [40.0, -240.0, 2484.0, 80.0],
+          [240.0, -180.0, 2388.3, 80.0],
+          [160.0, 20.0, 2330.4, 45.0],
+          [-100.0, 1380.0, 2256.7, 200.0],
+          [-280.0, 720.0, 2446.3, 200.0],
+          [-40.0, -240.0, 2492.7, 30.0],
+          [-120.0, 100.0, 2420.6, 100.0],
+          [1300.0, -560.0, 2653.2, 160.0],
+          [-60.0, -260.0, 2498.6, 60.0],
+          [100.0, 1200.0, 2420.4, 200.0],
+          [60.0, 280.0, 2306.7, 160.0],
+          [200.0, -40.0, 2325.0, 45.0],
+          [-340.0, 220.0, 2308.9, 100.0],
+          [1860.0, 620.0, 2431.5, 130.0],
+          [0.0, 0.0, 2418.5, 130.0],
+          [1640.0, 180.0, 2513.7, 160.0],
+          [880.0, 580.0, 2330.8, 100.0],
+          [140.0, -220.0, 2453.8, 45.0],
+          [260.0, -100.0, 2327.9, 100.0],
+          [800.0, -1360.0, 2740.6, 130.0],
+          [920.0, 720.0, 2479.9, 160.0],
+          [-120.0, -260.0, 2471.0, 130.0],
+          [220.0, -240.0, 2423.6, 80.0],
+          [1040.0, 860.0, 2444.4, 100.0],
+          [140.0, 100.0, 2321.8, 60.0],
+          [120.0, 1060.0, 2503.1, 130.0],
+          [560.0, -620.0, 2528.2, 200.0],
+          [620.0, -1200.0, 2932.9, 200.0],
+          [1020.0, 560.0, 2407.4, 130.0],
+          [1540.0, -1120.0, 2430.3, 130.0],
+          [1600.0, 1200.0, 2366.4, 160.0],
+          [360.0, 1300.0, 2275.1, 100.0],
+          [180.0, 60.0, 2292.8, 250.0],
+          [160.0, -260.0, 2447.5, 100.0],
+          [220.0, -780.0, 2684.1, 160.0],
+          [-260.0, 1320.0, 2239.8, 160.0],
+          [-280.0, 180.0, 2361.7, 100.0],
+          [-80.0, 1280.0, 2311.1, 200.0],
+          [540.0, -700.0, 2587.2, 130.0],
+          [-20.0, -280.0, 2513.1, 45.0],
+          [-140.0, -1980.0, 2746.3, 200.0],
+          [900.0, -960.0, 2823.8, 100.0],
+          [-340.0, 880.0, 2423.2, 200.0],
+          [200.0, -1700.0, 2799.9, 130.0],
+          [-20.0, 280.0, 2350.8, 20.0],
+          [1460.0, -1080.0, 2490.2, 100.0],
+          [920.0, -340.0, 2389.2, 130.0],
+          [80.0, -300.0, 2502.3, 60.0],
+          [720.0, -1360.0, 2793.6, 100.0],
+          [-340.0, 300.0, 2307.0, 60.0],
+          [20.0, -280.0, 2510.3, 30.0],
+          [780.0, 660.0, 2273.5, 60.0],
+          [1020.0, 820.0, 2488.3, 60.0],
+          [100.0, 120.0, 2350.7, 30.0],
+          [-160.0, -20.0, 2398.6, 30.0],
+          [-80.0, -300.0, 2515.6, 80.0],
+          [-220.0, 180.0, 2410.1, 30.0],
+          [1920.0, 560.0, 2445.5, 130.0],
+          [100.0, -680.0, 2631.5, 100.0],
+          [1780.0, 240.0, 2385.8, 100.0],
+          [520.0, -760.0, 2641.7, 100.0],
+          [-200.0, -40.0, 2359.5, 60.0],
+          [860.0, -1460.0, 2607.7, 60.0],
+          [320.0, -180.0, 2337.1, 100.0],
+          [1100.0, 820.0, 2464.1, 80.0],
+          [1620.0, 120.0, 2555.9, 80.0],
+          [-260.0, 1240.0, 2281.2, 100.0],
+          [-40.0, 280.0, 2363.1, 30.0],
+          [1500.0, 1320.0, 2340.9, 200.0],
+          [-80.0, -1980.0, 2788.8, 80.0],
+          [800.0, -1480.0, 2653.4, 80.0],
+          [-80.0, 40.0, 2430.8, 80.0],
+          [-60.0, -200.0, 2461.4, 30.0],
+          [980.0, 780.0, 2509.4, 60.0],
+          [780.0, -380.0, 2373.2, 100.0],
+          [1220.0, -620.0, 2672.1, 100.0],
+          [640.0, -440.0, 2379.3, 130.0],
+          [-220.0, 780.0, 2478.5, 130.0],
+          [-240.0, 200.0, 2400.3, 60.0],
+          [-380.0, 1060.0, 2356.0, 160.0],
+          [-20.0, 300.0, 2340.3, 30.0],
+          [1580.0, -220.0, 2623.5, 130.0],
+          [300.0, -220.0, 2373.0, 60.0],
+          [-80.0, -160.0, 2444.9, 30.0],
+          [1040.0, -280.0, 2336.5, 100.0],
+          [-100.0, -120.0, 2438.5, 30.0],
+          [240.0, -820.0, 2719.9, 80.0],
+          [280.0, -260.0, 2413.5, 60.0],
+          [340.0, 1260.0, 2306.8, 100.0],
+          [40.0, -600.0, 2623.5, 80.0],
+          [40.0, -300.0, 2513.4, 45.0],
+          [920.0, -380.0, 2422.1, 80.0],
+          [700.0, -500.0, 2431.2, 80.0],
+          [-300.0, 260.0, 2341.0, 60.0],
+          [-140.0, -340.0, 2509.6, 80.0],
+          [1500.0, 1100.0, 2325.3, 100.0],
+          [80.0, 160.0, 2356.7, 30.0],
+          [260.0, -1620.0, 2817.9, 80.0],
+          [700.0, -1340.0, 2826.4, 60.0],
+          [780.0, 720.0, 2271.5, 45.0],
+          [1060.0, 600.0, 2437.6, 60.0],
+          [1640.0, -1080.0, 2372.3, 100.0],
+          [-240.0, 1200.0, 2313.3, 100.0],
+          [0.0, -300.0, 2519.1, 20.0],
+          [1080.0, 940.0, 2298.9, 45.0],
+          [520.0, -800.0, 2672.8, 80.0],
+          [-160.0, 340.0, 2409.7, 100.0],
+          [960.0, 720.0, 2508.0, 60.0],
+          [-200.0, 40.0, 2367.6, 20.0],
+          [-120.0, 180.0, 2422.1, 80.0],
+          [800.0, 620.0, 2268.3, 30.0],
+          [1760.0, 300.0, 2402.7, 100.0],
+          [800.0, -420.0, 2407.6, 80.0],
+          [1040.0, -320.0, 2364.9, 80.0],
+          [780.0, -1460.0, 2683.8, 45.0],
+          [1600.0, -160.0, 2650.0, 80.0],
+          [0.0, -320.0, 2525.7, 45.0],
+          [140.0, -300.0, 2470.6, 80.0],
+          [-60.0, 1240.0, 2339.4, 80.0],
+          [260.0, -1580.0, 2845.2, 80.0],
+          [-260.0, 260.0, 2380.4, 60.0],
+          [-220.0, -320.0, 2415.3, 60.0],
+          [-240.0, 120.0, 2367.6, 20.0],
+          [940.0, 880.0, 2317.9, 30.0],
+          [-180.0, 600.0, 2385.0, 100.0],
+          [260.0, -140.0, 2355.9, 20.0]
+        ],
+        "sources": [
+          "Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), tile S14 W073, read 2026-12-10: 160 knobs fitted greedily to the surface within 2 km of the anchor (Huayna Picchu, Machu Picchu mountain, Putucusi and the ridges between), each rising to the surface's height at its centre, radius 20-1,000 m; inside the footprint the knobs stay at least 4 m under the surface, under the model's own ground, and aim 12 m under it; the fit's ground is the surface averaged over 1-arcminute cells (about 2,230 m at the anchor). The gorge of the Urubamba under that ground cannot be cut by knobs"
+        ]
+      },
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "terraces",
+          "params": {
+            "site": "machu-picchu",
+            "seed": 26,
+            "roofs": true
+          },
+          "caption": "built about 1450",
+          "top_m": 118.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/274 and https://en.wikipedia.org/wiki/Machu_Picchu (an estate of the Inca emperor Pachacuti, built about 1450 on the saddle between Machu Picchu and Huayna Picchu, 2,430 m; abandoned about the time of the Spanish conquest, by about 1572, and overgrown; cleared of its forest by Hiram Bingham's Yale expedition in 1912)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: 107 building outlines, 179 retaining and free-standing walls and the grass areas of the site, in data/landmarks/sites/machu-picchu.json (model frame: x along a bearing of 330 degrees from 13.163425 S, 72.545021 W)",
+            "Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), tile S14 W073, read 2026-12-10: the site's ground grid (8 m) and the relief round it",
+            "Builder's estimates (to cite): houses' walls 3 m over their floors under thatched gables rising 0.75 of their width, with stone gable ends; ruined walls standing 2.4 m; the terrace walls 0.5 m over the ground above them; the forest's crowns 9 m across, the scrub on the abandoned site 6.4 m"
+          ]
+        },
+        {
+          "from": 1572,
+          "state": "ruined",
+          "model": "terraces",
+          "params": {
+            "site": "machu-picchu",
+            "seed": 26,
+            "overgrown": true
+          },
+          "caption": "abandoned by 1572, overgrown",
+          "top_m": 118.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/274 and https://en.wikipedia.org/wiki/Machu_Picchu (an estate of the Inca emperor Pachacuti, built about 1450 on the saddle between Machu Picchu and Huayna Picchu, 2,430 m; abandoned about the time of the Spanish conquest, by about 1572, and overgrown; cleared of its forest by Hiram Bingham's Yale expedition in 1912)"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "terraces",
+          "params": {
+            "site": "machu-picchu",
+            "seed": 26
+          },
+          "caption": "ruins cleared 1912",
+          "top_m": 118.0,
+          "sources": [
+            "https://whc.unesco.org/en/list/274 and https://en.wikipedia.org/wiki/Machu_Picchu (an estate of the Inca emperor Pachacuti, built about 1450 on the saddle between Machu Picchu and Huayna Picchu, 2,430 m; abandoned about the time of the Spanish conquest, by about 1572, and overgrown; cleared of its forest by Hiram Bingham's Yale expedition in 1912)"
           ]
         }
       ]

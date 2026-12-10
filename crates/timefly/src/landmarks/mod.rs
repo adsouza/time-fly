@@ -20,11 +20,14 @@
 pub mod abbey;
 pub mod arches;
 pub mod bascules;
+pub mod basilica;
 pub mod bridges;
 pub mod cantilevers;
 pub mod carvings;
 pub mod causeways;
+pub mod colosseum;
 pub mod dams;
+pub mod inca;
 pub mod khmer;
 pub mod lattice;
 pub mod locks;

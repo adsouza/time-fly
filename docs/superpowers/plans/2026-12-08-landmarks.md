@@ -7,7 +7,7 @@
 > order, and how each step is checked. Where the two disagree, the owner rulings in the scope
 > doc win and this file is corrected.
 
-**Goal:** stand all 131 ranked landmarks in the region's close-up detail at the stops where
+**Goal:** stand all 134 ranked landmarks in the region's close-up detail at the stops where
 they stood, in the stage they were in, on ground graded or cut for them, with their water
 (reservoirs, canals, moats, reclaimed land), collision, captions and a far tier visible from
 region heights.
@@ -15,7 +15,7 @@ region heights.
 **Order:** landmarks start now, in rank order, after the shared tooling. The first chosen street
 site (scope doc, "From airports to M6") is a separate track and is not blocked by this plan.
 A landmark that a later chosen site contains keeps its ID and dated stages, and the site's
-layout places it (scope doc Part 2). Canals for the period (§2.5) follow the 131 as Phase F,
+layout places it (scope doc Part 2). Canals for the period (§2.5) follow the 134 as Phase F,
 reusing the canal tooling built for ranks 4, 10 and 25. Trains (owner, 2026-12-07) come after
 this plan.
 
@@ -57,7 +57,7 @@ On main as of 2026-12-08 (`1365304`):
 
 From the scope doc, spec and project rulings:
 
-- All 131 entries and all three tiers are in scope, built in the 2026-12-07 rank order
+- All 134 entries and all three tiers are in scope, built in the 2026-12-07 rank order
   (Codex PR #213, with the owner's moves of 2026-12-08 and four additions on 2026-12-09), with scene groups built together (Aswan with Abu Simbel).
 - Recent stops are 1526, 1776, 1929, 1991 and Present. No new stops without the owner's
   explicit OK. Stages between stops keep their dates. A structure shows under construction
@@ -87,14 +87,14 @@ owner answered all three on 2026-12-08.
 
 | ID | Question | Recommended | Ruling |
 |---|---|---|---|
-| L1 | Close-up detail | Tiered by rank: ranks 1–44 detailed close up (columns, windows, carved figures, worn stone); ranks 45–131 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08); widened by the owner the same day: ranks 45–83 (through the Arc de Triomphe) and 96–103 (through Notre-Dame) are detailed too (ranks as renumbered 2026-12-09) |
-| L2 | Can the fly go inside? | Open-air spaces only: arenas, courtyards, arches, under bridges, through lattices. Roofed buildings are solid | **Add a few great interiors** (2026-12-08): open-air spaces as recommended, plus the insides of a few domed buildings such as the Pantheon, Hagia Sophia and St. Peter's, entered through doors, built after all 131 stand (Phase G) |
+| L1 | Close-up detail | Tiered by rank: ranks 1–44 detailed close up (columns, windows, carved figures, worn stone); ranks 45–134 true-size, recognisable shapes, plainer close up | Recommended option (2026-12-08); widened by the owner the same day: ranks 45–83 (through the Arc de Triomphe) and 96–103 (through Notre-Dame) are detailed too (ranks as renumbered 2026-12-09) |
+| L2 | Can the fly go inside? | Open-air spaces only: arenas, courtyards, arches, under bridges, through lattices. Roofed buildings are solid | **Add a few great interiors** (2026-12-08): open-air spaces as recommended, plus the insides of a few domed buildings such as the Pantheon, Hagia Sophia and St. Peter's, entered through doors, built after all 134 stand (Phase G) |
 | L3 | Caption wording | Name and the stage shown, for example "Great Pyramid of Khufu · built around 2560 BCE", "Parthenon · in ruins since 1687" | Recommended option (2026-12-08) |
 
 **L1 detail.** Every landmark is true size, cited, in the right stage, with collision and a far
 tier. The tiers differ only in close-up parts: a detailed landmark (ranks 1–44, 45–83 and
 96–103) gets its secondary parts (colonnades, statues, windows, cable fans, carved relief) and
-surface wear; the rest (84–95 and 104–131) get the massing and the parts that read from 200 m.
+surface wear; the rest (84–95 and 104–134) get the massing and the parts that read from 200 m.
 The owner widened the detailed set on 2026-12-08: P1 is built first, then P2 through the Arc de
 Triomphe (83), then P3 through Notre-Dame (103), each in rank order. Any landmark can be upgraded later without rework,
 because the parts come from the same kit.
@@ -114,7 +114,7 @@ style.
 Recorded here so the work doesn't stop on them. Each is reversible.
 
 - **B1. One table, many files.** `data/landmarks/landmarks.json` holds one entry per landmark
-  (131 ranks, more entries where a rank covers a group: Giza's three pyramids, Sydney's two).
+  (134 ranks, more entries where a rank covers a group: Giza's three pyramids, Sydney's two).
   Outlines and paths live in `data/landmarks/outlines/<id>.geojson` (WGS84, simplified to 1 m
   for buildings and 20 m for long lines) with `source`, `licence` and `kind`
   (surveyed or schematic) per feature. OSM-derived geometry goes in the separate ODbL asset
@@ -199,8 +199,8 @@ Rules, enforced by `landmark_table_validates`:
   ground (Bamiyan's niches are a `destroyed` stage with a `niche` model).
 - Every stage cites at least one source. Every number in `params` is either cited or derived
   in a comment from cited numbers.
-- IDs are unique and stable; ranks 1–131 are each covered exactly once (the catalog grew from
-  127 to 131 on 2026-12-09; `MAX_RANK` and the L1 lines in `table.rs` follow it).
+- IDs are unique and stable; ranks 1–134 are each covered exactly once (the catalog grew from
+  127 to 131 on 2026-12-09 and to 134 on 2026-12-10; `MAX_RANK` and the L1 lines in `table.rs` follow it).
 - A stage's footprint lies inside the entry's footprint.
 - No stage starts before 12 ka (positions stay in modern coordinates).
 
@@ -332,7 +332,7 @@ landmarks on.
 | A. Shared tooling with Giza | 1–9 | Giza (ranks 1–2) passes every stop in both directions on the Mac |
 | B. P1 (ranks 3–44) | 10–27 | The scope doc's "Recent stops to verify" table passes |
 | C. P2 (ranks 45–95) | 28–37 | All P2 scene groups pass their stop pairs |
-| D. P3 (ranks 96–131) | 38–43 | All 131 ranks in the table and drawn |
+| D. P3 (ranks 96–134) | 38–43b | All 134 ranks in the table and drawn |
 | E. Verification | 44 | Benches, captures and the owner's playtest list |
 | F. Canals for the period | 45–47 | §2.5 acceptance |
 | G. Great interiors (L2) | 48–50 | Fly in through each door, round the interior and out, at every stop in the building's life |
@@ -496,7 +496,7 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 | 36 | 85, 86, 87, 95 | Bingham, Westminster, Garzweiler (`pit`), The World |
 | 37 | 88–94 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
 
-### Phase D: P3, ranks 96–131
+### Phase D: P3, ranks 96–134
 
 | Task | Ranks | Notes |
 |---|---|---|
@@ -505,7 +505,8 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 | 40 | 109–115 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
 | 41 | 116–123 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
 | 42 | 124–130 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |
-| 43 | 131 | Channel Tunnel terminals and rail approaches; **checkpoint D** |
+| 43 | 131 | Channel Tunnel terminals and rail approaches |
+| 43b | 132, 133, 134 | Castel dell'Ovo (sea castle on its islet), Prague Castle with St. Vitus Cathedral (finished 1929), the Brandenburg Gate (1791, the Wall beside it 1961–1989), added by the owner 2026-12-10; **checkpoint D** |
 
 ### Phase E: Verification
 
