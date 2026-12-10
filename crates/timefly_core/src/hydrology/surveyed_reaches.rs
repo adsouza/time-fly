@@ -313,6 +313,39 @@ mod tests {
     }
 
     #[test]
+    fn the_min_runs_under_the_leshan_buddhas_feet() {
+        // Both course tables take the Dadu-into-the-Min reach whole, and the hybrid table's
+        // upper Min takes its reach down to the same confluence; the river's centreline runs
+        // within 60 m of the Buddha's face, along the cliff's foot, not a kilometre off as the mapped course was drawn.
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let reach = |id: &str| -> Vec<(f64, f64)> {
+            shipped()
+                .iter()
+                .find(|r| r.id == id)
+                .expect(id)
+                .points
+                .iter()
+                .map(|&[a, b]| (a, b))
+                .collect()
+        };
+        let (lower, upper) = (reach("leshan"), reach("leshan-upper-min"));
+        let taking = |json: &str, r: &[(f64, f64)]| {
+            parse_today_rivers(json)
+                .expect("the table parses")
+                .iter()
+                .filter(|c| c.points.windows(r.len()).any(|w| w == r))
+                .count()
+        };
+        let baseline = include_str!("../../../../data/hydrology/rivers_today.json");
+        assert_eq!(taking(today_rivers_json(), &lower), 1);
+        assert_eq!(taking(baseline, &lower), 1);
+        assert_eq!(taking(today_rivers_json(), &upper), 1);
+        assert!(lower.contains(upper.last().unwrap()));
+        let (_, _, d) = locate(&lower, (29.5447, 103.769328));
+        assert!(d < 60.0, "{d} m");
+    }
+
+    #[test]
     fn a_course_through_the_box_takes_the_reach_and_keeps_the_rest() {
         // A straight course south to north, 2 km west of the reach.
         let mut course = vec![(47.8, 2.08), (48.05, 2.08), (48.15, 2.08), (48.4, 2.08)];

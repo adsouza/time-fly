@@ -273,6 +273,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "temple_field" => super::pagan::temple_field(params, lod),
         "kofun" => super::kofun::kofun(params, lod),
         "formal_garden" => super::baroque::formal_garden(params, lod),
+        "cliff_buddha" => super::buddha::cliff_buddha(params, lod),
         "summit_statue" => super::redeemer::summit_statue(params, lod),
         "surveyed_parts" => super::domes::surveyed_parts(params, lod),
         _ => None,

@@ -28738,6 +28738,88 @@
           ]
         }
       ]
+    },
+    {
+      "id": "leshan-giant-buddha",
+      "rank": 43,
+      "group": "leshan-giant-buddha",
+      "name": "Leshan Giant Buddha",
+      "category": "statue",
+      "anchor": [29.5447, 103.769328],
+      "yaw_deg": 154.0,
+      "footprint": {
+        "rect": [600.0, 680.0],
+        "clear_m": [60.0, 60.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 713,
+          "state": "begun",
+          "model": "cliff_buddha",
+          "params": {
+            "site": "lingyun",
+            "carved": 0.35
+          },
+          "caption": "carved from the head down, 713–803",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leshan_Giant_Buddha (a seated Maitreya 71 m tall carved from the Cretaceous red sandstone of a cliff where the Min, Dadu and Qingyi rivers meet, facing Mount Emei with the rivers below its feet; built 712/713–803; head 14.7 m tall and 10 m wide, shoulders 24–28 m, fingers 8.3 m, insteps 8.5 m; a thirteen-storey wooden pavilion over it, destroyed in the wars at the end of the Yuan dynasty; repairs from March 2002)",
+            "Copernicus GLO-30 DEM (ESA): Lingyun Hill's slopes and the cliff's line along the Min, the hill's crest drawn to the head's height where the radar smooths the drop",
+            "Builder's estimates: the figure's place along the cliff (where the DEM's cliff faces the confluence), its proportions from published photographs, the niche's width and depth, the pavilion's size, 1368 for its loss, and the stone's darkening before the repairs"
+          ]
+        },
+        {
+          "from": 803,
+          "state": "built",
+          "model": "cliff_buddha",
+          "params": {
+            "site": "lingyun",
+            "carved": 1.0,
+            "pavilion": true
+          },
+          "caption": "finished in 803 under a thirteen-storey pavilion",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leshan_Giant_Buddha (a seated Maitreya 71 m tall carved from the Cretaceous red sandstone of a cliff where the Min, Dadu and Qingyi rivers meet, facing Mount Emei with the rivers below its feet; built 712/713–803; head 14.7 m tall and 10 m wide, shoulders 24–28 m, fingers 8.3 m, insteps 8.5 m; a thirteen-storey wooden pavilion over it, destroyed in the wars at the end of the Yuan dynasty; repairs from March 2002)",
+            "Copernicus GLO-30 DEM (ESA): Lingyun Hill's slopes and the cliff's line along the Min, the hill's crest drawn to the head's height where the radar smooths the drop",
+            "Builder's estimates: the figure's place along the cliff (where the DEM's cliff faces the confluence), its proportions from published photographs, the niche's width and depth, the pavilion's size, 1368 for its loss, and the stone's darkening before the repairs"
+          ]
+        },
+        {
+          "from": 1368,
+          "state": "altered",
+          "model": "cliff_buddha",
+          "params": {
+            "site": "lingyun",
+            "carved": 1.0,
+            "weathered": true
+          },
+          "caption": "its pavilion lost at the end of the Yuan",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leshan_Giant_Buddha (a seated Maitreya 71 m tall carved from the Cretaceous red sandstone of a cliff where the Min, Dadu and Qingyi rivers meet, facing Mount Emei with the rivers below its feet; built 712/713–803; head 14.7 m tall and 10 m wide, shoulders 24–28 m, fingers 8.3 m, insteps 8.5 m; a thirteen-storey wooden pavilion over it, destroyed in the wars at the end of the Yuan dynasty; repairs from March 2002)",
+            "Builder's estimates: the figure's place along the cliff (where the DEM's cliff faces the confluence), its proportions from published photographs, the niche's width and depth, the pavilion's size, 1368 for its loss, and the stone's darkening before the repairs"
+          ]
+        },
+        {
+          "from": 2002,
+          "state": "restored",
+          "model": "cliff_buddha",
+          "params": {
+            "site": "lingyun",
+            "carved": 1.0
+          },
+          "caption": "repaired from 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Leshan_Giant_Buddha (a seated Maitreya 71 m tall carved from the Cretaceous red sandstone of a cliff where the Min, Dadu and Qingyi rivers meet, facing Mount Emei with the rivers below its feet; built 712/713–803; head 14.7 m tall and 10 m wide, shoulders 24–28 m, fingers 8.3 m, insteps 8.5 m; a thirteen-storey wooden pavilion over it, destroyed in the wars at the end of the Yuan dynasty; repairs from March 2002)",
+            "Builder's estimates: the figure's place along the cliff (where the DEM's cliff faces the confluence), its proportions from published photographs, the niche's width and depth, the pavilion's size, 1368 for its loss, and the stone's darkening before the repairs"
+          ]
+        }
+      ]
     }
   ]
 }
