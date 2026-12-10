@@ -868,8 +868,8 @@ city walls (the Second Ring Road and the Qianmen, Chongwenmen and Xuanwumen stre
 and 1957). The core matches each section to its wall by box and year built, so the White City's
 sections inside the Earth Town's box keep their own dates.
 
-The 77,240-byte output (1,021 sections) had SHA-256
-`c98b5811a4e441ac70728a38f37841d6e7f5eab34c35a16b3c12ba4261774a52`. The core lays a traced wall from its year on (until its `until`) and its city's wall
+The 77,208-byte output (1,021 sections) had SHA-256
+`9da839ddbd3c1eac29093642927ed71ca8b47bba0dcdb72a2a5190d6582ce504`. The core lays a traced wall from its year on (until its `until`) and its city's wall
 by rule (`settlement::walls`) gives way to it; Paris and London, whose walls left no ring road
 on their line, keep the rule wall until they came down.
 
