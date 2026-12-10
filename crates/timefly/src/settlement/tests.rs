@@ -377,6 +377,35 @@ fn a_new_era_clears_the_old_buildings() {
     );
 }
 
+/// The plant tiles that the same settlement tiles reach share one reservation field, built once,
+/// until one of those tiles changes (checkpoint B: building it for every plant tile stalled
+/// Paris in 1929 for 372 ms).
+#[test]
+fn plant_tiles_reached_by_the_same_settlement_tiles_share_their_field() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    let rect = |x: f64| timefly_core::vegetation::lattice::TileRect {
+        min_m: [x, 0.0],
+        size_m: 16.0,
+    };
+    let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+    let a = tiles.field_for(rect(0.0), &grid).flatten();
+    let b = tiles.field_for(rect(16.0), &grid).flatten();
+    let (Some(a), Some(b)) = (a, b) else {
+        panic!("Mohenjo-daro's tiles carry sites");
+    };
+    assert!(Arc::ptr_eq(&a, &b), "built once");
+    tiles.forget_fields_reading(SettlementTileKey { ix: 0, iz: 0 });
+    let c = tiles.field_for(rect(0.0), &grid).flatten().unwrap();
+    assert!(
+        !Arc::ptr_eq(&a, &c),
+        "built again once a tile it reads changes"
+    );
+    assert_eq!(a.buildings().len(), c.buildings().len(), "the same field");
+}
+
 /// Plants keep off only the settlements of their own grid: while the settlements are placed
 /// from another grid (after a date jump they wait for the new one), a plant tile waits rather
 /// than being placed with no reservation (the Fiji render's trees stood among the houses).

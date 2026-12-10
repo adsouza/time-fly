@@ -294,6 +294,7 @@ pub(super) fn install_settlement_tiles(
             Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites),
             None => SettlementField::default(),
         };
+        tiles.forget_fields_reading(key);
         tiles.shown.insert(
             key,
             ShownTile {
