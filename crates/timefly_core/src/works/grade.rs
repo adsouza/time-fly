@@ -17,7 +17,7 @@ use bevy_math::DVec2;
 
 /// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
 /// smaller than a texel.
-const MAX_GRADED_STEP_M: f64 = 320.0;
+pub const MAX_GRADED_STEP_M: f64 = 320.0;
 /// The fewest texels a pad spans on its shorter side to be graded into the grid; smaller pads
 /// are the analytic ground features' (D4).
 pub const GRID_PAD_TEXELS: f64 = 2.0;

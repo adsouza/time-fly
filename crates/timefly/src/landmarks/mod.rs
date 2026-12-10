@@ -60,6 +60,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
+use timefly_core::works::MAX_GRADED_STEP_M;
 
 use crate::application::flight::FlyState;
 use crate::scatter::ScatterAnchor;
@@ -117,26 +118,48 @@ struct Scene {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
 }
 
-/// The lowest drawn ground (m) under `p`'s footprint: its centre, corners and edge midpoints.
+/// The lowest drawn ground (m) under `p`'s footprint, less [`EMBED_M`]: its centre, corners
+/// and edge midpoints; on a pad graded into the grid, a 5 × 5 lattice over the footprint set in
+/// a texel from its edges. The grid's texels (hundreds of metres) blend the flattened pad into
+/// its shoulder within a texel of the edge, so the edge's ground drew up to about 1.2 m under the
+/// pad's flat middle and the landmark seated there buried every level surface laid on it
+/// (Sigiriya's moats and pools, 2026-12-10 probe).
 pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
     let (a, w) = (p.half.x, p.half.y);
-    [
-        (0.0, 0.0),
-        (a, w),
-        (a, -w),
-        (-a, w),
-        (-a, -w),
-        (a, 0.0),
-        (-a, 0.0),
-        (0.0, w),
-        (0.0, -w),
-    ]
-    .into_iter()
-    .map(|(u, v)| {
-        let q = p.point(u, v);
-        f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
-    })
-    .fold(f64::INFINITY, f64::min)
+    let step = grid.inner.size_m / f64::from(grid.inner.res() - 1);
+    let graded = step <= MAX_GRADED_STEP_M
+        && timefly_core::works::Pad::of(p).is_some_and(|pad| pad.grid_graded(step));
+    let points: Vec<(f64, f64)> = if graded {
+        let (ia, iw) = ((a - step).max(0.0), (w - step).max(0.0));
+        (0..5)
+            .flat_map(|i| (0..5).map(move |j| (i, j)))
+            .map(|(i, j)| {
+                (
+                    ia * (f64::from(i) / 2.0 - 1.0),
+                    iw * (f64::from(j) / 2.0 - 1.0),
+                )
+            })
+            .collect()
+    } else {
+        vec![
+            (0.0, 0.0),
+            (a, w),
+            (a, -w),
+            (-a, w),
+            (-a, -w),
+            (a, 0.0),
+            (-a, 0.0),
+            (0.0, w),
+            (0.0, -w),
+        ]
+    };
+    points
+        .into_iter()
+        .map(|(u, v)| {
+            let q = p.point(u, v);
+            f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
+        })
+        .fold(f64::INFINITY, f64::min)
         - EMBED_M
 }
 
