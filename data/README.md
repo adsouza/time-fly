@@ -452,9 +452,11 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
 over HTTPS, plus about 7 more for the five reclamation boxes and 10 for the IJsselmeer's). The
-1,070,803-byte output had SHA-256
-`8d01d54bd0e668586d1be4c1cfdd1c46229fd00980779781118e4dfa6f88c0c5` (2026-12-09, with the
-IJsselmeer's box; the other sixteen are unchanged).
+1,082,005-byte output had SHA-256
+`7707474e2efb80d2d25fcad804a7d224c23c92c5740f601b396d464ccad686bb` (2026-12-10, with Boston's box
+reaching south to 42.25 over Dorchester Bay and the Neponset, and Marina Bay's east to 103.99 and
+north to 1.34 along the East Coast, so their shores no longer fall within the box's blend over
+the coast mask's 1.85 km rows; the other fifteen are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
 
