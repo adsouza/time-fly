@@ -821,10 +821,25 @@ mod harbour_tests {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
         };
         for (place, lat, lon, made) in [
-            ("Raffles Quay, beyond Telok Ayer Street", 1.2810, 103.8500, 1890.0),
-            ("Marina Boulevard, beyond Shenton Way", 1.2770, 103.8520, 1985.0),
+            (
+                "Raffles Quay, beyond Telok Ayer Street",
+                1.2810,
+                103.8500,
+                1890.0,
+            ),
+            (
+                "Marina Boulevard, beyond Shenton Way",
+                1.2770,
+                103.8520,
+                1985.0,
+            ),
             ("Marina South", 1.2800, 103.8650, 1985.0),
-            ("Nicoll Highway, beyond Beach Road", 1.2980, 103.8620, 1965.0),
+            (
+                "Nicoll Highway, beyond Beach Road",
+                1.2980,
+                103.8620,
+                1965.0,
+            ),
             ("Marine Parade", 1.3010, 103.9050, 1975.0),
         ] {
             assert!(water(lat, lon, made - 1.0), "{place} before {made}");
