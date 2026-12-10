@@ -41,12 +41,19 @@ import tempfile
 import time
 import urllib.request
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import rasterio
 import rasterio.windows
 import zstandard
 from scipy import ndimage
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+
+from timefly_bake.log import configure, traced
 
 REACH_M = 25_000.0
 FINE_M = 100.0
@@ -62,16 +69,19 @@ PIXEL_DEG = 3.0 / 3600.0
 BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A"
 
 
+@traced
 def tile_url(epoch, r, c):
     name = f"GHS_BUILT_S_E{epoch}_GLOBE_R2023A_4326_3ss"
     return f"{BASE}/{name}/V1-0/tiles/{name}_V1_0_R{r}_C{c}.zip"
 
 
+@traced
 def tile_of(lat, lon):
     """The (row, column) of the 10-degree tile holding (lat, lon); rows count down from 89.1 N."""
     return int((89.0996 - lat) // 10) + 1, int((lon + 180.0079) // 10) + 1
 
 
+@traced
 def cell_m_for(hectares):
     """`timefly_core::settlement::footprint::cell_m_for`."""
     return FINE_M * max(
@@ -136,6 +146,7 @@ class City:
         return lat, lon
 
 
+@traced
 def finish(city, others):
     """The city's game cells: (cell_m, half, cells) or None if it has too little built."""
     if city.sums is None:
@@ -203,11 +214,13 @@ def finish(city, others):
     return cell_m, half, cells
 
 
+@traced
 def recorded(c):
     years = [y for y, p in c["pop"] if p > 0]
     return bool(years) and max(years) >= RECORDED_FROM
 
 
+@traced
 def main(cities_path, epoch, out_path, cache=None):
     epoch = int(epoch)
     cities = [
@@ -283,4 +296,5 @@ def main(cities_path, epoch, out_path, cache=None):
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:])
