@@ -28446,6 +28446,165 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hagia-sophia",
+      "rank": 42,
+      "group": "hagia-sophia",
+      "name": "Hagia Sophia",
+      "category": "religious",
+      "anchor": [41.008416, 28.979998],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [175.7, 160.4]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 537,
+          "state": "built",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 537
+          },
+          "caption": "Justinian's church, 537",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs",
+            "Builder's estimates: which minaret stands from which date, the walls' colour before 1847"
+          ]
+        },
+        {
+          "from": 562,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 562
+          },
+          "caption": "the dome rebuilt higher after its fall in 558",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs"
+          ]
+        },
+        {
+          "from": 1453,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1453
+          },
+          "caption": "a mosque from 1453",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)"
+          ]
+        },
+        {
+          "from": 1481,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1481
+          },
+          "caption": "its first minarets, by about 1500",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs",
+            "Builder's estimates: which minaret stands from which date, the walls' colour before 1847"
+          ]
+        },
+        {
+          "from": 1577,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1577
+          },
+          "caption": "Sinan's western minarets and Selim II's tomb, 1577",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs"
+          ]
+        },
+        {
+          "from": 1594,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1594
+          },
+          "caption": "Murad III's tomb, 1594",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs"
+          ]
+        },
+        {
+          "from": 1608,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1608
+          },
+          "caption": "Mehmed III's tomb, 1608",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the building's 3D parts (walls, drum, dome to 56 m, half-domes, buttresses, the four minarets to 72 m) and the tombs"
+          ]
+        },
+        {
+          "from": 1847,
+          "state": "restored",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1847
+          },
+          "caption": "restored by the Fossati brothers, 1847–1849",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)",
+            "Builder's estimates: which minaret stands from which date, the walls' colour before 1847"
+          ]
+        },
+        {
+          "from": 1935,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 1935
+          },
+          "caption": "a museum from 1935",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)"
+          ]
+        },
+        {
+          "from": 2020,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "hagia-sophia",
+            "year": 2020
+          },
+          "caption": "a mosque again from 2020",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hagia_Sophia (82 × 73 m, 55.6 m inside after the dome was rebuilt 6.25 m higher in 562; minarets before 1481 and under Bayezid II, Sinan's two western minarets 1576–1577; the tombs of Selim II 1576–1577, Murad III 1594 and Mehmed III 1608; the Fossati restoration 1847–1849 with stucco tinted yellow and red; a museum from 1935, a mosque again from 2020)"
+          ]
+        }
+      ]
     }
   ]
 }
