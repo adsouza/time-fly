@@ -111,3 +111,111 @@ fn bad_parameters_make_no_model() {
     p.remove("year");
     assert!(surveyed_parts(&p, Lod::Full).is_none());
 }
+
+fn st_pauls(from: i32) -> Map<String, Value> {
+    shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "st-pauls-cathedral")
+        .expect("the entry")
+        .stages
+        .iter()
+        .find(|s| s.from == from)
+        .expect("that stage")
+        .params
+        .clone()
+}
+
+#[test]
+fn st_pauls_builds_inside_its_footprint() {
+    let e = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "st-pauls-cathedral")
+        .unwrap();
+    let [l, w] = e.footprint.rect;
+    for s in &e.stages {
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let m = surveyed_parts(&s.params, lod).unwrap_or_else(|| panic!("{}", s.from));
+            assert!(
+                m.triangles()
+                    .flatten()
+                    .all(|p| f64::from(p.x.abs()) <= l / 2.0 && f64::from(p.z.abs()) <= w / 2.0),
+                "{} leaves its footprint",
+                s.from
+            );
+            assert!(m.triangles().count() < 30_000, "{}", s.from);
+        }
+    }
+}
+
+#[test]
+fn old_st_pauls_spire_falls_in_1561_and_wrens_dome_rises_in_1708() {
+    let top_at = |from| top(&surveyed_parts(&st_pauls(from), Lod::Full).unwrap());
+    // The Gothic spire to 149 m, the tower alone after the fire of 1561.
+    assert!((top_at(1314) - 149.0).abs() < 0.01, "{}", top_at(1314));
+    assert!((top_at(1561) - 62.0).abs() < 0.01, "{}", top_at(1561));
+    // The burnt shell, Wren's walls rising, then the cross on the lantern at 111 m.
+    assert!(top_at(1666) < 50.0);
+    assert!(top_at(1675) < 50.0, "{}", top_at(1675));
+    assert!((top_at(1708) - 111.0).abs() < 0.01, "{}", top_at(1708));
+}
+
+#[test]
+fn gable_roofs_rise_to_their_ridge_over_the_long_sides() {
+    let site = Site::named("st-pauls").unwrap();
+    let nave = site
+        .parts
+        .iter()
+        .find(|p| p.roof == Roof::Gable && p.stands(1400) && p.outline_m[0][0] < -50.0)
+        .expect("the old nave");
+    let mut m = Model::default();
+    part(&mut m, nave, STONE, Lod::Full);
+    let o = nave.outline();
+    let (long, short) = if o[0].distance(o[1]) >= o[1].distance(o[2]) {
+        ((o[0], o[1]), (o[1], o[2]))
+    } else {
+        ((o[1], o[2]), (o[0], o[1]))
+    };
+    assert!(long.0.distance(long.1) > short.0.distance(short.1));
+    // The ridge's ends stand at the top over the short sides' midpoints; every other point of
+    // the roof stays at the eaves.
+    assert!((top(&m) - nave.top_m).abs() < 0.01);
+    let mids = [
+        (o[0] + o[3]) / 2.0,
+        (o[1] + o[2]) / 2.0,
+        (o[0] + o[1]) / 2.0,
+        (o[2] + o[3]) / 2.0,
+    ];
+    let ends = if long == (o[0], o[1]) {
+        &mids[..2]
+    } else {
+        &mids[2..]
+    };
+    for p in m
+        .triangles()
+        .flatten()
+        .filter(|p| p.y > nave.top_m - nave.roof_m + 0.01)
+    {
+        assert!((p.y - nave.top_m).abs() < 0.01, "{p}");
+        assert!(
+            ends.iter().any(|e| e.distance(Vec2::new(p.x, p.z)) < 0.01),
+            "{p}"
+        );
+    }
+}
+
+#[test]
+fn st_pauls_stone_darkens_with_the_smoke_and_is_cleaned() {
+    let walls = |from| {
+        let m = surveyed_parts(&st_pauls(from), Lod::Mid).unwrap();
+        m.meshes()
+            .iter()
+            .map(|(c, _)| *c)
+            .filter(|c| ![LEAD, STONE, BRICK].contains(c))
+            .collect::<Vec<_>>()
+    };
+    let lum = |cs: Vec<[u8; 3]>| cs.iter().map(|c| u32::from(c[0])).max().unwrap();
+    assert!(lum(walls(1800)) < lum(walls(1708)));
+    assert!(lum(walls(1964)) > lum(walls(1800)));
+}
