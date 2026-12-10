@@ -4010,3 +4010,40 @@ fn a_chola_town_rings_its_temple_with_car_streets() {
             .all(|b| b.form != super::layout::FORM_STEPPED)
     );
 }
+
+#[test]
+fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
+    use super::architecture::{Design, regional_layout};
+    use super::fabric::{DISTRICT_CELLS, District, Surface};
+    let district = |temple: [f32; 2]| District {
+        mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
+        core: 200,
+        cell_m: super::footprint::CELL_M as f32,
+        turn: 0.0,
+        per_ha: super::footprint::density_per_ha(Style::TempleTown) as f32,
+        main: Surface::Earth,
+        lanes: Surface::Earth,
+        temple: Some(temple),
+    };
+    let mut site = a_site(Tier::Town, 5, 0, false);
+    site.style = Style::TempleTown;
+    site.centre = geo_to_render(latlon_to_geo(10.78, 79.13));
+    let age = YearsBp::of_year(1200);
+    // The district that holds the temple: its vimana, then its gopuram.
+    site.origin = SiteOrigin::Fabric(district([40.0, -60.0]));
+    let r = regional_layout(&site, age);
+    assert_eq!(Design::from_form(r.buildings[0].form), Some(Design::Vimana));
+    assert_eq!(
+        Design::from_form(r.buildings[1].form),
+        Some(Design::Gopuram)
+    );
+    // A district out in the rings: houses only.
+    site.origin = SiteOrigin::Fabric(district([900.0, -60.0]));
+    let r = regional_layout(&site, age);
+    assert!(r.buildings.len() > 100);
+    assert!(
+        r.buildings
+            .iter()
+            .all(|b| Design::from_form(b.form).is_none()),
+    );
+}

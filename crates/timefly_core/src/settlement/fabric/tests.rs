@@ -50,6 +50,7 @@ fn full(style: Style) -> District {
         per_ha: density_per_ha(style) as f32,
         main: Surface::Cobbles,
         lanes: Surface::Earth,
+        temple: None,
     }
 }
 
@@ -298,5 +299,210 @@ fn a_part_built_district_boxes_only_its_built_blocks() {
     for m in &l.masses {
         let [x, z] = m.footprint.centre;
         assert!(x < -100.0 && z < -100.0, "{x} {z}");
+    }
+}
+
+/// A temple town's city, 30 × 30 cells (3 km) all built, its great temple at `temple` in its
+/// frame: each district with its temple, laid out, its houses carried back to the city's frame.
+fn ringed_city(temple: [f64; 2]) -> Vec<(District, Layout, [f64; 2])> {
+    let fp = footprint(Style::TempleTown, 30, |_, _| 200);
+    districts(&fp)
+        .into_iter()
+        .map(|(ab, d)| {
+            let d = District {
+                temple: Some(temple_from(&fp, ab, temple)),
+                ..d
+            };
+            let l = layout(d, &site(Style::TempleTown, d, 9));
+            let (x, z) = fp.frame.dir_to_local(district_centre(&fp, ab)).unwrap();
+            (d, l, [x, z])
+        })
+        .collect()
+}
+
+#[test]
+fn a_temple_citys_houses_ring_its_temple() {
+    use super::temple_town::{
+        AXIAL_STREET_M, CAR_STREET_M, CITY_COURT_HALF_M, CITY_SANCTUM_HALF_M, city_band,
+    };
+    let temple = [130.0, -220.0];
+    let city = ringed_city(temple);
+    // One district holds the temple: its sanctum first, at the temple, its gateway second, on
+    // the east axis inside the court.
+    let holders: Vec<_> = city.iter().filter(|(d, ..)| d.holds_temple()).collect();
+    assert_eq!(holders.len(), 1);
+    let (_, l, at) = holders[0];
+    let rel = |b: &Building| {
+        [
+            b.footprint.centre[0] + at[0] - temple[0],
+            b.footprint.centre[1] + at[1] - temple[1],
+        ]
+    };
+    let sanctum = &l.buildings[0];
+    assert_eq!(sanctum.form, FORM_STEPPED);
+    assert_eq!(sanctum.footprint.half, [CITY_SANCTUM_HALF_M; 2]);
+    let [sx, sz] = rel(sanctum);
+    assert!(sx.abs() < 0.01 && sz.abs() < 0.01, "{sx} {sz}");
+    let [gx, gz] = rel(&l.buildings[1]);
+    assert!(
+        gx > 90.0 && gx < CITY_COURT_HALF_M && gz.abs() < 0.01,
+        "{gx} {gz}"
+    );
+    // Every other district raises no landmark.
+    for (d, l, _) in &city {
+        if !d.holds_temple() {
+            assert!(l.buildings.iter().all(|b| b.material != MATERIAL_MONUMENT));
+        }
+    }
+    // The houses, in the temple's axes.
+    let mut houses: Vec<Building> = Vec::new();
+    for (_, l, at) in &city {
+        for b in l
+            .buildings
+            .iter()
+            .filter(|b| b.material != MATERIAL_MONUMENT)
+        {
+            let mut b = *b;
+            b.footprint.centre = [
+                b.footprint.centre[0] + at[0] - temple[0],
+                b.footprint.centre[1] + at[1] - temple[1],
+            ];
+            houses.push(b);
+        }
+    }
+    assert!(houses.len() > 2000, "{}", houses.len());
+    let mut bands = std::collections::BTreeSet::new();
+    for b in &houses {
+        let corners = b.footprint.corners();
+        // None in the court or on its first car street.
+        let ring = |c: &[f64; 2]| c[0].abs().max(c[1].abs());
+        assert!(
+            corners
+                .iter()
+                .all(|c| ring(c) > CITY_COURT_HALF_M + CAR_STREET_M - 0.01),
+            "{b:?}"
+        );
+        // None across an axial street.
+        for axis in 0..2 {
+            assert!(
+                corners
+                    .iter()
+                    .all(|c| c[axis].abs() >= AXIAL_STREET_M / 2.0 - 0.01),
+                "{b:?}"
+            );
+        }
+        // Each in one band, square to the compass.
+        let r = ring(&b.footprint.centre);
+        let k = (0..100)
+            .find(|&k| {
+                let [a, o] = city_band(k);
+                a - 0.01 <= r && r <= o + 0.01
+            })
+            .unwrap_or_else(|| panic!("{b:?} in no band at {r}"));
+        bands.insert(k);
+        let turn = b.footprint.yaw.rem_euclid(std::f64::consts::FRAC_PI_2);
+        assert!(
+            turn < 1e-9 || std::f64::consts::FRAC_PI_2 - turn < 1e-9,
+            "{b:?}"
+        );
+    }
+    assert!(bands.len() >= 10, "{bands:?}");
+    // No two houses overlap, across the districts' edges too (by a grid of 50 m buckets).
+    let mut grid: std::collections::HashMap<(i64, i64), Vec<usize>> = Default::default();
+    for (i, b) in houses.iter().enumerate() {
+        let [x, z] = b.footprint.centre;
+        grid.entry(((x / 50.0).floor() as i64, (z / 50.0).floor() as i64))
+            .or_default()
+            .push(i);
+    }
+    let corners_in = |p: &OrientedRect, q: &OrientedRect| {
+        p.corners().iter().any(|c| q.contains(c[0], c[1], -0.05))
+    };
+    for (i, a) in houses.iter().enumerate() {
+        let [x, z] = a.footprint.centre;
+        let (gx, gz) = ((x / 50.0).floor() as i64, (z / 50.0).floor() as i64);
+        for dx in -1..=1 {
+            for dz in -1..=1 {
+                for &j in grid.get(&(gx + dx, gz + dz)).into_iter().flatten() {
+                    if j <= i {
+                        continue;
+                    }
+                    let (pa, pb) = (&a.footprint, &houses[j].footprint);
+                    assert!(!corners_in(pa, pb) && !corners_in(pb, pa), "{pa:?} {pb:?}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_ringed_citys_districts_keep_their_people_and_box_their_blocks() {
+    for (d, l, _) in ringed_city([0.0, 0.0]) {
+        let houses: Vec<&Building> = l
+            .buildings
+            .iter()
+            .filter(|b| b.material != MATERIAL_MONUMENT)
+            .collect();
+        let wanted = d.houses_wanted(Style::TempleTown);
+        assert!(
+            houses.len() as f64 <= 1.06 * wanted + 2.0,
+            "{} {wanted}",
+            houses.len()
+        );
+        // A district wholly in the rings fills to about its people's need.
+        if !d.holds_temple() {
+            assert!(
+                houses.len() as f64 >= 0.5 * wanted,
+                "{} {wanted}",
+                houses.len()
+            );
+        }
+        for b in houses {
+            assert!(
+                l.masses.iter().any(|m| b
+                    .footprint
+                    .corners()
+                    .iter()
+                    .all(|c| m.footprint.contains(c[0], c[1], 0.01))),
+                "{b:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_ringed_city_turned_to_its_district_turns_its_rings() {
+    let fp = footprint(Style::TempleTown, 10, |_, _| 200);
+    let (ab, d) = districts(&fp)[0];
+    let flat = District {
+        temple: Some(temple_from(&fp, ab, [0.0, 0.0])),
+        ..d
+    };
+    let turned = District { turn: 0.3, ..flat };
+    let a = layout(flat, &site(Style::TempleTown, flat, 4));
+    let b = layout(turned, &site(Style::TempleTown, turned, 4));
+    assert_eq!(a.buildings.len(), b.buildings.len());
+    let (s, c) = f64::from(0.3f32).sin_cos();
+    for (p, q) in a.buildings.iter().zip(&b.buildings) {
+        let [u, v] = p.footprint.centre;
+        let [x, z] = q.footprint.centre;
+        assert!((x - (u * c + v * s)).abs() < 1e-6 && (z - (-u * s + v * c)).abs() < 1e-6);
+        assert!((q.footprint.yaw - p.footprint.yaw - 0.3).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn the_ringed_cities_are_recorded_and_their_temples_near_them() {
+    use super::temple_town::CITY_TEMPLES;
+    let cities = crate::settlement::recorded::shipped_cities();
+    for (name, [lat, lon]) in CITY_TEMPLES {
+        let city = cities
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap_or_else(|| panic!("{name} is not a recorded city"));
+        // Within 3 km of its recorded point (Kumbakonam's lies 2.2 km east of the old town).
+        let km_lat = (lat - city.lat_deg) * 111.0;
+        let km_lon = (lon - city.lon_deg) * 111.0 * lat.to_radians().cos();
+        assert!(km_lat.hypot(km_lon) < 3.0, "{name}: {km_lat} {km_lon}");
     }
 }

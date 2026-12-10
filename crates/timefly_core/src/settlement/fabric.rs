@@ -22,6 +22,11 @@
 //!   under the district's houses near the camera ([`crate::settlement::SettlementField::paved`]).
 //! - **Landmarks**: a parish church in about one medieval district in three, in its middle
 //!   block's yard.
+//! - **Temple cities**: a temple town whose car streets ring its great temple (Madurai,
+//!   Thanjavur, Kanchipuram, Kumbakonam: [`temple_town::CITY_TEMPLES`]) lays its houses in the
+//!   rings instead ([`rings`]): blocks of row houses back to back between car streets that
+//!   follow the temple court's walls out to the city's edge, cut by the four axial streets
+//!   and by cross lanes, the temple and its gateway in the district that holds it.
 //!
 //! Like every layout it reads no ground: the shell seats each house, and the water fit leaves
 //! out those in drawn water, never the whole district. Lattice sites already keep
@@ -29,12 +34,13 @@
 
 use super::footprint::{CELL_M, CityFootprint, density_per_ha, region_footprints};
 use super::layout::{
-    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FormId, Layout, MATERIAL_BAKED_BRICK,
-    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
 };
 use super::sites::seed_unit_at;
+use super::temple_town;
 use super::{Setting, Site, SiteInputs, SiteOrigin, Style, Tier};
-use crate::geo::{RenderDir, render_to_geo};
+use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::noise::hash3;
 use crate::spatial::TileRect;
@@ -80,6 +86,10 @@ pub struct District {
     /// Its streets' surfaces ([`surfaces`]): the main streets' and the lanes'.
     pub main: Surface,
     pub lanes: Surface,
+    /// Where its city's car streets ring a great temple ([`temple_town::CITY_TEMPLES`]), the
+    /// temple's point east and south of the district's centre (m, in the city's axes): its
+    /// houses then stand in the rings ([`rings`]), not in blocks.
+    pub temple: Option<[f32; 2]>,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -166,6 +176,14 @@ impl District {
             ((u + half) / c).floor() as i64,
             ((v + half) / c).floor() as i64,
         )
+    }
+
+    /// Whether its city's great temple stands in it (its rings' centre, on the half-open
+    /// square of its ground).
+    pub fn holds_temple(&self) -> bool {
+        let half = self.side_m() / 2.0;
+        self.temple
+            .is_some_and(|t| t.iter().all(|&c| (-half..half).contains(&f64::from(c))))
     }
 
     /// How many houses its people need: its built area at the city's density, denser toward
@@ -322,7 +340,8 @@ pub fn grain(style: Style) -> Grain {
             ..base
         },
         // A temple town's districts: long blocks of row houses back to back between car
-        // streets, square to the compass ([`super::temple_town`]).
+        // streets, square to the compass; in rings round the temple where the city's car
+        // streets ring one ([`rings`]).
         Style::TempleTown => Grain {
             block_m: [120.0, 34.0],
             street_m: 9.0,
@@ -382,6 +401,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
     let age = inputs.age();
     let mut out = Vec::new();
     for fp in fps.iter() {
+        let temple = temple_of(fp);
         for (ab, district) in districts(fp) {
             let centre = district_centre(fp, ab);
             let Some((x, z)) = basis.dir_to_local(centre) else {
@@ -398,6 +418,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 turn,
                 main,
                 lanes,
+                temple: temple.map(|t| temple_from(fp, ab, t)),
                 ..district
             };
             let family =
@@ -458,6 +479,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     per_ha: density_per_ha(fp.style) as f32,
                     main: Surface::Earth,
                     lanes: Surface::Earth,
+                    temple: None,
                 },
             ));
         }
@@ -467,9 +489,34 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
 
 /// District `ab`'s centre.
 pub fn district_centre(fp: &CityFootprint, ab: [i32; 2]) -> RenderDir {
+    let [x, z] = district_local(fp, ab);
+    fp.frame.local_to_dir(x, z)
+}
+
+/// District `ab`'s centre in its city's frame (m, east and south of the city's point).
+fn district_local(fp: &CityFootprint, ab: [i32; 2]) -> [f64; 2] {
     let n = f64::from(DISTRICT_CELLS);
     let at = |k: i32| (f64::from(k) * n + n / 2.0 - f64::from(fp.half)) * fp.cell_m;
-    fp.frame.local_to_dir(at(ab[0]), at(ab[1]))
+    [at(ab[0]), at(ab[1])]
+}
+
+/// The point of `fp`'s great temple in its frame, where it is a temple town whose car streets
+/// ring one ([`temple_town::city_temple`]).
+pub fn temple_of(fp: &CityFootprint) -> Option<[f64; 2]> {
+    if fp.style != Style::TempleTown {
+        return None;
+    }
+    let [lat, lon] = temple_town::city_temple(&fp.name)?;
+    let (x, z) = fp
+        .frame
+        .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))?;
+    Some([x, z])
+}
+
+/// The temple at `temple` in `fp`'s frame, from district `ab`'s centre ([`District::temple`]).
+pub fn temple_from(fp: &CityFootprint, ab: [i32; 2], temple: [f64; 2]) -> [f32; 2] {
+    let [x, z] = district_local(fp, ab);
+    [(temple[0] - x) as f32, (temple[1] - z) as f32]
 }
 
 /// The turn from the tangent frame at `centre` to `fp`'s frame (see [`District::turn`]).
@@ -483,6 +530,9 @@ fn turn_at(fp: &CityFootprint, centre: RenderDir) -> Option<f32> {
 
 /// The layout of a district `site` (module docs), in its own tangent frame.
 pub fn layout(d: District, site: &Site) -> Layout {
+    if let Some(t) = d.temple {
+        return rings(d, site, t);
+    }
     let g = grain(site.style);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = f64::from(d.turn);
@@ -591,8 +641,132 @@ pub fn layout(d: District, site: &Site) -> Layout {
             }
         }
     }
-    // As many houses as the people need: the rest are gardens and waste ground, chosen by the
-    // seed (the church always stands).
+    finish(d, site, houses, block_of, &blocks)
+}
+
+/// The layout of a district of a city whose car streets ring its great temple, `temple` east and
+/// south of the district's centre ([`temple_town`]): the temple and its east gateway where it
+/// stands in the district, first, so [`super::architecture::regional_layout`] makes them its
+/// vimana and gopuram; then the rings' blocks of row houses back to back between the car
+/// streets, each house kept by the district whose ground holds its centre, so the city's
+/// districts share the rings without a gap or a house twice.
+pub fn rings(d: District, site: &Site, temple: [f32; 2]) -> Layout {
+    let g = grain(site.style);
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = f64::from(d.turn);
+    let (s, c) = turn.sin_cos();
+    let to_site = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    let [tu, tv] = temple.map(f64::from);
+    let half = d.side_m() / 2.0;
+    let mut houses: Vec<Building> = Vec::new();
+    let mut block_of: Vec<Option<usize>> = Vec::new();
+    let mut blocks: Vec<OrientedRect> = Vec::new();
+    if d.holds_temple() {
+        let [gl, gd] = temple_town::CITY_GATE_HALF_M;
+        for (at, half, height) in [
+            ([tu, tv], [temple_town::CITY_SANCTUM_HALF_M; 2], 14.0),
+            (
+                [tu + temple_town::CITY_COURT_HALF_M - gd, tv],
+                [gd, gl],
+                10.0,
+            ),
+        ] {
+            houses.push(Building {
+                footprint: OrientedRect {
+                    centre: to_site(at[0], at[1]),
+                    half,
+                    yaw: turn,
+                },
+                height_m: height,
+                form: FORM_STEPPED,
+                material: MATERIAL_MONUMENT,
+            });
+            block_of.push(None);
+        }
+    }
+    // The district's ground from the temple: its nearest and farthest reach along the larger
+    // axis, which picks the rings that cross it.
+    let lo = [-half - tu, -half - tv];
+    let hi = [half - tu, half - tv];
+    let reach = |a: f64, b: f64| {
+        if a <= 0.0 && 0.0 <= b {
+            0.0
+        } else {
+            a.abs().min(b.abs())
+        }
+    };
+    let near = reach(lo[0], hi[0]).max(reach(lo[1], hi[1]));
+    let far = lo.iter().chain(&hi).map(|x| x.abs()).fold(0.0, f64::max);
+    let rise = if g.rises {
+        1.0 + CORE_RISE * f32::from(d.core) / 255.0
+    } else {
+        1.0
+    };
+    for (k, block) in temple_town::city_ring_blocks(near, far)
+        .into_iter()
+        .enumerate()
+    {
+        let (bl, bh) = block.bounds();
+        if bh[0] < lo[0] || bl[0] >= hi[0] || bh[1] < lo[1] || bl[1] >= hi[1] {
+            continue;
+        }
+        let yaw = if block.north_south {
+            std::f64::consts::FRAC_PI_2
+        } else {
+            0.0
+        };
+        let (bs, bc) = yaw.sin_cos();
+        let centre = [block.centre[0] + tu, block.centre[1] + tv];
+        let this_block = blocks.len();
+        let mut any = false;
+        for (n, slot) in rows(block.size, g.house_m).into_iter().enumerate() {
+            let [u, v] = [
+                centre[0] + slot.centre[0] * bc + slot.centre[1] * bs,
+                centre[1] - slot.centre[0] * bs + slot.centre[1] * bc,
+            ];
+            if !d.built_at(u, v) {
+                continue;
+            }
+            let h = k as u64 * 4096 + n as u64;
+            let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
+            let [hlo, hhi] = g.height_m;
+            let height = (hlo + (hhi - hlo) * unit(STREAM_HEIGHT, h) as f32) * rise;
+            houses.push(Building {
+                footprint: OrientedRect {
+                    centre: to_site(u, v),
+                    half: [slot.half[0] * width, slot.half[1]],
+                    yaw: turn + yaw + slot.yaw,
+                },
+                height_m: height,
+                form: g.form,
+                material: g.material,
+            });
+            block_of.push(Some(this_block));
+            any = true;
+        }
+        if any {
+            blocks.push(OrientedRect {
+                centre: to_site(centre[0], centre[1]),
+                half: [0.0, 0.0],
+                yaw: turn + yaw,
+            });
+        }
+    }
+    finish(d, site, houses, block_of, &blocks)
+}
+
+/// A district's layout from its houses, each one's block (`None` for a landmark) and the
+/// blocks: as many houses as the people need, the rest gardens and waste ground chosen by the
+/// seed (landmarks always stand), and the blocks' boxes.
+fn finish(
+    d: District,
+    site: &Site,
+    mut houses: Vec<Building>,
+    mut block_of: Vec<Option<usize>>,
+    blocks: &[OrientedRect],
+) -> Layout {
+    let g = grain(site.style);
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let wanted = d.houses_wanted(site.style);
     let total = houses.len() as f64;
     if total > wanted {
@@ -613,7 +787,7 @@ pub fn layout(d: District, site: &Site) -> Layout {
             kept[i - 1]
         });
     }
-    let masses = masses(&houses, &block_of, &blocks, g.form, g.material);
+    let masses = masses(&houses, &block_of, blocks, g.form, g.material);
     Layout {
         buildings: houses,
         masses,

@@ -312,7 +312,13 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
                 | Design::Romanesque
                 | Design::RoundChurch
         );
-    let town = site.tier >= Tier::MarketTown || sanctuary;
+    // A district of a city ringed round its great temple raises no temple of its own: the
+    // district that holds the great temple raises it ([`super::fabric::rings`]).
+    let ringed_elsewhere = matches!(
+        site.origin,
+        super::SiteOrigin::Fabric(d) if d.temple.is_some() && !d.holds_temple()
+    );
+    let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere;
     let mut civic = [Some(t.civic), t.companion].into_iter().flatten();
     for b in &mut out.buildings {
         if matches!(b.form, FORM_SPHERE | FORM_MOUND | FORM_PALISADE) {

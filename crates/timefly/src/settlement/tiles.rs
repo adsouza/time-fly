@@ -41,7 +41,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
 use timefly_core::settlement::city;
-use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE};
+use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
@@ -171,6 +171,13 @@ impl Band {
             Band::CityBlock => (CITY_NEAR_RANGE_M, BUILDING_BLOCK_RANGE_M),
         }
     }
+}
+
+/// Whether a city district's building is one of its landmarks (a parish church, a ringed
+/// city's temple and gateway: [`timefly_core::settlement::fabric`]), which no block box stands
+/// in for, rather than a house.
+pub fn city_landmark(b: &Building) -> bool {
+    b.material == MATERIAL_MONUMENT
 }
 
 /// A terrace's least height (m) above the highest ground under its house: the Tairona's
@@ -520,14 +527,18 @@ impl TileJob {
             Stage::Seat(mut seat) => {
                 let (site, laid) = &self.sites[seat.index];
                 let family = source.kits.family(site.kit);
-                // The houses, then a city district's block boxes.
+                // The houses, then a city district's block boxes. A district's landmark (its
+                // parish church, a ringed city's temple) has no box of its own, so it draws as
+                // any building does, out to the block range, not only as near as the houses.
                 let houses = laid.buildings.len();
                 let count = houses + laid.masses.len();
                 let city = matches!(site.origin, SiteOrigin::Fabric(_));
                 let end = (seat.next + BUILDINGS_PER_STEP).min(count);
                 for (b, band) in (seat.next..end)
                     .map(|i| match i.checked_sub(houses) {
-                        None if city => (&laid.buildings[i], Band::CityHouse),
+                        None if city && !city_landmark(&laid.buildings[i]) => {
+                            (&laid.buildings[i], Band::CityHouse)
+                        }
                         None => (&laid.buildings[i], Band::Any),
                         Some(j) => (&laid.masses[j], Band::CityBlock),
                     })
