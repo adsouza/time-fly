@@ -96,6 +96,11 @@ struct Dam {
     #[serde(default)]
     powerhouse_m: Option<[f32; 2]>,
     sections: Vec<Section>,
+    /// The drawn ground's height at the footprint's two ends, which the shell adds to every
+    /// fixed landmark's params. The dam stands on its own footing, so it goes unused, but
+    /// refusing it would leave the dam undrawn in the game.
+    #[serde(default, rename = "approach_end_m")]
+    _approach_end_m: Option<[f32; 2]>,
 }
 
 impl Dam {
@@ -325,6 +330,9 @@ struct Lift {
     chamber_at_m: f32,
     #[serde(default)]
     upper_head_m: Option<[f32; 2]>,
+    /// Added by the shell on fixed ground, as for the dam; unused here.
+    #[serde(default, rename = "approach_end_m")]
+    _approach_end_m: Option<[f32; 2]>,
 }
 
 /// A ship lift: see the module's notes.
