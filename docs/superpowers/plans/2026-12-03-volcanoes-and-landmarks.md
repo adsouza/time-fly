@@ -420,7 +420,7 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 77 | Brasília, Brazil | Landscapes and city plans | Monumental Axis and surrounding planned street pattern. |
 | 78 | Fort Bourtange, Netherlands | Landscapes and city plans | distinguish the historic fort from its reconstruction. |
 | 79 | Arecibo Observatory, Puerto Rico | Bridges and engineering | intact dish and platform in 1991, post-collapse site at Present. |
-| 80 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol and Washington Monument. |
+| 80 | National Mall, Washington, D.C. | Religious and monumental architecture | include the Capitol, the Washington Monument and the Lincoln Memorial at the Mall's west end (built 1914–1922) *(to cite)*. *(owner, 2026-12-10)* |
 | 81 | Kansai International Airport, Japan | Canals, dams and reclaimed land | reuse the Airports milestone’s island geometry and fill any missing reclamation stages. |
 | 82 | Mir mine, Russia | Landscapes and city plans | — |
 | 83 | Arc de Triomphe and radial avenues, Paris | Religious and monumental architecture | — |
