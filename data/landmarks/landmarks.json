@@ -13418,6 +13418,4330 @@
           ]
         }
       ]
+    },
+    {
+      "id": "teotihuacan-sun",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Teotihuacán",
+      "category": "ancient",
+      "anchor": [19.692419, -98.843586],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [236, 250]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [16.25, 13, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "temple_m": [10.0, 4.0]
+              }
+            ]
+          },
+          "caption": "built around 200 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "https://revistas.inah.gob.mx/index.php/arqueologia/article/download/18327/19713/39517 (Pirámide del Sol: 66 m high, 224 m base, four bodies; excavated, consolidated and partly rebuilt by Leopoldo Batres 1905–1907)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [12.25, 11, 0, 2],
+                  [4.0, 3, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 1905,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-18.5, -116.0, 18.5, -97.0],
+                "bodies": [
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 1],
+                  [4, 2, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-112.0, -107.0, 112.0, 117.0],
+                "bodies": [
+                  [16.25, 24, 0, 4],
+                  [16.25, 24, 0, 4],
+                  [16.25, 21, 0, 3],
+                  [12.25, 11, 0, 2],
+                  [4.0, 3, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1905–1907",
+          "sources": [
+            "https://revistas.inah.gob.mx/index.php/arqueologia/article/download/18327/19713/39517 (Pirámide del Sol: 66 m high, 224 m base, four bodies; excavated, consolidated and partly rebuilt by Leopoldo Batres 1905–1907)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "precinct": {
+        "anchor": [19.690143, -98.845163],
+        "rect": [2270.0, 600.0],
+        "yaw_deg": 14.5,
+        "sources": [
+          "Schematic: the rectangle round the Teotihuacán entries (the Ciudadela to the south, the Plaza of the Moon to the north, the avenue's west platforms, the Sun's east side) with about 30 m of margin; the archaeological zone's open ground"
+        ]
+      }
+    },
+    {
+      "id": "teotihuacan-moon",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Pyramid of the Moon",
+      "category": "ancient",
+      "anchor": [19.698787, -98.844164],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [331, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "built about 100–400 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Moon (about 147 m east–west by 130 m north–south, 43 m high; seven buildings, the fourth by about 250 CE, the last about 400 CE, with talud-tablero and an adosada platform)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [10.5, -25.0, 45.5, 25.0],
+                "bodies": [
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5],
+                  [5, 1.5, 2, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [33.5, -73.0, 163.5, 73.0],
+                "bodies": [
+                  [14, 13, 0, 3],
+                  [12, 12, 0, 3],
+                  [10, 11, 0, 2],
+                  [7, 8, 0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 14.0,
+                    "first": 1
+                  }
+                ]
+              },
+              {
+                "rect_m": [-149.0, 60.5, -114.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-144.5, -86.0, -102.5, -66.0],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.0, 65.0, -70.0, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-104.0, -86.0, -67.0, -69.5],
+                "bodies": [
+                  [7.5, 1.0, 3.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-68.5, 63.5, -36.5, 86.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-63.5, -86.0, -31.5, -64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.0, 23.5, 2.0, 64.5],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-31.0, -65.0, 4.0, -25.0],
+                "bodies": [
+                  [4.12, 1.2, 1.65, 1.0],
+                  [3.38, 1.0, 1.35, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-98.0, -13.0, -77.0, 9.0],
+                "bodies": [
+                  [2.5, 1.0, 1.0, 0]
+                ]
+              },
+              {
+                "rect_m": [-23.5, -10.5, -5.5, 8.5],
+                "bodies": [
+                  [2.0, 1.0, 0.8, 0]
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-165.5, -62.0, 23.5, 62.0]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-162.0, -24.0],
+                "to_m": [-162.0, 12.0],
+                "thick_m": 3.0,
+                "bottom_m": -2.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-ciudadela",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Ciudadela and the Feathered Serpent Pyramid",
+      "category": "ancient",
+      "anchor": [19.682048, -98.846721],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [415, 408]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "built about 150–250 CE",
+          "sources": [
+            "https://www.metmuseum.org/en/essays/teotihuacan-ciudadela (Ciudadela about 150–250 CE: four platforms about 400 m a side, 15 temples on them, the Feathered Serpent Pyramid's talud-tablero with projecting heads; the Adosada buried its west façade about a century later)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "the Adosada built over its front about 350",
+          "sources": [
+            "https://www.metmuseum.org/en/essays/teotihuacan-ciudadela (Ciudadela about 150–250 CE: four platforms about 400 m a side, 15 temples on them, the Feathered Serpent Pyramid's talud-tablero with projecting heads; the Adosada buried its west façade about a century later)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1917,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-204.5, -201.0, -150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [150.5, -201.0, 204.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-150.5, -201.0, 150.5, -163.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 50.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-150.5, 139.0, 150.5, 201.0],
+                "bodies": [
+                  [7, 2, 2.5, 0]
+                ]
+              },
+              {
+                "rect_m": [-188.5, 13.0, -166.5, 35.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -35.0, -166.5, -13.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -83.0, -166.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-188.5, -139.0, -166.5, -117.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, 15.0, 191.5, 37.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -33.0, 191.5, -11.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -83.0, 191.5, -61.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [169.5, -137.0, 191.5, -115.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-64.5, 158.0, -42.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-15.5, 158.0, 6.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [32.5, 158.0, 54.5, 180.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-89.5, -197.0, -67.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-33.5, -197.0, -11.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [24.5, -197.0, 46.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [80.5, -197.0, 102.5, -175.0],
+                "base_m": 7.0,
+                "bodies": [
+                  [3.5, 1.5, 1.5, 0.8],
+                  [3.0, 1.2, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-34.5, 26.0, 32.5, 94.0],
+                "bodies": [
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5],
+                  [3.3, 1.2, 1.8, 1.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18.0
+                  }
+                ],
+                "heads_m": 3.2
+              },
+              {
+                "rect_m": [-24.5, -11.0, 26.5, 28.0],
+                "bodies": [
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2],
+                  [4, 1.2, 1.8, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 16.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-150.5, -163.0, 150.5, 139.0]
+              }
+            ]
+          },
+          "caption": "dug out 1917–1922",
+          "sources": [
+            "Gamio, M. (1922) La población del Valle de Teotihuacán, Secretaría de Agricultura y Fomento, Mexico (the Ciudadela and the Temple of Quetzalcóatl excavated 1917–1922)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-north",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.695757, -98.845183],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [371, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-165.0, 29.5, -140.0, 41.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-152.0, -24.0, -131.0, -3.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-126.0, 29.0, -101.0, 42.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-109.5, -22.5, -89.5, -2.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-87.5, 29.5, -57.5, 55.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-55.0, -21.0, -32.0, -2.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-43.5, 31.0, -19.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [-32.5, -19.5, -14.5, -7.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, -21.5, 5.5, -1.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.5, 31.5, 71.5, 49.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [70.5, -16.0, 110.5, -3.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [71.5, 33.0, 145.5, 64.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [110.5, -25.0, 166.5, -2.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [144.5, 36.5, 162.5, 64.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [147.5, -111.0, 163.5, -92.0],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [156.0, 73.0, 184.5, 104.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [161.5, 40.5, 184.5, 70.5],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.5, -61.0, 184.5, -8.0],
+                "bodies": [
+                  [6.3, 1.0, 2.52, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-185.5, -4.5, 185.5, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-182.0, -6.5],
+                "to_m": [-182.0, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -5.4,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-sun",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.692864, -98.845972],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [290, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-144.0, 32.0, -123.5, 55.0],
+                "bodies": [
+                  [3.74, 1.2, 1.5, 1.0],
+                  [3.06, 1.0, 1.22, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [-115.0, 54.0, -89.0, 83.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-91.5, 106.0, -56.5, 121.5],
+                "bodies": [
+                  [5.2, 1.0, 2.08, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-78.0, 34.0, -34.0, 55.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-88.5, -41.0, -3.5, -14.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-44.5, 72.0, -21.5, 113.0],
+                "bodies": [
+                  [4.24, 1.2, 1.7, 1.0],
+                  [3.46, 1.0, 1.38, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9.2
+                  }
+                ]
+              },
+              {
+                "rect_m": [10.5, 68.0, 31.5, 91.0],
+                "bodies": [
+                  [3.85, 1.2, 1.54, 1.0],
+                  [3.15, 1.0, 1.26, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [64.0, 73.5, 86.0, 103.5],
+                "bodies": [
+                  [4.02, 1.2, 1.61, 1.0],
+                  [3.28, 1.0, 1.31, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [35.0, -47.5, 139.0, -9.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, 36.5, 144.0, 114.5],
+                "bodies": [
+                  [3.0, 1.0, 1.2, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-145.0, -4.5, 145.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-141.5, -6.5],
+                "to_m": [-141.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.8,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-columns",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.690894, -98.84651],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [160, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 27.5, -64.0, 45.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-79.0, -39.5, -50.0, -23.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.5, 29.0, 0.5, 46.0],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [50.5, 30.5, 65.5, 48.5],
+                "bodies": [
+                  [5.0, 1.0, 2.0, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -6.2,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-west-plaza",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.689493, -98.846892],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [160, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-79.0, 32.5, -61.5, 52.5],
+                "bodies": [
+                  [5.8, 1.0, 2.32, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-50.0, -8.5, -30.0, 7.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-46.0, -44.0, -30.0, -31.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [-20.0, 31.0, 0.0, 54.0],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-14.0, -44.0, -2.0, -31.0],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 4.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [37.0, 27.5, 49.0, 39.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 4.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -4.5, 80.0, 31.5]
+              }
+            ],
+            "walls": [
+              {
+                "from_m": [-76.5, -6.5],
+                "to_m": [-76.5, 33.5],
+                "thick_m": 3.0,
+                "bottom_m": -7.1,
+                "top_m": 1.5
+              }
+            ]
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
+    },
+    {
+      "id": "teotihuacan-avenue-south",
+      "rank": 30,
+      "group": "teotihuacan",
+      "name": "Avenue of the Dead",
+      "category": "ancient",
+      "anchor": [19.686582, -98.847686],
+      "yaw_deg": 14.5,
+      "footprint": {
+        "rect": [505, 245]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 250,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "laid out about 200–250 CE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun (first stage around 200 CE near its present size; the second added the summit altar, about 75 m in all; lime plaster painted with murals)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        },
+        {
+          "from": 550,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "in ruins since about 550",
+          "sources": [
+            "Millon, R. (1988) 'The Last Years of Teotihuacan Dominance', in The Collapse of Ancient States and Civilizations, University of Arizona Press (the ceremonial centre burned about 550 CE)"
+          ]
+        },
+        {
+          "from": 1962,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-33.5, -102.5, -19.5, -84.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [26.0, 31.5, 47.0, 51.5],
+                "bodies": [
+                  [6.7, 1.0, 2.68, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.4
+                  }
+                ]
+              },
+              {
+                "rect_m": [53.5, 29.5, 73.5, 47.5],
+                "bodies": [
+                  [6.0, 1.0, 2.4, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [81.5, 25.0, 113.5, 56.0],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [91.0, -9.5, 108.0, 2.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [122.0, 30.0, 141.0, 47.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [124.0, -48.5, 143.0, -36.5],
+                "bodies": [
+                  [4.0, 1.0, 1.6, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 7.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [165.0, -63.0, 182.0, -46.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              },
+              {
+                "rect_m": [179.5, -42.5, 193.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [194.0, -115.0, 209.0, -102.0],
+                "bodies": [
+                  [4.3, 1.0, 1.72, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [187.0, -102.5, 216.0, -66.5],
+                "bodies": [
+                  [4.4, 1.2, 1.76, 1.0],
+                  [3.6, 1.0, 1.44, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [204.5, -42.5, 218.5, -28.5],
+                "bodies": [
+                  [4.7, 1.0, 1.88, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 5.6
+                  }
+                ]
+              },
+              {
+                "rect_m": [200.5, 39.5, 236.5, 55.5],
+                "bodies": [
+                  [5.3, 1.0, 2.12, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [217.0, -62.0, 234.0, -45.0],
+                "bodies": [
+                  [5.7, 1.0, 2.28, 0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.8
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-252.5, -4.5, 252.5, 31.5]
+              }
+            ],
+            "walls": []
+          },
+          "caption": "dug out and rebuilt 1962–1964",
+          "sources": [
+            "https://www.hmdb.org/m.asp?m=105675 (INAH: Ignacio Bernal and Jorge Acosta's Teotihuacán Project, 1962–1964, explored the Plaza of the Moon and the north of the Avenue of the Dead)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints and the Pyramid of the Sun's 3D parts (tiers to 16.25, 32.5, 48.75, 61 and 65 m)",
+            "Schematic heights: the flanking platforms' footprints are mapped but not their heights, taken as a third of their shorter side (2.5–8 m)"
+          ]
+        }
+      ],
+      "part_of": "teotihuacan-sun"
     }
   ]
 }

@@ -33,6 +33,7 @@ pub mod inca;
 pub mod khmer;
 pub mod lattice;
 pub mod locks;
+pub mod mesoamerica;
 pub mod moai;
 pub mod models;
 pub mod mughal;
