@@ -1,5 +1,5 @@
 use super::*;
-use timefly_core::landmarks::table::{Entry, shipped};
+use timefly_core::landmarks::table::{Entry, GroundKind, shipped};
 
 fn entry(id: &str) -> &'static Entry {
     shipped()
@@ -73,6 +73,11 @@ fn closer_tiers_draw_the_gates_outlets_and_penstocks() {
 #[test]
 fn the_ship_lift_stands_to_its_towers_by_the_dam() {
     let e = entry("three-gorges-ship-lift");
+    // Its pit is cut down to the river below the dam, not left buried in the hillside the
+    // game draws there (about 140 m).
+    assert_eq!(e.ground.kind, GroundKind::Pad);
+    assert!(e.ground.height_m.is_some_and(|h| (60.0..70.0).contains(&h)));
+    assert!(e.ground.shoulder_m > 0.0);
     let s = &e.stages[0];
     for lod in [Lod::Full, Lod::Far] {
         let m = ship_lift(&s.params, lod).unwrap();
