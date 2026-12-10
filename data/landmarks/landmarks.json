@@ -26193,6 +26193,2168 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chichen-itza",
+      "rank": 40,
+      "group": "chichen-itza",
+      "name": "Chichén Itzá",
+      "category": "ancient",
+      "anchor": [20.682993, -88.568309],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [390.0, 550.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1000,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-39.2, -60.1, 14.8, -4.9],
+                "bodies": [
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 0.35, 0.9, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [6.06, 1.5],
+                "yaw_deg": 3.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [38.75, 91.4, 76.85, 131.6],
+                "bodies": [
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ],
+                "temple_m": [5.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [96.6, 71.6, 142.6, 105.6],
+                "bodies": [
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [46.65, -252.35, 141.95, -240.45],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [41.4, -215.75, 138.0, -203.05],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [46.73, -213.96, 66.73, -201.96],
+                "bodies": [
+                  [0.6, 0.2, 0.3, 0.6]
+                ],
+                "base_m": 8.0,
+                "temple_m": [5.5, 1.0],
+                "yaw_deg": -2.5,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [150.0, -239.0, 169.0, -209.0],
+                "bodies": [
+                  [3.0, 0.3, 1.2, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [8.7, -247.95, 19.7, -212.25],
+                "bodies": [
+                  [2.0, 0.3, 0.8, 0.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 1.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [73.0, -165.0, 129.0, -138.0],
+                "bodies": [
+                  [1.9, 0.1, 1.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [67.0, -146.0, 79.0, -133.0],
+                "bodies": [
+                  [2.3, 0.1, 1.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 3.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, -48.0, 115.0, -28.0],
+                "bodies": [
+                  [3.5, 0.2, 2.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-165.6, 170.9, -141.6, 260.9],
+                "bodies": [
+                  [1.6, 0.2, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ],
+                "yaw_deg": -16.6
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-163.6, 173.9, -143.6, 257.9],
+                "spacing_m": 4.0,
+                "height_m": 4.0,
+                "base_m": 1.6,
+                "yaw_deg": -16.6
+              },
+              {
+                "rect_m": [32.0, 71.0, 82.0, 90.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-75.0, 53.0, 30.0, 67.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-90.0, 75.0, -76.0, 205.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-80.0, -193.0, 145.0, 43.0]
+              },
+              {
+                "rect_m": [-90.0, 70.0, 85.0, 263.0]
+              },
+              {
+                "rect_m": [42.0, -238.0, 146.0, -218.0]
+              }
+            ]
+          },
+          "caption": "at its height, about 900–1050",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-39.2, -60.1, 14.8, -4.9],
+                "bodies": [
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 0.35, 0.9, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [6.06, 1.5],
+                "yaw_deg": 3.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [38.75, 91.4, 76.85, 131.6],
+                "bodies": [
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ],
+                "temple_m": [5.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [96.6, 71.6, 142.6, 105.6],
+                "bodies": [
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [46.65, -252.35, 141.95, -240.45],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [41.4, -215.75, 138.0, -203.05],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [46.73, -213.96, 66.73, -201.96],
+                "bodies": [
+                  [0.6, 0.2, 0.3, 0.6]
+                ],
+                "base_m": 8.0,
+                "temple_m": [5.5, 1.0],
+                "yaw_deg": -2.5,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [150.0, -239.0, 169.0, -209.0],
+                "bodies": [
+                  [3.0, 0.3, 1.2, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [8.7, -247.95, 19.7, -212.25],
+                "bodies": [
+                  [2.0, 0.3, 0.8, 0.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 1.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [73.0, -165.0, 129.0, -138.0],
+                "bodies": [
+                  [1.9, 0.1, 1.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [67.0, -146.0, 79.0, -133.0],
+                "bodies": [
+                  [2.3, 0.1, 1.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 3.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, -48.0, 115.0, -28.0],
+                "bodies": [
+                  [3.5, 0.2, 2.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-165.6, 170.9, -141.6, 260.9],
+                "bodies": [
+                  [1.6, 0.2, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ],
+                "yaw_deg": -16.6
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-163.6, 173.9, -143.6, 257.9],
+                "spacing_m": 4.0,
+                "height_m": 4.0,
+                "base_m": 1.6,
+                "yaw_deg": -16.6
+              },
+              {
+                "rect_m": [32.0, 71.0, 82.0, 90.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-75.0, 53.0, 30.0, 67.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-90.0, 75.0, -76.0, 205.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ]
+          },
+          "caption": "abandoned to the forest after about 1100",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 1928,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-39.2, -60.1, 14.8, -4.9],
+                "bodies": [
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 0.35, 0.9, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [6.06, 1.5],
+                "yaw_deg": 3.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [38.75, 91.4, 76.85, 131.6],
+                "bodies": [
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ],
+                "temple_m": [5.0, 2.0],
+                "temple_survives": true,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [96.6, 71.6, 142.6, 105.6],
+                "bodies": [
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [46.65, -252.35, 141.95, -240.45],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [41.4, -215.75, 138.0, -203.05],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [46.73, -213.96, 66.73, -201.96],
+                "bodies": [
+                  [0.6, 0.2, 0.3, 0.6]
+                ],
+                "base_m": 8.0,
+                "temple_m": [5.5, 1.0],
+                "yaw_deg": -2.5,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [150.0, -239.0, 169.0, -209.0],
+                "bodies": [
+                  [3.0, 0.3, 1.2, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [8.7, -247.95, 19.7, -212.25],
+                "bodies": [
+                  [2.0, 0.3, 0.8, 0.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 1.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [73.0, -165.0, 129.0, -138.0],
+                "bodies": [
+                  [1.9, 0.1, 1.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [67.0, -146.0, 79.0, -133.0],
+                "bodies": [
+                  [2.3, 0.1, 1.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 3.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, -48.0, 115.0, -28.0],
+                "bodies": [
+                  [3.5, 0.2, 2.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-165.6, 170.9, -141.6, 260.9],
+                "bodies": [
+                  [1.6, 0.2, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ],
+                "yaw_deg": -16.6
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-163.6, 173.9, -143.6, 257.9],
+                "spacing_m": 4.0,
+                "height_m": 4.0,
+                "base_m": 1.6,
+                "yaw_deg": -16.6
+              },
+              {
+                "rect_m": [32.0, 71.0, 82.0, 90.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-75.0, 53.0, 30.0, 67.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-90.0, 75.0, -76.0, 205.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ]
+          },
+          "caption": "the Temple of the Warriors rebuilt 1925–1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 1936,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-39.2, -60.1, 14.8, -4.9],
+                "bodies": [
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 1.0, 0.9, 1.55],
+                  [2.66, 0.35, 0.9, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 8.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [6.06, 1.5],
+                "yaw_deg": 3.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [38.75, 91.4, 76.85, 131.6],
+                "bodies": [
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7],
+                  [2.9, 0.8, 1.2, 1.7]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 10.0
+                  }
+                ],
+                "temple_m": [5.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [96.6, 71.6, 142.6, 105.6],
+                "bodies": [
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2],
+                  [2.5, 0.8, 1.0, 1.2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [46.65, -252.35, 141.95, -240.45],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [41.4, -215.75, 138.0, -203.05],
+                "bodies": [
+                  [1.2, 0.2, 0.5, 1.5],
+                  [6.8, 0.6, 5.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "yaw_deg": -2.5
+              },
+              {
+                "rect_m": [46.73, -213.96, 66.73, -201.96],
+                "bodies": [
+                  [0.6, 0.2, 0.3, 0.6]
+                ],
+                "base_m": 8.0,
+                "temple_m": [5.5, 1.0],
+                "yaw_deg": -2.5,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [150.0, -239.0, 169.0, -209.0],
+                "bodies": [
+                  [3.0, 0.3, 1.2, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [8.7, -247.95, 19.7, -212.25],
+                "bodies": [
+                  [2.0, 0.3, 0.8, 0.5]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 1.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [73.0, -165.0, 129.0, -138.0],
+                "bodies": [
+                  [1.9, 0.1, 1.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [67.0, -146.0, 79.0, -133.0],
+                "bodies": [
+                  [2.3, 0.1, 1.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 3.5
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 3.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [93.0, -48.0, 115.0, -28.0],
+                "bodies": [
+                  [3.5, 0.2, 2.5, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 5.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-165.6, 170.9, -141.6, 260.9],
+                "bodies": [
+                  [1.6, 0.2, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 12.0
+                  }
+                ],
+                "yaw_deg": -16.6
+              }
+            ],
+            "columns": [
+              {
+                "rect_m": [-163.6, 173.9, -143.6, 257.9],
+                "spacing_m": 4.0,
+                "height_m": 4.0,
+                "base_m": 1.6,
+                "yaw_deg": -16.6
+              },
+              {
+                "rect_m": [32.0, 71.0, 82.0, 90.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-75.0, 53.0, 30.0, 67.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              },
+              {
+                "rect_m": [-90.0, 75.0, -76.0, 205.0],
+                "spacing_m": 3.5,
+                "height_m": 3.6
+              }
+            ]
+          },
+          "caption": "El Castillo and the ball court restored by the 1930s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        }
+      ],
+      "precinct": {
+        "anchor": [20.682614, -88.568608],
+        "rect": [1220.0, 600.0],
+        "yaw_deg": 20.0,
+        "sources": [
+          "Schematic: the rectangle round the Chichén Itzá entries, from Las Monjas in the south to the Sacred Cenote in the north, with about 30 m of margin; the archaeological zone's open ground"
+        ]
+      }
+    },
+    {
+      "id": "chichen-itza-south",
+      "rank": 40,
+      "group": "chichen-itza",
+      "name": "El Caracol and Las Monjas",
+      "category": "ancient",
+      "anchor": [20.679657, -88.570722],
+      "yaw_deg": 20.0,
+      "footprint": {
+        "rect": [435.0, 380.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 900,
+          "state": "built",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [-80.5, -5.0, -4.5, 43.0],
+                "bodies": [
+                  [6.0, 0.8, 2.5, 6.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 20.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-55.5, 6.0, -29.5, 32.0],
+                "bodies": [
+                  [4.0, 0.5, 1.8, 0.0]
+                ],
+                "base_m": 6.0,
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-196.0, -26.0, -156.0, 10.0],
+                "bodies": [
+                  [9.0, 0.8, 3.0, 3.0],
+                  [4.0, 0.3, 3.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 14.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "yaw_deg": -9.4,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [-188.5, 10.0, -160.5, 38.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-161.0, 36.0, -147.0, 58.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [6.0, 0.1, 5.0, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-117.55, 133.45, -97.65, 184.35],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.3],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": 1.5
+              },
+              {
+                "rect_m": [-118.5, 30.0, -97.5, 69.0],
+                "bodies": [
+                  [4.0, 0.5, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [10.95, -109.95, 34.25, -85.65],
+                "bodies": [
+                  [5.0, 0.6, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 4.0],
+                "yaw_deg": -9.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [33.5, -172.0, 54.5, -146.0],
+                "bodies": [
+                  [4.0, 0.5, 1.2, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 4.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [110.5, -117.0, 143.5, -85.0],
+                "bodies": [
+                  [3.0, 0.5, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-6.5, -156.0, 11.5, -132.0],
+                "bodies": [
+                  [1.2, 0.1, 0.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [177.5, 143.0, 199.5, 153.0],
+                "bodies": [
+                  [2.5, 0.2, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "towers": [
+              {
+                "centre_m": [-42.5, 19.0],
+                "radius_m": 5.5,
+                "base_m": 10.0,
+                "height_m": 12.5
+              }
+            ]
+          },
+          "caption": "built about 800–900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 998,
+          "state": "altered",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [164.9, -89.8, 192.2, -61.6],
+                "bodies": [
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [172.5, -20.0, 179.5, -13.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [173.5, -33.0, 180.5, -26.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [175.0, -45.0, 182.0, -38.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [-80.5, -5.0, -4.5, 43.0],
+                "bodies": [
+                  [6.0, 0.8, 2.5, 6.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 20.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-55.5, 6.0, -29.5, 32.0],
+                "bodies": [
+                  [4.0, 0.5, 1.8, 0.0]
+                ],
+                "base_m": 6.0,
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-196.0, -26.0, -156.0, 10.0],
+                "bodies": [
+                  [9.0, 0.8, 3.0, 3.0],
+                  [4.0, 0.3, 3.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 14.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "yaw_deg": -9.4,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [-188.5, 10.0, -160.5, 38.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-161.0, 36.0, -147.0, 58.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [6.0, 0.1, 5.0, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-117.55, 133.45, -97.65, 184.35],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.3],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": 1.5
+              },
+              {
+                "rect_m": [-118.5, 30.0, -97.5, 69.0],
+                "bodies": [
+                  [4.0, 0.5, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [10.95, -109.95, 34.25, -85.65],
+                "bodies": [
+                  [5.0, 0.6, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 4.0],
+                "yaw_deg": -9.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [33.5, -172.0, 54.5, -146.0],
+                "bodies": [
+                  [4.0, 0.5, 1.2, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 4.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [110.5, -117.0, 143.5, -85.0],
+                "bodies": [
+                  [3.0, 0.5, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-6.5, -156.0, 11.5, -132.0],
+                "bodies": [
+                  [1.2, 0.1, 0.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [177.5, 143.0, 199.5, 153.0],
+                "bodies": [
+                  [2.5, 0.2, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "towers": [
+              {
+                "centre_m": [-42.5, 19.0],
+                "radius_m": 5.5,
+                "base_m": 10.0,
+                "height_m": 12.5
+              }
+            ]
+          },
+          "caption": "the Osario built by 998",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 1100,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [164.9, -89.8, 192.2, -61.6],
+                "bodies": [
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [172.5, -20.0, 179.5, -13.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [173.5, -33.0, 180.5, -26.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [175.0, -45.0, 182.0, -38.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [-80.5, -5.0, -4.5, 43.0],
+                "bodies": [
+                  [6.0, 0.8, 2.5, 6.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 20.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-55.5, 6.0, -29.5, 32.0],
+                "bodies": [
+                  [4.0, 0.5, 1.8, 0.0]
+                ],
+                "base_m": 6.0,
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-196.0, -26.0, -156.0, 10.0],
+                "bodies": [
+                  [9.0, 0.8, 3.0, 3.0],
+                  [4.0, 0.3, 3.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 14.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "yaw_deg": -9.4,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [-188.5, 10.0, -160.5, 38.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-161.0, 36.0, -147.0, 58.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [6.0, 0.1, 5.0, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-117.55, 133.45, -97.65, 184.35],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.3],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": 1.5
+              },
+              {
+                "rect_m": [-118.5, 30.0, -97.5, 69.0],
+                "bodies": [
+                  [4.0, 0.5, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [10.95, -109.95, 34.25, -85.65],
+                "bodies": [
+                  [5.0, 0.6, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 4.0],
+                "yaw_deg": -9.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [33.5, -172.0, 54.5, -146.0],
+                "bodies": [
+                  [4.0, 0.5, 1.2, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 4.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [110.5, -117.0, 143.5, -85.0],
+                "bodies": [
+                  [3.0, 0.5, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-6.5, -156.0, 11.5, -132.0],
+                "bodies": [
+                  [1.2, 0.1, 0.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [177.5, 143.0, 199.5, 153.0],
+                "bodies": [
+                  [2.5, 0.2, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "towers": [
+              {
+                "centre_m": [-42.5, 19.0],
+                "radius_m": 5.5,
+                "base_m": 10.0,
+                "height_m": 12.5
+              }
+            ]
+          },
+          "caption": "abandoned to the forest after about 1100",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 1940,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [164.9, -89.8, 192.2, -61.6],
+                "bodies": [
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [172.5, -20.0, 179.5, -13.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [173.5, -33.0, 180.5, -26.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [175.0, -45.0, 182.0, -38.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [-80.5, -5.0, -4.5, 43.0],
+                "bodies": [
+                  [6.0, 0.8, 2.5, 6.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 20.0
+                  }
+                ],
+                "yaw_deg": 5.8,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-55.5, 6.0, -29.5, 32.0],
+                "bodies": [
+                  [4.0, 0.5, 1.8, 0.0]
+                ],
+                "base_m": 6.0,
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "yaw_deg": 5.8,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-196.0, -26.0, -156.0, 10.0],
+                "bodies": [
+                  [9.0, 0.8, 3.0, 3.0],
+                  [4.0, 0.3, 3.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 14.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "yaw_deg": -9.4,
+                "temple_survives": true,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-188.5, 10.0, -160.5, 38.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": -9.4,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-161.0, 36.0, -147.0, 58.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [6.0, 0.1, 5.0, 0.0]
+                ],
+                "yaw_deg": -9.4,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [-117.55, 133.45, -97.65, 184.35],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.3],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": 1.5
+              },
+              {
+                "rect_m": [-118.5, 30.0, -97.5, 69.0],
+                "bodies": [
+                  [4.0, 0.5, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [10.95, -109.95, 34.25, -85.65],
+                "bodies": [
+                  [5.0, 0.6, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 4.0],
+                "yaw_deg": -9.9,
+                "temple_survives": true,
+                "finish": "stone"
+              },
+              {
+                "rect_m": [33.5, -172.0, 54.5, -146.0],
+                "bodies": [
+                  [4.0, 0.5, 1.2, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 4.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [110.5, -117.0, 143.5, -85.0],
+                "bodies": [
+                  [3.0, 0.5, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-6.5, -156.0, 11.5, -132.0],
+                "bodies": [
+                  [1.2, 0.1, 0.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [177.5, 143.0, 199.5, 153.0],
+                "bodies": [
+                  [2.5, 0.2, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "towers": [
+              {
+                "centre_m": [-42.5, 19.0],
+                "radius_m": 5.5,
+                "base_m": 10.0,
+                "height_m": 12.5,
+                "finish": "stone"
+              }
+            ]
+          },
+          "caption": "the Caracol and Las Monjas dug out in the 1920s and 30s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [164.9, -89.8, 192.2, -61.6],
+                "bodies": [
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6],
+                  [1.3, 0.5, 0.5, 0.6]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "+z",
+                    "width_m": 6.0
+                  },
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 1.5],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [172.5, -20.0, 179.5, -13.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [173.5, -33.0, 180.5, -26.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [175.0, -45.0, 182.0, -38.0],
+                "bodies": [
+                  [1.3, 0.1, 0.8, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 2.5
+                  }
+                ]
+              },
+              {
+                "rect_m": [-80.5, -5.0, -4.5, 43.0],
+                "bodies": [
+                  [6.0, 0.8, 2.5, 6.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 20.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-55.5, 6.0, -29.5, 32.0],
+                "bodies": [
+                  [4.0, 0.5, 1.8, 0.0]
+                ],
+                "base_m": 6.0,
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "yaw_deg": 5.8
+              },
+              {
+                "rect_m": [-196.0, -26.0, -156.0, 10.0],
+                "bodies": [
+                  [9.0, 0.8, 3.0, 3.0],
+                  [4.0, 0.3, 3.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 14.0
+                  }
+                ],
+                "temple_m": [4.0, 3.0],
+                "yaw_deg": -9.4,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [-188.5, 10.0, -160.5, 38.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-161.0, 36.0, -147.0, 58.0],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.4],
+                  [6.0, 0.1, 5.0, 0.0]
+                ],
+                "yaw_deg": -9.4
+              },
+              {
+                "rect_m": [-117.55, 133.45, -97.65, 184.35],
+                "bodies": [
+                  [1.0, 0.1, 0.0, 0.3],
+                  [5.5, 0.1, 4.5, 0.0]
+                ],
+                "yaw_deg": 1.5
+              },
+              {
+                "rect_m": [-118.5, 30.0, -97.5, 69.0],
+                "bodies": [
+                  [4.0, 0.5, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [4.0, 2.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [10.95, -109.95, 34.25, -85.65],
+                "bodies": [
+                  [5.0, 0.6, 1.5, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ],
+                "temple_m": [4.5, 4.0],
+                "yaw_deg": -9.9,
+                "temple_survives": true
+              },
+              {
+                "rect_m": [33.5, -172.0, 54.5, -146.0],
+                "bodies": [
+                  [4.0, 0.5, 1.2, 1.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 6.0
+                  }
+                ],
+                "temple_m": [3.5, 4.0],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [110.5, -117.0, 143.5, -85.0],
+                "bodies": [
+                  [3.0, 0.5, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 8.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [-6.5, -156.0, 11.5, -132.0],
+                "bodies": [
+                  [1.2, 0.1, 0.6, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 5.0
+                  }
+                ]
+              },
+              {
+                "rect_m": [177.5, 143.0, 199.5, 153.0],
+                "bodies": [
+                  [2.5, 0.2, 1.0, 0.0]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 6.0
+                  }
+                ]
+              }
+            ],
+            "towers": [
+              {
+                "centre_m": [-42.5, 19.0],
+                "radius_m": 5.5,
+                "base_m": 10.0,
+                "height_m": 12.5
+              }
+            ]
+          },
+          "caption": "the Akab Dzib restored by 2007",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chichen_Itza (El Castillo: nine terraces with four stairs and a summit temple, about 30 m; the Great Ball Court 168 × 70 m, its platforms 95 m long with walls 8 m high; the city's last known date 998, on the Osario; it declined as a regional centre by 1100; the Carnegie Institution restored the Temple of the Warriors 1925–1928 and the Caracol; the Mexican government restored El Castillo and the Great Ball Court from 1923, excavating into El Castillo in the mid-1930s; INAH restored the Akab Dzib in 2007)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): footprints, and El Castillo's 3D tiers (nine of 2.66 m to 23.94 m, its temple to 30 m)",
+            "Builder's estimates: the bodies and heights of the Temple of the Warriors, the Big Tables, the Osario, the Caracol, Las Monjas and the smaller buildings, and the colonnades' rows; the survey gives only their footprints"
+          ]
+        }
+      ],
+      "part_of": "chichen-itza"
     }
   ]
 }
