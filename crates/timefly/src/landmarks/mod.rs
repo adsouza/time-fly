@@ -21,6 +21,7 @@ pub mod abbey;
 pub mod arches;
 pub mod bascules;
 pub mod basilica;
+pub mod blocks;
 pub mod bridges;
 pub mod cantilevers;
 pub mod carvings;

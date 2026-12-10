@@ -149,7 +149,9 @@ NEW_YORK = (
     "(opened 1939, partly on landfill beyond the FDR Drive, Montgomery to 12th Street); the Brooklyn "
     "Navy Yard (Wallabout Bay filled north of Flushing Avenue through the 19th century, approximate); "
     "Red Hook's Atlantic Basin (built in the 1840s, dredged 1850) and Erie Basin (dredged 1864, its "
-    "breakwater filled after), approximate; street lines from "
+    "breakwater filled after), approximate; Rikers Island (about 90 acres, filled out to about 415 "
+    "acres with ash and refuse until 1943; Wikipedia, Rikers Island), its old shore traced by hand "
+    "from the USGS Harlem 1:62,500 quadrangle of 1891 (public domain); street lines from "
     f"OpenStreetMap via Overture Maps {made.RELEASE}"
 )
 
@@ -211,6 +213,19 @@ SINGAPORE = (
 # level grown out over the water only), or ("seaward", [road names], box) for the parts of the box
 # the roads cut off that hold today's water, or ("seaward", [road names], box, (lon, lat)) for the
 # part holding that point where the sea beyond is all filled), and the streets on old land through it.
+# Rikers Island's shore in 1891 (USGS Harlem 1:62,500, NAD27, read as WGS84: within about 20 m
+# here), (lon, lat), clockwise from its northern tip, its marsh included.
+RIKERS_1891 = [
+    (-73.8878, 40.7986), (-73.8868, 40.7984), (-73.8858, 40.7976), (-73.8848, 40.7966),
+    (-73.8843, 40.7958), (-73.8843, 40.7950), (-73.8850, 40.7945), (-73.8854, 40.7938),
+    (-73.8856, 40.7928), (-73.8856, 40.7918), (-73.8853, 40.7910), (-73.8847, 40.7902),
+    (-73.8843, 40.7893), (-73.8845, 40.7885), (-73.8852, 40.7879), (-73.8862, 40.7877),
+    (-73.8872, 40.7881), (-73.8878, 40.7890), (-73.8885, 40.7900), (-73.8893, 40.7905),
+    (-73.8898, 40.7909), (-73.8897, 40.7913), (-73.8888, 40.7915), (-73.8880, 40.7920),
+    (-73.8878, 40.7930), (-73.8876, 40.7940), (-73.8873, 40.7950), (-73.8875, 40.7957),
+    (-73.8882, 40.7963), (-73.8887, 40.7972), (-73.8886, 40.7980),
+]
+
 AREAS = [
     {
         "harbour": "boston",
@@ -312,6 +327,9 @@ AREAS = [
              "The Central Railroad of New Jersey's terminal from 1864 and the flats filled south of it into the 1920s; any year between the 1776 and 1929 stops draws the same.",
              ("polygon", [(-74.0598, 40.6900), (-74.0490, 40.6880), (-74.0470, 40.6930), (-74.0460, 40.7030), (-74.0415, 40.7040),
                           (-74.0330, 40.7045), (-74.0330, 40.7105), (-74.0480, 40.7108), (-74.0560, 40.7110), (-74.0598, 40.7060)]), []),
+            ("rikers-island-fill", "Rikers Island's landfill, round the old island", 1935,
+             "Filled with ash and refuse by convict labour from the 1890s until 1943 (the penitentiary on the new ground was finished in 1935); drawn whole from 1935 (approximate), and any year between the 1929 and 1991 stops draws the same.",
+             ("except", (-73.8935, 40.7860, -73.8670, 40.8000), [RIKERS_1891]), []),
             ("east-river-park", "East River Park, beyond the FDR Drive", 1939,
              "Built out on landfill and the old bulkheads for the park that opened in 1939, Montgomery Street to 12th Street; any year between the 1929 and 1991 stops draws the same.",
              ("seaward", ["FDR Drive"], (-73.985, 40.7105, -73.9708, 40.7265)), []),
