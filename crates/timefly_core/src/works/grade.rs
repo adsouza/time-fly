@@ -58,18 +58,44 @@ pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
                 .iter()
                 .map(move |&[e, n, top, radius]| (l.centre + east * e + north * n, top, radius))
         })
-        .filter(|&(at, _, radius)| !wet_within(f, at, radius / 2.0))
-        .map(|(at, top, radius)| {
-            Crater::knob([at.x as f32, at.y as f32], radius as f32, top as f32)
+        .filter_map(|(at, top, radius)| {
+            let radius = dry_radius(f, at, radius)?;
+            Some(Crater::knob(
+                [at.x as f32, at.y as f32],
+                radius as f32,
+                top as f32,
+            ))
         })
         .collect()
 }
 
-/// Whether any texel within `radius` metres of region-local `p` is a river or open water, or
-/// `p` lies off the field.
+/// The widest radius (m), up to `radius`, at which a knob at `p` keeps its inner half off the
+/// water: shrunk in steps of a fifth, down to the narrowest a relief allows, else `None`. A knob
+/// beside a river keeps its summit, narrower, rather than going (Machu Picchu's ridge above
+/// the Urubamba, 2026-12-10 renders).
+fn dry_radius(f: &Field, p: DVec2, radius: f64) -> Option<f64> {
+    let narrowest = crate::landmarks::table::RELIEF_RADIUS_M[0];
+    let mut r = radius;
+    loop {
+        if !wet_within(f, p, r / 2.0) {
+            return Some(r);
+        }
+        if r <= narrowest {
+            return None;
+        }
+        r = (r * 0.8).max(narrowest);
+    }
+}
+
+/// Whether water may lie within `radius` metres of region-local `p`: a river or open-water texel
+/// whose cell (its centre, give or take half its diagonal) reaches that near, or `p` off the
+/// field. Measured from `p` itself, not the texel it falls in: on the inner field's 293 m
+/// texels that rounding dropped every knob within about 450 m of a river (Machu Picchu's ridge
+/// over the Urubamba, 2026-12-10).
 fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
     let step = step_m(f);
-    let reach = (radius / step).ceil() as i64;
+    let reach_m = radius + step * std::f64::consts::FRAC_1_SQRT_2;
+    let reach = (reach_m / step).ceil() as i64 + 1;
     let Some(centre) = texel(f, p) else {
         return true;
     };
@@ -78,8 +104,11 @@ fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
     (-reach..=reach).any(|dr| {
         (-reach..=reach).any(|dc| {
             let (r, c) = (row + dr, col + dc);
-            let near = ((dr * dr + dc * dc) as f64).sqrt() * step <= radius + step;
-            near && (0..n).contains(&r) && (0..n).contains(&c) && !dry(f, (r * n + c) as usize)
+            if !((0..n).contains(&r) && (0..n).contains(&c)) {
+                return false;
+            }
+            let (x, z) = f.local_of(r as u32, c as u32);
+            DVec2::new(x, z).distance(p) <= reach_m && !dry(f, (r * n + c) as usize)
         })
     })
 }
@@ -143,6 +172,8 @@ pub fn grade_with(f: &mut Field, works: &Works) {
     for pad in works.landmarks().filter_map(Pad::of) {
         if pad.grid_graded(step) {
             grade_pad(f, &pad, step);
+        } else {
+            smooth_under(f, &pad, step);
         }
     }
     for area in works
@@ -274,6 +305,27 @@ impl Pad {
         let d = p - self.centre;
         let q = DVec2::new(d.dot(self.axis).abs(), d.dot(self.axis.perp()).abs()) - self.half;
         q.max(DVec2::ZERO).length()
+    }
+}
+
+/// Takes the terrain's detail relief off an analytic pad ([`analytic_pads`]): the water fade of
+/// every texel whose cell reaches the footprint goes to 0, so the relief (which reads the fade
+/// bilinearly) is 0 over the whole footprint, as on a grid-graded pad. Without it a pad drew up
+/// to about 1.2 m of relief near the camera and buried the surfaces laid on it (St. Peter's
+/// piazza drew as grass, 2026-12-10 renders). The relief comes back within about a texel round.
+pub fn smooth_under(f: &mut Field, pad: &Pad, step: f64) {
+    let n = f.res() as usize;
+    let reach = pad.half.length() + step;
+    let size = f.size_m;
+    let idx = |v: f64| ((v + size / 2.0) / step).clamp(0.0, (n - 1) as f64) as usize;
+    let (lo, hi) = (pad.centre - reach, pad.centre + reach);
+    for row in idx(lo.y)..=idx(hi.y) {
+        for col in idx(lo.x)..=idx(hi.x) {
+            let (x, z) = f.local_of(row as u32, col as u32);
+            if pad.outside(DVec2::new(x, z)) < step * std::f64::consts::SQRT_2 {
+                f.ecology_mut()[row * n + col][3] = 0;
+            }
+        }
     }
 }
 

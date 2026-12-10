@@ -262,6 +262,29 @@ mod tests {
     }
 
     #[test]
+    fn the_urubamba_loops_round_machu_picchu() {
+        // Only the hybrid table carries the Urubamba; its course takes the reach whole, so
+        // the river runs round the site's ridge, 400 m or more from its plaza, not past it.
+        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        let reach: Vec<(f64, f64)> = shipped()
+            .iter()
+            .find(|r| r.id == "machu-picchu")
+            .expect("Machu Picchu")
+            .points
+            .iter()
+            .map(|&[a, b]| (a, b))
+            .collect();
+        let rivers = parse_today_rivers(TODAY_RIVERS_JSON).expect("the table parses");
+        let taking = rivers
+            .iter()
+            .filter(|r| r.points.windows(reach.len()).any(|w| w == reach.as_slice()))
+            .count();
+        assert_eq!(taking, 1);
+        let (_, _, d) = locate(&reach, (-13.1634, -72.5450));
+        assert!(d > 400.0, "{d} m");
+    }
+
+    #[test]
     fn a_course_through_the_box_takes_the_reach_and_keeps_the_rest() {
         // A straight course south to north, 2 km west of the reach.
         let mut course = vec![(47.8, 2.08), (48.05, 2.08), (48.15, 2.08), (48.4, 2.08)];
