@@ -28,6 +28,7 @@ pub mod lattice;
 pub mod locks;
 pub mod moai;
 pub mod models;
+pub mod mughal;
 pub mod park;
 pub mod parts;
 pub mod shells;

@@ -9085,6 +9085,369 @@
           ]
         }
       ]
+    },
+    {
+      "id": "taj-mahal",
+      "rank": 21,
+      "group": "agra",
+      "name": "Taj Mahal",
+      "category": "religious",
+      "anchor": [27.172976, 78.042149],
+      "yaw_deg": 358.5,
+      "footprint": {
+        "rect": [582.0, 332.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1653,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [164.0, -154, 284.0, 154],
+                "top_m": 1.2,
+                "stone": "sandstone"
+              },
+              {
+                "rect_m": [172.5, -52.5, 277.5, 52.5],
+                "top_m": 6.5,
+                "stone": "marble"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [225.0, 0],
+                "size_m": [56.1, 56.1],
+                "base_m": 6.5,
+                "top_m": 31.5,
+                "stone": "marble",
+                "chamfer_m": 10.0,
+                "arches": [
+                  "+x",
+                  "-x",
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [21.0, 34.5],
+                "domes": [
+                  {
+                    "at_m": [0, 0],
+                    "drum_m": [13.5, 38.5],
+                    "bulb_m": [16.5, 66.5],
+                    "finial_m": 73.0
+                  }
+                ],
+                "chhatris_m": [
+                  [16.5, 16.5, 4.3, 31.5, 44.0],
+                  [16.5, -16.5, 4.3, 31.5, 44.0],
+                  [-16.5, 16.5, 4.3, 31.5, 44.0],
+                  [-16.5, -16.5, 4.3, 31.5, 44.0]
+                ]
+              },
+              {
+                "at_m": [225.0, -139.5],
+                "size_m": [55.5, 23.1],
+                "base_m": 1.2,
+                "top_m": 14.0,
+                "stone": "sandstone",
+                "arches": [
+                  "+z"
+                ],
+                "pishtaq_m": [12.0, 19.0],
+                "domes": [
+                  {
+                    "at_m": [0, 0],
+                    "drum_m": [4.2, 16.0],
+                    "bulb_m": [5.0, 25.0],
+                    "finial_m": 28.0
+                  },
+                  {
+                    "at_m": [16.5, 0],
+                    "drum_m": [3.4, 15.5],
+                    "bulb_m": [4.0, 22.0],
+                    "finial_m": 24.5
+                  },
+                  {
+                    "at_m": [-16.5, 0],
+                    "drum_m": [3.4, 15.5],
+                    "bulb_m": [4.0, 22.0],
+                    "finial_m": 24.5
+                  }
+                ],
+                "turrets_m": [1.7, 22.0]
+              },
+              {
+                "at_m": [225.0, 139.5],
+                "size_m": [55.5, 23.1],
+                "base_m": 1.2,
+                "top_m": 14.0,
+                "stone": "sandstone",
+                "arches": [
+                  "-z"
+                ],
+                "pishtaq_m": [12.0, 19.0],
+                "domes": [
+                  {
+                    "at_m": [0, 0],
+                    "drum_m": [4.2, 16.0],
+                    "bulb_m": [5.0, 25.0],
+                    "finial_m": 28.0
+                  },
+                  {
+                    "at_m": [16.5, 0],
+                    "drum_m": [3.4, 15.5],
+                    "bulb_m": [4.0, 22.0],
+                    "finial_m": 24.5
+                  },
+                  {
+                    "at_m": [-16.5, 0],
+                    "drum_m": [3.4, 15.5],
+                    "bulb_m": [4.0, 22.0],
+                    "finial_m": 24.5
+                  }
+                ],
+                "turrets_m": [1.7, 22.0]
+              },
+              {
+                "at_m": [-143.0, 0],
+                "size_m": [31.3, 40.7],
+                "top_m": 23.0,
+                "stone": "sandstone",
+                "arches": [
+                  "+x",
+                  "-x"
+                ],
+                "pishtaq_m": [17.0, 23.0],
+                "turrets_m": [3.2, 30.0],
+                "chhatris_m": [
+                  [13.65, -14.0, 1.1, 23.0, 27.5],
+                  [13.65, -11.2, 1.1, 23.0, 27.5],
+                  [13.65, -8.4, 1.1, 23.0, 27.5],
+                  [13.65, -5.6, 1.1, 23.0, 27.5],
+                  [13.65, -2.8, 1.1, 23.0, 27.5],
+                  [13.65, 0.0, 1.1, 23.0, 27.5],
+                  [13.65, 2.8, 1.1, 23.0, 27.5],
+                  [13.65, 5.6, 1.1, 23.0, 27.5],
+                  [13.65, 8.4, 1.1, 23.0, 27.5],
+                  [13.65, 11.2, 1.1, 23.0, 27.5],
+                  [13.65, 14.0, 1.1, 23.0, 27.5],
+                  [-13.65, -14.0, 1.1, 23.0, 27.5],
+                  [-13.65, -11.2, 1.1, 23.0, 27.5],
+                  [-13.65, -8.4, 1.1, 23.0, 27.5],
+                  [-13.65, -5.6, 1.1, 23.0, 27.5],
+                  [-13.65, -2.8, 1.1, 23.0, 27.5],
+                  [-13.65, 0.0, 1.1, 23.0, 27.5],
+                  [-13.65, 2.8, 1.1, 23.0, 27.5],
+                  [-13.65, 5.6, 1.1, 23.0, 27.5],
+                  [-13.65, 8.4, 1.1, 23.0, 27.5],
+                  [-13.65, 11.2, 1.1, 23.0, 27.5],
+                  [-13.65, 14.0, 1.1, 23.0, 27.5]
+                ]
+              },
+              {
+                "at_m": [12.0, -151.0],
+                "size_m": [20.0, 15.0],
+                "top_m": 10.0,
+                "stone": "sandstone",
+                "arches": [
+                  "+z"
+                ],
+                "pishtaq_m": [7.0, 10.0],
+                "turrets_m": [1.4, 14.0]
+              },
+              {
+                "at_m": [12.0, 151.0],
+                "size_m": [20.0, 15.0],
+                "top_m": 10.0,
+                "stone": "sandstone",
+                "arches": [
+                  "-z"
+                ],
+                "pishtaq_m": [7.0, 10.0],
+                "turrets_m": [1.4, 14.0]
+              },
+              {
+                "at_m": [-144.6, -89],
+                "size_m": [8.0, 118.8],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-205.4, -89],
+                "size_m": [8.0, 118.8],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-175.0, -33.6],
+                "size_m": [52.8, 8.0],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-175.0, -144.4],
+                "size_m": [52.8, 8.0],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-144.6, 89],
+                "size_m": [8.0, 118.8],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-205.4, 89],
+                "size_m": [8.0, 118.8],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-175.0, 144.4],
+                "size_m": [52.8, 8.0],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-175.0, 33.6],
+                "size_m": [52.8, 8.0],
+                "top_m": 7.0,
+                "stone": "sandstone"
+              },
+              {
+                "at_m": [-214.0, -150],
+                "size_m": [14.0, 14.0],
+                "top_m": 12.0,
+                "stone": "sandstone",
+                "arches": [
+                  "-z",
+                  "+z"
+                ],
+                "pishtaq_m": [7.0, 12.0],
+                "turrets_m": [1.3, 15.5]
+              },
+              {
+                "at_m": [-214.0, 150],
+                "size_m": [14.0, 14.0],
+                "top_m": 12.0,
+                "stone": "sandstone",
+                "arches": [
+                  "-z",
+                  "+z"
+                ],
+                "pishtaq_m": [7.0, 12.0],
+                "turrets_m": [1.3, 15.5]
+              },
+              {
+                "at_m": [-278.0, 0],
+                "size_m": [14.0, 14.0],
+                "top_m": 12.0,
+                "stone": "sandstone",
+                "arches": [
+                  "-x",
+                  "+x"
+                ],
+                "pishtaq_m": [7.0, 12.0],
+                "turrets_m": [1.3, 15.5]
+              }
+            ],
+            "minarets_m": [
+              [272.5, 47.5, 6.5, 47.0, 2.9],
+              [272.5, -47.5, 6.5, 47.0, 2.9],
+              [177.5, 47.5, 6.5, 47.0, 2.9],
+              [177.5, -47.5, 6.5, 47.0, 2.9]
+            ],
+            "walls_m": [
+              [
+                [164.0, -154],
+                [-283.0, -154],
+                [-283.0, -7]
+              ],
+              [
+                [-283.0, 7],
+                [-283.0, 154],
+                [164.0, 154]
+              ],
+              [
+                [-140.0, -154],
+                [-140.0, -20.4]
+              ],
+              [
+                [-140.0, 20.4],
+                [-140.0, 154]
+              ]
+            ],
+            "wall_m": [7.0, 2.4],
+            "towers_m": [
+              [-140.0, -154, 5.0, 16.0],
+              [-140.0, 154, 5.0, 16.0],
+              [284.0, -154, 6.0, 24.0],
+              [284.0, 154, 6.0, 24.0],
+              [-283.0, -154, 4.0, 12.0],
+              [-283.0, 154, 4.0, 12.0]
+            ],
+            "walks_m": [
+              [29.0, -9.0, 164.0, -2.5],
+              [29.0, 2.5, 164.0, 9.0],
+              [-140.0, -9.0, -5.0, -2.5],
+              [-140.0, 2.5, -5.0, 9.0],
+              [3.0, -154, 9.5, -17.0],
+              [14.5, -154, 21.0, -17.0],
+              [3.0, 17.0, 9.5, 154],
+              [14.5, 17.0, 21.0, 154],
+              [-5.0, -17.0, -1.5, 17.0],
+              [25.5, -17.0, 29.0, 17.0],
+              [-1.5, -17.0, 25.5, -13.5],
+              [-1.5, 13.5, 25.5, 17.0]
+            ],
+            "water_m": [
+              [29.0, -2.5, 164.0, 2.5],
+              [-140.0, -2.5, -5.0, 2.5],
+              [9.5, -151.0, 14.5, -17.0],
+              [9.5, 17.0, 14.5, 151.0],
+              [-1.5, -13.5, 25.5, 13.5]
+            ],
+            "lawns_m": [
+              [94.5, 9.0, 159.0, 74.5],
+              [94.5, 83.5, 159.0, 149.0],
+              [94.5, -74.5, 159.0, -9.0],
+              [94.5, -149.0, 159.0, -83.5],
+              [21.0, 9.0, 85.5, 74.5],
+              [21.0, 83.5, 85.5, 149.0],
+              [21.0, -74.5, 85.5, -9.0],
+              [21.0, -149.0, 85.5, -83.5],
+              [-61.5, 9.0, 3.0, 74.5],
+              [-61.5, 83.5, 3.0, 149.0],
+              [-61.5, -74.5, 3.0, -9.0],
+              [-61.5, -149.0, 3.0, -83.5],
+              [-135.0, 9.0, -70.5, 74.5],
+              [-135.0, 83.5, -70.5, 149.0],
+              [-135.0, -74.5, -70.5, -9.0],
+              [-135.0, -149.0, -70.5, -83.5]
+            ],
+            "cypresses_m": [
+              [161.0, -7.0, 32.0, -7.0, 9.0, 9.0],
+              [161.0, 7.0, 32.0, 7.0, 9.0, 9.0],
+              [-8.0, -7.0, -137.0, -7.0, 9.0, 9.0],
+              [-8.0, 7.0, -137.0, 7.0, 9.0, 9.0]
+            ]
+          },
+          "caption": "built 1632–1653",
+          "top_m": 73.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taj_Mahal (construction began in 1632; the mausoleum essentially complete by 1643, the whole complex by 1653; the tomb a multi-chambered cube with chamfered corners about 55 m on each long side, framed arches (pishtaq) on each face; a dome nearly 35 m high on a drum about 7 m high, crowned by a gilt finial; four chhatris about the dome; four minarets each more than 40 m tall at the plinth's corners; a mosque and its mirror (the jawab) of red sandstone with three marble domes either side; the 300 m square charbagh with its raised central tank; the great gate, the Darwaza-i-Rauza; the riverfront terrace on the Yamuna)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the plinth (105 m square, its floor 5 m up), the tomb (56.1 m square) and its dome parts (to 60 m, its finial to 68 m), the minarets' kiosks at the plinth's corners (about 47.5 m out, to 41 m), the mosque and the jawab (55.5 by 23.1 m, 139 m either side of the tomb), the great gate (40.7 by 31.3 m, 368 m south of the tomb), the garden walls (304 m across, from 61 m to 508 m south of the tomb, the forecourt from 365 m), the riverfront terrace (to 59 m north of the tomb), the channels and the tank, the sixteen beds, the two wall pavilions on the garden's cross axis and the forecourt's courtyards and gates; the axis from the great gate to the tomb on a bearing of 358.5 degrees",
+            "Builder's estimates (to cite): the terrace's height (1.2 m), the plinth's top (6.5 m), the tomb's parapet (31.5 m) and its pishtaq (34.5 m), the drum's radius (13.5 m) and top (38.5 m), the dome's widest radius (16.5 m) and its top (66.5 m) under the finial to 73 m; the minarets' radius (2.9 m) and top (47 m); the mosque's parapet (14 m), its pishtaq (19 m) and its domes (to 25 and 22 m); the great gate's parapet (23 m), its corner turrets (30 m) and its rows of eleven kiosks; the walls (7 m high, 2.4 m thick) and their towers; the walks (9 m either side of the axis), the channels (5 m wide), the tank (27 m square), and the cypress rows every 9 m; the whole drawn symmetric about the axis"
+          ]
+        }
+      ]
     }
   ]
 }
