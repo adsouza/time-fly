@@ -53,7 +53,7 @@ use bevy_math::{DVec2, DVec3};
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
 use crate::cube::{face_coords, texel_beyond};
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
-use crate::hydrology::lakemap::reservoir_shores;
+use crate::hydrology::lakemap::{reservoir_shores, shipped_outline_nodes};
 use crate::hydrology::params::{
     BANK_FREEBOARD_M, BOULDER_BREAK_M, BOULDER_BREAK_SHARE, BOULDER_CLUSTER_AREA_M2,
     BOULDER_CLUSTER_MAX, BOULDER_CLUSTER_MEMBERS, BOULDER_CLUSTER_REACH,
@@ -107,7 +107,8 @@ pub(super) fn reservoir_shore_m(dir: RenderDir, h0: f64, h1: f64, lake: &LakeTap
 /// weight over a half), for a texel no lake reaches, on a lake's dam, or under a lower lake's
 /// tap (the caller keeps the higher): the nearest lake
 /// within [`RESERVOIR_WATER_REACH_SPACINGS`] lattice spacings whose level matches the box's
-/// reservoir (ties: the lower index), with no shore distance. The lattice's footprint can end
+/// reservoir (ties: the lower index), else the lake on one of the box's reservoir's own nodes
+/// ([`shipped_outline_nodes`]), with no shore distance. The lattice's footprint can end
 /// kilometres short of the real shore: Lake Nasser stopped 2 to 3 km behind the High Dam, and
 /// the Nile ran on through the dam's neck (Aswan round 2).
 pub(super) fn reservoir_water(
@@ -141,7 +142,30 @@ pub(super) fn reservoir_water(
             best = Some((d, tap));
         }
     });
-    best.map(|b| b.1)
+    if let Some((_, tap)) = best {
+        return Some(tap);
+    }
+    // No lake within reach: the reservoir's own lake, wherever its nodes lie. A gorge
+    // reservoir's 3′ cells miss most of its narrow water, so its nearest node can stand far up
+    // the gorge: Three Gorges' lay 110 km above the dam (Task 24 renders).
+    reservoir_shores::holding(lat, lon).find_map(|(reservoir, box_level)| {
+        let (fine, weight) = reservoir_shores::shore_m(lat, lon, box_level)?;
+        if fine >= 0.0 || weight <= 0.5 {
+            return None;
+        }
+        shipped_outline_nodes(hydro.lattice, reservoir)
+            .iter()
+            .find_map(|&node| {
+                let id = hydro.lake_of(node)?;
+                let level_m = level(id)?;
+                ((level_m - box_level).abs() <= reservoir_shores::LEVEL_TOL_M).then(|| LakeTap {
+                    lake: id,
+                    level_m,
+                    kind: hydro.lakes[id as usize].kind,
+                    shore_steps: 0.0,
+                })
+            })
+    })
 }
 
 /// How far (lattice spacings) [`reservoir_water`] looks for a reservoir's lake.
@@ -1305,6 +1329,58 @@ mod tests {
         let other = hydro_at(120.0);
         assert!(reservoir_water(&other, behind_the_dam, planned(&other)).is_none());
         assert!(reservoir_water(&nasser, at(23.5, 32.876), planned(&nasser)).is_none());
+    }
+
+    /// A gorge reservoir's nodes can lie far past the reach: Three Gorges' 3′ cells miss the
+    /// gorge above the dam. Its box's surveyed water takes the lake on the reservoir's own
+    /// nodes however far; the tailrace below the dam, and a lake at the level elsewhere, none.
+    #[test]
+    fn a_reservoirs_surveyed_water_takes_its_own_lake_however_far() {
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::hydrology::lakemap::shipped_reservoir_lakes;
+        use crate::hydrology::params::HYDRO_RECENT_N;
+        use crate::hydrology::{CubeLattice, Lake};
+        use crate::worldgen::testkit::river_hydro;
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+        let lattice = CubeLattice { n: HYDRO_RECENT_N };
+        let gorges = shipped_reservoir_lakes()
+            .lakes()
+            .iter()
+            .position(|l| l.gdw_id == 316)
+            .expect("Three Gorges is listed") as u16
+            + 1;
+        let nodes = shipped_outline_nodes(lattice, gorges);
+        assert!(!nodes.is_empty());
+        let behind_the_dam = at(30.835, 110.985);
+        let nearest_m = nodes
+            .iter()
+            .map(|&v| lattice.dir(v).0.angle_between(behind_the_dam.0) * EARTH_RADIUS_M)
+            .fold(f64::INFINITY, f64::min);
+        assert!(
+            nearest_m > 2.0 * RESERVOIR_WATER_REACH_SPACINGS * lattice.mean_spacing_m(),
+            "{nearest_m}"
+        );
+        let hydro_on = |node: u32| {
+            let lake = Lake {
+                level_m: 157.5,
+                spill_m: 157.5,
+                kind: LakeKind::Data,
+                inflow_m3s: 10.0,
+                evaporation_m3s: 1.0,
+                outflow_m3s: 9.0,
+                area_km2: 1000.0,
+                exit: node,
+                surplus_m3s: 0.0,
+            };
+            river_hydro(lattice, &[], vec![lake]).with_lake_nodes(&[(node, 0)])
+        };
+        let gorge = hydro_on(nodes[nodes.len() / 2]);
+        let tap = reservoir_water(&gorge, behind_the_dam, planned(&gorge)).unwrap();
+        assert_eq!((tap.lake, tap.level_m, tap.shore_steps), (0, 157.5, 0.0));
+        // The tailrace below the dam stands at the river's level: land in the survey.
+        assert!(reservoir_water(&gorge, at(30.8195, 111.009), planned(&gorge)).is_none());
+        let elsewhere = hydro_on(lattice.nearest(at(25.0, 100.0)));
+        assert!(reservoir_water(&elsewhere, behind_the_dam, planned(&elsewhere)).is_none());
     }
 
     #[test]

@@ -264,6 +264,9 @@ def write_tables(rows):
     table = json.loads(text)
     nasser = table["reservoirs"][0]
     assert nasser["gdw_id"] == NASSER
+    # Hand-listed shore boxes (Three Gorges) stay with their reservoirs.
+    shores = {r["gdw_id"]: r["shores"] for r in table["reservoirs"][1:] if "shores" in r}
+    rows = [dict(r, shores=shores[r["gdw_id"]]) if r["gdw_id"] in shores else r for r in rows]
     # Keep the hand-written Nasser entry's text; one line per generated row after it.
     marker = '\n    },\n    {"gdw_id"'
     if marker in text:

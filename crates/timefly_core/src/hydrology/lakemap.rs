@@ -8,6 +8,10 @@
 
 use std::sync::OnceLock;
 
+use super::params::HYDRO_RECENT_N;
+use super::{CubeLattice, HydroGraph};
+use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+
 /// The shipped map's bytes.
 pub const LAKE_MAP: &[u8] = include_bytes!("../../../../data/hydrology/lake_map.bin");
 
@@ -123,6 +127,20 @@ impl LakeMap {
         let k = runs.partition_point(|&(s, _, _)| s <= col);
         let &(_, end, id) = runs.get(k.checked_sub(1)?)?;
         (col < end).then_some(id)
+    }
+
+    /// The centres (lat, lon degrees) of the cells lake `id` holds, row by row from the north.
+    pub fn cells(&self, id: u16) -> impl Iterator<Item = (f64, f64)> + '_ {
+        let step = 360.0 / f64::from(self.width);
+        (0..self.height as usize).flat_map(move |row| {
+            let lat = 90.0 - (row as f64 + 0.5) * step;
+            self.runs[self.row_start[row] as usize..self.row_start[row + 1] as usize]
+                .iter()
+                .filter(move |r| r.2 == id)
+                .flat_map(move |&(s, e, _)| {
+                    (s..e).map(move |c| (lat, -180.0 + (f64::from(c) + 0.5) * step))
+                })
+        })
     }
 
     /// Lake `id`'s surface level (m above present sea level). Panics on an id the map lacks.
@@ -369,13 +387,25 @@ pub(crate) mod reservoir_shores {
         id: String,
     }
 
-    /// The boxes with their reservoir's level, checked against the table's ids in order.
-    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<(f32, Harbour)>, String> {
+    /// One box: its reservoir's id (1-based, as [`super::ReservoirLakes::reservoir_at`]) and
+    /// level, and its shore.
+    pub(crate) struct ShoreBox {
+        pub reservoir: u16,
+        pub level_m: f32,
+        pub shore: Harbour,
+    }
+
+    /// The boxes with their reservoirs, checked against the table's ids in order.
+    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<ShoreBox>, String> {
         let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        let want: Vec<(&str, f32)> = table
+        let want: Vec<(&str, u16, f32)> = table
             .reservoirs
             .iter()
-            .flat_map(|r| r.shores.iter().map(move |s| (s.id.as_str(), r.level_m)))
+            .enumerate()
+            .flat_map(|(k, r)| {
+                let id = u16::try_from(k + 1).expect("under 65,535 reservoirs");
+                r.shores.iter().map(move |s| (s.id.as_str(), id, r.level_m))
+            })
             .collect();
         let boxes = parse_boxes(bytes, MAGIC);
         let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
@@ -385,13 +415,17 @@ pub(crate) mod reservoir_shores {
         Ok(boxes
             .into_iter()
             .zip(want)
-            .map(|((_, h), (_, level))| (level, h))
+            .map(|((_, shore), (_, reservoir, level_m))| ShoreBox {
+                reservoir,
+                level_m,
+                shore,
+            })
             .collect())
     }
 
     /// The shipped boxes, decoded on first use.
-    pub(crate) fn all() -> &'static [(f32, Harbour)] {
-        static ALL: OnceLock<Vec<(f32, Harbour)>> = OnceLock::new();
+    pub(crate) fn all() -> &'static [ShoreBox] {
+        static ALL: OnceLock<Vec<ShoreBox>> = OnceLock::new();
         ALL.get_or_init(|| {
             parse(BYTES, RESERVOIR_LAKES_JSON).expect("the shipped reservoir shores decode")
         })
@@ -400,7 +434,16 @@ pub(crate) mod reservoir_shores {
     /// Whether any box holds the point: a cheap test before a search for the lake.
     pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
-        all().iter().any(|(_, h)| h.holds(lat, lon))
+        all().iter().any(|b| b.shore.holds(lat, lon))
+    }
+
+    /// The reservoirs (id, level) whose boxes hold the point.
+    pub(crate) fn holding(lat: f64, lon: f64) -> impl Iterator<Item = (u16, f32)> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all()
+            .iter()
+            .filter(move |b| b.shore.holds(lat, lon))
+            .map(|b| (b.reservoir, b.level_m))
     }
 
     /// The distance (m, positive on land) to the surveyed shore of a reservoir whose level
@@ -408,9 +451,9 @@ pub(crate) mod reservoir_shores {
     /// box's weight: 0 on its edge, 1 from the harbours' blend inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
-        all().iter().find_map(|(level, h)| {
-            ((level - level_m).abs() <= LEVEL_TOL_M && h.holds(lat, lon))
-                .then(|| h.at(lat, lon))
+        all().iter().find_map(|b| {
+            ((b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
+                .then(|| b.shore.at(lat, lon))
                 .flatten()
         })
     }
@@ -505,6 +548,27 @@ impl ReservoirLakes {
         self.map.lake_at(lat, lon)
     }
 
+    /// The lattice nodes whose texel centres lie on reservoir `id`'s outline, ascending: the
+    /// nodes the pass can make its lake ([`super::pass`] reads the outline at node centres).
+    /// A node in a cell lies within one step of the node holding the cell's centre: the cells
+    /// (3′) are finer than any lattice the reservoirs are drawn on.
+    pub fn outline_nodes(&self, lattice: CubeLattice, id: u16) -> Vec<u32> {
+        let mut out = Vec::new();
+        for (lat, lon) in self.map.cells(id) {
+            let centre = lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+            for node in std::iter::once(Some(centre)).chain(lattice.neighbours(centre)) {
+                let Some(node) = node else { continue };
+                let (a, b) = geo_to_latlon(render_to_geo(lattice.dir(node)));
+                if self.reservoir_at(a, b) == Some(id) {
+                    out.push(node);
+                }
+            }
+        }
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
     /// The reservoir holding water at (lat, lon) in the year `year_ce`: its id and level, if
     /// one holds the cell and has filled by then.
     pub fn filled_at(&self, lat: f64, lon: f64, year_ce: f64) -> Option<(u16, f32)> {
@@ -521,6 +585,30 @@ pub fn shipped_reservoir_lakes() -> &'static ReservoirLakes {
         ReservoirLakes::parse(RESERVOIR_LAKES, RESERVOIR_LAKES_JSON)
             .expect("the shipped reservoir lakes decode")
     })
+}
+
+/// [`ReservoirLakes::outline_nodes`] of the shipped table on the recent eras' lattice
+/// ([`HYDRO_RECENT_N`], the only one with data lakes), for the reservoirs with shore boxes
+/// ([`reservoir_shores`]), worked out once. Empty for any other lattice or reservoir.
+pub fn shipped_outline_nodes(lattice: CubeLattice, id: u16) -> &'static [u32] {
+    static NODES: OnceLock<Vec<(u16, Vec<u32>)>> = OnceLock::new();
+    if lattice.n != HYDRO_RECENT_N {
+        return &[];
+    }
+    let nodes = NODES.get_or_init(|| {
+        let mut ids: Vec<u16> = reservoir_shores::all()
+            .iter()
+            .map(|b| b.reservoir)
+            .collect();
+        ids.dedup();
+        ids.into_iter()
+            .map(|r| (r, shipped_reservoir_lakes().outline_nodes(lattice, r)))
+            .collect()
+    });
+    nodes
+        .iter()
+        .find(|(r, _)| *r == id)
+        .map_or(&[], |(_, v)| v.as_slice())
 }
 
 #[cfg(test)]
@@ -757,6 +845,33 @@ mod tests {
         let (d, _) = shore_m(23.96, 32.876, 171.0).expect("the High Dam box");
         assert!(d < 0.0, "{d}");
         assert!(shore_m(23.9709, 32.876, 171.0).unwrap().0 > 0.0);
+    }
+
+    /// The nodes the pass can make a reservoir's lake: every node centre on the outline, and
+    /// only those (Three Gorges at the hydrology's recent lattice).
+    #[test]
+    fn a_reservoirs_outline_nodes_are_the_nodes_on_its_cells() {
+        let lakes = shipped_reservoir_lakes();
+        let lattice = CubeLattice { n: HYDRO_RECENT_N };
+        let id = lakes.lakes().iter().position(|l| l.gdw_id == 316).unwrap() as u16 + 1;
+        let nodes = lakes.outline_nodes(lattice, id);
+        let on = |v: u32| {
+            let (lat, lon) = geo_to_latlon(render_to_geo(lattice.dir(v)));
+            lakes.reservoir_at(lat, lon) == Some(id)
+        };
+        assert!(!nodes.is_empty() && nodes.iter().all(|&v| on(v)));
+        assert!(nodes.windows(2).all(|w| w[0] < w[1]));
+        // Every node over the reservoir's span is found.
+        let missed: Vec<u32> = (0..lattice.len())
+            .filter(|&v| {
+                let (lat, lon) = geo_to_latlon(render_to_geo(lattice.dir(v)));
+                (29.0..31.5).contains(&lat) && (105.5..111.5).contains(&lon)
+            })
+            .filter(|&v| on(v) && nodes.binary_search(&v).is_err())
+            .collect();
+        assert!(missed.is_empty(), "{missed:?}");
+        assert_eq!(shipped_outline_nodes(lattice, id), nodes.as_slice());
+        assert!(shipped_outline_nodes(CubeLattice { n: 180 }, id).is_empty());
     }
 
     #[test]

@@ -82,3 +82,35 @@ def test_a_box_across_two_tiles_bakes(tmp_path):
 def test_a_box_off_whole_arcseconds_is_refused(tmp_path):
     with pytest.raises(ValueError):
         rs.read_box(tmp_path, [9.99001, 45.5, 10.01, 45.51])
+
+
+def test_a_box_can_mask_its_water_at_its_own_level(tmp_path):
+    # The survey holds the water at 48 inside the box, not the table's 50 (Three Gorges: 155
+    # behind the dam, 157.5 over the outline).
+    def value_at(lat, lon):
+        return np.where(lon + 0 * lat < 10.5, 48.0, 60.0)
+
+    _tile(tmp_path, 45, 10, value_at)
+    shore = {"id": "a", "box": [10.49, 45.5, 10.51, 45.51]}
+    table = {
+        "reservoirs": [
+            {
+                "gdw_id": 1,
+                "name": "A",
+                "fill_year": 1950,
+                "level_m": 50.0,
+                "fill_source": "-",
+                "level_source": "-",
+                "shores": [shore],
+            }
+        ]
+    }
+    (tmp_path / "t.json").write_text(json.dumps(table))
+    with pytest.raises(ValueError, match="water share"):
+        rs.bake_reservoir_shores(tmp_path, tmp_path / "s.bin", tmp_path / "t.json")
+    shore["mask_level_m"] = 48.0
+    (tmp_path / "t.json").write_text(json.dumps(table))
+    summary = rs.bake_reservoir_shores(
+        tmp_path, tmp_path / "s.bin", tmp_path / "t.json"
+    )
+    assert 0.4 < summary["a"]["water"] < 0.6
