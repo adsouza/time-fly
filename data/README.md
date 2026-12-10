@@ -514,7 +514,14 @@ Fisola (1965), drawn by hand; Singapore's Telok Ayer Reclamation beyond Telok Ay
 Marina Bay beyond Shenton Way and Raffles Quay (1985), Marina South, East and Centre (1985, drawn
 by hand), Nicoll Highway beyond Beach Road (1965) and Marine Parade beyond East Coast and
 Mountbatten Roads (1975); beyond Telok Ayer Street, Shenton Way and Beach Road today's shore is
-past the box, so a point names the side of the road that was sea; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+past the box, so a point names the side of the road that was sea; San Francisco's Yerba Buena
+Cove beyond Montgomery Street (1860), Mission Bay (1900, drawn by hand), the Marina beyond Chestnut
+Street (1915) and Treasure Island (1937, drawn by hand); Seattle's Harbor Island (1909) and the
+SoDo tideflats (1915), both drawn by hand, and its waterfront beyond Western Avenue (1934); the
+polders of the bay of Mont-Saint-Michel west (1880) and east (1900) of the Couesnon, drawn by hand;
+Sydney's Circular Quay (1845), the head of Darling Harbour (1880) and the Captain Cook Graving
+Dock joining Garden Island to Potts Point (1945), drawn by hand; Istanbul's Yenikapı event area
+(2015), drawn by hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
 Tokyo Bay's fill in four pieces, one per gap between

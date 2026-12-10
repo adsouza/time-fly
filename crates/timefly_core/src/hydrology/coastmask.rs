@@ -816,6 +816,109 @@ mod harbour_tests {
     }
 
     #[test]
+    fn san_franciscos_fill_is_bay_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the Ferry Building", 37.7940, -122.3950, 1860.0),
+            ("Mission Bay", 37.7665, -122.3920, 1900.0),
+            ("the Marina", 37.8040, -122.4380, 1915.0),
+            ("Treasure Island", 37.8250, -122.3700, 1937.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Telegraph Hill", 37.8024, -122.4058),
+            ("Fort Mason", 37.8050, -122.4250),
+            ("Yerba Buena Island", 37.8100, -122.3650),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
+    fn seattles_fill_is_bay_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Harbor Island", 47.5800, -122.3530, 1909.0),
+            ("SoDo", 47.5850, -122.3350, 1915.0),
+            ("the waterfront", 47.6083, -122.3436, 1934.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Beacon Hill", 47.5800, -122.3150),
+            ("First Hill", 47.6080, -122.3250),
+            ("West Seattle", 47.5800, -122.3700),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
+    fn mont_saint_michels_polders_are_bay_before_they_were_diked() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the west polders", 48.6150, -1.5700, 1880.0),
+            ("the east polders", 48.6100, -1.4850, 1900.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Roz-sur-Couesnon", 48.5960, -1.5920),
+            ("Pontorson", 48.5530, -1.5080),
+            ("Huisnes-sur-Mer", 48.6100, -1.4430),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
+    fn sydneys_fill_is_harbour_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Circular Quay", -33.8622, 151.2105, 1845.0),
+            ("the head of Darling Harbour", -33.8765, 151.2015, 1880.0),
+            ("the Captain Cook Graving Dock", -33.8645, 151.2270, 1945.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("The Rocks", -33.8590, 151.2070),
+            ("Garden Island", -33.8595, 151.2292),
+            ("Potts Point", -33.8690, 151.2260),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
+    fn yenikapi_is_sea_before_it_was_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        assert!(water(40.9995, 28.9450, 2014.0), "Yenikapı before 2015");
+        assert!(!water(40.9995, 28.9450, TODAY_CE), "Yenikapı today");
+        for (place, lat, lon) in [
+            ("Aksaray", 41.0070, 28.9500),
+            ("Sultanahmet", 41.0055, 28.9768),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

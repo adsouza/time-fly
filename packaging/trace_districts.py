@@ -8,7 +8,9 @@ Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhatta
 East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
-and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; Tokyo Bay's fill from Edo's to
+and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
+Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; the
+bay of Mont-Saint-Michel's polders; Sydney's Circular Quay, Darling Harbour and Garden Island; Istanbul's Yenikapı; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -149,6 +151,40 @@ VENICE = (
     f"Overture Maps {made.RELEASE}"
 )
 
+SAN_FRANCISCO = (
+    "Wikipedia, Yerba Buena Cove (the 1849 shore along Montgomery Street, filled through the "
+    "1850s and 1860s), Mission Bay (filled from the 1870s into the 1910s), Marina District (the "
+    "Harbor View marsh and cove filled for the 1915 Panama-Pacific Exposition) and Treasure Island "
+    "(built 1936-1937 for the Golden Gate International Exposition); street lines from "
+    f"OpenStreetMap via Overture Maps {made.RELEASE}"
+)
+
+SEATTLE = (
+    "Wikipedia, Harbor Island (built from Duwamish dredge spoil 1903-1909), SoDo (the tideflats "
+    "south of King Street filled from 1895 into the 1930s, out from the foot of Beacon Hill) and "
+    "Elliott Bay Seawall (Railroad Avenue on trestles beyond Western Avenue, filled behind the "
+    "seawall built 1916-1936); street lines from OpenStreetMap via Overture Maps "
+    f"{made.RELEASE}"
+)
+
+MONT_SAINT_MICHEL = (
+    "Wikipedia (fr), Polders de la baie du Mont-Saint-Michel (salt meadows diked from 1856 to 1934 "
+    "out from the old Duchess Anne dike and the hills of Roz-sur-Couesnon and Moidrey, west of the "
+    "Couesnon canalised in 1863 first, then east of it), drawn by hand"
+)
+
+SYDNEY = (
+    "Wikipedia, Circular Quay (the head of Sydney Cove at the Tank Stream's mouth filled for the "
+    "semicircular quay, 1837-1847), Darling Harbour (Cockle Bay's head filled for the railway "
+    "goods yards from the 1850s to the 1880s) and Captain Cook Graving Dock (Garden Island joined "
+    "to Potts Point in 1940-1945); drawn by hand"
+)
+
+ISTANBUL = (
+    "Wikipedia, Yenikapı (the event area filled out into the Sea of Marmara in 2013-2016, south of "
+    "Kennedy Avenue and the old sea walls); drawn by hand"
+)
+
 SINGAPORE = (
     "Wikipedia, Land reclamation in Singapore (the shore along Telok Ayer Street and Beach Road in "
     "the 1820s; the Telok Ayer Reclamation 1879-1890s out to Robinson Road and Raffles Quay; "
@@ -269,6 +305,80 @@ AREAS = [
              ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
             ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
+        ],
+    },
+    {
+        "harbour": "san-francisco",
+        "bbox": (-122.46, 37.76, -122.35, 37.835),
+        "source": SAN_FRANCISCO,
+        "pieces": [
+            ("san-francisco-yerba-buena-cove", "Yerba Buena Cove, beyond Montgomery Street", 1860,
+             "Montgomery Street was the shore in 1849; filled out to the Embarcadero through the 1850s and 1860s; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Montgomery Street"], (-122.4045, 37.7895, -122.3880, 37.7985)), []),
+            ("san-francisco-mission-bay", "Mission Bay", 1900,
+             "Filled from the 1870s into the 1910s between Rincon Hill and Potrero Point; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3990, 37.7790), (-122.3870, 37.7790), (-122.3830, 37.7640), (-122.3985, 37.7640)]), []),
+            ("san-francisco-marina", "The Marina, beyond Chestnut Street", 1915,
+             "The Harbor View marsh and cove, filled in 1912-1915 for the Panama-Pacific Exposition; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Chestnut Street"], (-122.4480, 37.7995, -122.4290, 37.8100)), []),
+            ("treasure-island", "Treasure Island", 1937,
+             "Built on the shoals north of Yerba Buena Island in 1936-1937; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(-122.3800, 37.8150), (-122.3600, 37.8150), (-122.3600, 37.8330), (-122.3800, 37.8330)]), []),
+        ],
+    },
+    {
+        "harbour": "seattle",
+        "bbox": (-122.38, 47.555, -122.31, 47.62),
+        "source": SEATTLE,
+        "pieces": [
+            ("seattle-harbor-island", "Harbor Island", 1909,
+             "Built from Duwamish dredge spoil in 1903-1909, between the West and East Waterways; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3585, 47.5725), (-122.3462, 47.5700), (-122.3462, 47.5905), (-122.3585, 47.5905)]), []),
+            ("seattle-sodo", "SoDo, the tideflats south of King Street", 1915,
+             "Filled out from the foot of Beacon Hill from 1895 into the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3460, 47.5700), (-122.3220, 47.5700), (-122.3220, 47.5960), (-122.3460, 47.5960)]), []),
+            ("seattle-waterfront", "The waterfront beyond Western Avenue", 1934,
+             "Railroad Avenue stood on trestles over the bay until it was filled behind the seawall of 1916-1936; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["Western Avenue"], (-122.3500, 47.6030, -122.3360, 47.6120)), []),
+        ],
+    },
+    {
+        "harbour": "mont-saint-michel",
+        "bbox": (-1.70, 48.55, -1.35, 48.72),
+        "source": MONT_SAINT_MICHEL,
+        "pieces": [
+            ("mont-saint-michel-west-polders", "The polders west of the Couesnon", 1880,
+             "Diked out from Roz-sur-Couesnon after the Couesnon was canalised in 1863; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-1.6600, 48.6100), (-1.6200, 48.6020), (-1.5150, 48.6000), (-1.5150, 48.6300), (-1.6600, 48.6300)]), []),
+            ("mont-saint-michel-east-polders", "The polders east of the Couesnon", 1900,
+             "Diked out from Moidrey and Beauvoir in the later 19th century and the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-1.5080, 48.5970), (-1.4600, 48.6050), (-1.4600, 48.6250), (-1.5080, 48.6250)]), []),
+        ],
+    },
+    {
+        "harbour": "sydney",
+        "bbox": (151.17, -33.88, 151.24, -33.85),
+        "source": SYDNEY,
+        "pieces": [
+            ("sydney-circular-quay", "Circular Quay, the head of Sydney Cove", 1845,
+             "The Tank Stream's mouth, filled for the semicircular quay in 1837-1847; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(151.2075, -33.8635), (151.2135, -33.8635), (151.2135, -33.8612), (151.2075, -33.8612)]), []),
+            ("sydney-darling-harbour", "The head of Darling Harbour", 1880,
+             "Cockle Bay's head, filled for the railway goods yards from the 1850s to the 1880s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(151.1985, -33.8790), (151.2050, -33.8790), (151.2050, -33.8740), (151.1985, -33.8740)]), []),
+            ("sydney-garden-island", "Captain Cook Graving Dock, joining Garden Island to Potts Point", 1945,
+             "Garden Island was an island until the dock filled the water to Potts Point in 1940-1945; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(151.2225, -33.8660), (151.2290, -33.8660), (151.2290, -33.8625), (151.2225, -33.8625)]), []),
+        ],
+    },
+    {
+        "harbour": "istanbul",
+        "bbox": (28.92, 40.99, 28.97, 41.01),
+        "source": ISTANBUL,
+        "pieces": [
+            ("istanbul-yenikapi", "The Yenikapı event area", 2015,
+             "Filled out into the Sea of Marmara in 2013-2016; any year between the 1991 stop and Present draws the same.",
+             ("polygon", [(28.9375, 40.9960), (28.9540, 40.9960), (28.9540, 41.0025), (28.9375, 41.0020)]), []),
         ],
     },
     {
