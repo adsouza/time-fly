@@ -365,6 +365,24 @@ fn nearest_on_arc(c: DVec3, a: DVec3, b: DVec3) -> DVec3 {
     }
 }
 
+/// How near (in lattice spacings) a surveyed reach's centreline passes a corner node's centre
+/// for the corner to stay on its course.
+const REACH_CORNER_SPACINGS: f64 = 0.5;
+
+/// Whether a surveyed reach ([`super::surveyed_reaches`]) runs through node `v`'s texel: its
+/// centreline passes within [`REACH_CORNER_SPACINGS`] of the node's centre. Such a corner is
+/// the reach's own valley, kept on the course rather than cut: at Leshan the historical
+/// table's Min turns from the Dadu's texel through the Buddha's to the one below, and cutting
+/// that corner left the reach past the Buddha with neither water nor its burnt valley at 1526
+/// (2026-12-10).
+fn reach_corner(lattice: &CubeLattice, v: u32) -> bool {
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(lattice.dir(v)));
+    let reach_m = REACH_CORNER_SPACINGS * lattice.mean_spacing_m();
+    super::surveyed_reaches::shipped()
+        .iter()
+        .any(|r| r.near_line(lat, lon, reach_m))
+}
+
 impl RiverNodes {
     pub fn new(lattice: &CubeLattice, river: &TodayRiver) -> Self {
         Self {
@@ -406,7 +424,8 @@ impl RiverNodes {
     /// An L-shaped corner is cut too: when `v` is a diagonal neighbour of the node before the
     /// last, the last goes, so the steepest way down a burnt course is its next node, not a
     /// diagonal past it. A V-shaped turn (two diagonal steps, its ends side by side) keeps its
-    /// apex: at a hairpin that is the bend's own valley (the Jhelum at Muzaffarabad).
+    /// apex: at a hairpin that is the bend's own valley (the Jhelum at Muzaffarabad). A corner
+    /// a surveyed reach runs through keeps it too ([`reach_corner`]).
     fn push(&mut self, lattice: &CubeLattice, v: u32) {
         if let Some(&p) = self.at.get(&v) {
             for u in self.nodes.drain(p + 1..) {
@@ -421,7 +440,7 @@ impl RiverNodes {
                 .iter()
                 .position(|&u| u == Some(v))
                 .is_some_and(|k| k % 2 == 1);
-            if !diagonal {
+            if !diagonal || reach_corner(lattice, corner) {
                 break;
             }
             self.nodes.pop();
@@ -1623,7 +1642,7 @@ mod tests {
                     .iter()
                     .position(|&u| u == Some(w[2]));
                 assert!(
-                    k.is_none_or(|k| k % 2 == 0),
+                    k.is_none_or(|k| k % 2 == 0) || reach_corner(&lattice, w[1]),
                     "{}: an L-shaped corner at {w:?}",
                     river.name
                 );
@@ -1726,5 +1745,37 @@ mod tests {
             "{:?}",
             indus.points
         );
+    }
+
+    #[test]
+    fn the_historical_min_keeps_the_corner_past_the_leshan_buddha() {
+        // The baseline's Min starts at the Dadu's mouth and turns south past Lingyun Hill: the
+        // texel holding the reach past the Buddha is an L-corner, kept because the 'leshan'
+        // reach runs through it, so the burn carves its valley and the region draws the river
+        // there at 1526 (2026-12-10).
+        use crate::geo::{geo_to_render, latlon_to_geo};
+        use crate::hydrology::params::HYDRO_RECENT_N;
+        let lattice = CubeLattice { n: HYDRO_RECENT_N };
+        let min = historical_rivers()
+            .iter()
+            .find(|r| r.name == "Min" && r.points.contains(&(29.54537, 103.76855)))
+            .expect("the baseline Min with the Leshan reach spliced in");
+        let nodes = today_river_nodes(&lattice, min);
+        let past = lattice.nearest(geo_to_render(latlon_to_geo(29.52, 103.77)));
+        assert!(nodes.contains(&past), "{past} not in {nodes:?}");
+        assert!(reach_corner(&lattice, past));
+        // Far from any reach a corner is still cut: no course node is a diagonal neighbour of
+        // the node two before it unless a reach runs through the one between.
+        for r in historical_rivers().iter().take(200) {
+            let ns = today_river_nodes(&lattice, r);
+            for w in ns.windows(3) {
+                let diagonal = lattice
+                    .neighbours(w[0])
+                    .iter()
+                    .position(|&u| u == Some(w[2]))
+                    .is_some_and(|k| k % 2 == 1);
+                assert!(!diagonal || reach_corner(&lattice, w[1]), "{w:?}");
+            }
+        }
     }
 }
