@@ -18284,6 +18284,102 @@
         }
       ],
       "part_of": "three-gorges-dam"
+    },
+    {
+      "id": "sigiriya",
+      "rank": 35,
+      "group": "sigiriya",
+      "name": "Sigiriya",
+      "category": "ancient",
+      "anchor": [7.957243, 80.756952],
+      "yaw_deg": 270.0,
+      "footprint": {
+        "rect": [890.0, 960.0]
+      },
+      "precinct": {
+        "anchor": [7.957243, 80.756952],
+        "rect": [1190.0, 1260.0],
+        "yaw_deg": 270.0,
+        "sources": [
+          "Schematic: the footprint with 150 m of margin all round; the forest round the western precinct and the rock kept (wild), no fields or houses"
+        ],
+        "ground": "wild"
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 477,
+          "state": "built",
+          "model": "rock_citadel",
+          "params": {
+            "site": "sigiriya",
+            "seed": 35,
+            "lion": true,
+            "paws": true,
+            "roofs": true
+          },
+          "caption": "built around 477",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sigiriya (built by Kashyapa I, who reigned 477–495 CE; a column of rock about 180 m high; the lion gate halfway up on the north side, of which the paws remain; the mirror wall gallery along the west face, the frescoes above it; the palace ruins on the summit with a cistern cut in the rock; the water gardens, boulder gardens and terraced gardens of the western precinct, inside moats and ramparts; a Buddhist monastery after Kashyapa's death until the 14th century; rediscovered 1831; excavated by H. C. P. Bell from the 1890s, the lion's paws found 1898; a World Heritage Site and Cultural Triangle project from 1982)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the rock's outline and its summit cliff, the Lion's Paw Terrace and the Lion Staircase, the Upper Terrace, the summit cistern and reflecting pool, the Mirror Wall and Apsara Paintings, the garden pools and basins, the moats, the boulders (Preaching Rock, Cobra Hood Cave)",
+            "Builder's estimates (to cite): the rock's profile (the debris slope stepped into terraced gardens to 20 m, the cliff overhanging up to 9 m on the west between 80 and 110 m), the lion terrace at 95 m, the paws 11 by 7 by 4.5 m, the lion's body and head, the gallery climbing from 48 m to the terrace, the summit rooms on an 11 by 8 m grid, the halls' walls (4.5 m) and hipped roofs, the ramparts (6 m high, 16 m at the foot), traced inside the moats' banks by eye, the garden axis from the west gate, the boulders strewn west of the rock, and the trees"
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "ruined",
+          "model": "rock_citadel",
+          "params": {
+            "site": "sigiriya",
+            "seed": 35,
+            "overgrown": true
+          },
+          "caption": "abandoned in the 1300s, overgrown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sigiriya (built by Kashyapa I, who reigned 477–495 CE; a column of rock about 180 m high; the lion gate halfway up on the north side, of which the paws remain; the mirror wall gallery along the west face, the frescoes above it; the palace ruins on the summit with a cistern cut in the rock; the water gardens, boulder gardens and terraced gardens of the western precinct, inside moats and ramparts; a Buddhist monastery after Kashyapa's death until the 14th century; rediscovered 1831; excavated by H. C. P. Bell from the 1890s, the lion's paws found 1898; a World Heritage Site and Cultural Triangle project from 1982)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the rock's outline and its summit cliff, the Lion's Paw Terrace and the Lion Staircase, the Upper Terrace, the summit cistern and reflecting pool, the Mirror Wall and Apsara Paintings, the garden pools and basins, the moats, the boulders (Preaching Rock, Cobra Hood Cave)",
+            "Builder's estimates (to cite): the rock's profile (the debris slope stepped into terraced gardens to 20 m, the cliff overhanging up to 9 m on the west between 80 and 110 m), the lion terrace at 95 m, the paws 11 by 7 by 4.5 m, the lion's body and head, the gallery climbing from 48 m to the terrace, the summit rooms on an 11 by 8 m grid, the halls' walls (4.5 m) and hipped roofs, the ramparts (6 m high, 16 m at the foot), traced inside the moats' banks by eye, the garden axis from the west gate, the boulders strewn west of the rock, and the trees"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "altered",
+          "model": "rock_citadel",
+          "params": {
+            "site": "sigiriya",
+            "seed": 35,
+            "paws": true
+          },
+          "caption": "in ruins, the lion's paws dug out 1898",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sigiriya (built by Kashyapa I, who reigned 477–495 CE; a column of rock about 180 m high; the lion gate halfway up on the north side, of which the paws remain; the mirror wall gallery along the west face, the frescoes above it; the palace ruins on the summit with a cistern cut in the rock; the water gardens, boulder gardens and terraced gardens of the western precinct, inside moats and ramparts; a Buddhist monastery after Kashyapa's death until the 14th century; rediscovered 1831; excavated by H. C. P. Bell from the 1890s, the lion's paws found 1898; a World Heritage Site and Cultural Triangle project from 1982)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the rock's outline and its summit cliff, the Lion's Paw Terrace and the Lion Staircase, the Upper Terrace, the summit cistern and reflecting pool, the Mirror Wall and Apsara Paintings, the garden pools and basins, the moats, the boulders (Preaching Rock, Cobra Hood Cave)",
+            "Builder's estimates (to cite): the rock's profile (the debris slope stepped into terraced gardens to 20 m, the cliff overhanging up to 9 m on the west between 80 and 110 m), the lion terrace at 95 m, the paws 11 by 7 by 4.5 m, the lion's body and head, the gallery climbing from 48 m to the terrace, the summit rooms on an 11 by 8 m grid, the halls' walls (4.5 m) and hipped roofs, the ramparts (6 m high, 16 m at the foot), traced inside the moats' banks by eye, the garden axis from the west gate, the boulders strewn west of the rock, and the trees"
+          ]
+        },
+        {
+          "from": 1982,
+          "state": "restored",
+          "model": "rock_citadel",
+          "params": {
+            "site": "sigiriya",
+            "seed": 35,
+            "paws": true,
+            "stairs": true
+          },
+          "caption": "gardens restored since 1982",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sigiriya (built by Kashyapa I, who reigned 477–495 CE; a column of rock about 180 m high; the lion gate halfway up on the north side, of which the paws remain; the mirror wall gallery along the west face, the frescoes above it; the palace ruins on the summit with a cistern cut in the rock; the water gardens, boulder gardens and terraced gardens of the western precinct, inside moats and ramparts; a Buddhist monastery after Kashyapa's death until the 14th century; rediscovered 1831; excavated by H. C. P. Bell from the 1890s, the lion's paws found 1898; a World Heritage Site and Cultural Triangle project from 1982)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the rock's outline and its summit cliff, the Lion's Paw Terrace and the Lion Staircase, the Upper Terrace, the summit cistern and reflecting pool, the Mirror Wall and Apsara Paintings, the garden pools and basins, the moats, the boulders (Preaching Rock, Cobra Hood Cave)",
+            "Builder's estimates (to cite): the rock's profile (the debris slope stepped into terraced gardens to 20 m, the cliff overhanging up to 9 m on the west between 80 and 110 m), the lion terrace at 95 m, the paws 11 by 7 by 4.5 m, the lion's body and head, the gallery climbing from 48 m to the terrace, the summit rooms on an 11 by 8 m grid, the halls' walls (4.5 m) and hipped roofs, the ramparts (6 m high, 16 m at the foot), traced inside the moats' banks by eye, the garden axis from the west gate, the boulders strewn west of the rock, and the trees"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -41,6 +41,7 @@ pub mod mughal;
 pub mod park;
 pub mod parts;
 pub mod shells;
+pub mod sinhala;
 pub mod stadium;
 pub mod statues;
 pub mod stones;
