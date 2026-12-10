@@ -517,7 +517,9 @@ Mountbatten Roads (1975); beyond Telok Ayer Street, Shenton Way and Beach Road t
 past the box, so a point names the side of the road that was sea; San Francisco's Yerba Buena
 Cove beyond Montgomery Street (1860), Mission Bay (1900, drawn by hand), the Marina beyond Chestnut
 Street (1915) and Treasure Island (1937, drawn by hand); Seattle's Harbor Island (1909) and the
-SoDo tideflats (1915), both drawn by hand, and its waterfront beyond Western Avenue (1934); Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+SoDo tideflats (1915), both drawn by hand, and its waterfront beyond Western Avenue (1934); the
+polders of the bay of Mont-Saint-Michel west (1880) and east (1900) of the Couesnon, drawn by hand;
+Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
 Tokyo Bay's fill in four pieces, one per gap between

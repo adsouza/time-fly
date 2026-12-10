@@ -861,6 +861,27 @@ mod harbour_tests {
     }
 
     #[test]
+    fn mont_saint_michels_polders_are_bay_before_they_were_diked() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the west polders", 48.6150, -1.5700, 1880.0),
+            ("the east polders", 48.6100, -1.4850, 1900.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Roz-sur-Couesnon", 48.5960, -1.5920),
+            ("Pontorson", 48.5530, -1.5080),
+            ("Huisnes-sur-Mer", 48.6100, -1.4430),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

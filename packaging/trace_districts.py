@@ -9,7 +9,8 @@ East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGu
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
 and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
-Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; Tokyo Bay's fill from Edo's to
+Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; the
+bay of Mont-Saint-Michel's polders; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -164,6 +165,12 @@ SEATTLE = (
     "Elliott Bay Seawall (Railroad Avenue on trestles beyond Western Avenue, filled behind the "
     "seawall built 1916-1936); street lines from OpenStreetMap via Overture Maps "
     f"{made.RELEASE}"
+)
+
+MONT_SAINT_MICHEL = (
+    "Wikipedia (fr), Polders de la baie du Mont-Saint-Michel (salt meadows diked from 1856 to 1934 "
+    "out from the old Duchess Anne dike and the hills of Roz-sur-Couesnon and Moidrey, west of the "
+    "Couesnon canalised in 1863 first, then east of it), drawn by hand"
 )
 
 SINGAPORE = (
@@ -321,6 +328,19 @@ AREAS = [
             ("seattle-waterfront", "The waterfront beyond Western Avenue", 1934,
              "Railroad Avenue stood on trestles over the bay until it was filled behind the seawall of 1916-1936; any year between the 1929 and 1991 stops draws the same.",
              ("seaward", ["Western Avenue"], (-122.3500, 47.6030, -122.3360, 47.6120)), []),
+        ],
+    },
+    {
+        "harbour": "mont-saint-michel",
+        "bbox": (-1.70, 48.55, -1.35, 48.72),
+        "source": MONT_SAINT_MICHEL,
+        "pieces": [
+            ("mont-saint-michel-west-polders", "The polders west of the Couesnon", 1880,
+             "Diked out from Roz-sur-Couesnon after the Couesnon was canalised in 1863; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-1.6600, 48.6100), (-1.6200, 48.6020), (-1.5150, 48.6000), (-1.5150, 48.6300), (-1.6600, 48.6300)]), []),
+            ("mont-saint-michel-east-polders", "The polders east of the Couesnon", 1900,
+             "Diked out from Moidrey and Beauvoir in the later 19th century and the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-1.5080, 48.5970), (-1.4600, 48.6050), (-1.4600, 48.6250), (-1.5080, 48.6250)]), []),
         ],
     },
     {
