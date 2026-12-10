@@ -37,6 +37,35 @@ pub struct ReconstructLineText;
 #[derive(Component)]
 pub struct FallbackNotice;
 
+/// The backing behind the centred lines: dark and mostly opaque, so the white text reads over
+/// white cloud as well as over dark ground (a dark text colour alone would vanish over the
+/// night side, the sea and forest).
+pub const LINE_BACKING: Color = Color::srgba(0.07, 0.08, 0.11, 0.88);
+/// The centred lines' text: full-strength UI white.
+pub const LINE_TEXT: Color = TEXT_COLOR;
+/// A soft dark edge on the glyphs, for the backing's translucent part.
+const LINE_SHADOW: Color = Color::srgba(0.0, 0.0, 0.0, 0.6);
+
+/// The style of a centred line ("Descending…" and "Reconstructing the world as it was …"):
+/// narrative text on a rounded, translucent dark backing.
+fn centred_line() -> impl Bundle {
+    (
+        FontRole::Narrative.text_font(24.0),
+        TextColor(LINE_TEXT),
+        TextShadow {
+            offset: Vec2::splat(1.0),
+            color: LINE_SHADOW,
+        },
+        Node {
+            padding: UiRect::axes(px(16), px(6)),
+            border_radius: BorderRadius::all(px(10)),
+            ..default()
+        },
+        BackgroundColor(LINE_BACKING),
+        Pickable::IGNORE,
+    )
+}
+
 fn spawn_notices(mut commands: Commands) {
     commands
         .spawn((
@@ -53,12 +82,7 @@ fn spawn_notices(mut commands: Commands) {
                 ..default()
             },
         ))
-        .with_child((
-            Text::new(CAPTION_TEXT),
-            FontRole::Narrative.text_font(24.0),
-            TextColor(TEXT_COLOR.with_alpha(0.85)),
-            Pickable::IGNORE,
-        ));
+        .with_child((Text::new(CAPTION_TEXT), centred_line()));
     // The long-hold line: where the caption is, in its style (one line at a time).
     commands
         .spawn((
@@ -75,13 +99,7 @@ fn spawn_notices(mut commands: Commands) {
                 ..default()
             },
         ))
-        .with_child((
-            ReconstructLineText,
-            Text::new(""),
-            FontRole::Narrative.text_font(24.0),
-            TextColor(TEXT_COLOR.with_alpha(0.85)),
-            Pickable::IGNORE,
-        ));
+        .with_child((ReconstructLineText, Text::new(""), centred_line()));
     // Short and out of the way: near the top, smaller and fainter than the caption.
     commands
         .spawn((
@@ -157,5 +175,51 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     }
     for mut node in &mut ui.notice {
         show_node(&mut node, notices.notice);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// WCAG relative luminance of a linear-RGB colour.
+    fn luminance(c: LinearRgba) -> f32 {
+        0.2126 * c.red + 0.7152 * c.green + 0.0722 * c.blue
+    }
+
+    /// WCAG contrast ratio between two luminances.
+    fn contrast(a: f32, b: f32) -> f32 {
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    /// The backing laid over a ground colour, blended in linear light as the GPU does.
+    fn backed(ground: LinearRgba) -> LinearRgba {
+        let back = LinearRgba::from(LINE_BACKING);
+        let a = back.alpha;
+        LinearRgba::rgb(
+            back.red * a + ground.red * (1.0 - a),
+            back.green * a + ground.green * (1.0 - a),
+            back.blue * a + ground.blue * (1.0 - a),
+        )
+    }
+
+    #[test]
+    fn the_centred_lines_read_over_white_cloud_and_black_ground() {
+        let text = luminance(LinearRgba::from(LINE_TEXT));
+        assert_eq!(
+            LinearRgba::from(LINE_TEXT).alpha,
+            1.0,
+            "the text is not faded"
+        );
+        // WCAG AA's 4.5:1 for body text (stricter than the 3:1 for 24 px), over the worst
+        // cases at either end. The GPU blends in linear light, so over white cloud the backing
+        // comes out much lighter than its alpha suggests: 0.78 read as mid-grey.
+        for (ground, name) in [
+            (LinearRgba::WHITE, "white cloud"),
+            (LinearRgba::BLACK, "black ground"),
+        ] {
+            let ratio = contrast(text, luminance(backed(ground)));
+            assert!(ratio >= 4.5, "{ratio:.2}:1 over {name}");
+        }
     }
 }
