@@ -1,0 +1,17 @@
+{
+  "note": "Land HYDE leaves unknown (islands too small for its 15-minute grid) that history records as cleared. Read by crates/timefly_core/src/landuse/recorded.rs; see data/README.md, Recorded clearings.",
+  "clearings": [
+    {
+      "id": "rapa-nui",
+      "name": "Rapa Nui (Easter Island)",
+      "bbox": [-109.47, -27.21, -109.21, -27.05],
+      "years": [1200.0, 1700.0],
+      "pasture": 0.95,
+      "cropland": 0.0,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Easter_Island (settled probably in the 12th century CE; land clearing for cultivation and the Polynesian rat led to gradual deforestation; the original tropical moist broadleaf forests are now gone; rented to the Williamson-Balfour Company as a sheep farm until 1953; by the mid-1900s the island was mostly covered in grassland)",
+        "Builder's estimates (to cite): clearing linear from 1200 to 1700 (Roggeveen found the island treeless in 1722), 95% open grassland afterwards with the rest left to woods"
+      ]
+    }
+  ]
+}
