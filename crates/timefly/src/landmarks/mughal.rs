@@ -13,7 +13,8 @@
 //!   (*pishtaq*) on the faces it names, smaller arches beside it, domes on drums with their
 //!   finials, corner turrets and kiosks (*chhatris*).
 //! - **Minarets:** tapering shafts in three stages with balconies, a kiosk on top.
-//! - **Walls and towers:** enclosure walls along polylines, octagonal towers with kiosks.
+//! - **Walls and towers:** enclosure walls along polylines, octagonal towers with kiosks, and
+//!   ramparts of their own heights (a fort's double walls).
 //! - **The garden:** paved walks, water channels and the central tank, lawn beds and
 //!   cypress rows.
 
@@ -30,6 +31,8 @@ const MARBLE: [u8; 3] = [232, 228, 218];
 const DOME_MARBLE: [u8; 3] = [240, 237, 230];
 /// Red sandstone from Fatehpur Sikri.
 const SANDSTONE: [u8; 3] = [164, 84, 62];
+/// Lime plaster, whitewashed.
+const PLASTER: [u8; 3] = [222, 214, 196];
 /// The shadowed depth of an arch.
 const RECESS: [u8; 3] = [66, 60, 56];
 const RECESS_RED: [u8; 3] = [86, 46, 38];
@@ -60,6 +63,8 @@ const MAX_PARTS: usize = 400;
 enum Stone {
     Marble,
     Sandstone,
+    /// Lime plaster over the stone (Agra Fort's audience hall, the barracks).
+    Plaster,
 }
 
 impl Stone {
@@ -67,12 +72,13 @@ impl Stone {
         match self {
             Stone::Marble => MARBLE,
             Stone::Sandstone => SANDSTONE,
+            Stone::Plaster => PLASTER,
         }
     }
 
     fn recess(self) -> [u8; 3] {
         match self {
-            Stone::Marble => RECESS,
+            Stone::Marble | Stone::Plaster => RECESS,
             Stone::Sandstone => RECESS_RED,
         }
     }
@@ -127,6 +133,18 @@ struct Block {
     turrets_m: Option<[f32; 2]>,
     #[serde(default)]
     chhatris_m: Vec<Chhatri>,
+    /// The block turned about its centre (degrees from `+x` toward `+z`).
+    #[serde(default)]
+    yaw_deg: f32,
+}
+
+/// A rampart along a polyline with its own top and thickness (m).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rampart {
+    line_m: Vec<[f32; 2]>,
+    top_m: f32,
+    thick_m: f32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -147,6 +165,8 @@ struct Complex {
     /// `[x, z, radius, top]`.
     #[serde(default)]
     towers_m: Vec<[f32; 4]>,
+    #[serde(default)]
+    ramparts: Vec<Rampart>,
     /// Rectangles `[x0, z0, x1, z1]`.
     #[serde(default)]
     walks_m: Vec<[f32; 4]>,
@@ -186,6 +206,7 @@ impl Complex {
                 })
                 && b.turrets_m.is_none_or(|[r, top]| r > 0.0 && top > b.top_m)
                 && b.chhatris_m.iter().all(|c| c[2] > 0.0 && c[4] > c[3])
+                && b.yaw_deg.is_finite()
         };
         let ok = c.platforms.len() + c.blocks.len() + c.minarets_m.len() <= MAX_PARTS
             && c.platforms
@@ -196,6 +217,9 @@ impl Complex {
             && c.walls_m.iter().all(|w| w.len() >= 2)
             && (c.walls_m.is_empty() || c.wall_m.is_some_and(|[t, d]| t > 0.0 && d > 0.0))
             && c.towers_m.iter().all(|t| t[2] > 0.0 && t[3] > 0.0)
+            && c.ramparts
+                .iter()
+                .all(|r| r.line_m.len() >= 2 && r.top_m > 0.0 && r.thick_m > 0.0)
             && [&c.walks_m, &c.water_m, &c.lawns_m]
                 .iter()
                 .all(|rs| rs.iter().all(rect_ok))
@@ -637,37 +661,13 @@ fn slab(m: &mut Model, colour: [u8; 3], [x0, z0, x1, z1]: [f32; 4], y0: f32, y1:
 }
 
 fn walls(m: &mut Model, c: &Complex, lod: Lod) {
-    let Some([top, thick]) = c.wall_m else {
-        return;
-    };
-    for line in &c.walls_m {
-        for w in line.windows(2) {
-            let (a, b) = (Vec2::from(w[0]), Vec2::from(w[1]));
-            let d = b - a;
-            let len = d.length();
-            if len < 1e-3 {
-                continue;
-            }
-            let n = Vec2::new(-d.y, d.x) / len * thick / 2.0;
-            // Overlap at the joints by half a thickness.
-            let (a, b) = (a - d / len * thick / 2.0, b + d / len * thick / 2.0);
-            let quad = [a - n, b - n, b + n, a + n];
-            prism(m.part(SANDSTONE), &quad, -FOOTING_M, top, true);
-            if lod != Lod::Far {
-                let cap: Vec<Vec2> =
-                    [a - n * 1.25, b - n * 1.25, b + n * 1.25, a + n * 1.25].to_vec();
-                prism(m.part(SANDSTONE), &cap, top - 0.4, top + 0.3, true);
-            }
-            let pieces = (len / WALL_PIECE_M).ceil().max(1.0) as usize;
-            for k in 0..pieces {
-                let p = a + (b - a) * ((k as f32 + 0.5) / pieces as f32);
-                let piece = (b - a).abs() / pieces as f32;
-                m.collide(
-                    Vec3::new(p.x, top / 2.0, p.y),
-                    Vec3::new(piece.x.max(thick), top, piece.y.max(thick)),
-                );
-            }
+    if let Some([top, thick]) = c.wall_m {
+        for line in &c.walls_m {
+            wall_line(m, line, top, thick, lod);
         }
+    }
+    for r in &c.ramparts {
+        wall_line(m, &r.line_m, r.top_m, r.thick_m, lod);
     }
     for &[x, z, r, t] in &c.towers_m {
         let p = Vec2::new(x, z);
@@ -675,6 +675,36 @@ fn walls(m: &mut Model, c: &Complex, lod: Lod) {
         octagon(m.part(SANDSTONE), p, r, -FOOTING_M, t - kiosk);
         chhatri(m, p, r * 0.9, t - kiosk, t, Stone::Sandstone, lod);
         m.collide(Vec3::new(x, t / 2.0, z), Vec3::new(2.0 * r, t, 2.0 * r));
+    }
+}
+
+/// A sandstone wall along `line`, `top` high and `thick` through, with its coping.
+fn wall_line(m: &mut Model, line: &[[f32; 2]], top: f32, thick: f32, lod: Lod) {
+    for w in line.windows(2) {
+        let (a, b) = (Vec2::from(w[0]), Vec2::from(w[1]));
+        let d = b - a;
+        let len = d.length();
+        if len < 1e-3 {
+            continue;
+        }
+        let n = Vec2::new(-d.y, d.x) / len * thick / 2.0;
+        // Overlap at the joints by half a thickness.
+        let (a, b) = (a - d / len * thick / 2.0, b + d / len * thick / 2.0);
+        let quad = [a - n, b - n, b + n, a + n];
+        prism(m.part(SANDSTONE), &quad, -FOOTING_M, top, true);
+        if lod != Lod::Far {
+            let cap: Vec<Vec2> = [a - n * 1.25, b - n * 1.25, b + n * 1.25, a + n * 1.25].to_vec();
+            prism(m.part(SANDSTONE), &cap, top - 0.4, top + 0.3, true);
+        }
+        let pieces = (len / WALL_PIECE_M).ceil().max(1.0) as usize;
+        for k in 0..pieces {
+            let p = a + (b - a) * ((k as f32 + 0.5) / pieces as f32);
+            let piece = (b - a).abs() / pieces as f32;
+            m.collide(
+                Vec3::new(p.x, top / 2.0, p.y),
+                Vec3::new(piece.x.max(thick), top, piece.y.max(thick)),
+            );
+        }
     }
 }
 
@@ -732,7 +762,13 @@ pub fn mughal(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     }
     garden(&mut m, &c, lod);
     for b in &c.blocks {
-        block(&mut m, b, lod);
+        if b.yaw_deg == 0.0 {
+            block(&mut m, b, lod);
+        } else {
+            let mut turned = Model::default();
+            block(&mut turned, b, lod);
+            m.extend_turned(turned, Vec2::from(b.at_m), b.yaw_deg.to_radians());
+        }
     }
     for k in &c.minarets_m {
         minaret(&mut m, *k, lod);

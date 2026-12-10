@@ -118,3 +118,66 @@ fn bad_parameters_make_no_complex() {
     }));
     assert!(!with(&|_| {}));
 }
+
+fn agra() -> &'static timefly_core::landmarks::table::Entry {
+    timefly_core::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "agra-fort")
+        .expect("the Agra Fort entry")
+}
+
+fn vertices(m: &Model, colour: [u8; 3]) -> usize {
+    m.meshes()
+        .iter()
+        .filter(|(c, _)| *c == colour)
+        .map(|(_, mesh)| mesh.count_vertices())
+        .sum()
+}
+
+#[test]
+fn agra_fort_builds_inside_its_walls_at_every_stage() {
+    let e = agra();
+    let [l, w] = e.footprint.rect;
+    let mut last = 0;
+    for s in &e.stages {
+        let m = mughal(&s.params, Lod::Full).expect("builds");
+        for p in m.triangles().flatten() {
+            assert!(
+                f64::from(p.x.abs()) <= l / 2.0 && f64::from(p.z.abs()) <= w / 2.0,
+                "{} {p}",
+                s.from
+            );
+        }
+        // Each stage adds to the last: Shah Jahan's palaces, the mosque, the barracks.
+        let n = m.triangles().count();
+        assert!(n > last, "{} {n} {last}", s.from);
+        last = n;
+        // The inner rampart stands seventy feet.
+        assert!(hits(&m, Vec3::new(0.0, 21.0, 0.0)) || top(&m) >= 21.4);
+    }
+    let first = mughal(&e.stages[0].params, Lod::Full).unwrap();
+    let last = mughal(&e.stages.last().unwrap().params, Lod::Full).unwrap();
+    assert_eq!(vertices(&first, PLASTER), 0);
+    assert!(vertices(&last, PLASTER) > 0 && vertices(&last, MARBLE) > 0);
+}
+
+#[test]
+fn a_turned_block_turns_its_mass_and_colliders() {
+    use serde_json::json;
+    let block = |yaw: f32| {
+        let p = json!({"blocks": [{"at_m": [10.0, 0.0], "size_m": [40.0, 10.0], "top_m": 8.0,
+            "stone": "plaster", "yaw_deg": yaw}]});
+        mughal(p.as_object().unwrap(), Lod::Full).unwrap()
+    };
+    let (straight, turned) = (block(0.0), block(90.0));
+    let span = |m: &Model, f: fn(Vec3) -> f32| {
+        let v: Vec<f32> = m.triangles().flatten().map(f).collect();
+        v.iter().copied().fold(f32::MIN, f32::max) - v.iter().copied().fold(f32::MAX, f32::min)
+    };
+    assert!(span(&straight, |p| p.x) > 35.0 && span(&straight, |p| p.z) < 15.0);
+    assert!(span(&turned, |p| p.z) > 35.0 && span(&turned, |p| p.x) < 15.0);
+    // Turned about its own centre, and its collider with it.
+    assert!(hits(&turned, Vec3::new(10.0, 4.0, 18.0)));
+    assert!(!hits(&turned, Vec3::new(28.0, 4.0, 0.0)));
+}
