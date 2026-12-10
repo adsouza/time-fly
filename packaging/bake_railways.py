@@ -12,6 +12,7 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
@@ -23,6 +24,10 @@ import shapely
 from check_railways import check
 
 ROOT = Path(__file__).resolve().parents[1]
+_BAKE = str(ROOT / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 ASSETS = ROOT / "crates/timefly/assets/railways"
 MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
 MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
@@ -34,24 +39,25 @@ QUERY = (
 )
 
 
-def year(value):
+def _year(value):
     match = re.fullmatch(r"(\d{4})(?:-\d\d(?:-\d\d)?)?", value)
     return int(match[1]) if match else None
 
 
-def interval(tags):
+def _interval(tags):
     if tags.get("license", "CC0") not in ("CC0", "ODbL", "public domain"):
         return None
     if tags["railway"] in ("construction", "razed", "abandoned"):
         return None
     if tags.get("tunnel", "no") != "no" or tags.get("location") == "underground":
         return None
-    start = year(tags["start_date"])
-    end = year(tags.get("end_date", "9999"))
+    start = _year(tags["start_date"])
+    end = _year(tags.get("end_date", "9999"))
     if start and end and 1500 <= start < end:
         return start, end
 
 
+@traced
 def bake(modern, history, out):
     cells = defaultdict(bytearray)
     stats = Counter()
@@ -91,7 +97,7 @@ def bake(modern, history, out):
                 add(list(line.coords), 0, 0)
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
-            dates = interval(way["tags"])
+            dates = _interval(way["tags"])
             if dates:
                 stats["dated_ways"] += 1
                 add([(p["lon"], p["lat"]) for p in way["geometry"]], *dates)
@@ -115,6 +121,7 @@ def bake(modern, history, out):
     print(stats, sum(index), "tiles")
 
 
+@traced
 def download(path, url, *args, retries=2):
     subprocess.run(
         [
@@ -135,6 +142,7 @@ def download(path, url, *args, retries=2):
     )
 
 
+@traced
 def download_history(path):
     # Overpass can return an XML error with HTTP 200 when under load.
     # Inspect only the prefix so the worldwide response stays on disk.
@@ -167,6 +175,7 @@ def download_history(path):
         time.sleep(delay)
 
 
+@traced
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ASSETS)
@@ -194,4 +203,5 @@ def main():
 
 
 if __name__ == "__main__":
+    configure(None)
     main()

@@ -143,6 +143,47 @@ pub(super) fn prism(b: &mut Builder, outline: &[Vec2], y0: f32, y1: f32, bottom:
     }
 }
 
+/// A solid of revolution about the vertical through `c` from a profile of `(radius, height)`
+/// pairs climbing from its foot: each band faces out along the profile's own normal; a foot or
+/// head of non-zero radius is capped flat.
+pub(super) fn lathe(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, phase: f32) {
+    let at = |k: usize, r: f32, y: f32| {
+        let t = phase + std::f32::consts::TAU * k as f32 / n as f32;
+        Vec3::new(c.x + r * t.cos(), y, c.y + r * t.sin())
+    };
+    let radial = |k: f32| {
+        let t = phase + std::f32::consts::TAU * k / n as f32;
+        Vec3::new(t.cos(), 0.0, t.sin())
+    };
+    for w in profile.windows(2) {
+        let ((r0, y0), (r1, y1)) = (w[0], w[1]);
+        for k in 0..n {
+            let j = (k + 1) % n;
+            let out = radial(k as f32 + 0.5) * (y1 - y0) + Vec3::Y * (r0 - r1);
+            if out.length_squared() < 1e-12 {
+                continue;
+            }
+            let (a0, a1, b0, b1) = (at(k, r0, y0), at(j, r0, y0), at(k, r1, y1), at(j, r1, y1));
+            if r0 <= 0.0 {
+                face(b, &[a0, b1, b0], out);
+            } else if r1 <= 0.0 {
+                face(b, &[a0, a1, b0], out);
+            } else {
+                face(b, &[a0, a1, b1, b0], out);
+            }
+        }
+    }
+    for (&(r, y), down) in [(profile.first(), true), (profile.last(), false)]
+        .into_iter()
+        .filter_map(|(p, d)| p.map(|p| (p, d)))
+    {
+        if r > 0.0 {
+            let ring: Vec<Vec3> = (0..n).map(|k| at(k, r, y)).collect();
+            face(b, &ring, if down { Vec3::NEG_Y } else { Vec3::Y });
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "parts_tests.rs"]
 mod tests;

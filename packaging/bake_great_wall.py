@@ -34,6 +34,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+_BAKE = str(ROOT / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 OUT = ROOT / "crates/timefly/assets/landmarks/great_wall.tfl"
 NAMES = re.compile(r"长城|長城|边墙|邊牆|界壕|Great Wall", re.I)
 # Era order is lines.rs Era::ALL; built years are Era::built_year.
@@ -59,17 +63,18 @@ SIMPLIFY_M = 8.0
 BBOX = (30.0, 72.0, 50.0, 128.0)
 
 
-def metres(a, b):
+def _metres(a, b):
     lat = math.radians((a[0] + b[0]) / 2)
     dx = math.radians(b[1] - a[1]) * math.cos(lat)
     dy = math.radians(b[0] - a[0])
     return 6_371_000.0 * math.hypot(dx, dy)
 
 
-def length(points):
-    return sum(metres(a, b) for a, b in zip(points, points[1:]))
+def _length(points):
+    return sum(_metres(a, b) for a, b in zip(points, points[1:]))
 
 
+@traced
 def simplify(points, tol):
     """Douglas-Peucker in a local flat projection (m)."""
     if len(points) < 3:
@@ -97,7 +102,7 @@ def simplify(points, tol):
     return [p for p, kept in zip(points, keep) if kept]
 
 
-def era_token(tags):
+def _era_token(tags):
     """The dynasty a way's or relation's name or period tags name, if any."""
     text = " ".join(tags.get(k, "") for k in ("name", "name:zh", "name:en", "historic:period",
                                              "historic:civilization", "description"))
@@ -107,7 +112,7 @@ def era_token(tags):
     return None
 
 
-def build_of(era, tags, points):
+def _build_of(era, tags, points):
     """Trench for the Jin works and ditches; then the mapped material; then by era and place."""
     if era == "Jin" or tags.get("barrier") == "ditch":
         return TRENCH
@@ -122,7 +127,7 @@ def build_of(era, tags, points):
     return EARTH
 
 
-def wall_like(tags):
+def _wall_like(tags):
     """A way mapped as a wall, not a road, building or district that shares the wall's name."""
     if "building" in tags:
         return False
@@ -131,30 +136,31 @@ def wall_like(tags):
             or "ruins" in tags)
 
 
-def named(tags):
+def _named(tags):
     return any(NAMES.search(tags.get(k, "")) for k in ("name", "name:zh", "name:en"))
 
 
-def wall_relation(tags):
+def _wall_relation(tags):
     """A relation gathering the wall: a collection, site or historic route named for it (not a
     bus route, stop, district or building that shares the name)."""
     kind = tags.get("type")
-    return named(tags) and (kind in ("collection", "site") or tags.get("route") == "historic")
+    return _named(tags) and (kind in ("collection", "site") or tags.get("route") == "historic")
 
 
-def opl_text(value):
+def _opl_text(value):
     """OPL's escapes: %hex% is a Unicode code point."""
     return re.sub(r"%([0-9a-fA-F]+)%", lambda m: chr(int(m[1], 16)), value)
 
 
-def opl_tags(field):
+def _opl_tags(field):
     tags = {}
     for pair in filter(None, field.split(",")):
         k, _, v = pair.partition("=")
-        tags[opl_text(k)] = opl_text(v)
+        tags[_opl_text(k)] = _opl_text(v)
     return tags
 
 
+@traced
 def read_opl(text):
     """An OPL file as the Overpass answer's shape: ways with geometry, relations with members."""
     nodes, ways, rels = {}, [], []
@@ -169,14 +175,14 @@ def read_opl(text):
             nodes[oid] = {"lat": float(fields["y"]), "lon": float(fields["x"])}
         elif kind == "w":
             refs = [int(r[1:]) for r in fields.get("N", "").split(",") if r]
-            ways.append((oid, opl_tags(fields.get("T", "")), refs))
+            ways.append((oid, _opl_tags(fields.get("T", "")), refs))
         elif kind == "r":
             members = []
             for m in filter(None, fields.get("M", "").split(",")):
                 ref, _, _ = m.partition("@")
                 members.append({"type": {"n": "node", "w": "way", "r": "relation"}[ref[0]],
                                 "ref": int(ref[1:])})
-            rels.append({"type": "relation", "id": oid, "tags": opl_tags(fields.get("T", "")),
+            rels.append({"type": "relation", "id": oid, "tags": _opl_tags(fields.get("T", "")),
                          "members": members})
     elements, missing = list(rels), 0
     for oid, tags, refs in ways:
@@ -189,13 +195,14 @@ def read_opl(text):
     return {"elements": elements}
 
 
+@traced
 def ways_of(doc):
     """(tags, [(lat, lon)], the era its wall relations name or None, in a wall relation) for each
     way with geometry."""
-    rels = [e for e in doc["elements"] if e["type"] == "relation" and wall_relation(e.get("tags", {}))]
+    rels = [e for e in doc["elements"] if e["type"] == "relation" and _wall_relation(e.get("tags", {}))]
     members = {}
     for r in rels:
-        era = era_token(r.get("tags", {}))
+        era = _era_token(r.get("tags", {}))
         for m in r.get("members", []):
             if m["type"] == "way":
                 members[m["ref"]] = members.get(m["ref"]) or era
@@ -205,13 +212,14 @@ def ways_of(doc):
                    members.get(e["id"]), e["id"] in members)
 
 
+@traced
 def bake(doc):
     sections, stats = [], Counter()
     for tags, points, relation_era, member in ways_of(doc):
-        if not (named(tags) or member):
+        if not (_named(tags) or member):
             stats["skipped: not the wall"] += 1
             continue
-        if not wall_like(tags):
+        if not _wall_like(tags):
             stats["skipped: a road, building or area named for the wall"] += 1
             continue
         if len(points) < 2 or points[0] == points[-1]:
@@ -221,12 +229,12 @@ def bake(doc):
         if not all(lat0 <= p[0] <= lat1 and lon0 <= p[1] <= lon1 for p in points):
             stats["skipped: outside China's wall box"] += 1
             continue
-        metres_long = length(points)
+        metres_long = _length(points)
         if metres_long < MIN_M:
             stats["skipped: shorter than 50 m"] += 1
             continue
-        era = era_token(tags) or relation_era or "Ming"
-        build = build_of(era, tags, points)
+        era = _era_token(tags) or relation_era or "Ming"
+        build = _build_of(era, tags, points)
         built = BUILT[ERAS.index(era)]
         start = re.match(r"(-?\d{1,4})", tags.get("start_date", ""))
         if start and -800 <= int(start[1]) <= 1650:
@@ -237,6 +245,7 @@ def bake(doc):
     return sections, stats
 
 
+@traced
 def to_bytes(sections):
     out = bytearray(b"TFL1")
     out += struct.pack("<I", len(sections))
@@ -247,6 +256,7 @@ def to_bytes(sections):
     return bytes(out)
 
 
+@traced
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("input", type=Path)
@@ -267,4 +277,5 @@ def main():
 
 
 if __name__ == "__main__":
+    configure(None)
     main()

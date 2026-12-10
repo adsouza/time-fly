@@ -490,8 +490,15 @@ pub fn water_look(grid: &RegionGrid) -> WaterLook {
     let (zenith, horizon, _) = sky_tint(era, biome);
     let v = |c: Color| Vec3::from_slice(&c.to_linear().to_f32_array()[..3]);
     let wind = wind_axis(&grid.spec.frame()).0.as_vec2();
+    let lakes = timefly_core::region::volcano::lake_colours(grid.spec);
+    if lakes.dropped > 0 {
+        warn!(
+            dropped = lakes.dropped,
+            "more than four coloured crater lakes in one region"
+        );
+    }
     WaterLook {
-        basins: timefly_core::region::volcano::lake_colours(grid.spec).map(Vec4::from_array),
+        basins: lakes.rows.map(Vec4::from_array),
         shallow: v(WATER_SHALLOW).extend(WATER_DEPTH_SCALE_M),
         deep: v(WATER_DEEP).extend(FOAM_DEPTH_M),
         sky_zenith: v(zenith).extend(WATER_F0),

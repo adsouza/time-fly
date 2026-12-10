@@ -339,7 +339,11 @@ fn shader_parity(
     let mut total = ParityStats::default();
     let mut weights = Vec::new();
     for (v, &(lat, lon)) in views.iter().zip(&VIEWS) {
-        let shot = session.shoot(age_myr * 1e6, (lat, lon), 2.6 * EARTH_RADIUS_KM)?;
+        let shot = session.shoot(
+            timefly_core::deep_time::YearsBp::from_myr(age_myr),
+            (lat, lon),
+            2.6 * EARTH_RADIUS_KM,
+        )?;
         // Each grid direction is compared in the view that sees it most head-on.
         let mut dirs = Vec::new();
         let mut la = -90.0 + PARITY_STEP_DEG / 2.0;

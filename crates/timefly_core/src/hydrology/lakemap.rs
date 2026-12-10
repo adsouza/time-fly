@@ -235,6 +235,44 @@ pub fn shipped_lake_map() -> &'static LakeMap {
     MAP.get_or_init(|| LakeMap::parse(LAKE_MAP).expect("the shipped lake map decodes"))
 }
 
+/// The lakes a canal filled (`data/hydrology/canal_lakes.json`): lakes of the shipped map that
+/// were dry basins before their canal let the sea in (the Great Bitter Lake, from the Suez
+/// Canal's opening in 1869). Each is found by a point inside it.
+pub const CANAL_LAKES_JSON: &str = include_str!("../../../../data/hydrology/canal_lakes.json");
+
+/// The fill year (CE) of lake map lake `id` if a canal filled it ([`CANAL_LAKES_JSON`]): before
+/// it the basin is a past era's dry ground, as a reservoir before its dam.
+pub fn canal_lake_year(id: u16) -> Option<i32> {
+    #[derive(serde::Deserialize)]
+    struct Table {
+        lakes: Vec<Row>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Row {
+        at: [f64; 2],
+        fill_year: i32,
+    }
+    static LAKES: OnceLock<Vec<(u16, i32)>> = OnceLock::new();
+    LAKES
+        .get_or_init(|| {
+            let table: Table =
+                serde_json::from_str(CANAL_LAKES_JSON).expect("the canal lake table parses");
+            table
+                .lakes
+                .iter()
+                .map(|r| {
+                    let id = shipped_lake_map()
+                        .lake_at(r.at[0], r.at[1])
+                        .expect("each canal lake's point lies in a mapped lake");
+                    (id, r.fill_year)
+                })
+                .collect()
+        })
+        .iter()
+        .find(|(i, _)| *i == id)
+        .map(|(_, y)| *y)
+}
+
 /// The shipped reservoir map's bytes (water-fit Task 8, `timefly-bake reservoirs`,
 /// `tools/bake/timefly_bake/reservoirmap.py`): Natural Earth 1:10m reservoirs that are not
 /// regulated natural lakes, grown by one cell, in the lake map's format with each reservoir's
@@ -488,6 +526,17 @@ pub fn shipped_reservoir_lakes() -> &'static ReservoirLakes {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_great_bitter_lake_fills_with_the_suez_canal() {
+        let map = shipped_lake_map();
+        let bitter = map
+            .lake_at(30.33, 32.38)
+            .expect("the Great Bitter Lake is mapped");
+        assert_eq!(canal_lake_year(bitter), Some(1869));
+        let victoria = map.lake_at(-1.0, 33.0).expect("Lake Victoria is mapped");
+        assert_eq!(canal_lake_year(victoria), None);
+    }
 
     #[test]
     fn the_shipped_reservoir_map_dates_todays_dams() {

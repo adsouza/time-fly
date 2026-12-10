@@ -39,7 +39,7 @@ const SETTLE_FRAMES: u32 = 4;
 pub struct CaptureRequest {
     /// The asset root holding `data/globe/manifest.json`.
     pub asset_root: PathBuf,
-    pub age_years: f64,
+    pub age: YearsBp,
     pub size: (u32, u32),
     /// The camera looks at this point from above it.
     pub look_at_lat_lon: (f64, f64),
@@ -211,23 +211,23 @@ impl CaptureSession {
         }
     }
 
-    /// Renders the globe at `age_years`, looking at `(lat, lon)` from `distance_km`.
+    /// Renders the globe at `age`, looking at `(lat, lon)` from `distance_km`.
     pub fn shoot(
         &mut self,
-        age_years: f64,
+        age: YearsBp,
         look_at_lat_lon: (f64, f64),
         distance_km: f64,
     ) -> Result<GlobeCapture, String> {
         let (lat, lon) = look_at_lat_lon;
         let look = geo_to_render(latlon_to_geo(lat, lon)).0.as_vec3();
-        self.shoot_view(age_years, look * distance_km as f32, Vec3::ZERO)
+        self.shoot_view(age, look * distance_km as f32, Vec3::ZERO)
     }
 
-    /// Renders the globe at `age_years` from `eye` looking at `target` (world km), for oblique
+    /// Renders the globe at `age` from `eye` looking at `target` (world km), for oblique
     /// views. The sun lights the face under the eye from the upper left, as in [`Self::shoot`].
     pub fn shoot_view(
         &mut self,
-        age_years: f64,
+        age: YearsBp,
         eye: Vec3,
         target: Vec3,
     ) -> Result<GlobeCapture, String> {
@@ -244,13 +244,13 @@ impl CaptureSession {
                 return Err("timed out waiting for the globe".into());
             }
             let world = self.app.world_mut();
-            if world.resource::<GlobeTime>().years() != YearsBp(age_years) {
+            if world.resource::<GlobeTime>().years() != age {
                 world
                     .run_system_cached_with(
                         |In(age): In<YearsBp>, mut time: GlobeTimeWriter| {
                             time.set(age, TimeChangeCause::Capture)
                         },
-                        YearsBp(age_years),
+                        age,
                     )
                     .map_err(|e| format!("setting capture age: {e}"))?;
             }
@@ -320,7 +320,7 @@ fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
 /// Renders the globe headless at the requested age and returns the image.
 pub fn capture_globe(request: &CaptureRequest) -> Result<GlobeCapture, String> {
     CaptureSession::new(&request.asset_root, request.size, false)?.shoot(
-        request.age_years,
+        request.age,
         request.look_at_lat_lon,
         request.distance_km,
     )

@@ -18,9 +18,12 @@ binned along the street so parallel carriageways merge.
 
 import json
 import math
+import os
+import pickle
 import re
 import struct
 import sys
+from pathlib import Path
 
 import fsspec
 import numpy as np
@@ -30,6 +33,11 @@ import shapely
 import zstandard
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 
 RELEASE = "2026-11-18.0"
 BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
@@ -81,6 +89,7 @@ AREAS = [
 ]
 
 
+@traced
 def segments(bbox, names):
     """Named road segments meeting `bbox`: [(name, [(lon, lat), ...])]."""
     prefix = f"release/{RELEASE}/theme=transportation/type=segment/"
@@ -121,6 +130,61 @@ def segments(bbox, names):
     return out
 
 
+@traced
+def cached(key, get):
+    """`get()`, kept in $TRACE_CACHE (a directory) between runs when set."""
+    cache = os.environ.get("TRACE_CACHE")
+    path = cache and Path(cache) / f"{key}.pkl"
+    if path and path.exists():
+        return pickle.loads(path.read_bytes())
+    got = get()
+    if path:
+        path.write_bytes(pickle.dumps(got))
+    return got
+
+
+@traced
+def overture(theme, kind, columns, bbox):
+    """Rows of an Overture Maps theme/type whose bounding boxes meet `bbox`."""
+    prefix = f"release/{RELEASE}/theme={theme}/type={kind}/"
+    keys, token = [], None
+    while True:
+        params = {"list-type": "2", "prefix": prefix}
+        if token:
+            params["continuation-token"] = token
+        text = requests.get(BASE, params=params, timeout=60).text
+        keys += re.findall(r"<Key>([^<]*)</Key>", text)
+        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
+        if not m:
+            break
+        token = m.group(1)
+    w, s, e, n = bbox
+    fs = fsspec.filesystem("http")
+    out = []
+    for key in keys:
+        f = pq.ParquetFile(fs.open(BASE + key, block_size=4 << 20))
+        md = f.metadata
+        idx = {md.schema.column(i).path: i for i in range(md.num_columns)}
+        groups = []
+        for g in range(md.num_row_groups):
+            group = md.row_group(g)
+            stat = lambda p, group=group, idx=idx: group.column(idx[p]).statistics
+            if stat("bbox.xmax").min is None:
+                continue
+            if stat("bbox.xmin").min <= e and stat("bbox.xmax").max >= w and stat("bbox.ymin").min <= n and stat("bbox.ymax").max >= s:
+                groups.append(g)
+        if not groups:
+            continue
+        for row in f.read_row_groups(groups, columns=columns + ["bbox"]).to_pylist():
+            b = row["bbox"]
+            if b["xmax"] < w or b["xmin"] > e or b["ymax"] < s or b["ymin"] > n:
+                continue
+            out.append(row)
+        print(f"{theme}/{kind}: {len(out)} rows", file=sys.stderr)
+    return out
+
+
+@traced
 def harbour_land(path, harbour, bbox, metres):
     """Today's land in `bbox` from the harbour box's signed distances, in local metres."""
     blob = open(path, "rb").read()
@@ -154,6 +218,7 @@ def harbour_land(path, harbour, bbox, metres):
     raise SystemExit(f"no harbour box {harbour}")
 
 
+@traced
 def centreline(points, bearing, step=30.0):
     """A street's centreline along `bearing`: its points binned by distance along it, each bin's
     median across it, so parallel carriageways merge."""
@@ -172,6 +237,7 @@ def centreline(points, bearing, step=30.0):
     return LineString(line).simplify(8)
 
 
+@traced
 def extended(line, by):
     c = list(line.coords)
 
@@ -183,6 +249,7 @@ def extended(line, by):
     return LineString([past(c[0], c[1])] + c + [past(c[-1], c[-2])])
 
 
+@traced
 def trace(area, harbours_path):
     lon0 = (area["bbox"][0] + area["bbox"][2]) / 2
     lat0 = (area["bbox"][1] + area["bbox"][3]) / 2
@@ -232,6 +299,7 @@ COMMENT = (
 )
 
 
+@traced
 def write(out_path, pieces):
     """Writes `pieces` as the made land table, one piece to a few lines."""
     lines = ["{", f"  \"comment\": {json.dumps(COMMENT)},", "  \"pieces\": ["]
@@ -247,14 +315,26 @@ def write(out_path, pieces):
         f.write("\n".join(lines) + "\n")
 
 
-def main(harbours_path, out_path):
-    """Traces AREAS' pieces, keeping the table's other pieces (packaging/trace_polders.py's)."""
-    pieces = [p for area in AREAS for p in trace(area, harbours_path)]
-    ours = {p["id"] for p in pieces}
+@traced
+def update(out_path, pieces):
+    """Writes `pieces` into the made land table at `out_path`, each in place of the piece with its
+    id (new ones at the end), keeping every other piece (each trace script owns its own). A
+    piece now cut into fewer parts drops its old numbered parts ("west-kowloon-3")."""
     with open(out_path) as f:
-        others = [p for p in json.load(f)["pieces"] if p["id"] not in ours]
-    write(out_path, pieces + others)
+        table = json.load(f)["pieces"]
+    ours = {p["id"]: p for p in pieces}
+    base = lambda i: re.sub(r"-\d+$", "", i)
+    traced = {base(i) for i in ours} | set(ours)
+    table = [p for p in table if p["id"] in ours or (p["id"] not in traced and base(p["id"]) not in traced)]
+    kept = [ours.pop(p["id"], p) for p in table]
+    write(out_path, kept + [p for p in pieces if p["id"] in ours])
+
+
+@traced
+def main(harbours_path, out_path):
+    update(out_path, [p for area in AREAS for p in trace(area, harbours_path)])
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:3])

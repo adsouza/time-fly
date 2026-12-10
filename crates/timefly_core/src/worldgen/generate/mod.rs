@@ -1896,5 +1896,18 @@ fn chamfer_km(mut d: Vec<f32>, res: u32) -> Vec<f32> {
         .collect()
 }
 
+/// Applies built-works grading, navigation canals (when supplied) and recorded-city footprints
+/// to a region grid after the ecology and land-use post-passes, in canonical order.
+pub fn finalize_grid(
+    grid: &mut RegionGrid,
+    canal_courses: Option<&crate::landmarks::canals::Courses>,
+) {
+    crate::works::grade(grid);
+    if let Some(courses) = canal_courses {
+        crate::landmarks::canals::grade(grid, courses);
+    }
+    crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+}
+
 #[cfg(test)]
 mod tests;

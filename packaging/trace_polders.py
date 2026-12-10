@@ -26,17 +26,13 @@ the Markermeer from 2016: the hull of their land in that box, drawn REACH_M out.
 """
 
 import io
-import json
 import math
 import os
 import pickle
-import re
 import sys
 from pathlib import Path
 
-import fsspec
 import numpy as np
-import pyarrow.parquet as pq
 import requests
 import shapely
 import tifffile
@@ -45,7 +41,11 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import split, unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
 import trace_made_land as made
+from timefly_bake.log import configure, traced
 
 RELEASE = made.RELEASE
 BASE = made.BASE
@@ -90,6 +90,7 @@ POLDERS = [
 ]
 
 
+@traced
 def cached(key, get):
     """`get()`, kept in $TRACE_CACHE (a directory) between runs when set."""
     cache = os.environ.get("TRACE_CACHE")
@@ -102,50 +103,18 @@ def cached(key, get):
     return got
 
 
+@traced
 def read(theme, kind, columns):
     """Rows of an Overture theme/type whose bounding boxes meet BBOX."""
     return cached(kind, lambda: fetch(theme, kind, columns))
 
 
+@traced
 def fetch(theme, kind, columns):
-    prefix = f"release/{RELEASE}/theme={theme}/type={kind}/"
-    keys, token = [], None
-    while True:
-        params = {"list-type": "2", "prefix": prefix}
-        if token:
-            params["continuation-token"] = token
-        text = requests.get(BASE, params=params, timeout=60).text
-        keys += re.findall(r"<Key>([^<]*)</Key>", text)
-        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
-        if not m:
-            break
-        token = m.group(1)
-    w, s, e, n = BBOX
-    fs = fsspec.filesystem("http")
-    out = []
-    for key in keys:
-        f = pq.ParquetFile(fs.open(BASE + key, block_size=4 << 20))
-        md = f.metadata
-        idx = {md.schema.column(i).path: i for i in range(md.num_columns)}
-        groups = []
-        for g in range(md.num_row_groups):
-            group = md.row_group(g)
-            stat = lambda p, group=group, idx=idx: group.column(idx[p]).statistics
-            if stat("bbox.xmax").min is None:
-                continue
-            if stat("bbox.xmin").min <= e and stat("bbox.xmax").max >= w and stat("bbox.ymin").min <= n and stat("bbox.ymax").max >= s:
-                groups.append(g)
-        if not groups:
-            continue
-        for row in f.read_row_groups(groups, columns=columns + ["bbox"]).to_pylist():
-            b = row["bbox"]
-            if b["xmax"] < w or b["xmin"] > e or b["ymax"] < s or b["ymin"] > n:
-                continue
-            out.append(row)
-        print(f"{theme}/{kind}: {len(out)} rows", file=sys.stderr)
-    return out
+    return made.overture(theme, kind, columns, BBOX)
 
 
+@traced
 def urk_island(metres):
     """Urk's old island: the DSM's ground over URK_HILL_M joined to its village, local metres."""
     tile = tifffile.imread(io.BytesIO(requests.get(DEM_TILE, timeout=120).content))
@@ -180,6 +149,7 @@ DIKES = [
 ]
 
 
+@traced
 def trace_dike(harbours_path, piece, roads, old_land, metres, degrees):
     pid, name, made_ce, along = piece
     if isinstance(along, str):
@@ -191,17 +161,18 @@ def trace_dike(harbours_path, piece, roads, old_land, metres, degrees):
         land = made.harbour_land(harbours_path, "ijsselmeer", (w - 0.01, s - 0.01, e + 0.01, n + 0.01), metres)
         area = shapely.box(*metres(w, s), *metres(e, n))
         outline = land.intersection(area).convex_hull.buffer(REACH_M)
-    outline = Polygon(largest(outline).exterior).simplify(SIMPLIFY_M / 3)
+    outline = Polygon(_largest(outline).exterior).simplify(SIMPLIFY_M / 3)
     coords = list(shapely.geometry.polygon.orient(outline, 1.0).exterior.coords)[:-1]
     ring = [[round(degrees(x, y)[1], 6), round(degrees(x, y)[0], 6)] for x, y in coords]
     print(f"{pid}: {len(ring)} points, {outline.area / 1e6:.1f} km²", file=sys.stderr)
     return {"id": pid, "name": name, "made_ce": made_ce, "source": DIKES_SOURCE, "ring": ring}
 
 
-def largest(g):
+def _largest(g):
     return max(getattr(g, "geoms", [g]), key=lambda q: q.area)
 
 
+@traced
 def main(harbours_path, out_path):
     lon0, lat0 = (BBOX[0] + BBOX[2]) / 2, (BBOX[1] + BBOX[3]) / 2
     kx = math.cos(math.radians(lat0)) * made.METRES_PER_DEG
@@ -235,7 +206,7 @@ def main(harbours_path, out_path):
 
     pieces = []
     for pid, name, made_ce, note, parts, side in POLDERS:
-        polder = largest(unary_union([land[p] for p in parts]).difference(water))
+        polder = _largest(unary_union([land[p] for p in parts]).difference(water))
         polder = Polygon(polder.exterior)
         if side:
             halves = split(polder, dike).geoms
@@ -244,9 +215,9 @@ def main(harbours_path, out_path):
             polder = next(q for q in halves if q.contains(town))
         old_land = regions.difference(polder.buffer(1.0))
         # Old land wholly inside the outline (a sliver between boundaries) is dropped.
-        piece = Polygon(largest(polder.buffer(REACH_M).difference(old_land)).exterior)
+        piece = Polygon(_largest(polder.buffer(REACH_M).difference(old_land)).exterior)
         if polder.intersects(urk):
-            piece = largest(piece.difference(urk.buffer(REACH_M)))
+            piece = _largest(piece.difference(urk.buffer(REACH_M)))
         piece = piece.simplify(SIMPLIFY_M)
         assert not piece.interiors, f"{pid}: holds a hole"
         coords = list(shapely.geometry.polygon.orient(piece, 1.0).exterior.coords)[:-1]
@@ -258,11 +229,9 @@ def main(harbours_path, out_path):
     old_land = regions.buffer(-DIKE_WIDTH_M / 2).buffer(DIKE_WIDTH_M / 2)
     pieces += [trace_dike(harbours_path, d, roads, old_land, metres, degrees) for d in DIKES]
 
-    table = json.loads(Path(out_path).read_text())
-    ours = {p["id"] for p in pieces}
-    kept = [p for p in table["pieces"] if p["id"] not in ours]
-    made.write(out_path, kept + pieces)
+    made.update(out_path, pieces)
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:3])

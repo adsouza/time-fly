@@ -5,11 +5,17 @@ import struct
 import sys
 from pathlib import Path
 
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
+
 
 # Hash the filename and binary digest of each canonical tile in filename order.
 DIGEST = "5c31640c5f328a5671297e555086ae2111f463ebc69f884502da378216efb14b"
 
 
+@traced
 def check(root: Path) -> None:
     index = (root / "index.bin").read_bytes()
     if len(index) != 72 * 36 or not any(index) or max(index) > 1:
@@ -37,4 +43,5 @@ def check(root: Path) -> None:
 
 
 if __name__ == "__main__":
+    configure(None)
     check(Path(sys.argv[1]))

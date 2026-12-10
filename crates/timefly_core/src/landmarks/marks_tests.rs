@@ -165,6 +165,77 @@ fn the_wickquasgeck_trail_runs_down_manhattan_until_the_dutch_road() {
     assert!(near(BOWERY, YearsBp::of_year(1776), CAPTION_RADIUS_M).is_none());
 }
 
+/// On the path to Rechtauck, half way along it to Corlears Hook.
+const RECHTAUCK_PATH: [f64; 2] = [40.7135, -73.9807];
+/// Sapohanikan's village (`data/culture/sites/americas.json`).
+const SAPOHANIKAN: [f64; 2] = [40.7395, -74.009];
+
+#[test]
+fn bolton_s_paths_branch_off_the_trail_to_the_villages() {
+    let paths = table()
+        .sites
+        .iter()
+        .find(|s| s.id == "lenape-paths")
+        .expect("the Lenape paths load beside the trail");
+    assert!(paths.stands(1526) && !paths.stands(1776));
+    // Each branch on Manhattan starts on the Wickquasgeck Trail, and Sapohanikan's ends at the
+    // village.
+    let trail = table()
+        .sites
+        .iter()
+        .find(|s| s.id == "wickquasgeck-trail")
+        .unwrap();
+    let metres = |a: [f64; 2], b: [f64; 2]| {
+        let k = 111_000.0;
+        ((a[0] - b[0]) * k).hypot((a[1] - b[1]) * k * a[0].to_radians().cos())
+    };
+    let off_trail = |p: [f64; 2]| {
+        trail.paths[0]
+            .points
+            .windows(2)
+            .map(|w| {
+                // Near enough a segment's line for points a few hundred metres apart.
+                (0..=20)
+                    .map(|i| {
+                        let t = f64::from(i) / 20.0;
+                        let q = [
+                            w[0][0] + (w[1][0] - w[0][0]) * t,
+                            w[0][1] + (w[1][1] - w[0][1]) * t,
+                        ];
+                        metres(p, q)
+                    })
+                    .fold(f64::INFINITY, f64::min)
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    for name in [
+        "Path to Rechtauck",
+        "Path to Sapohanikan",
+        "Path to Shepmoes",
+    ] {
+        let path = paths.paths.iter().find(|p| p.name == name).unwrap();
+        let d = off_trail(path.points[0]);
+        assert!(d < 40.0, "{name} starts {d} m off the trail");
+    }
+    let sapohanikan = paths
+        .paths
+        .iter()
+        .find(|p| p.name == "Path to Sapohanikan")
+        .unwrap();
+    assert!(metres(*sapohanikan.points.last().unwrap(), SAPOHANIKAN) < 10.0);
+    // Drawn and captioned in 1526, gone by 1776.
+    let s = spec(RECHTAUCK_PATH[0], RECHTAUCK_PATH[1], 1526);
+    let on = for_region(&s)
+        .iter()
+        .map(|m| m.distance(DVec2::ZERO))
+        .fold(f64::INFINITY, f64::min);
+    assert!(on < 1.0, "{on} m off the path");
+    let (site, text, _) = near(RECHTAUCK_PATH, YearsBp::of_year(1526), CAPTION_RADIUS_M).unwrap();
+    assert_eq!(site.id, "lenape-paths");
+    assert_eq!(text, "Lenape paths · walked until the 1630s");
+    assert!(near(RECHTAUCK_PATH, YearsBp::of_year(1776), CAPTION_RADIUS_M).is_none());
+}
+
 #[test]
 fn the_table_refuses_a_bad_path() {
     let good = include_str!("../../../../data/landmarks/marks.json");
