@@ -448,6 +448,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Metro),
         Just(Style::Spheres),
         Just(Style::Terraces),
+        Just(Style::TempleTown),
     ]
 }
 
@@ -3233,7 +3234,7 @@ fn architecture_regional_examples() {
         (35., 135.75, 1026, Pagoda),
         (37.57, 126.98, 1026, StonePagoda),
         (34.26, 108.94, 750, Pavilion),
-        (10.8, 78.7, 1526, Gopuram),
+        (10.8, 78.7, 1526, Vimana),
         (10.78, 79.13, 1026, Vimana),
         (13.4, 103.86, 1026, Khmer),
         (21.17, 94.86, 1200, Bagan),
@@ -3951,4 +3952,61 @@ fn the_raj_keeps_thatched_kutcha_roofs_where_the_rains_do() {
             );
         }
     }
+}
+
+/// The owner's pick (2026-12-10): the Cholas' and Vijayanagara's towns laid out round their
+/// temple, rings of car streets lined with row houses round its court, the axial streets out
+/// from the gates; the temple a vimana with its gopuram at the east gate.
+#[test]
+fn a_chola_town_rings_its_temple_with_car_streets() {
+    use super::architecture::{Design, regional_layout};
+    use super::temple_town::{CAR_STREET_M, COURT_HALF_M, HOUSE_M};
+    let thanjavur = latlon_to_geo(10.78, 79.13);
+    let at = |year: i32| super::styles::style_at(thanjavur, YearsBp::of_year(year), Tier::Town);
+    assert_eq!(at(1026), Style::TempleTown);
+    assert_eq!(at(1526), Style::TempleTown);
+    // Hampi, Vijayanagara's capital.
+    assert_eq!(
+        super::styles::style_at(
+            latlon_to_geo(15.33, 76.46),
+            YearsBp::of_year(1526),
+            Tier::Town
+        ),
+        Style::TempleTown
+    );
+    let mut site = a_site(Tier::Town, 21, 400, false);
+    site.style = Style::TempleTown;
+    site.centre = geo_to_render(thanjavur);
+    let l = layout(&site);
+    assert_eq!(l.buildings.len(), 400);
+    // The sanctum in the middle, the gateway on the east axis at the court's wall.
+    assert_eq!(l.buildings[0].footprint.centre, [0.0, 0.0]);
+    let gate = l.buildings[1].footprint.centre;
+    assert!(gate[1] == 0.0 && gate[0] > 0.0 && gate[0] < COURT_HALF_M);
+    // No house inside the court or on an axial street; every house fronts a car street.
+    for b in &l.buildings[2..] {
+        let [x, z] = b.footprint.centre;
+        assert!(x.abs().max(z.abs()) > COURT_HALF_M + CAR_STREET_M, "{b:?}");
+        assert!(x.abs().min(z.abs()) > 5.0, "{b:?} on an axial street");
+        assert!(b.footprint.half[0].max(b.footprint.half[1]) <= HOUSE_M[1] / 2.0 + 1e-9);
+    }
+    // At least three rings of car streets for 400 houses.
+    let rings = l.paths.iter().filter(|p| p.points.len() == 5).count();
+    assert!(rings >= 3, "{rings} car streets");
+    // Under the Cholas from 1100 the temple's vimana stands in the court, the gopuram at its gate.
+    let r = regional_layout(&site, YearsBp::of_year(1200));
+    assert_eq!(Design::from_form(r.buildings[0].form), Some(Design::Vimana));
+    assert_eq!(
+        Design::from_form(r.buildings[1].form),
+        Some(Design::Gopuram)
+    );
+    // A village keeps its lanes.
+    site.tier = Tier::Village;
+    site.buildings = 40;
+    assert!(
+        layout(&site)
+            .buildings
+            .iter()
+            .all(|b| b.form != super::layout::FORM_STEPPED)
+    );
 }

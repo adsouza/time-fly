@@ -45,6 +45,7 @@ pub mod sites;
 pub mod skyline;
 pub mod south_asia;
 pub mod styles;
+pub mod temple_town;
 pub mod walls;
 
 #[cfg(test)]
@@ -273,6 +274,10 @@ pub enum Style {
     /// set apart by canals instead of lanes, its quays and squares paved in stone (Venice;
     /// [`styles::PLACE_STYLES`]).
     Lagoon,
+    /// The Tamil temple town: the temple in its court square to the compass, its gateway on
+    /// the east, and rings of car streets round it lined with row houses wall to wall, the
+    /// axial streets running out from the gates (the Cholas, Vijayanagara; [`temple_town`]).
+    TempleTown,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the
