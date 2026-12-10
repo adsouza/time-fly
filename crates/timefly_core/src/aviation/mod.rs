@@ -529,7 +529,7 @@ mod tests {
                 apron: field(),
                 boulders: vec![],
             };
-            crate::works::grade(&mut g);
+            crate::works::grade(&mut g, &crate::works::texel_wet);
             assert_eq!(g.inner.elevation_m()[32 * 65 + 32], expected);
             assert_eq!(g.inner.elevation_m()[0], 38.);
         }
@@ -583,7 +583,7 @@ mod tests {
             apron: field(),
             boulders: vec![],
         };
-        crate::works::grade(&mut g);
+        crate::works::grade(&mut g, &crate::works::texel_wet);
         let r = strips(&g.spec)
             .into_iter()
             .find(|r| r.key == "KAI")

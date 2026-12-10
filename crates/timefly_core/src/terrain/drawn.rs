@@ -10,11 +10,11 @@
 
 use bevy_math::{DVec2, DVec3};
 
-use super::blended_water;
+use super::{TapTexel, blended_water, water_from_taps};
 use crate::geo::RenderDir;
 use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::region::grid::Boulder;
-use crate::region::grid::RegionGrid;
+use crate::region::grid::{Field, RegionGrid};
 
 /// A foam collar's footprint, in its boulder's radii (Task 11c fix rounds 4 and 5; the
 /// collar shader clips its foam at the drawn water, so this bounds its shape and quad): a ring this far
@@ -68,6 +68,21 @@ pub fn flow_local(basis: &FrameBasis, dir: DVec3, flow_mps: [f32; 2]) -> Option<
 pub fn drawn_wet(grid: &RegionGrid, x_m: f64, z_m: f64) -> bool {
     let w = blended_water(grid, x_m, z_m);
     w.thickness_m > 0.0 && w.ribbon_m >= 0.0
+}
+
+/// Whether the water stands at local `p` on one field, read as [`drawn_wet`] reads a region:
+/// inside a river's ribbon, or under standing water. Within a river's channel it counts even
+/// where the bilinear ground stands over the river's level, since the drawn ground there is cut
+/// to the river's floor. A river carries its ribbon on the dry texels either side of it, so the
+/// water draws its edge between them; reading those texels as water dropped St. Peter's and the
+/// Colosseum's pads 900 m from the Tiber, and Machu Picchu's hills over the Urubamba
+/// (2026-12-10 probe). The works read it ([`crate::works::Wet`]).
+pub fn field_wet(f: &Field, p: DVec2) -> bool {
+    let (idx, fu, fv) = super::taps(f, p.x, p.y);
+    let t =
+        idx.map(|i| TapTexel::new(f.elevation_m()[i], f.water_level_m()[i], f.sampled_river(i)));
+    let w = water_from_taps(&t, fu, fv, f.spacing_m());
+    w.ribbon_m >= 0.0 && (w.thickness_m > 0.0 || t.iter().any(|x| x.is_river))
 }
 
 /// A collar's full wake (radii) in water flowing at `speed_mps`: it grows with the speed.

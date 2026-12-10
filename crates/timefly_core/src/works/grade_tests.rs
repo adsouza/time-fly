@@ -81,7 +81,7 @@ fn airport_grade_is_unchanged() {
             !Works::for_region(&g.spec).works().is_empty(),
             "{year} {lat}"
         );
-        grade(&mut g);
+        grade(&mut g, &texel_wet);
         assert_eq!(digest(&g.inner), want, "{year} {lat} {lon}");
     }
 }
@@ -228,7 +228,7 @@ fn small_pads_lie_flat_among_the_ground_features() {
     let before = g.clone();
     // As `grade` does, over those works alone.
     grade_with(&mut g.inner, &works);
-    let laid = analytic_pads(&g.inner, &works);
+    let laid = analytic_pads(&g.inner, &works, &texel_wet);
     g.inner.crater.extend(laid);
     assert_eq!(digest(&g.inner), digest(&before.inner));
     assert_eq!(g.craters().len(), before.craters().len() + pads.len());
@@ -260,8 +260,8 @@ fn analytic_pads_keep_off_water() {
     let mut f = plateau();
     f.water_level_m_mut().fill(500.0);
     let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
-    assert!(analytic_pads(&f, &Works::for_region(&giza)).is_empty());
-    assert!(!analytic_pads(&plateau(), &Works::for_region(&giza)).is_empty());
+    assert!(analytic_pads(&f, &Works::for_region(&giza), &texel_wet).is_empty());
+    assert!(!analytic_pads(&plateau(), &Works::for_region(&giza), &texel_wet).is_empty());
 }
 
 #[test]
@@ -278,7 +278,7 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
         .find(|l| l.entry.id == "mount-rushmore")
         .expect("Mount Rushmore stands at present");
     let relief = rushmore.entry.relief.as_ref().expect("its relief");
-    let knobs = relief_knobs(&g.inner, &works);
+    let knobs = relief_knobs(&g.inner, &works, &texel_wet);
     assert_eq!(knobs.len(), relief.knobs_m.len());
     assert!(knobs.iter().all(|k| !k.is_pad()));
     // North and east at the anchor: the first knob lies where its offsets say.
@@ -315,7 +315,7 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
     // Over water, none.
     let mut sea = plateau();
     sea.water_level_m_mut().fill(5_000.0);
-    assert!(relief_knobs(&sea, &works).is_empty());
+    assert!(relief_knobs(&sea, &works, &texel_wet).is_empty());
 }
 
 #[test]
@@ -485,7 +485,7 @@ fn a_knob_beside_water_narrows_rather_than_going() {
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .expect("a texel in the band");
     f.water_level_m_mut()[i] = f.elevation_m()[i] + 5.0;
-    let knobs = relief_knobs(&f, &works);
+    let knobs = relief_knobs(&f, &works, &texel_wet);
     let knob = knobs
         .iter()
         .find(|k| {
@@ -533,4 +533,19 @@ fn an_analytic_pad_takes_the_detail_relief_off_its_footprint() {
     }
     let far = point(&p, 3_000.0, 0.0);
     assert_eq!(f.ecology()[texel(&f, far.x, far.y)][3], 255);
+}
+
+#[test]
+fn pads_and_knobs_read_the_water_they_are_given() {
+    // The region gives the works its drawn water (`terrain::drawn::field_wet`): a river's dry
+    // banks are not water there (2026-12-10). Whatever reader they get decides.
+    let giza = RegionSpec::new(geo_to_render(latlon_to_geo(29.98, 31.13)), YearsBp(0.0), 7);
+    let works = Works::for_region(&giza);
+    let f = plateau();
+    assert!(!analytic_pads(&f, &works, &|_: &Field, _: DVec2| false).is_empty());
+    assert!(analytic_pads(&f, &works, &|_: &Field, _: DVec2| true).is_empty());
+    let rushmore = grid(2026, 43.878944, -103.458921);
+    let w = Works::for_region(&rushmore.spec);
+    assert!(!relief_knobs(&f, &w, &|_: &Field, _: DVec2| false).is_empty());
+    assert!(relief_knobs(&f, &w, &|_: &Field, _: DVec2| true).is_empty());
 }
