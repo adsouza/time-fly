@@ -14,7 +14,7 @@ largest piece, so Liberty and Ellis Islands stay out), and sums them on the plan
 own generic blocks and towers on the street grid and reads their heights from these cells, so
 towers stand where Manhattan's do and lower blocks between.
 
-    uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR]
+    uv run --script packaging/bake_skylines.py data/culture/skylines.json data/culture/skylines [CACHE_DIR] [IDS]
 
 The plan's frame is the tangent plane at its origin (azimuthal equidistant, as a region's frame
 in `timefly_core::region::frame`), turned `yaw_deg` east of north: v along the avenues, u across
@@ -24,7 +24,12 @@ the cell under buildings x 250, at most 250), median, 90th-percentile and highes
 in 2 m steps (at most 255, 510 m). A building with no height counts FLOORS_M a floor, else
 DEFAULT_HEIGHT_M.
 
-CACHE_DIR, if given, keeps the fetched buildings between runs.
+A plan may give `clip_m`, a ring of (u, v) points in its frame: only buildings whose centres
+lie inside it count (San Francisco's two grids, each on its own side of Market Street), within
+its division if it names one.
+
+CACHE_DIR, if given, keeps the fetched buildings between runs; IDS, if given, bakes only those
+plans (comma-separated).
 """
 
 import base64
@@ -154,12 +159,12 @@ def bake(plan, cache):
     if path and path.exists():
         rows = json.loads(path.read_text())
     else:
-        land = division_land(plan)
+        land = division_land(plan) if "division" in plan else None
         raw = fetch("buildings", "building", plan["bbox"], ["geometry", "height", "num_floors"])
         rows = []
         for r in raw:
             g = shapely.from_wkb(r["geometry"])
-            if g.geom_type not in ("Polygon", "MultiPolygon") or not land.contains(g.centroid):
+            if g.geom_type not in ("Polygon", "MultiPolygon") or (land is not None and not land.contains(g.centroid)):
                 continue
             h = r["height"]
             if h is None and r["num_floors"]:
@@ -170,10 +175,13 @@ def bake(plan, cache):
             path.write_text(json.dumps(rows))
     frame = Frame(*plan["origin"], plan["yaw_deg"])
     cell = plan["cell_m"]
+    clip = shapely.Polygon(plan["clip_m"]) if "clip_m" in plan else None
     parts = []
     for r in rows:
         g = shapely.transform(shapely.from_wkb(r["wkb"]), frame.uv)
         c = g.centroid
+        if clip is not None and not clip.contains(c):
+            continue
         parts.append((c.x, c.y, g.area, r["h"] if r["h"] is not None else DEFAULT_HEIGHT_M))
     a = np.array(parts)
     u0 = math.floor(a[:, 0].min() / cell) * cell - cell
@@ -209,11 +217,14 @@ def bake(plan, cache):
 
 
 @traced
-def main(config_path, out_dir, cache=None):
+def main(config_path, out_dir, cache=None, ids=None):
     config = json.loads(pathlib.Path(config_path).read_text())
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    only = set(ids.split(",")) if ids else None
     for plan in config["skylines"]:
+        if only is not None and plan["id"] not in only:
+            continue
         baked = bake(plan, cache)
         (out / f"{plan['id']}.json").write_text(json.dumps(baked, indent=1) + "\n")
         print(f"{plan['id']}: {baked['buildings']} buildings, {baked['columns']} x {baked['rows']} cells")
