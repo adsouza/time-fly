@@ -91,12 +91,12 @@ pub fn shipped() -> &'static [Epoch; 2] {
     static DATA: std::sync::OnceLock<[Epoch; 2]> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
         [
-            parse(include_bytes!(
-                "../../../../data/culture/cities/ghsl_E1990.bin"
+            parse(crate::packed::packed_bytes!(
+                "culture/cities/ghsl_E1990.bin"
             ))
             .expect("the shipped 1990 footprints"),
-            parse(include_bytes!(
-                "../../../../data/culture/cities/ghsl_E2020.bin"
+            parse(crate::packed::packed_bytes!(
+                "culture/cities/ghsl_E2020.bin"
             ))
             .expect("the shipped 2020 footprints"),
         ]

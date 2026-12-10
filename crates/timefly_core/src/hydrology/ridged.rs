@@ -35,7 +35,9 @@ use super::{CubeLattice, HydroGraph};
 use crate::region::frame::EARTH_RADIUS_M;
 
 /// The shipped steps' bytes.
-pub const RIDGED_STEPS: &[u8] = include_bytes!("../../../../data/hydrology/ridged_steps.bin");
+pub fn ridged_steps_bytes() -> &'static [u8] {
+    crate::packed::packed_bytes!("hydrology/ridged_steps.bin")
+}
 
 const MAGIC: &[u8; 8] = b"TFRIDGE1";
 const HEADER_BYTES: usize = 28;
@@ -114,7 +116,9 @@ impl RidgedSteps {
 /// course table.
 pub fn shipped_ridged_steps() -> &'static RidgedSteps {
     static STEPS: OnceLock<RidgedSteps> = OnceLock::new();
-    STEPS.get_or_init(|| RidgedSteps::parse(RIDGED_STEPS).expect("the shipped ridged steps decode"))
+    STEPS.get_or_init(|| {
+        RidgedSteps::parse(ridged_steps_bytes()).expect("the shipped ridged steps decode")
+    })
 }
 
 /// Historical terrain stamps belong to the curated baseline, before the modern survey.
@@ -205,9 +209,9 @@ mod tests {
     #[test]
     fn the_shipped_ridged_steps_match_the_course_table() {
         assert!(
-            RIDGED_STEPS.len() <= 544 * 1024,
+            ridged_steps_bytes().len() <= 544 * 1024,
             "{} bytes",
-            RIDGED_STEPS.len()
+            ridged_steps_bytes().len()
         );
         let steps = shipped_ridged_steps();
         assert_eq!(

@@ -11,13 +11,15 @@ use std::sync::OnceLock;
 
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 
-const MASK: &[u8] = include_bytes!("../../../../data/hydrology/coast_mask.bin");
+fn mask() -> &'static [u8] {
+    crate::packed::packed_bytes!("hydrology/coast_mask.bin")
+}
 const WIDTH: usize = 21600;
 const HEIGHT: usize = 10800;
 
 fn offset(row: usize) -> usize {
     let pos = 8 + 4 * row;
-    u32::from_le_bytes(MASK[pos..pos + 4].try_into().unwrap()) as usize
+    u32::from_le_bytes(mask()[pos..pos + 4].try_into().unwrap()) as usize
 }
 
 const LON_UNITS: f64 = 3.0;
@@ -33,7 +35,7 @@ fn edge_distance(row: usize, x: f64) -> f64 {
     }
     let run = |i: usize| {
         let p = 8 + 4 * (HEIGHT + 1 + i);
-        let u16_at = |k| f64::from(u16::from_le_bytes([MASK[k], MASK[k + 1]]));
+        let u16_at = |k| f64::from(u16::from_le_bytes([mask()[k], mask()[k + 1]]));
         (u16_at(p), u16_at(p + 2))
     };
     let mut lo = first;
@@ -139,7 +141,9 @@ pub(crate) mod harbours {
 
     /// The file's magic: "Time Fly harbours", version 1.
     const MAGIC: &[u8; 4] = b"TFH1";
-    const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/harbours.bin");
+    fn bytes() -> &'static [u8] {
+        crate::packed::packed_bytes!("hydrology/harbours.bin")
+    }
     /// The stored distance's unit (m).
     const STEP_M: f64 = 8.0;
     /// How far (m) inside a box's edge its shore takes over from the coast mask entirely. The
@@ -251,7 +255,7 @@ pub(crate) mod harbours {
     /// The baked boxes, decoded on first use.
     pub(crate) fn all() -> &'static [Harbour] {
         static ALL: OnceLock<Vec<Harbour>> = OnceLock::new();
-        ALL.get_or_init(|| parse(BYTES))
+        ALL.get_or_init(|| parse(bytes()))
     }
 
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
@@ -433,8 +437,8 @@ mod tests {
 
     #[test]
     fn survey_distinguishes_polders_and_water_and_respects_sea_level_changes() {
-        assert_eq!(&MASK[..4], b"TFC2");
-        assert_eq!(MASK.len(), 8 + 4 * (HEIGHT + 1 + offset(HEIGHT)));
+        assert_eq!(&mask()[..4], b"TFC2");
+        assert_eq!(mask().len(), 8 + 4 * (HEIGHT + 1 + offset(HEIGHT)));
         // Lelystad in reclaimed Flevoland and open water off Louisiana.
         assert!(land_at(52.50, 5.48));
         // The sloping Kujukuri coast crosses the interior of one arcminute cell.

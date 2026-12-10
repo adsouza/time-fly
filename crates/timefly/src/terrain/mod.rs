@@ -133,7 +133,22 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
         options.dunes,
     );
     look.plants.z = f32::from(era.has_forests());
+    look.plants.w = f32::from(metro_roofscape(
+        grid.spec.frame().center,
+        grid.spec.snapshot,
+    ));
     look
+}
+
+/// Whether a region centred on `centre` at `age` paints its city roofscape in the present-day
+/// palette (`terrain.wesl` `METRO_ROOF_GRAVEL`): its centre's towns build in the metro style
+/// then, as the block boxes of its city districts do, so the far paint matches them.
+pub fn metro_roofscape(
+    centre: timefly_core::geo::RenderDir,
+    age: timefly_core::deep_time::YearsBp,
+) -> bool {
+    use timefly_core::settlement::{Style, Tier, style_at};
+    style_at(timefly_core::geo::render_to_geo(centre), age, Tier::Town) == Style::Metro
 }
 
 /// What the terrain shows. Tasks 8 and 9 hide the terrain (and give the view back to the globe

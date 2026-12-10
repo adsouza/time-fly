@@ -135,6 +135,10 @@ web-sys = { version = "0.3", features = [
     "PageTransitionEvent",
     # The key strip starts as touch on a coarse pointer (`matchMedia`).
     "MediaQueryList",
+    # The data tables load with `fetch` before the game starts (`tables`).
+    "RequestInit",
+    "RequestCache",
+    "Response",
 ] }
 
 [dev-dependencies]
