@@ -793,6 +793,29 @@ mod harbour_tests {
     }
 
     #[test]
+    fn venices_new_islands_are_lagoon_before_they_were_built() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Venezia Marittima", 45.4340, 12.3110, 1880.0),
+            ("Sant'Elena", 45.4290, 12.3600, 1900.0),
+            ("Tronchetto", 45.4420, 12.3070, 1961.0),
+            ("Sacca Fisola", 45.4265, 12.3130, 1965.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Piazza San Marco", 45.4341, 12.3384),
+            ("the Molino Stucky", 45.4275, 12.3200),
+            ("Sant'Elena's church", 45.4276, 12.3640),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
+    #[test]
     fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

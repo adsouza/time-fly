@@ -7,7 +7,8 @@
 Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhattan's Hudson and
 East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
-seven islands, Marine Drive and Nariman Point in Mumbai; Tokyo Bay's fill from Edo's to
+seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
+and Sant'Elena; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -140,6 +141,14 @@ NEW_YORK = (
     f"Overture Maps {made.RELEASE}"
 )
 
+VENICE = (
+    "Wikipedia, Tronchetto (an artificial island built 1957-1961 for the car parks), Venezia "
+    "Marittima (the cruise and passenger port, filled from 1869), Sacca Fisola (built up from "
+    "dredging spoil from the 1960s) and Sant'Elena (filled out round the old monastery island "
+    "from the 1870s into the 1920s); outlines drawn by hand over OpenStreetMap's shore via "
+    f"Overture Maps {made.RELEASE}"
+)
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
 # name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("airport", box) for one airport of several, ("polygon",
 # [(lon, lat), ...]) or ("except", box, [old island rings]) for the box's land but the islands, or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
@@ -233,6 +242,23 @@ AREAS = [
             ("laguardia-airport", "LaGuardia Airport", 1939,
              "Built out from North Beach into Bowery and Flushing bays, 1937-1939, and lengthened on piers in the 1960s; the hull of its runways and taxiways, which takes in North Beach's old shore too.",
              ("airport", (-73.895, 40.762, -73.850, 40.790)), []),
+        ],
+    },
+    {
+        "harbour": "venice",
+        "bbox": (12.29, 45.41, 12.38, 45.45),
+        "source": VENICE,
+        "pieces": [
+            ("venezia-marittima", "Venezia Marittima", 1880,
+             "Filled from 1869; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(12.3085, 45.4310), (12.3140, 45.4310), (12.3140, 45.4370), (12.3085, 45.4370)]), []),
+            ("sant-elena", "Sant'Elena, filled out round its old monastery island", 1900,
+             "Filled from the 1870s into the 1920s; any year between the 1776 and 1929 stops draws the same.",
+             ("except", (12.3585, 45.4255, 12.3700, 45.4320), [[(12.3628, 45.4266), (12.3652, 45.4266), (12.3652, 45.4286), (12.3628, 45.4286)]]), []),
+            ("tronchetto", "Tronchetto", 1961, "Any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
+            ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
         ],
     },
     {
