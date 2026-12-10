@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests"]
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "rasterio", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
 # ///
 """Bake the traced city walls (`data/culture/cities/walls.tfl`) from OpenStreetMap.
 
@@ -17,6 +17,12 @@ SIMPLIFY_M, and wall systems shorter than MIN_LINE_M dropped. An area wider than
 MAX_AREA_WIDTH_M (a precinct mapped round its wall) keeps only its outline. An entry's
 `exclude` boxes (`[south, west, north, east]` degrees) are cut out: walls in its box that are
 not the city's, such as a palace's.
+
+A wall that came down (`until`) and left a ring road on its line (Vienna's Ringstraße, Cologne's
+Ringe, Milan's Bastioni, Moscow's Garden Ring, Beijing's Second Ring Road) lists those roads by
+name in `roads` instead: their segments (Overture's transportation theme) are widened to
+`width_m`, wide enough to merge a dual carriageway's two ways, and reduced to one centre line
+the same way.
 
     uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl [CACHE_DIR]
 
@@ -82,13 +88,23 @@ def rows_for(entry, release, cache):
     path = cache and os.path.join(cache, f"{entry['id']}.pkl")
     if path and os.path.exists(path):
         return pickle.load(open(path, "rb"))
-    rows = [
-        r
-        for r in fetch(
-            release, "infrastructure", lon - dlon, lat - dlat, lon + dlon, lat + dlat
+    if "roads" in entry:
+        rows = road_rows(
+            entry["roads"], (lon - dlon, lat - dlat, lon + dlon, lat + dlat)
         )
-        if r["class"] == "city_wall"
-    ]
+    else:
+        rows = [
+            r
+            for r in fetch(
+                release,
+                "infrastructure",
+                lon - dlon,
+                lat - dlat,
+                lon + dlon,
+                lat + dlat,
+            )
+            if r["class"] == "city_wall"
+        ]
     if path:
         os.makedirs(cache, exist_ok=True)
         pickle.dump(rows, open(path, "wb"))
@@ -96,13 +112,29 @@ def rows_for(entry, release, cache):
 
 
 @traced
-def wall_shapes(rows, to_m, hx, hy):
+def road_rows(names, bbox):
+    """The road segments named in `names` meeting `bbox` (west, south, east, north), as rows
+    like the walls' (a `width_m` on each, the geometry as WKB)."""
+    from trace_made_land import segments
+
+    return [
+        {"class": "road", "geometry": shapely.to_wkb(shapely.LineString(coords))}
+        for _, coords in segments(bbox, set(names))
+        if len(coords) >= 2
+    ]
+
+
+@traced
+def wall_shapes(rows, to_m, hx, hy, road_width_m=None):
     """The walls as shapes in metres, clipped to the box: ways widened, wall areas as they
-    are, wide areas as their outline widened."""
+    are, wide areas as their outline widened; roads widened to `road_width_m`."""
     box = shapely.box(-hx, -hy, hx, hy)
     out = []
     for r in rows:
         g = _project(shapely.from_wkb(r["geometry"]), to_m)
+        if r["class"] == "road":
+            out.append(g.buffer(road_width_m / 2.0))
+            continue
         polys = [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
         if polys:
             for p in polys:
@@ -263,11 +295,11 @@ def prune(cells):
 
 
 @traced
-def centre_lines(rows, to_m, hx, hy, exclude=()):
+def centre_lines(rows, to_m, hx, hy, exclude=(), road_width_m=None):
     from skimage.morphology import skeletonize
 
     half = max(hx, hy)
-    shapes = wall_shapes(rows, to_m, hx, hy)
+    shapes = wall_shapes(rows, to_m, hx, hy, road_width_m)
     if not shapes:
         return []
     grid, _ = raster(shapes, half)
@@ -315,7 +347,9 @@ def bake(config, release, cache=None):
         lat, lon = entry["at"]
         to_m, to_deg = _frame(lat, lon)
         rows = rows_for(entry, release, cache)
-        lines = centre_lines(rows, to_m, *_halves(entry), _excluded(entry, to_m))
+        lines = centre_lines(
+            rows, to_m, *_halves(entry), _excluded(entry, to_m), entry.get("width_m")
+        )
         total = sum(l.length for l in lines)
         print(
             f"{entry['id']:12} {len(rows):4} ways/areas -> {len(lines):3} lines, {total / 1000:.1f} km",

@@ -155,8 +155,8 @@ fn runs_break_at_the_gates_and_the_water() {
 }
 
 #[test]
-fn beijing_in_1776_has_its_rectangular_wall() {
-    let grid = flat_grid(39.9, 116.4, 1776);
+fn beijing_before_its_ming_wall_has_its_rectangular_rule_wall() {
+    let grid = flat_grid(39.9, 116.4, 1400);
     let ws = walls(&grid);
     let beijing = ws.iter().find(|w| w.name == "Beijing").unwrap_or_else(|| {
         panic!(
@@ -165,7 +165,6 @@ fn beijing_in_1776_has_its_rectangular_wall() {
         )
     });
     assert_eq!(beijing.build, Build::Rampart);
-    assert_eq!(beijing.built, 1626);
     assert!(beijing.runs.len() >= MIN_GATES, "{}", beijing.runs.len());
     // A rectangle square to the compass: every run's points share a latitude or a longitude
     // with its neighbours.
@@ -177,6 +176,57 @@ fn beijing_in_1776_has_its_rectangular_wall() {
     }
     let secs = sections_of(&ws);
     assert!(secs.sections().iter().all(|s| s.era == Era::City));
+}
+
+/// The walls that came down for ring roads stand, on the roads' line, until they came down;
+/// Moscow's White City wall, inside its Earth Town's box, keeps its own sections.
+#[test]
+fn ring_road_walls_stand_until_they_came_down() {
+    let ids = |year: f64, at: [f64; 2]| {
+        let (walls, _) = traced();
+        let mut found: Vec<&str> = traced_standing(year, at, 3_000.0)
+            .map(|s| {
+                walls
+                    .iter()
+                    .find(|w| w.holds(s.points[0]) && w.built == s.built)
+                    .map_or("?", |w| w.id.as_str())
+            })
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        found
+    };
+    let (vienna, moscow, beijing) = ([48.2085, 16.3725], [55.752, 37.6175], [39.9075, 116.3972]);
+    assert_eq!(ids(1776.0, vienna), ["vienna-ring"]);
+    assert!(ids(1929.0, vienna).is_empty(), "the Ringstraße from 1858");
+    assert_eq!(
+        ids(1700.0, moscow),
+        ["moscow-bely-gorod", "moscow-zemlyanoy"]
+    );
+    assert_eq!(
+        ids(1776.0, moscow),
+        ["moscow-zemlyanoy"],
+        "the White City's wall razed from 1775"
+    );
+    assert!(
+        ids(1929.0, moscow).is_empty(),
+        "the Garden Ring from the 1820s"
+    );
+    assert_eq!(
+        ids(1526.0, beijing),
+        ["beijing-inner"],
+        "the outer city walled from 1553"
+    );
+    assert_eq!(ids(1929.0, beijing), ["beijing-inner", "beijing-outer"]);
+    assert!(ids(1991.0, beijing).is_empty(), "the Second Ring Road");
+    // While they stand their cities lay no rule wall; after, none either.
+    for year in [1776, 1929] {
+        let names: Vec<_> = walls(&flat_grid(48.21, 16.37, year))
+            .into_iter()
+            .map(|w| w.name)
+            .collect();
+        assert!(!names.iter().any(|n| n == "Vienna"), "{year}: {names:?}");
+    }
 }
 
 #[test]
@@ -267,7 +317,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 30);
+    assert_eq!(walls.len(), 37);
     let all = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
         .expect("baked walls");
     assert_eq!(sections.len(), all.sections().len());
@@ -439,7 +489,7 @@ fn cairo_walls_in_stone_and_baghdad_in_mud_brick() {
 
 #[test]
 fn a_rule_walls_sections_know_the_town_inside_them() {
-    let w = walls(&flat_grid(39.9, 116.4, 1776));
+    let w = walls(&flat_grid(39.9, 116.4, 1400));
     let beijing = w
         .iter()
         .find(|w| w.name == "Beijing")
