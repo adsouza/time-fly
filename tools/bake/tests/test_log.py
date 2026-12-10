@@ -131,10 +131,11 @@ def test_every_public_function_is_traced():
 
 def test_every_packaging_bake_script_is_traced():
     packaging = Path(__file__).resolve().parents[3] / "packaging"
-    scripts = sorted(packaging.glob("bake_*.py")) + [
-        packaging / "trace_made_land.py",
-        packaging / "check_railways.py",
-    ]
+    scripts = (
+        sorted(packaging.glob("bake_*.py"))
+        + sorted(packaging.glob("trace_*.py"))
+        + [packaging / "check_railways.py"]
+    )
     missing = []
     for path in scripts:
         tree = ast.parse(path.read_text(), filename=str(path))

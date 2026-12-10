@@ -501,11 +501,10 @@ def packaging_bake_violations(packaging_root=ROOT.parent / "packaging"):
     every public top-level function, matching `tools/bake/tests/test_log.py`."""
     if not packaging_root.exists():
         return
-    scripts = sorted(packaging_root.glob("bake_*.py"))
-    for extra in ("trace_made_land.py", "check_railways.py"):
-        candidate = packaging_root / extra
-        if candidate.exists():
-            scripts.append(candidate)
+    scripts = sorted(packaging_root.glob("bake_*.py")) + sorted(packaging_root.glob("trace_*.py"))
+    check = packaging_root / "check_railways.py"
+    if check.exists():
+        scripts.append(check)
     for path in scripts:
         tree = ast.parse(path.read_text(), filename=str(path))
         imports_traced = any(

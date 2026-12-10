@@ -13,7 +13,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
-| Made land (old harbour shores) | Street lines of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation theme, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py) |
+| Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -425,11 +425,13 @@ the Venetian Lagoon, the Golden Gate, the Forth at Queensferry, the bay of Mont-
 Marina Bay, the Huangpu and Elliott Bay. Five more boxes hold cities whose harbours the coast mask
 fills in and whose shores moved by date ([Made land](#made-land)): Boston Harbor and the Charles
 River basin, Victoria Harbour and Chek Lap Kok, the head of Tokyo Bay, Mumbai's island city and
-harbour, and Dubai's coast with the Palms.
+harbour, and Dubai's coast with the Palms. The IJsselmeer's box holds the Zuiderzee closed off in
+1932, which Natural Earth's land fills in: the IJsselmeer, the Markermeer and the border lakes
+round Flevoland.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
-in Natural Earth's land. Water and land narrower than 60 m are left out, and channels narrower
+in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower
 than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
 unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
 narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
@@ -442,9 +444,10 @@ uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hyd
 ```
 
 The bake reads only the Parquet row groups whose bounding boxes meet each box (about 7 minutes
-over HTTPS, plus about 7 more for the five reclamation boxes). The 715,127-byte output had SHA-256
-`a6e6a4c05e8b87cbfa5aa41e1206beb00c70847472f37a8330b48dce313080bb` (2026-12-09, with the
-Boston, Hong Kong, Tokyo Bay, Mumbai and Dubai boxes; the other eleven are unchanged).
+over HTTPS, plus about 7 more for the five reclamation boxes and 10 for the IJsselmeer's). The
+1,070,803-byte output had SHA-256
+`8d01d54bd0e668586d1be4c1cfdd1c46229fd00980779781118e4dfa6f88c0c5` (2026-12-09, with the
+IJsselmeer's box; the other sixteen are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
 
@@ -465,6 +468,23 @@ from the repository root:
 
 ```sh
 uv run --script packaging/trace_made_land.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
+The Zuiderzee polders are pieces too, drained out of the sea: the Wieringermeer (dry 1930), the
+Noordoostpolder (1942), East Flevoland (1957) and South Flevoland (1968). Each outline is its
+municipalities' or province's land (Overture Maps divisions, OpenStreetMap boundaries) less the
+lakes and channels round it (Overture Maps base water), drawn 80 m out over the water and kept
+off the old land beside it; Flevoland's two polders are split along the Knardijk, and Urk, an
+island until 1939, is cut out of the Noordoostpolder where
+[Copernicus GLO-90](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
+(© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA) stands over 1 m about its village. So are the Zuiderzee's dikes, the
+Afsluitdijk (1932) and the Houtribdijk (1975), each a corridor 250 m either side of the road
+along it, and the Marker Wadden islands (2018), the hull of their land in the IJsselmeer's
+harbour box. Each script rewrites only its own pieces:
+
+```sh
+uv run --script packaging/trace_polders.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 
@@ -507,7 +527,13 @@ pass breaches a closed basin that lies on the reservoir instead of filling it (L
 era) in 21,833 cells and occupies 33,004 bytes.
 
 `reservoir_lakes.json` lists reservoirs drawn as lakes from their fill year (M6 Task 20: Lake
-Nasser). `cd tools/bake && uv run timefly-bake reservoir-lakes --zip <GDW_v1_0_shp.zip> --out
+Nasser; Task 21: every other Global Dam Watch reservoir of 100 km² or more that is not a
+natural lake a dam regulates, 366 of them). `python3 -I tools/dev/reservoir_table.py --zip
+<GDW_v1_0_shp.zip> --dem <tiles> --fetch` writes the Task 21 rows after Nasser's: it fetches the ~1,200 Copernicus
+GLO-90 tiles the outlines touch (about 5 GB, from `copernicus-dem-90m.s3.amazonaws.com`), takes
+each level from the elevation most cells inside the outline share (the DEM flattens water) or,
+where none holds 40%, the lower quartile along the shore, and keeps its exclusion and fill-year
+tables in the script (plan B9). `cd tools/bake && uv run timefly-bake reservoir-lakes --zip <GDW_v1_0_shp.zip> --out
 ../../data/hydrology/reservoir_lakes.bin` rasterises their Global Dam Watch v1.0 outlines (CC BY
 4.0; figshare file 47913754, about 70 MB, read in place) onto the lake map's grid and format,
 with each one's table level. Beside landmarks, the boxes under a reservoir's `shores` take the
@@ -516,7 +542,7 @@ shore from Copernicus GLO-30 instead: `uv run timefly-bake reservoir-shores --de
 `copernicus-dem-30m.s3.amazonaws.com`), takes the cells at exactly the table level as water (the
 DEM flattens it), and stores a signed distance to the shore at one arc-second in the harbour
 shores' layout (magic `TFR1`). The two boxes, Abu Simbel and the High Dam's neck, occupy 45,218
-bytes.
+bytes. The 367 outlines occupy 40,180 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).

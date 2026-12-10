@@ -389,6 +389,8 @@ struct ReservoirRow {
     name: String,
     fill_year: i32,
     level_m: f32,
+    #[serde(default)]
+    replaces_lake_map: bool,
 }
 
 /// One listed reservoir.
@@ -401,6 +403,9 @@ pub struct ReservoirLake {
     pub fill_year: i32,
     /// Its drawn surface (m above present sea level): today's terrain's flat surface over it.
     pub level_m: f32,
+    /// Whether the lake map draws it as a natural lake: on its outline the table decides, so
+    /// that it is dry before its fill year (Mangla, Pong, Koka and others).
+    pub replaces_lake_map: bool,
 }
 
 /// Reservoirs drawn as lakes from their fill year (M6 landmarks plan D8). The lake map drops
@@ -440,6 +445,7 @@ impl ReservoirLakes {
                     name: r.name,
                     fill_year: r.fill_year,
                     level_m: r.level_m,
+                    replaces_lake_map: r.replaces_lake_map,
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -622,24 +628,53 @@ mod tests {
         assert_eq!(lakes.filled_at(22.5, 31.8, 1929.0), None);
         assert_eq!(lakes.reservoir_at(22.5, 31.8), Some(id));
         assert_eq!(lakes.reservoir_at(24.1, 32.9), None);
-        // Every listed reservoir fills in the reservoir map's dam year where that map holds it,
-        // so the past eras' breach and the lake agree.
-        let map = shipped_reservoir_map();
-        let mut checked = 0;
-        for row in 0..lakes.map.height as usize {
-            for &(s, _, id) in &lakes.map.runs
-                [lakes.map.row_start[row] as usize..lakes.map.row_start[row + 1] as usize]
-            {
-                let step = 360.0 / f64::from(lakes.map.width);
-                let lat = 90.0 - (row as f64 + 0.5) * step;
-                let lon = -180.0 + (f64::from(s) + 0.5) * step;
-                if let Some(r) = map.reservoir_at(lat, lon) {
-                    assert_eq!(map.year(r), Some(lakes.lake(id).fill_year), "{lat}, {lon}");
-                    checked += 1;
-                }
-            }
+    }
+
+    /// The worldwide table (M6 Task 21): the plan's checks on Volta, Kariba and Three Gorges,
+    /// one reservoir per GDW id, every fill year in the dam era and at most today, and the
+    /// artificial lakes the lake map drew in every era (Mangla) taken over by the table.
+    #[test]
+    fn the_shipped_reservoir_table_holds_the_worlds_large_reservoirs() {
+        let lakes = shipped_reservoir_lakes();
+        assert!(
+            lakes.lakes().len() > 300,
+            "{} reservoirs",
+            lakes.lakes().len()
+        );
+        let named = |name: &str| {
+            let k = lakes.lakes().iter().position(|l| l.name == name);
+            u16::try_from(k.unwrap_or_else(|| panic!("{name} listed")) + 1).unwrap()
+        };
+        let volta = named("Volta");
+        let kariba = named("Kariba");
+        let gorges = named("Three Gorges Reservoir");
+        for (r, filled_1991) in [(volta, true), (kariba, true), (gorges, false)] {
+            let lake = lakes.lake(r);
+            assert_eq!(
+                f64::from(lake.fill_year) <= 1991.0,
+                filled_1991,
+                "{}",
+                lake.name
+            );
+            assert!(lake.fill_year <= 2026, "{}", lake.name);
         }
-        assert!(checked > 10, "{checked} cells checked");
+        // Lake Volta's water at its heart, from 1965.
+        assert_eq!(
+            lakes.filled_at(7.375, 0.225, 1991.0).map(|l| l.0),
+            Some(volta)
+        );
+        assert_eq!(lakes.filled_at(7.375, 0.225, 1929.0), None);
+        let mut ids: Vec<u32> = lakes.lakes().iter().map(|l| l.gdw_id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), lakes.lakes().len(), "a GDW id listed twice");
+        for lake in lakes.lakes() {
+            assert!((1800..=2026).contains(&lake.fill_year), "{}", lake.name);
+            assert!((-30.0..=4_000.0).contains(&lake.level_m), "{}", lake.name);
+        }
+        let mangla = lakes.lake(named("Mangla"));
+        assert!(mangla.replaces_lake_map);
+        assert!(!lakes.lake(volta).replaces_lake_map);
     }
 
     #[test]

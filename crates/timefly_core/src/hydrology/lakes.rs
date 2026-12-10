@@ -102,9 +102,9 @@
 //!       UNMAPPED_LAKE_MIN_NODES footprint nodes: no lake, and the lowest node (ties: the lowest
 //!       id) is the only sink (a pit in the lattice: a ridge node or a gorge it cannot see).
 //!       Data lakes, no mapped node, and at least half the non-ice nodes with e ≤ e_g on a
-//!       reservoir yet to fill in the era (today's reservoir map, before its dam year; none at
-//!       the present day; water-fit Task 8): no lake, breached as above (Q_in passes through
-//!       the spill). This comes first.
+//!       reservoir yet to fill in the era (a listed reservoir before its fill year, else today's
+//!       reservoir map before its dam year; none at the present day; water-fit Task 8): no
+//!       lake, breached as above (Q_in passes through the spill). This comes first.
 //! Routing inside a basin, always local: sources are, for a basin that passes water on (Open,
 //!   Data lake with outflow, an Open table lake, a flat, no lake), its footprint plus its exit (a
 //!   lake with outflow adds the exit to its footprint unless ice); for any other basin
@@ -133,7 +133,7 @@
 //!   count. Then BFS inward.
 //! ```
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use super::params::{
     DATA_LAKE_FLAT_MAX_OUTLETS, DATA_LAKE_FLAT_MIN_NODES, DATA_LAKE_FLAT_TOL_M,
@@ -942,6 +942,9 @@ impl Accumulation {
         }
         let walked = self.next_walk == len && self.gathering.is_none();
         if walked {
+            if data_lakes && !self.present {
+                self.reservoir_lakes(g, &*routed, ice);
+            }
             self.lake_nodes.sort_unstable_by_key(|n| n.node);
             self.basin_routed.sort_unstable();
         }
@@ -971,6 +974,91 @@ impl Accumulation {
         self.mapped = mapped;
         self.today = Some(today);
         (done, used.saturating_add(u))
+    }
+
+    /// Past eras with data lakes, after the walk (M6 Task 21): each listed reservoir filled by
+    /// the era that no basin made a lake stands at its mapped surface over its own nodes. The
+    /// lattice cannot see a dam, so a reservoir's flat surface drains down the river past it
+    /// and forms no basin (Lake Volta, Itaipu); the present day's map draws them, the walk alone
+    /// lost them in every past era. The lake takes no water: its outlet, the node of its
+    /// footprint with the largest discharge, passes its inflow on (as a dam's spillway does).
+    /// A reservoir half of whose nodes already hold a lake (Lake Nasser's) is left as it is.
+    fn reservoir_lakes(
+        &mut self,
+        g: &impl HydroGraph,
+        routed: &Routed,
+        ice: &impl Fn(u32) -> bool,
+    ) {
+        let in_lake: HashSet<u32> = self.lake_nodes.iter().map(|n| n.node).collect();
+        let mut groups: Vec<(u16, f32, Vec<u32>)> = Vec::new();
+        for &(v, l) in self.mapped.iter().filter(|(_, l)| l.reservoir) {
+            match groups.iter_mut().find(|g| g.0 == l.id) {
+                Some(group) => {
+                    group.1 = group.1.max(l.surface_m);
+                    group.2.push(v);
+                }
+                None => groups.push((l.id, l.surface_m, vec![v])),
+            }
+        }
+        groups.sort_unstable_by_key(|g| g.0);
+        for (_, surface, nodes) in groups {
+            let held = nodes.iter().filter(|v| in_lake.contains(v)).count();
+            if 2 * held >= nodes.len() {
+                continue;
+            }
+            let footprint: Vec<u32> = nodes
+                .into_iter()
+                .filter(|&v| !in_lake.contains(&v) && !ice(v) && !routed.ocean[v as usize])
+                .collect();
+            let Some(&outlet) = footprint.iter().max_by(|&&a, &&b| {
+                self.q[a as usize]
+                    .total_cmp(&self.q[b as usize])
+                    .then(b.cmp(&a))
+            }) else {
+                continue;
+            };
+            let id = u16::try_from(self.lakes.len()).expect("at most 65,535 lakes per era");
+            let inflow = f64::from(self.q[outlet as usize]);
+            self.lakes.push(Lake {
+                level_m: surface,
+                spill_m: surface,
+                kind: LakeKind::Data,
+                inflow_m3s: inflow,
+                evaporation_m3s: 0.0,
+                outflow_m3s: inflow,
+                area_km2: footprint.iter().map(|&v| g.area_m2(v) * 1e-6).sum(),
+                exit: outlet,
+                surplus_m3s: 0.0,
+            });
+            // Shore distance: 1 where a lattice neighbour is not in the lake, then inward.
+            let mut steps: HashMap<u32, u16> = footprint.iter().map(|&v| (v, 0)).collect();
+            let mut queue = VecDeque::new();
+            for &v in &footprint {
+                if g.neighbours(v)
+                    .iter()
+                    .any(|j| j.is_none_or(|j| !steps.contains_key(&j)))
+                {
+                    steps.insert(v, 1);
+                    queue.push_back(v);
+                }
+            }
+            while let Some(v) = queue.pop_front() {
+                let next = steps[&v].saturating_add(1);
+                for j in g.neighbours(v).into_iter().flatten() {
+                    if steps.get(&j) == Some(&0) {
+                        steps.insert(j, next);
+                        queue.push_back(j);
+                    }
+                }
+            }
+            for v in footprint {
+                self.lake_nodes.push(LakeNode {
+                    node: v,
+                    lake: id,
+                    shore_steps: steps[&v],
+                });
+            }
+        }
     }
 
     /// Resolves basin `b` at once ([`Accumulation::gather`] to the end, then
@@ -3059,6 +3147,48 @@ mod tests {
             assert_eq!(lake.outflow_m3s, lake.inflow_m3s - lake.evaporation_m3s);
             assert_eq!(receiver_of(&g, &r, lake.exit), Some(rim));
         }
+    }
+
+    /// M6 Task 21: the lattice cannot see a dam, so a reservoir's surface drains down its
+    /// valley and makes no basin (Lake Volta drew in no past era). A filled listed reservoir
+    /// stands at its surface over its own nodes all the same, passing its inflow on at its
+    /// outlet; a natural mapped lake on the same slope stays a river.
+    #[test]
+    fn a_filled_reservoir_with_no_basin_stands_at_its_surface() {
+        let (g, mut elevation) = dammed_valley();
+        elevation[g.node(3, DAM) as usize] = 10.0 * DAM as f32;
+        let own: Vec<u32> = (DAM + 1..=DAM + 5).map(|c| g.node(3, c)).collect();
+        let surface = 10.0 * (DAM + 6) as f32;
+        let mapped: Vec<(u32, f32)> = own.iter().map(|&v| (v, surface)).collect();
+        let run = |reservoir: bool| {
+            let mut r = route(&g, elevation.clone());
+            assert!(r.basins.is_empty(), "{:?}", r.basins.len());
+            RESERVOIRS.set(reservoir);
+            let (acc, _, _) = accumulate_with(
+                &g,
+                &mut r,
+                |_| 1.0,
+                |_| 0.01,
+                |_| false,
+                true,
+                4,
+                &[],
+                &mapped,
+            );
+            RESERVOIRS.set(false);
+            acc
+        };
+        assert!(run(false).lakes.is_empty());
+        let acc = run(true);
+        assert_eq!(acc.lakes.len(), 1, "{:?}", acc.lakes);
+        let lake = &acc.lakes[0];
+        assert_eq!((lake.kind, lake.level_m), (LakeKind::Data, surface));
+        assert_eq!(footprint(&acc), own);
+        // Its outlet is the valley's lowest footprint node, which passes everything on.
+        assert_eq!(lake.exit, g.node(3, DAM + 1));
+        assert_eq!(lake.outflow_m3s, lake.inflow_m3s);
+        assert!(lake.inflow_m3s >= own.len() as f64, "{lake:?}");
+        assert!(acc.lake_nodes.iter().all(|n| n.shore_steps == 1));
     }
 
     #[test]

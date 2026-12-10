@@ -83,10 +83,12 @@ pub trait NodeSource: Sync {
         self.mapped(dir).is_some()
     }
 
-    /// Today's reservoir at `dir` ([`lakemap`](super::lakemap)'s reservoir map), by its id there:
-    /// the terrain holds its flat surface and the gorge its dam closes (water-fit Task 8). `None`
-    /// where the map holds none, and everywhere unless [`NodeSource::data_lakes`] holds.
-    fn reservoir(&self, _dir: RenderDir) -> Option<u16> {
+    /// The year (CE) today's reservoir at `dir` first held water: a listed reservoir's fill year
+    /// ([`lakemap::ReservoirLakes`](super::lakemap::ReservoirLakes)), else the reservoir map's dam
+    /// year, [`i32::MAX`] where that is unknown (taken to postdate every past era). The terrain
+    /// holds its flat surface and the gorge its dam closes (water-fit Task 8). `None` where
+    /// neither holds one, and everywhere unless [`NodeSource::data_lakes`] holds.
+    fn reservoir_year(&self, _dir: RenderDir) -> Option<i32> {
         None
     }
 }
@@ -273,10 +275,14 @@ impl NodeSource for SnapshotSource<'_> {
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));
         let map = shipped_lake_map();
-        let (id, level, reservoir) = match map.lake_at(lat, lon) {
+        let listed = shipped_reservoir_lakes();
+        let replaced = listed
+            .reservoir_at(lat, lon)
+            .filter(|&r| listed.lake(r).replaces_lake_map);
+        let (id, level, reservoir) = match map.lake_at(lat, lon).filter(|_| replaced.is_none()) {
             Some(id) => (id, map.level(id), false),
             None => {
-                let (r, level) = shipped_reservoir_lakes().filled_at(lat, lon, self.year_ce)?;
+                let (r, level) = listed.filled_at(lat, lon, self.year_ce)?;
                 (reservoir_lake_id(r), level, true)
             }
         };
@@ -288,13 +294,19 @@ impl NodeSource for SnapshotSource<'_> {
         })
     }
 
-    /// The shipped reservoir map's reservoir.
-    fn reservoir(&self, dir: RenderDir) -> Option<u16> {
+    /// A listed reservoir's fill year, else the shipped reservoir map's dam year.
+    fn reservoir_year(&self, dir: RenderDir) -> Option<i32> {
         if !self.data_lakes() {
             return None;
         }
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-        shipped_reservoir_map().reservoir_at(lat, lon)
+        let listed = shipped_reservoir_lakes();
+        if let Some(r) = listed.reservoir_at(lat, lon) {
+            return Some(listed.lake(r).fill_year);
+        }
+        let map = shipped_reservoir_map();
+        map.reservoir_at(lat, lon)
+            .map(|id| map.year(id).unwrap_or(i32::MAX))
     }
 }
 
@@ -321,9 +333,9 @@ pub struct NodeBlock {
     pub data_lakes: bool,
     /// The block's nodes the lake map holds, ascending; empty without data lakes.
     pub mapped: Vec<(u32, MappedLake)>,
-    /// The block's nodes on today's reservoirs, ascending, with each reservoir's id; empty
-    /// without data lakes ([`NodeSource::reservoir`]).
-    pub reservoirs: Vec<(u32, u16)>,
+    /// The block's nodes on today's reservoirs, ascending, with each reservoir's fill year;
+    /// empty without data lakes ([`NodeSource::reservoir_year`]).
+    pub reservoirs: Vec<(u32, i32)>,
 }
 
 /// A chamfer distance from the ocean, resumable.
@@ -447,8 +459,8 @@ pub struct HydroPrep {
     /// moved into the accumulation.
     mapped: Vec<(u32, MappedLake)>,
     /// The nodes on today's reservoirs, ascending, with data lakes only
-    /// ([`NodeSource::reservoir`]); those yet to fill in the era go to the accumulation.
-    reservoirs: Vec<(u32, u16)>,
+    /// ([`NodeSource::reservoir_year`]); those yet to fill in the era go to the accumulation.
+    reservoirs: Vec<(u32, i32)>,
     /// The seaways burnt into the elevation with data lakes ([`super::straits`]).
     straits: Vec<Strait>,
     /// Today's river courses, burnt with data lakes ([`super::today_rivers`]).
@@ -562,7 +574,7 @@ impl HydroPrep {
                             self.mapped.push((i, lake));
                         }
                         if self.data_lakes
-                            && let Some(r) = source.reservoir(dir)
+                            && let Some(r) = source.reservoir_year(dir)
                         {
                             self.reservoirs.push((i, r));
                         }
@@ -1043,10 +1055,9 @@ impl HydroPrep {
             return Vec::new();
         }
         let year_ce = f64::from(PRESENT_YEAR_CE) - self.age.0;
-        let map = shipped_reservoir_map();
         reservoirs
             .into_iter()
-            .filter(|&(_, id)| map.unfilled_in(id, year_ce))
+            .filter(|&(_, year)| f64::from(year) > year_ce)
             .map(|(v, _)| v)
             .collect()
     }
@@ -1199,7 +1210,7 @@ impl HydroPrep {
                     .collect(),
                 range
                     .clone()
-                    .filter_map(|i| source.reservoir(lattice.dir(i)).map(|r| (i, r)))
+                    .filter_map(|i| source.reservoir_year(lattice.dir(i)).map(|r| (i, r)))
                     .collect(),
             )
         } else {
