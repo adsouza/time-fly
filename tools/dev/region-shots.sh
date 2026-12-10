@@ -11,7 +11,8 @@
 # first shot: the coastal scenes take two, half the swash's 8 s period apart, so the water's edge
 # is at opposite ends of its travel up the beach.
 #
-# Each run gets a fresh TIMEFLY_LOG_DIR (a crash record from one run must not block the next).
+# The scenes run as one `region_tour --batch`, so the app starts once (its window stays hidden),
+# with a fresh TIMEFLY_LOG_DIR (a crash record from an earlier run must not block this one).
 # Centres are era-frame LAT,LON (what a globe click gives) and ages in years.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -56,6 +57,7 @@ shots=(
 )
 
 cargo build -q -p timefly --example region_tour
+batch="$(mktemp "${TMPDIR:-/tmp}/timefly-shots.XXXXXX")"
 for entry in "${shots[@]}"; do
   read -r name region agl later <<<"$entry"
   if ((${#filters[@]})); then
@@ -65,8 +67,9 @@ for entry in "${shots[@]}"; do
     done
     ((match)) || continue
   fi
-  logs="$(mktemp -d "${TMPDIR:-/tmp}/timefly-shots.XXXXXX")"
   echo "== $name ($region, ${agl} m AGL${later:+, again after ${later} s})"
-  TIMEFLY_LOG_DIR="$logs" cargo run -q -p timefly --example region_tour -- \
-    "$out" "$size" "$region" "$name" shaded "$agl" ${later:+"$later"}
+  printf '"%s" %s %s %s shaded %s %s\n' "$out" "$size" "$region" "$name" "$agl" "$later" >>"$batch"
 done
+logs="$(mktemp -d "${TMPDIR:-/tmp}/timefly-shots.XXXXXX")"
+TIMEFLY_LOG_DIR="$logs" cargo run -q -p timefly --example region_tour -- --batch "$batch"
+rm -f "$batch"

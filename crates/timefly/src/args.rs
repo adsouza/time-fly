@@ -77,6 +77,10 @@ pub struct LaunchArgs {
     /// `--from-shot <json>` (native only): start at a bug shot's pose, read from its sidecar
     /// (`crate::ui::bug_shot`); it takes precedence over `--region`, the benches over it.
     pub from_shot: Option<String>,
+    /// Set by the capture tours, not a flag: open the window hidden and unfocused, so a tour
+    /// that renders offscreen never shows a window or takes the focus (macOS: the app is not
+    /// activated either). Native only.
+    pub background: bool,
     /// Unrecognized arguments. Diagnostics log only their count because URL query
     /// values and command-line arguments can contain private data.
     pub unknown: Vec<String>,
