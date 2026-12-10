@@ -25,7 +25,7 @@
 //!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
 //!   no longer show between the houses. At the present-day stops the ground a city encloses
 //!   (its parks and open ground, which GHSL leaves unbuilt) keeps no farmland
-//!   ([`enclosed_farms`]).
+//!   ([`enclosed_farms`]), and no lattice village lays its fields there ([`encloses`]).
 //!
 //! Like a layout, a footprint is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -122,6 +122,7 @@ pub struct CityFootprint {
     /// houses (their [`Self::cells`] are 0), but the ground is built over all the same, and the
     /// land use's built share takes them in ([`paint_landuse`]). Left out, Manhattan's ground
     /// under its towers drew as grass, an olive slab from 8 km (renders, 2026-12-10).
+    /// In index order.
     pub towers: Vec<u32>,
 }
 
@@ -148,6 +149,19 @@ impl CityFootprint {
     /// How many hectares it covers.
     pub fn area_ha(&self) -> f64 {
         self.cells.iter().filter(|c| **c > 0).count() as f64 * self.cell_m * self.cell_m / 1e4
+    }
+
+    /// Whether the cell under city-frame `(x, z)` is built over: the city's houses or a
+    /// skyline's towers.
+    pub fn built_over_local(&self, x: f64, z: f64) -> bool {
+        let side = i64::from(self.side());
+        let i = (x / self.cell_m + f64::from(self.half)).floor() as i64;
+        let j = (z / self.cell_m + f64::from(self.half)).floor() as i64;
+        if !(0..side).contains(&i) || !(0..side).contains(&j) {
+            return false;
+        }
+        let k = (j * side + i) as usize;
+        self.cells[k] > 0 || self.towers.binary_search(&(k as u32)).is_ok()
     }
 
     /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, is built.
@@ -716,6 +730,57 @@ pub const ENCLOSED_BUILT_RAYS: usize = 3;
 /// A texel at least this share built stops a ray as the city.
 const ENCLOSED_BUILT_SHARE: f64 = 0.5;
 
+/// What a ray of [`rays_enclose`] meets at one step.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Ray {
+    Open,
+    Built,
+    Water,
+    /// Past the region's edge: the ray meets nothing further.
+    Edge,
+}
+
+/// Whether [`ENCLOSED_RAYS`] of eight rays from a place meet built ground or water within
+/// `steps` steps (diagonal rays take steps/√2 of their √2-long steps), [`ENCLOSED_BUILT_RAYS`]
+/// of them built ground; `at(dc, dr, s)` says what the ray along `(dc, dr)` meets `s` steps out.
+fn rays_enclose(steps: i32, at: impl Fn(i32, i32, i32) -> Ray) -> bool {
+    const RAYS: [(i32, i32); 8] = [
+        (1, 0),
+        (1, 1),
+        (0, 1),
+        (-1, 1),
+        (-1, 0),
+        (-1, -1),
+        (0, -1),
+        (1, -1),
+    ];
+    let (mut hits, mut built_hits) = (0, 0);
+    for (k, &(dc, dr)) in RAYS.iter().enumerate() {
+        let reach = if dc != 0 && dr != 0 {
+            (f64::from(steps) / std::f64::consts::SQRT_2).ceil() as i32
+        } else {
+            steps
+        };
+        for s in 1..=reach {
+            match at(dc, dr, s) {
+                Ray::Open => continue,
+                Ray::Edge => {}
+                Ray::Built => {
+                    hits += 1;
+                    built_hits += 1;
+                }
+                Ray::Water => hits += 1,
+            }
+            break;
+        }
+        // Give up once the rays left can't reach the count.
+        if hits + (RAYS.len() - k - 1) < ENCLOSED_RAYS {
+            return false;
+        }
+    }
+    hits >= ENCLOSED_RAYS && built_hits >= ENCLOSED_BUILT_RAYS
+}
+
 /// The texels (row-major, `res` a side, `texel_m` apart) a present-day city encloses: less
 /// than half built, with built ground (`covered`, each texel's built share) or water (`wet`
 /// at a texel's column and row) within [`ENCLOSED_REACH_M`] along [`ENCLOSED_RAYS`] of eight
@@ -728,16 +793,6 @@ pub fn enclosed_farms(
     covered: &[f64],
     wet: impl Fn(u32, u32) -> bool,
 ) -> Vec<bool> {
-    const RAYS: [(i32, i32); 8] = [
-        (1, 0),
-        (1, 1),
-        (0, 1),
-        (-1, 1),
-        (-1, 0),
-        (-1, -1),
-        (0, -1),
-        (1, -1),
-    ];
     let n = res as i32;
     let at = |c: i32, r: i32| (r * n + c) as usize;
     let built = |c: i32, r: i32| covered[at(c, r)] >= ENCLOSED_BUILT_SHARE;
@@ -763,42 +818,61 @@ pub fn enclosed_farms(
             if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !near_built(c, r) {
                 continue;
             }
-            let (mut hits, mut built_hits) = (0, 0);
-            for (k, &(dc, dr)) in RAYS.iter().enumerate() {
-                // Diagonal rays step √2 texels: the same reach in fewer steps.
-                let reach = if dc != 0 && dr != 0 {
-                    (f64::from(steps) / std::f64::consts::SQRT_2).ceil() as i32
+            out[at(c, r)] = rays_enclose(steps, |dc, dr, s| {
+                let (cc, rr) = (c + dc * s, r + dr * s);
+                if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
+                    Ray::Edge
+                } else if built(cc, rr) {
+                    Ray::Built
+                } else if wet(cc as u32, rr as u32) {
+                    Ray::Water
                 } else {
-                    steps
-                };
-                let mut hit = None;
-                for s in 1..=reach {
-                    let (cc, rr) = (c + dc * s, r + dr * s);
-                    if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
-                        break;
-                    }
-                    if built(cc, rr) {
-                        hit = Some(true);
-                        break;
-                    }
-                    if wet(cc as u32, rr as u32) {
-                        hit = Some(false);
-                        break;
-                    }
+                    Ray::Open
                 }
-                if let Some(b) = hit {
-                    hits += 1;
-                    built_hits += usize::from(b);
-                }
-                // Give up once the rays left can't reach the count.
-                if hits + (RAYS.len() - k - 1) < ENCLOSED_RAYS {
-                    break;
-                }
-            }
-            out[at(c, r)] = hits >= ENCLOSED_RAYS && built_hits >= ENCLOSED_BUILT_RAYS;
+            });
         }
     }
     out
+}
+
+/// Whether a present-day city encloses the place at `dir` ([`enclosed_farms`]'s rays, cast from
+/// it at the inner field's texel spacing). A lattice village laid there would farm its fields in
+/// the city's parks: San Francisco's Presidio drew two crop squares in 1991.
+pub fn encloses(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir) -> bool {
+    if super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_none()
+        || !covers(fps, dir, ENCLOSED_REACH_M)
+    {
+        return false;
+    }
+    let region = grid.spec.frame().basis();
+    let Some((x, z)) = region.dir_to_local(dir) else {
+        return false;
+    };
+    let step_m = grid.inner.size_m / f64::from(grid.inner.res() - 1);
+    let half = 0.5 * grid.inner.size_m;
+    let steps = (ENCLOSED_REACH_M / step_m).ceil().max(1.0) as i32;
+    rays_enclose(steps, |dc, dr, s| {
+        let (px, pz) = (
+            x + f64::from(dc * s) * step_m,
+            z + f64::from(dr * s) * step_m,
+        );
+        if px.abs() > half || pz.abs() > half {
+            return Ray::Edge;
+        }
+        let here = region.local_to_dir(px, pz);
+        let built = fps.iter().any(|fp| {
+            fp.frame
+                .dir_to_local(here)
+                .is_some_and(|(fx, fz)| fp.built_over_local(fx, fz))
+        });
+        if built {
+            Ray::Built
+        } else if blended_surface_m(grid, px, pz) > blended_height_m(grid, px, pz) + WET_M {
+            Ray::Water
+        } else {
+            Ray::Open
+        }
+    })
 }
 
 /// Writes the footprints into the inner field's land use (module docs).
@@ -922,6 +996,48 @@ mod tests {
         // Nothing near built ground is enclosed in the open.
         let lone = enclosed_farms(res, texel_m, &vec![0.0; (res * res) as usize], |_, _| true);
         assert!(lone.iter().all(|&e| !e));
+    }
+
+    /// Central Park is enclosed by Manhattan's built cells and towers at the present stop, so
+    /// no lattice village farms it; in 1929 (before GHSL) and out in the country, nothing is.
+    #[test]
+    fn a_present_day_park_turns_lattice_villages_away() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let grid = |year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(40.78, -73.97)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n])
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
+        let park = at(40.7812, -73.9665);
+        let now = grid(2026);
+        let fps = footprints(&now, super::super::recorded::shipped_cities());
+        assert!(encloses(&now, &fps, park), "Central Park now");
+        assert!(
+            !encloses(&now, &fps, at(41.30, -74.40)),
+            "the Hudson Highlands' farms"
+        );
+        let then = grid(1929);
+        let fps = footprints(&then, super::super::recorded::shipped_cities());
+        assert!(!encloses(&then, &fps, park), "Central Park in 1929");
     }
 
     #[test]

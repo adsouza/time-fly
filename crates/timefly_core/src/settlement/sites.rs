@@ -307,7 +307,9 @@ pub fn decide_cell(
     }
     // A recorded city draws its own houses over its footprint.
     let cities = super::footprint::region_footprints(inputs.grid);
-    if super::footprint::covers(&cities, cell.dir, super::footprint::CITY_CLEARANCE_M) {
+    if super::footprint::covers(&cities, cell.dir, super::footprint::CITY_CLEARANCE_M)
+        || super::footprint::encloses(inputs.grid, &cities, cell.dir)
+    {
         return d;
     }
     let lu = (inputs.landuse)(render_to_geo(cell.dir));
