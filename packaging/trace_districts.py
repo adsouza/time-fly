@@ -4,7 +4,8 @@
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
-Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Kai Tak's runway, West
+Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhattan's Hudson and
+East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
@@ -46,7 +47,7 @@ KEEP_M = 120.0
 AIRFIELD_M = 150.0
 # A road that was the shore, widened to cut its box; and the share of today's water a side of it
 # needs, against the wettest side, to count as the old sea.
-ROAD_HALF_M = 12.0
+ROAD_HALF_M = 25.0
 SEA_SHARE = 0.5
 # Parts smaller than this (km^2) left by a cut are dropped.
 MIN_PART_KM2 = 0.05
@@ -130,8 +131,17 @@ SEVEN_ISLANDS = [
     [(72.834, 19.025), (72.836, 19.045), (72.842, 19.050), (72.852, 19.046), (72.848, 19.032), (72.842, 19.025)],
 ]
 
+NEW_YORK = (
+    "Wikipedia, Manhattan's shoreline (the Hudson shore near Greenwich Street and Washington Street "
+    "and the East River near First Avenue in 1776, filled out to Twelfth Avenue and the East River "
+    "bulkheads through the 19th century), Governors Island (its south half filled 1901-1912 from "
+    "the subway's spoil), Ellis Island (3.3 acres grown to 27.5, 1890-1934) and LaGuardia Airport "
+    "(built out into Bowery and Flushing bays, opened 1939); street lines from OpenStreetMap via "
+    f"Overture Maps {made.RELEASE}"
+)
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
-# name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("polygon",
+# name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("airport", box) for one airport of several, ("polygon",
 # [(lon, lat), ...]) or ("except", box, [old island rings]) for the box's land but the islands, or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
 # [area name or (name, (lon, lat) near it)], [hand-drawn rings]) for neighbourhoods of every
 # level grown out over the water only), and the streets on old land through it.
@@ -195,6 +205,34 @@ AREAS = [
             ("chek-lap-kok-airport", "Hong Kong International Airport, Chek Lap Kok", 1998,
              "The islands of Chek Lap Kok and Lam Chau, levelled into the platform, are drawn as sea before it too.",
              ("district", "赤鱲角 Chek Lap Kok"), []),
+        ],
+    },
+    {
+        "harbour": "new-york",
+        "bbox": (-74.06, 40.68, -73.85, 40.80),
+        "source": NEW_YORK,
+        "pieces": [
+            ("manhattan-washington-street", "The Village's Hudson shore, Washington Street out to West Street", 1870,
+             "Filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Washington Street"], (-74.020, 40.7220, -74.000, 40.7385)), []),
+            ("manhattan-eleventh-avenue", "Chelsea and Hell's Kitchen's Hudson shore, Eleventh Avenue out to Twelfth", 1870,
+             "Filled from the 1830s to the 1890s; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["11th Avenue"], (-74.014, 40.7425, -73.985, 40.7712)), []),
+            ("manhattan-avenue-c", "The East River shore from the East Village to Stuyvesant Cove, Avenue C out", 1870,
+             "The marshes east of Avenue C were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Avenue C"], (-73.985, 40.7220, -73.968, 40.7350)), []),
+            ("manhattan-first-avenue", "The East River shore from Kips Bay to Turtle Bay, First Avenue out", 1870,
+             "Kips Bay, Stuyvesant Cove and Turtle Bay were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["1st Avenue"], (-73.985, 40.7400, -73.962, 40.7593)), []),
+            ("governors-island-south", "Governors Island's south half", 1910,
+             "Filled 1901-1912 with spoil from the subway's tunnels; its old shore drawn by hand south of Fort Jay; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-74.0270, 40.6878), (-74.0135, 40.6898), (-74.0135, 40.6845), (-74.0270, 40.6830)]), []),
+            ("ellis-island", "Ellis Island, grown from 3.3 acres", 1900,
+             "Filled from 1890 to 1934; its first 3.3 acres drawn by hand under the main building; any year between the 1776 and 1929 stops draws the same.",
+             ("except", (-74.0445, 40.6965, -74.0375, 40.7015), [[(-74.0402, 40.6985), (-74.0388, 40.6985), (-74.0388, 40.6996), (-74.0402, 40.6996)]]), []),
+            ("laguardia-airport", "LaGuardia Airport", 1939,
+             "Built out from North Beach into Bowery and Flushing bays, 1937-1939, and lengthened on piers in the 1960s; the hull of its runways and taxiways, which takes in North Beach's old shore too.",
+             ("airport", (-73.895, 40.762, -73.850, 40.790)), []),
         ],
     },
     {
@@ -304,6 +342,11 @@ def trace(area, harbours_path):
         ]
         airfield = unary_union(lines).convex_hull.buffer(AIRFIELD_M)
 
+    def airport(w, s_, e, n):
+        """The hull of the runways and taxiways inside [w, s, e, n] (an area holding more than one)."""
+        inside = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
+        return unary_union([g for g in lines if g.within(inside)]).convex_hull.buffer(AIRFIELD_M)
+
     out = []
     for pid, name, made_ce, note, outline, keep in area["pieces"]:
         if outline[0] == "district":
@@ -340,7 +383,7 @@ def trace(area, harbours_path):
         elif outline[0] == "polygon":
             shape = Polygon([metres(*p) for p in outline[1]]).intersection(reach)
         else:
-            shape = airfield.intersection(reach)
+            shape = (airport(*outline[1]) if len(outline) > 1 else airfield).intersection(reach)
         if keep:
             old = unary_union([
                 LineString([metres(*p) for p in coords]).buffer(KEEP_M)

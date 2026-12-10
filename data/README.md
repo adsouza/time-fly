@@ -506,7 +506,10 @@ Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Ko
 road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
 Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
 and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
-hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+hand; in New York, Manhattan's Hudson shore beyond Washington Street and Eleventh Avenue and its
+East River shore beyond Avenue C and First Avenue (1870), Ellis Island beyond its first 3.3 acres
+(1900), Governors Island's south half (1910) and LaGuardia (1939, the hull of its runways);
+Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
 Tokyo Bay's fill in four pieces, one per gap between

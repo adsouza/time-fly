@@ -765,6 +765,34 @@ mod harbour_tests {
     }
 
     #[test]
+    fn new_yorks_later_fill_is_water_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the West Side Yard", 40.7520, -74.0055, 1870.0),
+            ("the Javits Center", 40.7577, -74.0026, 1870.0),
+            ("West Street in the Village", 40.7330, -74.0100, 1870.0),
+            ("Avenue D at 10th Street", 40.7260, -73.9755, 1870.0),
+            ("the United Nations", 40.7489, -73.9680, 1870.0),
+            ("Ellis Island's south side", 40.6980, -74.0420, 1900.0),
+            ("Governors Island's south half", 40.6870, -74.0220, 1910.0),
+            ("LaGuardia's terminals", 40.7740, -73.8720, 1939.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Fort Jay", 40.6905, -74.0155),
+            ("Union Square", 40.7359, -73.9906),
+            ("Stuyvesant Town", 40.7316, -73.9780),
+            ("Tudor City", 40.7490, -73.9715),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
+    #[test]
     fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
