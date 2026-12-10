@@ -182,6 +182,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "Eastern Woodlands bark longhouses and wigwams",
     ),
     ("plains", "Plains earth lodges and tipis"),
+    ("south-asian-brick", "South Asian brick, tile and iron"),
 ];
 
 /// Where and when people lived in a region: the oldest arrival over its ground, and its first
@@ -311,7 +312,8 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
 /// camp, unless its row (or, while its people still build there, its contact area: see
 /// [`super::contact`]) names one of the [`CAMP_FAMILIES`]; a native contact area's family in
-/// place of a colonial row's; the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
+/// place of a colonial row's; from 1858 South Asia's brick in place of the Indus family
+/// ([`super::south_asia`]); the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
@@ -340,7 +342,7 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
             "modern"
         };
     }
-    let row = row_family(geo, age);
+    let row = super::south_asia::family_for(row_family(geo, age), age);
     if let Some(native) = super::contact::native_family(geo, age, row) {
         return native;
     }
@@ -786,7 +788,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "indus",
         OLIVER,
-        "Mughal and later villages of mud and brick round courtyards; modern towns from 1950."
+        "Mughal and later villages of mud and brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950."
     ),
     // China.
     fam!(
@@ -1900,7 +1902,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "indus",
         OLIVER,
-        "Villages of mud brick round courtyards; modern towns from 1950."
+        "Villages of mud brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950."
     ),
     // Western Sahel.
     fam!(
@@ -2581,6 +2583,22 @@ mod tests {
             at(30.9, 31.0, -2025.0, Tier::Village, Style::Grid),
             "egyptian-mud-brick"
         );
+        // South Asia keeps the Indus family's mud until 1858, then builds the Raj's brick, tile
+        // and iron (the owner's Sindh bug shot, 1929), and still does today.
+        for (lat, lon) in [(23.94, 68.22), (25.6, 85.1)] {
+            assert_eq!(
+                at(lat, lon, -1776.0, Tier::Village, Style::Grid),
+                "indus",
+                "{lat},{lon}"
+            );
+            for year in [-1929.0, -2025.0] {
+                assert_eq!(
+                    at(lat, lon, year, Tier::Village, Style::Grid),
+                    "south-asian-brick",
+                    "{lat},{lon} {year}"
+                );
+            }
+        }
         // The Nile Delta's coast, past Egypt's simplified outline (the 7:58 bug shot at Rosetta,
         // 1929: villages of 15 m brush huts), and Damietta and Lake Burullus's shore: the
         // nearest region's family, never the foragers'.

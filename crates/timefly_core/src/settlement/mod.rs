@@ -43,6 +43,7 @@ pub mod params;
 pub mod recorded;
 pub mod sites;
 pub mod skyline;
+pub mod south_asia;
 pub mod styles;
 pub mod walls;
 

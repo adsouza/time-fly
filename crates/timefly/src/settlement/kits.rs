@@ -760,6 +760,50 @@ mod tests {
         );
     }
 
+    /// South Asia from 1858 (the owner's Sindh bug shot of 1929): kutcha mud, brick under a
+    /// tiled gable, limewashed brick, and limewash under corrugated iron (the tile greyed).
+    #[test]
+    fn south_asia_builds_brick_tile_and_iron_from_1858() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let id = t
+            .kits
+            .for_family(timefly_core::settlement::south_asia::FAMILY);
+        assert_ne!(id, t.kits.default);
+        let sa = t.family(id);
+        let surfaces = |m| {
+            let m = sa.material(m);
+            (m.wall, m.roof)
+        };
+        assert_eq!(
+            surfaces(MATERIAL_MUD_BRICK),
+            (Surface::MudPlaster, Surface::MudPlaster)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_BAKED_BRICK),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_MONUMENT),
+            (Surface::Whitewash, Surface::Whitewash)
+        );
+        let iron = sa.material(MATERIAL_REED);
+        assert_eq!(
+            (iron.wall, iron.roof),
+            (Surface::Whitewash, Surface::RoofTile)
+        );
+        // The iron reads grey, not the tile's terracotta.
+        let rgb = Surface::RoofTile.palette();
+        let grey: Vec<f32> = (0..3).map(|c| rgb[c] as f32 * iron.roof_tint[c]).collect();
+        assert!(grey.iter().all(|&c| (c - grey[0]).abs() < 20.0), "{grey:?}");
+        for c in Climate::ALL {
+            let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, c))];
+            assert_eq!(mesh(FORM_SHELTER), "gabled_house");
+            assert_eq!(mesh(FORM_HOUSE), "house");
+        }
+        assert_eq!(sa.era_bce, (-1858.0, -2025.0));
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

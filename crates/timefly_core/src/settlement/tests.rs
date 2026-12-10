@@ -3806,3 +3806,52 @@ fn venice_builds_as_a_lagoon_city() {
     // Padua, on the mainland.
     assert_eq!(at(45.41, 11.88, 1526.0), Style::Medieval);
 }
+
+/// The owner's Sindh bug shot (2026-12-10): a 1929 village drawn as a Harappan one, every house
+/// a flat block of mud. From 1858 South Asia's houses mix kutcha mud with pucca brick under
+/// tile, limewashed brick and houses under corrugated iron, most still mud under the Raj.
+#[test]
+fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
+    use super::architecture::regional_layout;
+    use super::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    };
+    let mut site = a_site(Tier::Village, 5, 60, false);
+    site.centre = dir(23.94, 68.22);
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let before = regional_layout(&site, YearsBp::of_year(1776));
+    assert_eq!(before, layout(&site));
+    assert_eq!(
+        count(&before, FORM_HOUSE, MATERIAL_MUD_BRICK),
+        before.buildings.len()
+    );
+    let raj = regional_layout(&site, YearsBp::of_year(1929));
+    assert_eq!(raj, regional_layout(&site, YearsBp::of_year(1929)));
+    assert_eq!(raj.buildings.len(), before.buildings.len());
+    for (a, b) in before.buildings.iter().zip(&raj.buildings) {
+        assert_eq!(a.footprint, b.footprint);
+        assert_eq!(a.height_m, b.height_m);
+    }
+    let n = raj.buildings.len();
+    let mud = count(&raj, FORM_HOUSE, MATERIAL_MUD_BRICK);
+    let brick = count(&raj, FORM_SHELTER, MATERIAL_BAKED_BRICK);
+    let iron = count(&raj, FORM_SHELTER, MATERIAL_REED);
+    let plastered = count(&raj, FORM_HOUSE, MATERIAL_MONUMENT);
+    assert_eq!(mud + brick + iron + plastered, n);
+    assert!(mud * 2 > n, "{mud} of {n} kutcha");
+    assert!(brick > 0 && iron > 0, "{brick} brick, {iron} iron of {n}");
+    // Today, most of the village is pucca.
+    let now = regional_layout(&site, YearsBp(0.0));
+    assert!(count(&now, FORM_HOUSE, MATERIAL_MUD_BRICK) * 2 < n);
+    // A camp is left alone.
+    site.tier = Tier::Camp;
+    assert_eq!(
+        regional_layout(&site, YearsBp::of_year(1929)),
+        layout(&site)
+    );
+}
