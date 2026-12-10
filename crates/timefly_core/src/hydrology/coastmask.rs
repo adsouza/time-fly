@@ -1039,6 +1039,7 @@ mod harbour_tests {
                 1965.0,
             ),
             ("Marine Parade", 1.3010, 103.9050, 1975.0),
+            ("East Coast Park off Bedok", 1.3120, 103.9450, 1975.0),
         ] {
             assert!(water(lat, lon, made - 1.0), "{place} before {made}");
             assert!(!water(lat, lon, TODAY_CE), "{place} today");
@@ -1047,8 +1048,25 @@ mod harbour_tests {
             ("Fort Canning", 1.2950, 103.8460),
             ("the Raffles Hotel", 1.2949, 103.8545),
             ("Katong", 1.3080, 103.9000),
+            ("Bedok", 1.3240, 103.9450),
         ] {
             assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    /// Boston's and Singapore's boxes reach past the shores whose dates they draw, so no shore
+    /// there falls in a box's blend over the coast mask, whose rows (1.85 km apart) drew
+    /// Dorchester Bay's and the East Coast's shores in steps.
+    #[test]
+    fn dorchester_and_the_east_coast_lie_wholly_inside_their_boxes() {
+        for (place, lat, lon) in [
+            ("Dorchester Bay", 42.3050, -71.0300),
+            ("the Neponset's mouth", 42.2850, -71.0350),
+            ("Marine Parade", 1.3000, 103.9100),
+            ("Bedok's shore", 1.3100, 103.9450),
+        ] {
+            let (_, weight) = harbours::shore_m(lat, lon).expect(place);
+            assert_eq!(weight, 1.0, "{place}");
         }
     }
 

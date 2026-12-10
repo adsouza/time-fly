@@ -422,7 +422,7 @@ AREAS = [
     },
     {
         "harbour": "singapore",
-        "bbox": (103.80, 1.24, 103.92, 1.32),
+        "bbox": (103.80, 1.24, 103.99, 1.34),
         "source": SINGAPORE,
         "pieces": [
             ("singapore-telok-ayer", "The Telok Ayer Reclamation, Singapore", 1890,
@@ -439,7 +439,7 @@ AREAS = [
              ("seaward", ["Beach Road"], (103.8530, 1.2930, 103.8700, 1.3040), (103.8650, 1.2960)), []),
             ("singapore-marine-parade", "Marine Parade and East Coast Park", 1975,
              "East Coast Road was the shore; filled from 1966 into the 1980s; any year between the 1929 and 1991 stops draws the same.",
-             ("seaward", ["East Coast Road", "Mountbatten Road"], (103.8850, 1.2900, 103.9200, 1.3110)), []),
+             ("seaward", ["East Coast Road", "Mountbatten Road", "Upper East Coast Road"], (103.8850, 1.2900, 103.9550, 1.3200)), []),
         ],
     },
     {
