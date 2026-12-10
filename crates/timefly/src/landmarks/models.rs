@@ -659,6 +659,30 @@ mod tests {
     }
 
     #[test]
+    fn every_fixed_stage_builds_with_its_street_ends() {
+        // On fixed ground the shell adds `approach_end_m` (the drawn ground's height at the
+        // footprint's two ends) to the stage's params before it builds, so a generator that
+        // refuses unknown params draws nothing in the game though it builds in the tests above.
+        let mut refused = Vec::new();
+        for e in &shipped().entries {
+            if e.ground.kind != timefly_core::landmarks::GroundKind::Fixed {
+                continue;
+            }
+            for s in e.stages.iter() {
+                if s.state == timefly_core::landmarks::State::Moved {
+                    continue;
+                }
+                let mut params = s.params.clone();
+                params.insert("approach_end_m".into(), serde_json::json!([0.5, 12.0]));
+                if build(&s.model, &params, Lod::Full).is_none() {
+                    refused.push(format!("{} {} {}", e.id, s.model, s.from));
+                }
+            }
+        }
+        assert!(refused.is_empty(), "{refused:#?}");
+    }
+
+    #[test]
     fn surfaces_over_a_pad_clear_the_seat() {
         // The seat sinks a pad's landmark EMBED_M below the ground, so a level surface laid
         // just over its base (water, paving, a lawn) lies under the pad or fights it at range.

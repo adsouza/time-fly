@@ -78,6 +78,11 @@ struct Stage {
     overgrown: bool,
     #[serde(default)]
     seed: u32,
+    /// The drawn ground's height at the footprint's two ends, which the shell adds to every
+    /// fixed landmark's params. The site carries its own ground and flare, so it goes unused,
+    /// but refusing it would leave the site undrawn in the game.
+    #[serde(default, rename = "approach_end_m")]
+    _approach_end_m: Option<[f32; 2]>,
 }
 
 #[derive(Deserialize)]
