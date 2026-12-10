@@ -14,6 +14,9 @@
 //! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
+//! - **No pile-ups.** A berth within reach of a boat already moored (by any harbour: the lattice
+//!   puts towns close together where a modern city is built up) is left empty
+//!   ([`clear_of`]), so neighbouring harbours' boats never overlap.
 //! - **Each frame** ([`pose_moored`]) a moored boat floats at the drawn water's level at its
 //!   berth, heaving and rolling at half a sailing boat's motion, its sails furled (not drawn).
 
@@ -59,6 +62,8 @@ pub struct Moored {
 pub struct Harbours {
     grid: Option<Arc<RegionGrid>>,
     by_tile: HashMap<SettlementTileKey, Vec<Entity>>,
+    /// Each tile's moored boats as (berth, hull length in m).
+    spots: HashMap<SettlementTileKey, Vec<(DVec2, f64)>>,
 }
 
 impl Harbours {
@@ -71,7 +76,18 @@ impl Harbours {
         for e in self.by_tile.drain().flat_map(|(_, v)| v) {
             commands.entity(e).despawn();
         }
+        self.spots.clear();
     }
+}
+
+/// Whether a hull `length_m` long at `at` keeps clear of every moored boat in `taken` (berth,
+/// hull length): their centres at least the mean of their lengths apart (module docs).
+pub fn clear_of<'a>(
+    mut taken: impl Iterator<Item = &'a (DVec2, f64)>,
+    at: DVec2,
+    length_m: f64,
+) -> bool {
+    taken.all(|&(p, len)| p.distance(at) >= (len + length_m) / 2.0)
 }
 
 /// The vessels a harbour on `standing` water at `at` may moor, in the order it tries them
@@ -172,11 +188,14 @@ pub fn moor_boats(
                 false
             }
         });
+    let Harbours { by_tile, spots, .. } = &mut *harbours;
+    spots.retain(|key, _| by_tile.contains_key(key));
     for (key, tile) in tiles.shown() {
         if harbours.by_tile.contains_key(key) {
             continue;
         }
         let mut boats = Vec::new();
+        let mut placed: Vec<(DVec2, f64)> = Vec::new();
         // Why the tile's harbour-sized settlements moored nothing, for the log.
         let (mut sized, mut no_shore, mut no_vessel, mut no_berth) = (0u32, 0u32, 0u32, 0u32);
         for (site, layout) in &tile.layout.sites {
@@ -210,6 +229,12 @@ pub fn moor_boats(
                 if !chart.clear(berth.at_m, v.hull, 0.) {
                     continue;
                 }
+                let length = v.hull.length_m;
+                let others = harbours.spots.values().flatten().chain(placed.iter());
+                if !clear_of(others, berth.at_m, length) {
+                    continue;
+                }
+                placed.push((berth.at_m, length));
                 let root = spawn_hull(&mut commands, &assets, vessel, true);
                 commands.entity(root).insert(Moored {
                     vessel,
@@ -231,6 +256,7 @@ pub fn moor_boats(
             );
         }
         harbours.by_tile.insert(*key, boats);
+        harbours.spots.insert(*key, placed);
     }
 }
 
@@ -354,6 +380,17 @@ mod tests {
             vec![index("aegean-galley")]
         );
         assert!(harbour_vessels(&lanes, DVec2::new(0.0, -10_000.0), false).is_empty());
+    }
+
+    #[test]
+    fn a_berth_stays_clear_of_boats_already_moored() {
+        let taken = [(DVec2::ZERO, 150.0), (DVec2::new(1_000.0, 0.0), 10.0)];
+        // A 150 m ferry beside another needs 150 m between centres; a 10 m boat 80 m.
+        assert!(!clear_of(taken.iter(), DVec2::new(120.0, 0.0), 150.0));
+        assert!(clear_of(taken.iter(), DVec2::new(160.0, 0.0), 150.0));
+        assert!(!clear_of(taken.iter(), DVec2::new(0.0, 70.0), 10.0));
+        assert!(clear_of(taken.iter(), DVec2::new(0.0, 85.0), 10.0));
+        assert!(clear_of([].iter(), DVec2::ZERO, 150.0));
     }
 
     #[test]

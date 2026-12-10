@@ -621,6 +621,7 @@ fn the_wall_captions_by_its_nearest_stretch() {
         points: (0..=60)
             .map(|i| [40.35417, 115.99 + 0.001 * f64::from(i)])
             .collect(),
+        inside: None,
     };
     let lines = |place: (f64, f64), year: f64| {
         let mut fly = Fly::new(place, ce(year), true);

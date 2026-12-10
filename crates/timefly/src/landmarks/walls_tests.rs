@@ -16,6 +16,7 @@ fn piece(build: Build, condition: Condition, towers: bool) -> Piece {
         start_m: 100.0,
         before: None,
         after: None,
+        inside: None,
     }
 }
 
@@ -75,6 +76,56 @@ fn the_outer_parapet_faces_north() {
         .collect::<Vec<_>>();
     assert!(!top.is_empty());
     assert!(top.iter().all(|v| v.z < 0.0 || (v.x - 60.0).abs() < 6.0));
+}
+
+#[test]
+fn a_city_walls_outer_parapet_faces_away_from_its_town() {
+    // The town lies north of the run, so the outer parapet is on the south (+z), whichever way
+    // the run is traced; with no town it faces north.
+    for (points, inside, south) in [
+        (
+            vec![DVec2::new(100.0, 0.0), DVec2::new(300.0, 0.0)],
+            Some(DVec2::new(200.0, -500.0)),
+            true,
+        ),
+        (
+            vec![DVec2::new(300.0, 0.0), DVec2::new(100.0, 0.0)],
+            Some(DVec2::new(200.0, -500.0)),
+            true,
+        ),
+        (
+            vec![DVec2::new(300.0, 0.0), DVec2::new(100.0, 0.0)],
+            Some(DVec2::new(200.0, 500.0)),
+            false,
+        ),
+        (
+            vec![DVec2::new(300.0, 0.0), DVec2::new(100.0, 0.0)],
+            None,
+            false,
+        ),
+    ] {
+        let p = Piece {
+            points,
+            inside,
+            build: Build::Rampart,
+            era: Era::City,
+            ..piece(Build::Masonry, Condition::Standing, false)
+        };
+        let origin = DVec3::new(100.0, 50.0, 0.0);
+        let (m, _) = piece_model(&p, Lod::Mid, origin, &flat);
+        let tall = triangles(&m)
+            .into_iter()
+            .flatten()
+            .fold(0.0f32, |a, v| a.max(v.y));
+        let top: Vec<_> = triangles(&m)
+            .into_iter()
+            .flatten()
+            .filter(|v| v.y > tall - 0.3)
+            .collect();
+        assert!(!top.is_empty());
+        let mean_z = top.iter().map(|v| v.z).sum::<f32>() / top.len() as f32;
+        assert_eq!(mean_z > 0.0, south, "{inside:?}: mean z {mean_z}");
+    }
 }
 
 #[test]

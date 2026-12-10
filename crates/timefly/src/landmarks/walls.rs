@@ -6,9 +6,10 @@
 //! wall climbs and drops along its ridges; its base is sunk below the lowest ground across it.
 //!
 //! - **Masonry** (the Ming wall in the hills): a battered body 7 m high, 6.5 m wide at the foot
-//!   and 5.5 m at the walkway, a crenellated parapet on the outer (northern) side and a low one
-//!   on the inner; towers every [`TOWER_SPACING_M`]. Hollow towers (arched windows and
-//!   doorways onto the walkway, a crenellated roof) once [`Look::towers`]; solid platforms with
+//!   and 5.5 m at the walkway, a crenellated parapet on the outer side (the northern, or a city
+//!   wall's side away from its town) and a low one on the inner; towers every
+//!   [`TOWER_SPACING_M`]. Hollow towers (arched windows and doorways onto the walkway, a
+//!   crenellated roof) once [`Look::towers`]; solid platforms with
 //!   steps up from the walkway before. Worn: parapets and tower merlons broken in places. Ruin:
 //!   a ragged line 2–5 m high with breaches, tower stumps.
 //! - **Earth** (rammed earth): a steep trapezoid 6 m high, rounded and lowered as it wears.
@@ -206,10 +207,16 @@ fn resample(points: &[DVec2], step: f64) -> Vec<(DVec2, f64)> {
 }
 
 /// The side of the course (+1 along the samples' `n`, −1 against it) a piece's parapet faces
-/// out on: the one pointing more north (`-z`), as the wall faced the steppe.
-fn outer_sign(points: &[DVec2]) -> f64 {
+/// out on: away from its section's [`Piece::inside`] point (a city wall's town), else the one
+/// pointing more north (`-z`), as the Great Wall faced the steppe.
+fn outer_sign(piece: &Piece) -> f64 {
+    let points = &piece.points;
     let d = *points.last().expect("pieces have points") - points[0];
-    if d.perp().y <= 0.0 { 1.0 } else { -1.0 }
+    let out = match piece.inside {
+        Some(inside) => d.perp().dot((points[0] + d * 0.5) - inside),
+        None => -d.perp().y,
+    };
+    if out >= 0.0 { 1.0 } else { -1.0 }
 }
 
 fn samples(
@@ -666,7 +673,7 @@ pub fn piece_model(
         Lod::Far => (30.0, FAR_SINK_M),
     };
     let s = samples(piece, &prof, step, sink, ground);
-    let side = outer_sign(&piece.points);
+    let side = outer_sign(piece);
     let mut model = Model::default();
     let mut body_b = crate::geometry::Builder::default();
     let mut top_b = crate::geometry::Builder::default();

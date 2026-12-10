@@ -122,6 +122,9 @@ pub struct Section {
     pub built: i32,
     /// Its course, `[lat, lon]` degrees.
     pub points: Vec<[f64; 2]>,
+    /// A point `[lat, lon]` the wall encloses (a city wall's town), its parapet facing away
+    /// from it; `None` faces it north, as the Great Wall faced the steppe.
+    pub inside: Option<[f64; 2]>,
 }
 
 /// How a section stands at a year.
@@ -460,6 +463,7 @@ impl Sections {
                 build,
                 built,
                 points,
+                inside: None,
             });
         }
         if r.at != bytes.len() {
@@ -548,6 +552,8 @@ pub struct Piece {
     /// (into the next piece or a section meeting it), so the ends are mitred to meet it.
     pub before: Option<DVec2>,
     pub after: Option<DVec2>,
+    /// The section's [`Section::inside`] point in region-local metres, if it has one.
+    pub inside: Option<DVec2>,
 }
 
 impl Piece {
@@ -646,6 +652,7 @@ pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
                 .map(|(x, z)| DVec2::new(x, z))
         };
         let first = out.len();
+        let inside = section.inside.and_then(local);
         let mut along = 0.0;
         let mut current: Option<Piece> = None;
         let mut prev: Option<(DVec2, [f64; 2])> = None;
@@ -701,6 +708,7 @@ pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
                         start_m: start,
                         before: None,
                         after: None,
+                        inside,
                     });
                 }
                 current
@@ -719,6 +727,7 @@ pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
                             None
                         },
                         after: None,
+                        inside,
                     })
                     .points
                     .push(p);

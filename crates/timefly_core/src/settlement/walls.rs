@@ -87,6 +87,28 @@ pub fn wall_rule(style: Style) -> Option<WallRule> {
     }
 }
 
+/// Where the Islamic town's walls were cut stone, not rammed earth or mud brick: Egypt, the
+/// Levant and Anatolia (`[south, west, north, east]` degrees). Cairo's Fatimid and Ayyubid
+/// walls (1087, 1176) and those of Aleppo, Damascus and Jerusalem are ashlar; the Maghreb's are
+/// pisé and Iraq's, Iran's and Central Asia's mud brick.
+pub const STONE_MEDINA: [f64; 4] = [29.0, 25.0, 42.0, 43.0];
+
+/// `rule` for `city`: a [`Build::Earth`] medina wall in [`STONE_MEDINA`] is built of stone.
+fn local_build(rule: WallRule, style: Style, city: &RecordedCity) -> WallRule {
+    let [s, w, n, e] = STONE_MEDINA;
+    let stone = style == Style::Medina
+        && (s..=n).contains(&city.lat_deg)
+        && (w..=e).contains(&city.lon_deg);
+    if stone {
+        WallRule {
+            build: Build::Masonry,
+            ..rule
+        }
+    } else {
+        rule
+    }
+}
+
 /// Big cities whose walls came down before their style's rule ends: `(name, lat, lon, year)`.
 pub const DEMOLISHED: &[(&str, f64, f64, f64)] = &[
     // The gates were sold and pulled down in 1760–1767 (Corporation of London), the wall
@@ -120,6 +142,8 @@ pub struct CityWall {
     pub build: Build,
     pub built: i32,
     pub runs: Vec<Vec<[f64; 2]>>,
+    /// A point `[lat, lon]` inside its ring (the ring's centroid), its parapets facing away.
+    pub inside: [f64; 2],
 }
 
 /// The walls by rule of the recorded cities whose footprints `grid` lays
@@ -141,7 +165,7 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
             if demolished(city).is_some_and(|y| year >= y) {
                 return None;
             }
-            wall_of(grid, city, fp, rule)
+            wall_of(grid, city, fp, local_build(rule, fp.style, city))
         })
         .collect()
 }
@@ -183,6 +207,7 @@ fn wall_of(
         build: rule.build,
         built: built as i32,
         runs,
+        inside: to_latlon(centroid(&ring)),
     })
 }
 
@@ -269,7 +294,14 @@ pub fn traced() -> &'static Traced {
             .iter()
             .filter_map(|s| {
                 let i = walls.iter().position(|w| w.holds(s.points[0]))?;
-                Some((i, s.clone()))
+                let inside = Some(walls[i].at);
+                Some((
+                    i,
+                    Section {
+                        inside,
+                        ..s.clone()
+                    },
+                ))
             })
             .collect();
         (walls, sections)
@@ -430,6 +462,7 @@ pub fn sections_of(walls: &[CityWall]) -> Sections {
                     build: w.build,
                     built: w.built,
                     points: run.clone(),
+                    inside: Some(w.inside),
                 })
             })
             .collect(),
@@ -472,6 +505,20 @@ pub fn region_walls(grid: &RegionGrid) -> Arc<Sections> {
         }
     });
     out
+}
+
+/// The area centroid of the closed ring `ring` (its mean point if it has no area).
+fn centroid(ring: &[DVec2]) -> DVec2 {
+    let (mut a, mut c) = (0.0, DVec2::ZERO);
+    for w in ring.windows(2) {
+        let cross = w[0].perp_dot(w[1]);
+        a += cross;
+        c += (w[0] + w[1]) * cross;
+    }
+    if a.abs() < 1e-9 {
+        return ring.iter().copied().sum::<DVec2>() / ring.len().max(1) as f64;
+    }
+    c / (3.0 * a)
 }
 
 /// The outline of `fp`'s built cells in its city frame (module docs), counter-clockwise as seen

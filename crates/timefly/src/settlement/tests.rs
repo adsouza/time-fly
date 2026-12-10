@@ -433,6 +433,7 @@ fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
         start_m: 0.0,
         before: None,
         after: None,
+        inside: None,
     };
     let works = Works::of([Work::Wall(piece(0.0)), Work::Wall(piece(20_000.0))]);
     // Where the paint lays no field (the plain's desert), there is no verge to clear.
