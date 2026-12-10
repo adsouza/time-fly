@@ -34,7 +34,7 @@ const SITES: &[(&str, &str)] = &[(
 
 /// The river stones' grey, the terraces' bare earth, grass and scrub, the planted forest's
 /// floor and crowns, and the moats' water.
-pub const STONE: [u8; 3] = [150, 140, 124];
+pub const STONE: [u8; 3] = [136, 132, 124];
 pub const EARTH: [u8; 3] = [170, 146, 112];
 pub const GRASS: [u8; 3] = [112, 132, 70];
 pub const SCRUB: [u8; 3] = [86, 104, 58];
