@@ -1,8 +1,11 @@
 //! Chosen skylines (`data/culture/skylines.json`): a present-day city drawn on its own street
 //! grid, its towers where today's tall buildings stand and lower blocks between, its great park
-//! left open. Manhattan is the only one so far (owner, 2026-12-09: "generic skyscrapers in the
-//! parts of Manhattan where they really exist: downtown and midtown (but shorter buildings
-//! between those) and leave a rectangular park area in the middle for the iconic central park").
+//! left open. Manhattan came first (owner, 2026-12-09: "generic skyscrapers in the parts of
+//! Manhattan where they really exist: downtown and midtown (but shorter buildings between
+//! those) and leave a rectangular park area in the middle for the iconic central park"), then
+//! downtown San Francisco (owner, 2026-12-10: "very urban, with a cluster of skyscrapers in the
+//! downtown area at the east side"), as two plans meeting at Market Street: the grid north of
+//! it and the South of Market grid, each kept to its own side by its clip.
 //!
 //! - **The frame:** the tangent plane at the plan's origin (as a region's frame), turned
 //!   `yaw_deg` east of north: `v` runs along the avenues, `u` across them.
@@ -119,6 +122,10 @@ pub struct Skyline {
     /// The age from which each of [`Self::open`] is open ground (Central Park from 1858),
     /// whatever the skyline's own.
     pub open_from: Vec<YearsBp>,
+    /// The ground its buildings keep within, as a ring of `(u, v)` (m); empty for no bound.
+    /// Two plans on either side of a street (San Francisco's grids meeting at Market Street)
+    /// each keep to their own side, so their buildings never overlap.
+    clip: Vec<[f64; 2]>,
     cell_m: f64,
     grid_origin_m: [f64; 2],
     columns: usize,
@@ -181,6 +188,23 @@ impl Skyline {
         self.open.iter().any(|[a, b]| {
             u >= a[0] - margin && u <= a[1] + margin && v >= b[0] - margin && v <= b[1] + margin
         })
+    }
+
+    /// Whether `(u, v)` lies within the plan's clip (everywhere, without one).
+    pub fn in_clip(&self, u: f64, v: f64) -> bool {
+        if self.clip.is_empty() {
+            return true;
+        }
+        let mut inside = false;
+        let n = self.clip.len();
+        for i in 0..n {
+            let [ua, va] = self.clip[i];
+            let [ub, vb] = self.clip[(i + n - 1) % n];
+            if (va > v) != (vb > v) && u < ua + (ub - ua) * (v - va) / (vb - va) {
+                inside = !inside;
+            }
+        }
+        inside
     }
 
     /// Whether `(u, v)` lies on or within [`CLAIM_M`] of a built cell or the open ground.
@@ -340,6 +364,14 @@ impl Skyline {
                     tower: false,
                 }
             };
+            let [cu, cv] = building.centre;
+            let [hu, hv] = building.half;
+            if [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+                .iter()
+                .any(|(su, sv)| !self.in_clip(cu + su * hu, cv + sv * hv))
+            {
+                continue;
+            }
             out.push(building);
         }
         out
@@ -511,6 +543,21 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
         district_origin_m: pair(&plan["district_origin_m"], "district origin")?,
         open,
         open_from,
+        clip: match plan.get("clip_m") {
+            None => Vec::new(),
+            Some(c) => {
+                let ring = c
+                    .as_array()
+                    .ok_or_else(|| bad("clip"))?
+                    .iter()
+                    .map(|p| pair(p, "clip point"))
+                    .collect::<Result<Vec<_>, _>>()?;
+                if ring.len() < 3 {
+                    return Err(bad("clip needs three points or more"));
+                }
+                ring
+            }
+        },
         cell_m: num(&baked["cell_m"], "cell")?,
         grid_origin_m: [num(&baked["u0_m"], "u0")?, num(&baked["v0_m"], "v0")?],
         columns,
@@ -559,6 +606,12 @@ pub fn shipped() -> &'static [Skyline] {
                 .expect("the shipped skyline plans");
         let baked = |id: &str| match id {
             "manhattan" => include_str!("../../../../data/culture/skylines/manhattan.json"),
+            "san-francisco" => {
+                include_str!("../../../../data/culture/skylines/san-francisco.json")
+            }
+            "san-francisco-soma" => {
+                include_str!("../../../../data/culture/skylines/san-francisco-soma.json")
+            }
             other => panic!("no baked heights for skyline {other}"),
         };
         plans["skylines"]
@@ -581,6 +634,9 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims(u, v)))
 }
 
+/// Open ground farther than this (m) from a region's centre is none of its business.
+const OPEN_REACH_M: f64 = 200_000.0;
+
 /// The plans' open ground (Central Park) open at `age`, as rects in the region-local frame of
 /// `basis`: the terrain's paint lays no field parcel there (owner, 2026-12-09: "Why does
 /// Central Park have a weird brown zigzag on it? It should just be all green").
@@ -598,6 +654,9 @@ pub fn open_ground(basis: &FrameBasis, age: YearsBp) -> Vec<OrientedRect> {
             ) else {
                 continue;
             };
+            if c.0.hypot(c.1) > OPEN_REACH_M {
+                continue;
+            }
             out.push(OrientedRect {
                 centre: [c.0, c.1],
                 half: [(u1 - u0) / 2.0, (v1 - v0) / 2.0],
@@ -965,6 +1024,96 @@ mod tests {
             assert_eq!(site.style, Style::Metro);
         }
         assert!(sites_in(&kits, &basis, tile, YearsBp::of_year(1991)).is_empty());
+    }
+
+    fn plan(id: &str) -> &'static Skyline {
+        shipped().iter().find(|s| s.id == id).expect("the plan")
+    }
+
+    /// Every building of a plan.
+    fn buildings(s: &Skyline) -> Vec<PlanBuilding> {
+        s.districts()
+            .iter()
+            .flat_map(|&ij| s.blocks(ij))
+            .flat_map(|b| s.block_buildings(&b))
+            .collect()
+    }
+
+    /// The tallest of a plan's buildings within `r` metres of a place.
+    fn tallest_in(s: &Skyline, lat: f64, lon: f64, r: f64) -> f32 {
+        let [u, v] = s.uv(at(lat, lon)).unwrap();
+        buildings(s)
+            .iter()
+            .filter(|b| (b.centre[0] - u).hypot(b.centre[1] - v) < r)
+            .map(|b| b.height_m)
+            .fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn san_franciscos_towers_stand_downtown_on_both_sides_of_market_street() {
+        let north = plan("san-francisco");
+        let soma = plan("san-francisco-soma");
+        // The Transamerica Pyramid and 555 California north of Market; Salesforce Tower and
+        // the towers round the Transbay Transit Center south of it.
+        assert!(tallest_in(north, 37.7952, -122.4028, 250.0) > 150.0);
+        assert!(tallest_in(north, 37.7920, -122.4036, 250.0) > 150.0);
+        assert!(tallest_in(soma, 37.7897, -122.3969, 250.0) > 200.0);
+        // The Tenderloin and Chinatown stay low.
+        for (lat, lon) in [(37.7840, -122.4145), (37.7945, -122.4070)] {
+            let [u, v] = north.uv(at(lat, lon)).unwrap();
+            let mut h: Vec<f32> = buildings(north)
+                .iter()
+                .filter(|b| (b.centre[0] - u).hypot(b.centre[1] - v) < 250.0)
+                .map(|b| b.height_m)
+                .collect();
+            assert!(h.len() > 10, "{lat} {lon}: {}", h.len());
+            h.sort_by(f32::total_cmp);
+            assert!(h[h.len() / 2] < TOWER_M, "{lat} {lon}: {}", h[h.len() / 2]);
+        }
+        for s in [north, soma] {
+            let b = buildings(s);
+            let towers = b.iter().filter(|b| b.tower).count();
+            assert!((200..3_000).contains(&b.len()), "{}: {}", s.id, b.len());
+            assert!(
+                towers > 20 && towers < b.len() / 2,
+                "{}: {towers} of {}",
+                s.id,
+                b.len()
+            );
+        }
+    }
+
+    #[test]
+    fn san_franciscos_two_grids_keep_to_their_own_sides_of_market_street() {
+        let north = plan("san-francisco");
+        let soma = plan("san-francisco-soma");
+        for (own, other) in [(north, soma), (soma, north)] {
+            for b in buildings(own) {
+                for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
+                    let (u, v) = (b.centre[0] + su * b.half[0], b.centre[1] + sv * b.half[1]);
+                    assert!(own.in_clip(u, v), "{} {b:?}", own.id);
+                    let [ou, ov] = other.uv(own.dir(u, v)).unwrap();
+                    assert!(!other.in_clip(ou, ov), "{} {b:?} in {}", own.id, other.id);
+                }
+            }
+        }
+        // Market Street itself, mid-way down, is in neither.
+        let [u, v] = north.uv(at(37.7894, -122.4013)).unwrap();
+        assert!(!north.in_clip(u, v));
+        let [u, v] = soma.uv(at(37.7894, -122.4013)).unwrap();
+        assert!(!soma.in_clip(u, v));
+    }
+
+    #[test]
+    fn union_square_stays_open() {
+        let s = plan("san-francisco");
+        let [u, v] = s.uv(at(37.78795, -122.40750)).unwrap();
+        assert!(s.in_open(u, v, 0.0), "{u} {v}");
+        assert!(
+            buildings(s)
+                .iter()
+                .all(|b| (b.centre[0] - u).hypot(b.centre[1] - v) > 40.0)
+        );
     }
 
     #[test]
