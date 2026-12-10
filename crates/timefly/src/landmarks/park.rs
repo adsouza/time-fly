@@ -6,7 +6,10 @@
 //! - `waters`: `[x, z, length, width, turn_deg, square]`: an oval of water (`square` 0) or a
 //!   rectangle with rounded corners (`square` 1, a masonry reservoir), its length along `x`
 //!   turned by `turn_deg`.
+//! - `water_outlines`: `{name, ring, rim}`: a water's surveyed shore, `ring` its `[x, z]`
+//!   points (anticlockwise from `+x` towards `+z`), `rim` a masonry edge (a reservoir).
 //! - `lawns`: `[x, z, length, width]`: an oval meadow, mown lighter.
+//! - `lawn_outlines`: `{name, ring}`: a meadow's surveyed edge, as `water_outlines`.
 //! - `woods`: `[x, z, length, width, trees]`: an oval wood of `trees` crowns.
 //! - `scatter`: trees spread over the rest of the park, off the water and the meadows.
 //! - `edge_trees_m`: the spacing (m) of the trees along the park's walls, inside its edge
@@ -20,6 +23,7 @@ use bevy::prelude::*;
 use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, jitter, num};
+use super::parts::prism;
 use crate::geometry::Builder;
 
 /// Lake and reservoir water, dark and a little green.
@@ -130,6 +134,92 @@ fn unit(seed: u32, k: u32) -> f32 {
     (h >> 8) as f32 / 16_777_216.0
 }
 
+/// A ring of `[x, z]` points.
+fn ring(v: &Value) -> Option<Vec<Vec2>> {
+    let ring: Vec<Vec2> = v
+        .as_array()?
+        .iter()
+        .map(|p| {
+            Some(Vec2::new(
+                p.get(0)?.as_f64()? as f32,
+                p.get(1)?.as_f64()? as f32,
+            ))
+        })
+        .collect::<Option<_>>()?;
+    (ring.len() >= 3).then_some(ring)
+}
+
+/// The outlines under `key`: each one's ring and whether it has a rim.
+fn outlines(params: &Map<String, Value>, key: &str) -> Vec<(Vec<Vec2>, bool)> {
+    params
+        .get(key)
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|o| {
+                    let rim = o.get("rim").and_then(Value::as_bool).unwrap_or(false);
+                    Some((ring(o.get("ring")?)?, rim))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Whether `p` lies inside `ring`.
+fn within(ring: &[Vec2], p: Vec2) -> bool {
+    let n = ring.len();
+    let mut inside = false;
+    for i in 0..n {
+        let (a, b) = (ring[i], ring[(i + n - 1) % n]);
+        if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y) {
+            inside = !inside;
+        }
+    }
+    inside
+}
+
+/// How far `p` lies from `ring`'s edge.
+fn edge_distance(ring: &[Vec2], p: Vec2) -> f32 {
+    let n = ring.len();
+    (0..n)
+        .map(|i| {
+            let (a, b) = (ring[i], ring[(i + 1) % n]);
+            let e = b - a;
+            let t = ((p - a).dot(e) / e.length_squared().max(1e-6)).clamp(0.0, 1.0);
+            p.distance(a + e * t)
+        })
+        .fold(f32::INFINITY, f32::min)
+}
+
+/// `ring` (anticlockwise from `+x` towards `+z`) moved out by `d` at every corner.
+fn grown(ring: &[Vec2], d: f32) -> Vec<Vec2> {
+    let n = ring.len();
+    let out = |e: Vec2| Vec2::new(e.y, -e.x).normalize_or_zero();
+    (0..n)
+        .map(|i| {
+            let (a, p, b) = (ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n]);
+            let m = (out(p - a) + out(b - p)).normalize_or_zero();
+            // A mitre, held to twice the width at a sharp corner.
+            let cos = m.dot(out(b - p)).max(0.5);
+            p + m * d / cos
+        })
+        .collect()
+}
+
+/// A masonry rim round the water `ring`, `outer` its outside edge (as many points).
+fn rim(b: &mut Builder, ring: &[Vec2], outer: &[Vec2]) {
+    let top = WATER_Y + RIM_M[0];
+    band(b, outer, -SINK_M, top);
+    // The rim's top, a ring of quads between the water's edge and the outer wall.
+    let n = ring.len();
+    for k in 0..n {
+        let j = (k + 1) % n;
+        let p = [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, top, p.y));
+        b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
+    }
+    band(b, ring, top, WATER_Y);
+}
+
 fn rows<const N: usize>(params: &Map<String, Value>, key: &str) -> Vec<[f32; N]> {
     params
         .get(key)
@@ -168,25 +258,26 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         band(m.part(WATER), &ring, -SINK_M, WATER_Y);
         if square > 0.5 && lod != Lod::Far {
             let outer = outline(centre, h + RIM_M[1], turn, power);
-            let rim = m.part(RIM);
-            let top = WATER_Y + RIM_M[0];
-            band(rim, &outer, -SINK_M, top);
-            // The rim's top, a ring of quads between the water's edge and the outer wall.
-            let n = ring.len();
-            for k in 0..n {
-                let j = (k + 1) % n;
-                let p = [ring[k], ring[j], outer[j], outer[k]].map(|p| Vec3::new(p.x, top, p.y));
-                rim.add(&p, &[[0, 1, 2], [0, 2, 3]]);
-            }
-            band(rim, &ring, top, WATER_Y);
+            rim(m.part(RIM), &ring, &outer);
         }
         wet.push((centre, h + WATER_CLEAR_M, turn));
     }
+    let shores = outlines(params, "water_outlines");
+    for (ring, rimmed) in &shores {
+        prism(m.part(WATER), ring, -SINK_M, WATER_Y, false);
+        if *rimmed && lod != Lod::Far {
+            rim(m.part(RIM), ring, &grown(ring, RIM_M[1]));
+        }
+    }
+    let meadows = outlines(params, "lawn_outlines");
     if lod != Lod::Far {
         for &[x, z, l, w] in &lawns {
             let ring = outline(Vec2::new(x, z), Vec2::new(l, w) / 2.0, 0.0, 2.0);
             flat(m.part(MEADOW), &ring, MEADOW_Y);
             band(m.part(MEADOW), &ring, -SINK_M, MEADOW_Y);
+        }
+        for (ring, _) in &meadows {
+            prism(m.part(MEADOW), ring, -SINK_M, MEADOW_Y, false);
         }
     }
     let dry = |p: Vec2| {
@@ -195,7 +286,9 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             let d = p - c;
             let q = Vec2::new(d.x * co + d.y * s, -d.x * s + d.y * co) / h;
             q.length_squared() > 1.0
-        })
+        }) && shores
+            .iter()
+            .all(|(ring, _)| !within(ring, p) && edge_distance(ring, p) > WATER_CLEAR_M)
     };
     // Trees: the woods everywhere, the rows along the walls only nearer than the far tier.
     let keep = match lod {
@@ -219,7 +312,7 @@ pub fn park(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         lawns.iter().all(|&[x, z, l, w]| {
             let q = (p - Vec2::new(x, z)) / (Vec2::new(l, w) / 2.0);
             q.length_squared() > 1.0
-        })
+        }) && meadows.iter().all(|(ring, _)| !within(ring, p))
     };
     if lod != Lod::Far {
         let n = num(params, "scatter").unwrap_or(0.0) as u32;
@@ -324,6 +417,74 @@ mod tests {
                 && Vec2::new((t[0].x - 400.0) / 440.0, (t[0].z + 30.0) / 300.0).length() < 0.9
         });
         assert_eq!(crowns_in_lake.count(), 0);
+    }
+
+    #[test]
+    fn surveyed_shores_and_meadows_keep_the_trees_off() {
+        // An L-shaped lake (its inner corner concave) with a rim, and a square meadow.
+        let lake = [
+            [-600.0, -200.0],
+            [0.0, -200.0],
+            [0.0, 0.0],
+            [-400.0, 0.0],
+            [-400.0, 200.0],
+            [-600.0, 200.0],
+        ];
+        let meadow = [
+            [300.0, -150.0],
+            [700.0, -150.0],
+            [700.0, 150.0],
+            [300.0, 150.0],
+        ];
+        let mut params = params();
+        params.insert("waters".into(), serde_json::json!([]));
+        params.insert("lawns".into(), serde_json::json!([]));
+        params.insert("woods".into(), serde_json::json!([]));
+        params.insert("scatter".into(), serde_json::json!(3000));
+        params.insert(
+            "water_outlines".into(),
+            serde_json::json!([{ "name": "lake", "ring": lake, "rim": true }]),
+        );
+        params.insert(
+            "lawn_outlines".into(),
+            serde_json::json!([{ "name": "meadow", "ring": meadow }]),
+        );
+        let m = park(&params, Lod::Full).unwrap();
+        let colours: Vec<[u8; 3]> = m.meshes().into_iter().map(|(c, _)| c).collect();
+        for c in [WATER, RIM, MEADOW] {
+            assert!(colours.contains(&c), "{c:?}");
+        }
+        let lake: Vec<Vec2> = lake.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
+        let meadow: Vec<Vec2> = meadow.iter().map(|&[x, z]| Vec2::new(x, z)).collect();
+        let tris: Vec<_> = m.triangles().collect();
+        // The water's surface covers the L and not its notch, facing up.
+        let surface: f32 = tris
+            .iter()
+            .filter(|t| t.iter().all(|p| (p.y - WATER_Y).abs() < 1e-4))
+            .map(|t| {
+                let n = (t[1] - t[0]).cross(t[2] - t[0]);
+                assert!(n.y > 0.0);
+                n.length() / 2.0
+            })
+            .sum();
+        assert!((surface - 160_000.0).abs() < 1.0, "{surface}");
+        // No crown in the water, the notch keeps its trees, none on the meadow.
+        let crowns: Vec<Vec2> = tris
+            .iter()
+            .filter(|t| t[0].y > TRUNK_M + 2.0)
+            .map(|t| Vec2::new(t[0].x, t[0].z))
+            .collect();
+        assert!(!crowns.iter().any(|&p| within(&lake, p)));
+        assert!(
+            !crowns
+                .iter()
+                .any(|&p| within(&meadow, p) && edge_distance(&meadow, p) > 10.0)
+        );
+        assert!(
+            crowns
+                .iter()
+                .any(|&p| p.x > -380.0 && p.x < -20.0 && p.y > 20.0)
+        );
     }
 
     #[test]

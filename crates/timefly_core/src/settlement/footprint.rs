@@ -115,6 +115,12 @@ pub struct CityFootprint {
     pub half: u32,
     /// Each cell's coreness, row by row (`j × side + i`): 0 outside the city.
     pub cells: Vec<u8>,
+    /// The built cells (by index, as [`Self::cells`]) a skyline plan claims
+    /// ([`super::skyline::claims`]): its own towers stand there, so they hold none of the city's
+    /// houses (their [`Self::cells`] are 0), but the ground is built over all the same, and the
+    /// land use's built share takes them in ([`paint_landuse`]). Left out, Manhattan's ground
+    /// under its towers drew as grass, an olive slab from 8 km (renders, 2026-12-10).
+    pub towers: Vec<u32>,
 }
 
 impl CityFootprint {
@@ -479,6 +485,7 @@ fn modern_footprints(
                 half_extent_m,
             };
             let side = c.half * 2;
+            let mut towers = Vec::new();
             let cells: Vec<u8> = c
                 .cells
                 .iter()
@@ -488,13 +495,18 @@ fn modern_footprints(
                         return 0;
                     }
                     let (x, z) = cell_centre(c.cell_m, c.half, k as u32 % side, k as u32 / side);
-                    let dry = matches!(probe.ground(x, z), Ground::Dry { .. });
-                    let towers = super::skyline::claims(frame.local_to_dir(x, z), age);
-                    if dry && !towers { v } else { 0 }
+                    if !matches!(probe.ground(x, z), Ground::Dry { .. }) {
+                        return 0;
+                    }
+                    if super::skyline::claims(frame.local_to_dir(x, z), age) {
+                        towers.push(k as u32);
+                        return 0;
+                    }
+                    v
                 })
                 .collect();
             let built = cells.iter().filter(|v| **v > 0).count();
-            if built == 0 {
+            if built == 0 && towers.is_empty() {
                 return None;
             }
             let style = style_at(centre, age, Tier::Town);
@@ -508,6 +520,7 @@ fn modern_footprints(
                 cell_m: c.cell_m,
                 half: c.half,
                 cells,
+                towers,
             })
         })
         .collect()
@@ -559,7 +572,7 @@ pub fn footprint_of(
         super::walls::traced_interior(w, &frame, cell_m, half, reach_m, &water)
     });
     let ground = |x: f64, z: f64| probe.ground(x, z);
-    let cells = if style == Style::Wards && inside.is_none() {
+    let mut cells = if style == Style::Wards && inside.is_none() {
         rectangle(cell_m, half, wanted, ground)
     } else {
         grow(
@@ -571,6 +584,20 @@ pub fn footprint_of(
             ground,
         )
     };
+    // A skyline standing here (Manhattan's towers by 1929) holds its own ground, as in
+    // [`modern_footprints`].
+    let side = half * 2;
+    let mut towers = Vec::new();
+    for (k, v) in cells.iter_mut().enumerate() {
+        if *v == 0 {
+            continue;
+        }
+        let (x, z) = cell_centre(cell_m, half, k as u32 % side, k as u32 / side);
+        if super::skyline::claims(frame.local_to_dir(x, z), age) {
+            towers.push(k as u32);
+            *v = 0;
+        }
+    }
     CityFootprint {
         name: city.name.clone(),
         people,
@@ -580,6 +607,7 @@ pub fn footprint_of(
         cell_m,
         half,
         cells,
+        towers,
     }
 }
 
@@ -686,7 +714,9 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let texel_m = size_m / last;
     let mut covered = vec![0.0f64; (res * res) as usize];
     for fp in footprints {
-        for (i, j, _) in fp.built() {
+        let side = fp.side();
+        let towers = fp.towers.iter().map(|&k| (k % side, k / side, 0));
+        for (i, j, _) in fp.built().chain(towers) {
             let (x, z) = fp.cell_centre(i, j);
             let Some((rx, rz)) = region.dir_to_local(fp.frame.local_to_dir(x, z)) else {
                 continue;

@@ -50,7 +50,9 @@ uses the landmark table's own form, but every entry is rank 0 in group `narrow-l
 ground, compiled by `timefly_core::landmarks::narrow_land` (`Table::parse_generic`). The entries
 never caption. Dikes use the `causeway` model along their road (`"facing": "grass"`); a slim
 island uses `footprint_blocks` with its whole shore as one `seawall` outline
-(`sites/roosevelt-island.json`).
+(`sites/roosevelt-island.json`). Kai Tak's runway (`sites/kai-tak-runway.json`, its made land's
+outline) stands from 1998, when the airport closed: until then the airport grades its own strip
+(`aviation`, at the 1991 stop), and the terrain drew what is left of it as two oval islets.
 
 ## Generic stadiums
 
