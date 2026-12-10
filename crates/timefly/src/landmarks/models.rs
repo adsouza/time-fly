@@ -208,6 +208,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "stadium" => super::stadium::stadium(params, lod),
         "arch_bridge" => super::arches::arch_bridge(params, lod),
         "suspension_bridge" => super::bridges::suspension_bridge(params, lod),
+        "cantilever_bridge" => super::cantilevers::cantilever_bridge(params, lod),
         "bascule_bridge" => super::bascules::bascule_bridge(params, lod),
         "cliff_niches" => super::carvings::cliff_niches(params, lod),
         "moai_row" => super::moai::moai_row(params, lod),
