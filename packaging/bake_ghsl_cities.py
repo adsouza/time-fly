@@ -5,7 +5,9 @@
 # ///
 """Bake the recorded cities' modern footprints from GHSL (`data/culture/cities/ghsl_E<year>.bin`).
 
-For each recorded city of `data/culture/cities/cities.json` still recorded from 1800 on, this
+For each recorded city of `data/culture/cities/cities.json` still recorded from 1800 on, and
+each modern metro anchor of `modern_anchors.json` beside it (`packaging/bake_modern_anchors.py`:
+San Jose, Dubai, Tokyo's far suburbs and the like, which the population tables miss), this
 reads the European Commission JRC's Global Human Settlement Layer built-up surface (GHS-BUILT-S
 R2023A, epoch `<year>`, WGS84 at 3 arcseconds, CC BY 4.0) within REACH_M of its point and
 reduces it to the footprint grid the game lays (`timefly_core::settlement::footprint`):
@@ -13,7 +15,8 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::footp
 1. Each 3″ pixel's built share (its built square metres over its area) is binned into
    FINE_M cells of the city's frame (east and south of its point, metres).
 2. A fine cell nearer another baked city's point belongs to that city, so neighbours share no
-   ground. A fine cell is built where its share is BUILT_SHARE or more; built pieces under
+   ground; an anchor also leaves every recorded city's whole box to it, so the recorded
+   cities' outlines are the same with or without anchors. A fine cell is built where its share is BUILT_SHARE or more; built pieces under
    MIN_PIECE_HA (hamlets, which the game's villages draw) are left out, and so are pieces
    that come no nearer the point than PIECE_REACH_M unless they reach BIG_PIECE_HA (another
    town, not the city's suburb).
@@ -28,7 +31,7 @@ jeodpp.jrc.ec.europa.eu into CACHE_DIR (default a temporary directory) and remov
 
 Layout of the output (little-endian): b"TFG1", u16 epoch, u32 city count, u32 byte length, then
 that many bytes of zstd holding, per city: u8 name length, the name (UTF-8), f64 lat and lon
-(its point in cities.json), u16 cell_m, u16 half, then (2 half)^2 u8 cells row by row (row j
+(its point in cities.json or modern_anchors.json), u16 cell_m, u16 half, then (2 half)^2 u8 cells row by row (row j
 south of the north edge, cell i east of the west edge), 0 unbuilt, else its coreness.
 """
 
@@ -64,6 +67,7 @@ PIECE_REACH_M = 8_000.0
 BIG_PIECE_HA = 300
 CORE_SHARE = 0.4
 RECORDED_FROM = 1800
+ANCHORS = "modern_anchors.json"
 M_PER_DEG = 111_195.0
 PIXEL_DEG = 3.0 / 3600.0
 BASE = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A"
@@ -90,8 +94,10 @@ def cell_m_for(hectares):
 
 
 class City:
-    def __init__(self, c):
+    def __init__(self, c, anchor=False):
         self.name, self.lat, self.lon = c["name"], c["lat"], c["lon"]
+        # A modern metro anchor only takes ground no recorded city's box holds.
+        self.anchor = anchor
         self.k = math.cos(math.radians(self.lat))
         self.n = int(2 * REACH_M / FINE_M)
         self.sums = None
@@ -152,12 +158,19 @@ def finish(city, others):
     if city.sums is None:
         return None
     share = np.where(city.counts > 0, city.sums / np.maximum(city.counts, 1), 0.0)
-    # Fine cells nearer another city's point are that city's.
+    # Fine cells nearer another city's point are that city's. Recorded cities split among
+    # themselves alone; an anchor splits with the other anchors and leaves every recorded
+    # city's whole box to it.
     lat, lon = city.fine_centres()
     la, lo = np.meshgrid(lat, lon, indexing="ij")
     k = city.k * M_PER_DEG
     own = ((la - city.lat) * M_PER_DEG) ** 2 + ((lo - city.lon) * k) ** 2
     for o in others:
+        if o.anchor != city.anchor:
+            if city.anchor:
+                w, s, e, n = o.box
+                share[(lo >= w) & (lo <= e) & (la >= s) & (la <= n)] = 0.0
+            continue
         d = ((la - o.lat) * M_PER_DEG) ** 2 + ((lo - o.lon) * k) ** 2
         share[d < own] = 0.0
     built = share >= BUILT_SHARE
@@ -228,6 +241,11 @@ def main(cities_path, epoch, out_path, cache=None):
         for c in json.load(open(cities_path, encoding="utf-8"))["cities"]
         if recorded(c)
     ]
+    # The modern metro anchors beside it (packaging/bake_modern_anchors.py), if there are any.
+    anchors = Path(cities_path).with_name(ANCHORS)
+    if anchors.exists():
+        with open(anchors, encoding="utf-8") as f:
+            cities += [City(a, anchor=True) for a in json.load(f)["anchors"]]
     cache = cache or tempfile.mkdtemp(prefix="ghsl-")
     os.makedirs(cache, exist_ok=True)
     by_tile = {}

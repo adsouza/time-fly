@@ -3,8 +3,11 @@
 //! CC BY 4.0), baked by `packaging/bake_ghsl_cities.py` for the epochs 1990 and 2020.
 //!
 //! - **The data** (`data/culture/cities/ghsl_E<epoch>.bin`): per recorded city still recorded
-//!   from 1800 on, its point and a footprint grid in its own frame (cell side, half-width, each
-//!   cell's coreness), laid out as [`super::footprint::CityFootprint`]'s cells.
+//!   from 1800 on, and per modern metro anchor (`modern_anchors.json`, from the JRC's Urban
+//!   Centre Database: every urban centre of 500,000 people or more within 20 km of a city or an
+//!   anchor, so San Jose, Dubai and Tokyo's far suburbs draw as city too), its point and a
+//!   footprint grid in its own frame (cell side, half-width, each cell's coreness), laid out as
+//!   [`super::footprint::CityFootprint`]'s cells.
 //! - **Which epoch:** from [`super::footprint::FOOTPRINTS_UNTIL_CE`] (1950), where the
 //!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
 //!   then 2020: the game's stops 1991 and Present draw each city as it stood.
@@ -18,7 +21,7 @@ pub const LATER_EPOCH_FROM_CE: f64 = 2005.0;
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModernCity {
     pub name: String,
-    /// Its point in `cities.json`, as `[lat, lon]` (degrees).
+    /// Its point in `cities.json` or `modern_anchors.json`, as `[lat, lon]` (degrees).
     pub at: [f64; 2],
     pub cell_m: f64,
     pub half: u32,
@@ -186,6 +189,39 @@ mod tests {
         // Paris's agglomeration covers some 1,000 km² of dense built-up ground today.
         assert!(now > 50_000.0, "{now} ha now");
         assert!(now > old * 1.5, "{old} ha in 1929, {now} ha now");
+    }
+
+    #[test]
+    fn san_jose_and_dubai_draw_as_city_though_no_recorded_city_is_there() {
+        use super::super::footprint::footprints;
+        use super::super::recorded::shipped_cities;
+        // Built-up hectares within 10 km of the point.
+        let built_near = |lat: f64, lon: f64, year| {
+            let grid = flat_grid(lat, lon, year);
+            let here = crate::geo::geo_to_render(crate::geo::latlon_to_geo(lat, lon));
+            footprints(&grid, shipped_cities())
+                .iter()
+                .map(|f| {
+                    f.built()
+                        .filter(|&(i, j, _)| {
+                            let (x, z) = f.cell_centre(i, j);
+                            let at = f.frame.local_to_dir(x, z);
+                            at.0.distance(here.0) * crate::geo::EARTH_RADIUS_KM < 10.0
+                        })
+                        .count() as f64
+                        * f.cell_m
+                        * f.cell_m
+                        / 1e4
+                })
+                .sum::<f64>()
+        };
+        for (lat, lon, what) in [(37.34, -121.89, "San Jose"), (25.2, 55.27, "Dubai")] {
+            let now = built_near(lat, lon, 2026);
+            assert!(now > 5_000.0, "{what}: {now} ha built within 10 km");
+        }
+        // Silicon Valley was already built up in 1991.
+        let then = built_near(37.34, -121.89, 1991);
+        assert!(then > 5_000.0, "San Jose 1991: {then} ha");
     }
 
     #[test]
