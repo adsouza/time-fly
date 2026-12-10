@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–127) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–134) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the footprint's centre, WGS84 degrees |
 | `yaw_deg` | The footprint's length axis, degrees clockwise from north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -28,6 +28,16 @@ Changes to dates in the catalog, and undated stages given a stand-in year, are l
 [`CORRECTIONS.md`](CORRECTIONS.md).
 
 Sources are facts with citations; the table itself is the project's own compilation.
+
+## Surveyed sites
+
+`sites/` holds a site's surveyed geometry when it is too large for a stage's `params`, named by
+the stage's `site` param and compiled into the shell's generator: `machu-picchu.json` (model
+`terraces`) is Machu Picchu's ground grid (8 m, heights over the entry's `height_m`, a cover
+letter per cell), its terrace and free-standing walls (`[x, z, top, bottom]` points) and its
+houses (outline, floor, foot and gable box), in the entry's model frame, from OpenStreetMap
+(ODbL, via Overture) and Copernicus GLO-30. The stages only say which roofs stand and whether
+the forest has taken the site.
 
 ## Generic stadiums
 
