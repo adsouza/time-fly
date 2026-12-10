@@ -295,7 +295,9 @@ COMMENT = (
     f"Overture Maps {RELEASE}; ODbL 1.0, see data/README.md \"Made land\"): harbour fill traced "
     "along the streets that marked each old shore and clipped to today's shore "
     f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
-    "less water by packaging/trace_polders.py. Read by timefly_core::hydrology::made_land."
+    "less water by packaging/trace_polders.py. Pieces marked dug are the other way round: water "
+    "dug out of the land (a canal), drawn as ground before made_ce, the year it was flooded; "
+    "traced by packaging/trace_canals.py. Read by timefly_core::hydrology::made_land."
 )
 
 
@@ -305,9 +307,10 @@ def write(out_path, pieces):
     lines = ["{", f"  \"comment\": {json.dumps(COMMENT)},", "  \"pieces\": ["]
     for k, p in enumerate(pieces):
         ring = ", ".join(f"[{a:.6f}, {b:.6f}]" for a, b in p["ring"])
+        dug = ' "dug": true,' if p.get("dug") else ""
         lines.append(
             f"    {{\"id\": {json.dumps(p['id'])}, \"name\": {json.dumps(p['name'])}, \"made_ce\": {p['made_ce']},\n"
-            f"     \"source\": {json.dumps(p['source'])},\n"
+            f"     \"source\": {json.dumps(p['source'])},{dug}\n"
             f"     \"ring\": [{ring}]}}" + ("," if k < len(pieces) - 1 else "")
         )
     lines += ["  ]", "}"]

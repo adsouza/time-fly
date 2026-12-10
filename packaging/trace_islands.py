@@ -3,8 +3,8 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
 # ///
-"""Trace islands built out at sea into made land (`data/hydrology/made_land.json`): the Palms
-and The World off Dubai, and the like, which the game draws as sea before the year each was
+"""Trace islands built out at sea into made land (`data/hydrology/made_land.json`): the Palms,
+The World and the Deira Islands off Dubai, and the like, which the game draws as sea before the year each was
 finished (`timefly_core::hydrology::made_land`).
 
 Each piece is the land of a harbour box (`harbours.bin`, OpenStreetMap's shore) inside a box
@@ -37,7 +37,9 @@ SIMPLIFY_M = 40.0
 NAKHEEL = (
     "Wikipedia, Palm Islands and The World (Dubai): Palm Jumeirah's first residents moved in "
     "in 2006 (reclaimed 2001-2006); Palm Jebel Ali's reclamation finished in 2008 and The "
-    "World's in January 2008; Bluewaters Island and Dubai Harbour opened in 2018; outlines from "
+    "World's in January 2008; Bluewaters Island and Dubai Harbour opened in 2018; Wikipedia, Dubai "
+    "Islands (the Palm Deira, begun 2005, re-branded and scaled down as the Deira Islands in "
+    "October 2013, renamed Dubai Islands in 2022); outlines from "
     "OpenStreetMap's shore via Overture Maps "
     f"{made.RELEASE}"
 )
@@ -45,6 +47,10 @@ NAKHEEL = (
 # north-east (55.103 E at 25.05 N, 55.191 E at 25.15 N in OpenStreetMap's shore).
 JUMEIRAH_BEACH = [(54.947, 24.873), (55.297, 25.271)]
 INLAND = (55.30, 25.00)
+# Deira's shore from Dubai Creek's mouth to Al Mamzar, along the channel that parts it from the
+# Deira Islands (25.286 N at 55.30 E, 25.31 N at 55.345 E in OpenStreetMap's shore).
+DEIRA_BEACH = [(55.270, 25.272), (55.370, 25.318)]
+DEIRA_INLAND = (55.33, 25.27)
 
 # id, name, made_ce, note, harbour, box [west, south, east, north], beach line, a point inland.
 ISLANDS = [
@@ -56,6 +62,10 @@ ISLANDS = [
      (54.957, 24.962, 55.030, 25.035), JUMEIRAH_BEACH, INLAND),
     ("the-world", "The World islands", 2008, "", "dubai",
      (55.120, 25.190, 55.200, 25.260), JUMEIRAH_BEACH, INLAND),
+    ("deira-islands", "The Deira Islands (Dubai Islands)", 2015,
+     "Begun as the Palm Deira in 2005 and scaled down to four islands as the Deira Islands in 2013; "
+     "any year between the 1991 stop and Present draws the same.", "dubai",
+     (55.282, 25.280, 55.355, 25.351), DEIRA_BEACH, DEIRA_INLAND),
 ]
 
 
