@@ -297,6 +297,51 @@
         [30.78154, 111.14973],
         [30.78085, 111.15157]
       ]
+    },
+    {
+      "id": "leshan",
+      "name": "The Dadu into the Min at Leshan, past the Giant Buddha's feet and down past Wuyou Hill",
+      "bbox": [103.7317, 29.495, 103.78, 29.56],
+      "source": "OpenStreetMap contributors (ODbL), via Overture Maps Foundation release 2026-11-18.0, theme base, type water: the lines named '大渡河' and '岷江' of class river, read 2026-12-10 within 0.1 degrees of the Leshan Giant Buddha, simplified to about 10 m; points rounded to 0.00001 degrees. The Dadu's northern channel to its confluence with the Min under Lingyun Hill, then the Min south. Past Lingyun Hill (29.5469 to 29.5422 N) the line is drawn by hand along the cliff's foot, 35 to 60 m out from the Buddha's face, so the game's ribbon, narrower than the river's 400 m, still meets the cliff as the real water does; the confluence moves with it. The mapped course was drawn on the coarse valley floor about 1 km west of the cliff, so the Buddha's feet stood in dry fields (2026-12-10 probe)",
+      "points": [
+        [29.55447, 103.73172],
+        [29.55654, 103.73937],
+        [29.5558, 103.74441],
+        [29.55617, 103.75219],
+        [29.55572, 103.75443],
+        [29.55419, 103.75754],
+        [29.54907, 103.76493],
+        [29.5469, 103.76741],
+        [29.54537, 103.76855],
+        [29.54373, 103.76941],
+        [29.54219, 103.76935],
+        [29.539, 103.76668],
+        [29.53152, 103.76656],
+        [29.5252, 103.76675],
+        [29.51096, 103.77125],
+        [29.50263, 103.77531],
+        [29.50033, 103.77507],
+        [29.49693, 103.77438],
+        [29.495, 103.77516]
+      ]
+    },
+    {
+      "id": "leshan-upper-min",
+      "name": "The Min past Leshan city down to its confluence with the Dadu",
+      "bbox": [103.745, 29.5452, 103.775, 29.605],
+      "source": "OpenStreetMap contributors (ODbL), via Overture Maps Foundation release 2026-11-18.0, theme base, type water: the lines named '岷江' of class river, read 2026-12-10 within 0.1 degrees of the Leshan Giant Buddha, simplified to about 10 m; points rounded to 0.00001 degrees. From 29.605 N down to the confluence, its last point the 'leshan' reach's hand-drawn confluence under the cliff",
+      "points": [
+        [29.605, 103.75809],
+        [29.59579, 103.76391],
+        [29.59093, 103.76768],
+        [29.58603, 103.77005],
+        [29.58103, 103.77068],
+        [29.57048, 103.76908],
+        [29.56318, 103.76844],
+        [29.55497, 103.76862],
+        [29.55125, 103.76925],
+        [29.54537, 103.76855]
+      ]
     }
   ]
 }

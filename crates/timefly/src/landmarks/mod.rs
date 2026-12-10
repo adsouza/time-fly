@@ -24,6 +24,7 @@ pub mod bascules;
 pub mod basilica;
 pub mod blocks;
 pub mod bridges;
+pub mod buddha;
 pub mod cantilevers;
 pub mod carvings;
 pub mod causeways;
