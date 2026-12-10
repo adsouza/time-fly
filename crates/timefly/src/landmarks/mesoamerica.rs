@@ -17,16 +17,23 @@
 //! - **Walls** (`walls`): straight walls between two points, from `bottom_m` to `top_m` (the
 //!   avenue's cross walls where it steps down the slope).
 //!
-//! The finish draws the same parts three ways: as built, under red-painted lime plaster with
+//! - **Colonnades** (`columns`): square columns on a grid over a rectangle (Chichén Itzá's
+//!   Thousand Columns), roofed as built.
+//! - **Towers** (`towers`): round towers on a platform, domed as built (El Caracol).
+//!
+//! The finish draws the same parts four ways: as built, under red-painted lime plaster with
 //! pale floors; as ruins, each body a grassed rubble slope without its panels, stairs or temple;
-//! and as excavated and rebuilt, in bare grey-brown stone.
+//! overgrown, standing whole under scrub (stairs kept, a temple only where it survived); and as
+//! excavated and rebuilt, in bare stone. A pyramid may take its own finish (one restored before
+//! its neighbours) and its own turn (`yaw_deg`) about its centre. The `palette` picks the stone:
+//! Teotihuacán's grey-brown volcanic stone or the Maya's pale limestone.
 
 use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
 use super::models::{GROUND_TOP_M, Lod, Model};
-use super::parts::{face, prism};
+use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
 /// The red-painted lime plaster of the built city, and its paler plastered floors and tops.
@@ -41,6 +48,17 @@ const STONE_TOP: [u8; 3] = [142, 132, 118];
 /// The ruined mounds' grass and scrub over rubble, and the bare earth on their tops.
 const RUIN: [u8; 3] = [118, 112, 76];
 const RUIN_TOP: [u8; 3] = [130, 118, 84];
+/// The Maya's pale limestone, as excavated, and its worn tops and stairs.
+pub const LIMESTONE: [u8; 3] = [192, 182, 160];
+const LIMESTONE_TOP: [u8; 3] = [208, 200, 180];
+/// Scrub over standing masonry, and the bare stone showing on its tops and stairs.
+pub const SCRUB: [u8; 3] = [92, 106, 66];
+const SCRUB_TOP: [u8; 3] = [124, 122, 96];
+/// A column's side (m), and a stub's share of its height once fallen.
+const COLUMN_M: f32 = 1.1;
+const COLUMN_STUB: f32 = 0.35;
+/// The sides of a round tower.
+const TOWER_SIDES: usize = 16;
 
 /// How far (m) a pyramid on the ground and a wall reach below it.
 const FOOTING_M: f32 = 1.5;
@@ -63,7 +81,17 @@ const MAX_PARTS: usize = 200;
 enum Finish {
     Plaster,
     Ruin,
+    Overgrown,
     Stone,
+}
+
+/// Which stone the site is built of.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Palette {
+    #[default]
+    Teotihuacan,
+    Maya,
 }
 
 /// The side of a rectangle a stair climbs: `+x`, `-x`, `+z` or `-z`.
@@ -124,6 +152,47 @@ struct Pyramid {
     /// The spacing (m) of the heads projecting from its tableros, where it has them.
     #[serde(default)]
     heads_m: Option<f32>,
+    /// Its turn (degrees, from `+x` toward `+z`) about its foot's centre.
+    #[serde(default)]
+    yaw_deg: f32,
+    /// Its own finish, where it differs from the site's.
+    #[serde(default)]
+    finish: Option<Finish>,
+    /// Whether its summit temple outlasted the city (stone vaults, not thatch): drawn overgrown
+    /// and restored too.
+    #[serde(default)]
+    temple_survives: bool,
+}
+
+/// Square columns on a grid over `rect_m`, `spacing_m` apart, `height_m` tall, standing on
+/// `base_m`; roofed as built.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Columns {
+    rect_m: [f32; 4],
+    spacing_m: f32,
+    height_m: f32,
+    #[serde(default)]
+    base_m: f32,
+    #[serde(default)]
+    yaw_deg: f32,
+    /// Its own finish, where it differs from the site's.
+    #[serde(default)]
+    finish: Option<Finish>,
+}
+
+/// A round tower at `centre_m`, `radius_m` across, from `base_m` up `height_m`; domed as built.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Tower {
+    centre_m: [f32; 2],
+    radius_m: f32,
+    #[serde(default)]
+    base_m: f32,
+    height_m: f32,
+    /// Its own finish, where it differs from the site's.
+    #[serde(default)]
+    finish: Option<Finish>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -147,7 +216,13 @@ struct Wall {
 struct Site {
     finish: Finish,
     #[serde(default)]
+    palette: Palette,
+    #[serde(default)]
     pyramids: Vec<Pyramid>,
+    #[serde(default)]
+    columns: Vec<Columns>,
+    #[serde(default)]
+    towers: Vec<Tower>,
     #[serde(default)]
     floors: Vec<Floor>,
     #[serde(default)]
@@ -189,6 +264,7 @@ impl Pyramid {
             })
             && self.temple_m.is_none_or(|[h, i]| h > 0.0 && i >= 0.0)
             && self.heads_m.is_none_or(|s| s >= 2.0)
+            && self.yaw_deg.is_finite()
             && self
                 .courses(Finish::Plaster)
                 .iter()
@@ -225,6 +301,7 @@ impl Pyramid {
         let top = self.courses(finish).last().map_or(self.base_m, |c| c.y_top);
         match (finish, self.temple_m) {
             (Finish::Plaster, Some([h, _])) => top + h,
+            (Finish::Stone | Finish::Overgrown, Some([h, _])) if self.temple_survives => top + h,
             _ => top,
         }
     }
@@ -236,7 +313,22 @@ impl Site {
         let ok = s.pyramids.len() <= MAX_PARTS
             && s.floors.len() <= MAX_PARTS
             && s.walls.len() <= MAX_PARTS
+            && s.columns.len() <= MAX_PARTS
+            && s.towers.len() <= MAX_PARTS
             && !(s.pyramids.is_empty() && s.floors.is_empty() && s.walls.is_empty())
+            && s.columns.iter().all(|c| {
+                rect_ok(&c.rect_m)
+                    && c.spacing_m >= 2.0 * COLUMN_M
+                    && c.height_m > 0.0
+                    && c.base_m >= 0.0
+                    && c.yaw_deg.is_finite()
+            })
+            && s.towers.iter().all(|t| {
+                t.centre_m.iter().all(|v| v.is_finite())
+                    && t.radius_m > 0.5
+                    && t.height_m > 0.0
+                    && t.base_m >= 0.0
+            })
             && s.pyramids.iter().all(Pyramid::ok)
             && s.floors.iter().all(|f| rect_ok(&f.rect_m))
             && s.walls.iter().all(|w| {
@@ -291,11 +383,13 @@ fn collide_rect(m: &mut Model, [x0, z0, x1, z1]: [f32; 4], y0: f32, y1: f32) {
 }
 
 /// The colours of a finish: the bodies, the tops and walks, the stairs.
-fn colours(finish: Finish) -> ([u8; 3], [u8; 3], [u8; 3]) {
-    match finish {
-        Finish::Plaster => (PLASTER, PLASTER_TOP, PLASTER),
-        Finish::Stone => (STONE, STONE_TOP, STONE_TOP),
-        Finish::Ruin => (RUIN, RUIN_TOP, RUIN),
+fn colours(finish: Finish, palette: Palette) -> ([u8; 3], [u8; 3], [u8; 3]) {
+    match (finish, palette) {
+        (Finish::Plaster, _) => (PLASTER, PLASTER_TOP, PLASTER),
+        (Finish::Stone, Palette::Teotihuacan) => (STONE, STONE_TOP, STONE_TOP),
+        (Finish::Stone, Palette::Maya) => (LIMESTONE, LIMESTONE_TOP, LIMESTONE_TOP),
+        (Finish::Overgrown, _) => (SCRUB, SCRUB_TOP, SCRUB_TOP),
+        (Finish::Ruin, _) => (RUIN, RUIN_TOP, RUIN),
     }
 }
 
@@ -335,8 +429,21 @@ fn flight(b: &mut Builder, foot: Vec2, y0: f32, top: Vec2, y1: f32, w: f32) {
     face(b, &[p(top - n, y1), p(top - n, y0), p(foot - n, y0)], -side);
 }
 
-fn pyramid(m: &mut Model, p: &Pyramid, finish: Finish, lod: Lod) {
-    let (body, top, stair) = colours(finish);
+/// A pyramid in its finish, turned by its own yaw about its foot's centre.
+fn pyramid(m: &mut Model, p: &Pyramid, finish: Finish, palette: Palette, lod: Lod) {
+    let finish = p.finish.unwrap_or(finish);
+    if p.yaw_deg == 0.0 {
+        return pyramid_square(m, p, finish, palette, lod);
+    }
+    let mut own = Model::default();
+    pyramid_square(&mut own, p, finish, palette, lod);
+    let [x0, z0, x1, z1] = p.rect_m;
+    let about = Vec2::new((x0 + x1) / 2.0, (z0 + z1) / 2.0);
+    m.extend_turned(own, about, p.yaw_deg.to_radians());
+}
+
+fn pyramid_square(m: &mut Model, p: &Pyramid, finish: Finish, palette: Palette, lod: Lod) {
+    let (body, top, stair) = colours(finish, palette);
     let courses = p.courses(finish);
     for (k, c) in courses.iter().enumerate() {
         let y0 = if k == 0 && c.y0 <= 0.0 {
@@ -404,15 +511,19 @@ fn pyramid(m: &mut Model, p: &Pyramid, finish: Finish, lod: Lod) {
     {
         heads(m, &courses, spacing, body);
     }
-    if finish == Finish::Plaster
-        && let (Some([h, i]), Some(last)) = (p.temple_m, courses.last())
-    {
+    let temple = finish == Finish::Plaster || p.temple_survives;
+    if temple && let (Some([h, i]), Some(last)) = (p.temple_m, courses.last()) {
         let r = inset(last.talud, i);
-        let b = m.part(TEMPLE);
+        let (walls, band) = if finish == Finish::Plaster {
+            (TEMPLE, PLASTER)
+        } else {
+            (stair, body)
+        };
+        let b = m.part(walls);
         prism(b, &rect_outline(r), last.y_top, last.y_top + 0.8 * h, false);
         // The roof: a painted band and its flat top.
         let roof = inset(r, -0.3);
-        let b = m.part(PLASTER);
+        let b = m.part(band);
         prism(
             b,
             &rect_outline(roof),
@@ -501,19 +612,120 @@ fn summit(params: &Map<String, Value>) -> Option<f32> {
         }
     });
     let floors = s.floors.iter().filter(|_| !ruin).map(|_| GROUND_TOP_M);
+    let columns = s
+        .columns
+        .iter()
+        .map(|c| match c.finish.unwrap_or(s.finish) {
+            Finish::Plaster => c.base_m + c.height_m + 1.0,
+            Finish::Stone => c.base_m + c.height_m,
+            Finish::Overgrown | Finish::Ruin => c.base_m + COLUMN_STUB * c.height_m,
+        });
+    let towers = s.towers.iter().map(|t| match t.finish.unwrap_or(s.finish) {
+        Finish::Plaster => t.base_m + t.height_m + 0.55 * t.radius_m,
+        Finish::Ruin => t.base_m + 0.5 * t.height_m,
+        _ => t.base_m + t.height_m,
+    });
     s.pyramids
         .iter()
-        .map(|p| p.summit(s.finish))
+        .map(|p| p.summit(p.finish.unwrap_or(s.finish)))
         .chain(walls)
         .chain(floors)
+        .chain(columns)
+        .chain(towers)
         .reduce(f32::max)
+}
+
+/// A colonnade: its columns (stubs once fallen), roofed as built.
+fn colonnade(m: &mut Model, c: &Columns, finish: Finish, palette: Palette) {
+    let finish = c.finish.unwrap_or(finish);
+    let mut own = Model::default();
+    let (body, top, _) = colours(finish, palette);
+    let [x0, z0, x1, z1] = c.rect_m;
+    let (nx, nz) = (
+        ((x1 - x0) / c.spacing_m).floor().max(0.0) as usize + 1,
+        ((z1 - z0) / c.spacing_m).floor().max(0.0) as usize + 1,
+    );
+    let (sx, sz) = (
+        (x1 - x0 - (nx - 1) as f32 * c.spacing_m) / 2.0,
+        (z1 - z0 - (nz - 1) as f32 * c.spacing_m) / 2.0,
+    );
+    let height = match finish {
+        Finish::Plaster | Finish::Stone => c.height_m,
+        Finish::Overgrown | Finish::Ruin => COLUMN_STUB * c.height_m,
+    };
+    let b = own.part(if finish == Finish::Plaster {
+        TEMPLE
+    } else {
+        body
+    });
+    for i in 0..nx {
+        for j in 0..nz {
+            let (x, z) = (
+                x0 + sx + i as f32 * c.spacing_m,
+                z0 + sz + j as f32 * c.spacing_m,
+            );
+            b.cuboid(
+                Vec3::new(x, c.base_m + (height - FOOTING_M) / 2.0, z),
+                Vec3::new(COLUMN_M, height + FOOTING_M, COLUMN_M),
+                Quat::IDENTITY,
+            );
+        }
+    }
+    if finish == Finish::Plaster {
+        let roof = inset(c.rect_m, -1.0);
+        prism(
+            own.part(top),
+            &rect_outline(roof),
+            c.base_m + height,
+            c.base_m + height + 1.0,
+            true,
+        );
+    }
+    collide_rect(&mut own, c.rect_m, c.base_m, c.base_m + height);
+    let about = Vec2::new((x0 + x1) / 2.0, (z0 + z1) / 2.0);
+    m.extend_turned(own, about, c.yaw_deg.to_radians());
+}
+
+/// A round tower, domed as built, its upper part fallen as a ruin.
+fn tower(m: &mut Model, t: &Tower, finish: Finish, palette: Palette) {
+    let finish = t.finish.unwrap_or(finish);
+    let (body, top, _) = colours(finish, palette);
+    let r = t.radius_m;
+    let (y0, y1) = (t.base_m - FOOTING_M, t.base_m + t.height_m);
+    let shaft = match finish {
+        Finish::Ruin => t.base_m + 0.5 * t.height_m,
+        _ => y1,
+    };
+    let c = Vec2::from(t.centre_m);
+    lathe(m.part(body), c, &[(r, y0), (r, shaft)], TOWER_SIDES, 0.0);
+    match finish {
+        Finish::Plaster => lathe(
+            m.part(top),
+            c,
+            &[
+                (r, shaft),
+                (0.8 * r, shaft + 0.35 * r),
+                (0.0, shaft + 0.55 * r),
+            ],
+            TOWER_SIDES,
+            0.0,
+        ),
+        _ => lathe(
+            m.part(top),
+            c,
+            &[(r, shaft), (0.0, shaft)],
+            TOWER_SIDES,
+            0.0,
+        ),
+    }
+    collide_rect(m, [c.x - r, c.y - r, c.x + r, c.y + r], t.base_m, shaft);
 }
 
 pub fn talud_tablero(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let s = Site::from_params(params)?;
     let mut m = Model::default();
-    let (_, top, _) = colours(s.finish);
-    if s.finish != Finish::Ruin {
+    let (_, top, _) = colours(s.finish, s.palette);
+    if !matches!(s.finish, Finish::Ruin | Finish::Overgrown) {
         for f in &s.floors {
             prism(
                 m.part(top),
@@ -534,11 +746,17 @@ pub fn talud_tablero(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             };
             wall(&mut m, &low, RUIN);
         } else {
-            wall(&mut m, w, colours(s.finish).0);
+            wall(&mut m, w, colours(s.finish, s.palette).0);
         }
     }
     for p in &s.pyramids {
-        pyramid(&mut m, p, s.finish, lod);
+        pyramid(&mut m, p, s.finish, s.palette, lod);
+    }
+    for c in &s.columns {
+        colonnade(&mut m, c, s.finish, s.palette);
+    }
+    for t in &s.towers {
+        tower(&mut m, t, s.finish, s.palette);
     }
     Some(m)
 }

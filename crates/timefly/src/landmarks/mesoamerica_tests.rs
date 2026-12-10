@@ -139,3 +139,112 @@ fn bad_parameters_make_no_site() {
         "from_m": [0.0, 0.0], "to_m": [0.0, 0.0], "thick_m": 1.0, "bottom_m": 0.0, "top_m": 1.0
     }])));
 }
+
+fn chichen() -> Vec<&'static Entry> {
+    let v: Vec<_> = shipped()
+        .entries
+        .iter()
+        .filter(|e| e.group == "chichen-itza")
+        .collect();
+    assert_eq!(v.len(), 2, "Chichén Itzá entries");
+    v
+}
+
+fn colour_vertices(m: &Model, colour: [u8; 3]) -> usize {
+    m.meshes()
+        .iter()
+        .filter(|(c, _)| *c == colour)
+        .map(|(_, mesh)| mesh.count_vertices())
+        .sum()
+}
+
+#[test]
+fn every_chichen_stage_builds_inside_its_footprint() {
+    for e in chichen() {
+        let [l, w] = e.footprint.rect;
+        for s in &e.stages {
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let m = talud_tablero(&s.params, lod)
+                    .unwrap_or_else(|| panic!("{} {} builds", e.id, s.from));
+                assert!(
+                    m.triangles().flatten().all(|p| f64::from(p.x.abs()) <= l / 2.0
+                        && f64::from(p.z.abs()) <= w / 2.0),
+                    "{} {} leaves its footprint",
+                    e.id,
+                    s.from
+                );
+                assert!(
+                    (top(&m) - summit(&s.params).unwrap()).abs() < 0.01,
+                    "{} {} {lod:?}: {} vs {}",
+                    e.id,
+                    s.from,
+                    top(&m),
+                    summit(&s.params).unwrap()
+                );
+                assert!(m.triangles().count() < 60_000, "{} {}", e.id, s.from);
+            }
+        }
+    }
+}
+
+#[test]
+fn el_castillo_stands_to_its_surveyed_thirty_metres_in_every_stage() {
+    // Nine bodies of 2.66 m to 23.94 m and the temple to 30 m, the survey's tiers; its stone
+    // temple outlasted the forest.
+    for s in &entry("chichen-itza").stages {
+        let top = summit(&s.params).unwrap();
+        assert!((top - 30.0).abs() < 0.01, "{}: {top}", s.from);
+    }
+    let site = Site::from_params(&params("chichen-itza", 1936)).unwrap();
+    let castillo = site
+        .pyramids
+        .iter()
+        .find(|p| p.bodies.len() == 9)
+        .expect("El Castillo");
+    assert_eq!(castillo.stairs.len(), 4);
+    assert!((castillo.yaw_deg - 3.9).abs() < 0.01);
+}
+
+#[test]
+fn the_warriors_are_rebuilt_first_and_the_rest_by_the_thirties() {
+    let colours = |from| {
+        let m = talud_tablero(&params("chichen-itza", from), Lod::Mid).unwrap();
+        (colour_vertices(&m, LIMESTONE), colour_vertices(&m, SCRUB))
+    };
+    let (stone, scrub) = colours(1100);
+    assert!(stone == 0 && scrub > 0);
+    let (stone, scrub) = colours(1928);
+    assert!(stone > 0 && scrub > stone, "{stone} {scrub}");
+    let (stone, scrub) = colours(1936);
+    assert!(stone > 0 && scrub == 0);
+}
+
+#[test]
+fn colonnades_fall_to_stubs_and_the_caracol_loses_its_dome() {
+    let plain = Site::from_params(&params("chichen-itza", 1000)).unwrap();
+    let c = &plain.columns[0];
+    let mut built = Model::default();
+    colonnade(&mut built, c, Finish::Plaster, Palette::Maya);
+    let mut fallen = Model::default();
+    colonnade(&mut fallen, c, Finish::Overgrown, Palette::Maya);
+    assert!(top(&fallen) < top(&built) - 2.0);
+    let south = Site::from_params(&params("chichen-itza-south", 900)).unwrap();
+    let t = &south.towers[0];
+    let mut domed = Model::default();
+    tower(&mut domed, t, Finish::Plaster, Palette::Maya);
+    let mut bare = Model::default();
+    tower(&mut bare, t, Finish::Stone, Palette::Maya);
+    assert!((top(&bare) - (t.base_m + t.height_m)).abs() < 0.01);
+    assert!(top(&domed) > top(&bare) + 2.0);
+}
+
+#[test]
+fn the_osario_comes_with_998_and_the_carnegie_digs_before_the_akab_dzib() {
+    let site = |from| Site::from_params(&params("chichen-itza-south", from)).unwrap();
+    assert_eq!(site(998).pyramids.len(), site(900).pyramids.len() + 4);
+    let own = |s: &Site| s.pyramids.iter().filter(|p| p.finish.is_some()).count();
+    assert_eq!(own(&site(1100)), 0);
+    assert!(own(&site(1940)) >= 5);
+    assert_eq!(site(1940).finish, Finish::Overgrown);
+    assert_eq!(site(2007).finish, Finish::Stone);
+}
