@@ -202,9 +202,13 @@ const TOWN_YARD_M: f32 = 6.0;
 const TOWN_BLOCK_M: vec2<f32> = vec2<f32>(90.0, 56.0);
 const TOWN_STREET_M: f32 = 6.0;
 const TOWN_HOUSE_M: f32 = 8.0;
-// How far (m) a city's outline wanders from its footprint's cells: a broad warp and a finer
-// one (the land-use lookup above `town_at`).
-const TOWN_EDGE_WARP_M: vec2<f32> = vec2<f32>(130.0, 45.0);
+// How far (m) a city's outline wanders from its footprint's cells, on a 1,100 m noise and a
+// 300 m one (the land-use lookup above `town_at`). The finer one is cell-sized, with half a
+// cell's swing, so a 300 m step loses its corners; together they rarely pass the texel the
+// bilinear read reaches out to, where the outline would clip straight.
+const TOWN_EDGE_WARP_M: vec2<f32> = vec2<f32>(280.0, 150.0);
+// How far the streets wander (m), on the same two noises: districts bend, blocks shift.
+const TOWN_STREET_WARP_M: vec2<f32> = vec2<f32>(140.0, 35.0);
 const TOWN_DISTRICT_M: f32 = 650.0;
 // The main streets along the districts' edges (m).
 const TOWN_MAIN_STREET_M: f32 = 14.0;
@@ -815,7 +819,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
 // colour, its ridge darker. As the pixel footprint outgrows the houses and then the streets,
 // the colour fades to their mean, so a city reads from the air without sparkle. Returns the
 // colour and its weight.
-fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
+fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
     let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
     if weight <= 0.0 {
@@ -835,9 +839,7 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
     let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
     let mean = mix(mix(mean_roof, yard_tone, yard_share), street_tone, street_share) * quarter;
-    let warp = 140.0 * vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u))
-        + 35.0 * vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu));
-    let p = xz + warp;
+    let p = xz + wander * TOWN_STREET_WARP_M;
     // The main streets: along most of the districts' edges, wide enough to read from high up;
     // an edge's stretch is left out now and then, so they don't close into a grid.
     let district = vec2<i32>(floor(p / TOWN_DISTRICT_M));
@@ -1493,10 +1495,15 @@ fn paint(
     // stepped like its footprint's cells (a present-day metro's are 300 m, as coarse as the
     // texels: Cairo's desert edge drew in squares) wanders as a real one does. Only the built
     // share moves; the farmed shares and the clearing keep the ground the plants were placed by.
+    // The town's two wander noises (columns: a broad one and a cell-sized one), shared with the
+    // streets in town_at so the outline costs one more land-use read and no more noise.
+    var wander = mat2x2<f32>(vec2<f32>(0.0), vec2<f32>(0.0));
     if lu.z > 0.0 {
-        let warp = TOWN_EDGE_WARP_M.x * vec2<f32>(brush(xz, 700.0, 0x70b2u), brush(xz, 700.0, 0x70b3u))
-            + TOWN_EDGE_WARP_M.y * vec2<f32>(brush(xz, 220.0, 0x70b4u), brush(xz, 220.0, 0x70b5u));
-        lu.z = landuse_at(params, xz + warp).z * (1.0 - land.y);
+        wander = mat2x2<f32>(
+            vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u)),
+            vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu)),
+        );
+        lu.z = landuse_at(params, xz + wander * TOWN_EDGE_WARP_M).z * (1.0 - land.y);
     }
     // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
     // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
@@ -1639,7 +1646,7 @@ fn paint(
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
     if lu.z > TOWN_BUILT.x - 0.12 {
-        let town = town_at(xz, lu.z, footprint);
+        let town = town_at(xz, wander, lu.z, footprint);
         // Near the camera a city district's houses stand on its streets.
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
         var town_colour = town.rgb;
