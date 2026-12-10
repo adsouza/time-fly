@@ -1,0 +1,202 @@
+//! Domed buildings raised from their surveyed parts (landmark plan Task 27): Hagia Sophia, its
+//! minarets and the sultans' tombs beside it (`surveyed_parts`).
+//!
+//! OpenStreetMap draws the great domed buildings as stacked parts, each an outline between two
+//! heights with a roof shape: the walls and the drum as prisms, the domes and half-domes as
+//! domes over their outlines, the minarets as round shafts with their balconies and conical
+//! caps. The site lists the parts in model space, each dated, so one file draws every stage.
+//!
+//! Model space as [`super::models`]: `+x` along the entry's yaw, `+z` across it, `+y` up from
+//! the footprint's graded ground.
+//!
+//! The site's parts live in their own file under `data/landmarks/sites/`, named by `site`:
+//! `parts`, each `{ outline_m, base_m, top_m, roof: flat|dome|cone, roof_m, finish, from,
+//! until }`, where a dome or cone takes `roof_m` of the part's height over the outline's mean
+//! radius, always in lead. `finish` names the walls' stuff: `walls` (its colour by date in
+//! `walls`, the plaster as each restoration left it), `lead`, `stone`, `brick` or `gilt`.
+
+use bevy::prelude::*;
+use serde::Deserialize;
+use serde_json::{Map, Value};
+
+use super::models::{Lod, Model, num, text};
+use super::parts::{lathe, prism};
+
+/// The surveyed sites, by name.
+const SITES: &[(&str, &str)] = &[(
+    "hagia-sophia",
+    include_str!("../../../../data/landmarks/sites/hagia-sophia.json"),
+)];
+
+/// The domes' lead, the minarets' stone, the red brick, and the finials' gilt.
+pub const LEAD: [u8; 3] = [122, 130, 134];
+pub const STONE: [u8; 3] = [216, 210, 196];
+pub const BRICK: [u8; 3] = [150, 84, 62];
+const GILT: [u8; 3] = [212, 172, 80];
+/// A wall foot's reach (m) below the graded ground.
+const FOOTING_M: f32 = 1.0;
+/// Parts smaller than this (m²) are left out far off.
+const FAR_MIN_M2: f32 = 60.0;
+/// The sides of a dome or a cone.
+const SIDES: usize = 24;
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Roof {
+    Flat,
+    Dome,
+    Cone,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Finish {
+    Walls,
+    Lead,
+    Stone,
+    Brick,
+    Gilt,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Part {
+    outline_m: Vec<[f32; 2]>,
+    #[serde(default)]
+    base_m: f32,
+    top_m: f32,
+    roof: Roof,
+    #[serde(default)]
+    roof_m: f32,
+    finish: Finish,
+    #[serde(default)]
+    from: Option<i32>,
+    #[serde(default)]
+    until: Option<i32>,
+}
+
+/// The walls' colour from a year on.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Walls {
+    from: i32,
+    rgb: [u8; 3],
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Site {
+    walls: Vec<Walls>,
+    parts: Vec<Part>,
+}
+
+impl Site {
+    fn named(name: &str) -> Option<Self> {
+        let (_, text) = SITES.iter().find(|(n, _)| *n == name)?;
+        let s: Site = serde_json::from_str(text).ok()?;
+        let ok = !s.walls.is_empty()
+            && s.walls.windows(2).all(|w| w[1].from > w[0].from)
+            && s.parts.iter().all(|p| {
+                p.outline_m.len() >= 3
+                    && p.outline_m.iter().flatten().all(|v| v.is_finite())
+                    && p.top_m > p.base_m
+                    && (0.0..=p.top_m - p.base_m).contains(&p.roof_m)
+                    && (p.roof == Roof::Flat || p.roof_m > 0.0)
+            });
+        ok.then_some(s)
+    }
+}
+
+impl Part {
+    fn stands(&self, year: i32) -> bool {
+        self.from.is_none_or(|f| f <= year) && self.until.is_none_or(|u| year < u)
+    }
+
+    fn outline(&self) -> Vec<Vec2> {
+        self.outline_m
+            .iter()
+            .map(|p| Vec2::new(p[0], p[1]))
+            .collect()
+    }
+
+    fn area(&self) -> f32 {
+        let p = self.outline();
+        (0..p.len())
+            .map(|i| p[i].perp_dot(p[(i + 1) % p.len()]))
+            .sum::<f32>()
+            .abs()
+            / 2.0
+    }
+}
+
+/// The part's walls up to its eaves, then its dome or cone over the outline's centre and mean
+/// radius.
+fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
+    let outline = p.outline();
+    let eaves = p.top_m - p.roof_m;
+    let foot = if p.base_m <= 0.0 {
+        -FOOTING_M
+    } else {
+        p.base_m
+    };
+    prism(m.part(colour), &outline, foot, eaves, p.base_m > 0.0);
+    let c = outline.iter().copied().sum::<Vec2>() / outline.len() as f32;
+    let r = outline.iter().map(|q| q.distance(c)).sum::<f32>() / outline.len() as f32;
+    let sides = if lod == Lod::Far { SIDES / 3 } else { SIDES };
+    match p.roof {
+        Roof::Flat => {}
+        Roof::Dome => {
+            let h = p.roof_m;
+            let profile: Vec<(f32, f32)> = (0..=6)
+                .map(|k| {
+                    let t = std::f32::consts::FRAC_PI_2 * k as f32 / 6.0;
+                    (r * t.cos(), eaves + h * t.sin())
+                })
+                .collect();
+            lathe(m.part(LEAD), c, &profile, sides, 0.0);
+        }
+        Roof::Cone => {
+            lathe(m.part(LEAD), c, &[(r, eaves), (0.0, p.top_m)], sides, 0.0);
+        }
+    }
+    let [x0, z0, x1, z1] = outline.iter().fold(
+        [f32::MAX, f32::MAX, f32::MIN, f32::MIN],
+        |[a, b, c, d], q| [a.min(q.x), b.min(q.y), c.max(q.x), d.max(q.y)],
+    );
+    m.collide(
+        Vec3::new((x0 + x1) / 2.0, (p.base_m + p.top_m) / 2.0, (z0 + z1) / 2.0),
+        Vec3::new(x1 - x0, p.top_m - p.base_m, z1 - z0),
+    );
+}
+
+/// Params: `site`, `year` (the stage's own: which parts stand and the walls' colour).
+pub fn surveyed_parts(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let site = Site::named(text(params, "site")?)?;
+    let year = num(params, "year")? as i32;
+    let walls = site
+        .walls
+        .iter()
+        .rev()
+        .find(|w| w.from <= year)
+        .unwrap_or(&site.walls[0])
+        .rgb;
+    let mut m = Model::default();
+    for p in site.parts.iter().filter(|p| p.stands(year)) {
+        if lod == Lod::Far && p.area() < FAR_MIN_M2 {
+            continue;
+        }
+        let colour = match p.finish {
+            Finish::Walls => walls,
+            Finish::Lead => LEAD,
+            Finish::Stone => STONE,
+            Finish::Brick => BRICK,
+            Finish::Gilt => GILT,
+        };
+        part(&mut m, p, colour, lod);
+    }
+    (!m.colliders.is_empty()).then_some(m)
+}
+
+#[cfg(test)]
+#[path = "domes_tests.rs"]
+mod tests;

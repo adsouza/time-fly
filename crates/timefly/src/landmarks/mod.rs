@@ -29,6 +29,7 @@ pub mod carvings;
 pub mod causeways;
 pub mod colosseum;
 pub mod dams;
+pub mod domes;
 pub mod gaudi;
 pub mod gorges;
 pub mod imperial;

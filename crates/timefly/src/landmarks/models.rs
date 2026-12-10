@@ -274,6 +274,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "kofun" => super::kofun::kofun(params, lod),
         "formal_garden" => super::baroque::formal_garden(params, lod),
         "summit_statue" => super::redeemer::summit_statue(params, lod),
+        "surveyed_parts" => super::domes::surveyed_parts(params, lod),
         _ => None,
     }
 }
