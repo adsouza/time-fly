@@ -882,6 +882,28 @@ mod harbour_tests {
     }
 
     #[test]
+    fn sydneys_fill_is_harbour_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Circular Quay", -33.8622, 151.2105, 1845.0),
+            ("the head of Darling Harbour", -33.8765, 151.2015, 1880.0),
+            ("the Captain Cook Graving Dock", -33.8645, 151.2270, 1945.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("The Rocks", -33.8590, 151.2070),
+            ("Garden Island", -33.8595, 151.2292),
+            ("Potts Point", -33.8690, 151.2260),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

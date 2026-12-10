@@ -10,7 +10,7 @@ Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats b
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
 and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
 Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; the
-bay of Mont-Saint-Michel's polders; Tokyo Bay's fill from Edo's to
+bay of Mont-Saint-Michel's polders; Sydney's Circular Quay, Darling Harbour and Garden Island; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -171,6 +171,13 @@ MONT_SAINT_MICHEL = (
     "Wikipedia (fr), Polders de la baie du Mont-Saint-Michel (salt meadows diked from 1856 to 1934 "
     "out from the old Duchess Anne dike and the hills of Roz-sur-Couesnon and Moidrey, west of the "
     "Couesnon canalised in 1863 first, then east of it), drawn by hand"
+)
+
+SYDNEY = (
+    "Wikipedia, Circular Quay (the head of Sydney Cove at the Tank Stream's mouth filled for the "
+    "semicircular quay, 1837-1847), Darling Harbour (Cockle Bay's head filled for the railway "
+    "goods yards from the 1850s to the 1880s) and Captain Cook Graving Dock (Garden Island joined "
+    "to Potts Point in 1940-1945); drawn by hand"
 )
 
 SINGAPORE = (
@@ -341,6 +348,22 @@ AREAS = [
             ("mont-saint-michel-east-polders", "The polders east of the Couesnon", 1900,
              "Diked out from Moidrey and Beauvoir in the later 19th century and the 1930s; any year between the 1776 and 1929 stops draws the same.",
              ("polygon", [(-1.5080, 48.5970), (-1.4600, 48.6050), (-1.4600, 48.6250), (-1.5080, 48.6250)]), []),
+        ],
+    },
+    {
+        "harbour": "sydney",
+        "bbox": (151.17, -33.88, 151.24, -33.85),
+        "source": SYDNEY,
+        "pieces": [
+            ("sydney-circular-quay", "Circular Quay, the head of Sydney Cove", 1845,
+             "The Tank Stream's mouth, filled for the semicircular quay in 1837-1847; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(151.2075, -33.8635), (151.2135, -33.8635), (151.2135, -33.8612), (151.2075, -33.8612)]), []),
+            ("sydney-darling-harbour", "The head of Darling Harbour", 1880,
+             "Cockle Bay's head, filled for the railway goods yards from the 1850s to the 1880s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(151.1985, -33.8790), (151.2050, -33.8790), (151.2050, -33.8740), (151.1985, -33.8740)]), []),
+            ("sydney-garden-island", "Captain Cook Graving Dock, joining Garden Island to Potts Point", 1945,
+             "Garden Island was an island until the dock filled the water to Potts Point in 1940-1945; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(151.2225, -33.8660), (151.2290, -33.8660), (151.2290, -33.8625), (151.2225, -33.8625)]), []),
         ],
     },
     {

@@ -519,7 +519,8 @@ Cove beyond Montgomery Street (1860), Mission Bay (1900, drawn by hand), the Mar
 Street (1915) and Treasure Island (1937, drawn by hand); Seattle's Harbor Island (1909) and the
 SoDo tideflats (1915), both drawn by hand, and its waterfront beyond Western Avenue (1934); the
 polders of the bay of Mont-Saint-Michel west (1880) and east (1900) of the Couesnon, drawn by hand;
-Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+Sydney's Circular Quay (1845), the head of Darling Harbour (1880) and the Captain Cook Graving
+Dock joining Garden Island to Potts Point (1945), drawn by hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
 Tokyo Bay's fill in four pieces, one per gap between
