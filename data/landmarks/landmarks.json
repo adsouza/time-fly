@@ -21532,6 +21532,116 @@
           ]
         }
       ]
+    },
+    {
+      "id": "daisen-kofun",
+      "rank": 37,
+      "group": "daisen-kofun",
+      "name": "Daisen Kofun",
+      "category": "ancient",
+      "anchor": [34.564035, 135.487362],
+      "yaw_deg": 28.37,
+      "footprint": {
+        "rect": [840.5, 692.7]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 450,
+          "state": "built",
+          "model": "kofun",
+          "params": {
+            "site": "daisen-kofun",
+            "seed": 37,
+            "finish": "stone",
+            "third_moat": true
+          },
+          "caption": "built in the mid-400s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daisen_Kofun (the largest kofun, attributed to Emperor Nintoku; built over about 20 years in the mid-5th century; mound about 35 m above the surrounding ground; three moats, the inner the widest; completely overgrown; inscribed 6 July 2019 with the Mozu-Furuichi Kofun Group)",
+            "https://ja.wikipedia.org/wiki/大仙陵古墳 (Sakai City figures: mound 486 m long, rear circle 249 m across and 35.8 m high, front 307 m wide and 33.9 m high; three tiers front and rear; the slopes faced with stones (fukiishi) and haniwa set on the terraces; the outermost moat mostly made farmland in the Genroku era (1688–1704) and re-excavated in 1896; the mound covered in bamboo grass until, from 1887, over three years more than 190,000 pine, cedar and oak saplings were planted; the front slope collapsed in 1872)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the three moats' water and the mound's outline inside the first",
+            "Builder's estimates (to cite): the tiers stepped in from the outline (each about a third of the height over 30 m, with 6 m terraces), the summits flat, the neck lower where the outline narrows; the front's height blended into the rear's along the mound; the mound overgrown from about 600; the planted forest's crowns (11 m apart, trees about 14 m)"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "altered",
+          "model": "kofun",
+          "params": {
+            "site": "daisen-kofun",
+            "seed": 37,
+            "finish": "grass",
+            "third_moat": true
+          },
+          "caption": "overgrown with bamboo grass",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daisen_Kofun (the largest kofun, attributed to Emperor Nintoku; built over about 20 years in the mid-5th century; mound about 35 m above the surrounding ground; three moats, the inner the widest; completely overgrown; inscribed 6 July 2019 with the Mozu-Furuichi Kofun Group)",
+            "https://ja.wikipedia.org/wiki/大仙陵古墳 (Sakai City figures: mound 486 m long, rear circle 249 m across and 35.8 m high, front 307 m wide and 33.9 m high; three tiers front and rear; the slopes faced with stones (fukiishi) and haniwa set on the terraces; the outermost moat mostly made farmland in the Genroku era (1688–1704) and re-excavated in 1896; the mound covered in bamboo grass until, from 1887, over three years more than 190,000 pine, cedar and oak saplings were planted; the front slope collapsed in 1872)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the three moats' water and the mound's outline inside the first",
+            "Builder's estimates (to cite): the tiers stepped in from the outline (each about a third of the height over 30 m, with 6 m terraces), the summits flat, the neck lower where the outline narrows; the front's height blended into the rear's along the mound; the mound overgrown from about 600; the planted forest's crowns (11 m apart, trees about 14 m)"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "kofun",
+          "params": {
+            "site": "daisen-kofun",
+            "seed": 37,
+            "finish": "grass",
+            "third_moat": false
+          },
+          "caption": "the outer moat farmed over around 1700",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daisen_Kofun (the largest kofun, attributed to Emperor Nintoku; built over about 20 years in the mid-5th century; mound about 35 m above the surrounding ground; three moats, the inner the widest; completely overgrown; inscribed 6 July 2019 with the Mozu-Furuichi Kofun Group)",
+            "https://ja.wikipedia.org/wiki/大仙陵古墳 (Sakai City figures: mound 486 m long, rear circle 249 m across and 35.8 m high, front 307 m wide and 33.9 m high; three tiers front and rear; the slopes faced with stones (fukiishi) and haniwa set on the terraces; the outermost moat mostly made farmland in the Genroku era (1688–1704) and re-excavated in 1896; the mound covered in bamboo grass until, from 1887, over three years more than 190,000 pine, cedar and oak saplings were planted; the front slope collapsed in 1872)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the three moats' water and the mound's outline inside the first",
+            "Builder's estimates (to cite): the tiers stepped in from the outline (each about a third of the height over 30 m, with 6 m terraces), the summits flat, the neck lower where the outline narrows; the front's height blended into the rear's along the mound; the mound overgrown from about 600; the planted forest's crowns (11 m apart, trees about 14 m)"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "kofun",
+          "params": {
+            "site": "daisen-kofun",
+            "seed": 37,
+            "finish": "forest",
+            "third_moat": false
+          },
+          "caption": "planted with pines, cedars and oaks from 1887",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daisen_Kofun (the largest kofun, attributed to Emperor Nintoku; built over about 20 years in the mid-5th century; mound about 35 m above the surrounding ground; three moats, the inner the widest; completely overgrown; inscribed 6 July 2019 with the Mozu-Furuichi Kofun Group)",
+            "https://ja.wikipedia.org/wiki/大仙陵古墳 (Sakai City figures: mound 486 m long, rear circle 249 m across and 35.8 m high, front 307 m wide and 33.9 m high; three tiers front and rear; the slopes faced with stones (fukiishi) and haniwa set on the terraces; the outermost moat mostly made farmland in the Genroku era (1688–1704) and re-excavated in 1896; the mound covered in bamboo grass until, from 1887, over three years more than 190,000 pine, cedar and oak saplings were planted; the front slope collapsed in 1872)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the three moats' water and the mound's outline inside the first",
+            "Builder's estimates (to cite): the tiers stepped in from the outline (each about a third of the height over 30 m, with 6 m terraces), the summits flat, the neck lower where the outline narrows; the front's height blended into the rear's along the mound; the mound overgrown from about 600; the planted forest's crowns (11 m apart, trees about 14 m)"
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "altered",
+          "model": "kofun",
+          "params": {
+            "site": "daisen-kofun",
+            "seed": 37,
+            "finish": "forest",
+            "third_moat": true
+          },
+          "caption": "the outer moat dug out again in 1896",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Daisen_Kofun (the largest kofun, attributed to Emperor Nintoku; built over about 20 years in the mid-5th century; mound about 35 m above the surrounding ground; three moats, the inner the widest; completely overgrown; inscribed 6 July 2019 with the Mozu-Furuichi Kofun Group)",
+            "https://ja.wikipedia.org/wiki/大仙陵古墳 (Sakai City figures: mound 486 m long, rear circle 249 m across and 35.8 m high, front 307 m wide and 33.9 m high; three tiers front and rear; the slopes faced with stones (fukiishi) and haniwa set on the terraces; the outermost moat mostly made farmland in the Genroku era (1688–1704) and re-excavated in 1896; the mound covered in bamboo grass until, from 1887, over three years more than 190,000 pine, cedar and oak saplings were planted; the front slope collapsed in 1872)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the three moats' water and the mound's outline inside the first",
+            "Builder's estimates (to cite): the tiers stepped in from the outline (each about a third of the height over 30 m, with 6 m terraces), the summits flat, the neck lower where the outline narrows; the front's height blended into the rear's along the mound; the mound overgrown from about 600; the planted forest's crowns (11 m apart, trees about 14 m)"
+          ]
+        }
+      ]
     }
   ]
 }

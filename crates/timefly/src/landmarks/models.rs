@@ -243,6 +243,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "rock_citadel" => super::sinhala::rock_citadel(params, lod),
         "palace_halls" => super::imperial::palace_halls(params, lod),
         "temple_field" => super::pagan::temple_field(params, lod),
+        "kofun" => super::kofun::kofun(params, lod),
         _ => None,
     }
 }
