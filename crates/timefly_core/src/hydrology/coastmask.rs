@@ -104,13 +104,18 @@ fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
 }
 
 /// The land function `land` at a point, in `year_ce`: no more than minus the distance into
-/// made land not yet made there.
+/// made land not yet made there, and no less than the distance into water not yet dug.
 fn unmade(land: f64, lat: f64, lon: f64, year_ce: f64) -> f64 {
     if year_ce >= TODAY_CE {
         return land;
     }
-    match super::made_land::unmade_m(super::made_land::shipped(), lat, lon, year_ce) {
+    let pieces = super::made_land::shipped();
+    let land = match super::made_land::unmade_m(pieces, lat, lon, year_ce) {
         Some(inside) => land.min(-inside),
+        None => land,
+    };
+    match super::made_land::undug_m(pieces, lat, lon, year_ce) {
+        Some(inside) => land.max(inside),
         None => land,
     }
 }
@@ -649,7 +654,8 @@ mod harbour_tests {
     }
 
     /// Dubai's islands are sea before they were built ([`super::super::made_land`]): the Palm
-    /// Jumeirah (2006), the Palm Jebel Ali and The World (2008), Bluewaters Island (2018).
+    /// Jumeirah (2006), the Palm Jebel Ali and The World (2008), the Deira Islands (2015),
+    /// Bluewaters Island (2018).
     #[test]
     fn dubais_islands_are_sea_before_they_were_built() {
         let water = |lat: f64, lon: f64, year: f64| {
@@ -661,6 +667,7 @@ mod harbour_tests {
             ("the Palm Jebel Ali", 24.9922, 54.9978, 2008.0),
             ("an island of The World", 25.2111, 55.1350, 2008.0),
             ("Bluewaters Island", 25.0806, 55.1222, 2018.0),
+            ("a Deira Island", 25.3300, 55.3150, 2015.0),
         ] {
             for year in [1929.0, 1991.0, built - 1.0] {
                 assert!(water(lat, lon, year), "{island} in {year}");
@@ -670,6 +677,30 @@ mod harbour_tests {
         // The beach behind them stays land: Jumeirah at Umm Suqeim, Jebel Ali.
         assert!(!water(25.150, 55.205, 1929.0));
         assert!(!water(24.975, 55.060, 1929.0));
+        // Deira behind the Deira Islands, across the channel.
+        assert!(!water(25.2800, 55.3200, 1929.0));
+    }
+
+    /// Dubai Creek's dug reaches are ground before they were dug ([`super::super::made_land`]'s
+    /// dug pieces): the Business Bay reach (2007) and the Water Canal on to the sea (2016).
+    #[test]
+    fn dubais_dug_creek_is_ground_before_it_was_dug() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (reach, lat, lon, dug) in [
+            ("the Water Canal", 25.1930, 55.2413, 2016.0),
+            ("Business Bay", 25.1835, 55.2751, 2007.0),
+        ] {
+            assert!(water(lat, lon, TODAY_CE), "{reach} today");
+            for year in [1929.0, 1991.0, dug - 1.0] {
+                assert!(!water(lat, lon, year), "{reach} in {year}");
+            }
+        }
+        // Business Bay was water before the Water Canal was dug on from it; the creek at
+        // Ras Al Khor was always water.
+        assert!(water(25.1835, 55.2751, 2010.0));
+        assert!(water(25.2050, 55.3400, 1929.0));
     }
 
     /// Boston's filled land is water before it was filled ([`super::super::made_land`]): the

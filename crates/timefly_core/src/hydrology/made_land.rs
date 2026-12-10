@@ -22,8 +22,14 @@
 //! its year a polder is the survey's water and floods to sea level over its ground 3 to 5 m below
 //! it. Urk, an island until 1939, is cut out of the Noordoostpolder.
 //!
+//! Water dug out of the land the other way round (`"dug": true`, 2026-12-10): before its year
+//! a dug piece is ground, the survey's land function at least the distance into it
+//! ([`undug_m`]). Dubai's Water Canal (2016) and the Business Bay reach of the Creek (2007)
+//! are dug pieces.
+//!
 //! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
-//! harbour fill, `packaging/trace_polders.py` for the polders).
+//! harbour fill, `packaging/trace_polders.py` for the polders, `packaging/trace_canals.py` for
+//! dug water).
 
 use std::sync::OnceLock;
 
@@ -40,9 +46,13 @@ const METRES_PER_DEG: f64 = 111_195.0;
 pub struct Piece {
     pub id: String,
     pub name: String,
-    /// The year (CE) the fill reached the outline's seaward edge; water before it.
+    /// The year (CE) the fill reached the outline's seaward edge; water before it. For a dug
+    /// piece, the year the cut was flooded; ground before it.
     pub made_ce: i32,
     pub source: String,
+    /// Water dug out of the land (a canal, a basin) rather than land filled out of the water.
+    #[serde(default)]
+    pub dug: bool,
     /// The outline, `[lat, lon]` degrees, not closed (the last point joins the first).
     pub ring: Vec<[f64; 2]>,
     /// `[west, south, east, north]` degrees, from the ring.
@@ -133,9 +143,19 @@ pub fn shipped() -> &'static [Piece] {
 /// How far (m) `(lat, lon)` lies inside made land not yet made in `year_ce` (the most over
 /// every such piece holding it), or `None` where none holds it.
 pub fn unmade_m(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64) -> Option<f64> {
+    pending(pieces, lat, lon, year_ce, false)
+}
+
+/// How far (m) `(lat, lon)` lies inside dug water not yet dug in `year_ce` (the most over
+/// every such piece holding it), or `None` where none holds it.
+pub fn undug_m(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64) -> Option<f64> {
+    pending(pieces, lat, lon, year_ce, true)
+}
+
+fn pending(pieces: &[Piece], lat: f64, lon: f64, year_ce: f64, dug: bool) -> Option<f64> {
     pieces
         .iter()
-        .filter(|p| f64::from(p.made_ce) > year_ce)
+        .filter(|p| p.dug == dug && f64::from(p.made_ce) > year_ce)
         .filter_map(|p| p.inside_m(lat, lon))
         .reduce(f64::max)
 }
@@ -163,6 +183,24 @@ mod tests {
         assert!(unmade_m(&p, lat, -73.992, 1850.0).is_none());
         assert_eq!(unmade_m(&p, lat, lon, 1900.0), None);
         assert_eq!(unmade_m(&p, 40.02, lon, 1700.0), None);
+    }
+
+    #[test]
+    fn dug_water_is_ground_before_its_year_and_counts_apart_from_fill() {
+        let dug = SQUARE.replace(
+            r#""source": "s",
+         "ring": [[40.0, -74.0], [40.0, -73.99]"#,
+            r#""source": "s", "dug": true,
+         "ring": [[40.0, -74.0], [40.0, -73.99]"#,
+        );
+        let p = parse(&dug).unwrap();
+        assert!(p[0].dug && !p[1].dug);
+        let (lat, lon) = (40.005, -73.992);
+        assert!(undug_m(&p, lat, lon, 1700.0).is_some());
+        assert_eq!(undug_m(&p, lat, lon, 1800.0), None);
+        // The dug piece is no fill: only B (filled 1900) counts as unmade.
+        assert_eq!(unmade_m(&p, lat, lon, 1700.0), None);
+        assert!(unmade_m(&p, lat, -73.998, 1700.0).is_some());
     }
 
     #[test]
