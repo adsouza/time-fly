@@ -140,6 +140,39 @@
           "sources": ["https://en.wikipedia.org/wiki/Roosevelt_Island (a narrow island in the East River, about 2 mi / 3.2 km long and at most 800 ft / 240 m wide; Blackwell's Island until 1921, Welfare Island until 1973)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the island's shore, simplified to 2 m", "Builder's estimates (to cite): the island drawn as level grass 5 m above the water behind sheer sea walls, without its buildings"]
         }
       ]
+    },
+    {
+      "id": "kai-tak-runway",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Kai Tak's runway",
+      "category": "park",
+      "anchor": [22.31216, 114.20753],
+      "yaw_deg": 141.28,
+      "footprint": {
+        "rect": [2827.0, 480.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1998,
+          "state": "altered",
+          "model": "footprint_blocks",
+          "params": {
+            "site": "kai-tak-runway",
+            "sink_m": 1.5
+          },
+          "caption": "the old runway, from 1998",
+          "top_m": 5.0,
+          "sources": ["https://en.wikipedia.org/wiki/Kai_Tak_Airport (the runway built out into Kowloon Bay 1956-1958 and lengthened in 1974; the airport closed on 6 July 1998; the Kai Tak Development, the cruise terminal of 2013 and the Runway Park on the strip since)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0: the runway's made land as data/hydrology/made_land.json draws it (kai-tak-runway)", "Builder's estimates (to cite): the strip drawn as level grass 5 m above the water behind sheer sea walls, without its buildings; while the airport ran (the 1991 stop) the strip is the airport's own runway grading"]
+        }
+      ]
     }
   ]
 }

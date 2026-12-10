@@ -25,11 +25,13 @@ fn the_shipped_strips_parse_as_generic_entries_on_the_water() {
 }
 
 #[test]
-fn the_dikes_stand_from_their_closing_and_roosevelt_island_always() {
+fn each_strip_stands_from_its_year() {
     let at = |id: &str, year: i32| standing_at(entry(id), YearsBp::of_year(year)).is_some();
     assert!(!at("afsluitdijk", 1929) && at("afsluitdijk", 1932) && at("afsluitdijk", 1991));
     assert!(!at("houtribdijk", 1929) && at("houtribdijk", 1991));
     assert!(at("roosevelt-island", 1526) && at("roosevelt-island", 2026));
+    // Kai Tak's runway once the airport closed; while it ran, the airport graded its strip.
+    assert!(!at("kai-tak-runway", 1991) && at("kai-tak-runway", 2026));
 }
 
 #[test]

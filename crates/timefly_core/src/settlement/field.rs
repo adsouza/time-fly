@@ -68,6 +68,9 @@ pub struct SettlementField {
     /// Every site's clearing: its buildings' bounds in its own frame, widened by
     /// [`CLEARING_MARGIN_M`], and the buckets each covers.
     clearings: Vec<OrientedRect>,
+    /// How many of [`Self::clearings`], from the first, the terrain paint clears too: a
+    /// skyline district's clearing keeps trees off but is paved instead ([`Self::paved`]).
+    painted: Vec<bool>,
     clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
     /// The region's built works, reserved like footprints.
     works: Option<std::sync::Arc<crate::works::Works>>,
@@ -165,11 +168,20 @@ impl SettlementField {
             if let Some(bounds) = bounds
                 && let Some(centre) = to_region(bounds.centre)
             {
-                f.add_clearing(OrientedRect {
+                let rect = OrientedRect {
                     centre: [centre.0, centre.1],
                     yaw: bounds.yaw + turn,
                     ..bounds
-                });
+                };
+                // A skyline district's ground is paved street and roof to its edges, not a
+                // village's grass: the paint lays its streets near the camera and the land
+                // use's roofscape beyond, where its towers are too small to see (Manhattan's
+                // drew as an olive slab, renders 2026-12-10).
+                let skyline = matches!(site.origin, super::SiteOrigin::Skyline(_));
+                if skyline {
+                    f.paved.push((rect, super::skyline::street_code()));
+                }
+                f.add_clearing(rect, !skyline);
             }
             for p in &layout.fields {
                 if p.lane_m == 0. {
@@ -265,12 +277,13 @@ impl SettlementField {
         self.cover([x - r, z - r], [x + r, z + r], id);
     }
 
-    fn add_clearing(&mut self, r: OrientedRect) {
+    fn add_clearing(&mut self, r: OrientedRect, painted: bool) {
         // Its buckets reach as far as a tree's crown clearance beyond it.
         let reach = r.half[0].hypot(r.half[1]) + CROWN_CLEARANCE_M;
         let [x, z] = r.centre;
         let id = self.clearings.len() as u32;
         self.clearings.push(r);
+        self.painted.push(painted);
         let (i0, j0) = bucket(x - reach, z - reach);
         let (i1, j1) = bucket(x + reach, z + reach);
         for j in j0..=j1 {
@@ -370,6 +383,16 @@ impl SettlementField {
     /// terrain paints without fields or forest.
     pub fn clearings(&self) -> &[OrientedRect] {
         &self.clearings
+    }
+
+    /// The clearings the terrain paint clears of fields, canopy and roofscape: all but the
+    /// skyline districts', which it paves ([`Self::paved`]).
+    pub fn painted_clearings(&self) -> impl Iterator<Item = &OrientedRect> {
+        self.clearings
+            .iter()
+            .zip(&self.painted)
+            .filter(|(_, p)| **p)
+            .map(|(r, _)| r)
     }
 }
 

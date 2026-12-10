@@ -35,7 +35,9 @@ use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use crate::region::frame::EARTH_RADIUS_M;
 
 /// The shipped floors' bytes.
-pub const COURSE_FLOORS: &[u8] = include_bytes!("../../../../data/hydrology/course_floors.bin");
+pub fn course_floors_bytes() -> &'static [u8] {
+    crate::packed::packed_bytes!("hydrology/course_floors.bin")
+}
 
 const MAGIC: &[u8; 8] = b"TFFLOOR1";
 const HEADER_BYTES: usize = 24;
@@ -161,7 +163,7 @@ impl CourseFloors {
 pub fn shipped_course_floors() -> &'static CourseFloors {
     static FLOORS: OnceLock<CourseFloors> = OnceLock::new();
     FLOORS.get_or_init(|| {
-        CourseFloors::parse(COURSE_FLOORS).expect("the shipped course floors decode")
+        CourseFloors::parse(course_floors_bytes()).expect("the shipped course floors decode")
     })
 }
 
@@ -247,7 +249,7 @@ mod tests {
             "the course table changed: re-bake with `timefly --bake-ridged-steps`"
         );
         assert_eq!(CourseFloors::parse(&f.to_bytes()).as_ref(), Ok(f));
-        assert!(COURSE_FLOORS.len() <= 320 * 1024);
+        assert!(course_floors_bytes().len() <= 320 * 1024);
     }
 
     #[test]

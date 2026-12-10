@@ -64,6 +64,8 @@ fn main() -> AppExit {
         fn set_favicon(svg: &str);
     }
     let engine_paint = finish_engine_startup();
+    // The data tables download while the session and the GPU check start.
+    let tables = timefly::tables::start_loading();
     wasm_bindgen_futures::spawn_local(async move {
         let _ = wasm_bindgen_futures::JsFuture::from(engine_paint).await;
         advance_startup("diagnostics session", "Starting the game session…");
@@ -80,6 +82,12 @@ fn main() -> AppExit {
                 advance_startup("WebGPU adapter check", "Checking graphics support…");
                 let gpu = timefly::gpu::probe_browser().await;
                 if gpu.can_start() {
+                    advance_startup("data tables", "Loading the world’s data…");
+                    if let Err(error) = tables.await {
+                        stop_startup();
+                        timefly::tables::stop_without_tables(session, &error);
+                        return;
+                    }
                     advance_startup("renderer startup", "Starting the renderer…");
                     let _ = wasm_bindgen_futures::JsFuture::from(wait_for_startup_paint()).await;
                     let exit = timefly::app(&session)

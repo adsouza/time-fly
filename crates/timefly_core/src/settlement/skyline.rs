@@ -103,8 +103,13 @@ pub struct Cell {
 pub struct Skyline {
     pub id: String,
     pub name: String,
-    /// The age from which it stands (it stands at every younger age).
+    /// The age from which it stands (it stands at every younger age, to [`Self::until`]).
     pub from: YearsBp,
+    /// The age at which it gives way to the next era's heights (none for today's).
+    pub until: Option<YearsBp>,
+    /// Whether it is an earlier era of another plan (`eras` in `skylines.json`): the same
+    /// streets and lots with the heights of its year, so its open ground is the plan's own.
+    pub era: bool,
     origin: FrameBasis,
     yaw: (f64, f64),
     avenues_u_m: Vec<f64>,
@@ -148,7 +153,7 @@ pub struct Block {
 impl Skyline {
     /// Whether it stands at `age`.
     pub fn standing(&self, age: YearsBp) -> bool {
-        age.0 <= self.from.0
+        age.0 <= self.from.0 && self.until.is_none_or(|u| age.0 > u.0)
     }
 
     /// The plan's point `(u, v)` (m) as a direction.
@@ -460,6 +465,43 @@ fn b64(text: &str) -> Option<Vec<u8>> {
 /// Parses a plan (an entry of `skylines.json`) and its baked heights.
 pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skyline, SkylineError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
+    let mut s = parsed(plan, baked, &id)?;
+    s.districts = s.lot_districts();
+    Ok(s)
+}
+
+/// Plan `plan`'s era `era` (an entry of its `eras`) with that era's baked heights: the plan's
+/// streets, lots and seeds, standing from the era's `from_year` until its `until_year`.
+pub fn era_from_json(
+    plan: &serde_json::Value,
+    era: &serde_json::Value,
+    baked: &str,
+) -> Result<Skyline, SkylineError> {
+    let id = plan["id"].as_str().unwrap_or("?");
+    let year = era["year"].as_i64().unwrap_or(0);
+    let era_id = format!("{id}-{year}");
+    let bad = |what: &str| SkylineError(format!("{era_id}: {what}"));
+    let year_of = |key: &str| {
+        era[key]
+            .as_i64()
+            .map(|y| YearsBp::of_year(y as i32))
+            .ok_or_else(|| bad(key))
+    };
+    let mut s = parsed(plan, baked, &era_id)?;
+    s.from = year_of("from_year")?;
+    s.until = Some(year_of("until_year")?);
+    if s.until.is_some_and(|u| u.0 >= s.from.0) {
+        return Err(bad("until_year not after from_year"));
+    }
+    s.era = true;
+    s.districts = s.lot_districts();
+    Ok(s)
+}
+
+/// Plan `plan` with the heights baked under `baked_id`, its seeds from the plan's own id and
+/// no districts yet.
+fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyline, SkylineError> {
+    let id = plan["id"].as_str().unwrap_or("?").to_string();
     let bad = |what: &str| SkylineError(format!("{id}: {what}"));
     let num = |v: &serde_json::Value, what: &str| v.as_f64().ok_or_else(|| bad(what));
     let pair = |v: &serde_json::Value, what: &str| -> Result<[f64; 2], SkylineError> {
@@ -467,7 +509,7 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
     };
     let baked: serde_json::Value =
         serde_json::from_str(baked).map_err(|e| bad(&format!("heights: {e}")))?;
-    if baked["id"].as_str() != Some(id.as_str()) {
+    if baked["id"].as_str() != Some(baked_id) {
         return Err(bad("heights of another plan"));
     }
     let [lat, lon] = pair(&plan["origin"], "origin")?;
@@ -515,9 +557,11 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
         })
         .transpose()?
         .unwrap_or_default();
-    let mut s = Skyline {
+    Ok(Skyline {
         name: plan["name"].as_str().unwrap_or(&id).to_string(),
         from,
+        until: None,
+        era: false,
         origin: RegionFrame {
             center: geo_to_render(latlon_to_geo(lat, lon)),
         }
@@ -567,34 +611,39 @@ pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skylin
         salt: id
             .bytes()
             .fold(SEED, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193)),
-        id,
-    };
-    // Every district any lot-bearing cell's centre falls in, then those that hold a lot.
-    let mut ds: Vec<[i32; 2]> = Vec::new();
-    for j in 0..s.rows {
-        for i in 0..s.columns {
-            if f32::from(s.cells[j * s.columns + i][0]) / 250.0 < MIN_COVER {
-                continue;
-            }
-            let u = s.grid_origin_m[0] + (i as f64 + 0.5) * s.cell_m;
-            let v = s.grid_origin_m[1] + (j as f64 + 0.5) * s.cell_m;
-            let d = s.district_of(u, v);
-            for dj in -1..=1 {
-                for di in -1..=1 {
-                    ds.push([d[0] + di, d[1] + dj]);
+        id: baked_id.to_string(),
+    })
+}
+
+impl Skyline {
+    /// Every district any lot-bearing cell's centre falls in that holds a lot.
+    fn lot_districts(&self) -> Vec<[i32; 2]> {
+        let s = self;
+        let mut ds: Vec<[i32; 2]> = Vec::new();
+        for j in 0..s.rows {
+            for i in 0..s.columns {
+                if f32::from(s.cells[j * s.columns + i][0]) / 250.0 < MIN_COVER {
+                    continue;
+                }
+                let u = s.grid_origin_m[0] + (i as f64 + 0.5) * s.cell_m;
+                let v = s.grid_origin_m[1] + (j as f64 + 0.5) * s.cell_m;
+                let d = s.district_of(u, v);
+                for dj in -1..=1 {
+                    for di in -1..=1 {
+                        ds.push([d[0] + di, d[1] + dj]);
+                    }
                 }
             }
         }
+        ds.sort_unstable();
+        ds.dedup();
+        ds.retain(|&ij| {
+            s.blocks(ij)
+                .iter()
+                .any(|b| !s.block_buildings(b).is_empty())
+        });
+        ds
     }
-    ds.sort_unstable();
-    ds.dedup();
-    ds.retain(|&ij| {
-        s.blocks(ij)
-            .iter()
-            .any(|b| !s.block_buildings(b).is_empty())
-    });
-    s.districts = ds;
-    Ok(s)
 }
 
 /// The compiled-in skylines, parsed once.
@@ -606,6 +655,12 @@ pub fn shipped() -> &'static [Skyline] {
                 .expect("the shipped skyline plans");
         let baked = |id: &str| match id {
             "manhattan" => include_str!("../../../../data/culture/skylines/manhattan.json"),
+            "manhattan-1929" => {
+                include_str!("../../../../data/culture/skylines/manhattan-1929.json")
+            }
+            "manhattan-1991" => {
+                include_str!("../../../../data/culture/skylines/manhattan-1991.json")
+            }
             "san-francisco" => {
                 include_str!("../../../../data/culture/skylines/san-francisco.json")
             }
@@ -618,9 +673,15 @@ pub fn shipped() -> &'static [Skyline] {
             .as_array()
             .expect("skylines")
             .iter()
-            .map(|p| {
-                skyline_from_json(p, baked(p["id"].as_str().expect("an id")))
-                    .expect("a shipped skyline")
+            .flat_map(|p| {
+                let id = p["id"].as_str().expect("an id");
+                let now = skyline_from_json(p, baked(id)).expect("a shipped skyline");
+                let eras = p["eras"].as_array().into_iter().flatten().map(move |e| {
+                    let year = e["year"].as_i64().expect("an era's year");
+                    era_from_json(p, e, baked(&format!("{id}-{year}")))
+                        .expect("a shipped skyline era")
+                });
+                std::iter::once(now).chain(eras)
             })
             .collect()
     })
@@ -642,7 +703,7 @@ const OPEN_REACH_M: f64 = 200_000.0;
 /// Central Park have a weird brown zigzag on it? It should just be all green").
 pub fn open_ground(basis: &FrameBasis, age: YearsBp) -> Vec<OrientedRect> {
     let mut out = Vec::new();
-    for s in shipped() {
+    for s in shipped().iter().filter(|s| !s.era) {
         for (&[[u0, u1], [v0, v1]], from) in s.open.iter().zip(&s.open_from) {
             if age.0 > from.0 {
                 continue;
@@ -707,6 +768,17 @@ pub fn sites_in(kits: &Kits, basis: &FrameBasis, tile: TileRect, age: YearsBp) -
 /// paint's roofscape of the land use's built share never shows between districts or beside
 /// the open ground (the brown wedges along Central Park, Tony 2026-12-09).
 pub const CLEARED_REACH_M: f64 = 60.0;
+
+/// The paint's street code for a skyline district's ground
+/// ([`super::fabric::Surface::code`]): asphalt streets and avenues, the avenues about 30 m
+/// across.
+pub fn street_code() -> u32 {
+    use super::fabric::Surface;
+    Surface::code(Surface::Macadam, Surface::Macadam, AVENUE_PAINT_M)
+}
+
+/// The main streets' width (m) the paint draws along a skyline district's edges.
+const AVENUE_PAINT_M: f64 = 30.0;
 
 /// District `d`'s cleared ground in its site's own tangent frame (as [`layout`]): its
 /// buildings' extent in the plan's frame grown by [`CLEARED_REACH_M`] but kept to the district,
@@ -1003,7 +1075,10 @@ mod tests {
         assert!(claims(at(40.7813, -73.9665), now), "the Great Lawn");
         assert!(!claims(at(40.6782, -73.9442), now), "Brooklyn");
         assert!(!claims(at(40.7178, -74.0431), now), "Jersey City");
-        assert!(!claims(at(40.7549, -73.9840), YearsBp::of_year(1991)));
+        // Its earlier eras' towers keep the lattice off too; before 1900 none stands.
+        assert!(claims(at(40.7549, -73.9840), YearsBp::of_year(1991)));
+        assert!(claims(at(40.7124, -74.0083), YearsBp::of_year(1929)));
+        assert!(!claims(at(40.7549, -73.9840), YearsBp::of_year(1857)));
     }
 
     #[test]
@@ -1023,7 +1098,48 @@ mod tests {
             assert!(matches!(site.origin, SiteOrigin::Skyline(_)));
             assert_eq!(site.style, Style::Metro);
         }
-        assert!(sites_in(&kits, &basis, tile, YearsBp::of_year(1991)).is_empty());
+        // In 1991 the districts are that era's; in 1776 there are none.
+        let then = sites_in(&kits, &basis, tile, YearsBp::of_year(1991));
+        assert!(!then.is_empty());
+        for site in &then {
+            let SiteOrigin::Skyline(d) = site.origin else {
+                panic!("a lattice site");
+            };
+            assert_eq!(shipped()[usize::from(d.plan)].id, "manhattan-1991");
+        }
+        assert!(sites_in(&kits, &basis, tile, YearsBp::of_year(1776)).is_empty());
+    }
+
+    #[test]
+    fn manhattans_towers_stand_by_the_year_they_were_built() {
+        // One Manhattan at each stop from 1929 on, none before.
+        for (year, id) in [
+            (1929, Some("manhattan-1929")),
+            (1991, Some("manhattan-1991")),
+            (2026, Some("manhattan")),
+            (1776, None),
+        ] {
+            let standing: Vec<&str> = shipped()
+                .iter()
+                .filter(|s| s.name == "Manhattan" && s.standing(YearsBp::of_year(year)))
+                .map(|s| s.id.as_str())
+                .collect();
+            assert_eq!(standing, id.into_iter().collect::<Vec<_>>(), "{year}");
+        }
+        let (then, between, now) = (plan("manhattan-1929"), plan("manhattan-1991"), manhattan());
+        // The Woolworth Building (1913, 241 m) stands in 1929; Midtown has no tower over
+        // 245 m before the Chrysler and Empire State Buildings (1930, 1931).
+        assert!(tallest_in(then, 40.7124, -74.0083, 200.0) > 150.0);
+        assert!(tallest_in(then, 40.7484, -73.9857, 2_000.0) <= 245.0);
+        // The Empire State Building by 1991; Billionaires' Row only today.
+        assert!(tallest_in(between, 40.7484, -73.9857, 200.0) > 300.0);
+        assert!(tallest_in(between, 40.7658, -73.9790, 300.0) < 300.0);
+        assert!(tallest_in(now, 40.7658, -73.9790, 300.0) > 300.0);
+        // The same streets and lots in every era: an era only changes heights.
+        assert_eq!(
+            then.blocks(then.districts()[0]),
+            now.blocks(then.districts()[0])
+        );
     }
 
     fn plan(id: &str) -> &'static Skyline {
