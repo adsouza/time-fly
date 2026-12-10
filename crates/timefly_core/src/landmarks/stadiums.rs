@@ -210,6 +210,7 @@ pub fn entry(r: &Row) -> Entry {
         footprint: Footprint {
             rect: r.rect,
             clear_m: None,
+            spots_m: None,
         },
         ground: Ground {
             kind: GroundKind::Pad,

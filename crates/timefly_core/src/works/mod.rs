@@ -200,9 +200,9 @@ impl Works {
     }
 
     /// Whether a rectangle (region-local `centre`, unit `axis` of its first side, `half` sizes)
-    /// overlaps a landmark's footprint widened by [`LANDMARK_MARGIN_M`]: a building larger than
-    /// a landmark can straddle it with no corner on it (a city block over the Empire State
-    /// Building's lot).
+    /// overlaps a landmark's footprint widened by [`LANDMARK_MARGIN_M`] (or, for a footprint of
+    /// cleared spots, one of its spots): a building larger than a landmark can straddle it with
+    /// no corner on it (a city block over the Empire State Building's lot).
     pub fn overlaps_landmark(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
         let r = half.length();
         let (i0, j0) = bucket(centre - r);
@@ -218,10 +218,15 @@ impl Works {
         ids.sort_unstable();
         ids.dedup();
         ids.iter().any(|&k| match &self.works[k as usize] {
-            Work::Landmark(l) => rects_overlap(
-                (centre, axis, half),
-                (l.centre, l.axis, l.half + DVec2::splat(LANDMARK_MARGIN_M)),
-            ),
+            Work::Landmark(l) => {
+                rects_overlap(
+                    (centre, axis, half),
+                    (l.centre, l.axis, l.half + DVec2::splat(LANDMARK_MARGIN_M)),
+                ) && l
+                    .keep_off(LANDMARK_MARGIN_M)
+                    .into_iter()
+                    .any(|sq| rects_overlap((centre, axis, half), sq))
+            }
             Work::Strip(_) | Work::Wall(_) | Work::Open(_) => false,
         })
     }

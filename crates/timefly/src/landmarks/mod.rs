@@ -39,6 +39,7 @@ pub mod mesoamerica;
 pub mod moai;
 pub mod models;
 pub mod mughal;
+pub mod pagan;
 pub mod park;
 pub mod parts;
 pub mod shells;
@@ -57,6 +58,7 @@ use std::sync::{Arc, Weak};
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use serde_json::{Map, Value};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
@@ -100,9 +102,10 @@ struct Shown {
     size_m: f64,
     /// The base height (m), seated on the drawn ground.
     base_m: f64,
-    /// The drawn ground's height above the base at the footprint's two ends, for a landmark on
-    /// fixed ground.
-    ends: Option<[f32; 2]>,
+    /// The params the shell adds to the stage's for a landmark on fixed ground: the drawn
+    /// ground's height above the base at its footprint's two ends, and the ground grid where
+    /// the stage asks for one ([`injected`]).
+    extra: Map<String, Value>,
     drawn: Option<(Lod, Entity)>,
     /// The colliders of its full model, in model space.
     colliders: Arc<Vec<models::Collider>>,
@@ -221,15 +224,68 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
     }
 }
 
-fn model_of(p: &Placed, lod: Lod, ends: Option<[f32; 2]>) -> Option<Model> {
-    match ends {
-        Some([a, b]) => {
-            let mut params = p.stage.params.clone();
-            params.insert("approach_end_m".into(), serde_json::json!([a, b]));
-            models::build(&p.stage.model, &params, lod)
-        }
-        None => models::build(&p.stage.model, &p.stage.params, lod),
+fn model_of(p: &Placed, lod: Lod, extra: &Map<String, Value>) -> Option<Model> {
+    if extra.is_empty() {
+        return models::build(&p.stage.model, &p.stage.params, lod);
     }
+    let mut params = p.stage.params.clone();
+    params.extend(extra.iter().map(|(k, v)| (k.clone(), v.clone())));
+    models::build(&p.stage.model, &params, lod)
+}
+
+/// The finest lattice (m) a stage's `ground_step_m` may ask for.
+const MIN_GROUND_STEP_M: f64 = 10.0;
+
+/// The params the shell adds for a landmark on fixed ground seated at `base_m`: its street ends
+/// (`approach_end_m`, [`seat`]) and, where the stage gives a `ground_step_m`, the drawn ground
+/// over its whole footprint as `ground_grid_m`: `{origin_m, step_m, cols, rows, heights_m}`,
+/// the heights above the base (less [`EMBED_M`]) on a lattice from the footprint's `(-x, -z)`
+/// corner (`origin_m`, model space), row by row along `z`. A field of monuments (Bagan's
+/// temples) seats each on its own ground.
+pub fn injected(
+    grid: &RegionGrid,
+    settings: &LodSettings,
+    p: &Placed,
+    base_m: f64,
+    ends: Option<[f32; 2]>,
+) -> Map<String, Value> {
+    let mut out = Map::new();
+    let Some([a, b]) = ends else {
+        return out;
+    };
+    out.insert("approach_end_m".into(), serde_json::json!([a, b]));
+    let Some(step) = p
+        .stage
+        .params
+        .get("ground_step_m")
+        .and_then(Value::as_f64)
+        .map(|s| s.max(MIN_GROUND_STEP_M))
+    else {
+        return out;
+    };
+    let (cols, rows) = (
+        (2.0 * p.half.x / step).ceil() as usize + 1,
+        (2.0 * p.half.y / step).ceil() as usize + 1,
+    );
+    let mut heights = Vec::with_capacity(cols * rows);
+    for j in 0..rows {
+        for i in 0..cols {
+            let q = p.point(-p.half.x + i as f64 * step, -p.half.y + j as f64 * step);
+            let ground = f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0));
+            heights.push(((ground - base_m - EMBED_M) * 100.0).round() / 100.0);
+        }
+    }
+    out.insert(
+        "ground_grid_m".into(),
+        serde_json::json!({
+            "origin_m": [-p.half.x, -p.half.y],
+            "step_m": step,
+            "cols": cols,
+            "rows": rows,
+            "heights_m": heights,
+        }),
+    );
+    out
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -253,14 +309,15 @@ fn sync(
             s.grid = Arc::downgrade(&v.grid);
             for placed in landmarks::for_region(&v.grid.spec) {
                 let (base_m, ends) = seat(&v.grid, &v.settings, &placed);
-                let Some(full) = model_of(&placed, Lod::Full, ends) else {
+                let extra = injected(&v.grid, &v.settings, &placed, base_m, ends);
+                let Some(full) = model_of(&placed, Lod::Full, &extra) else {
                     warn!(id = %placed.entry.id, model = %placed.stage.model, "no generator for this landmark's model");
                     continue;
                 };
                 s.shown.push(Shown {
                     size_m: 2.0 * placed.half.max_element(),
                     base_m,
-                    ends,
+                    extra,
                     colliders: Arc::new(full.colliders),
                     placed,
                     drawn: None,
@@ -283,7 +340,7 @@ fn sync(
             }
             if let Some(lod) = want {
                 let parts = s.meshes.entry((i, lod)).or_insert_with(|| {
-                    model_of(p, lod, shown.ends)
+                    model_of(p, lod, &shown.extra)
                         .map(|m| m.meshes())
                         .unwrap_or_default()
                         .into_iter()
@@ -378,7 +435,7 @@ mod tests {
             .into_iter()
             .find(|p| p.entry.id == "giza-khufu")
             .unwrap();
-        let m = model_of(&khufu, Lod::Full, None).unwrap();
+        let m = model_of(&khufu, Lod::Full, &Map::new()).unwrap();
         let boxes = obstacles(&khufu, 60.0, &m.colliders);
         let lowest = boxes
             .iter()

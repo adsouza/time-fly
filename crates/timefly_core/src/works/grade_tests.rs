@@ -457,6 +457,49 @@ fn rushmore_keeps_plants_off_its_cleared_middle_only() {
 }
 
 #[test]
+fn bagan_clears_round_each_monument_and_keeps_the_land_between() {
+    // A field of monuments over the plain (Task 25): each temple's spot is cleared of plants
+    // and houses, while the fields and villages between them stay.
+    let main = crate::landmarks::table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "bagan")
+        .expect("Bagan's main cell");
+    let g = grid(2026, main.anchor[0], main.anchor[1]);
+    let works = Works::for_region(&g.spec);
+    let bagan = works
+        .landmarks()
+        .find(|l| l.entry.id == "bagan")
+        .expect("Bagan stands at present");
+    let spots = bagan.entry.footprint.spots_m.as_ref().unwrap();
+    let [a, c, r] = spots[0];
+    let on = bagan.point(a, c);
+    assert!(works.reserved(on.x, on.y));
+    // Between the monuments, inside the footprint: the land's own.
+    let open = (0..40)
+        .flat_map(|i| (0..40).map(move |j| (i, j)))
+        .map(|(i, j)| {
+            (
+                -bagan.half.x + (f64::from(i) + 0.5) * bagan.half.x / 20.0,
+                -bagan.half.y + (f64::from(j) + 0.5) * bagan.half.y / 20.0,
+            )
+        })
+        .find(|&(x, z)| {
+            spots
+                .iter()
+                .all(|&[sa, sc, sr]| DVec2::new(x - sa, z - sc).length() > sr + 60.0)
+        })
+        .expect("open ground among the monuments");
+    let p = bagan.point(open.0, open.1);
+    assert!(!works.reserved(p.x, p.y));
+    // A house may stand there, but not on a monument.
+    let house = DVec2::splat(4.0);
+    assert!(!works.overlaps_landmark(p, bagan.axis, house));
+    assert!(works.overlaps_landmark(on, bagan.axis, house));
+    assert!(r > 0.0);
+}
+
+#[test]
 fn a_knob_beside_water_narrows_rather_than_going() {
     // Machu Picchu's ridge above the Urubamba (2026-12-10 renders): a knob whose inner half
     // reaches drawn water keeps its summit, narrowed until its inner half is dry.

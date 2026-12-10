@@ -79,6 +79,13 @@ pub struct Footprint {
     /// footprint (Mount Rushmore's granite among its pines) keeps the land's own cover round it.
     #[serde(default)]
     pub clear_m: Option<[f64; 2]>,
+    /// Cleared spots `[along, across, radius]` (m, from the footprint's centre on its axes) in
+    /// place of a cleared rectangle: a field of monuments scattered over the land (Bagan's
+    /// temples) clears the ground round each and keeps the land's own cover, fields and houses
+    /// between them. Set, only the spots are cleared; `clear_m` still bounds the houses'
+    /// clearing round the footprint.
+    #[serde(default)]
+    pub spots_m: Option<Vec<[f64; 3]>>,
 }
 
 impl Footprint {
@@ -283,6 +290,14 @@ impl Table {
                 && !(cl > 0.0 && cw > 0.0 && cl <= l && cw <= w)
             {
                 return bad("cleared ground must be positive and within the footprint");
+            }
+            if let Some(spots) = &e.footprint.spots_m
+                && (spots.is_empty()
+                    || spots
+                        .iter()
+                        .any(|&[a, c, r]| !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0)))
+            {
+                return bad("cleared spots must have a radius and lie within the footprint");
             }
             if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
                 return bad("shoulder must be finite and not negative");
