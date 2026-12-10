@@ -43,6 +43,10 @@ const SITES: &[(&str, &str)] = &[
         "roosevelt-island",
         include_str!("../../../../data/landmarks/sites/roosevelt-island.json"),
     ),
+    (
+        "kai-tak-runway",
+        include_str!("../../../../data/landmarks/sites/kai-tak-runway.json"),
+    ),
 ];
 
 /// Buildings smaller than this (m²) are left out of the far tier.
