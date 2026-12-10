@@ -24,7 +24,9 @@ use super::parts::{block, face, slab, wire};
 use crate::geometry::Builder;
 
 /// The arch's, deck's and approach spans' paint: the bridge's grey.
-const BRIDGE_GREY: [u8; 3] = [128, 132, 134];
+pub(super) const BRIDGE_GREY: [u8; 3] = [128, 132, 134];
+/// "Hell Gate Red", the Hell Gate Bridge's paint from its 1990s repainting.
+const HELL_GATE_RED: [u8; 3] = [124, 44, 40];
 /// The pylons', piers' and abutments' Moruya granite.
 const GRANITE: [u8; 3] = [186, 177, 160];
 /// The shadow inside a pylon's opening seen from far off.
@@ -96,6 +98,8 @@ impl Lane {
 /// One arch bridge's dimensions (m, from the arch's centre) and its stage.
 #[derive(Clone, Debug)]
 struct Arch {
+    /// The steel's paint.
+    paint: [u8; 3],
     /// Half the span between the bearing pins.
     half: f32,
     /// The pins' height above the base.
@@ -175,6 +179,11 @@ impl Arch {
             }
         };
         let a = Arch {
+            paint: match text(params, "paint") {
+                None | Some("grey") => BRIDGE_GREY,
+                Some("hell_gate_red") => HELL_GATE_RED,
+                _ => return None,
+            },
             half: num(params, "span_m")? / 2.0,
             bearing,
             bottom_crown,
@@ -367,7 +376,7 @@ fn chord_piece(b: &mut Builder, p0: Vec2, p1: Vec2, z: f32, size: Vec2) {
 /// `road`, on the `-z` and `+z` sides). For a bridge being built: `arch_built` (the share of
 /// each half-arch built out), `deck` (false while the deck is not hung), `approaches`
 /// (`decks`, or `piers` before the spans are laid) and `pylons_built` (the share of the
-/// pylons' height over the road).
+/// pylons' height over the road). `paint` is `grey` (the default) or `hell_gate_red`.
 pub fn arch_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let a = Arch::from_params(params)?;
     let mut m = Model::default();
@@ -381,7 +390,7 @@ pub fn arch_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 fn arch(m: &mut Model, a: &Arch, lod: Lod) {
     let s = a.shift;
     let xs = a.panel_xs();
-    let paint = m.part(BRIDGE_GREY);
+    let paint = m.part(a.paint);
     let (web_r, brace_r) = match lod {
         Lod::Full => (0.45, 0.35),
         Lod::Mid => (0.6, 0.5),
@@ -495,7 +504,7 @@ fn arch(m: &mut Model, a: &Arch, lod: Lod) {
             .map(|w| w[1]);
         let (inner, _) = a.pylon_faces();
         let base_top = a.road - a.deck_depth;
-        let cables = m.part(BRIDGE_GREY);
+        let cables = m.part(a.paint);
         for dir in [-1.0f32, 1.0] {
             let end = dir * a.half;
             for &z in &a.trusses {
@@ -728,7 +737,7 @@ fn decks(m: &mut Model, a: &Arch, lod: Lod) {
     let road = |x: f32| a.road_at(x - s);
     for (from, to, depth) in deck_runs(a) {
         let xs: Vec<f32> = samples(from, to, SEGMENT_M).iter().map(|x| x + s).collect();
-        ribbon(m.part(BRIDGE_GREY), &xs, 0.0, hw, road, |x| road(x) - depth);
+        ribbon(m.part(a.paint), &xs, 0.0, hw, road, |x| road(x) - depth);
         // The road's surface: the roadway between the trusses, and the outer lanes.
         let inner = a.trusses[1].max(-a.trusses[0]) - a.chord.x / 2.0;
         let strip = |b: &mut Builder, z0: f32, z1: f32, lift: f32| {

@@ -884,6 +884,305 @@
       ]
     },
     {
+      "id": "williamsburg-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Williamsburg Bridge",
+      "category": "bridge",
+      "anchor": [40.71364, -73.97164],
+      "yaw_deg": 111.9,
+      "footprint": {
+        "rect": [2227.0, 44.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "grey",
+            "main_span_m": 488.0,
+            "side_spans_m": [182.0, 182.0],
+            "approaches_m": [687.0, 687.0],
+            "tower_height_m": 101.0,
+            "tower_m": [12.0, 42.0],
+            "leg_m": 6.0,
+            "struts_m": [62.0, 80.0, 97.0],
+            "clearance_m": 41.0,
+            "deck_width_m": 36.0,
+            "truss_m": 12.0,
+            "cable_sag_m": 47.0,
+            "anchorage_m": [60.0, 44.0, 33.0],
+            "cables_m": [-16.5, -14.0, 14.0, 16.5]
+          },
+          "caption": "opened 1903",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Williamsburg_Bridge (main span 1,600 ft / 490 m; total length with approaches 7,308 ft / 2,227 m; steel towers about 333 ft / 101 m above mean high water; deck 118 ft / 36 m wide; clearance 135 ft / 41 m; four main cables; begun 1896, opened 19 December 1903)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the mapped roadways' axis (bearing 111.9 degrees) and the main span's centre over the East River",
+            "Builder's estimates (to cite): side spans 182 m (the trussed spans to the anchorages), the approaches split evenly to make up the 2,227 m, the towers' legs, struts and footprint, the cables' sag (47 m) and spacing, the anchorages' size and the stiffening trusses' 12 m depth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manhattan-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Manhattan Bridge",
+      "category": "bridge",
+      "anchor": [40.706964, -73.990462],
+      "yaw_deg": 157.2,
+      "footprint": {
+        "rect": [2089.0, 56.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "grey",
+            "main_span_m": 451.0,
+            "side_spans_m": [221.0, 221.0],
+            "approaches_m": [598.0, 598.0],
+            "tower_height_m": 102.0,
+            "tower_m": [10.0, 40.0],
+            "leg_m": 5.0,
+            "struts_m": [62.0, 82.0, 98.0],
+            "clearance_m": 41.0,
+            "deck_width_m": 37.0,
+            "truss_m": 7.6,
+            "cable_sag_m": 44.0,
+            "anchorage_m": [72.0, 55.0, 41.0],
+            "cables_m": [-16.0, -5.5, 5.5, 16.0]
+          },
+          "caption": "opened 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Manhattan_Bridge (main span 1,480 ft / 451 m; side spans 725 ft / 221 m; total length 6,855 ft / 2,089 m; steel towers 336 ft / 102 m above mean high water; deck 120 ft / 37 m wide; clearance 135 ft / 41 m; four main cables; anchorages 237 by 182 ft, 135 ft tall; stiffening trusses 24-26 ft deep; begun 1901, opened 31 December 1909)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the towers' midpoint and the roadways' axis (bearing 157.2 degrees)",
+            "Builder's estimates (to cite): the approaches split evenly to make up the 2,089 m, the towers' legs, struts and footprint, the cables' sag (44 m) and spacing across the deck"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "queensboro-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Queensboro Bridge",
+      "category": "bridge",
+      "anchor": [40.755478, -73.952451],
+      "yaw_deg": 123.9,
+      "footprint": {
+        "rect": [2270.0, 30.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "cantilever_bridge",
+          "params": {
+            "paint": "grey",
+            "spans_m": [143.0, 360.0, 190.0, 300.0, 140.0],
+            "approaches_m": [310.0, 820.0],
+            "bottom_m": 40.0,
+            "upper_deck_m": 8.0,
+            "peak_m": 76.0,
+            "low_m": 54.0,
+            "finial_m": 96.0,
+            "trusses_z": [-9.15, 9.15],
+            "deck_width_m": 27.0,
+            "pier_m": [20.0, 30.0],
+            "anchorage_m": 30.0,
+            "panel_m": 20.0
+          },
+          "caption": "opened 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Queensboro_Bridge (steel spans 469.5, 1,182, 630, 984 and 459 ft / 143, 360, 190, 300 and 140 m from the Manhattan anchorage over Roosevelt Island to the Queens one; total 7,449 ft / 2,270 m; approach viaducts 1,052 ft / 321 m in Manhattan and 2,588 ft / 789 m in Queens; trusses 45-118 ft / 14-36 m deep from bottom chord to top chord, their centres 60 ft / 18 m apart; towers 185 ft / 56 m above the lower chords; clearance 130 ft / 40 m; two decks, the lower 86 ft / 26 m wide; begun 1901, opened 30 March 1909)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the Manhattan pier's position and the roadways' axis (bearing 123.9 degrees), and the mapped roadways' ends 453 m before and 1,810 m past that pier",
+            "Builder's estimates (to cite): the upper deck 8 m over the lower, the piers' and anchorages' sizes, the panel length and the tower posts; the towers' long-gone pinnacles are not drawn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "triborough-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Triborough Bridge",
+      "category": "bridge",
+      "anchor": [40.77922, -73.92623],
+      "yaw_deg": 149.8,
+      "footprint": {
+        "rect": [1648.0, 40.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "grey",
+            "main_span_m": 421.0,
+            "side_spans_m": [213.5, 213.5],
+            "approaches_m": [300.0, 500.0],
+            "tower_height_m": 96.0,
+            "tower_m": [9.0, 34.0],
+            "leg_m": 4.5,
+            "struts_m": [62.0, 78.0, 91.0],
+            "clearance_m": 44.0,
+            "deck_width_m": 30.0,
+            "truss_m": 6.7,
+            "cable_sag_m": 40.0,
+            "anchorage_m": [40.0, 40.0, 30.0],
+            "cables_m": [-13.5, 13.5]
+          },
+          "caption": "opened 1936",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Triboro_Bridge (the suspension span over Hell Gate: main span 1,380 ft / 421 m, side spans 700 ft / 213 m to the anchorages, 2,780 ft / 847 m in all; towers 315 ft / 96 m above mean high water; clearance 143 ft / 44 m; deck 98 ft / 30 m wide, eight lanes; begun 1929, opened 11 July 1936; renamed the Robert F. Kennedy Bridge in 2008)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the suspension span's centre and axis (bearing 149.8 degrees, Wards Island to Astoria) and the mapped bridge roadway, which runs about 230 m past the Wards Island anchorage and 500 m past the Astoria one",
+            "Builder's estimates (to cite): the towers' legs, struts and footprint, the cables' sag (40 m), the anchorages' size and the stiffening trusses' depth"
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "suspension_bridge",
+          "params": {
+            "style": "steel",
+            "paint": "grey",
+            "main_span_m": 421.0,
+            "side_spans_m": [213.5, 213.5],
+            "approaches_m": [300.0, 500.0],
+            "tower_height_m": 96.0,
+            "tower_m": [9.0, 34.0],
+            "leg_m": 4.5,
+            "struts_m": [62.0, 78.0, 91.0],
+            "clearance_m": 44.0,
+            "deck_width_m": 30.0,
+            "truss_m": 6.7,
+            "cable_sag_m": 40.0,
+            "anchorage_m": [40.0, 40.0, 30.0],
+            "cables_m": [-13.5, 13.5]
+          },
+          "caption": "opened 1936, the Robert F. Kennedy Bridge since 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Triboro_Bridge (the suspension span over Hell Gate: main span 1,380 ft / 421 m, side spans 700 ft / 213 m to the anchorages, 2,780 ft / 847 m in all; towers 315 ft / 96 m above mean high water; clearance 143 ft / 44 m; deck 98 ft / 30 m wide, eight lanes; begun 1929, opened 11 July 1936; renamed the Robert F. Kennedy Bridge in 2008)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the suspension span's centre and axis (bearing 149.8 degrees, Wards Island to Astoria) and the mapped bridge roadway, which runs about 230 m past the Wards Island anchorage and 500 m past the Astoria one",
+            "Builder's estimates (to cite): the towers' legs, struts and footprint, the cables' sag (40 m), the anchorages' size and the stiffening trusses' depth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hell-gate-bridge",
+      "rank": 6,
+      "group": "new-york",
+      "name": "Hell Gate Bridge",
+      "category": "bridge",
+      "anchor": [40.782884, -73.921901],
+      "yaw_deg": 146.0,
+      "footprint": {
+        "rect": [900.0, 40.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 298.0,
+            "arch_m": [4.0, 76.0, 93.0, 43.0],
+            "trusses_z": [-9.15, 9.15],
+            "panels": 22,
+            "chord_m": [2.0, 2.5],
+            "deck_width_m": 30.0,
+            "road_m": 45.0,
+            "deck_depth_m": 3.5,
+            "pylon_x_m": 166.0,
+            "pylon_m": [24.0, 10.0, 67.0],
+            "pylon_z_m": 15.0,
+            "ends_m": [450.0, 450.0],
+            "approach_spans": [6, 6],
+            "outer_lanes": ["rail", "rail"],
+            "paint": "grey"
+          },
+          "caption": "opened 1917",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell_Gate_Bridge (arch span 1,017 ft / 310 m between the towers' faces; upper chord 305 ft / 93 m above mean high water, the deck peaking at 145 ft / 44 m; clearance 135 ft / 41 m; masonry towers 220 ft / 67 m high; arch deck 60 ft / 18 m between the trusses, 100 ft / 30.5 m overall; built with four tracks; begun 1912, opened 9 March 1917; repainted Hell Gate Red from April 1992 to 1996)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the railway's axis over Hell Gate (bearing 146.0 degrees, Wards Island to Astoria) and the arch's centre mid-way between the towers",
+            "Builder's estimates (to cite): the span between the bearings (298 m), the arch's depth at the crown (17 m) and at the bearings (43 m), the panels, the towers' plan and the 450 m of approach viaduct drawn each side (the real viaducts run on for kilometres)"
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "altered",
+          "model": "arch_bridge",
+          "params": {
+            "span_m": 298.0,
+            "arch_m": [4.0, 76.0, 93.0, 43.0],
+            "trusses_z": [-9.15, 9.15],
+            "panels": 22,
+            "chord_m": [2.0, 2.5],
+            "deck_width_m": 30.0,
+            "road_m": 45.0,
+            "deck_depth_m": 3.5,
+            "pylon_x_m": 166.0,
+            "pylon_m": [24.0, 10.0, 67.0],
+            "pylon_z_m": 15.0,
+            "ends_m": [450.0, 450.0],
+            "approach_spans": [6, 6],
+            "outer_lanes": ["rail", "rail"],
+            "paint": "hell_gate_red"
+          },
+          "caption": "opened 1917, Hell Gate Red since 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hell_Gate_Bridge (arch span 1,017 ft / 310 m between the towers' faces; upper chord 305 ft / 93 m above mean high water, the deck peaking at 145 ft / 44 m; clearance 135 ft / 41 m; masonry towers 220 ft / 67 m high; arch deck 60 ft / 18 m between the trusses, 100 ft / 30.5 m overall; built with four tracks; begun 1912, opened 9 March 1917; repainted Hell Gate Red from April 1992 to 1996)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps, surveyed 2026-12-10: the railway's axis over Hell Gate (bearing 146.0 degrees, Wards Island to Astoria) and the arch's centre mid-way between the towers",
+            "Builder's estimates (to cite): the span between the bearings (298 m), the arch's depth at the crown (17 m) and at the bearings (43 m), the panels, the towers' plan and the 450 m of approach viaduct drawn each side (the real viaducts run on for kilometres)"
+          ]
+        }
+      ]
+    },
+    {
       "id": "golden-gate-bridge",
       "rank": 8,
       "group": "golden-gate",

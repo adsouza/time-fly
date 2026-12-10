@@ -168,6 +168,7 @@ impl Bridge {
             None | Some("tan") if style == Style::Masonry => STEEL,
             Some("tan") => STEEL,
             Some("international_orange") => INTERNATIONAL_ORANGE,
+            Some("grey") => super::arches::BRIDGE_GREY,
             _ => return None,
         };
         let [tl, tw] = pair(params, "tower_m")?;
@@ -436,7 +437,7 @@ pub(super) fn ribbon(
 /// height]`, `cables_m` (positions across), `stay_reach_m`, `stays_per_side` and
 /// `suspender_step_m`. `style` is `masonry` (the default) or `steel`; a steel bridge takes
 /// `leg_m` (each leg's width across) and `struts_m` (the portal struts' heights) in place of
-/// `arch_m`, `paint` (`international_orange` or `tan`) and optionally `viaduct_piers_m` (where
+/// `arch_m`, `paint` (`international_orange`, `tan` or `grey`) and optionally `viaduct_piers_m` (where
 /// the approach viaducts' piers stand, metres from mid-span; evenly spaced without it).
 pub fn suspension_bridge(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let br = Bridge::from_params(params)?;
