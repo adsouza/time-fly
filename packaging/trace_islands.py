@@ -25,7 +25,11 @@ from shapely.geometry import LineString, Point, box
 from shapely.ops import split
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
 import trace_made_land as made
+from timefly_bake.log import configure, traced
 
 REACH_M = made.REACH_M
 SIMPLIFY_M = 40.0
@@ -55,6 +59,7 @@ ISLANDS = [
 ]
 
 
+@traced
 def trace(harbours_path, piece):
     pid, name, made_ce, note, harbour, bbox, beach, inland = piece
     lon0, lat0 = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
@@ -80,9 +85,11 @@ def trace(harbours_path, piece):
     return {"id": pid, "name": name, "made_ce": made_ce, "source": source, "ring": ring}
 
 
+@traced
 def main(harbours_path, out_path):
     made.update(out_path, [trace(harbours_path, p) for p in ISLANDS])
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:3])

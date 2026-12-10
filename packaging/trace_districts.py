@@ -31,7 +31,11 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
 import trace_made_land as made
+from timefly_bake.log import configure, traced
 
 REACH_M = made.REACH_M
 SIMPLIFY_M = 25.0
@@ -156,6 +160,7 @@ AREAS = [
 ]
 
 
+@traced
 def trace(area, harbours_path):
     bbox = area["bbox"]
     lon0, lat0 = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
@@ -238,9 +243,11 @@ def trace(area, harbours_path):
     return out
 
 
+@traced
 def main(harbours_path, out_path):
     made.update(out_path, [p for area in AREAS for p in trace(area, harbours_path)])
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:3])
