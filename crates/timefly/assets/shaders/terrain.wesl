@@ -97,7 +97,8 @@ struct TerrainLook {
     // bound_dune_tilt; w: 0.
     sun: vec4<f32>,
     // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
-    // it fades out over (m: their crossfade band). z: the era has forests.
+    // it fades out over (m: their crossfade band). z: the era has forests. w: the city
+    // roofscape takes the present-day palette (METRO_ROOF_GRAVEL).
     plants: vec4<f32>,
     dune_waves: array<vec4<f32>, 12>,
 }
@@ -182,6 +183,15 @@ const ROOF_TILE: vec3<f32> = vec3<f32>(0.30, 0.13, 0.08);
 const ROOF_SLATE: vec3<f32> = vec3<f32>(0.17, 0.17, 0.19);
 const ROOF_BROWN: vec3<f32> = vec3<f32>(0.23, 0.17, 0.11);
 const STREET: vec3<f32> = vec3<f32>(0.31, 0.29, 0.25);
+// A present-day city's roofscape (`look.plants.w`, where the region's towns build in the metro
+// style from 1970): flat roofs of gravel, membrane and tar, and the asphalt between them, the
+// tones of the metro kit's block tops (`settlement.wesl` `city_roofs`: its dark grey roofs and
+// CITY_YARD), so the far paint and the block boxes beside it read as one city from the air.
+const METRO_ROOF_GRAVEL: vec3<f32> = vec3<f32>(0.120, 0.090, 0.065);
+const METRO_ROOF_LIGHT: vec3<f32> = vec3<f32>(0.155, 0.119, 0.077);
+const METRO_ROOF_TAR: vec3<f32> = vec3<f32>(0.077, 0.067, 0.056);
+const METRO_STREET: vec3<f32> = vec3<f32>(0.143, 0.124, 0.098);
+const METRO_YARD: vec3<f32> = vec3<f32>(0.066, 0.071, 0.026);
 // How far a street's colour shows over the roofs at full width.
 const TOWN_STREET_STRENGTH: f32 = 0.75;
 // The yards and gardens behind the houses, down the middle of a block.
@@ -808,13 +818,20 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     if weight <= 0.0 {
         return vec4<f32>(0.0);
     }
+    // The era's palette: historic roofs, or a present-day city's (METRO_ROOF_GRAVEL above).
+    let metro = look.plants.w;
+    let roof_tile = mix(ROOF_TILE, METRO_ROOF_LIGHT, metro);
+    let roof_slate = mix(ROOF_SLATE, METRO_ROOF_TAR, metro);
+    let roof_brown = mix(ROOF_BROWN, METRO_ROOF_GRAVEL, metro);
+    let street_tone = mix(STREET, METRO_STREET, metro);
+    let yard_tone = mix(YARD, METRO_YARD, metro);
     // Quarters differ a little in tone, so the mass of roofs isn't one flat sheet from afar.
     let quarter = 1.0 + 0.14 * brush(xz, 900.0, 0x70a7u);
-    let mean_roof = 0.4 * ROOF_TILE + 0.3 * ROOF_SLATE + 0.3 * ROOF_BROWN;
+    let mean_roof = 0.4 * roof_tile + 0.3 * roof_slate + 0.3 * roof_brown;
     let street_share = TOWN_STREET_M * (TOWN_BLOCK_M.x + TOWN_BLOCK_M.y)
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
     let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
-    let mean = mix(mix(mean_roof, YARD, yard_share), STREET, street_share) * quarter;
+    let mean = mix(mix(mean_roof, yard_tone, yard_share), street_tone, street_share) * quarter;
     let warp = 140.0 * vec2<f32>(brush(xz, 1100.0, 0x70a2u), brush(xz, 1100.0, 0x70a3u))
         + 35.0 * vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu));
     let p = xz + warp;
@@ -832,7 +849,7 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     ) * TOWN_STREET_STRENGTH;
     let blocks_seen = octave_weight(footprint, TOWN_BLOCK_M.y);
     if blocks_seen <= 0.0 {
-        return vec4<f32>(mix(mean, STREET, main), weight);
+        return vec4<f32>(mix(mean, street_tone, main), weight);
     }
     let angle = (unit_hash(district, 0x70a4u) - 0.5) * 1.2;
     let axis = vec2<f32>(cos(angle), sin(angle));
@@ -854,17 +871,17 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     // blocks read apart before their houses do.
     let bh = unit_hash(block, 0x70a9u);
     let block_roof = mix(
-        select(select(ROOF_BROWN, ROOF_SLATE, bh < 0.7), ROOF_TILE, bh < 0.4),
+        select(select(roof_brown, roof_slate, bh < 0.7), roof_tile, bh < 0.4),
         mean_roof,
         0.45,
     ) * (0.88 + 0.22 * unit_hash(block, 0x70aau)) * quarter;
     let garden = select(0.0, 1.0, unit_hash(block, 0x70a8u) < 0.7);
-    var block_mean = mix(mix(block_roof, mean_roof * quarter, 0.35), YARD * quarter, yard_share * garden);
+    var block_mean = mix(mix(block_roof, mean_roof * quarter, 0.35), yard_tone * quarter, yard_share * garden);
     // Two rows of houses back to back along the block's long sides.
     let back = select(0, 1, f.y > 0.5 * TOWN_BLOCK_M.y);
     let house = vec2<i32>(i32(floor(f.x / TOWN_HOUSE_M)), back);
     let h = unit_hash(block * 64 + house, 0x70a5u);
-    var roof = select(select(ROOF_BROWN, ROOF_SLATE, h < 0.75), ROOF_TILE, h < 0.5);
+    var roof = select(select(roof_brown, roof_slate, h < 0.75), roof_tile, h < 0.5);
     roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * unit_hash(block * 64 + house, 0x70a6u)) * quarter;
     // Each row's ridge runs along the middle of its houses; the roof's two slopes catch the
     // light differently, which reads before the ridge line does.
@@ -875,11 +892,11 @@ fn town_at(xz: vec2<f32>, built: f32, footprint: f32) -> vec4<f32> {
     block_mean *= mix(1.0, slope_side, octave_weight(footprint, 0.25 * TOWN_BLOCK_M.y));
     roof *= slope_side;
     let yard = aa_line(abs(f.y - 0.5 * TOWN_BLOCK_M.y), TOWN_YARD_M, footprint) * garden;
-    roof = mix(roof, YARD * quarter, yard);
+    roof = mix(roof, yard_tone * quarter, yard);
     let houses_seen = octave_weight(footprint, TOWN_HOUSE_M);
     var colour = mix(block_mean, roof, houses_seen);
     colour = mix(mean, colour, blocks_seen);
-    colour = mix(colour, STREET, max(street * blocks_seen, main));
+    colour = mix(colour, street_tone, max(street * blocks_seen, main));
     return vec4<f32>(colour, weight);
 }
 

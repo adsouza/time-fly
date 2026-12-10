@@ -194,7 +194,8 @@ pub struct TerrainLook {
     pub sun: Vec4,
     /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out
     /// over ([`canopy_floor_range`](crate::plants::tiles::canopy_floor_range): the shrubs' range
-    /// and crossfade band in this build's tier, ruling R5-6); `z`: the era has forests.
+    /// and crossfade band in this build's tier, ruling R5-6); `z`: the era has forests; `w`: the
+    /// city roofscape takes the present-day palette ([`super::metro_roofscape`]).
     pub plants: Vec4,
     /// Longitude and latitude rates and centre phase, two waves per wind belt.
     pub dune_waves: [Vec4; 12],
