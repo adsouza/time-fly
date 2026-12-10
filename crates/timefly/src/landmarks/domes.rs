@@ -1,5 +1,6 @@
 //! Domed buildings raised from their surveyed parts (landmark plan Task 27): Hagia Sophia, its
-//! minarets and the sultans' tombs beside it (`surveyed_parts`).
+//! minarets and the sultans' tombs beside it, and St Paul's Cathedral, Wren's and the Gothic
+//! cathedral before the Great Fire (`surveyed_parts`).
 //!
 //! OpenStreetMap draws the great domed buildings as stacked parts, each an outline between two
 //! heights with a roof shape: the walls and the drum as prisms, the domes and half-domes as
@@ -10,9 +11,10 @@
 //! the footprint's graded ground.
 //!
 //! The site's parts live in their own file under `data/landmarks/sites/`, named by `site`:
-//! `parts`, each `{ outline_m, base_m, top_m, roof: flat|dome|cone, roof_m, finish, from,
+//! `parts`, each `{ outline_m, base_m, top_m, roof: flat|dome|cone|gable, roof_m, finish, from,
 //! until }`, where a dome or cone takes `roof_m` of the part's height over the outline's mean
-//! radius, always in lead. `finish` names the walls' stuff: `walls` (its colour by date in
+//! radius, and a gable `roof_m` over a four-cornered outline, its ridge along the longer sides,
+//! always in lead. `finish` names the walls' stuff: `walls` (its colour by date in
 //! `walls`, the plaster as each restoration left it), `lead`, `stone`, `brick` or `gilt`.
 
 use bevy::prelude::*;
@@ -20,13 +22,19 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 
 use super::models::{Lod, Model, num, text};
-use super::parts::{lathe, prism};
+use super::parts::{face, lathe, prism};
 
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "hagia-sophia",
-    include_str!("../../../../data/landmarks/sites/hagia-sophia.json"),
-)];
+const SITES: &[(&str, &str)] = &[
+    (
+        "hagia-sophia",
+        include_str!("../../../../data/landmarks/sites/hagia-sophia.json"),
+    ),
+    (
+        "st-pauls",
+        include_str!("../../../../data/landmarks/sites/st-pauls.json"),
+    ),
+];
 
 /// The domes' lead, the minarets' stone, the red brick, and the finials' gilt.
 pub const LEAD: [u8; 3] = [122, 130, 134];
@@ -46,6 +54,7 @@ enum Roof {
     Flat,
     Dome,
     Cone,
+    Gable,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -102,6 +111,7 @@ impl Site {
                     && p.top_m > p.base_m
                     && (0.0..=p.top_m - p.base_m).contains(&p.roof_m)
                     && (p.roof == Roof::Flat || p.roof_m > 0.0)
+                    && (p.roof != Roof::Gable || p.outline_m.len() == 4)
             });
         ok.then_some(s)
     }
@@ -158,6 +168,7 @@ fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
         Roof::Cone => {
             lathe(m.part(LEAD), c, &[(r, eaves), (0.0, p.top_m)], sides, 0.0);
         }
+        Roof::Gable => gable(m, &outline, eaves, p.top_m, colour),
     }
     let [x0, z0, x1, z1] = outline.iter().fold(
         [f32::MAX, f32::MAX, f32::MIN, f32::MIN],
@@ -166,6 +177,46 @@ fn part(m: &mut Model, p: &Part, colour: [u8; 3], lod: Lod) {
     m.collide(
         Vec3::new((x0 + x1) / 2.0, (p.base_m + p.top_m) / 2.0, (z0 + z1) / 2.0),
         Vec3::new(x1 - x0, p.top_m - p.base_m, z1 - z0),
+    );
+}
+
+/// A gabled roof over a four-cornered outline from `eaves` to its ridge at `top`, the ridge
+/// running along the longer sides between the shorter sides' midpoints, the gable ends in the
+/// walls' `colour`.
+fn gable(m: &mut Model, q: &[Vec2], eaves: f32, top: f32, colour: [u8; 3]) {
+    let [a, b, c, d] = if q[0].distance(q[1]) >= q[1].distance(q[2]) {
+        [q[0], q[1], q[2], q[3]]
+    } else {
+        [q[1], q[2], q[3], q[0]]
+    };
+    let mid = (a + b + c + d) / 4.0;
+    let (r1, r2) = ((d + a) / 2.0, (b + c) / 2.0);
+    let at = |p: Vec2, y: f32| Vec3::new(p.x, y, p.y);
+    let out = |p: Vec2, up: f32| {
+        let o = (p - mid).normalize_or_zero();
+        Vec3::new(o.x, up, o.y)
+    };
+    let roof = m.part(LEAD);
+    face(
+        roof,
+        &[at(a, eaves), at(b, eaves), at(r2, top), at(r1, top)],
+        out((a + b) / 2.0, 1.0),
+    );
+    face(
+        roof,
+        &[at(c, eaves), at(d, eaves), at(r1, top), at(r2, top)],
+        out((c + d) / 2.0, 1.0),
+    );
+    let ends = m.part(colour);
+    face(
+        ends,
+        &[at(b, eaves), at(c, eaves), at(r2, top)],
+        out(r2, 0.0),
+    );
+    face(
+        ends,
+        &[at(d, eaves), at(a, eaves), at(r1, top)],
+        out(r1, 0.0),
     );
 }
 

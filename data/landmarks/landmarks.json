@@ -28605,6 +28605,139 @@
           ]
         }
       ]
+    },
+    {
+      "id": "st-pauls-cathedral",
+      "rank": 44,
+      "group": "st-pauls-cathedral",
+      "name": "St Paul's Cathedral",
+      "category": "religious",
+      "anchor": [51.513827, -0.098224],
+      "yaw_deg": 83.85,
+      "footprint": {
+        "rect": [195.0, 99.8]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1314,
+          "state": "built",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1314
+          },
+          "caption": "Old St Paul's, its spire 149 m, 1314",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_St_Paul%27s_Cathedral (586 ft / 179 m long, 100 ft / 30 m wide, 290 ft / 88 m across the transepts; the 'New Work' completed 1314; spire traditionally 489 ft / 149 m, lost to fire on 4 June 1561 and never rebuilt; Hooke's 1664 tower 204 ft; Inigo Jones's west portico in the 1630s; burnt in the Great Fire of 1666, cleared from 1668)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1561,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1561
+          },
+          "caption": "its spire lost to fire, 1561",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_St_Paul%27s_Cathedral (586 ft / 179 m long, 100 ft / 30 m wide, 290 ft / 88 m across the transepts; the 'New Work' completed 1314; spire traditionally 489 ft / 149 m, lost to fire on 4 June 1561 and never rebuilt; Hooke's 1664 tower 204 ft; Inigo Jones's west portico in the 1630s; burnt in the Great Fire of 1666, cleared from 1668)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1635,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1635
+          },
+          "caption": "Inigo Jones's west portico, 1630s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_St_Paul%27s_Cathedral (586 ft / 179 m long, 100 ft / 30 m wide, 290 ft / 88 m across the transepts; the 'New Work' completed 1314; spire traditionally 489 ft / 149 m, lost to fire on 4 June 1561 and never rebuilt; Hooke's 1664 tower 204 ft; Inigo Jones's west portico in the 1630s; burnt in the Great Fire of 1666, cleared from 1668)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1666,
+          "state": "ruined",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1666
+          },
+          "caption": "burnt in the Great Fire of 1666",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_St_Paul%27s_Cathedral (586 ft / 179 m long, 100 ft / 30 m wide, 290 ft / 88 m across the transepts; the 'New Work' completed 1314; spire traditionally 489 ft / 149 m, lost to fire on 4 June 1561 and never rebuilt; Hooke's 1664 tower 204 ft; Inigo Jones's west portico in the 1630s; burnt in the Great Fire of 1666, cleared from 1668)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1675,
+          "state": "begun",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1675
+          },
+          "caption": "Wren's cathedral rising, 1675–1710",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral (Wren's cathedral begun June 1675, completed 1710; the dome and lantern to 111 m)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts (walls, porticoes, west towers to 68 m, the drum, peristyle, dome, lantern and cross to 111 m)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1708,
+          "state": "built",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1708
+          },
+          "caption": "Wren's cathedral, completed 1710",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral (Wren's cathedral begun June 1675, completed 1710; the dome and lantern to 111 m)",
+            "OpenStreetMap contributors via Overture Maps 2025 (ODbL): the cathedral's 3D parts (walls, porticoes, west towers to 68 m, the drum, peristyle, dome, lantern and cross to 111 m)"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1800
+          },
+          "caption": "blackened by London's coal smoke",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Paul%27s_Cathedral (Wren's cathedral begun June 1675, completed 1710; the dome and lantern to 111 m)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "restored",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1964
+          },
+          "caption": "the stone cleaned, 1963–64",
+          "sources": [
+            "https://historicengland.org.uk/images-books/photos/item/AL0009/003/02 (the west front after cleaning in 1963–4)",
+            "Builder's estimates: Old St Paul's laid out on Wren's axis with its crossing under the dome, its vaults 28 m and aisles 16 m; which of Wren's parts stand from 1675 or 1708; the stone's colours"
+          ]
+        }
+      ]
     }
   ]
 }
