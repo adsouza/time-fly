@@ -4,9 +4,11 @@
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard"]
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
-Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Kai Tak's runway, West
+Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhattan's Hudson and
+East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
-seven islands, Marine Drive and Nariman Point in Mumbai; Tokyo Bay's fill from Edo's to
+seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
+and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -46,7 +48,7 @@ KEEP_M = 120.0
 AIRFIELD_M = 150.0
 # A road that was the shore, widened to cut its box; and the share of today's water a side of it
 # needs, against the wettest side, to count as the old sea.
-ROAD_HALF_M = 12.0
+ROAD_HALF_M = 25.0
 SEA_SHARE = 0.5
 # Parts smaller than this (km^2) left by a cut are dropped.
 MIN_PART_KM2 = 0.05
@@ -130,11 +132,38 @@ SEVEN_ISLANDS = [
     [(72.834, 19.025), (72.836, 19.045), (72.842, 19.050), (72.852, 19.046), (72.848, 19.032), (72.842, 19.025)],
 ]
 
+NEW_YORK = (
+    "Wikipedia, Manhattan's shoreline (the Hudson shore near Greenwich Street and Washington Street "
+    "and the East River near First Avenue in 1776, filled out to Twelfth Avenue and the East River "
+    "bulkheads through the 19th century), Governors Island (its south half filled 1901-1912 from "
+    "the subway's spoil), Ellis Island (3.3 acres grown to 27.5, 1890-1934) and LaGuardia Airport "
+    "(built out into Bowery and Flushing bays, opened 1939); street lines from OpenStreetMap via "
+    f"Overture Maps {made.RELEASE}"
+)
+
+VENICE = (
+    "Wikipedia, Tronchetto (an artificial island built 1957-1961 for the car parks), Venezia "
+    "Marittima (the cruise and passenger port, filled from 1869), Sacca Fisola (built up from "
+    "dredging spoil from the 1960s) and Sant'Elena (filled out round the old monastery island "
+    "from the 1870s into the 1920s); outlines drawn by hand over OpenStreetMap's shore via "
+    f"Overture Maps {made.RELEASE}"
+)
+
+SINGAPORE = (
+    "Wikipedia, Land reclamation in Singapore (the shore along Telok Ayer Street and Beach Road in "
+    "the 1820s; the Telok Ayer Reclamation 1879-1890s out to Robinson Road and Raffles Quay; "
+    "Nicoll Highway and Marina Centre from the 1950s to the 1970s; Marina South and Marina Bay "
+    "from the 1970s to 1992; Marine Parade and East Coast Park from 1966); street lines from "
+    f"OpenStreetMap via Overture Maps {made.RELEASE}"
+)
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
-# name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("polygon",
+# name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("airport", box) for one airport of several, ("polygon",
 # [(lon, lat), ...]) or ("except", box, [old island rings]) for the box's land but the islands, or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
 # [area name or (name, (lon, lat) near it)], [hand-drawn rings]) for neighbourhoods of every
-# level grown out over the water only), and the streets on old land through it.
+# level grown out over the water only), or ("seaward", [road names], box) for the parts of the box
+# the roads cut off that hold today's water, or ("seaward", [road names], box, (lon, lat)) for the
+# part holding that point where the sea beyond is all filled), and the streets on old land through it.
 AREAS = [
     {
         "harbour": "boston",
@@ -195,6 +224,73 @@ AREAS = [
             ("chek-lap-kok-airport", "Hong Kong International Airport, Chek Lap Kok", 1998,
              "The islands of Chek Lap Kok and Lam Chau, levelled into the platform, are drawn as sea before it too.",
              ("district", "赤鱲角 Chek Lap Kok"), []),
+        ],
+    },
+    {
+        "harbour": "new-york",
+        "bbox": (-74.06, 40.68, -73.85, 40.80),
+        "source": NEW_YORK,
+        "pieces": [
+            ("manhattan-washington-street", "The Village's Hudson shore, Washington Street out to West Street", 1870,
+             "Filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Washington Street"], (-74.020, 40.7220, -74.000, 40.7385)), []),
+            ("manhattan-eleventh-avenue", "Chelsea and Hell's Kitchen's Hudson shore, Eleventh Avenue out to Twelfth", 1870,
+             "Filled from the 1830s to the 1890s; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["11th Avenue"], (-74.014, 40.7425, -73.985, 40.7712)), []),
+            ("manhattan-avenue-c", "The East River shore from the East Village to Stuyvesant Cove, Avenue C out", 1870,
+             "The marshes east of Avenue C were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Avenue C"], (-73.985, 40.7220, -73.968, 40.7350)), []),
+            ("manhattan-first-avenue", "The East River shore from Kips Bay to Turtle Bay, First Avenue out", 1870,
+             "Kips Bay, Stuyvesant Cove and Turtle Bay were filled through the 19th century; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["1st Avenue"], (-73.985, 40.7400, -73.962, 40.7593)), []),
+            ("governors-island-south", "Governors Island's south half", 1910,
+             "Filled 1901-1912 with spoil from the subway's tunnels; its old shore drawn by hand south of Fort Jay; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-74.0270, 40.6878), (-74.0135, 40.6898), (-74.0135, 40.6845), (-74.0270, 40.6830)]), []),
+            ("ellis-island", "Ellis Island, grown from 3.3 acres", 1900,
+             "Filled from 1890 to 1934; its first 3.3 acres drawn by hand under the main building; any year between the 1776 and 1929 stops draws the same.",
+             ("except", (-74.0445, 40.6965, -74.0375, 40.7015), [[(-74.0402, 40.6985), (-74.0388, 40.6985), (-74.0388, 40.6996), (-74.0402, 40.6996)]]), []),
+            ("laguardia-airport", "LaGuardia Airport", 1939,
+             "Built out from North Beach into Bowery and Flushing bays, 1937-1939, and lengthened on piers in the 1960s; the hull of its runways and taxiways, which takes in North Beach's old shore too.",
+             ("airport", (-73.895, 40.762, -73.850, 40.790)), []),
+        ],
+    },
+    {
+        "harbour": "venice",
+        "bbox": (12.29, 45.41, 12.38, 45.45),
+        "source": VENICE,
+        "pieces": [
+            ("venezia-marittima", "Venezia Marittima", 1880,
+             "Filled from 1869; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(12.3085, 45.4310), (12.3140, 45.4310), (12.3140, 45.4370), (12.3085, 45.4370)]), []),
+            ("sant-elena", "Sant'Elena, filled out round its old monastery island", 1900,
+             "Filled from the 1870s into the 1920s; any year between the 1776 and 1929 stops draws the same.",
+             ("except", (12.3585, 45.4255, 12.3700, 45.4320), [[(12.3628, 45.4266), (12.3652, 45.4266), (12.3652, 45.4286), (12.3628, 45.4286)]]), []),
+            ("tronchetto", "Tronchetto", 1961, "Any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(12.3000, 45.4385), (12.3115, 45.4385), (12.3115, 45.4460), (12.3000, 45.4460)]), []),
+            ("sacca-fisola", "Sacca Fisola, off the Giudecca", 1965, "Any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(12.3080, 45.4230), (12.3170, 45.4230), (12.3170, 45.4285), (12.3080, 45.4285)]), []),
+        ],
+    },
+    {
+        "harbour": "singapore",
+        "bbox": (103.80, 1.24, 103.92, 1.32),
+        "source": SINGAPORE,
+        "pieces": [
+            ("singapore-telok-ayer", "The Telok Ayer Reclamation, Singapore", 1890,
+             "Telok Ayer Street was the shore; filled out to Robinson Road and Raffles Quay from 1879; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["Telok Ayer Street"], (103.8440, 1.2782, 103.8530, 1.2834), (103.8515, 1.2790)), []),
+            ("singapore-marina-bay", "Marina Bay, beyond Shenton Way and Raffles Quay", 1985,
+             "Filled from the 1970s to 1992 beyond Shenton Way and Raffles Quay; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["Shenton Way", "Raffles Quay"], (103.8460, 1.2730, 103.8555, 1.2818), (103.8530, 1.2760)), []),
+            ("singapore-marina-south", "Marina South, Marina East and Marina Centre", 1985,
+             "Filled from the 1970s to 1992 across the old roads beyond the Singapore River's mouth; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(103.8555, 1.2650), (103.8800, 1.2650), (103.8800, 1.2935), (103.8555, 1.2935)]), []),
+            ("singapore-beach-road", "Nicoll Highway and Marina Centre, beyond Beach Road", 1965,
+             "Beach Road was the shore until the 1930s; filled from the 1950s to the 1970s; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["Beach Road"], (103.8530, 1.2930, 103.8700, 1.3040), (103.8650, 1.2960)), []),
+            ("singapore-marine-parade", "Marine Parade and East Coast Park", 1975,
+             "East Coast Road was the shore; filled from 1966 into the 1980s; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["East Coast Road", "Mountbatten Road"], (103.8850, 1.2900, 103.9200, 1.3110)), []),
         ],
     },
     {
@@ -304,6 +400,11 @@ def trace(area, harbours_path):
         ]
         airfield = unary_union(lines).convex_hull.buffer(AIRFIELD_M)
 
+    def airport(w, s_, e, n):
+        """The hull of the runways and taxiways inside [w, s, e, n] (an area holding more than one)."""
+        inside = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
+        return unary_union([g for g in lines if g.within(inside)]).convex_hull.buffer(AIRFIELD_M)
+
     out = []
     for pid, name, made_ce, note, outline, keep in area["pieces"]:
         if outline[0] == "district":
@@ -315,8 +416,9 @@ def trace(area, harbours_path):
             # Grown out over the water only, never into the old land beside it.
             shape = fill.union(fill.buffer(REACH_M).difference(land)).intersection(reach)
         elif outline[0] == "seaward":
-            # The road cuts its box in two or more; the parts holding water are the old sea.
-            _, names, (w, s_, e, n) = outline
+            # The road cuts its box in two or more; the parts holding water, or the part holding
+            # the given point where today's shore is past the box, are the old sea.
+            _, names, (w, s_, e, n), *at = outline
             clip = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
             cut = unary_union([
                 LineString([metres(*p) for p in coords]).buffer(ROAD_HALF_M)
@@ -324,7 +426,10 @@ def trace(area, harbours_path):
                 if street in names
             ])
             sides = getattr(clip.difference(cut), "geoms", [])
-            share = [q.difference(land).area / q.area for q in sides]
+            share = [
+                float(q.contains(Point(metres(*at[0])))) if at else q.difference(land).area / q.area
+                for q in sides
+            ]
             sea = [q for q, f in zip(sides, share) if f > SEA_SHARE * max(share, default=0.0)]
             assert sea and sum(q.area for q in sea) < 0.9 * clip.area, f"{pid}: its road does not cut its box"
             shape = unary_union(sea).intersection(reach)
@@ -340,7 +445,7 @@ def trace(area, harbours_path):
         elif outline[0] == "polygon":
             shape = Polygon([metres(*p) for p in outline[1]]).intersection(reach)
         else:
-            shape = airfield.intersection(reach)
+            shape = (airport(*outline[1]) if len(outline) > 1 else airfield).intersection(reach)
         if keep:
             old = unary_union([
                 LineString([metres(*p) for p in coords]).buffer(KEEP_M)

@@ -506,7 +506,15 @@ Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Ko
 road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
 Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
 and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
-hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+hand; in New York, Manhattan's Hudson shore beyond Washington Street and Eleventh Avenue and its
+East River shore beyond Avenue C and First Avenue (1870), Ellis Island beyond its first 3.3 acres
+(1900), Governors Island's south half (1910) and LaGuardia (1939, the hull of its runways);
+Venice's Marittima (1880), Sant'Elena round its old monastery (1900), Tronchetto (1961) and Sacca
+Fisola (1965), drawn by hand; Singapore's Telok Ayer Reclamation beyond Telok Ayer Street (1890),
+Marina Bay beyond Shenton Way and Raffles Quay (1985), Marina South, East and Centre (1985, drawn
+by hand), Nicoll Highway beyond Beach Road (1965) and Marine Parade beyond East Coast and
+Mountbatten Roads (1975); beyond Telok Ayer Street, Shenton Way and Beach Road today's shore is
+past the box, so a point names the side of the road that was sea; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
 the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
 filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
 Tokyo Bay's fill in four pieces, one per gap between

@@ -765,6 +765,96 @@ mod harbour_tests {
     }
 
     #[test]
+    fn new_yorks_later_fill_is_water_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the West Side Yard", 40.7520, -74.0055, 1870.0),
+            ("the Javits Center", 40.7577, -74.0026, 1870.0),
+            ("West Street in the Village", 40.7330, -74.0100, 1870.0),
+            ("Avenue D at 10th Street", 40.7260, -73.9755, 1870.0),
+            ("the United Nations", 40.7489, -73.9680, 1870.0),
+            ("Ellis Island's south side", 40.6980, -74.0420, 1900.0),
+            ("Governors Island's south half", 40.6870, -74.0220, 1910.0),
+            ("LaGuardia's terminals", 40.7740, -73.8720, 1939.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Fort Jay", 40.6905, -74.0155),
+            ("Union Square", 40.7359, -73.9906),
+            ("Stuyvesant Town", 40.7316, -73.9780),
+            ("Tudor City", 40.7490, -73.9715),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
+    #[test]
+    fn venices_new_islands_are_lagoon_before_they_were_built() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Venezia Marittima", 45.4340, 12.3110, 1880.0),
+            ("Sant'Elena", 45.4290, 12.3600, 1900.0),
+            ("Tronchetto", 45.4420, 12.3070, 1961.0),
+            ("Sacca Fisola", 45.4265, 12.3130, 1965.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Piazza San Marco", 45.4341, 12.3384),
+            ("the Molino Stucky", 45.4275, 12.3200),
+            ("Sant'Elena's church", 45.4276, 12.3640),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
+    #[test]
+    fn singapores_fill_is_sea_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            (
+                "Raffles Quay, beyond Telok Ayer Street",
+                1.2810,
+                103.8500,
+                1890.0,
+            ),
+            (
+                "Marina Boulevard, beyond Shenton Way",
+                1.2770,
+                103.8520,
+                1985.0,
+            ),
+            ("Marina South", 1.2800, 103.8650, 1985.0),
+            (
+                "Nicoll Highway, beyond Beach Road",
+                1.2980,
+                103.8620,
+                1965.0,
+            ),
+            ("Marine Parade", 1.3010, 103.9050, 1975.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Fort Canning", 1.2950, 103.8460),
+            ("the Raffles Hotel", 1.2949, 103.8545),
+            ("Katong", 1.3080, 103.9000),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
