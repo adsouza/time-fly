@@ -950,6 +950,32 @@ mod harbour_tests {
     }
 
     #[test]
+    fn east_river_park_and_brooklyns_basins_are_water_before_they_were_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("East River Park", 40.7200, -73.9742, 1939.0),
+            (
+                "the Brooklyn Navy Yard over Wallabout Bay",
+                40.7010,
+                -73.9680,
+                1900.0,
+            ),
+            ("the Atlantic Basin's piers", 40.6803, -74.0120, 1850.0),
+            ("the Erie Basin's shore", 40.6720, -74.0130, 1870.0),
+        ] {
+            assert!(water(lat, lon, 1776.0), "{place} in 1776");
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        // The Lower East Side behind the FDR Drive was land by 1929, and Flushing Avenue was the
+        // bay's shore.
+        assert!(!water(40.7160, -73.9790, 1929.0));
+        assert!(!water(40.6965, -73.9700, 1776.0));
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
