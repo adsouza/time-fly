@@ -816,6 +816,30 @@ mod harbour_tests {
     }
 
     #[test]
+    fn singapores_fill_is_sea_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Raffles Quay, beyond Telok Ayer Street", 1.2810, 103.8500, 1890.0),
+            ("Marina Boulevard, beyond Shenton Way", 1.2770, 103.8520, 1985.0),
+            ("Marina South", 1.2800, 103.8650, 1985.0),
+            ("Nicoll Highway, beyond Beach Road", 1.2980, 103.8620, 1965.0),
+            ("Marine Parade", 1.3010, 103.9050, 1975.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Fort Canning", 1.2950, 103.8460),
+            ("the Raffles Hotel", 1.2949, 103.8545),
+            ("Katong", 1.3080, 103.9000),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
