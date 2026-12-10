@@ -839,6 +839,28 @@ mod harbour_tests {
     }
 
     #[test]
+    fn seattles_fill_is_bay_before_it_was_made() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Harbor Island", 47.5800, -122.3530, 1909.0),
+            ("SoDo", 47.5850, -122.3350, 1915.0),
+            ("the waterfront", 47.6083, -122.3436, 1934.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Beacon Hill", 47.5800, -122.3150),
+            ("First Hill", 47.6080, -122.3250),
+            ("West Seattle", 47.5800, -122.3700),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

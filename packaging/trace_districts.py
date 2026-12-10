@@ -9,7 +9,7 @@ East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGu
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
 and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
-Mission Bay, Marina and Treasure Island; Tokyo Bay's fill from Edo's to
+Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -158,6 +158,14 @@ SAN_FRANCISCO = (
     f"OpenStreetMap via Overture Maps {made.RELEASE}"
 )
 
+SEATTLE = (
+    "Wikipedia, Harbor Island (built from Duwamish dredge spoil 1903-1909), SoDo (the tideflats "
+    "south of King Street filled from 1895 into the 1930s, out from the foot of Beacon Hill) and "
+    "Elliott Bay Seawall (Railroad Avenue on trestles beyond Western Avenue, filled behind the "
+    "seawall built 1916-1936); street lines from OpenStreetMap via Overture Maps "
+    f"{made.RELEASE}"
+)
+
 SINGAPORE = (
     "Wikipedia, Land reclamation in Singapore (the shore along Telok Ayer Street and Beach Road in "
     "the 1820s; the Telok Ayer Reclamation 1879-1890s out to Robinson Road and Raffles Quay; "
@@ -297,6 +305,22 @@ AREAS = [
             ("treasure-island", "Treasure Island", 1937,
              "Built on the shoals north of Yerba Buena Island in 1936-1937; any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(-122.3800, 37.8150), (-122.3600, 37.8150), (-122.3600, 37.8330), (-122.3800, 37.8330)]), []),
+        ],
+    },
+    {
+        "harbour": "seattle",
+        "bbox": (-122.38, 47.555, -122.31, 47.62),
+        "source": SEATTLE,
+        "pieces": [
+            ("seattle-harbor-island", "Harbor Island", 1909,
+             "Built from Duwamish dredge spoil in 1903-1909, between the West and East Waterways; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3585, 47.5725), (-122.3462, 47.5700), (-122.3462, 47.5905), (-122.3585, 47.5905)]), []),
+            ("seattle-sodo", "SoDo, the tideflats south of King Street", 1915,
+             "Filled out from the foot of Beacon Hill from 1895 into the 1930s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-122.3460, 47.5700), (-122.3220, 47.5700), (-122.3220, 47.5960), (-122.3460, 47.5960)]), []),
+            ("seattle-waterfront", "The waterfront beyond Western Avenue", 1934,
+             "Railroad Avenue stood on trestles over the bay until it was filled behind the seawall of 1916-1936; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["Western Avenue"], (-122.3500, 47.6030, -122.3360, 47.6120)), []),
         ],
     },
     {
