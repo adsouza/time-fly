@@ -502,7 +502,11 @@ which stays land 120 m either side of Washington Street), Back Bay (1882), South
 by hand), the South Boston Flats now the Seaport (1915), and Logan Airport (1970), dated after
 Nancy S. Seasholes, *Gaining Ground: A History of Landmaking in Boston* (2003); and in Hong Kong,
 Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Kok airport platform
-(1998), the first two drawn by hand; and Tokyo Bay's fill in four pieces, one per gap between
+(1998), the first two drawn by hand, and its older harbour fronts, each everything seaward of a
+road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
+Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
+and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
+hand; and Tokyo Bay's fill in four pieces, one per gap between
 stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
 Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
 Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the

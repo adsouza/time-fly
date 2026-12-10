@@ -43,6 +43,10 @@ SIMPLIFY_M = 25.0
 KEEP_M = 120.0
 # How far (m) an airport's ground reaches past its runways and taxiways.
 AIRFIELD_M = 150.0
+# A road that was the shore, widened to cut its box; and the share of today's water a side of it
+# needs, against the wettest side, to count as the old sea.
+ROAD_HALF_M = 12.0
+SEA_SHARE = 0.5
 # Parts smaller than this (km^2) left by a cut are dropped.
 MIN_PART_KM2 = 0.05
 
@@ -57,7 +61,9 @@ SEASHOLES = (
 HONG_KONG = (
     "Wikipedia, Kai Tak Airport (the runway into Kowloon Bay 1956-1958, lengthened 1974), West "
     "Kowloon Reclamation (1990s, for the Airport Core Programme) and Hong Kong International "
-    "Airport (Chek Lap Kok, opened July 1998); outlines from OpenStreetMap via Overture Maps "
+    "Airport (Chek Lap Kok, opened July 1998); Wikipedia, List of reclamation works in Hong Kong "
+    "and Praya Reclamation Scheme (the old shores along Queen's Road, Hennessy Road, Connaught "
+    "Road, Shanghai Street and Chatham Road South); outlines from OpenStreetMap via Overture Maps "
     f"{made.RELEASE}"
 )
 
@@ -133,6 +139,30 @@ AREAS = [
              "Its old shore drawn by hand west of Ferry Street.",
              ("polygon", [(114.1655, 22.2995), (114.1640, 22.3080), (114.1610, 22.3160), (114.1600, 22.3250),
                           (114.1400, 22.3250), (114.1400, 22.2995)]), []),
+            ("hong-kong-praya", "Victoria's waterfront, Sheung Wan to Wan Chai, filled out to the Praya", 1900,
+             "Queen's Road was the shore in 1841; the land out to Des Voeux Road and then Connaught Road was filled by 1904 (the Praya Reclamation, 1890-1904); any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["皇后大道西 Queen's Road West", "皇后大道中 Queen's Road Central", "金鐘道 Queensway", "皇后大道東 Queen's Road East"], (114.140, 22.270, 114.178, 22.2895)), []),
+            ("hong-kong-praya-east", "The Praya East Reclamation, Wan Chai", 1930,
+             "Filled 1921-1931 from Hennessy Road out to Gloucester Road.",
+             ("seaward", ["軒尼詩道 Hennessy Road"], (114.1695, 22.270, 114.182, 22.2895)), []),
+            ("hong-kong-harbour-front", "Central, Admiralty and Wan Chai's post-war fill", 1965,
+             "Filled from the 1950s to the 1970s (City Hall and Edinburgh Place, the naval dockyard, Wan Chai North) beyond Connaught Road, Harcourt Road and Gloucester Road; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["干諾道中 Connaught Road Central", "夏慤道 Harcourt Road", "告士打道 Gloucester Road"], (114.152, 22.275, 114.185, 22.2895)), []),
+            ("hong-kong-victoria-park", "Victoria Park, Causeway Bay", 1955,
+             "Filled from the old typhoon shelter in the early 1950s; Victoria Park opened in 1957.",
+             ("seaward", ["高士威道 Causeway Road"], (114.1880, 22.276, 114.1915, 22.2890)), []),
+            ("hong-kong-central-reclamation", "The Central Reclamation", 1997,
+             "Filled from 1993 into the 2010s beyond Lung Wo Road (the IFC, Tamar); any year between the 1991 and present stops draws the same.",
+             ("seaward", ["龍和道 Lung Wo Road"], (114.1600, 22.280, 114.1680, 22.2895)), []),
+            ("yau-ma-tei-reclamation", "Yau Ma Tei's waterfront, filled out from Shanghai Street", 1905,
+             "Shanghai Street was the shore; Reclamation Street (1870s) and Ferry Street (1900s) were filled beyond it; any year between the 1776 and 1929 stops draws the same.",
+             ("seaward", ["上海街 Shanghai Street"], (114.145, 22.304, 114.175, 22.322)), []),
+            ("tsim-sha-tsui-east", "Tsim Sha Tsui East", 1975,
+             "Filled in the 1970s beyond Chatham Road South; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["漆咸道南 Chatham Road South"], (114.172, 22.2965, 114.184, 22.306)), []),
+            ("kwun-tong-reclamation", "Kwun Tong's industrial fill", 1965,
+             "Filled from 1954 into the 1970s beyond Kwun Tong Road; any year between the 1929 and 1991 stops draws the same.",
+             ("seaward", ["觀塘道 Kwun Tong Road"], (114.200, 22.312, 114.235, 22.327)), []),
             ("chek-lap-kok-airport", "Hong Kong International Airport, Chek Lap Kok", 1998,
              "The islands of Chek Lap Kok and Lam Chau, levelled into the platform, are drawn as sea before it too.",
              ("district", "赤鱲角 Chek Lap Kok"), []),
@@ -174,7 +204,9 @@ def trace(area, harbours_path):
     land = made.harbour_land(harbours_path, area["harbour"], bbox, metres)
     reach = land.buffer(REACH_M)
     hoods, areas = {}, []
-    for row in made.overture("divisions", "division_area", ["names", "subtype", "class", "geometry"], bbox):
+    key = area["harbour"]
+    rows = made.cached(f"{key}-divisions", lambda: made.overture("divisions", "division_area", ["names", "subtype", "class", "geometry"], bbox))
+    for row in rows:
         if row["class"] != "land" or row["subtype"] not in ("macrohood", "neighborhood", "microhood"):
             continue
         name = (row["names"] or {}).get("primary")
@@ -194,12 +226,13 @@ def trace(area, harbours_path):
         at = Point(metres(*near))
         return min(found, key=lambda g: g.distance(at))
     streets = {s for piece in area["pieces"] for s in piece[5]}
-    roads = made.segments(bbox, streets) if streets else []
+    streets |= {s for piece in area["pieces"] if piece[4][0] == "seaward" for s in piece[4][1]}
+    roads = made.cached(f"{key}-roads-{len(streets)}", lambda: made.segments(bbox, streets)) if streets else []
     airfield = None
     if any(piece[4][0] == "airport" for piece in area["pieces"]):
         lines = [
             local(shapely.from_wkb(row["geometry"]))
-            for row in made.overture("base", "infrastructure", ["subtype", "class", "geometry"], bbox)
+            for row in made.cached(f"{key}-infrastructure", lambda: made.overture("base", "infrastructure", ["subtype", "class", "geometry"], bbox))
             if row["subtype"] == "airport" and row["class"] in ("runway", "taxiway")
         ]
         airfield = unary_union(lines).convex_hull.buffer(AIRFIELD_M)
@@ -214,6 +247,20 @@ def trace(area, harbours_path):
             fill = unary_union([named(n) for n in outline[1]] + [Polygon([metres(*q) for q in r]) for r in outline[2]])
             # Grown out over the water only, never into the old land beside it.
             shape = fill.union(fill.buffer(REACH_M).difference(land)).intersection(reach)
+        elif outline[0] == "seaward":
+            # The road cuts its box in two or more; the parts holding water are the old sea.
+            _, names, (w, s_, e, n) = outline
+            clip = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
+            cut = unary_union([
+                LineString([metres(*p) for p in coords]).buffer(ROAD_HALF_M)
+                for street, coords in roads
+                if street in names
+            ])
+            sides = getattr(clip.difference(cut), "geoms", [])
+            share = [q.difference(land).area / q.area for q in sides]
+            sea = [q for q, f in zip(sides, share) if f > SEA_SHARE * max(share, default=0.0)]
+            assert sea and sum(q.area for q in sea) < 0.9 * clip.area, f"{pid}: its road does not cut its box"
+            shape = unary_union(sea).intersection(reach)
         elif outline[0] == "corridor":
             line = LineString([metres(*p) for p in outline[1]])
             shape = line.buffer(outline[2], cap_style="flat").intersection(reach)

@@ -733,6 +733,38 @@ mod harbour_tests {
     }
 
     #[test]
+    fn hong_kongs_old_harbour_fronts_are_sea_before_their_fill() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Des Voeux Road Central", 22.2830, 114.1560, 1900.0),
+            ("Ferry Street, Yau Ma Tei", 22.3060, 114.1675, 1905.0),
+            ("Lockhart Road, Wan Chai", 22.2795, 114.1750, 1930.0),
+            ("Victoria Park", 22.2825, 114.1890, 1955.0),
+            ("City Hall", 22.2826, 114.1614, 1965.0),
+            ("Kowloon Bay", 22.3195, 114.2083, 1965.0),
+            (
+                "the Science Museum, Tsim Sha Tsui East",
+                22.3010,
+                114.1775,
+                1975.0,
+            ),
+            ("Tamar", 22.2830, 114.1655, 1997.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("St John's Cathedral", 22.2789, 114.1592),
+            ("Hong Kong Park", 22.2775, 114.1615),
+            ("Nathan Road at Jordan", 22.3045, 114.1717),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn tokyo_bays_fill_is_sea_before_each_era_made_it() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
