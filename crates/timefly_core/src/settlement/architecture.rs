@@ -284,6 +284,7 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
 /// Work within the existing water, vegetation and collision budgets.
 pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
     let mut out = layout(site);
+    super::south_asia::mix(site, age, &mut out);
     let Some(t) = tradition(site, age) else {
         return out;
     };

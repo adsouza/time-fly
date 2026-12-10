@@ -42,6 +42,13 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   except that from 1950, where it is timber and thatch (`coverage::MODERN_VILLAGE_ROWS`: Europe,
   North America, Australia, southern Chile, northern Eurasia), they build the modern family's
   houses, and from 1970 the present-day family's suburban houses.
+- **South Asia from 1858** (`settlement::south_asia`): the Indus rows (`india`,
+  `indus-valley`) build with the South Asian brick, tile and iron family from 1858, when Crown
+  rule, the railways, the canals and the Public Works Department spread the clamp kiln's burnt
+  brick, Mangalore tile and corrugated iron. Each house of a village takes its way of building
+  by a share: under the Raj most stay kutcha (mud under a flat roof), about a fifth are brick
+  under a tiled gable, a few limewashed brick, and about one in eight is under corrugated iron;
+  from 1960 most are pucca. A town's courtyard houses are limewashed or mud.
 - **Contact dates** (`contact::native_family`, data `data/culture/contact.json`): a colonial row
   (timber and thatch, Mediterranean stone) from 1500 CE does not apply everywhere at once. The
   table cuts the Americas and Australia into 47 areas, each with the year Europeans settled it
@@ -135,7 +142,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | South Asia | 4000–1000 BCE | Harappan baked and mud brick | family | The Harappan towns and villages; Chalcolithic villages of the Deccan and the Ganga. |
 | South Asia | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | The early historic towns of the Ganga plain, Mauryan and Gupta, rebuilt in baked brick and mud brick. |
 | South Asia | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat or thatched roofs across the north; timber and thatch in the wet south and east. |
-| South Asia | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Mughal and later villages of mud and brick round courtyards; modern towns from 1950. |
+| South Asia | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Mughal and later villages of mud and brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950. |
 | China | before farming | Pre-farming camps | family | Foragers with the world's oldest pottery (Xianrendong). |
 | China | early farming | Chinese rammed earth and timber | family | Peiligang, Cishan and Yangshao villages of round and square half-sunken houses of earth and timber (Liu & Chen 2012). |
 | China | 4000–1000 BCE | Chinese rammed earth and timber | family | Longshan's rammed-earth walls; Erlitou's palaces. |
@@ -310,7 +317,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Indus Valley | 4000–1000 BCE | Harappan baked and mud brick | family | Kot Diji, then the Harappan towns and villages (Kenoyer 1998). |
 | Indus Valley | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | Early historic towns of the valley in baked and mud brick (Taxila's Sirkap). |
 | Indus Valley | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat roofs. |
-| Indus Valley | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick round courtyards; modern towns from 1950. |
+| Indus Valley | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950. |
 | Western Sahel | before farming | Pre-farming camps | family | Foragers and fishers of the green Sahara's lakes. |
 | Western Sahel | early farming | Sub-Saharan thatch round houses | family | Cattle herders' camps of round huts. |
 | Western Sahel | 4000–1000 BCE | Sub-Saharan thatch round houses | family | Dhar Tichitt's stone-walled compounds of round houses. |

@@ -760,6 +760,53 @@ mod tests {
         );
     }
 
+    /// South Asia from 1858 (the owner's Sindh bug shot of 1929): kutcha mud, brick under a
+    /// tiled gable, limewashed brick, and limewash under corrugated iron (the tile greyed).
+    #[test]
+    fn south_asia_builds_brick_tile_and_iron_from_1858() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let id = t
+            .kits
+            .for_family(timefly_core::settlement::south_asia::FAMILY);
+        assert_ne!(id, t.kits.default);
+        let sa = t.family(id);
+        let surfaces = |m| {
+            let m = sa.material(m);
+            (m.wall, m.roof)
+        };
+        assert_eq!(
+            surfaces(MATERIAL_MUD_BRICK),
+            (Surface::MudPlaster, Surface::MudPlaster)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_BAKED_BRICK),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_MONUMENT),
+            (Surface::Whitewash, Surface::Whitewash)
+        );
+        let iron = sa.material(MATERIAL_REED);
+        assert_eq!(
+            (iron.wall, iron.roof),
+            (Surface::Whitewash, Surface::RoofTile)
+        );
+        // The iron reads grey, not the tile's terracotta: the tint multiplies the palette in
+        // linear light, as the shader does (a tint checked on the sRGB bytes drew it brown).
+        let grey = crate::settlement::material::mean_linear(Surface::RoofTile, iron.roof_tint);
+        let srgb = |c: f32| 255.0 * bevy::color::Color::linear_rgb(c, c, c).to_srgba().red;
+        let rgb = [srgb(grey.x), srgb(grey.y), srgb(grey.z)];
+        assert!(rgb.iter().all(|&c| (c - rgb[0]).abs() < 12.0), "{rgb:?}");
+        assert!((80.0..140.0).contains(&rgb[1]), "{rgb:?}");
+        for c in Climate::ALL {
+            let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, c))];
+            assert_eq!(mesh(FORM_SHELTER), "gabled_house");
+            assert_eq!(mesh(FORM_HOUSE), "house");
+        }
+        assert_eq!(sa.era_bce, (-1858.0, -2025.0));
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {
