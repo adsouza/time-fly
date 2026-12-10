@@ -133,3 +133,13 @@ fn the_terrace_walls_reach_down_to_the_terrace_below() {
     // The palace terrace stands 11 m over Latona's and 15 m over the Orangerie's parterre.
     assert!(low < -15.0, "{low}");
 }
+
+#[test]
+fn the_terraces_below_the_palace_are_walled() {
+    // Each lower terrace is graded after the one above it (ids in order) and must cut only its
+    // edge, under the upper terrace's walls: a widened shoulder buried Latona's whole terrace.
+    for e in shipped().entries.iter().filter(|e| e.group == "versailles") {
+        assert_eq!(e.ground.walled, e.id != "versailles", "{}", e.id);
+        assert!(e.ground.height_m.is_some(), "{}", e.id);
+    }
+}

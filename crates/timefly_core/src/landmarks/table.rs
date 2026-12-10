@@ -65,6 +65,11 @@ pub struct Ground {
     /// The pad's height (m above modern sea level), where a survey gives it; otherwise the
     /// ground under the footprint decides.
     pub height_m: Option<f64>,
+    /// Whether retaining walls hold the pad's edge (a garden terrace): its shoulder stays at
+    /// `shoulder_m` rather than widening to meet the land at a gentle grade, so a lower terrace
+    /// graded after a higher one cuts only the higher one's edge, under its walls.
+    #[serde(default)]
+    pub walled: bool,
 }
 
 /// A footprint centred on the anchor: a rectangle `[length, width]` (m), its length along the

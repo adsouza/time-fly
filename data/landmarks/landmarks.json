@@ -25448,7 +25448,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 128.0
+        "height_m": 128.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -25592,7 +25593,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 119.0
+        "height_m": 119.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -25736,7 +25738,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 107.0
+        "height_m": 107.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -25862,7 +25865,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 107.0
+        "height_m": 107.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -25988,7 +25992,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 124.0
+        "height_m": 124.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -26029,7 +26034,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 113.0
+        "height_m": 113.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -26086,7 +26092,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 121.0
+        "height_m": 121.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",
@@ -26143,7 +26150,8 @@
       "ground": {
         "kind": "pad",
         "shoulder_m": 15.0,
-        "height_m": 123.0
+        "height_m": 123.0,
+        "walled": true
       },
       "tier": 1,
       "kind": "surveyed",

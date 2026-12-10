@@ -95,6 +95,7 @@ fn pad(l: f64, w: f64, shoulder: f64, height: Option<f64>, yaw: f64) -> Pad {
         half: DVec2::new(l / 2.0, w / 2.0),
         shoulder_m: shoulder,
         height_m: height,
+        walled: false,
     }
 }
 
@@ -404,6 +405,16 @@ fn shoulders_widen_to_meet_rising_ground_gently() {
     assert!(steepest <= 1.5 * SHOULDER_GRADE + 0.04 + 0.01, "{steepest}");
     // Far ground is never the reason: a steep wall caps at MAX_SHOULDER_M.
     assert_eq!(p.shoulder_for(&slope(0.5), 100.0), MAX_SHOULDER_M);
+}
+
+#[test]
+fn a_walled_pad_keeps_its_own_shoulder() {
+    // Versailles: the groves' terrace, 9 m below Latona's, widened its shoulder to 160 m and
+    // graded Latona's 190 m terrace into a ramp. A terrace held by walls keeps its 15 m.
+    let mut p = pad(230.0, 230.0, 15.0, Some(100.0), 0.0);
+    p.centre = DVec2::ZERO;
+    p.walled = true;
+    assert_eq!(p.shoulder_for(&slope(0.5), 100.0), 15.0);
 }
 
 /// The one test here that reads the terrain context. `works` may not import `terrain`, and the
