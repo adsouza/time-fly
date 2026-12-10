@@ -34,7 +34,7 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 132,", "rank out of 1..=131"),
+        ("\"rank\": 1,", "\"rank\": 135,", "rank out of 1..=134"),
         ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",
@@ -407,7 +407,7 @@ fn detailed_ranks_follow_the_owners_lines() {
     for r in [1, 17, 38, 44, 45, 64, 83, 96, 103] {
         assert!(detailed_rank(r), "{r}");
     }
-    for r in [84, 95, 104, 131] {
+    for r in [84, 95, 104, 131, 134] {
         assert!(!detailed_rank(r), "{r}");
     }
 }
