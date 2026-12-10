@@ -23,7 +23,9 @@
 //!   the edge), which later steps read for the houses' height and the streets' grain.
 //! - **Land use** ([`paint_landuse`]): each inner texel takes the share of its area the cells
 //!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
-//!   no longer show between the houses.
+//!   no longer show between the houses. At the present-day stops the ground a city encloses
+//!   (its parks and open ground, which GHSL leaves unbuilt) keeps no farmland
+//!   ([`enclosed_farms`]), and no lattice village lays its fields there ([`encloses`]).
 //!
 //! Like a layout, a footprint is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -120,6 +122,7 @@ pub struct CityFootprint {
     /// houses (their [`Self::cells`] are 0), but the ground is built over all the same, and the
     /// land use's built share takes them in ([`paint_landuse`]). Left out, Manhattan's ground
     /// under its towers drew as grass, an olive slab from 8 km (renders, 2026-12-10).
+    /// In index order.
     pub towers: Vec<u32>,
 }
 
@@ -146,6 +149,19 @@ impl CityFootprint {
     /// How many hectares it covers.
     pub fn area_ha(&self) -> f64 {
         self.cells.iter().filter(|c| **c > 0).count() as f64 * self.cell_m * self.cell_m / 1e4
+    }
+
+    /// Whether the cell under city-frame `(x, z)` is built over: the city's houses or a
+    /// skyline's towers.
+    pub fn built_over_local(&self, x: f64, z: f64) -> bool {
+        let side = i64::from(self.side());
+        let i = (x / self.cell_m + f64::from(self.half)).floor() as i64;
+        let j = (z / self.cell_m + f64::from(self.half)).floor() as i64;
+        if !(0..side).contains(&i) || !(0..side).contains(&j) {
+            return false;
+        }
+        let k = (j * side + i) as usize;
+        self.cells[k] > 0 || self.towers.binary_search(&(k as u32)).is_ok()
     }
 
     /// Whether the cell under city-frame `(x, z)`, or one within `margin_m` of it, is built.
@@ -704,12 +720,166 @@ pub fn covers(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> bool {
     })
 }
 
+/// How far (m) a present-day city's farmland looks for built ground or water round it
+/// ([`enclosed_farms`]).
+pub const ENCLOSED_REACH_M: f64 = 2_500.0;
+/// Of eight rays, how many must meet built ground or drawn water within [`ENCLOSED_REACH_M`]
+/// for a texel to be enclosed, and how many of those must meet built ground.
+pub const ENCLOSED_RAYS: usize = 7;
+pub const ENCLOSED_BUILT_RAYS: usize = 3;
+/// A texel at least this share built stops a ray as the city.
+const ENCLOSED_BUILT_SHARE: f64 = 0.5;
+
+/// What a ray of [`rays_enclose`] meets at one step.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Ray {
+    Open,
+    Built,
+    Water,
+    /// Past the region's edge: the ray meets nothing further.
+    Edge,
+}
+
+/// Whether [`ENCLOSED_RAYS`] of eight rays from a place meet built ground or water within
+/// `steps` steps (diagonal rays take steps/√2 of their √2-long steps), [`ENCLOSED_BUILT_RAYS`]
+/// of them built ground; `at(dc, dr, s)` says what the ray along `(dc, dr)` meets `s` steps out.
+fn rays_enclose(steps: i32, at: impl Fn(i32, i32, i32) -> Ray) -> bool {
+    const RAYS: [(i32, i32); 8] = [
+        (1, 0),
+        (1, 1),
+        (0, 1),
+        (-1, 1),
+        (-1, 0),
+        (-1, -1),
+        (0, -1),
+        (1, -1),
+    ];
+    let (mut hits, mut built_hits) = (0, 0);
+    for (k, &(dc, dr)) in RAYS.iter().enumerate() {
+        let reach = if dc != 0 && dr != 0 {
+            (f64::from(steps) / std::f64::consts::SQRT_2).ceil() as i32
+        } else {
+            steps
+        };
+        for s in 1..=reach {
+            match at(dc, dr, s) {
+                Ray::Open => continue,
+                Ray::Edge => {}
+                Ray::Built => {
+                    hits += 1;
+                    built_hits += 1;
+                }
+                Ray::Water => hits += 1,
+            }
+            break;
+        }
+        // Give up once the rays left can't reach the count.
+        if hits + (RAYS.len() - k - 1) < ENCLOSED_RAYS {
+            return false;
+        }
+    }
+    hits >= ENCLOSED_RAYS && built_hits >= ENCLOSED_BUILT_RAYS
+}
+
+/// The texels (row-major, `res` a side, `texel_m` apart) a present-day city encloses: less
+/// than half built, with built ground (`covered`, each texel's built share) or water (`wet`
+/// at a texel's column and row) within [`ENCLOSED_REACH_M`] along [`ENCLOSED_RAYS`] of eight
+/// rays, [`ENCLOSED_BUILT_RAYS`] of them built. GHSL leaves a city's parks, army posts and
+/// waste ground unbuilt, and there HYDE's farmland showed through as squares of crops: San
+/// Francisco's Presidio in 1991.
+pub fn enclosed_farms(
+    res: u32,
+    texel_m: f64,
+    covered: &[f64],
+    wet: impl Fn(u32, u32) -> bool,
+) -> Vec<bool> {
+    let n = res as i32;
+    let at = |c: i32, r: i32| (r * n + c) as usize;
+    let built = |c: i32, r: i32| covered[at(c, r)] >= ENCLOSED_BUILT_SHARE;
+    let steps = (ENCLOSED_REACH_M / texel_m).ceil().max(1.0) as i32;
+    // Only texels with built ground within the reach can be enclosed: a box sum says which.
+    let mut sum = vec![0u32; ((n + 1) * (n + 1)) as usize];
+    for r in 0..n {
+        for c in 0..n {
+            let k = ((r + 1) * (n + 1) + c + 1) as usize;
+            sum[k] = u32::from(built(c, r)) + sum[k - 1] + sum[k - (n + 1) as usize]
+                - sum[k - (n + 2) as usize];
+        }
+    }
+    let near_built = |c: i32, r: i32| {
+        let (c0, r0) = ((c - steps).max(0), (r - steps).max(0));
+        let (c1, r1) = ((c + steps + 1).min(n), (r + steps + 1).min(n));
+        let s = |c: i32, r: i32| sum[(r * (n + 1) + c) as usize];
+        s(c1, r1) + s(c0, r0) - s(c0, r1) - s(c1, r0) > 0
+    };
+    let mut out = vec![false; (res * res) as usize];
+    for r in 0..n {
+        for c in 0..n {
+            if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !near_built(c, r) {
+                continue;
+            }
+            out[at(c, r)] = rays_enclose(steps, |dc, dr, s| {
+                let (cc, rr) = (c + dc * s, r + dr * s);
+                if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
+                    Ray::Edge
+                } else if built(cc, rr) {
+                    Ray::Built
+                } else if wet(cc as u32, rr as u32) {
+                    Ray::Water
+                } else {
+                    Ray::Open
+                }
+            });
+        }
+    }
+    out
+}
+
+/// Whether a present-day city encloses the place at `dir` ([`enclosed_farms`]'s rays, cast from
+/// it at the inner field's texel spacing). A lattice village laid there would farm its fields in
+/// the city's parks: San Francisco's Presidio drew two crop squares in 1991.
+pub fn encloses(grid: &RegionGrid, fps: &[CityFootprint], dir: RenderDir) -> bool {
+    if super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_none()
+        || !covers(fps, dir, ENCLOSED_REACH_M)
+    {
+        return false;
+    }
+    let region = grid.spec.frame().basis();
+    let Some((x, z)) = region.dir_to_local(dir) else {
+        return false;
+    };
+    let step_m = grid.inner.size_m / f64::from(grid.inner.res() - 1);
+    let half = 0.5 * grid.inner.size_m;
+    let steps = (ENCLOSED_REACH_M / step_m).ceil().max(1.0) as i32;
+    rays_enclose(steps, |dc, dr, s| {
+        let (px, pz) = (
+            x + f64::from(dc * s) * step_m,
+            z + f64::from(dr * s) * step_m,
+        );
+        if px.abs() > half || pz.abs() > half {
+            return Ray::Edge;
+        }
+        let here = region.local_to_dir(px, pz);
+        let built = fps.iter().any(|fp| {
+            fp.frame
+                .dir_to_local(here)
+                .is_some_and(|(fx, fz)| fp.built_over_local(fx, fz))
+        });
+        if built {
+            Ray::Built
+        } else if blended_surface_m(grid, px, pz) > blended_height_m(grid, px, pz) + WET_M {
+            Ray::Water
+        } else {
+            Ray::Open
+        }
+    })
+}
+
 /// Writes the footprints into the inner field's land use (module docs).
 pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let region = grid.spec.frame().basis();
-    let field = &mut grid.inner;
-    let res = field.res();
-    let size_m = field.size_m;
+    let res = grid.inner.res();
+    let size_m = grid.inner.size_m;
     let last = f64::from(res - 1);
     let texel_m = size_m / last;
     let mut covered = vec![0.0f64; (res * res) as usize];
@@ -729,7 +899,24 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
             }
         }
     }
-    for (texel, &n) in field.landuse_mut().iter_mut().zip(&covered) {
+    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]).
+    let modern = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_some();
+    let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
+        let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
+        let wet = |c: u32, r: u32| {
+            let (x, z) = (local(c), local(r));
+            blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + WET_M
+        };
+        enclosed_farms(res, texel_m, &covered, wet)
+    } else {
+        Vec::new()
+    };
+    let field = &mut grid.inner;
+    for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
+        if enclosed.get(k).copied().unwrap_or(false) {
+            texel[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.0));
+            texel[LANDUSE_PASTURE] = encode_landuse_share(Some(0.0));
+        }
         if n <= 0.0 {
             continue;
         }
@@ -772,6 +959,85 @@ mod tests {
             slope: 0.0,
             bank: false,
         }
+    }
+
+    /// A built ring 40 texels across round open farmland: its middle is enclosed; farmland
+    /// outside it, and in a bay open to one side, is not.
+    #[test]
+    fn a_present_day_citys_parks_keep_no_farmland_but_its_fringe_does() {
+        let res = 101u32;
+        let texel_m = 300.0;
+        let mut covered = vec![0.0; (res * res) as usize];
+        let centre = 50.0;
+        for r in 0..res {
+            for c in 0..res {
+                let d = (f64::from(c) - centre).hypot(f64::from(r) - centre);
+                // The ring, with a gap 6 texels wide to the east (a bay of fields).
+                let bay = c > 50 && (r as i32 - 50).abs() <= 3;
+                if (4.0..20.0).contains(&d) && !bay {
+                    covered[(r * res + c) as usize] = 1.0;
+                }
+            }
+        }
+        let enclosed = enclosed_farms(res, texel_m, &covered, |_, _| false);
+        let at = |c: u32, r: u32| enclosed[(r * res + c) as usize];
+        assert!(at(50, 50), "the park in the middle");
+        assert!(at(50, 47), "beside it");
+        assert!(!at(50, 20), "outside the ring, open to the north");
+        assert!(!at(90, 90), "far outside");
+        assert!(!at(65, 50), "in the bay, open to the east");
+        // Water closes the sky over the bay as the city does: a shore park is enclosed.
+        let wet = |c: u32, _r: u32| c >= 72;
+        let enclosed = enclosed_farms(res, texel_m, &covered, wet);
+        assert!(
+            enclosed[(50 * res + 65) as usize],
+            "a bay closed by the sea"
+        );
+        // Nothing near built ground is enclosed in the open.
+        let lone = enclosed_farms(res, texel_m, &vec![0.0; (res * res) as usize], |_, _| true);
+        assert!(lone.iter().all(|&e| !e));
+    }
+
+    /// Central Park is enclosed by Manhattan's built cells and towers at the present stop, so
+    /// no lattice village farms it; in 1929 (before GHSL) and out in the country, nothing is.
+    #[test]
+    fn a_present_day_park_turns_lattice_villages_away() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let grid = |year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(40.78, -73.97)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n])
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
+        let park = at(40.7812, -73.9665);
+        let now = grid(2026);
+        let fps = footprints(&now, super::super::recorded::shipped_cities());
+        assert!(encloses(&now, &fps, park), "Central Park now");
+        assert!(
+            !encloses(&now, &fps, at(41.30, -74.40)),
+            "the Hudson Highlands' farms"
+        );
+        let then = grid(1929);
+        let fps = footprints(&then, super::super::recorded::shipped_cities());
+        assert!(!encloses(&then, &fps, park), "Central Park in 1929");
     }
 
     #[test]

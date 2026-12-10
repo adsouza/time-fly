@@ -858,10 +858,20 @@ line sections of the city era. Run from the repository root:
 uv run --script packaging/bake_city_walls.py data/culture/cities/walls.json data/culture/cities/walls.tfl
 ```
 
-The 70,872-byte output (970 sections) had SHA-256
-`e409c10f7aba9eed2c184fc68fa42d58f5848339b52c9a7e0e9279fd32c7d004`. The core lays a traced wall
-from its year on and its city's wall by rule (`settlement::walls`) gives way to it; walls that
-were pulled down (Beijing, Paris, London, Vienna, Moscow) are not in OSM and keep the rule wall.
+Seven walls that were pulled down left a ring road on their line, and are traced from those
+roads instead (the entry's `roads`, segments of the Overture transportation theme by name,
+widened to its `width_m` so a dual carriageway's two ways merge before thinning): Vienna's
+(the Ringstraße and Franz-Josefs-Kai, standing until 1858), Cologne's (the Ringe, until 1881),
+Milan's Spanish walls (the Bastioni, until 1890), Moscow's Earth Town rampart (the Garden Ring,
+until 1820) and White City wall (the Boulevard Ring, until 1775), and Beijing's inner and outer
+city walls (the Second Ring Road and the Qianmen, Chongwenmen and Xuanwumen streets, until 1965
+and 1957). The core matches each section to its wall by box and year built, so the White City's
+sections inside the Earth Town's box keep their own dates.
+
+The 77,208-byte output (1,021 sections) had SHA-256
+`9da839ddbd3c1eac29093642927ed71ca8b47bba0dcdb72a2a5190d6582ce504`. The core lays a traced wall from its year on (until its `until`) and its city's wall
+by rule (`settlement::walls`) gives way to it; Paris and London, whose walls left no ring road
+on their line, keep the rule wall until they came down.
 
 ## Human arrival
 

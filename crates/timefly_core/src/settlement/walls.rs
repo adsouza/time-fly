@@ -29,7 +29,10 @@
 //!   `walls.json`). One stands from its year built to the year it came down, at every age,
 //!   the modern stops too, and its city lays no wall by rule from its year built on. While it
 //!   stands, its city's footprint fills what it encloses ([`traced_interior`]: the wall, or
-//!   the water a walled shore stops at, on most sides) before spilling past it.
+//!   the water a walled shore stops at, on most sides) before spilling past it. Walls pulled
+//!   down for a ring road on their line (Vienna's Ringstraße, Cologne's Ringe, Milan's Bastioni,
+//!   Moscow's Garden and Boulevard Rings, Beijing's Second Ring Road) are traced from those
+//!   roads and stand until they came down.
 //!
 //! Like a footprint, a rule wall is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -281,7 +284,7 @@ pub fn traced_from_json(text: &str) -> Result<Vec<TracedWall>, String> {
 pub type Traced = (Vec<TracedWall>, Vec<(usize, Section)>);
 
 /// The shipped traced walls and their sections (`walls.json`, `walls.tfl`): each section with
-/// the index of the wall whose box holds its first point.
+/// the index of the wall whose box holds its first point and that went up the year it did.
 pub fn traced() -> &'static Traced {
     static DATA: std::sync::OnceLock<Traced> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
@@ -293,7 +296,11 @@ pub fn traced() -> &'static Traced {
             .sections()
             .iter()
             .filter_map(|s| {
-                let i = walls.iter().position(|w| w.holds(s.points[0]))?;
+                // Its box, and its year built: a ring road's wall can stand inside another's
+                // box (Moscow's White City inside its Earth Town).
+                let i = walls
+                    .iter()
+                    .position(|w| w.holds(s.points[0]) && w.built == s.built)?;
                 let inside = Some(walls[i].at);
                 Some((
                     i,
