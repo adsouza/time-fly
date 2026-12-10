@@ -22,7 +22,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model};
+use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
@@ -41,8 +41,8 @@ const SHADE: [u8; 3] = [58, 54, 48];
 /// How far (m) slabs and walls reach below the ground.
 const FOOTING_M: f32 = 1.5;
 /// The water's surface (m over the ground) and the moat's laterite steps' top.
-const WATER_TOP_M: f32 = 0.3;
-const KERB_TOP_M: f32 = 0.9;
+const WATER_TOP_M: f32 = GROUND_TOP_M;
+const KERB_TOP_M: f32 = 1.0;
 /// Collider pieces along a wall are at most this long (m).
 const WALL_PIECE_M: f32 = 40.0;
 /// The most parts of each kind a temple may list.

@@ -25,7 +25,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, jitter};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, prism, wire};
 use crate::geometry::Builder;
 
@@ -892,9 +892,9 @@ fn arena(m: &mut Model, a: &Amphitheatre, o: &Oval, lod: Lod) {
     };
     let ring: Vec<Vec2> = (0..segs).map(|i| o.at(i as f32 / segs as f32, d)).collect();
     let (colour, y) = match a.arena {
-        Arena::Sand => (SAND, 0.25),
+        Arena::Sand => (SAND, GROUND_TOP_M),
         Arena::Earth => (EARTH, 1.2),
-        Arena::Hypogeum => (PIT, 0.05),
+        Arena::Hypogeum => (PIT, GROUND_TOP_M),
     };
     fan(m.part(colour), &ring, y);
     let half = Vec2::new(a.outer_m[0] - d, a.outer_m[1] - d);

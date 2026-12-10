@@ -20,7 +20,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, jitter};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter};
 use super::parts::{block, face, lathe, prism};
 use crate::geometry::Builder;
 
@@ -1086,10 +1086,10 @@ fn paving(m: &mut Model, [x, z, hx, hz]: [f32; 4], centre: Vec2, lod: Lod) {
     let ring: Vec<Vec3> = (0..n)
         .map(|k| {
             let t = std::f32::consts::TAU * k as f32 / n as f32;
-            Vec3::new(x + hx * t.cos(), 0.12, z + hz * t.sin())
+            Vec3::new(x + hx * t.cos(), GROUND_TOP_M, z + hz * t.sin())
         })
         .collect();
-    let mut pts = vec![Vec3::new(x, 0.12, z)];
+    let mut pts = vec![Vec3::new(x, GROUND_TOP_M, z)];
     pts.extend(ring.iter().copied());
     let tris: Vec<[usize; 3]> = (0..n).map(|k| [0, 1 + (k + 1) % n, 1 + k]).collect();
     m.part(COBBLES).add(&pts, &tris);
@@ -1104,10 +1104,10 @@ fn paving(m: &mut Model, [x, z, hx, hz]: [f32; 4], centre: Vec2, lod: Lod) {
             face(
                 b,
                 &[
-                    v3(centre - side, 0.16),
-                    v3(centre + side, 0.16),
-                    v3(end + side, 0.16),
-                    v3(end - side, 0.16),
+                    v3(centre - side, GROUND_TOP_M + 0.04),
+                    v3(centre + side, GROUND_TOP_M + 0.04),
+                    v3(end + side, GROUND_TOP_M + 0.04),
+                    v3(end - side, GROUND_TOP_M + 0.04),
                 ],
                 Vec3::Y,
             );

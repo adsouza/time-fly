@@ -13,7 +13,7 @@
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model, jitter, num, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter, num, text};
 use crate::geometry::Builder;
 
 /// Travertine, the amphitheatres' and circuses' facing stone.
@@ -42,6 +42,9 @@ const ROOF_UNDER: [u8; 3] = [176, 176, 174];
 const STEEL: [u8; 3] = [120, 124, 128];
 /// The pitch, in two mown stripes.
 const GRASS: [[u8; 3]; 2] = [[86, 138, 60], [98, 152, 68]];
+/// The pitch's stripes' height (m): over the infield, itself over the arena floor at
+/// [`GROUND_TOP_M`].
+const PITCH_TOP_M: f32 = GROUND_TOP_M + 0.15;
 /// A running track.
 const TRACK: [u8; 3] = [168, 72, 56];
 /// The seat colours a modern stadium picks one of, by its seed.
@@ -332,7 +335,7 @@ fn floor(
         ring.push(Vec2::new(x0, 0.0));
         Vec2::new((x0 + ring[ring.len() / 2].x) / 2.0, 0.0)
     };
-    fan(m.part(base), centre, &ring, 0.05);
+    fan(m.part(base), centre, &ring, GROUND_TOP_M);
     if ruined || style.roman() {
         return;
     }
@@ -346,7 +349,7 @@ fn floor(
                 outline(t, inner - Vec2::splat(9.0), shape.power)
             })
             .collect();
-        fan(m.part(GRASS[0]), Vec2::ZERO, &infield, 0.12);
+        fan(m.part(GRASS[0]), Vec2::ZERO, &infield, GROUND_TOP_M + 0.07);
     }
     if lod == Lod::Far {
         return;
@@ -359,10 +362,10 @@ fn floor(
         quad(
             m.part(GRASS[k % 2]),
             [
-                Vec3::new(x0, 0.2, -pitch.y),
-                Vec3::new(x1, 0.2, -pitch.y),
-                Vec3::new(x1, 0.2, pitch.y),
-                Vec3::new(x0, 0.2, pitch.y),
+                Vec3::new(x0, PITCH_TOP_M, -pitch.y),
+                Vec3::new(x1, PITCH_TOP_M, -pitch.y),
+                Vec3::new(x1, PITCH_TOP_M, pitch.y),
+                Vec3::new(x0, PITCH_TOP_M, pitch.y),
             ],
             Vec3::Y,
         );

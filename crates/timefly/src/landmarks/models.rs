@@ -22,6 +22,13 @@ pub enum Lod {
     Far,
 }
 
+/// The lowest top (m) of a surface a model lays over its ground (water, paving, a lawn, an
+/// arena floor). A landmark on a pad is seated [`super::EMBED_M`] (0.3 m) below the drawn ground,
+/// so a surface lower than that lies under the pad, and one just over it fights the pad for the
+/// depth test at range: Angkor's moat water at 0.3 m drew as bare pad from 800 m (2026-12-10).
+/// The World Trade Center's pools found the same margin first.
+pub const GROUND_TOP_M: f32 = 0.55;
+
 /// Full detail within this distance (m) of the footprint.
 pub const FULL_RANGE_M: f64 = 900.0;
 /// Mid detail within this distance (m).
@@ -648,6 +655,41 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn surfaces_over_a_pad_clear_the_seat() {
+        // The seat sinks a pad's landmark EMBED_M below the ground, so a level surface laid
+        // just over its base (water, paving, a lawn) lies under the pad or fights it at range.
+        assert!(f64::from(GROUND_TOP_M) >= crate::landmarks::EMBED_M + 0.25 - 1e-6);
+        let mut low = Vec::new();
+        for e in &shipped().entries {
+            if e.ground.kind != timefly_core::landmarks::GroundKind::Pad {
+                continue;
+            }
+            for s in e.stages.iter() {
+                if s.state == timefly_core::landmarks::State::Moved {
+                    continue;
+                }
+                let Some(m) = build(&s.model, &s.params, Lod::Mid) else {
+                    continue;
+                };
+                let area: f32 = m
+                    .triangles()
+                    .filter(|[a, b, c]| {
+                        // Level and facing up: a laid surface, not a hill's gentle flank.
+                        let up = (b - a).cross(c - a).y > 0.0;
+                        let level = (a.y - b.y).abs().max((a.y - c.y).abs()) < 1e-3;
+                        up && level && a.y > 0.01 && a.y < GROUND_TOP_M - 1e-3
+                    })
+                    .map(|[a, b, c]| (b - a).cross(c - a).length() / 2.0)
+                    .sum();
+                if area > 25.0 {
+                    low.push(format!("{} {} ({area:.0} m²)", e.id, s.from));
+                }
+            }
+        }
+        assert!(low.is_empty(), "{low:#?}");
     }
 
     #[test]

@@ -21,7 +21,7 @@ use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
-use super::models::{Lod, Model};
+use super::models::{GROUND_TOP_M, Lod, Model};
 use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
@@ -44,9 +44,9 @@ const CYPRESS: [u8; 3] = [42, 66, 40];
 /// How far (m) platforms and walls reach below the ground.
 const FOOTING_M: f32 = 1.5;
 /// The tops (m) of the walks, the lawns and the water.
-const WALK_TOP_M: f32 = 0.5;
-const LAWN_TOP_M: f32 = 0.6;
-const WATER_TOP_M: f32 = 0.35;
+const WALK_TOP_M: f32 = GROUND_TOP_M + 0.15;
+const LAWN_TOP_M: f32 = GROUND_TOP_M + 0.25;
+const WATER_TOP_M: f32 = GROUND_TOP_M;
 /// How far (m) a pishtaq's frame stands out from its wall, and its arch's recess from the frame.
 const FRAME_OUT_M: f32 = 1.2;
 const RECESS_OUT_M: f32 = 0.08;
