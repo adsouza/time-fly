@@ -824,7 +824,7 @@ mod tests {
         }
     }
 
-    /// South Asia from 1000 CE to 1858: mud under a flat roof, mud under country tile or thatch
+    /// South Asia from 1000 BCE to 1858: mud under a flat roof, mud under country tile or thatch
     /// on a low-walled steep gable, and lime-plastered brick.
     #[test]
     fn south_asia_builds_mud_thatch_and_country_tile_before_the_raj() {
@@ -860,7 +860,7 @@ mod tests {
             assert_eq!(mesh(FORM_SHELTER), "thatched_house");
             assert_eq!(mesh(FORM_HOUSE), "house");
         }
-        assert_eq!(sv.era_bce, (-1000.0, -1858.0));
+        assert_eq!(sv.era_bce, (1000.0, -1858.0));
     }
 
     /// Every family the coverage table names is built (Task 17 complete).

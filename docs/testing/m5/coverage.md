@@ -42,7 +42,8 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   except that from 1950, where it is timber and thatch (`coverage::MODERN_VILLAGE_ROWS`: Europe,
   North America, Australia, southern Chile, northern Eurasia), they build the modern family's
   houses, and from 1970 the present-day family's suburban houses.
-- **South Asia from 1000 CE** (`settlement::south_asia`): from 1000 CE to 1858 the Indus rows
+- **South Asia from 1000 BCE** (`settlement::south_asia`): from 1000 BCE (after the Harappan
+  towns, through the Mauryas, Guptas and Cholas) to 1858 the Indus rows
   (`india`, `indus-valley`) build with the South Asian mud, thatch and country tile family. The
   village stays mostly kutcha, its walls of mud, but each house's roof follows the rains by a
   share (`south_asia::Zone`): in the arid north-west (Sindh, the Punjab, Rajasthan, Kutch) most
@@ -151,8 +152,8 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | South Asia | before farming | Pre-farming camps | family | Mesolithic foragers' shelters (Bhimbetka). |
 | South Asia | early farming | Harappan baked and mud brick | fallback (Possehl 2002) | Mehrgarh's compartmented mud-brick houses, the Indus family's village material. |
 | South Asia | 4000–1000 BCE | Harappan baked and mud brick | family | The Harappan towns and villages; Chalcolithic villages of the Deccan and the Ganga. |
-| South Asia | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | The early historic towns of the Ganga plain, Mauryan and Gupta, rebuilt in baked brick and mud brick. |
-| South Asia | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat or thatched roofs across the north; timber and thatch in the wet south and east; from 1000 CE drawn so, the roof by the rains: flat in the arid north-west, thatch or country tile elsewhere. |
+| South Asia | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | The early historic towns of the Ganga plain, Mauryan and Gupta, rebuilt in baked brick and mud brick; their villages of mud, the roof by the rains: flat in the arid north-west, thatch or country tile elsewhere. |
+| South Asia | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat or thatched roofs across the north; timber and thatch in the wet south and east; drawn so, the roof by the rains: flat in the arid north-west, thatch or country tile elsewhere. |
 | South Asia | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Mughal and later villages of mud and brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950. |
 | China | before farming | Pre-farming camps | family | Foragers with the world's oldest pottery (Xianrendong). |
 | China | early farming | Chinese rammed earth and timber | family | Peiligang, Cishan and Yangshao villages of round and square half-sunken houses of earth and timber (Liu & Chen 2012). |
@@ -326,8 +327,8 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Indus Valley | before farming | Pre-farming camps | family | Mesolithic foragers. |
 | Indus Valley | early farming | Harappan baked and mud brick | fallback (Possehl 2002) | Mehrgarh's compartmented mud-brick houses, the Indus family's village material. |
 | Indus Valley | 4000–1000 BCE | Harappan baked and mud brick | family | Kot Diji, then the Harappan towns and villages (Kenoyer 1998). |
-| Indus Valley | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | Early historic towns of the valley in baked and mud brick (Taxila's Sirkap). |
-| Indus Valley | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat roofs; from 1000 CE a few under thatch and a few pucca houses of brick and lime among them. |
+| Indus Valley | 1000 BCE–500 CE | Harappan baked and mud brick | fallback (Allchin 1995) | Early historic towns of the valley in baked and mud brick (Taxila's Sirkap); villages of mud under flat roofs, a few under thatch and a few of brick and lime. |
+| Indus Valley | 500–1500 CE | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick and mud plaster under flat roofs, a few under thatch and a few pucca houses of brick and lime among them. |
 | Indus Valley | 1500 CE–present | Harappan baked and mud brick | fallback (Oliver 1997) | Villages of mud brick round courtyards; from 1858 pucca houses of burnt brick under tile or lime and sheds under corrugated iron among them; modern towns from 1950. |
 | Western Sahel | before farming | Pre-farming camps | family | Foragers and fishers of the green Sahara's lakes. |
 | Western Sahel | early farming | Sub-Saharan thatch round houses | family | Cattle herders' camps of round huts. |

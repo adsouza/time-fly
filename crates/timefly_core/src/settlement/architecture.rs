@@ -83,6 +83,7 @@ designs!(
     Silo,
     Hayrick,
     Stockyard,
+    Vimana,
 );
 
 impl Design {
@@ -166,7 +167,12 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
         return if year >= 1550 && lat > 23. && lon < 89. && site.seed.is_multiple_of(3) {
             single(Mughal, None)
         } else if lat < 14. && year >= 1100 {
-            pair(Gopuram, Shikhara, None)
+            pair(Gopuram, Vimana, None)
+        } else if lat < 16. && year >= 600 {
+            // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
+            // a pyramid of storeys and a domed cap (Mamallapuram's Shore Temple, about 700;
+            // Thanjavur, 1010), before the gateways outgrew it.
+            single(Vimana, None)
         } else if year >= 650 {
             single(Shikhara, None)
         } else {
@@ -300,6 +306,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
                 | Design::Stupa
                 | Design::Bagan
                 | Design::Shikhara
+                | Design::Vimana
                 | Design::Stave
                 | Design::Romanesque
                 | Design::RoundChurch
@@ -326,6 +333,7 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
                 | Design::Pavilion
                 | Design::StonePagoda
                 | Design::Shikhara
+                | Design::Vimana
                 | Design::Gopuram
                 | Design::Stele
                 | Design::Obelisk

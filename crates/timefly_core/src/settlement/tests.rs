@@ -3234,6 +3234,7 @@ fn architecture_regional_examples() {
         (37.57, 126.98, 1026, StonePagoda),
         (34.26, 108.94, 750, Pavilion),
         (10.8, 78.7, 1526, Gopuram),
+        (10.78, 79.13, 1026, Vimana),
         (13.4, 103.86, 1026, Khmer),
         (21.17, 94.86, 1200, Bagan),
         (-8.5, 115.2, 1526, Meru),
@@ -3824,7 +3825,8 @@ fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
             .filter(|b| b.form == form && b.material == material)
             .count()
     };
-    let before = regional_layout(&site, YearsBp::of_year(900));
+    // Before 1000 BCE (the Harappans' successors) the Indus family's flat mud.
+    let before = regional_layout(&site, YearsBp::of_year(-1100));
     assert_eq!(before, layout(&site));
     assert_eq!(
         count(&before, FORM_HOUSE, MATERIAL_MUD_BRICK),
@@ -3857,7 +3859,7 @@ fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
 }
 
 /// The owner's question (2026-12-10): were India's homes in 1526 still all mud? Mostly, under a
-/// roof set by the rains. From 1000 CE to 1858 a village in the arid north-west is mostly mud
+/// roof set by the rains. From 1000 BCE to 1858 a village in the arid north-west is mostly mud
 /// under flat roofs, one on the Ganga plain mostly mud under thatch with a few under country
 /// tile, one in Bengal thatch, one on the Malabar coast tile and thatch.
 #[test]
