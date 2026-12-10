@@ -6,6 +6,11 @@ on:
   pull_request:
     paths:
       - '.github/workflows/pages.yml'
+      # Dependencies, features and profiles decide the wasm's size (the 100 MB check below).
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'crates/*/Cargo.toml'
+      - 'crates/*/build.rs'
       - 'tools/dev/check-pages-startup.py'
       - 'packaging/web/**'
       - '.github/social-preview.jpg'

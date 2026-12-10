@@ -37,7 +37,9 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 /// The shipped made land's JSON.
-pub const MADE_LAND_JSON: &str = include_str!("../../../../data/hydrology/made_land.json");
+pub fn made_land_json() -> &'static str {
+    crate::packed::packed_text!("hydrology/made_land.json")
+}
 
 const METRES_PER_DEG: f64 = 111_195.0;
 
@@ -150,7 +152,7 @@ pub fn parse(json: &str) -> Result<Vec<Piece>, String> {
 /// The shipped made land, parsed once. Its tests guarantee it parses.
 pub fn shipped() -> &'static [Piece] {
     static PIECES: OnceLock<Vec<Piece>> = OnceLock::new();
-    PIECES.get_or_init(|| parse(MADE_LAND_JSON).expect("the shipped made land parses"))
+    PIECES.get_or_init(|| parse(made_land_json()).expect("the shipped made land parses"))
 }
 
 /// How far (m) `(lat, lon)` lies inside made land not yet made in `year_ce` (the most over

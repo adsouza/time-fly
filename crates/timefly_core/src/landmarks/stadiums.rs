@@ -254,7 +254,7 @@ fn distance_m(a: [f64; 2], b: [f64; 2]) -> f64 {
 
 /// The shipped table's text.
 pub fn shipped_text() -> &'static str {
-    include_str!("../../../../data/landmarks/stadiums.json")
+    crate::packed::packed_text!("landmarks/stadiums.json")
 }
 
 static SHIPPED: LazyLock<table::Table> = LazyLock::new(|| {

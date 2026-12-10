@@ -234,7 +234,7 @@ mod tests {
     fn both_course_tables_carry_the_seine_through_paris() {
         // The hybrid table (through 250 years BP) and the historical baseline each have one
         // course that takes the Paris reach whole.
-        use crate::hydrology::today_rivers::{TODAY_RIVERS_JSON, parse_today_rivers};
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let paris: Vec<(f64, f64)> = shipped()
             .iter()
             .find(|r| r.id == "paris")
@@ -244,8 +244,8 @@ mod tests {
             .map(|&[a, b]| (a, b))
             .collect();
         for json in [
-            TODAY_RIVERS_JSON,
-            include_str!("../../../../data/hydrology/rivers_today.json"),
+            today_rivers_json(),
+            crate::packed::packed_text!("hydrology/rivers_today.json"),
         ] {
             let rivers = parse_today_rivers(json).expect("the table parses");
             let taking: Vec<_> = rivers

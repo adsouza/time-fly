@@ -366,7 +366,7 @@ pub fn vessels_from_json(text: &str) -> Result<Vec<Vessel>, VesselsError> {
 pub fn shipped_table() -> &'static VesselTable {
     static DATA: std::sync::OnceLock<VesselTable> = std::sync::OnceLock::new();
     DATA.get_or_init(|| {
-        table_from_json(include_str!("../../../../data/culture/maritime.json"))
+        table_from_json(crate::packed::packed_text!("culture/maritime.json"))
             .expect("the shipped vessel table")
     })
 }

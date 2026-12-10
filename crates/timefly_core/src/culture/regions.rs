@@ -309,7 +309,7 @@ impl Regions {
     pub fn shipped() -> &'static Regions {
         static DATA: OnceLock<Regions> = OnceLock::new();
         DATA.get_or_init(|| {
-            Regions::from_json(include_str!("../../../../data/culture/regions.json"))
+            Regions::from_json(crate::packed::packed_text!("culture/regions.json"))
                 .expect("the shipped regions table")
         })
     }

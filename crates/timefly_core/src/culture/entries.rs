@@ -207,7 +207,7 @@ impl Chronology {
     pub fn shipped() -> &'static Chronology {
         static DATA: OnceLock<Chronology> = OnceLock::new();
         DATA.get_or_init(|| {
-            Chronology::from_json(include_str!("../../../../data/culture/chronology.json"))
+            Chronology::from_json(crate::packed::packed_text!("culture/chronology.json"))
                 .expect("the shipped chronology")
         })
     }

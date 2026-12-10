@@ -30,7 +30,7 @@ use std::sync::OnceLock;
 
 use bevy_math::DVec3;
 
-use super::today_rivers::{TODAY_RIVERS_JSON, TodayRiver, today_river_nodes};
+use super::today_rivers::{TodayRiver, today_river_nodes, today_rivers_json};
 use super::{CubeLattice, HydroGraph};
 use crate::region::frame::EARTH_RADIUS_M;
 
@@ -137,7 +137,7 @@ pub fn table_hash(json: &str) -> u64 {
 
 /// The shipped course table's stamp.
 pub fn shipped_table_hash() -> u64 {
-    table_hash(TODAY_RIVERS_JSON)
+    table_hash(today_rivers_json())
 }
 
 /// Every node of every course ([`today_river_nodes`]), sorted and distinct.

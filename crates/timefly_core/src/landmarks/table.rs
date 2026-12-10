@@ -351,7 +351,7 @@ impl Table {
 
 /// The shipped table's text.
 pub fn shipped_text() -> &'static str {
-    include_str!("../../../../data/landmarks/landmarks.json")
+    crate::packed::packed_text!("landmarks/landmarks.json")
 }
 
 static SHIPPED: LazyLock<Table> =
