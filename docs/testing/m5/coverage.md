@@ -55,7 +55,9 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   `indus-valley`) build with the South Asian brick, tile and iron family from 1858, when Crown
   rule, the railways, the canals and the Public Works Department spread the clamp kiln's burnt
   brick, Mangalore tile and corrugated iron. Each house of a village takes its way of building
-  by a share: under the Raj most stay kutcha (mud under a flat roof), about a fifth are brick
+  by a share: under the Raj most stay kutcha (mud under a flat roof in the arid north-west;
+  elsewhere mud under a thatched gable, the `south-asian-brick-wet` family, so a village keeps
+  the roofs it had before 1858), about a fifth are brick
   under a tiled gable, a few limewashed brick, and about one in eight is under corrugated iron;
   from 1960 most are pucca. A town's courtyard houses are limewashed or mud.
 - **Contact dates** (`contact::native_family`, data `data/culture/contact.json`): a colonial row
