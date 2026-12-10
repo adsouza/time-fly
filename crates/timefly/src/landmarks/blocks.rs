@@ -6,8 +6,9 @@
 //! up from the entry's fixed ground height):
 //!
 //! - `site`: the surveyed site, a file under `data/landmarks/sites/` holding `buildings`, each
-//!   `{ "outline_m": [[x, z], ...], "top_m": roof height, "material": one of "concrete", "brick"
-//!   or "stone" }`, a simple polygon (a courtyard is cut out by splitting the outline round it).
+//!   `{ "outline_m": [[x, z], ...], "top_m": roof height, "material": one of "concrete", "brick",
+//!   "stone" or "seawall" (level grass behind a stone wall: a whole narrow island) }`, a simple
+//!   polygon (a courtyard is cut out by splitting the outline round it).
 //! - `sink_m`: how far (m) every wall reaches below the entry's ground height, so a building
 //!   stands on ground a little higher or lower than the entry's height without a gap under it.
 //!
@@ -27,13 +28,22 @@ const BRICK: [u8; 3] = [140, 86, 66];
 const STONE: [u8; 3] = [150, 146, 136];
 /// The flat roofs: tar and gravel.
 const ROOF: [u8; 3] = [96, 96, 92];
+/// Level ground behind a sea wall (`"material": "seawall"`): the wall's stone and the grass
+/// on top, for an island too narrow for the terrain to draw ([`timefly_core::landmarks::narrow_land`]).
+const LAWN: [u8; 3] = [104, 122, 72];
 /// How deep (m) the roof slab is drawn in its own colour.
 const ROOF_SLAB_M: f32 = 0.4;
 /// The surveyed sites, by name.
-const SITES: &[(&str, &str)] = &[(
-    "rikers-island",
-    include_str!("../../../../data/landmarks/sites/rikers-island.json"),
-)];
+const SITES: &[(&str, &str)] = &[
+    (
+        "rikers-island",
+        include_str!("../../../../data/landmarks/sites/rikers-island.json"),
+    ),
+    (
+        "roosevelt-island",
+        include_str!("../../../../data/landmarks/sites/roosevelt-island.json"),
+    ),
+];
 
 /// Buildings smaller than this (m²) are left out of the far tier.
 pub const FAR_MIN_M2: f32 = 2_000.0;
@@ -42,6 +52,7 @@ struct Building {
     outline: Vec<Vec2>,
     top: f32,
     colour: [u8; 3],
+    roof: [u8; 3],
 }
 
 fn area(p: &[Vec2]) -> f32 {
@@ -71,10 +82,11 @@ fn buildings(params: &Map<String, Value>) -> Option<Vec<Building>> {
                     _ => None,
                 })
                 .collect::<Option<_>>()?;
-            let colour = match text(b, "material")? {
-                "concrete" => CONCRETE,
-                "brick" => BRICK,
-                "stone" => STONE,
+            let (colour, roof) = match text(b, "material")? {
+                "concrete" => (CONCRETE, ROOF),
+                "brick" => (BRICK, ROOF),
+                "stone" => (STONE, ROOF),
+                "seawall" => (STONE, LAWN),
                 _ => return None,
             };
             let top = num(b, "top_m")?;
@@ -86,6 +98,7 @@ fn buildings(params: &Map<String, Value>) -> Option<Vec<Building>> {
                 outline,
                 top,
                 colour,
+                roof,
             })
         })
         .collect()
@@ -114,9 +127,19 @@ pub fn footprint_blocks(params: &Map<String, Value>, lod: Lod) -> Option<Model> 
             prism(walls, &b.outline, -sink, b.top - ROOF_SLAB_M, false);
         }
     }
-    let roofs = m.part(ROOF);
-    for b in all.iter().filter(shown) {
-        prism(roofs, &b.outline, b.top - ROOF_SLAB_M, b.top, false);
+    for colour in [ROOF, LAWN] {
+        let mut these = all
+            .iter()
+            .filter(shown)
+            .filter(|b| b.roof == colour)
+            .peekable();
+        if these.peek().is_none() {
+            continue;
+        }
+        let roofs = m.part(colour);
+        for b in these {
+            prism(roofs, &b.outline, b.top - ROOF_SLAB_M, b.top, false);
+        }
     }
     for b in &all {
         let (lo, hi) = b.outline.iter().fold(

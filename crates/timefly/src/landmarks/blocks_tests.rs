@@ -71,3 +71,35 @@ fn an_unknown_site_or_a_negative_sink_draws_nothing() {
     let sunk = params(json!({"site": "rikers-island", "sink_m": -1.0}));
     assert!(footprint_blocks(&sunk, Lod::Full).is_none());
 }
+
+#[test]
+fn roosevelt_island_is_level_grass_behind_its_sea_walls() {
+    let p = params(json!({"site": "roosevelt-island", "sink_m": 1.5}));
+    let all = buildings(&p).expect("the site parses");
+    assert_eq!(all.len(), 1);
+    // About 3.2 km by 240 m (580,000 m²).
+    let a = area(&all[0].outline);
+    assert!((500_000.0..650_000.0).contains(&a), "{a}");
+    for lod in [Lod::Full, Lod::Far] {
+        let m = footprint_blocks(&p, lod).expect("the island");
+        let colours: Vec<[u8; 3]> = m.meshes().iter().map(|(c, _)| *c).collect();
+        assert!(colours.contains(&STONE) && colours.contains(&LAWN));
+        assert!(!colours.contains(&ROOF));
+    }
+}
+
+#[test]
+fn every_strip_of_narrow_land_builds_with_its_street_ends() {
+    use timefly_core::landmarks::narrow_land;
+    for e in &narrow_land::shipped().entries {
+        for s in &e.stages {
+            let mut params = s.params.clone();
+            params.insert("approach_end_m".into(), json!([0.5, 12.0]));
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let m = crate::landmarks::models::build(&s.model, &params, lod);
+                let m = m.unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.from));
+                assert!(m.triangles().count() > 0 && !m.colliders.is_empty());
+            }
+        }
+    }
+}

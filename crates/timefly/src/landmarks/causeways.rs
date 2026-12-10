@@ -14,8 +14,9 @@ use super::bridges::pair;
 use super::models::{Lod, Model, num, text};
 use super::parts::{face, wire};
 
-/// The embankment's stone facing, and the roads on it.
+/// The embankment's stone facing, or a dike's grassed slopes, and the roads on it.
 const FACING: [u8; 3] = [138, 132, 120];
+const GRASSED: [u8; 3] = [102, 124, 70];
 const GRAVEL: [u8; 3] = [160, 150, 126];
 const ASPHALT: [u8; 3] = [86, 86, 88];
 /// The bridge's deck (oak boards on steel) and its piles.
@@ -42,6 +43,7 @@ struct Causeway {
     jetty: Option<(usize, usize)>,
     width: f32,
     road: [u8; 3],
+    facing: [u8; 3],
 }
 
 impl Causeway {
@@ -71,6 +73,14 @@ impl Causeway {
             "asphalt" => ASPHALT,
             _ => return None,
         };
+        let facing = match params.get("facing") {
+            None => FACING,
+            Some(v) => match v.as_str()? {
+                "stone" => FACING,
+                "grass" => GRASSED,
+                _ => return None,
+            },
+        };
         let width = num(params, "width_m")?;
         // Ramp the mainland end up to the drawn ground.
         if let Some([_, end]) = pair(params, "approach_end_m")
@@ -95,6 +105,7 @@ impl Causeway {
             jetty,
             width,
             road,
+            facing,
             course,
         };
         let ok = c.course.len() >= 2
@@ -113,7 +124,8 @@ impl Causeway {
 }
 
 /// A causeway: `course_m` (`[x, z, top]` points from the mount to the mainland), `width_m`,
-/// `road` (`gravel` or `asphalt`), and `jetty` (`[first, last]`, the course's points between
+/// `road` (`gravel` or `asphalt`), `facing` (its sides: `stone`, the default, or a dike's
+/// `grass`), and `jetty` (`[first, last]`, the course's points between
 /// which it stands on piles); the shell adds `approach_end_m`.
 pub fn causeway(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let c = Causeway::from_params(params)?;
@@ -170,7 +182,7 @@ pub fn causeway(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 ],
                 Vec3::Y,
             );
-            let facing = m.part(FACING);
+            let facing = m.part(c.facing);
             for s in [-1.0f32, 1.0] {
                 let foot = |p: Vec3| {
                     let drop = p.y + FOOTING_M;

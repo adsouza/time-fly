@@ -42,6 +42,16 @@ the forest has taken the site.
 (`[x, z]` points, split round its courtyards), its roof height and its material, from
 OpenStreetMap (ODbL, via Overture).
 
+## Narrow land
+
+`narrow_land.json` holds land narrower than the region terrain's texels (293 m apart), which the
+terrain cannot draw: the Afsluitdijk drew as a line of dots and Roosevelt Island not at all. It
+uses the landmark table's own form, but every entry is rank 0 in group `narrow-land` on fixed
+ground, compiled by `timefly_core::landmarks::narrow_land` (`Table::parse_generic`). The entries
+never caption. Dikes use the `causeway` model along their road (`"facing": "grass"`); a slim
+island uses `footprint_blocks` with its whole shore as one `seawall` outline
+(`sites/roosevelt-island.json`).
+
 ## Generic stadiums
 
 `stadiums.json` places a generic stadium (shell model `stadium`) in cities that had or have one,

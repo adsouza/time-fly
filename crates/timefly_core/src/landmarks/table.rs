@@ -10,6 +10,8 @@ use std::sync::LazyLock;
 /// 2026-12-09 (Central Park 17, Agra Fort 38, St Paul's Cathedral 44, the Red Fort 64) and the
 /// three on 2026-12-10 (Castel dell'Ovo 132, Prague Castle 133, the Brandenburg Gate 134).
 pub const MAX_RANK: u32 = 134;
+/// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
+pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
 /// 2026-12-08 to P2 through the Arc de Triomphe (83) and P3 through Notre-Dame (103). The
 /// 2026-12-09 additions kept the lines on the same landmarks.
@@ -230,11 +232,20 @@ impl Table {
     pub fn parse(text: &str) -> Result<Table, TableError> {
         let table: Table =
             serde_json::from_str(text).map_err(|e| TableError::Malformed(e.to_string()))?;
-        table.validate()?;
+        table.validate(false)?;
         Ok(table)
     }
 
-    fn validate(&self) -> Result<(), TableError> {
+    /// Parses and validates a table of generic, unranked entries ([`GENERIC_RANK`], tier 2),
+    /// drawn as landmarks are but never captioned: [`super::narrow_land`].
+    pub fn parse_generic(text: &str) -> Result<Table, TableError> {
+        let table: Table =
+            serde_json::from_str(text).map_err(|e| TableError::Malformed(e.to_string()))?;
+        table.validate(true)?;
+        Ok(table)
+    }
+
+    fn validate(&self, generic: bool) -> Result<(), TableError> {
         let mut ids = HashSet::new();
         for e in &self.entries {
             let bad = |why| Err(TableError::Entry(e.id.clone(), why));
@@ -249,7 +260,11 @@ impl Table {
             if !ids.insert(e.id.as_str()) {
                 return bad("duplicate id");
             }
-            if !(1..=MAX_RANK).contains(&e.rank) {
+            if generic {
+                if e.rank != GENERIC_RANK {
+                    return bad("a generic entry's rank must be 0");
+                }
+            } else if !(1..=MAX_RANK).contains(&e.rank) {
                 return bad("rank out of 1..=134");
             }
             let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };

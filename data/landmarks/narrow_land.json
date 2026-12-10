@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "afsluitdijk",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Afsluitdijk",
+      "category": "dam",
+      "anchor": [53.01567, 5.20354],
+      "yaw_deg": 51.74,
+      "footprint": {
+        "rect": [28629.0, 1406.0],
+        "clear_m": [400.0, 200.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-14304.6, 411.7, 7.0],
+              [-12103.7, 343.9, 7.0],
+              [-8301.8, 117.1, 7.0],
+              [502.2, -293.8, 7.0],
+              [1102.4, -285.8, 7.0],
+              [1502.7, -339.2, 7.0],
+              [8305.8, -661.8, 7.0],
+              [8905.6, -550.6, 7.0],
+              [9504.8, -245.7, 7.0],
+              [11502.6, 610.1, 7.0],
+              [12102.6, 663.0, 7.0],
+              [14304.1, 412.2, 7.0]
+            ],
+            "width_m": 40.0,
+            "road": "asphalt",
+            "facing": "grass"
+          },
+          "caption": "closed 1932",
+          "top_m": 7.0,
+          "sources": ["https://en.wikipedia.org/wiki/Afsluitdijk (closed 28 May 1932, opened to traffic in 1933; 32 km from Den Oever to Zurich, 90 m wide, its crest 7.25 m above NAP; the A7 motorway along it)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the A7 'Afsluitdijk' carriageways, averaged across, within the dike's made land (data/hydrology/made_land.json)", "Builder's estimates (to cite): the crest drawn at 7 m and 40 m wide, its grassed slopes falling 1.2 m out per metre down"]
+        }
+      ]
+    },
+    {
+      "id": "houtribdijk",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Houtribdijk",
+      "category": "dam",
+      "anchor": [52.61952, 5.39548],
+      "yaw_deg": 154.79,
+      "footprint": {
+        "rect": [19968.0, 5040.0],
+        "clear_m": [400.0, 200.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [-9974.2, 2486.5, 5.5],
+              [-9826.1, 2223.0, 5.5],
+              [-7066.7, -147.8, 5.5],
+              [-6662.1, -401.9, 5.5],
+              [-6002.4, -659.4, 5.5],
+              [-2871.6, -1646.9, 5.5],
+              [4446.1, -2486.4, 5.5],
+              [6928.1, -2128.3, 5.5],
+              [7056.6, -2094.0, 5.5],
+              [7208.8, -1998.9, 5.5],
+              [7320.7, -1861.3, 5.5],
+              [7382.6, -1627.0, 5.5],
+              [7303.8, -942.9, 5.5],
+              [7322.6, -559.9, 5.5],
+              [7399.0, -244.0, 5.5],
+              [7599.9, 179.6, 5.5],
+              [7815.6, 465.9, 5.5],
+              [9076.6, 1844.2, 5.5],
+              [9375.7, 2085.3, 5.5],
+              [9974.0, 2421.0, 5.5],
+              [9931.9, 2485.9, 5.5]
+            ],
+            "width_m": 30.0,
+            "road": "asphalt",
+            "facing": "grass"
+          },
+          "caption": "closed 1975",
+          "top_m": 5.5,
+          "sources": ["https://en.wikipedia.org/wiki/Houtribdijk (Enkhuizen to Lelystad, about 26 km, closed 1975 and opened to traffic in 1976; the N302 along it)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the N302 'Markerwaarddijk' carriageway, within the dike's made land (data/hydrology/made_land.json)", "Builder's estimates (to cite): the crest drawn at 5.5 m and 30 m wide, its grassed slopes falling 1.2 m out per metre down"]
+        }
+      ]
+    },
+    {
+      "id": "roosevelt-island",
+      "rank": 0,
+      "group": "narrow-land",
+      "name": "Roosevelt Island",
+      "category": "park",
+      "anchor": [40.76123, -73.95064],
+      "yaw_deg": 34.97,
+      "footprint": {
+        "rect": [3172.0, 290.0]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -3000,
+          "state": "built",
+          "model": "footprint_blocks",
+          "params": {
+            "site": "roosevelt-island",
+            "sink_m": 1.5
+          },
+          "caption": "an island in the East River",
+          "top_m": 5.0,
+          "sources": ["https://en.wikipedia.org/wiki/Roosevelt_Island (a narrow island in the East River, about 2 mi / 3.2 km long and at most 800 ft / 240 m wide; Blackwell's Island until 1921, Welfare Island until 1973)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the island's shore, simplified to 2 m", "Builder's estimates (to cite): the island drawn as level grass 5 m above the water behind sheer sea walls, without its buildings"]
+        }
+      ]
+    }
+  ]
+}

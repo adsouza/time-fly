@@ -18,7 +18,7 @@ use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
 
 /// The rank every generic stadium carries: below the catalog's 1..=134.
-pub const GENERIC_RANK: u32 = 0;
+pub use table::GENERIC_RANK;
 /// The landmark group they draw in.
 pub const GROUP: &str = "stadiums";
 /// The feather band (m) round a stadium's pad.
