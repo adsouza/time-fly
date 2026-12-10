@@ -31,6 +31,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
 | Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
+| Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../packaging/bake_modern_anchors.py) |
 | Animal, crop and livestock ranges | Hand-kept boxes and dates in [`ecology/`](ecology/README.md) | The project's own approximations | Compiled in; no bake |
 
 ## Pinned downloads (`data/sources.json`)
@@ -779,7 +780,8 @@ Natural Earth 5.1.2's populated places and countries. The committed table holds 
 
 [`culture/cities/ghsl_E1990.bin`](culture/cities/ghsl_E1990.bin) and
 [`culture/cities/ghsl_E2020.bin`](culture/cities/ghsl_E2020.bin) hold the built-up outlines of the
-recorded cities still recorded from 1800 on, from the European Commission Joint Research
+recorded cities still recorded from 1800 on, and of the modern metro anchors in
+[`culture/cities/modern_anchors.json`](culture/cities/modern_anchors.json), from the European Commission Joint Research
 Centre's Global Human Settlement Layer: GHS-BUILT-S R2023A (Pesaresi, M., Politis, P. (2023):
 GHS-BUILT-S R2023A, GHS built-up surface grid, derived from Sentinel-2 composite and Landsat,
 multitemporal (1975-2030). European Commission, Joint Research Centre,
@@ -794,6 +796,26 @@ fetches about 2.2 GB of tiles, one at a time, from jeodpp.jrc.ec.europa.eu):
 ```sh
 uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 1990 data/culture/cities/ghsl_E1990.bin
 uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
+```
+
+The anchors cover the big cities the population tables miss or that outgrew their historic
+city's 25 km: every urban centre of 500,000 people or more in 2025 in the Joint Research Centre's
+Urban Centre Database (Mari Rivero, I., Melchiorri, M., Florio, P., Schiavina, M., Goch, K.,
+Politis, P., Uhl, J. H., Pesaresi, M., Maffenini, L., Sulis, P., Crippa, M., Guizzardi, D.,
+Pisoni, E., Belis, C., Jacome Felix Oom, D., Branco, A., Mwaniki, D., Kochulem, E., Githira, D.,
+Carioli, A., Ehrlich, D., Tommasi, P., Kemper, T., Dijkstra, L. (2024): GHS-UCDB R2024A - GHS
+Urban Centre Database 2025. European Commission, Joint Research Centre,
+doi:10.2905/1a338be6-7eaf-480c-9664-3a8ade88cbcd; reused under the Commission's reuse notice, CC
+BY 4.0, with this acknowledgement) is sampled every 2 km and each sample brought within 20 km of
+a recorded city or an anchor: San Jose and Silicon Valley, Las Vegas, Dubai, and the far
+suburbs of Tokyo, Los Angeles and Shanghai. An anchor takes only ground outside every recorded
+city's 25 km box, so the recorded cities keep exactly the outlines they had without anchors; an
+anchor named like a recorded city is "<name> metro". They are made from the database's general
+characteristics theme (`GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg`, V1-2) before
+the bake:
+
+```sh
+uv run --script packaging/bake_modern_anchors.py GHS_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A.gpkg data/culture/cities/cities.json data/culture/cities/modern_anchors.json
 ```
 
 The game lays the 1990 outline from 1950 (where the population tables' footprints stop) to
