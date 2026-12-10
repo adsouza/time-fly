@@ -2010,3 +2010,22 @@ fn a_fixed_render_scale_holds_under_load() {
         assert_eq!(scaled_state(&mut app), held);
     }
 }
+
+#[test]
+fn present_day_cities_paint_their_roofscape_in_the_metro_palette() {
+    let at = |lat, lon| geo_to_render(latlon_to_geo(lat, lon));
+    let now = YearsBp::of_year(2026);
+    assert!(metro_roofscape(at(40.68, -73.94), now), "Brooklyn now");
+    assert!(
+        metro_roofscape(at(37.34, -121.89), YearsBp::of_year(1991)),
+        "San Jose 1991"
+    );
+    assert!(
+        !metro_roofscape(at(40.68, -73.94), YearsBp::of_year(1929)),
+        "Brooklyn 1929"
+    );
+    assert!(
+        !metro_roofscape(at(51.51, -0.13), YearsBp::of_year(1776)),
+        "London 1776"
+    );
+}
