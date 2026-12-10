@@ -187,11 +187,11 @@ const STREET: vec3<f32> = vec3<f32>(0.31, 0.29, 0.25);
 // style from 1970): flat roofs of gravel, membrane and tar, and the asphalt between them, the
 // tones of the metro kit's block tops (`settlement.wesl` `city_roofs`: its dark grey roofs and
 // CITY_YARD), so the far paint and the block boxes beside it read as one city from the air.
-const METRO_ROOF_GRAVEL: vec3<f32> = vec3<f32>(0.109, 0.095, 0.087);
-const METRO_ROOF_LIGHT: vec3<f32> = vec3<f32>(0.141, 0.125, 0.102);
-const METRO_ROOF_TAR: vec3<f32> = vec3<f32>(0.070, 0.070, 0.075);
-const METRO_STREET: vec3<f32> = vec3<f32>(0.13, 0.13, 0.13);
-const METRO_YARD: vec3<f32> = vec3<f32>(0.06, 0.075, 0.035);
+const METRO_ROOF_GRAVEL: vec3<f32> = vec3<f32>(0.120, 0.090, 0.065);
+const METRO_ROOF_LIGHT: vec3<f32> = vec3<f32>(0.155, 0.119, 0.077);
+const METRO_ROOF_TAR: vec3<f32> = vec3<f32>(0.077, 0.067, 0.056);
+const METRO_STREET: vec3<f32> = vec3<f32>(0.143, 0.124, 0.098);
+const METRO_YARD: vec3<f32> = vec3<f32>(0.066, 0.071, 0.026);
 // How far a street's colour shows over the roofs at full width.
 const TOWN_STREET_STRENGTH: f32 = 0.75;
 // The yards and gardens behind the houses, down the middle of a block.
