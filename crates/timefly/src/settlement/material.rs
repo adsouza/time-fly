@@ -52,6 +52,10 @@ pub struct SettlementLook {
     /// x: the metres one texture spans; y: the shade floor (the terrain's); z: Earth's radius
     /// (m, the curvature drop); w: the seed's colour jitter (± share).
     pub params: Vec4,
+    /// The block tier's cap ([`super::pools::cap_look`]): x the rank (m) at which the cap
+    /// hides boxes, 0 while it doesn't bind; y the share of it over which the boxes thin out
+    /// before it; z the height (m) up to which a box ranks by distance alone.
+    pub cap: Vec4,
 }
 
 fn srgb_to_linear(c: u8) -> f32 {

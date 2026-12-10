@@ -331,6 +331,55 @@ pub fn block_rank(d: f32, height_m: f32) -> f32 {
 /// The height (m) up to which the block cap ranks buildings by distance alone ([`block_rank`]).
 pub const CAP_HEIGHT_M: f32 = 12.0;
 
+/// The share of the block cap's rank over which the boxes thin out before it
+/// (`settlement.wesl`): from 8 km over Brooklyn the 20,000 nearest boxes ended in a hard ring
+/// a few kilometres out, darker and more textured than the roofscape painted beyond.
+pub const CAP_FADE_SHARE: f32 = 0.3;
+
+/// The materials' cap fade is rewritten once the cap's rank has moved by this share of it.
+pub const CAP_FADE_REFRESH: f32 = 0.005;
+
+/// The block cap as the settlement materials read it ([`SettlementLook::cap`](super::material::SettlementLook::cap)):
+/// its rank and fade while it binds, nothing (x 0) while it doesn't.
+pub fn cap_look(cap: Option<f32>) -> Vec4 {
+    cap.map_or(Vec4::ZERO, |rank| {
+        Vec4::new(rank, CAP_FADE_SHARE, CAP_HEIGHT_M, 0.0)
+    })
+}
+
+/// Whether the materials' cap fade, last written for `old`, needs rewriting for `new`: when
+/// the cap starts or stops binding, or its rank moves by [`CAP_FADE_REFRESH`] of it.
+pub fn cap_fade_moved(old: Option<f32>, new: Option<f32>) -> bool {
+    match (old, new) {
+        (None, None) => false,
+        (Some(a), Some(b)) => (a - b).abs() > CAP_FADE_REFRESH * a,
+        _ => true,
+    }
+}
+
+/// Writes the block cap into every settlement material, so the block tier thins out before it
+/// (`settlement.wesl`) instead of ending in a hard ring.
+pub(super) fn fade_blocks_at_cap(
+    state: Res<CapState>,
+    assets: Option<Res<SettlementAssets>>,
+    mut materials: ResMut<Assets<SettlementMaterial>>,
+    mut written: Local<Option<f32>>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    if !cap_fade_moved(*written, state.block_cap) {
+        return;
+    }
+    *written = state.block_cap;
+    let cap = cap_look(state.block_cap);
+    for handle in assets.materials.iter().chain(&assets.finishes) {
+        if let Some(mut material) = materials.get_mut(handle) {
+            material.extension.look.cap = cap;
+        }
+    }
+}
+
 /// A tile's colliders, allocated once at exactly their count.
 fn layout_obstacles(buildings: &[PlacedBuilding]) -> Arc<[Obstacle]> {
     // A street block's box stands over its houses and yards: the houses collide.
@@ -367,6 +416,8 @@ pub(super) struct CapState {
     spawns: Vec<(f32, SettlementTileKey, usize, bool)>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
+    /// The block tier's cap rank (m) while it binds ([`fade_blocks_at_cap`]).
+    pub(super) block_cap: Option<f32>,
 }
 
 /// Spawns the entities of the buildings drawn in each tier (within its reach and its cap, the
@@ -440,6 +491,7 @@ pub(super) fn apply_caps(
     }
     let full_cap = cap_distance(&mut full_d, settings.full_cap);
     let block_cap = cap_distance(&mut block_d, settings.block_cap);
+    state.block_cap = block_cap.is_finite().then_some(block_cap);
     if (full_cap.is_finite() || block_cap.is_finite()) && !state.warned {
         state.warned = true;
         state.warnings += 1;
@@ -557,5 +609,19 @@ mod cap_tests {
         // Low buildings rank by distance alone.
         assert_eq!(block_rank(1_500.0, 6.0), 1_500.0);
         assert_eq!(block_rank(1_500.0, CAP_HEIGHT_M), 1_500.0);
+    }
+
+    #[test]
+    fn the_cap_fade_is_written_when_the_cap_binds_moves_or_lets_go() {
+        assert_eq!(cap_look(None), Vec4::ZERO);
+        let look = cap_look(Some(4_000.0));
+        assert_eq!(look.x, 4_000.0);
+        assert!(look.y > 0.0 && look.y < 1.0);
+        assert_eq!(look.z, CAP_HEIGHT_M);
+        assert!(!cap_fade_moved(None, None));
+        assert!(cap_fade_moved(None, Some(4_000.0)));
+        assert!(cap_fade_moved(Some(4_000.0), None));
+        assert!(!cap_fade_moved(Some(4_000.0), Some(4_010.0)));
+        assert!(cap_fade_moved(Some(4_000.0), Some(4_100.0)));
     }
 }

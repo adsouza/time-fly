@@ -22,7 +22,10 @@
 // few metres and a darker foot. The block tier's box (COLOR.g = 1) draws the entry's mean colour instead
 // (look.means), so the switch at the full-mesh range keeps the colour. Then Bevy's PBR lighting,
 // the shade floored as the terrain floors it (look.params.y), and fog. The full and block tiers
-// crossfade by Bevy's visibility-range dither (VISIBILITY_RANGE_DITHER), applied first.
+// crossfade by Bevy's visibility-range dither (VISIBILITY_RANGE_DITHER), applied first. Where
+// the block cap binds (look.cap), the boxes thin out, one building at a time by its seed, over
+// the last stretch before the cap's rank, so they melt into the roofscape the terrain paints
+// under them instead of ending in a hard ring (NYC from 8 km, 2026-12-10).
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
 @if(VISIBILITY_RANGE_DITHER)
@@ -44,6 +47,10 @@ struct SettlementLook {
     // x: metres one texture spans; y: the shade floor; z: Earth's radius (m); w: the seed's
     // colour jitter (± share).
     params: vec4<f32>,
+    // The block tier's cap (`cap_look` in settlement/pools.rs): x the rank (m) where it hides
+    // boxes, 0 while it doesn't bind; y the share of it over which they thin out; z the height
+    // (m) up to which a box ranks by distance alone.
+    cap: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var colour_array: texture_2d_array<f32>;
@@ -507,6 +514,18 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     let seed = get_tag(in.instance_index) & 0xFFFFFFu;
     let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
     var out: SettlementVertexOutput;
+    // The block tier thins out before its cap: a box ranks as the cap ranks it (its distance,
+    // scaled down for a tall one, `block_rank`), and is kept while its seed's draw is under
+    // the fade; a dropped box collapses to one point outside the clip volume.
+    if in.color.g > 0.5 && look.cap.x > 0.0 {
+        let rank = distance(world_from_local[3].xyz, camera)
+            * look.cap.z / max(scale.y, look.cap.z);
+        let fade = 1.0 - smoothstep(look.cap.x * (1.0 - look.cap.y), look.cap.x, rank);
+        if unit(seed ^ 0x3c6ef372u) >= fade {
+            out.position = vec4<f32>(2.0, 2.0, 2.0, 1.0);
+            return out;
+        }
+    }
     out.position = position_world_to_clip(world);
     out.world_position = vec4<f32>(world, 1.0);
     out.world_normal = mesh_normal_local_to_world(in.normal, in.instance_index);
