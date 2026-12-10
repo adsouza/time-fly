@@ -3824,7 +3824,7 @@ fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
             .filter(|b| b.form == form && b.material == material)
             .count()
     };
-    let before = regional_layout(&site, YearsBp::of_year(1776));
+    let before = regional_layout(&site, YearsBp::of_year(900));
     assert_eq!(before, layout(&site));
     assert_eq!(
         count(&before, FORM_HOUSE, MATERIAL_MUD_BRICK),
@@ -3854,4 +3854,64 @@ fn a_raj_village_mixes_brick_tile_and_iron_among_its_mud_houses() {
         regional_layout(&site, YearsBp::of_year(1929)),
         layout(&site)
     );
+}
+
+/// The owner's question (2026-12-10): were India's homes in 1526 still all mud? Mostly, under a
+/// roof set by the rains. From 1000 CE to 1858 a village in the arid north-west is mostly mud
+/// under flat roofs, one on the Ganga plain mostly mud under thatch with a few under country
+/// tile, one in Bengal thatch, one on the Malabar coast tile and thatch.
+#[test]
+fn before_the_raj_south_asias_village_roofs_follow_the_rains() {
+    use super::architecture::regional_layout;
+    use super::layout::{
+        MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+    };
+    let count = |l: &Layout, form, material| {
+        l.buildings
+            .iter()
+            .filter(|b| b.form == form && b.material == material)
+            .count()
+    };
+    let age = YearsBp::of_year(1526);
+    // (place, lat, lon): flat mud, thatch and tile as a share of the houses, at least or at most.
+    for (place, lat, lon) in [
+        ("Sindh", 23.94, 68.22),
+        ("Ganga", 25.6, 85.1),
+        ("Bengal", 23.2, 89.0),
+        ("Malabar", 11.25, 75.78),
+    ] {
+        let mut site = a_site(Tier::Village, 5, 60, false);
+        site.centre = dir(lat, lon);
+        let plain = layout(&site);
+        let l = regional_layout(&site, age);
+        assert_eq!(l, regional_layout(&site, age));
+        assert_eq!(l.buildings.len(), plain.buildings.len());
+        for (a, b) in plain.buildings.iter().zip(&l.buildings) {
+            assert_eq!(a.footprint, b.footprint);
+            assert_eq!(a.height_m, b.height_m);
+        }
+        let n = l.buildings.len();
+        let flat = count(&l, FORM_HOUSE, MATERIAL_MUD_BRICK);
+        let thatch = count(&l, FORM_SHELTER, MATERIAL_REED);
+        let tile = count(&l, FORM_SHELTER, MATERIAL_BAKED_BRICK);
+        let pucca = count(&l, FORM_HOUSE, MATERIAL_MONUMENT);
+        assert_eq!(flat + thatch + tile + pucca, n, "{place}");
+        let share = |k: usize| k as f64 / n as f64;
+        match place {
+            "Sindh" => {
+                assert!(share(flat) > 0.75, "{place}: {flat} of {n} flat");
+                assert_eq!(tile, 0, "{place}");
+            }
+            "Ganga" => {
+                assert!(share(thatch) > 0.45, "{place}: {thatch} of {n} thatch");
+                assert!(tile > 0 && flat > 0, "{place}: {tile} tile, {flat} flat");
+            }
+            "Bengal" => assert!(share(thatch) > 0.8, "{place}: {thatch} of {n} thatch"),
+            _ => {
+                assert_eq!(flat, 0, "{place}");
+                assert!(share(tile) > 0.25, "{place}: {tile} of {n} tile");
+                assert!(thatch > 0, "{place}");
+            }
+        }
+    }
 }

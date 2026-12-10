@@ -807,6 +807,45 @@ mod tests {
         assert_eq!(sa.era_bce, (-1858.0, -2025.0));
     }
 
+    /// South Asia from 1000 CE to 1858: mud under a flat roof, mud under country tile or thatch
+    /// on a low-walled steep gable, and lime-plastered brick.
+    #[test]
+    fn south_asia_builds_mud_thatch_and_country_tile_before_the_raj() {
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let t = shipped_kits();
+        let id = t
+            .kits
+            .for_family(timefly_core::settlement::south_asia::VILLAGE_FAMILY);
+        assert_ne!(id, t.kits.default);
+        let sv = t.family(id);
+        let surfaces = |m| {
+            let m = sv.material(m);
+            (m.wall, m.roof)
+        };
+        assert_eq!(
+            surfaces(MATERIAL_MUD_BRICK),
+            (Surface::MudPlaster, Surface::MudPlaster)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_BAKED_BRICK),
+            (Surface::MudPlaster, Surface::RoofTile)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_REED),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        assert_eq!(
+            surfaces(MATERIAL_MONUMENT),
+            (Surface::Whitewash, Surface::Whitewash)
+        );
+        for c in Climate::ALL {
+            let mesh = |form| crate::settlement::meshes::MESHES[usize::from(sv.mesh(form, c))];
+            assert_eq!(mesh(FORM_SHELTER), "thatched_house");
+            assert_eq!(mesh(FORM_HOUSE), "house");
+        }
+        assert_eq!(sv.era_bce, (-1000.0, -1858.0));
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {
