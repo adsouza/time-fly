@@ -14,7 +14,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py) |
-| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py) |
+| Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
 | Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/dev/hybrid/README.md) |
@@ -418,6 +418,22 @@ Market held 4,081 buildings (3,772 bytes, SHA-256
 `2c0cbc277409c7dd707ab4f55057671c33ac96caf1f6df4409856c45a82b09e0`) and South of Market 2,264
 (2,896 bytes, SHA-256 `245913525393531569cbc548f8f006b6284e0c9cd8491db90a7e41b5fc78ff02`); a
 list of plan ids after the cache directory bakes only those.
+
+Manhattan's earlier eras (`eras` in the plan: `manhattan-1929.json`, standing 1900–1959, and
+`manhattan-1991.json`, 1960–1999) keep today's cells and scale their heights down to the
+buildings standing today that were built by the era's year, from [NYC Open
+Data](https://opendata.cityofnewyork.us)'s Building Footprints (dataset `5zhs-2jue`: construction
+year and roof height; NYC Open Data terms of use), held to the era's tallest (`cap_m`: the
+Woolworth Building's 241 m in 1929, the World Trade Center's 417 m in 1991). The dataset is read
+as a CSV of `lat,lon,year,height_ft,area_sqft` (building centroids, 45,169 rows):
+
+```sh
+uv run --script packaging/bake_skyline_eras.py data/culture/skylines.json data/culture/skylines manhattan.csv
+```
+
+The 1929 bake (34,647 buildings) had SHA-256
+`1d17fea48847f12a2e3459fcc2f24cab59bf423b4432b5c5aea3b6f35ae2f5da` and the 1991 bake (41,374)
+`5846fa00cb8c502f6a0911b67538566bea2b3f225b9cd9d6267ea98a99f88aeb`, each 75,723 bytes.
 
 ## Harbour shores
 

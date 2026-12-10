@@ -44,6 +44,7 @@ fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
         cells: (0..side * side)
             .map(|k| u8::from(built(k % side, k / side)))
             .collect(),
+        towers: Vec::new(),
     }
 }
 

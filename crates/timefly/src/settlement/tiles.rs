@@ -891,7 +891,7 @@ pub(super) fn paint_clearings(
         signature
             .1
             .iter()
-            .flat_map(|k| tiles.shown[k].field.clearings().iter().copied()),
+            .flat_map(|k| tiles.shown[k].field.painted_clearings().copied()),
     );
     let farms = signature
         .1

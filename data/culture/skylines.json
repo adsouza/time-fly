@@ -6,6 +6,11 @@
       "id": "manhattan",
       "name": "Manhattan",
       "from_year": 2000,
+      "eras": [
+        { "year": 1929, "from_year": 1900, "until_year": 1960, "cap_m": 245.0 },
+        { "year": 1991, "from_year": 1960, "until_year": 2000, "cap_m": 420.0 }
+      ],
+      "eras_note": "Before from_year the plan stands as each era draws it (packaging/bake_skyline_eras.py: today's cover, the heights of the buildings standing today built by the era's year, from NYC Open Data's Building Footprints). cap_m holds a building to the tallest of its day: the Woolworth Building's 241 m in 1929, the World Trade Center's 417 m in 1991.",
       "bbox": [-74.03, 40.69, -73.9, 40.89],
       "division": { "name": "New York County", "subtype": "county", "part": "largest" },
       "origin": [40.76445, -73.97302],
