@@ -318,7 +318,7 @@ the airport milestone’s shoreline and approach clearances when placing nearby 
 The 64 entries approved on 2026-12-03 and the 63 added on 2026-12-06 share one implementation
 order (2026-12-07); the owner moved twelve of them on 2026-12-08 and reordered P2, and on 2026-12-09 added four:
 Central Park (17), Agra Fort (38), St Paul's Cathedral (44) and the Red Fort (64), taking the
-catalog to 131; on 2026-12-10 the owner added Castel dell'Ovo (132) and Prague Castle (133). All three tiers are in scope. Read down the tables for global priority,
+catalog to 131; on 2026-12-10 the owner added Castel dell'Ovo (132), Prague Castle (133) and the Brandenburg Gate (134). All three tiers are in scope. Read down the tables for global priority,
 or follow a category across tiers for the order within that category. Rank favors recognition
 from the air, visible changes between stops and landmarks that share a scene. For example,
 build the Aswan dams and Abu Simbel together so the rising lake and the temple move agree.
@@ -437,7 +437,7 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 94 | Itaipu | Canals, dams and reclaimed land | 1984 |
 | 95 | The World Islands, Dubai | Canals, dams and reclaimed land | use the documented shoreline at Present. |
 
-#### P3 — Local landmarks and skyline details (ranks 96–133)
+#### P3 — Local landmarks and skyline details (ranks 96–134)
 
 | Rank | Landmark | Category | Dates and details to verify |
 |---:|---|---|---|
@@ -479,6 +479,7 @@ The task-by-task build plan, with the owner's rulings L1–L3 of 2026-12-08, is
 | 131 | Channel Tunnel terminals | Bridges and engineering | include both Folkestone and Coquelles and their surface rail approaches. |
 | 132 | Castel dell'Ovo, Naples | Forts and palaces | Sea castle on the islet of Megaride, joined to the shore by a causeway; Norman keep from the 1150s, rebuilt by the Angevins and again by the Aragonese *(to cite)*. Vesuvius stands across the bay. *(owner, 2026-12-10)* |
 | 133 | Prague Castle | Forts and palaces | Castle on its ridge over the Vltava from the 870s; St. Vitus Cathedral begun 1344 and finished 1929, so its west towers are missing before the 1929 stop *(to cite)*. *(owner, 2026-12-10)* |
+| 134 | Brandenburg Gate, Berlin | Religious and monumental architecture | Built 1788–1791 at the west end of Unter den Linden, the Quadriga added 1793; absent at 1776, when a plainer customs gate of the 1730s stood there. Stands at 1929; at 1991 the Berlin Wall (1961–1989) has just come down beside it *(to cite)*. *(owner, 2026-12-10)* |
 
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
 It is not on the list, because the owner ruled out new stops (2.4).
