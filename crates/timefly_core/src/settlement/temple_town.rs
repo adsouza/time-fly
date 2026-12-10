@@ -234,3 +234,122 @@ fn house(p: Plot, size: f64, height_m: f32) -> (Building, Path) {
         },
     )
 }
+
+/// The recorded cities whose car streets ring their great temple, and the temple's point
+/// (latitude, longitude): [`super::fabric`] lays their districts' houses in rings round it, not
+/// in blocks round the city's recorded point. Madurai's Meenakshi (the Chithirai, Avani Moola and
+/// Masi streets), Thanjavur's Brihadeeswarar, Kanchipuram's Ekambareswarar and Kumbakonam's Adi
+/// Kumbeswarar. Vijayanagar (Hampi) is left out: its temples open onto long straight car streets
+/// lined with colonnaded bazaars (the Virupaksha bazaar runs most of a kilometre east of its
+/// gateway), not rings.
+pub const CITY_TEMPLES: [(&str, [f64; 2]); 4] = [
+    ("Madurai", [9.9197, 78.1194]),
+    ("Thanjavur", [10.7828, 79.1318]),
+    ("Kanchipuram", [12.8472, 79.7003]),
+    ("Kumbakonam", [10.9583, 79.3711]),
+];
+/// A city temple's court half side (m): the Meenakshi temple's court is about 240 m square.
+pub const CITY_COURT_HALF_M: f64 = 120.0;
+/// A city temple's sanctum half side, and its gateway's half length and half depth (m):
+/// Thanjavur's vimana stands on a base about 30 m square.
+pub const CITY_SANCTUM_HALF_M: f64 = 15.0;
+pub const CITY_GATE_HALF_M: [f64; 2] = [15.0, 9.0];
+/// How long a city block runs along its car street before a cross lane cuts it, and the lane's
+/// width (m).
+pub const CITY_BLOCK_M: f64 = 120.0;
+pub const CROSS_LANE_M: f64 = 5.0;
+
+/// The point (latitude, longitude) of the great temple that `city`'s car streets ring, if they
+/// do ([`CITY_TEMPLES`]).
+pub fn city_temple(city: &str) -> Option<[f64; 2]> {
+    CITY_TEMPLES
+        .iter()
+        .find(|(name, _)| *name == city)
+        .map(|&(_, at)| at)
+}
+
+/// A block of row houses between two of a city's car streets: its centre (east and south of the
+/// temple, m), its length along the streets and its depth (two houses back to back), and
+/// whether it runs north to south (on the rings' east and west sides).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RingBlock {
+    pub centre: [f64; 2],
+    pub size: [f64; 2],
+    pub north_south: bool,
+}
+
+impl RingBlock {
+    /// Its least and greatest corner (east, south of the temple).
+    pub fn bounds(&self) -> ([f64; 2], [f64; 2]) {
+        let [l, d] = self.size;
+        let half = if self.north_south {
+            [d / 2.0, l / 2.0]
+        } else {
+            [l / 2.0, d / 2.0]
+        };
+        let [x, z] = self.centre;
+        ([x - half[0], z - half[1]], [x + half[0], z + half[1]])
+    }
+}
+
+/// The distance (m) from a city temple out to ring `k`'s band of houses, inside and outside: the
+/// first car street runs round the court's wall, each band two house depths deep, a car street
+/// between bands.
+pub fn city_band(k: u32) -> [f64; 2] {
+    let pitch = 2.0 * HOUSE_M[1] + CAR_STREET_M;
+    let inner = CITY_COURT_HALF_M + CAR_STREET_M + f64::from(k) * pitch;
+    [inner, inner + 2.0 * HOUSE_M[1]]
+}
+
+/// The blocks of a city's rings whose bands lie between `near` and `far` (m, along the larger
+/// of the two axes from the temple): on all four sides of each ring, the north and south sides
+/// running out across the corners, cut by the axial streets and every [`CITY_BLOCK_M`] or so
+/// by a cross lane.
+pub fn city_ring_blocks(near: f64, far: f64) -> Vec<RingBlock> {
+    let pitch = 2.0 * HOUSE_M[1] + CAR_STREET_M;
+    let first = city_band(0)[0];
+    let k_lo = ((near - first - 2.0 * HOUSE_M[1]) / pitch).floor().max(0.0) as u32;
+    let k_hi = ((far - first) / pitch).ceil().max(0.0) as u32;
+    let mut out = Vec::new();
+    for k in k_lo..=k_hi {
+        let [a, b] = city_band(k);
+        if b < near || a > far {
+            continue;
+        }
+        let mid = (a + b) / 2.0;
+        let gap = AXIAL_STREET_M / 2.0;
+        // North and south sides run out to the band's outer corners; east and west fill
+        // between them.
+        for (reach, north_south, across) in [
+            (b, false, -mid),
+            (b, false, mid),
+            (a, true, mid),
+            (a, true, -mid),
+        ] {
+            for (lo, hi) in [(-reach, -gap), (gap, reach)] {
+                let len = hi - lo;
+                let n = ((len + CROSS_LANE_M) / (CITY_BLOCK_M + CROSS_LANE_M))
+                    .round()
+                    .max(1.0);
+                let step = (len + CROSS_LANE_M) / n;
+                let block = step - CROSS_LANE_M;
+                if block < 2.0 * HOUSE_M[0] {
+                    continue;
+                }
+                for i in 0..n as usize {
+                    let along = lo + i as f64 * step + block / 2.0;
+                    out.push(RingBlock {
+                        centre: if north_south {
+                            [across, along]
+                        } else {
+                            [along, across]
+                        },
+                        size: [block, 2.0 * HOUSE_M[1]],
+                        north_south,
+                    });
+                }
+            }
+        }
+    }
+    out
+}
