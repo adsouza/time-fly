@@ -33,6 +33,7 @@ pub mod gorges;
 pub mod imperial;
 pub mod inca;
 pub mod khmer;
+pub mod kofun;
 pub mod lattice;
 pub mod locks;
 pub mod mesoamerica;
