@@ -297,7 +297,8 @@ COMMENT = (
     f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
     "less water by packaging/trace_polders.py. Pieces marked dug are the other way round: water "
     "dug out of the land (a canal), drawn as ground before made_ce, the year it was flooded; "
-    "traced by packaging/trace_canals.py. Read by timefly_core::hydrology::made_land."
+    "traced by packaging/trace_canals.py. A piece's holes (old islands in a polder) are no part of "
+    "it. Read by timefly_core::hydrology::made_land."
 )
 
 
@@ -306,12 +307,16 @@ def write(out_path, pieces):
     """Writes `pieces` as the made land table, one piece to a few lines."""
     lines = ["{", f"  \"comment\": {json.dumps(COMMENT)},", "  \"pieces\": ["]
     for k, p in enumerate(pieces):
-        ring = ", ".join(f"[{a:.6f}, {b:.6f}]" for a, b in p["ring"])
+        points = lambda r: ", ".join(f"[{a:.6f}, {b:.6f}]" for a, b in r)
+        ring = points(p["ring"])
         dug = ' "dug": true,' if p.get("dug") else ""
+        holes = ""
+        if p.get("holes"):
+            holes = ",\n     \"holes\": [" + ", ".join(f"[{points(h)}]" for h in p["holes"]) + "]"
         lines.append(
             f"    {{\"id\": {json.dumps(p['id'])}, \"name\": {json.dumps(p['name'])}, \"made_ce\": {p['made_ce']},\n"
             f"     \"source\": {json.dumps(p['source'])},{dug}\n"
-            f"     \"ring\": [{ring}]}}" + ("," if k < len(pieces) - 1 else "")
+            f"     \"ring\": [{ring}]{holes}}}" + ("," if k < len(pieces) - 1 else "")
         )
     lines += ["  ]", "}"]
     with open(out_path, "w") as f:

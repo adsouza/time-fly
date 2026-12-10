@@ -485,7 +485,10 @@ off the old land beside it; Flevoland's two polders are split along the Knardijk
 island until 1939, is cut out of the Noordoostpolder where
 [Copernicus GLO-90](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
-the European Union and ESA) stands over 1 m about its village. So are the Zuiderzee's dikes, the
+the European Union and ESA) stands over 1 m about its village. Schokland, an island until the
+polder fell dry round it, is a hole in the Noordoostpolder (`holes`), drawn by hand along its
+ridge in that DSM and OpenStreetMap's woods and wetland on it (approximate). The Zuiderzee's
+dikes are pieces too, the
 Afsluitdijk (1932) and the Houtribdijk (1975), each a corridor 250 m either side of the road
 along it, and the Marker Wadden islands (2018), the hull of their land in the IJsselmeer's
 harbour box. Each script rewrites only its own pieces:

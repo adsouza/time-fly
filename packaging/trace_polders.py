@@ -13,7 +13,8 @@ base water). The seaward side is drawn REACH_M out over the water; the landward 
 the dike, never reaching into the old land beside it (the other divisions' land). East and South
 Flevoland, one province, are split along the Knardijk, the dike between them (an OpenStreetMap
 road from the Overture transportation theme). Urk, an island until 1939, stays land: the ground
-over URK_HILL_M round its village in Copernicus GLO-90 is cut out of the Noordoostpolder.
+over URK_HILL_M round its village in Copernicus GLO-90 is cut out of the Noordoostpolder, and
+Schokland, an island inside it, drawn by hand, is a hole in it.
 
 Rewrites only the pieces it traces, keeping every other piece of `made_land.json` as it is.
 
@@ -62,6 +63,22 @@ BBOX = (4.70, 52.20, 6.10, 53.15)
 # Urk: the ground higher than this (m) in the DSM about its village, an island until 1939.
 URK_SEED = (52.664, 5.605)
 URK_HILL_M = 1.0
+# Schokland, an island in the Zuiderzee until the Noordoostpolder fell dry round it in 1942
+# (abandoned in 1859): drawn by hand, (lon, lat), along its ridge in Copernicus GLO-90 (the DSM's
+# trees on it stand over -2 m, the polder's floor under -4 m) and OpenStreetMap's woods on it and
+# wetland in the ditch along its old eastern shore, with the old village of Emmeloord (its
+# cemetery at 52.6557 N, 5.7795 E) at the northern tip. Approximate; up to 500 m wide.
+SCHOKLAND = [
+    (5.7715, 52.6178), (5.7695, 52.6215), (5.7690, 52.6265), (5.7705, 52.6320), (5.7712, 52.6380),
+    (5.7712, 52.6450), (5.7718, 52.6520), (5.7738, 52.6570), (5.7765, 52.6595), (5.7795, 52.6600),
+    (5.7815, 52.6570), (5.7822, 52.6520), (5.7812, 52.6460), (5.7800, 52.6400), (5.7805, 52.6340),
+    (5.7802, 52.6270), (5.7790, 52.6215), (5.7760, 52.6180), (5.7735, 52.6168),
+]
+SCHOKLAND_SOURCE = (
+    "Schokland, an island until the Noordoostpolder fell dry round it (Wikipedia, Schokland: "
+    "evacuated 1859, joined to the mainland by the polder in 1942), is left out of it; its "
+    "outline is drawn by hand and approximate."
+)
 DEM_TILE = (
     "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N52_00_E005_00_DEM/"
     "Copernicus_DSM_COG_30_N52_00_E005_00_DEM.tif"
@@ -220,10 +237,20 @@ def main(harbours_path, out_path):
             piece = _largest(piece.difference(urk.buffer(REACH_M)))
         piece = piece.simplify(SIMPLIFY_M)
         assert not piece.interiors, f"{pid}: holds a hole"
-        coords = list(shapely.geometry.polygon.orient(piece, 1.0).exterior.coords)[:-1]
-        ring = [[round(degrees(x, y)[1], 6), round(degrees(x, y)[0], 6)] for x, y in coords]
-        source = (note + " " if note else "") + ZUIDERZEE
-        pieces.append({"id": pid, "name": name, "made_ce": made_ce, "source": source, "ring": ring})
+        # Old islands wholly inside the polder are holes in it, drawn as they are (finer than
+        # SIMPLIFY_M: Schokland is a few hundred metres wide).
+        islands = [Polygon([metres(*p) for p in SCHOKLAND])]
+        held = [q for q in islands if piece.contains(q)]
+        for q in held:
+            piece = piece.difference(q)
+        orient = shapely.geometry.polygon.orient(piece, 1.0)
+        latlon = lambda cs: [[round(degrees(x, y)[1], 6), round(degrees(x, y)[0], 6)] for x, y in list(cs)[:-1]]
+        ring = latlon(orient.exterior.coords)
+        source = (note + " " if note else "") + ZUIDERZEE + (" " + SCHOKLAND_SOURCE if held else "")
+        out = {"id": pid, "name": name, "made_ce": made_ce, "source": source, "ring": ring}
+        if held:
+            out["holes"] = [latlon(h.coords) for h in orient.interiors]
+        pieces.append(out)
         print(f"{pid}: {len(ring)} points, {piece.area / 1e6:.0f} km² (polder {polder.area / 1e6:.0f})", file=sys.stderr)
 
     old_land = regions.buffer(-DIKE_WIDTH_M / 2).buffer(DIKE_WIDTH_M / 2)

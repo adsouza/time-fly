@@ -568,7 +568,7 @@ mod harbour_tests {
 
     /// The Zuiderzee polders are sea until they fell dry ([`super::super::made_land`]): the
     /// Wieringermeer in 1930, the Noordoostpolder in 1942, East Flevoland in 1957 and South
-    /// Flevoland in 1968; Urk, an island until then, and the old shore stay land.
+    /// Flevoland in 1968; Urk and Schokland, islands until then, and the old shore stay land.
     #[test]
     fn the_zuiderzee_polders_are_sea_until_they_fell_dry() {
         let water = |lat: f64, lon: f64, year: f64| {
@@ -591,6 +591,8 @@ mod harbour_tests {
         }
         let old_land = [
             ("Urk", 52.664, 5.605),
+            ("Schokland's Middelbuurt", 52.6385, 5.7750),
+            ("Schokland's old Emmeloord", 52.6557, 5.7790),
             ("Lemmer", 52.845, 5.71),
             ("Kampen", 52.555, 5.91),
             ("Medemblik", 52.77, 5.10),
@@ -599,6 +601,10 @@ mod harbour_tests {
         ];
         for (town, lat, lon) in old_land {
             assert!(!water(lat, lon, 1929.0), "{town}");
+        }
+        // The Zuiderzee either side of Schokland, a hole in the Noordoostpolder.
+        for (lat, lon) in [(52.6385, 5.7640), (52.6385, 5.7880)] {
+            assert!(water(lat, lon, 1929.0), "beside Schokland at {lat}, {lon}");
         }
         // The IJsselmeer and the Markermeer are water at every stop (OpenStreetMap's lakes in
         // the `ijsselmeer` harbour box); their dikes and islands are sea before they were built.
