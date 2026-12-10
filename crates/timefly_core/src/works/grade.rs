@@ -26,16 +26,18 @@ pub const GRID_PAD_TEXELS: f64 = 2.0;
 /// ground, faces away from the sun and reads from above as a dark band beside the footprint
 /// (Giza's pyramids, west and south).
 pub const SHOULDER_GRADE: f64 = 1.0 / 12.0;
+/// The lattice (m) [`wet_within`] reads the water on: a sixth of the radius, within these.
+const WET_LATTICE_M: [f64; 2] = [10.0, 40.0];
 /// The widest (m) a shoulder grows to meet the land at [`SHOULDER_GRADE`].
 pub const MAX_SHOULDER_M: f64 = 160.0;
 
 /// Grade the region's works into its inner field, and lay the analytic pads of the landmarks
 /// too small for the grid among its ground features.
-pub fn grade(grid: &mut RegionGrid) {
+pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
-    let pads = analytic_pads(&grid.inner, &works);
-    let knobs = relief_knobs(&grid.inner, &works);
+    let pads = analytic_pads(&grid.inner, &works, wet);
+    let knobs = relief_knobs(&grid.inner, &works, wet);
     grid.inner.crater.extend(knobs);
     grid.inner.crater.extend(pads);
 }
@@ -43,7 +45,7 @@ pub fn grade(grid: &mut RegionGrid) {
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
 /// ([`Crater::knob`]), in the region frame. A knob whose inner half reaches a river or open
 /// water is left out, so no rock rises over the water the pass drew.
-pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
+pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
     if step_m(f) > MAX_GRADED_STEP_M {
         return Vec::new();
     }
@@ -59,7 +61,7 @@ pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
                 .map(move |&[e, n, top, radius]| (l.centre + east * e + north * n, top, radius))
         })
         .filter_map(|(at, top, radius)| {
-            let radius = dry_radius(f, at, radius)?;
+            let radius = dry_radius(f, at, radius, wet)?;
             Some(Crater::knob(
                 [at.x as f32, at.y as f32],
                 radius as f32,
@@ -73,11 +75,11 @@ pub fn relief_knobs(f: &Field, works: &Works) -> Vec<Crater> {
 /// water: shrunk in steps of a fifth, down to the narrowest a relief allows, else `None`. A knob
 /// beside a river keeps its summit, narrower, rather than going (Machu Picchu's ridge above
 /// the Urubamba, 2026-12-10 renders).
-fn dry_radius(f: &Field, p: DVec2, radius: f64) -> Option<f64> {
+fn dry_radius(f: &Field, p: DVec2, radius: f64, wet: Wet) -> Option<f64> {
     let narrowest = crate::landmarks::table::RELIEF_RADIUS_M[0];
     let mut r = radius;
     loop {
-        if !wet_within(f, p, r / 2.0) {
+        if !wet_within(f, p, r / 2.0, wet) {
             return Some(r);
         }
         if r <= narrowest {
@@ -87,28 +89,21 @@ fn dry_radius(f: &Field, p: DVec2, radius: f64) -> Option<f64> {
     }
 }
 
-/// Whether water may lie within `radius` metres of region-local `p`: a river or open-water texel
-/// whose cell (its centre, give or take half its diagonal) reaches that near, or `p` off the
-/// field. Measured from `p` itself, not the texel it falls in: on the inner field's 293 m
+/// Whether water stands within `radius` metres of region-local `p` (`wet` on a lattice over
+/// the disc), or `p` lies off the field. Measured from `p` itself, not the texel it falls in: on the inner field's 293 m
 /// texels that rounding dropped every knob within about 450 m of a river (Machu Picchu's ridge
 /// over the Urubamba, 2026-12-10).
-fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
-    let step = step_m(f);
-    let reach_m = radius + step * std::f64::consts::FRAC_1_SQRT_2;
-    let reach = (reach_m / step).ceil() as i64 + 1;
-    let Some(centre) = texel(f, p) else {
+fn wet_within(f: &Field, p: DVec2, radius: f64, wet: Wet) -> bool {
+    if texel(f, p).is_none() {
         return true;
-    };
-    let n = f.res() as i64;
-    let (row, col) = ((centre as i64) / n, (centre as i64) % n);
-    (-reach..=reach).any(|dr| {
-        (-reach..=reach).any(|dc| {
-            let (r, c) = (row + dr, col + dc);
-            if !((0..n).contains(&r) && (0..n).contains(&c)) {
-                return false;
-            }
-            let (x, z) = f.local_of(r as u32, c as u32);
-            DVec2::new(x, z).distance(p) <= reach_m && !dry(f, (r * n + c) as usize)
+    }
+    // A lattice over the disc, fine enough that no ribbon narrower than it slips between.
+    let s = (radius / 6.0).clamp(WET_LATTICE_M[0], WET_LATTICE_M[1]);
+    let k = (radius / s).ceil() as i64;
+    (-k..=k).any(|i| {
+        (-k..=k).any(|j| {
+            let d = DVec2::new(i as f64, j as f64) * s;
+            d.length() <= radius && wet(f, p + d)
         })
     })
 }
@@ -117,7 +112,7 @@ fn wet_within(f: &Field, p: DVec2, radius: f64) -> bool {
 /// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
 /// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
 /// river or open water is left out, as the grid grade leaves those texels.
-pub fn analytic_pads(f: &Field, works: &Works) -> Vec<Crater> {
+pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
     let step = step_m(f);
     if step > MAX_GRADED_STEP_M {
         return Vec::new();
@@ -127,7 +122,7 @@ pub fn analytic_pads(f: &Field, works: &Works) -> Vec<Crater> {
         .filter_map(Pad::of)
         .filter(|pad| !pad.grid_graded(step))
         .filter_map(|pad| {
-            let wet = texel(f, pad.centre).is_none_or(|i| !dry(f, i));
+            let wet = texel(f, pad.centre).is_none() || wet(f, pad.centre);
             let height = match pad.height_m {
                 _ if wet => None,
                 Some(h) => Some(h as f32),
@@ -156,6 +151,17 @@ fn texel(f: &Field, p: DVec2) -> Option<usize> {
 
 fn dry(f: &Field, i: usize) -> bool {
     !f.is_river(i) && f.elevation_m()[i] > f.water_level_m()[i]
+}
+
+/// Whether the water stands at region-local `p` on field `f` (a reader the works are given):
+/// regions read it as drawn (`terrain::drawn::field_wet`), since a river carries its ribbon on
+/// the dry texels either side of it too.
+pub type Wet<'a> = &'a dyn Fn(&Field, DVec2) -> bool;
+
+/// The texel rule, for tests and readers without the drawn water: `p` off the field, or its
+/// nearest texel a river's (dry banks included) or under standing water.
+pub fn texel_wet(f: &Field, p: DVec2) -> bool {
+    texel(f, p).is_none_or(|i| !dry(f, i))
 }
 
 /// Grade `works` into `f`, strips first, in the order given.

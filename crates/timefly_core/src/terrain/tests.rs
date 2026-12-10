@@ -1414,3 +1414,32 @@ fn surface_normal_tilts_with_the_curvature_drop() {
         "{n:?} vs {want}"
     );
 }
+
+#[test]
+fn a_river_s_dry_banks_are_not_water_on_a_field() {
+    // St. Peter's and the Colosseum lost their pads 900 m from the Tiber (2026-12-10 probe): a
+    // river carries its ribbon on the dry texels either side of it, so the water draws its edge
+    // between them. `field_wet` reads that edge, not the texels.
+    let n = 33usize;
+    let banked = |offset: f32| {
+        let mut f = crate::region::grid::Field::dry(
+            n as u32,
+            crate::region::REGION_SIZE_M,
+            vec![500.0; n * n],
+            vec![[0; 4]; n * n],
+        );
+        // Every texel 'offset' m off the centreline of a river 40 m wide.
+        f.river = vec![crate::region::grid::encode_river(20.0 - offset, 0.5, 0.0, offset); n * n];
+        f
+    };
+    let step = (crate::region::REGION_SIZE_M / (n - 1) as f64) as f32;
+    let p = bevy_math::DVec2::new(1234.0, -567.0);
+    assert!(!drawn::field_wet(&banked(2.0 * step), p));
+    assert!(drawn::field_wet(&banked(5.0), p));
+    // Standing water over the ground is water; dry land is not.
+    let mut lake = banked(0.0);
+    lake.river = vec![crate::region::grid::RIVER_NONE; n * n];
+    assert!(!drawn::field_wet(&lake, p));
+    lake.water_level_m_mut().fill(510.0);
+    assert!(drawn::field_wet(&lake, p));
+}

@@ -1902,7 +1902,7 @@ pub fn finalize_grid(
     grid: &mut RegionGrid,
     canal_courses: Option<&crate::landmarks::canals::Courses>,
 ) {
-    crate::works::grade(grid);
+    crate::works::grade(grid, &crate::terrain::drawn::field_wet);
     if let Some(courses) = canal_courses {
         crate::landmarks::canals::grade(grid, courses);
     }

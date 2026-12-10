@@ -751,7 +751,7 @@ fn wesl_normal_matches_rust() {
         apron: rough_field(APRON_RES, APRON_SIZE_M, 4),
         boulders: Vec::new(),
     };
-    timefly_core::works::grade(&mut grid);
+    timefly_core::works::grade(&mut grid, &timefly_core::terrain::drawn::field_wet);
     let pads = grid.craters().to_vec();
     assert!(
         pads.len() >= 5 && pads.iter().all(|c| c.is_pad()),
