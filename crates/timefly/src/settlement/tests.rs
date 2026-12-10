@@ -1056,6 +1056,33 @@ fn a_city_districts_houses_hand_over_to_its_block_boxes() {
 }
 
 #[test]
+fn a_city_districts_landmarks_draw_as_far_as_any_building() {
+    use timefly_core::settlement::layout::{
+        FORM_HOUSE, FORM_STEPPED, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
+    };
+    use timefly_core::settlement::{Building, OrientedRect};
+    let b = |form, material| Building {
+        footprint: OrientedRect {
+            centre: [0.0, 0.0],
+            half: [15.0, 15.0],
+            yaw: 0.0,
+        },
+        height_m: 40.0,
+        form,
+        material,
+    };
+    // A ringed city's temple has no block box to stand in for it past the houses' reach.
+    assert!(super::tiles::city_landmark(&b(
+        FORM_STEPPED,
+        MATERIAL_MONUMENT
+    )));
+    assert!(!super::tiles::city_landmark(&b(
+        FORM_HOUSE,
+        MATERIAL_MUD_BRICK
+    )));
+}
+
+#[test]
 fn a_city_blocks_box_marks_only_its_top_for_roofs() {
     use bevy::mesh::VertexAttributeValues;
     let mesh = super::meshes::city_block_mesh();
