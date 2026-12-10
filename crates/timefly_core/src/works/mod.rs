@@ -16,8 +16,8 @@ use std::collections::HashMap;
 
 mod grade;
 pub use grade::{
-    GRID_PAD_TEXELS, Pad, Wet, analytic_pads, grade, grade_pad, grade_with, relief_knobs,
-    smooth_under, texel_wet,
+    GRID_PAD_TEXELS, MAX_GRADED_STEP_M, Pad, Wet, analytic_pads, grade, grade_pad, grade_with,
+    relief_knobs, smooth_under, texel_wet,
 };
 
 /// The margin (m) round a landmark's footprint that stays clear of plants and houses.
