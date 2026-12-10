@@ -18380,6 +18380,58 @@
           ]
         }
       ]
+    },
+    {
+      "id": "forbidden-city",
+      "rank": 34,
+      "group": "forbidden-city",
+      "name": "Forbidden City",
+      "category": "building",
+      "anchor": [39.916663, 116.39078],
+      "yaw_deg": 357.6,
+      "footprint": {
+        "rect": [1150.0, 920.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "palace_halls",
+          "params": {
+            "site": "forbidden-city",
+            "seed": 34
+          },
+          "caption": "built 1406–1420",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forbidden_City (built 1406–1420 under the Yongle Emperor; 961 by 753 m, inside a wall 7.9 m high and a moat 52 m wide; the Meridian Gate, the Gate of Supreme Harmony, the Halls of Supreme, Central and Preserving Harmony on their three-tier marble terrace, the Inner Court's three halls, the Imperial Garden; the Palace Museum founded 1925)",
+            "https://zh.wikipedia.org/wiki/故宫 and its pages on 太和殿, 午门 and 故宫角楼 (the Hall of Supreme Harmony 26.92 m high, 35.05 m with its terrace; the palace wall 10 m high, used here over the English page's 7.9 m; the Meridian Gate 37.95 m; the corner towers 27.5 m)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the palace wall, the moat (筒子河), every building inside the wall with OSM heights and roof shapes where tagged (380 of 1,322), the courtyard walls, the Inner Golden Water River, the gardens; the axis on a bearing of 357.6 degrees",
+            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees"
+          ]
+        },
+        {
+          "from": 1925,
+          "state": "altered",
+          "model": "palace_halls",
+          "params": {
+            "site": "forbidden-city",
+            "seed": 34
+          },
+          "caption": "the Palace Museum since 1925",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Forbidden_City (built 1406–1420 under the Yongle Emperor; 961 by 753 m, inside a wall 7.9 m high and a moat 52 m wide; the Meridian Gate, the Gate of Supreme Harmony, the Halls of Supreme, Central and Preserving Harmony on their three-tier marble terrace, the Inner Court's three halls, the Imperial Garden; the Palace Museum founded 1925)",
+            "https://zh.wikipedia.org/wiki/故宫 and its pages on 太和殿, 午门 and 故宫角楼 (the Hall of Supreme Harmony 26.92 m high, 35.05 m with its terrace; the palace wall 10 m high, used here over the English page's 7.9 m; the Meridian Gate 37.95 m; the corner towers 27.5 m)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the palace wall, the moat (筒子河), every building inside the wall with OSM heights and roof shapes where tagged (380 of 1,322), the courtyard walls, the Inner Golden Water River, the gardens; the axis on a bearing of 357.6 degrees",
+            "Builder's estimates (to cite): heights of untagged buildings from their width (4.5 m plus 0.42 of the width, at most 16 m), roof pitches and overhangs, the double eaves' heights, the three terraces' plan (130 m wide, set in 4 m a tier), the Inner Court's 2.6 m terrace, the Meridian Gate's platform (13 m), pavilions and wing galleries, the north, east and west gates' towers, the corner towers' plan, the gardens' trees"
+          ]
+        }
+      ]
     }
   ]
 }
