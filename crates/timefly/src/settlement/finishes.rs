@@ -47,7 +47,7 @@ impl Finish {
             PalaceGate | Meru => Self::Cedar,
             Iwan | Ottoman => Self::Celadon,
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
-            Shikhara | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
+            Shikhara | Vimana | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
             Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
             Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,

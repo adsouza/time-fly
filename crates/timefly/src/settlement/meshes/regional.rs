@@ -311,6 +311,21 @@ pub(super) fn mesh(design: Design) -> Mesh {
                 }
             }
         }
+        // A square shrine on its plinth under a pyramid of storeys, each with its cornice,
+        // and a domed cap with its finial (the Dravidian vimana).
+        Vimana => {
+            b.block([0.; 3], [0.92, 0.12, 0.92], Wall);
+            b.block([0., 0.12, 0.], [0.66, 0.25, 0.66], Wall);
+            // The storeys as one pyramid, each storey's cornice standing out of it.
+            b.hip([0.6; 2], [0.24; 2], 0.36, 0.83, Wall);
+            for i in 0..4 {
+                let t = (i as f32 + 1.) / 5.;
+                let w = 0.6 + (0.24 - 0.6) * t + 0.05;
+                b.block([0., 0.36 + 0.47 * t - 0.01, 0.], [w, 0.025, w], Roof);
+            }
+            b.dome_of::<8>(0.82, 0.95, 0.13);
+            b.block([0., 0.94, 0.], [0.04, 0.06, 0.04], Roof);
+        }
         Pyramid => b.hip([1.; 2], [0.012; 2], 0., 1., Wall),
         Obelisk | Stele => {
             b.block([0.; 3], [0.85, 0.12, 0.85], Wall);

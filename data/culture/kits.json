@@ -1080,8 +1080,8 @@
       "id": "south-asian-village",
       "name": "South Asian mud, thatch and country tile",
       "cultures": [],
-      "era_bce": [-1000, -1858],
-      "region": "South Asia's villages and towns from 1000 CE to 1858, in place of the Indus family (coverage table's india and indus-valley rows; settlement::south_asia), the roof by the rains",
+      "era_bce": [1000, -1858],
+      "region": "South Asia's villages and towns from 1000 BCE to 1858, in place of the Indus family (coverage table's india and indus-valley rows; settlement::south_asia), the roof by the rains",
       "climate": "the arid north-west, the monsoon plains, the wet east and the wet west coast",
       "materials": {
         "baked_brick": {

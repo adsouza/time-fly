@@ -1,5 +1,6 @@
-//! South Asia's villages and towns from 1000 CE (owner's bug shot, 2026-12-10: a Sindh village
-//! in 1929 drawn as a Harappan one, every house a flat-roofed block of mud).
+//! South Asia's villages and towns from 1000 BCE (owner's bug shot, 2026-12-10: a Sindh village
+//! in 1929 drawn as a Harappan one, every house a flat-roofed block of mud; and the owner's
+//! question, 2026-12-10: did the Mauryas', Guptas' and Cholas' villages differ by region?).
 //!
 //! From [`VILLAGES_FROM`] to [`RAJ_FROM`] the coverage table's Indus rows build with the
 //! [`VILLAGE_FAMILY`] family: the village stays mostly kutcha, its walls of mud, but its roof
@@ -55,9 +56,11 @@ pub const WET_FAMILY: &str = "south-asian-brick-wet";
 pub const VILLAGE_FAMILY: &str = "south-asian-village";
 /// The family the coverage table names for South Asia (the Indus rows).
 pub const BEFORE: &str = "indus";
-/// From 1000 CE (game years before present): the villages of the Sultanates and the Mughals,
-/// and of the kingdoms of the south and east.
-pub const VILLAGES_FROM: f64 = 1026.0;
+/// From 1000 BCE (game years before present), after the Harappan towns: the villages of the
+/// Mahajanapadas, the Mauryas, the Guptas, the Cholas, the Sultanates and the Mughals. Thatch
+/// over mud on the Ganga plain is as old as its first farmers, and fired roof tiles are common
+/// at its early historic towns from the third century BCE (Allchin 1995; Erdosy 1988).
+pub const VILLAGES_FROM: f64 = 3026.0;
 /// From 1858 (game years before present): Crown rule, the railways and the PWD.
 pub const RAJ_FROM: f64 = 168.0;
 /// From 1960 the shares after independence ([`Shares::LATER`]).
@@ -343,12 +346,18 @@ mod tests {
     }
 
     #[test]
-    fn the_indus_rows_turn_to_villages_from_1000_and_brick_from_1858() {
-        assert_eq!(family_for("indus", sindh(), YearsBp::of_year(999)), "indus");
+    fn the_indus_rows_turn_to_villages_from_1000_bce_and_brick_from_1858() {
         assert_eq!(
-            family_for("indus", sindh(), YearsBp::of_year(1000)),
-            VILLAGE_FAMILY
+            family_for("indus", sindh(), YearsBp::of_year(-1001)),
+            "indus"
         );
+        for year in [-1000, -320, 320, 1000] {
+            assert_eq!(
+                family_for("indus", sindh(), YearsBp::of_year(year)),
+                VILLAGE_FAMILY,
+                "{year}"
+            );
+        }
         assert_eq!(
             family_for("indus", sindh(), YearsBp::of_year(1857)),
             VILLAGE_FAMILY
