@@ -183,6 +183,10 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ),
     ("plains", "Plains earth lodges and tipis"),
     ("south-asian-brick", "South Asian brick, tile and iron"),
+    (
+        "south-asian-village",
+        "South Asian mud, thatch and country tile",
+    ),
 ];
 
 /// Where and when people lived in a region: the oldest arrival over its ground, and its first
@@ -312,8 +316,8 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
 /// camp, unless its row (or, while its people still build there, its contact area: see
 /// [`super::contact`]) names one of the [`CAMP_FAMILIES`]; a native contact area's family in
-/// place of a colonial row's; from 1858 South Asia's brick in place of the Indus family
-/// ([`super::south_asia`]); the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
+/// place of a colonial row's; from 1000 CE South Asia's villages of mud, thatch and country
+/// tile, and from 1858 its brick, in place of the Indus family ([`super::south_asia`]); the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
@@ -781,7 +785,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce500,
         "indus",
         OLIVER,
-        "Villages of mud brick and mud plaster under flat or thatched roofs across the north; timber and thatch in the wet south and east."
+        "Villages of mud brick and mud plaster under flat or thatched roofs across the north; timber and thatch in the wet south and east; from 1000 CE drawn so, the roof by the rains: flat in the arid north-west, thatch or country tile elsewhere."
     ),
     fallback!(
         "india",
@@ -1895,7 +1899,7 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce500,
         "indus",
         OLIVER,
-        "Villages of mud brick and mud plaster under flat roofs."
+        "Villages of mud brick and mud plaster under flat roofs; from 1000 CE a few under thatch and a few pucca houses of brick and lime among them."
     ),
     fallback!(
         "indus-valley",
@@ -2583,14 +2587,22 @@ mod tests {
             at(30.9, 31.0, -2025.0, Tier::Village, Style::Grid),
             "egyptian-mud-brick"
         );
-        // South Asia keeps the Indus family's mud until 1858, then builds the Raj's brick, tile
-        // and iron (the owner's Sindh bug shot, 1929), and still does today.
+        // South Asia keeps the Indus family's mud until 1000 CE, builds its villages of mud,
+        // thatch and country tile until 1858, then the Raj's brick, tile and iron (the owner's
+        // Sindh bug shot, 1929), and still does today.
         for (lat, lon) in [(23.94, 68.22), (25.6, 85.1)] {
             assert_eq!(
-                at(lat, lon, -1776.0, Tier::Village, Style::Grid),
+                at(lat, lon, -900.0, Tier::Village, Style::Grid),
                 "indus",
                 "{lat},{lon}"
             );
+            for year in [-1000.0, -1526.0, -1776.0] {
+                assert_eq!(
+                    at(lat, lon, year, Tier::Village, Style::Grid),
+                    "south-asian-village",
+                    "{lat},{lon} {year}"
+                );
+            }
             for year in [-1929.0, -2025.0] {
                 assert_eq!(
                     at(lat, lon, year, Tier::Village, Style::Grid),

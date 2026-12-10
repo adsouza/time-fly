@@ -1019,6 +1019,61 @@
         "Mornement, A. & Holloway, S. (2007). Corrugated Iron: Building on the Frontier. Frances Lincoln.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "south-asian-village",
+      "name": "South Asian mud, thatch and country tile",
+      "cultures": [],
+      "era_bce": [-1000, -1858],
+      "region": "South Asia's villages and towns from 1000 CE to 1858, in place of the Indus family (coverage table's india and indus-valley rows; settlement::south_asia), the roof by the rains",
+      "climate": "the arid north-west, the monsoon plains, the wet east and the wet west coast",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.97, 0.92],
+          "roof_tint": [0.84, 0.8, 0.78],
+          "note": "The better village houses of the Ganga plain and the peninsula, and most of the wet west coast's, under hand-made half-round country tile (khaprail), fired in the village's own kiln, weathered dark; walls of mud, or on the west coast of laterite, drawn as mud."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.0, 0.97, 0.92],
+          "roof_tint": [0.97, 0.95, 0.92],
+          "note": "Kutcha houses of sun-dried brick or rammed earth plastered with mud, under flat roofs of beams, reed and mud: most of the arid north-west's village (Sindh, the Punjab, Rajasthan), a few elsewhere."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.97, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Most village houses of the Ganga plain, the peninsula, Bengal and the east: walls of mud, or wattle and daub, or in Bengal bamboo and mats (drawn as mud), under a steep roof of grass or rice-straw thatch."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.98, 0.93],
+          "roof_tint": [0.9, 0.88, 0.84],
+          "note": "Pucca houses, temples, mosques and the merchants' houses round the bazaar: small baked brick or stone under lime plaster, flat roof terraces of lime concrete."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A town house round a courtyard under a flat roof terrace, lime-plastered or mud-plastered.",
+        "house": "A kutcha house of mud, or a pucca one under lime plaster: a block under a flat roof within a low parapet, a doorway on the lane side and small windows.",
+        "shelter": "A low-walled house of mud under a steep gable of thatch or country tile, a doorway on the lane side.",
+        "stepped": "A town temple's platform in tiers."
+      },
+      "meshes": {
+        "shelter": "thatched_house"
+      },
+      "streets": "Villages of lanes between kutcha houses round a well, a tank, a temple or a mosque; towns of courtyard houses along the bazaar's lanes.",
+      "not_yet_drawn": "Wells and tanks, verandas, Bengal's curved do-chala and char-chala roofs, the courtyard walls and cattle sheds, granaries, the havelis' carved balconies.",
+      "references": [
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Cooper, I. & Dawson, B. (1998). Traditional Buildings of India. Thames & Hudson.",
+        "Asher, C. B. (1992). Architecture of Mughal India. The New Cambridge History of India I.4. Cambridge University Press.",
+        "Habib, I. (1999). The Agrarian System of Mughal India, 1556-1707 (2nd ed.). Oxford University Press."
+      ]
     }
   ]
 }
