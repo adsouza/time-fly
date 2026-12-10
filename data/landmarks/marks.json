@@ -66,7 +66,7 @@
       "caption": "walked until the 1630s",
       "sources": [
         "Bolton, R. P. (1922). Indian Paths in the Great Metropolis. Museum of the American Indian, Heye Foundation. (Its map of the paths about Manhattan, Brooklyn and Jersey City, the branches traced from a photograph pinned to the places it names and to the Wickquasgeck Trail; good to a block or two, not to the street.)",
-        "Places pinned: Kapsee at the island's tip, Werpoes by the Collect, Rechtauck (Nechtanc) at Corlears Hook, Sapohanikan at Gansevoort Street, Shepmoes off the trail near today's 15th Street, the Brooklyn crossing at Peck Slip and Fulton Ferry, Rinnegackonck on the Wallabout, Hobocan Hackingh at Castle Point, Harsimus and Aressick (Paulus Hook) in Jersey City.",
+        "Places pinned: Kapsee at the island's tip, Werpoes on the rise east of the Collect Pond, Rechtauck (Nechtanc) at Corlears Hook, Sapohanikan at Gansevoort Street, Shepmoes off the trail near today's 15th Street, the Brooklyn crossing at Peck Slip and Fulton Ferry, Rinnegackonck on the Wallabout, Hobocan Hackingh at Castle Point, Harsimus and Aressick (Paulus Hook) in Jersey City.",
         "Dutch settlement across the harbour: Pavonia (Hoboken, Harsimus, Paulus Hook) from 1630, Brooklyn's first farms from 1636."
       ],
       "figures": [],
@@ -80,8 +80,8 @@
           "clear_m": 3.0,
           "points": [
             [40.7128, -74.0032],
-            [40.7140, -74.0026],
-            [40.7150, -74.0020]
+            [40.7135, -74.0012],
+            [40.7150, -73.9990]
           ]
         },
         {

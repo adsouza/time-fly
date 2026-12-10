@@ -920,6 +920,35 @@ mod harbour_tests {
         }
     }
 
+    /// The Collect Pond and Jersey City's coves are water before they were filled
+    /// ([`super::super::made_land`]): the pond until 1811, Harsimus Cove until 1880, and
+    /// Communipaw Cove with the Central Railroad's terminal until 1900; Werpoes, Paulus Hook,
+    /// Harsimus and City Hall Park stay land.
+    #[test]
+    fn the_collect_pond_and_jersey_citys_coves_are_water_before_they_were_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("the Collect Pond", 40.7168, -74.0012, 1811.0),
+            ("Harsimus Cove", 40.7290, -74.0340, 1880.0),
+            ("Liberty State Park", 40.7000, -74.0520, 1900.0),
+            ("the Central Railroad's terminal", 40.7075, -74.0370, 1900.0),
+        ] {
+            assert!(water(lat, lon, 1526.0), "{place} in 1526");
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Werpoes, east of the Collect", 40.7150, -73.9990),
+            ("Aressick on Paulus Hook", 40.7148, -74.0335),
+            ("Harsimus", 40.7240, -74.0410),
+            ("City Hall Park", 40.7127, -74.0059),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
     #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {

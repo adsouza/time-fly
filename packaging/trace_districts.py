@@ -5,7 +5,8 @@
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
 Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Manhattan's Hudson and
-East River shores above Lower Manhattan, Governors Island, Ellis Island and LaGuardia; Kai Tak's runway, West
+East River shores above Lower Manhattan, Governors Island, Ellis Island, LaGuardia, the Collect Pond and
+Jersey City's coves; Kai Tak's runway, West
 Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
 and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
@@ -140,8 +141,12 @@ NEW_YORK = (
     "and the East River near First Avenue in 1776, filled out to Twelfth Avenue and the East River "
     "bulkheads through the 19th century), Governors Island (its south half filled 1901-1912 from "
     "the subway's spoil), Ellis Island (3.3 acres grown to 27.5, 1890-1934) and LaGuardia Airport "
-    "(built out into Bowery and Flushing bays, opened 1939); street lines from OpenStreetMap via "
-    f"Overture Maps {made.RELEASE}"
+    "(built out into Bowery and Flushing bays, opened 1939); Collect Pond (Fresh Water Pond, about "
+    "48 acres, filled 1803-1813; outline after the Ratzer (1767) and Viele (1865) maps, drawn by "
+    "hand); Jersey City's Harsimus Cove (the Erie and Pennsylvania railroads' yards, filled from the "
+    "1850s to the 1890s) and Communipaw Cove (the Central Railroad of New Jersey's terminal, from "
+    "1864, and the flats now Liberty State Park, into the 1920s), drawn by hand; street lines from "
+    f"OpenStreetMap via Overture Maps {made.RELEASE}"
 )
 
 VENICE = (
@@ -289,6 +294,19 @@ AREAS = [
             ("laguardia-airport", "LaGuardia Airport", 1939,
              "Built out from North Beach into Bowery and Flushing bays, 1937-1939, and lengthened on piers in the 1960s; the hull of its runways and taxiways, which takes in North Beach's old shore too.",
              ("airport", (-73.895, 40.762, -73.850, 40.790)), []),
+            ("collect-pond", "Collect Pond", 1811,
+             "Fresh Water Pond, filled 1803-1813 where Foley Square and Collect Pond Park are today; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-73.99883, 40.71680), (-73.99901, 40.71769), (-73.99952, 40.71845), (-74.00029, 40.71896),
+                          (-74.00120, 40.71914), (-74.00211, 40.71896), (-74.00288, 40.71845), (-74.00339, 40.71769),
+                          (-74.00357, 40.71680), (-74.00339, 40.71591), (-74.00288, 40.71515), (-74.00211, 40.71464),
+                          (-74.00120, 40.71446), (-74.00029, 40.71464), (-73.99952, 40.71515), (-73.99901, 40.71591)]), []),
+            ("jersey-city-harsimus", "Harsimus Cove, Jersey City", 1880,
+             "Filled for the Erie and Pennsylvania railroads' yards from the 1850s to the 1890s, north of Paulus Hook and east of the old Harsimus shore; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-74.0385, 40.7185), (-74.0280, 40.7185), (-74.0280, 40.7340), (-74.0330, 40.7340), (-74.0385, 40.7290)]), []),
+            ("jersey-city-communipaw", "Communipaw Cove, now Liberty State Park", 1900,
+             "The Central Railroad of New Jersey's terminal from 1864 and the flats filled south of it into the 1920s; any year between the 1776 and 1929 stops draws the same.",
+             ("polygon", [(-74.0598, 40.6900), (-74.0490, 40.6880), (-74.0470, 40.6930), (-74.0460, 40.7030), (-74.0415, 40.7040),
+                          (-74.0330, 40.7045), (-74.0330, 40.7105), (-74.0480, 40.7108), (-74.0560, 40.7110), (-74.0598, 40.7060)]), []),
         ],
     },
     {
