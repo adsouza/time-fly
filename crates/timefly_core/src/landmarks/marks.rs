@@ -2,8 +2,9 @@
 //! no height: the Nazca lines (rank 7), from `data/landmarks/nazca.json` (baked by
 //! `packaging/bake_nazca.py`: the figures and cleared fields from OpenStreetMap, the long lines
 //! and most trapezoids drawn by rule); and footpaths, from the hand-written
-//! `data/landmarks/marks.json`: the Wickquasgeck Trail down Manhattan (Tony, 2026-12-09), a
-//! trodden line through a narrow corridor the trees keep off ([`Path`]).
+//! `data/landmarks/marks.json`: the Wickquasgeck Trail down Manhattan (Tony, 2026-12-09) and the
+//! Lenape paths off it and across the harbour (traced from Bolton's 1922 map), each a trodden
+//! line through a narrow corridor the trees keep off ([`Path`]).
 //!
 //! - **Decide:** [`for_region`] gives the marks of every site standing at the region's age, in
 //!   region-local metres: strokes (a figure's line, a long line, a trapezoid: a segment whose

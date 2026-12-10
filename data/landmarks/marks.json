@@ -56,6 +56,123 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lenape-paths",
+      "name": "Lenape paths",
+      "rank": 0,
+      "from": 1000,
+      "until": 1636,
+      "caption": "walked until the 1630s",
+      "sources": [
+        "Bolton, R. P. (1922). Indian Paths in the Great Metropolis. Museum of the American Indian, Heye Foundation. (Its map of the paths about Manhattan, Brooklyn and Jersey City, the branches traced from a photograph pinned to the places it names and to the Wickquasgeck Trail; good to a block or two, not to the street.)",
+        "Places pinned: Kapsee at the island's tip, Werpoes by the Collect, Rechtauck (Nechtanc) at Corlears Hook, Sapohanikan at Gansevoort Street, Shepmoes off the trail near today's 15th Street, the Brooklyn crossing at Peck Slip and Fulton Ferry, Rinnegackonck on the Wallabout, Hobocan Hackingh at Castle Point, Harsimus and Aressick (Paulus Hook) in Jersey City.",
+        "Dutch settlement across the harbour: Pavonia (Hoboken, Harsimus, Paulus Hook) from 1630, Brooklyn's first farms from 1636."
+      ],
+      "figures": [],
+      "fields": [],
+      "lines": [],
+      "trapezoids": [],
+      "paths": [
+        {
+          "name": "Path to Werpoes",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7128, -74.0032],
+            [40.7140, -74.0026],
+            [40.7150, -74.0020]
+          ]
+        },
+        {
+          "name": "Path to the Brooklyn crossing",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7124, -74.0032],
+            [40.7085, -74.0020]
+          ]
+        },
+        {
+          "name": "Path to Rechtauck",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7137, -73.9983],
+            [40.7138, -73.9897],
+            [40.7135, -73.9807],
+            [40.7110, -73.9790]
+          ]
+        },
+        {
+          "name": "Path to Sapohanikan",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7295, -73.9908],
+            [40.7310, -73.9953],
+            [40.7312, -73.9991],
+            [40.7387, -74.0039],
+            [40.7392, -74.0045],
+            [40.7395, -74.0090]
+          ]
+        },
+        {
+          "name": "Path to Shepmoes",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7354, -73.9882],
+            [40.7355, -73.9852],
+            [40.7356, -73.9822]
+          ]
+        },
+        {
+          "name": "Brooklyn path",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7027, -73.9933],
+            [40.7012, -73.9907],
+            [40.6995, -73.9881],
+            [40.6971, -73.9906],
+            [40.6928, -73.9900]
+          ]
+        },
+        {
+          "name": "Path to Rinnegackonck",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.6995, -73.9881],
+            [40.6987, -73.9831],
+            [40.6979, -73.9784],
+            [40.6990, -73.9770]
+          ]
+        },
+        {
+          "name": "Path from Hobocan Hackingh",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7507, -74.0273],
+            [40.7498, -74.0256],
+            [40.7473, -74.0246],
+            [40.7448, -74.0238]
+          ]
+        },
+        {
+          "name": "Path from Harsimus to Aressick",
+          "width_m": 2.0,
+          "clear_m": 3.0,
+          "points": [
+            [40.7240, -74.0410],
+            [40.7175, -74.0404],
+            [40.7163, -74.0368],
+            [40.7148, -74.0335]
+          ]
+        }
+      ]
     }
   ]
 }
