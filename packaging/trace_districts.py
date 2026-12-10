@@ -10,7 +10,7 @@ Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats b
 seven islands, Marine Drive and Nariman Point in Mumbai; Venice's Tronchetto, Marittima, Sacca Fisola
 and Sant'Elena; Singapore's Telok Ayer, Beach Road, Marina Bay and Marine Parade fill; San Francisco's Yerba Buena Cove,
 Mission Bay, Marina and Treasure Island; Seattle's Harbor Island, SoDo and waterfront; the
-bay of Mont-Saint-Michel's polders; Sydney's Circular Quay, Darling Harbour and Garden Island; Tokyo Bay's fill from Edo's to
+bay of Mont-Saint-Michel's polders; Sydney's Circular Quay, Darling Harbour and Garden Island; Istanbul's Yenikapı; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -178,6 +178,11 @@ SYDNEY = (
     "semicircular quay, 1837-1847), Darling Harbour (Cockle Bay's head filled for the railway "
     "goods yards from the 1850s to the 1880s) and Captain Cook Graving Dock (Garden Island joined "
     "to Potts Point in 1940-1945); drawn by hand"
+)
+
+ISTANBUL = (
+    "Wikipedia, Yenikapı (the event area filled out into the Sea of Marmara in 2013-2016, south of "
+    "Kennedy Avenue and the old sea walls); drawn by hand"
 )
 
 SINGAPORE = (
@@ -364,6 +369,16 @@ AREAS = [
             ("sydney-garden-island", "Captain Cook Graving Dock, joining Garden Island to Potts Point", 1945,
              "Garden Island was an island until the dock filled the water to Potts Point in 1940-1945; any year between the 1929 and 1991 stops draws the same.",
              ("polygon", [(151.2225, -33.8660), (151.2290, -33.8660), (151.2290, -33.8625), (151.2225, -33.8625)]), []),
+        ],
+    },
+    {
+        "harbour": "istanbul",
+        "bbox": (28.92, 40.99, 28.97, 41.01),
+        "source": ISTANBUL,
+        "pieces": [
+            ("istanbul-yenikapi", "The Yenikapı event area", 2015,
+             "Filled out into the Sea of Marmara in 2013-2016; any year between the 1991 stop and Present draws the same.",
+             ("polygon", [(28.9375, 40.9960), (28.9540, 40.9960), (28.9540, 41.0025), (28.9375, 41.0020)]), []),
         ],
     },
     {

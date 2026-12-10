@@ -366,6 +366,9 @@
      "ring": [[-33.874000, 151.198500], [-33.879000, 151.198500], [-33.879000, 151.205000], [-33.874000, 151.205000]]},
     {"id": "sydney-garden-island", "name": "Captain Cook Graving Dock, joining Garden Island to Potts Point", "made_ce": 1945,
      "source": "Garden Island was an island until the dock filled the water to Potts Point in 1940-1945; any year between the 1929 and 1991 stops draws the same. Wikipedia, Circular Quay (the head of Sydney Cove at the Tank Stream's mouth filled for the semicircular quay, 1837-1847), Darling Harbour (Cockle Bay's head filled for the railway goods yards from the 1850s to the 1880s) and Captain Cook Graving Dock (Garden Island joined to Potts Point in 1940-1945); drawn by hand",
-     "ring": [[-33.862500, 151.229000], [-33.862500, 151.226628], [-33.862886, 151.226682], [-33.862500, 151.226397], [-33.862500, 151.224714], [-33.866000, 151.222873], [-33.866000, 151.229000]]}
+     "ring": [[-33.862500, 151.229000], [-33.862500, 151.226628], [-33.862886, 151.226682], [-33.862500, 151.226397], [-33.862500, 151.224714], [-33.866000, 151.222873], [-33.866000, 151.229000]]},
+    {"id": "istanbul-yenikapi", "name": "The Yenikap\u0131 event area", "made_ce": 2015,
+     "source": "Filled out into the Sea of Marmara in 2013-2016; any year between the 1991 stop and Present draws the same. Wikipedia, Yenikap\u0131 (the event area filled out into the Sea of Marmara in 2013-2016, south of Kennedy Avenue and the old sea walls); drawn by hand",
+     "ring": [[40.996000, 28.942244], [40.996000, 28.950533], [40.997392, 28.954000], [41.000404, 28.954000], [41.001219, 28.953459], [41.001281, 28.954000], [41.002500, 28.954000], [41.002000, 28.937500], [40.998266, 28.937765], [40.997452, 28.938631]]}
   ]
 }

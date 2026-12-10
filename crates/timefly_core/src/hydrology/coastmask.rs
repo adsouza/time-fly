@@ -904,6 +904,21 @@ mod harbour_tests {
     }
 
     #[test]
+    fn yenikapi_is_sea_before_it_was_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        assert!(water(40.9995, 28.9450, 2014.0), "Yenikapı before 2015");
+        assert!(!water(40.9995, 28.9450, TODAY_CE), "Yenikapı today");
+        for (place, lat, lon) in [
+            ("Aksaray", 41.0070, 28.9500),
+            ("Sultanahmet", 41.0055, 28.9768),
+        ] {
+            assert!(!water(lat, lon, 1776.0), "{place} in 1776");
+        }
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
