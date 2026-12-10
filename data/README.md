@@ -506,7 +506,10 @@ Kai Tak's runway (1958), the West Kowloon Reclamation (1995) and the Chek Lap Ko
 road that was the shore (Queen's Road to 1900, Hennessy Road to 1930, Connaught, Harcourt and
 Gloucester Roads to 1965, Lung Wo Road to 1997; Shanghai Street to 1905, Chatham Road South to 1975
 and Kwun Tong Road to 1965 in Kowloon; Causeway Road for Victoria Park, 1955), cut to a box drawn by
-hand; and Tokyo Bay's fill in four pieces, one per gap between
+hand; Mumbai's flats between the seven islands of Bombay (1845: the islands drawn by hand after
+the 18th-century maps, pinned to the forts and hills on them, and all the box's land but them
+filled), Marine Drive (1940) and Nariman Point with Cuffe Parade (1975), both drawn by hand; and
+Tokyo Bay's fill in four pieces, one per gap between
 stops: Edo's (1700: the Hibiya inlet, Ginza, Tsukiji, Fukagawa), the Meiji and Taisho fill (1920:
 Tsukishima, Shibaura, the Keihin works), the Showa fill from Kawasaki to Sodegaura (1970), and
 Haneda's offshore runways with the Central Breakwater's outer landfill (2000), each the

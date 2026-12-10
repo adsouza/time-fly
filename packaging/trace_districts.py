@@ -5,7 +5,8 @@
 # ///
 """Trace city districts built on filled land into made land (`data/hydrology/made_land.json`):
 Boston's Back Bay, South End, South Bay and Seaport, and Logan Airport; Kai Tak's runway, West
-Kowloon and Chek Lap Kok in Hong Kong; Tokyo Bay's fill from Edo's to
+Kowloon and Chek Lap Kok in Hong Kong, and its older harbour fronts; the flats between Bombay's
+seven islands, Marine Drive and Nariman Point in Mumbai; Tokyo Bay's fill from Edo's to
 Haneda's, grouped by stop, which the game draws as water
 before the year each was filled (`timefly_core::hydrology::made_land`).
 
@@ -101,9 +102,37 @@ SODEGAURA_FILL = [(139.900, 35.500), (140.025, 35.500), (140.025, 35.462), (140.
 # Reiwa-jima, which the Heisei piece draws.
 CENTRAL_BREAKWATER = [(139.775, 35.575), (139.775, 35.605), (139.800, 35.622), (139.840, 35.622), (139.840, 35.575)]
 
+MUMBAI = (
+    "Wikipedia, Seven Islands of Bombay, Hornby Vellard (the Great Breach closed 1784), Colaba "
+    "Causeway (1838) and Back Bay (the Back Bay Reclamation, Marine Drive 1920-1940; Nariman Point "
+    "and Cuffe Parade, 1970s); the islands' outlines are drawn by hand after the 18th-century maps "
+    "and pinned to the forts and hills on them (Mahim, Worli, Sewri, Sion, Mazagaon, Malabar Hill); "
+    f"today's shore is OpenStreetMap's via Overture Maps {made.RELEASE}"
+)
+# The seven islands before the fill joined them, [(lon, lat), ...], by hand.
+SEVEN_ISLANDS = [
+    # Colaba and Old Woman's Island.
+    [(72.811, 18.893), (72.807, 18.900), (72.814, 18.908), (72.821, 18.912), (72.829, 18.911), (72.828, 18.905), (72.820, 18.897)],
+    [(72.823, 18.912), (72.827, 18.918), (72.831, 18.921), (72.833, 18.916), (72.829, 18.911)],
+    # Bombay: the Fort and Dongri, Girgaon and the Malabar Hill ridge to Mahalaxmi round Back Bay.
+    [(72.831, 18.920), (72.836, 18.921), (72.840, 18.932), (72.842, 18.950), (72.841, 18.958), (72.838, 18.963),
+     (72.830, 18.958), (72.818, 18.958), (72.812, 18.965), (72.808, 18.978), (72.803, 18.978), (72.800, 18.965),
+     (72.794, 18.952), (72.792, 18.944), (72.799, 18.947), (72.812, 18.954), (72.820, 18.948), (72.825, 18.936),
+     (72.827, 18.927)],
+    # Mazagaon.
+    [(72.840, 18.962), (72.849, 18.966), (72.851, 18.975), (72.847, 18.982), (72.840, 18.978), (72.838, 18.968)],
+    # Parel, with Sewri, Wadala and Sion.
+    [(72.838, 18.985), (72.849, 18.990), (72.859, 19.000), (72.864, 19.020), (72.867, 19.040), (72.866, 19.048),
+     (72.856, 19.045), (72.848, 19.030), (72.840, 19.015), (72.835, 19.000)],
+    # Worli.
+    [(72.815, 18.995), (72.811, 19.005), (72.814, 19.020), (72.818, 19.026), (72.822, 19.015), (72.822, 19.000)],
+    # Mahim.
+    [(72.834, 19.025), (72.836, 19.045), (72.842, 19.050), (72.852, 19.046), (72.848, 19.032), (72.842, 19.025)],
+]
+
 # Each area: the harbour box, the box to read ([west, south, east, north]), and its pieces: id,
 # name, made_ce, note, what outlines it (("district", macrohood name), ("airport",) or ("polygon",
-# [(lon, lat), ...]) or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
+# [(lon, lat), ...]) or ("except", box, [old island rings]) for the box's land but the islands, or ("corridor", [(lon, lat), ...], half-width m) drawn by hand, or ("names",
 # [area name or (name, (lon, lat) near it)], [hand-drawn rings]) for neighbourhoods of every
 # level grown out over the water only), and the streets on old land through it.
 AREAS = [
@@ -169,6 +198,24 @@ AREAS = [
         ],
     },
     {
+        "harbour": "mumbai",
+        "bbox": (72.77, 18.88, 72.90, 19.07),
+        "source": MUMBAI,
+        "pieces": [
+            ("bombay-flats", "The flats and breaches between Bombay's seven islands", 1845,
+             "Filled from the Hornby Vellard (1784) to the Colaba Causeway (1838) and the 1840s; any year between the 1776 and 1929 stops draws the same.",
+             ("except", (72.785, 18.885, 72.870, 19.046), SEVEN_ISLANDS), []),
+            ("back-bay-marine-drive", "Marine Drive, filled out into Back Bay", 1940,
+             "The Back Bay Reclamation, 1920-1940; its old shore drawn by hand along the railway.",
+             ("polygon", [(72.8160, 18.9545), (72.8195, 18.9500), (72.8245, 18.9430), (72.8262, 18.9350), (72.8255, 18.9280),
+                          (72.8170, 18.9255), (72.8150, 18.9400), (72.8120, 18.9500)]), []),
+            ("nariman-point-cuffe-parade", "Nariman Point and Cuffe Parade", 1975,
+             "Filled from the late 1960s into the 1970s; any year between the 1929 and 1991 stops draws the same.",
+             ("polygon", [(72.8245, 18.9290), (72.8262, 18.9240), (72.8245, 18.9180), (72.8215, 18.9120), (72.8160, 18.9100),
+                          (72.8120, 18.9180), (72.8120, 18.9290)]), []),
+        ],
+    },
+    {
         "harbour": "tokyo-bay",
         "bbox": (139.70, 35.40, 140.15, 35.72),
         "source": TOKYO,
@@ -188,6 +235,26 @@ AREAS = [
         ],
     },
 ]
+
+
+def _holeless(shape):
+    """`shape`'s polygons with no holes (made land rings have none): a polygon round a hole (an
+    old island inside the fill) is cut in two by a 2 m slit north-south through the hole."""
+    out = []
+    todo = list(getattr(shape, "geoms", [shape]))
+    while todo:
+        q = todo.pop()
+        if q.is_empty or q.geom_type != "Polygon":
+            todo += [g for g in getattr(q, "geoms", []) if g.geom_type == "Polygon"]
+            continue
+        if not q.interiors:
+            out.append(q)
+            continue
+        x = Polygon(q.interiors[0]).representative_point().x
+        _, s, _, n = q.bounds
+        slit = shapely.box(x - 1.0, s - 1.0, x + 1.0, n + 1.0)
+        todo += list(getattr(q.difference(slit), "geoms", [q.difference(slit)]))
+    return out
 
 
 @traced
@@ -261,6 +328,12 @@ def trace(area, harbours_path):
             sea = [q for q, f in zip(sides, share) if f > SEA_SHARE * max(share, default=0.0)]
             assert sea and sum(q.area for q in sea) < 0.9 * clip.area, f"{pid}: its road does not cut its box"
             shape = unary_union(sea).intersection(reach)
+        elif outline[0] == "except":
+            # The box's land but the old islands in it, drawn by hand.
+            _, (w, s_, e, n), islands = outline
+            clip = Polygon([metres(w, s_), metres(e, s_), metres(e, n), metres(w, n)])
+            old = unary_union([Polygon([metres(*q) for q in r]) for r in islands])
+            shape = clip.difference(old).intersection(reach)
         elif outline[0] == "corridor":
             line = LineString([metres(*p) for p in outline[1]])
             shape = line.buffer(outline[2], cap_style="flat").intersection(reach)
@@ -275,8 +348,10 @@ def trace(area, harbours_path):
                 if street in keep
             ])
             shape = shape.difference(old)
+        # Holes inside a district (its canals and docks) are filled; only old islands are kept.
+        polygons = _holeless(shape) if outline[0] == "except" else [Polygon(q.exterior) for q in getattr(shape, "geoms", [shape])]
         parts = sorted(
-            (q for q in getattr(shape, "geoms", [shape]) if q.area > MIN_PART_KM2 * 1e6),
+            (q for q in polygons if q.area > MIN_PART_KM2 * 1e6),
             key=lambda q: -q.area,
         )
         for k, part in enumerate(parts):

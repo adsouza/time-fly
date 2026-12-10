@@ -765,6 +765,35 @@ mod harbour_tests {
     }
 
     #[test]
+    fn bombays_seven_islands_stand_apart_until_the_flats_were_filled() {
+        let water = |lat: f64, lon: f64, year: f64| {
+            surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
+        };
+        for (place, lat, lon, made) in [
+            ("Byculla", 18.9767, 72.8331, 1845.0),
+            ("the Mahalaxmi racecourse", 18.9826, 72.8190, 1845.0),
+            ("Lower Parel", 18.9950, 72.8300, 1845.0),
+            ("Marine Drive", 18.9440, 72.8230, 1940.0),
+            ("Nariman Point", 18.9255, 72.8215, 1975.0),
+            ("Cuffe Parade", 18.9150, 72.8170, 1975.0),
+        ] {
+            assert!(water(lat, lon, made - 1.0), "{place} before {made}");
+            assert!(!water(lat, lon, TODAY_CE), "{place} today");
+        }
+        for (place, lat, lon) in [
+            ("Malabar Hill", 18.952, 72.800),
+            ("the Fort", 18.932, 72.836),
+            ("Mazagaon", 18.970, 72.844),
+            ("Parel", 19.005, 72.845),
+            ("Worli", 19.010, 72.817),
+            ("Mahim", 19.038, 72.842),
+            ("Colaba", 18.903, 72.815),
+        ] {
+            assert!(!water(lat, lon, 1526.0), "{place} in 1526");
+        }
+    }
+
+    #[test]
     fn tokyo_bays_fill_is_sea_before_each_era_made_it() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)
