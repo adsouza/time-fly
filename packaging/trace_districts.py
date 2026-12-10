@@ -93,7 +93,8 @@ SHOWA_FILL = [
     "浮島町", ("扇島", (139.712, 35.475)), ("扇島", (139.728, 35.482)), "東扇島", "水江町",
     ("千鳥町", (139.757, 35.518)), "夜光", ("塩浜", (139.742, 35.525)), "舞浜", ("日の出", (139.93, 35.645)),
     "明海", "高洲", ("入船", (139.916, 35.649)), "美浜", "今川", "鉄鋼通り", ("港", (139.908, 35.63)),
-    ("千鳥", (139.9, 35.624)), ("富岡", (139.903, 35.646)), "美浜区",
+    ("千鳥", (139.9, 35.624)), ("富岡", (139.903, 35.646)), "美浜区", "臨海町", "清新町", "南葛西",
+    ("富士見", (139.889, 35.648)), ("東野", (139.896, 35.647)), ("弁天", (139.895, 35.640)),
     "八幡海岸通", "五井海岸", "五井南海岸", "千種海岸", "姉崎海岸", "羽田空港一丁目", "羽田空港二丁目",
 ]
 # Ichikawa, Funabashi and Narashino seaward of their old shore (about Route 14), by hand.
@@ -212,7 +213,7 @@ AREAS = [
             ("boston-back-bay", "Boston's Back Bay", 1882, "", ("district", "Back Bay"), []),
             ("boston-south-bay", "The South Bay, between the Neck and South Boston", 1900,
              "Filled from the 1830s into the 20th century; its outline is drawn by hand after Seasholes' maps (the South Boston neighbourhood west of Dorchester Avenue); any year between the 1776 and 1929 stops draws the same.",
-             ("polygon", [(-71.0700, 42.3465), (-71.0548, 42.3465), (-71.0560, 42.3380), (-71.0585, 42.3260), (-71.0700, 42.3260)]), []),
+             ("polygon", [(-71.0700, 42.3465), (-71.0548, 42.3465), (-71.0560, 42.3380), (-71.0585, 42.3260), (-71.0700, 42.3260)]), ["Washington Street"]),
             ("boston-seaport", "The South Boston Flats, now the Seaport", 1915,
              "Any year between the 1776 and 1929 stops draws the same.",
              ("district", "Seaport"), []),

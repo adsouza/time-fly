@@ -701,6 +701,8 @@ mod harbour_tests {
             ("Beacon Hill", 42.3588, -71.0675),
             ("Boston Common", 42.3550, -71.0660),
             ("the Neck at Blackstone Square", 42.3395, -71.0738),
+            ("the Neck at Union Park Street", 42.3419, -71.0683),
+            ("the Neck at Dover Street", 42.3449, -71.0654),
             ("Dorchester Heights", 42.3330, -71.0450),
         ] {
             assert!(!water(lat, lon, 1776.0), "{place} in 1776");
@@ -995,6 +997,8 @@ mod harbour_tests {
             ("Ginza", 35.6717, 139.7650, 1700.0),
             ("Tsukishima", 35.6635, 139.7825, 1920.0),
             ("Ariake", 35.6340, 139.7900, 1970.0),
+            ("Kasai Rinkai", 35.6440, 139.8600, 1970.0),
+            ("Benten, Urayasu", 35.6420, 139.8950, 1970.0),
             ("the Central Breakwater", 35.5980, 139.8150, 1970.0),
             ("Goi's waterfront, Ichihara", 35.5386, 140.0819, 1970.0),
             ("Haneda's runway D", 35.5365, 139.8167, 2000.0),
