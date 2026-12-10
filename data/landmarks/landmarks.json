@@ -25222,6 +25222,969 @@
           ]
         }
       ]
+    },
+    {
+      "id": "versailles",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Palace of Versailles",
+      "category": "building",
+      "anchor": [48.804723, 2.12119],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [395.0, 454.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 139.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1634,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1634,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Louis XIII's brick and stone château, 1631–1634",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1668,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1668,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Le Vau's envelope round the old château, 1668–1674",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1682,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1682,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the south wing, from 1679",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1684,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1684,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the Hall of Mirrors and the Grand Commun, 1684",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1689,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1689,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the north wing, from 1684",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1710,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1710,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the Royal Chapel, completed 1710",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1770,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1770,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the Royal Opera, 1770; Gabriel rebuilding the court",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew",
+            "https://en.wikipedia.org/wiki/Royal_Opera_of_Versailles (Gabriel, 1763–1770, inaugurated 16 May 1770 at the north wing's end)"
+          ]
+        },
+        {
+          "from": 1780,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1780,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "Gabriel's wing, completed 1780",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1820,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "palace",
+            "year": 1820,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "Dufour's pavilion matching Gabriel's, 1814–1820",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/History_of_the_Palace_of_Versailles (south wing first built from 1679; north wing begun 1684; Grand Commun 1682–1684; chapel completed 1710; Gabriel wing completed 1780)",
+            "https://en.wikipedia.org/wiki/Palace_of_Versailles",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-bassin-de-latone",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Latona Fountain",
+      "category": "building",
+      "anchor": [48.805342, 2.117267],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [190.0, 835.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 128.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1668,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 1668,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Le Nôtre's gardens laid out from 1668",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 1680,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Latona and the groves complete by 1680",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 1700,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 1775,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "felled and replanted 1774–1775",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 1800,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the replanted groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 2000,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "replanted after the storms of 1990 and 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "latona",
+            "year": 2015,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the replanting half grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-bosquets",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Groves of Versailles",
+      "category": "building",
+      "anchor": [48.806294, 2.113694],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [375.0, 835.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 119.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1668,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1668,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Le Nôtre's groves planted from the 1670s",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1680,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "the Tapis Vert and Apollo complete by 1680",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1700,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1775,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "felled and replanted 1774–1775",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 1800,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the replanted groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 2000,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "replanted after the storms of 1990 and 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "groves",
+            "year": 2015,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the replanting half grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-canal",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Grand Canal",
+      "category": "building",
+      "anchor": [48.8104, 2.099292],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [1925.0, 220.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 107.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1679,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 1679,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "dug 1667–1679",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Canal_of_Versailles (dug 1667–1679, main arm 1,670 m, 62 m wide, the cross arm toward Trianon and the Menagerie)",
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 1700,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 1775,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "felled and replanted 1774–1775",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 1800,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the replanted groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 2000,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "replanted after the storms of 1990 and 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal",
+            "year": 2015,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the replanting half grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-transverse-canal",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Grand Canal",
+      "category": "building",
+      "anchor": [48.809814, 2.099889],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [105.0, 1155.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 107.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1679,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 1679,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "dug 1667–1679",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Canal_of_Versailles (dug 1667–1679, main arm 1,670 m, 62 m wide, the cross arm toward Trianon and the Menagerie)",
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1700,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 1700,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 1775,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "felled and replanted 1774–1775",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1800,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 1800,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "the replanted groves grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 2000,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "replanted after the storms of 1990 and 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "canal-cross",
+            "year": 2015,
+            "trees": "medium",
+            "seed": 39
+          },
+          "caption": "the replanting half grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-orangerie",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Orangerie of Versailles",
+      "category": "building",
+      "anchor": [48.80226, 2.118689],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [240.0, 191.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 124.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1686,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "orangerie",
+            "year": 1686,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Hardouin-Mansart's Orangery, 1684–1686",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-piece-d-eau-des-suisses",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Pièce d'eau des Suisses",
+      "category": "building",
+      "anchor": [48.797978, 2.115802],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [276.0, 710.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 113.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1682,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "suisses",
+            "year": 1682,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "dug from 1678",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1710,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "suisses",
+            "year": 1710,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "its tree rows grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_of_Versailles (Latona 1668–1670, rebuilt 1686–1687; Apollo 1668–1671; Tapis Vert final in 1680; replanted in the winter of 1774–1775 and again in 1860; the storms of 1990 and 1999 the worst damage in its history)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-grand-trianon",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Grand Trianon",
+      "category": "building",
+      "anchor": [48.814915, 2.105146],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [175.0, 245.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 121.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1687,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "grand-trianon",
+            "year": 1687,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "the Marble Trianon, 1687",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1710,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "grand-trianon",
+            "year": 1710,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "its gardens grown",
+          "sources": [
+            "https://static-prod.lib.princeton.edu/versailles/content/chronology/index.html (small stone and brick château 1631–34; envelope 1668–74; Hall of Mirrors completed 1684; new Orangery 1686; Royal Chapel 1710; Marble Trianon 1687)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versailles-petit-trianon",
+      "rank": 39,
+      "group": "versailles",
+      "name": "Petit Trianon",
+      "category": "building",
+      "anchor": [48.815619, 2.109512],
+      "yaw_deg": 292.0,
+      "footprint": {
+        "rect": [120.0, 120.0]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15.0,
+        "height_m": 123.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1768,
+          "state": "built",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "petit-trianon",
+            "year": 1768,
+            "trees": "young",
+            "seed": 39
+          },
+          "caption": "Gabriel's Petit Trianon, 1762–1768",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petit_Trianon (Gabriel, 1762–1768, three storeys, about 23 m square)",
+            "OpenStreetMap contributors via Overture Maps 2026 (ODbL): outlines of the palace, the basins and canal, the groves, hedges, lawns and tree rows",
+            "Copernicus GLO-30 DSM (terrace levels: palace terrace 139 m, Latona 128, the Tapis Vert 119, Orangerie 124, Trianons 121–123, the Grand Canal 108, the Pièce d eau des Suisses 114)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        },
+        {
+          "from": 1790,
+          "state": "altered",
+          "model": "formal_garden",
+          "params": {
+            "site": "versailles",
+            "pad": "petit-trianon",
+            "year": 1790,
+            "trees": "mature",
+            "seed": 39
+          },
+          "caption": "its gardens grown",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Petit_Trianon (Gabriel, 1762–1768, three storeys, about 23 m square)",
+            "builder's estimates: wall and roof heights, the chapel's and the Opéra's massing, how fast the replanted groves grew"
+          ]
+        }
+      ]
     }
   ]
 }

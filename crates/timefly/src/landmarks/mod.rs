@@ -19,6 +19,7 @@
 
 pub mod abbey;
 pub mod arches;
+pub mod baroque;
 pub mod bascules;
 pub mod basilica;
 pub mod blocks;
