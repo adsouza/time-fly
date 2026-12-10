@@ -64,6 +64,9 @@
 //! - **Terraces:** the Tairona towns of the Sierra Nevada de Santa Marta, round houses on
 //!   terraces walled in stone along the slopes, joined by stone paths and stairs (Ciudad
 //!   Perdida, Pueblito: Reichel-Dolmatoff 1951; Oyuela-Caycedo 1986).
+//! - **Temple towns:** the Cholas' and Vijayanagara's towns round their temple, rings of car
+//!   streets lined with row houses round its court and the axial streets out from its gates
+//!   (Madurai, Srirangam, Kanchipuram; Michell 1993; [`super::temple_town`]).
 
 use super::{Style, Tier};
 use crate::culture::{Chronology, RegionId, Regions, culture_at};
@@ -199,6 +202,8 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Makuria", Style::Tell),
     ("Funj sultanate", Style::Tell),
     ("Mutapa", Style::Ring),
+    ("Cholas", Style::TempleTown),
+    ("Vijayanagara", Style::TempleTown),
     ("Delhi sultanate", Style::Medina),
     ("Mughals", Style::Medina),
     ("Yuan", Style::Wards),

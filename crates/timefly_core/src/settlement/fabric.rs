@@ -321,6 +321,18 @@ pub fn grain(style: Style) -> Grain {
             form: FORM_COURTYARD_HOUSE,
             ..base
         },
+        // A temple town's districts: long blocks of row houses back to back between car
+        // streets, square to the compass ([`super::temple_town`]).
+        Style::TempleTown => Grain {
+            block_m: [120.0, 34.0],
+            street_m: 9.0,
+            main_m: 12.0,
+            house_m: [7.5, 15.0],
+            height_m: [4.0, 6.5],
+            material: MATERIAL_MUD_BRICK,
+            rises: false,
+            ..base
+        },
         // House lots with yards, loosely aligned.
         Style::Plaza
         | Style::Ring

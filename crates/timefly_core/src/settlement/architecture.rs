@@ -167,7 +167,8 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
         return if year >= 1550 && lat > 23. && lon < 89. && site.seed.is_multiple_of(3) {
             single(Mughal, None)
         } else if lat < 14. && year >= 1100 {
-            pair(Gopuram, Vimana, None)
+            // The vimana first: a temple town's sanctum, then the gateway at its court's gate.
+            pair(Vimana, Gopuram, None)
         } else if lat < 16. && year >= 600 {
             // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
             // a pyramid of storeys and a domed cap (Mamallapuram's Shore Temple, about 700;
