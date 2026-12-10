@@ -23,7 +23,9 @@
 //!   the edge), which later steps read for the houses' height and the streets' grain.
 //! - **Land use** ([`paint_landuse`]): each inner texel takes the share of its area the cells
 //!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
-//!   no longer show between the houses.
+//!   no longer show between the houses. At the present-day stops the ground a city encloses
+//!   (its parks and open ground, which GHSL leaves unbuilt) keeps no farmland
+//!   ([`enclosed_farms`]).
 //!
 //! Like a layout, a footprint is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -704,12 +706,106 @@ pub fn covers(fps: &[CityFootprint], dir: RenderDir, margin_m: f64) -> bool {
     })
 }
 
+/// How far (m) a present-day city's farmland looks for built ground or water round it
+/// ([`enclosed_farms`]).
+pub const ENCLOSED_REACH_M: f64 = 2_500.0;
+/// Of eight rays, how many must meet built ground or drawn water within [`ENCLOSED_REACH_M`]
+/// for a texel to be enclosed, and how many of those must meet built ground.
+pub const ENCLOSED_RAYS: usize = 7;
+pub const ENCLOSED_BUILT_RAYS: usize = 3;
+/// A texel at least this share built stops a ray as the city.
+const ENCLOSED_BUILT_SHARE: f64 = 0.5;
+
+/// The texels (row-major, `res` a side, `texel_m` apart) a present-day city encloses: less
+/// than half built, with built ground (`covered`, each texel's built share) or water (`wet`
+/// at a texel's column and row) within [`ENCLOSED_REACH_M`] along [`ENCLOSED_RAYS`] of eight
+/// rays, [`ENCLOSED_BUILT_RAYS`] of them built. GHSL leaves a city's parks, army posts and
+/// waste ground unbuilt, and there HYDE's farmland showed through as squares of crops: San
+/// Francisco's Presidio in 1991.
+pub fn enclosed_farms(
+    res: u32,
+    texel_m: f64,
+    covered: &[f64],
+    wet: impl Fn(u32, u32) -> bool,
+) -> Vec<bool> {
+    const RAYS: [(i32, i32); 8] = [
+        (1, 0),
+        (1, 1),
+        (0, 1),
+        (-1, 1),
+        (-1, 0),
+        (-1, -1),
+        (0, -1),
+        (1, -1),
+    ];
+    let n = res as i32;
+    let at = |c: i32, r: i32| (r * n + c) as usize;
+    let built = |c: i32, r: i32| covered[at(c, r)] >= ENCLOSED_BUILT_SHARE;
+    let steps = (ENCLOSED_REACH_M / texel_m).ceil().max(1.0) as i32;
+    // Only texels with built ground within the reach can be enclosed: a box sum says which.
+    let mut sum = vec![0u32; ((n + 1) * (n + 1)) as usize];
+    for r in 0..n {
+        for c in 0..n {
+            let k = ((r + 1) * (n + 1) + c + 1) as usize;
+            sum[k] = u32::from(built(c, r)) + sum[k - 1] + sum[k - (n + 1) as usize]
+                - sum[k - (n + 2) as usize];
+        }
+    }
+    let near_built = |c: i32, r: i32| {
+        let (c0, r0) = ((c - steps).max(0), (r - steps).max(0));
+        let (c1, r1) = ((c + steps + 1).min(n), (r + steps + 1).min(n));
+        let s = |c: i32, r: i32| sum[(r * (n + 1) + c) as usize];
+        s(c1, r1) + s(c0, r0) - s(c0, r1) - s(c1, r0) > 0
+    };
+    let mut out = vec![false; (res * res) as usize];
+    for r in 0..n {
+        for c in 0..n {
+            if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !near_built(c, r) {
+                continue;
+            }
+            let (mut hits, mut built_hits) = (0, 0);
+            for (k, &(dc, dr)) in RAYS.iter().enumerate() {
+                // Diagonal rays step √2 texels: the same reach in fewer steps.
+                let reach = if dc != 0 && dr != 0 {
+                    (f64::from(steps) / std::f64::consts::SQRT_2).ceil() as i32
+                } else {
+                    steps
+                };
+                let mut hit = None;
+                for s in 1..=reach {
+                    let (cc, rr) = (c + dc * s, r + dr * s);
+                    if !(0..n).contains(&cc) || !(0..n).contains(&rr) {
+                        break;
+                    }
+                    if built(cc, rr) {
+                        hit = Some(true);
+                        break;
+                    }
+                    if wet(cc as u32, rr as u32) {
+                        hit = Some(false);
+                        break;
+                    }
+                }
+                if let Some(b) = hit {
+                    hits += 1;
+                    built_hits += usize::from(b);
+                }
+                // Give up once the rays left can't reach the count.
+                if hits + (RAYS.len() - k - 1) < ENCLOSED_RAYS {
+                    break;
+                }
+            }
+            out[at(c, r)] = hits >= ENCLOSED_RAYS && built_hits >= ENCLOSED_BUILT_RAYS;
+        }
+    }
+    out
+}
+
 /// Writes the footprints into the inner field's land use (module docs).
 pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let region = grid.spec.frame().basis();
-    let field = &mut grid.inner;
-    let res = field.res();
-    let size_m = field.size_m;
+    let res = grid.inner.res();
+    let size_m = grid.inner.size_m;
     let last = f64::from(res - 1);
     let texel_m = size_m / last;
     let mut covered = vec![0.0f64; (res * res) as usize];
@@ -729,7 +825,24 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
             }
         }
     }
-    for (texel, &n) in field.landuse_mut().iter_mut().zip(&covered) {
+    // A present-day city's parks and open ground keep no farmland ([`enclosed_farms`]).
+    let modern = super::ghsl::epoch_for(grid.spec.snapshot.calendar_year()).is_some();
+    let enclosed = if modern && footprints.iter().any(|fp| fp.built().next().is_some()) {
+        let local = |k: u32| (f64::from(k) / last - 0.5) * size_m;
+        let wet = |c: u32, r: u32| {
+            let (x, z) = (local(c), local(r));
+            blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + WET_M
+        };
+        enclosed_farms(res, texel_m, &covered, wet)
+    } else {
+        Vec::new()
+    };
+    let field = &mut grid.inner;
+    for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
+        if enclosed.get(k).copied().unwrap_or(false) {
+            texel[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.0));
+            texel[LANDUSE_PASTURE] = encode_landuse_share(Some(0.0));
+        }
         if n <= 0.0 {
             continue;
         }
@@ -772,6 +885,43 @@ mod tests {
             slope: 0.0,
             bank: false,
         }
+    }
+
+    /// A built ring 40 texels across round open farmland: its middle is enclosed; farmland
+    /// outside it, and in a bay open to one side, is not.
+    #[test]
+    fn a_present_day_citys_parks_keep_no_farmland_but_its_fringe_does() {
+        let res = 101u32;
+        let texel_m = 300.0;
+        let mut covered = vec![0.0; (res * res) as usize];
+        let centre = 50.0;
+        for r in 0..res {
+            for c in 0..res {
+                let d = (f64::from(c) - centre).hypot(f64::from(r) - centre);
+                // The ring, with a gap 6 texels wide to the east (a bay of fields).
+                let bay = c > 50 && (r as i32 - 50).abs() <= 3;
+                if (4.0..20.0).contains(&d) && !bay {
+                    covered[(r * res + c) as usize] = 1.0;
+                }
+            }
+        }
+        let enclosed = enclosed_farms(res, texel_m, &covered, |_, _| false);
+        let at = |c: u32, r: u32| enclosed[(r * res + c) as usize];
+        assert!(at(50, 50), "the park in the middle");
+        assert!(at(50, 47), "beside it");
+        assert!(!at(50, 20), "outside the ring, open to the north");
+        assert!(!at(90, 90), "far outside");
+        assert!(!at(65, 50), "in the bay, open to the east");
+        // Water closes the sky over the bay as the city does: a shore park is enclosed.
+        let wet = |c: u32, _r: u32| c >= 72;
+        let enclosed = enclosed_farms(res, texel_m, &covered, wet);
+        assert!(
+            enclosed[(50 * res + 65) as usize],
+            "a bay closed by the sea"
+        );
+        // Nothing near built ground is enclosed in the open.
+        let lone = enclosed_farms(res, texel_m, &vec![0.0; (res * res) as usize], |_, _| true);
+        assert!(lone.iter().all(|&e| !e));
     }
 
     #[test]
