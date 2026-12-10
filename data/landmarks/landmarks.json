@@ -18212,8 +18212,8 @@
         "rect": [272.0, 80.0]
       },
       "ground": {
-        "kind": "fixed",
-        "shoulder_m": 0.0,
+        "kind": "pad",
+        "shoulder_m": 30.0,
         "height_m": 62.0
       },
       "tier": 1,
