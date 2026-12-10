@@ -142,7 +142,8 @@ fn stupa(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod: 
     } else {
         1
     };
-    let tier = 0.06 * h;
+    // The great stupas' five terraces carry their stairs, each taller than a lesser one's.
+    let tier = if terraces == 5 { 0.075 } else { 0.06 } * h;
     let mut half = side / 2.0;
     let mut at = y;
     let b = m.part(look.body);
