@@ -37,6 +37,7 @@ pub mod fabric;
 pub mod farms;
 pub mod field;
 pub mod footprint;
+pub mod ghsl;
 pub mod layout;
 pub mod params;
 pub mod recorded;

@@ -259,11 +259,16 @@ fn edge_noise(seed: u32, x: f64, z: f64) -> f64 {
 
 /// A stable seed from a city's name and point.
 fn city_seed(city: &RecordedCity) -> u32 {
+    seed_of(&city.name, city.lat_deg, city.lon_deg)
+}
+
+/// [`city_seed`] from a name and point.
+fn seed_of(name: &str, lat_deg: f64, lon_deg: f64) -> u32 {
     let mut h = 0x811C_9DC5u32;
-    for b in city.name.bytes() {
+    for b in name.bytes() {
         h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
     }
-    h ^ ((city.lat_deg * 1e4) as i32 as u32).rotate_left(7) ^ ((city.lon_deg * 1e4) as i32 as u32)
+    h ^ ((lat_deg * 1e4) as i32 as u32).rotate_left(7) ^ ((lon_deg * 1e4) as i32 as u32)
 }
 
 /// Grows a footprint of `cells_wanted` hectares from the centre over `ground` (module docs);
@@ -423,8 +428,8 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let region = spec.frame().basis();
     let inner_half = grid.inner.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
-    if age.calendar_year() >= FOOTPRINTS_UNTIL_CE {
-        return Vec::new();
+    if let Some(epoch) = super::ghsl::epoch_for(age.calendar_year()) {
+        return modern_footprints(grid, epoch, reach);
     }
     let centre = render_to_geo(RenderDir(region.center));
     cities_near(cities, centre, reach, age, CITY_FABRIC_MIN_PEOPLE)
@@ -436,6 +441,75 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
                 .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
         })
         .map(|(city, people)| footprint_of(grid, city, people, age))
+        .collect()
+}
+
+/// The baked modern footprints ([`super::ghsl`]) of `epoch` whose point lies within `reach_m`
+/// of the region's centre and whose ground reaches its inner square: their cells over the
+/// drawn water or off the region left out, and so are those a skyline plan claims
+/// ([`super::skyline::claims`]), whose towers stand there instead. Each city's people are its
+/// built hectares at its style's density.
+fn modern_footprints(
+    grid: &RegionGrid,
+    epoch: &super::ghsl::Epoch,
+    reach_m: f64,
+) -> Vec<CityFootprint> {
+    let spec = &grid.spec;
+    let age: YearsBp = spec.snapshot;
+    let region = spec.frame().basis();
+    let inner_half = grid.inner.size_m / 2.0;
+    let half_extent_m = grid.apron.size_m / 2.0;
+    epoch
+        .cities
+        .iter()
+        .filter_map(|c| {
+            let centre = crate::geo::latlon_to_geo(c.at[0], c.at[1]);
+            let (x, z) = region.dir_to_local(geo_to_render(centre))?;
+            if x.hypot(z) > reach_m || x.abs().max(z.abs()) >= inner_half + OUTSIDE_REACH_M {
+                return None;
+            }
+            let frame = RegionFrame {
+                center: geo_to_render(centre),
+            }
+            .basis();
+            let probe = Probe {
+                grid,
+                region,
+                city: frame,
+                half_extent_m,
+            };
+            let side = c.half * 2;
+            let cells: Vec<u8> = c
+                .cells
+                .iter()
+                .enumerate()
+                .map(|(k, &v)| {
+                    if v == 0 {
+                        return 0;
+                    }
+                    let (x, z) = cell_centre(c.cell_m, c.half, k as u32 % side, k as u32 / side);
+                    let dry = matches!(probe.ground(x, z), Ground::Dry { .. });
+                    let towers = super::skyline::claims(frame.local_to_dir(x, z), age);
+                    if dry && !towers { v } else { 0 }
+                })
+                .collect();
+            let built = cells.iter().filter(|v| **v > 0).count();
+            if built == 0 {
+                return None;
+            }
+            let style = style_at(centre, age, Tier::Town);
+            let hectares = built as f64 * c.cell_m * c.cell_m / 1e4;
+            Some(CityFootprint {
+                name: c.name.clone(),
+                people: hectares * density_per_ha(style),
+                style,
+                frame,
+                seed: seed_of(&c.name, c.at[0], c.at[1]),
+                cell_m: c.cell_m,
+                half: c.half,
+                cells,
+            })
+        })
         .collect()
 }
 
