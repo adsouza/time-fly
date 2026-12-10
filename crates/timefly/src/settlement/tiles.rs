@@ -900,6 +900,16 @@ pub(super) fn paint_clearings(
             code
         })
         .collect();
+    // The ringed temple cities' rings, one square each on its temple, however many tiles its
+    // districts lie in.
+    let mut rings = Vec::new();
+    for k in &signature.1 {
+        for &r in tiles.shown[k].field.rings() {
+            timefly_core::settlement::field::add_ring(&mut rings, r);
+        }
+    }
+    let ring_count = rings.len();
+    rects.extend(rings);
     rects.extend(
         signature
             .1
@@ -911,7 +921,7 @@ pub(super) fn paint_clearings(
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();
-    clearings.set_land(rects, wandering, verges, paved, farms, centre);
+    clearings.set_land(rects, wandering, verges, paved, ring_count, farms, centre);
     *last = Some(signature);
 }
 

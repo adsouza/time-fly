@@ -77,6 +77,10 @@ pub struct SettlementField {
     /// Each city district's square and its streets' code ([`super::fabric::Surface::code`]),
     /// which the terrain paint lays under its houses.
     paved: Vec<(OrientedRect, u32)>,
+    /// Each ringed temple city's rings ([`super::fabric::rings`]): a square centred on its great
+    /// temple, turned to the city's axes, out over its districts, where the terrain paint lays
+    /// its roofscape in the rings' streets and blocks.
+    rings: Vec<OrientedRect>,
 }
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
@@ -147,6 +151,17 @@ impl SettlementField {
                     },
                     super::fabric::Surface::code(d.main, d.lanes, main_m),
                 ));
+                if let Some(t) = d.temple {
+                    let [tu, tv] = t.map(f64::from);
+                    let (s, c) = f64::from(d.turn).sin_cos();
+                    if let Some(at) = to_region([tu * c + tv * s, -tu * s + tv * c]) {
+                        f.add_ring(OrientedRect {
+                            centre: [at.0, at.1],
+                            half: [tu.abs().max(tv.abs()) + half; 2],
+                            yaw: f64::from(d.turn) + turn,
+                        });
+                    }
+                }
             }
             if let Some(bounds) = urban_bounds(site, layout)
                 && let Some(centre) = to_region(bounds.centre)
@@ -242,6 +257,18 @@ impl SettlementField {
     /// Each city district's square (region-local) and its streets' code (module docs).
     pub fn paved(&self) -> &[(OrientedRect, u32)] {
         &self.paved
+    }
+
+    /// Each ringed temple city's rings (region-local): a square on its temple, out over all its
+    /// districts this field holds.
+    pub fn rings(&self) -> &[OrientedRect] {
+        &self.rings
+    }
+
+    /// Adds a ringed city's square, or widens the one already on its temple (each district
+    /// brings its own reach).
+    pub fn add_ring(&mut self, ring: OrientedRect) {
+        add_ring(&mut self.rings, ring);
     }
 
     /// The region's built works this field reserves, if any.
@@ -411,4 +438,16 @@ pub(crate) fn segment_distance(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
         0.0
     };
     (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dz)
+}
+
+/// Adds `ring` to `rings`, or widens the one already centred within a metre of it (a ringed
+/// city's districts each reach their own part of it).
+pub fn add_ring(rings: &mut Vec<OrientedRect>, ring: OrientedRect) {
+    match rings
+        .iter_mut()
+        .find(|r| (r.centre[0] - ring.centre[0]).hypot(r.centre[1] - ring.centre[1]) < 1.0)
+    {
+        Some(r) => r.half = [r.half[0].max(ring.half[0]), r.half[1].max(ring.half[1])],
+        None => rings.push(ring),
+    }
 }
