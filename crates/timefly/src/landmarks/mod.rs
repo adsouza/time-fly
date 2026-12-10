@@ -19,6 +19,7 @@
 
 pub mod abbey;
 pub mod arches;
+pub mod baroque;
 pub mod bascules;
 pub mod basilica;
 pub mod blocks;
@@ -132,8 +133,20 @@ struct Scene {
 pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
     let (a, w) = (p.half.x, p.half.y);
     let step = grid.inner.size_m / f64::from(grid.inner.res() - 1);
-    let graded = step <= MAX_GRADED_STEP_M
-        && timefly_core::works::Pad::of(p).is_some_and(|pad| pad.grid_graded(step));
+    let pad = timefly_core::works::Pad::of(p);
+    let graded = step <= MAX_GRADED_STEP_M && pad.is_some_and(|pad| pad.grid_graded(step));
+    // An analytic pad at a surveyed height is flat at that height over its footprint, but a
+    // terrace below it laid later (Versailles' gardens stepping down from the palace) blends
+    // its shoulder into this one's edge: the lowest edge would sink the landmark by the step.
+    // It seats at its height wherever the pad stands at its centre (a pad on the water is left
+    // out of the ground, and seats as any other).
+    if let Some(h) = pad.and_then(|pad| pad.height_m).filter(|_| !graded) {
+        let c = p.point(0.0, 0.0);
+        let centre = f64::from(drawn_ground_m(grid, settings, c.x, c.y, 0));
+        if (centre - h).abs() < SURVEYED_SEAT_M {
+            return h - EMBED_M;
+        }
+    }
     let points: Vec<(f64, f64)> = if graded {
         let (ia, iw) = ((a - step).max(0.0), (w - step).max(0.0));
         (0..5)
@@ -167,6 +180,10 @@ pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
         .fold(f64::INFINITY, f64::min)
         - EMBED_M
 }
+
+/// How near (m) the drawn ground at an analytic pad's centre must lie to its surveyed height for
+/// the pad to seat at that height ([`seat_m`]).
+const SURVEYED_SEAT_M: f64 = 0.25;
 
 /// How far in from each end of a fixed landmark's footprint (m) the street is sampled.
 const END_INSET_M: f64 = 2.0;

@@ -272,6 +272,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "palace_halls" => super::imperial::palace_halls(params, lod),
         "temple_field" => super::pagan::temple_field(params, lod),
         "kofun" => super::kofun::kofun(params, lod),
+        "formal_garden" => super::baroque::formal_garden(params, lod),
         _ => None,
     }
 }

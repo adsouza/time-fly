@@ -236,6 +236,8 @@ pub struct Pad {
     pub shoulder_m: f64,
     /// The surveyed height (m), if any; otherwise the ground under the footprint decides.
     pub height_m: Option<f64>,
+    /// Held by retaining walls: the shoulder never widens ([`Pad::shoulder_for`]).
+    pub walled: bool,
 }
 
 impl Pad {
@@ -247,6 +249,7 @@ impl Pad {
             half: l.half,
             shoulder_m: l.entry.ground.shoulder_m,
             height_m: l.entry.ground.height_m,
+            walled: l.entry.ground.walled,
         })
     }
 
@@ -278,6 +281,9 @@ impl Pad {
     /// table's shoulder and again where the widened bank ends.
     pub fn shoulder_for(&self, f: &Field, height: f64) -> f64 {
         let mut shoulder = self.shoulder_m;
+        if self.walled {
+            return shoulder;
+        }
         for _ in 0..2 {
             let step = self
                 .ring(shoulder)

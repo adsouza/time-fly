@@ -216,6 +216,7 @@ pub fn entry(r: &Row) -> Entry {
             kind: GroundKind::Pad,
             shoulder_m: SHOULDER_M,
             height_m: None,
+            walled: false,
         },
         tier: 2,
         kind: r.kind,
