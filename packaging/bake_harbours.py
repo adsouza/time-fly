@@ -41,10 +41,16 @@ import math
 import re
 import struct
 import sys
+from pathlib import Path
 
 import numpy as np
 import shapely
 from scipy import ndimage
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 
 STEP_M = 8.0
 # Water and land narrower than this (m) are left out.
@@ -77,6 +83,7 @@ WATER = {
 }
 
 
+@traced
 def files(release, kind):
     import requests
 
@@ -86,6 +93,7 @@ def files(release, kind):
     return [f"{HOST}/{k}" for k in re.findall(r"<Key>([^<]*)</Key>", listing)]
 
 
+@traced
 def fetch(release, kind, w, s, e, n):
     """Overture features of `kind` whose bbox meets the box, reading only row groups whose
     statistics meet it."""
@@ -118,6 +126,7 @@ def fetch(release, kind, w, s, e, n):
     return rows
 
 
+@traced
 def polygons(rows, accept):
     out = []
     for r in rows:
@@ -129,6 +138,7 @@ def polygons(rows, accept):
     return out
 
 
+@traced
 def water_area(land_rows, water_rows, frame, seeds):
     """The box's water: the sea outside the coastline's land, and the water areas joined to it
     or to a seed."""
@@ -154,6 +164,7 @@ def water_area(land_rows, water_rows, frame, seeds):
     return shapely.unary_union(keep) if keep else shapely.Polygon()
 
 
+@traced
 def features_for(box_id, release, w, s, e, n, cache):
     import os
     import pickle
@@ -168,20 +179,22 @@ def features_for(box_id, release, w, s, e, n, cache):
     return got
 
 
-def disk(width_m, dx, dy):
+def _disk(width_m, dx, dy):
     rx, ry = width_m / 2 / dx, width_m / 2 / dy
     kx, ky = math.ceil(rx), math.ceil(ry)
     yy, xx = np.mgrid[-ky : ky + 1, -kx : kx + 1]
     return (xx / rx) ** 2 + (yy / ry) ** 2 <= 1.0
 
 
+@traced
 def open_narrow(wet, dx, dy, water_m=MIN_WIDTH_M):
     """Leave out water narrower than `water_m` (MIN_WIDTH_M unless the box says), then land
     narrower than MIN_WIDTH_M."""
-    wet = ndimage.binary_opening(wet, structure=disk(water_m, dx, dy))
-    return ~ndimage.binary_opening(~wet, structure=disk(MIN_WIDTH_M, dx, dy))
+    wet = ndimage.binary_opening(wet, structure=_disk(water_m, dx, dy))
+    return ~ndimage.binary_opening(~wet, structure=_disk(MIN_WIDTH_M, dx, dy))
 
 
+@traced
 def widen_narrow(wet, dx, dy):
     """Widen water narrower than DRAWN_WIDTH_M toward it about its medial axis, by at most
     WIDEN_M, so the land between two bays keeps most of its width."""
@@ -197,6 +210,7 @@ def widen_narrow(wet, dx, dy):
     return wet | (dist <= half)
 
 
+@traced
 def bake_box(box, release, cell, cache=None):
     from rasterio import features
     from rasterio.transform import Affine
@@ -234,6 +248,7 @@ def bake_box(box, release, cell, cache=None):
     return w, s, cols, rows, q
 
 
+@traced
 def main(config_path, out_path, cache=None):
     import zstandard
 
@@ -256,4 +271,5 @@ def main(config_path, out_path, cache=None):
 if __name__ == "__main__":
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
+    configure(None)
     main(*sys.argv[1:])

@@ -189,7 +189,7 @@ pub(super) fn roofs(
     anchor: DVec3,
     layout: &TileLayout,
 ) -> std::collections::BTreeMap<usize, Vec3> {
-    let year = f64::from(timefly_core::deep_time::PRESENT_YEAR_CE) - grid.spec.snapshot.0;
+    let year = grid.spec.snapshot.calendar_year();
     if year < 1000. || layout.buildings.is_empty() {
         return Default::default();
     }

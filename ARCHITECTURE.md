@@ -143,14 +143,16 @@ may not import presentation.
 
 | Layer | Modules |
 |---|---|
-| State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), the flight systems `fly_camera`, `globe_flight` and `flight_input` |
-| Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `resume` |
-| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe` |
+| State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
+| Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
+| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
+| Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
 
-The checker's `LAYER_SEAMS` lists the places where state still reads what is drawn, each with
-its reason: the flies collide with the drawn terrain, trunks and creature, navigation holds a swap
-until the terrain scene and plant tiles are ready, and input yields to the pointer over UI. The
-list only shrinks.
+The checker's `LAYER_SEAMS` and `ADAPTER_SEAMS` list the places where state or adapters still
+read what is drawn, each with its reason: the flies collide with the drawn terrain, trunks and
+creature, navigation holds a swap until the terrain scene and plant tiles are ready, input yields
+to the pointer over UI, and `resume` checks `GlobeRenderStatus` before autosaving. The lists only
+shrink. Every top-level Rust module in `timefly/src` must be classified into one of these layers.
 
 Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes
 through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
@@ -212,8 +214,10 @@ source check cannot resolve arbitrary macros or aliases. The checker's `OWNS` gi
 a line, and the bounded-context table in spec §19 is generated from the two
 (`--write-context-table`); the check fails when the spec's copy drifts.
 
-`RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks
-and run the same `PostPass` state machine for each field. An ecology strip processes up to
+`RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks,
+run the same `PostPass` state machine for each field, and finish with
+`timefly_core::worldgen::generate::finalize_grid` (built-works grading, navigation canals and
+recorded-city footprints). An ecology strip processes up to
 16 rows. Land use follows in strips of 8 rows when data is available. Native workers check
 cancellation between strips. The time-sliced runner checks its budget between strips.
 `RegionGenerated.prep_ms` carries preparation times, post-pass times, output bytes and

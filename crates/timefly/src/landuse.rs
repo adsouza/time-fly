@@ -49,7 +49,8 @@ pub struct LandUseFile {
     /// HYDE's label, such as `2000BC`.
     pub label: String,
     /// The game age, years before 2026 CE.
-    pub age_years: f64,
+    #[serde(rename = "age_years")]
+    pub age: YearsBp,
     /// The file name inside `landuse/`.
     pub file: String,
     pub sha256: String,
@@ -139,7 +140,7 @@ impl LandUseManifest {
         if file.steps.is_empty() {
             return Err(LandUseManifestError::Empty);
         }
-        let mut ages: Vec<f64> = file.steps.iter().map(|s| s.age_years).collect();
+        let mut ages: Vec<f64> = file.steps.iter().map(|s| s.age.0).collect();
         ages.sort_by(f64::total_cmp);
         if ages.iter().any(|a| !a.is_finite() || *a < 0.0) || ages.windows(2).any(|w| w[0] == w[1])
         {
@@ -161,13 +162,13 @@ impl LandUseManifest {
 
     /// The steps with none loaded.
     pub fn empty_steps(&self) -> LandUseSteps {
-        let ages: Vec<YearsBp> = self.steps.iter().map(|s| YearsBp(s.age_years)).collect();
+        let ages: Vec<YearsBp> = self.steps.iter().map(|s| s.age).collect();
         LandUseSteps::new(&ages, self.density_scale)
     }
 
     /// The step at `age`.
     pub fn file_at(&self, age: YearsBp) -> Option<&LandUseFile> {
-        self.steps.iter().find(|s| s.age_years == age.0)
+        self.steps.iter().find(|s| s.age == age)
     }
 }
 

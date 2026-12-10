@@ -479,11 +479,9 @@ pub(super) fn generate_until_cancelled(
             }
         }
     }
-    timefly_core::works::grade(&mut grid);
-    timefly_core::landmarks::canals::grade(&mut grid, crate::region::canals::courses());
-    timefly_core::settlement::footprint::lay(
+    timefly_core::worldgen::generate::finalize_grid(
         &mut grid,
-        timefly_core::settlement::recorded::shipped_cities(),
+        Some(crate::region::canals::courses()),
     );
     times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
@@ -548,11 +546,9 @@ async fn run_budgeted(
         }
     }
     slice.record();
-    timefly_core::works::grade(&mut grid);
-    timefly_core::landmarks::canals::grade(&mut grid, crate::region::canals::courses());
-    timefly_core::settlement::footprint::lay(
+    timefly_core::worldgen::generate::finalize_grid(
         &mut grid,
-        timefly_core::settlement::recorded::shipped_cities(),
+        Some(crate::region::canals::courses()),
     );
     stages.grid_bytes = grid.bytes();
     stages.slice_overruns = slice.overruns;

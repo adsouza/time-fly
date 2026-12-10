@@ -21,6 +21,7 @@ import math
 import re
 import struct
 import sys
+from pathlib import Path
 
 import fsspec
 import numpy as np
@@ -30,6 +31,11 @@ import shapely
 import zstandard
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 
 RELEASE = "2026-11-18.0"
 BASE = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
@@ -81,6 +87,7 @@ AREAS = [
 ]
 
 
+@traced
 def segments(bbox, names):
     """Named road segments meeting `bbox`: [(name, [(lon, lat), ...])]."""
     prefix = f"release/{RELEASE}/theme=transportation/type=segment/"
@@ -121,6 +128,7 @@ def segments(bbox, names):
     return out
 
 
+@traced
 def harbour_land(path, harbour, bbox, metres):
     """Today's land in `bbox` from the harbour box's signed distances, in local metres."""
     blob = open(path, "rb").read()
@@ -154,6 +162,7 @@ def harbour_land(path, harbour, bbox, metres):
     raise SystemExit(f"no harbour box {harbour}")
 
 
+@traced
 def centreline(points, bearing, step=30.0):
     """A street's centreline along `bearing`: its points binned by distance along it, each bin's
     median across it, so parallel carriageways merge."""
@@ -172,6 +181,7 @@ def centreline(points, bearing, step=30.0):
     return LineString(line).simplify(8)
 
 
+@traced
 def extended(line, by):
     c = list(line.coords)
 
@@ -183,6 +193,7 @@ def extended(line, by):
     return LineString([past(c[0], c[1])] + c + [past(c[-1], c[-2])])
 
 
+@traced
 def trace(area, harbours_path):
     lon0 = (area["bbox"][0] + area["bbox"][2]) / 2
     lat0 = (area["bbox"][1] + area["bbox"][3]) / 2
@@ -232,6 +243,7 @@ COMMENT = (
 )
 
 
+@traced
 def write(out_path, pieces):
     """Writes `pieces` as the made land table, one piece to a few lines."""
     lines = ["{", f"  \"comment\": {json.dumps(COMMENT)},", "  \"pieces\": ["]
@@ -247,6 +259,7 @@ def write(out_path, pieces):
         f.write("\n".join(lines) + "\n")
 
 
+@traced
 def main(harbours_path, out_path):
     """Traces AREAS' pieces, keeping the table's other pieces (packaging/trace_polders.py's)."""
     pieces = [p for area in AREAS for p in trace(area, harbours_path)]
@@ -257,4 +270,5 @@ def main(harbours_path, out_path):
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:3])

@@ -22,6 +22,12 @@ import math
 import struct
 import sys
 from collections import defaultdict
+from pathlib import Path
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced
 
 SIMPLIFY_M = 10.0
 
@@ -61,13 +67,14 @@ TONGJI = [
 ]
 
 
-def metres(a, b):
+def _metres(a, b):
     lat = math.radians((a[0] + b[0]) / 2)
     dx = math.radians(b[1] - a[1]) * math.cos(lat) * 6_371_000.0
     dy = math.radians(b[0] - a[0]) * 6_371_000.0
     return math.hypot(dx, dy)
 
 
+@traced
 def simplify(points, tol):
     """Douglas-Peucker in a local flat frame."""
     if len(points) < 3:
@@ -94,6 +101,7 @@ def simplify(points, tol):
     return [p for p, kept in zip(points, keep) if kept]
 
 
+@traced
 def chains(segments):
     """Join ways that meet end to end at nodes where exactly two ways meet."""
     ends = defaultdict(list)
@@ -123,14 +131,15 @@ def chains(segments):
     return out
 
 
-def length(line):
-    return sum(metres(a, b) for a, b in zip(line, line[1:]))
+def _length(line):
+    return sum(_metres(a, b) for a, b in zip(line, line[1:]))
 
 
-def nearest(line, p):
-    return min(range(len(line)), key=lambda i: metres(line[i], p))
+def _nearest(line, p):
+    return min(range(len(line)), key=lambda i: _metres(line[i], p))
 
 
+@traced
 def main(osm_path, rel_path, out_path):
     elements = json.load(open(osm_path))["elements"]
     ways = {e["id"]: [(g["lat"], g["lon"]) for g in e["geometry"]]
@@ -141,32 +150,32 @@ def main(osm_path, rel_path, out_path):
         return [ways[m["ref"]] for m in relations[rid]["members"]
                 if m["type"] == "way" and m["ref"] in ways and (role is None or m.get("role", "") == role)]
 
-    main_stream = sorted(chains(members(1112801, "main_stream")), key=length, reverse=True)
+    main_stream = sorted(chains(members(1112801, "main_stream")), key=_length, reverse=True)
     reaches = []
     for rid, start, end in GRAND_CANAL_CUTS:
-        line = min(main_stream, key=lambda c: metres(c[nearest(c, start)], start) + metres(c[nearest(c, end)], end))
-        i, j = nearest(line, start), nearest(line, end)
+        line = min(main_stream, key=lambda c: _metres(c[_nearest(c, start)], start) + _metres(c[_nearest(c, end)], end))
+        i, j = _nearest(line, start), _nearest(line, end)
         part = line[i:j + 1] if i <= j else line[j:i + 1][::-1]
         reaches.append((rid, part))
-    tonghui = max(chains(members(19773466)), key=length)
+    tonghui = max(chains(members(19773466)), key=_length)
     # Beijing's end first: the reach runs from Tongzhou (where "bei" ends) up to the city.
-    if metres(tonghui[0], (39.9217, 116.6656)) > metres(tonghui[-1], (39.9217, 116.6656)):
+    if _metres(tonghui[0], (39.9217, 116.6656)) > _metres(tonghui[-1], (39.9217, 116.6656)):
         tonghui.reverse()
     reaches.append(("tonghui", tonghui))
-    west = max(chains(members(8144666)), key=length)
-    east = max(chains(members(8144665)), key=length)
+    west = max(chains(members(8144666)), key=_length)
+    east = max(chains(members(8144665)), key=_length)
     if west[0][1] > west[-1][1]:
         west.reverse()
     if east[0][1] > east[-1][1]:
         east.reverse()
-    reaches.append(("zhedong", west + east[1:] if metres(west[-1], east[0]) < 50 else west + east))
+    reaches.append(("zhedong", west + east[1:] if _metres(west[-1], east[0]) < 50 else west + east))
     reaches.append(("tongji", TONGJI))
 
     out = bytearray(b"TFC1")
     out += struct.pack("<I", len(reaches))
     for rid, line in reaches:
         line = simplify(line, SIMPLIFY_M)
-        print(f"{rid:10s} {len(line):5d} points {length(line) / 1000:7.1f} km  "
+        print(f"{rid:10s} {len(line):5d} points {_length(line) / 1000:7.1f} km  "
               f"{line[0][0]:.4f},{line[0][1]:.4f} -> {line[-1][0]:.4f},{line[-1][1]:.4f}")
         name = rid.encode()
         out += struct.pack("<B", len(name)) + name + struct.pack("<I", len(line))
@@ -177,4 +186,5 @@ def main(osm_path, rel_path, out_path):
 
 
 if __name__ == "__main__":
+    configure(None)
     main(*sys.argv[1:4])

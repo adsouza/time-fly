@@ -1309,13 +1309,15 @@ pub fn vessel_lines(hydro: &EraHydrology, stop: &str, age: YearsBp) -> Vec<(bool
 
 /// `age` as a calendar year: "2260 BCE", "1526 CE" or "present".
 fn calendar(age: YearsBp) -> String {
-    let present = f64::from(timefly_core::deep_time::PRESENT_YEAR_CE);
     if age.0 <= 0.0 {
         "present".into()
-    } else if age.0 <= present - 1.0 {
-        format!("{:.0} CE", present - age.0)
     } else {
-        format!("{:.0} BCE", age.0 - present + 1.0)
+        let year = age.calendar_year();
+        if year >= 1.0 {
+            format!("{year:.0} CE")
+        } else {
+            format!("{:.0} BCE", 1.0 - year)
+        }
     }
 }
 
