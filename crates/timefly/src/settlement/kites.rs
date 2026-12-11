@@ -10,75 +10,11 @@ use bevy::{
     mesh::PrimitiveTopology,
     prelude::*,
 };
-use std::sync::LazyLock;
+use timefly_core::culture::kites;
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
     worldgen::generate::RegionGrid,
 };
-
-// See data/culture/kites.md for the historical evidence and geographic limits.
-// Index the edges once so a roof only tests crossings in its latitude band.
-#[derive(serde::Deserialize)]
-struct Tradition {
-    start_ce: i32,
-    rings: Vec<Vec<[f64; 2]>>,
-}
-
-struct Band {
-    start_ce: i32,
-    west: f64,
-    east: f64,
-    edges: Vec<[[f64; 2]; 2]>,
-}
-
-type Atlas = std::collections::BTreeMap<i32, Vec<Band>>;
-static ATLAS: LazyLock<Atlas> = LazyLock::new(|| {
-    let countries: std::collections::BTreeMap<String, Tradition> =
-        serde_json::from_str(include_str!("../../../../data/culture/kites.json")).unwrap();
-    let mut atlas = Atlas::new();
-    for country in countries.values() {
-        for ring in &country.rings {
-            assert_eq!(ring.first(), ring.last());
-            let mut bands = std::collections::BTreeMap::new();
-            for pair in ring.windows(2) {
-                let [[x, y], [u, v]] = [pair[0], pair[1]];
-                for lat in y.min(v).floor() as i32..=y.max(v).floor() as i32 {
-                    let band = bands.entry(lat).or_insert_with(|| Band {
-                        start_ce: country.start_ce,
-                        west: x,
-                        east: x,
-                        edges: Vec::new(),
-                    });
-                    band.west = band.west.min(x).min(u);
-                    band.east = band.east.max(x).max(u);
-                    band.edges.push([pair[0], pair[1]]);
-                }
-            }
-            for (lat, band) in bands {
-                atlas.entry(lat).or_default().push(band);
-            }
-        }
-    }
-    atlas
-});
-
-fn eligible(lat: f64, lon: f64, year: f64) -> bool {
-    ATLAS.get(&(lat.floor() as i32)).is_some_and(|bands| {
-        bands.iter().any(|band| {
-            year >= f64::from(band.start_ce)
-                && (band.west..=band.east).contains(&lon)
-                && band
-                    .edges
-                    .iter()
-                    .filter(|&&[[x, y], [u, v]]| {
-                        (y > lat) != (v > lat) && lon < x + (lat - y) * (u - x) / (v - y)
-                    })
-                    .count()
-                    % 2
-                    == 1
-        })
-    })
-}
 
 #[derive(Resource)]
 pub(super) struct KiteAssets {
@@ -189,19 +125,15 @@ pub(super) fn roofs(
     anchor: DVec3,
     layout: &TileLayout,
 ) -> std::collections::BTreeMap<usize, Vec3> {
-    let year = grid.spec.snapshot.calendar_year();
-    if year < 1000. || layout.buildings.is_empty() {
+    let age = grid.spec.snapshot;
+    if layout.buildings.is_empty() {
         return Default::default();
     }
     let frame = grid.spec.frame();
     let coords = |x, z| geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
     // A 4 km tile fits comfortably inside this padded search at these latitudes.
     let (lat, lon) = coords(anchor.x, anchor.z);
-    if !ATLAS
-        .range((lat - 0.1).floor() as i32..=(lat + 0.1).floor() as i32)
-        .flat_map(|(_, bands)| bands)
-        .any(|b| year >= f64::from(b.start_ce) && lon >= b.west - 0.2 && lon <= b.east + 0.2)
-    {
+    if !kites::might_overlap(lat, lon, 0.1, 0.2, age) {
         return Default::default();
     }
     let mut cells = std::collections::BTreeMap::new();
@@ -212,7 +144,7 @@ pub(super) fn roofs(
         let [x, z] = b.building.footprint.centre;
         let cell = ((x / 400.).floor() as i32, (z / 400.).floor() as i32);
         let (lat, lon) = coords(x, z);
-        if !eligible(lat, lon, year) {
+        if !kites::eligible(lat, lon, age) {
             continue;
         }
         let height = point.y * b.building.height_m;
@@ -293,36 +225,5 @@ mod tests {
         let deck = roof_point(&forms[1]).unwrap();
         assert!(deck.y < 1. && deck.y > 0.5);
         assert!(roof_point(&forms[5]).is_none());
-    }
-    #[test]
-    fn each_tradition_starts_at_its_own_cutoff() {
-        for (city, lat, lon, year) in [
-            ("Kabul", 34.55, 69.21, 1900),
-            ("Dhaka", 23.81, 90.41, 1740),
-            ("Santiago", -33.45, -70.67, 1800),
-            ("Kaifeng", 34.8, 114.3, 1000),
-            ("London", 51.51, -0.12, 1801),
-            ("Delhi", 28.61, 77.21, 1300),
-            ("Tokyo", 35.68, 139.69, 1656),
-            ("Seoul", 37.56, 126.98, 1776),
-            ("Pyongyang", 39.04, 125.76, 1776),
-            ("Lahore", 31.55, 74.34, 1839),
-            ("Bangkok", 13.75, 100.5, 1703),
-        ] {
-            assert!(eligible(lat, lon, f64::from(year)), "{city}");
-            assert!(!eligible(lat, lon, f64::from(year - 1)), "{city}");
-        }
-    }
-    #[test]
-    fn nearby_countries_and_sea_stay_clear() {
-        for (lat, lon) in [
-            (38.56, 68.77),
-            (48.86, 2.35),
-            (35., 145.8),
-            (27.7, 85.32),
-            (0., 0.),
-        ] {
-            assert!(!eligible(lat, lon, 2026.));
-        }
     }
 }

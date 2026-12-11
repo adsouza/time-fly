@@ -13,6 +13,7 @@ pub mod attribution;
 pub mod captions;
 pub mod entries;
 pub mod epochs;
+pub mod kites;
 pub mod regions;
 
 #[cfg(test)]
