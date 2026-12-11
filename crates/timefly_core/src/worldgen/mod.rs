@@ -8,3 +8,6 @@
 pub mod generate;
 #[cfg(test)]
 pub(crate) mod testkit;
+
+/// Revision of generation sources, dependencies and shipped data for saved flights.
+pub const GENERATION_DIGEST: &str = env!("TIMEFLY_GENERATION_DIGEST");

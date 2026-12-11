@@ -492,16 +492,33 @@ mod regions {
         }
     }
 
-    fn resumed(snapshot: YearsBp) -> App {
+    fn resumed_pose(snapshot: YearsBp, pose: ShotPose) -> App {
         let mut app = super::apps::globe_app(None);
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
             .insert_resource(BuildSnapshot(snapshot))
-            .insert_resource(ShotRestore::resume(region_pose()))
+            .insert_resource(ShotRestore::resume(pose))
             .add_systems(Last, enter_requested);
         for _ in 0..10 {
             app.update();
         }
         app
+    }
+
+    fn resumed(snapshot: YearsBp) -> App {
+        resumed_pose(snapshot, region_pose())
+    }
+
+    #[test]
+    fn a_changed_manifest_releases_the_camera_even_for_the_same_spec() {
+        let mut pose = region_pose();
+        let age = YearsBp(pose.region.as_ref().unwrap().snapshot_years);
+        pose.generation = Some(crate::region::GenerationContract {
+            terrain_sha256: Some("old terrain".into()),
+            ..Default::default()
+        });
+        let app = resumed_pose(age, pose);
+        assert!(app.world().resource::<ShotRestore>().placed());
+        assert!(app.world().get_resource::<HeldCamera>().is_none());
     }
 
     #[test]
