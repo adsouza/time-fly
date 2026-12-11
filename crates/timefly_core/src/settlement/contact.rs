@@ -1,23 +1,9 @@
-//! Where and until when the Americas and Australia kept their own settlements after 1500 CE
-//! (`data/culture/contact.json`; owner, 2026-12-09: "We should probably get rid of the European
-//! timber-frame villages from all of North America at 1526 too").
+//! Local settlement traditions and contact dates in the Americas and Australia.
 //!
-//! The coverage table's rows run by era band, and the band from 1500 CE gives North America,
-//! Australia and most of South America the settlers' families from 1500 ([`super::coverage`]),
-//! while the colonial style rules start each region on one date ([`super::styles`]). Contact
-//! came area by area over three centuries: Manhattan's Lenape villages stood until New
-//! Amsterdam (1624), the Plains' earth lodges and tipi camps until the 1870s, the Inca towns
-//! until 1533. So from 1500 until an area's `native_until` year a site in it builds as its
-//! people did:
-//!
-//! - **Family:** the area's, in place of a colonial row's ([`COLONIAL_FAMILIES`]); a row that
-//!   already draws native houses (the Andes' adobe and stone, the Arctic's tents) keeps its own.
-//!   A camp builds with the area's family where that is a camp family (the Plains' tipis).
-//! - **Style:** the area's, else its culture's, never the region's colonial grid.
-//!
-//! An area is a list of boxes in degrees; the first area in the table with a box holding the
-//! site's style cell decides, so a narrow early area listed before a wide late one carves
-//! its piece out of it.
+//! A site's style cell selects the first matching area whose tradition has started.
+//! Its family and layout apply until the local transition year. Keeping the first
+//! match after that year lets a colonial foundation take precedence over the wider
+//! Indigenous settlement area. Earlier start years distinguish precontact traditions.
 
 use std::sync::OnceLock;
 
@@ -30,7 +16,7 @@ use super::styles::{STYLE_CELL_DEG, style_cell};
 /// The rows a native area's family replaces: the settlers' timber frame and stone.
 pub const COLONIAL_FAMILIES: [&str; 2] = ["european-timber", "mediterranean-stone"];
 
-/// The first calendar year the table speaks for: the coverage table's band from 1500 CE.
+/// Default start year for an area that only overrides the postcontact band.
 pub const FROM_YEAR: f64 = 1500.0;
 
 /// One area of the table.
@@ -42,6 +28,8 @@ pub struct ContactArea {
     pub boxes: Vec<[f64; 4]>,
     /// The first year (CE) its settlements are the settlers'.
     pub native_until: i32,
+    /// First year this settlement tradition is represented.
+    pub native_from: i32,
     /// The kit family its people build with until then (`None`: the coverage row's).
     pub family: Option<String>,
     /// Its layout style until then (`None`: its culture's).
@@ -58,7 +46,7 @@ impl ContactArea {
     /// Whether its own people still build it at `age`.
     pub fn native_at(&self, age: YearsBp) -> bool {
         let year = age.calendar_year();
-        year >= FROM_YEAR && year < f64::from(self.native_until)
+        year >= f64::from(self.native_from) && year < f64::from(self.native_until)
     }
 }
 
@@ -117,8 +105,16 @@ pub fn contact_from_json(text: &str) -> Result<Vec<ContactArea>, ContactError> {
         }
         let native_until = a["native_until"]
             .as_i64()
-            .filter(|&y| f64::from(y as i32) > FROM_YEAR && y < 2026)
+            .filter(|&y| y > FROM_YEAR as i64 && y < 2026)
             .ok_or_else(|| refuse("native_until"))? as i32;
+        let native_from = match a.get("native_from") {
+            Some(v) => v
+                .as_i64()
+                .and_then(|n| i32::try_from(n).ok())
+                .filter(|&n| (1..native_until).contains(&n))
+                .ok_or_else(|| refuse("native_from"))?,
+            None => FROM_YEAR as i32,
+        };
         let style = match a["style"].as_str() {
             Some(s) => Some(style_named(s).ok_or_else(|| refuse("style"))?),
             None => None,
@@ -130,6 +126,7 @@ pub fn contact_from_json(text: &str) -> Result<Vec<ContactArea>, ContactError> {
             name: a["name"].as_str().unwrap_or(&id).to_string(),
             boxes,
             native_until,
+            native_from,
             family: a["family"].as_str().map(str::to_string),
             style,
             id,
@@ -149,9 +146,10 @@ pub fn shipped() -> &'static [ContactArea] {
 
 /// The area whose own people still build a site at `geo` and `age`: the first area of the
 /// shipped table holding the centre of `geo`'s style cell, if its people still build there at
-/// `age` (none before 1500 CE, where the coverage rows' own bands hold).
+/// `age`. An area's optional earlier start extends its tradition into precontact times.
 pub fn native_area(geo: GeoDir, age: YearsBp) -> Option<&'static ContactArea> {
-    if age.calendar_year() < FROM_YEAR {
+    let year = age.calendar_year();
+    if year < 1.0 {
         return None;
     }
     let cell = style_cell(geo);
@@ -161,17 +159,21 @@ pub fn native_area(geo: GeoDir, age: YearsBp) -> Option<&'static ContactArea> {
     );
     shipped()
         .iter()
-        .find(|a| a.holds(lat, lon))
+        .find(|a| f64::from(a.native_from) <= year && a.holds(lat, lon))
         .filter(|a| a.native_at(age))
 }
 
 /// The family a site at `geo` and `age` builds with in place of the coverage row `row`, if its
-/// area's people still build there and the row is a colonial one.
+/// area supplies a local alternative to that regional or colonial family.
 pub fn native_family(geo: GeoDir, age: YearsBp, row: &str) -> Option<&'static str> {
-    if !COLONIAL_FAMILIES.contains(&row) {
-        return None;
-    }
-    native_area(geo, age).and_then(|a| a.family.as_deref())
+    let area = native_area(geo, age)?;
+    let regional = matches!(
+        row,
+        "north-american" | "american-adobe-stone" | "tropical-lowlands" | "lowland-longhouse"
+    );
+    (regional || COLONIAL_FAMILIES.contains(&row))
+        .then_some(area.family.as_deref())
+        .flatten()
 }
 
 #[cfg(test)]
@@ -210,8 +212,8 @@ mod tests {
         assert_eq!(at(40.75, -73.98, 1623), Some("new-amsterdam"));
         assert_eq!(at(40.75, -73.98, 1624), None);
         assert_eq!(at(40.75, -73.98, 1776), None);
-        // Before 1500 the coverage rows' own bands hold.
-        assert_eq!(at(40.75, -73.98, 1400), None);
+        assert_eq!(at(40.75, -73.98, 1400), Some("new-amsterdam"));
+        assert_eq!(at(40.75, -73.98, 999), None);
     }
 
     #[test]
@@ -290,7 +292,7 @@ mod tests {
         // Rio's Tupinambá: round houses round a plaza, not Mediterranean stone.
         assert_eq!(
             built(-22.9, -43.2, 1526, Tier::Village),
-            ("african-round-house", Style::Ring)
+            ("lowland-longhouse", Style::Ring)
         );
     }
 

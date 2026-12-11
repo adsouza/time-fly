@@ -42,12 +42,17 @@ pub struct RecordedCity {
     pub certainty: u8,
     /// Its populations as `(astronomical year, people)`, in year order, each year once.
     pub pop: Vec<(f64, f64)>,
+    /// Known span of the recorded settlement at this location, in calendar years.
+    pub years: std::ops::Range<f64>,
 }
 
 impl RecordedCity {
     /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
     /// silent. A city standing empty is `Some(0.0)`.
     pub fn people_in(&self, year: f64) -> Option<f64> {
+        if !self.years.contains(&year) {
+            return None;
+        }
         let pop = &self.pop;
         let (first, last) = (pop.first()?, pop.last()?);
         if year < first.0 {
@@ -134,7 +139,23 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
         if pop.is_empty() {
             return Err(refuse("no figure"));
         }
+        let mut years = f64::NEG_INFINITY..f64::INFINITY;
+        if let Some(bounds) = c.get("years") {
+            let bounds = bounds
+                .as_array()
+                .filter(|v| v.len() == 2)
+                .ok_or_else(|| refuse("years"))?;
+            for (value, bound) in bounds.iter().zip([&mut years.start, &mut years.end]) {
+                if !value.is_null() {
+                    *bound = value.as_f64().ok_or_else(|| refuse("year boundary"))?;
+                }
+            }
+            if !pop.iter().all(|(year, _)| years.contains(year)) {
+                return Err(refuse("observation outside the settlement span"));
+            }
+        }
         out.push(RecordedCity {
+            years,
             centre: latlon_to_geo(lat, lon),
             lat_deg: lat,
             lon_deg: lon,
@@ -187,6 +208,7 @@ mod tests {
     fn city(pop: &[(f64, f64)]) -> RecordedCity {
         RecordedCity {
             name: "Test".into(),
+            years: f64::NEG_INFINITY..f64::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),
             lat_deg: 0.0,
             lon_deg: 0.0,
@@ -290,5 +312,33 @@ mod tests {
         );
         assert_eq!(near.first().map(|(c, _)| c.name.as_str()), Some("London"));
         assert!(near.iter().all(|(c, _)| c.name != "Paris"));
+    }
+
+    #[test]
+    fn american_records_hold_only_at_their_documented_places_and_dates() {
+        let find = |name: &str| shipped_cities().iter().find(|c| c.name == name).unwrap();
+        for name in ["Caracol", "Tikal", "Teotihuacan", "Tollan", "Tiahuanaco"] {
+            assert_eq!(find(name).people_in(-499.0), None, "{name}");
+        }
+        let caracol = find("Caracol");
+        assert!((caracol.lat_deg - 16.76).abs() < 0.01 && (caracol.lon_deg + 89.12).abs() < 0.01);
+        assert!(caracol.people_in(750.0).unwrap() > 20_000.0);
+        for (name, year) in [
+            ("Cajamarquilla", 1526.),
+            ("Teotihuacan", 750.),
+            ("Teotihuacan", 850.),
+            ("Guatemala City", 1526.),
+            ("Gumarcaj", 1526.),
+            ("Iximché", 1526.),
+            ("Santiago de Almolonga", 1526.),
+        ] {
+            assert_eq!(find(name).people_in(year), None, "{name} in {year}");
+        }
+        assert!(find("Santiago de Almolonga").people_in(1527.).is_some());
+        let cahokia = crate::settlement::shipped_sites()
+            .iter()
+            .find(|s| s.name == "Cahokia")
+            .unwrap();
+        assert!(cahokia.occupied(YearsBp::of_year(1026)));
     }
 }

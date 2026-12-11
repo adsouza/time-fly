@@ -535,7 +535,7 @@
    "year": 8000,
    "game_age": 10025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest",
+   "polygon": "haida-gwaii",
    "end_year": 1785,
    "end_convention": "ce",
    "end_game_age": 241.0
@@ -551,7 +551,7 @@
    "year": 8000,
    "game_age": 10025.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "ecuador-coast"
   },
   {
    "id": "anatolia-copper-bce7570",
@@ -632,7 +632,7 @@
    "year": 7000,
    "game_age": 9025.0,
    "uncertain": false,
-   "polygon": "southwest-us",
+   "polygon": "sonoran-desert",
    "end_year": 500,
    "end_convention": "bce",
    "end_game_age": 2525.0
@@ -768,7 +768,7 @@
    "year": 5500,
    "game_age": 7525.0,
    "uncertain": false,
-   "polygon": "southwest-us",
+   "polygon": "colorado-plateau",
    "end_year": 600,
    "end_convention": "ce",
    "end_game_age": 1426.0
@@ -900,7 +900,7 @@
    "year": 4600,
    "game_age": 6625.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "ecuador-coast",
    "ends": "andes-las-vegas-bce8000"
   },
   {
@@ -1131,7 +1131,7 @@
    "year": 3500,
    "game_age": 5525.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "ecuador-coast",
    "end_year": 1800,
    "end_convention": "bce",
    "end_game_age": 3825.0
@@ -1208,7 +1208,7 @@
    "year": 3300,
    "game_age": 5325.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "norte-chico"
   },
   {
    "id": "steppes-yamnaya-bce3300",
@@ -1724,7 +1724,7 @@
    "year": 2000,
    "game_age": 4025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest",
+   "polygon": "cape-flattery",
    "end_year": 1785,
    "end_convention": "ce",
    "end_game_age": 241.0
@@ -1823,7 +1823,7 @@
    "year": 1800,
    "game_age": 3825.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "norte-chico",
    "ends": "andes-caral-bce3300"
   },
   {
@@ -2143,7 +2143,7 @@
    "year": 1200,
    "game_age": 3225.0,
    "uncertain": false,
-   "polygon": "mesoamerica",
+   "polygon": "olmec-heartland",
    "end_year": 400,
    "end_convention": "bce",
    "end_game_age": 2425.0
@@ -2345,7 +2345,7 @@
    "year": 1000,
    "game_age": 3025.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "maya-area"
   },
   {
    "id": "southeast-asia-bronze-ban-chiang-bce1000",
@@ -2410,7 +2410,7 @@
    "year": 900,
    "game_age": 2925.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "ancash-highlands",
    "end_year": 200,
    "end_convention": "bce",
    "end_game_age": 2225.0
@@ -2558,7 +2558,7 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "south-peru-coast",
    "end_year": 100,
    "end_convention": "bce",
    "end_game_age": 2125.0
@@ -2719,7 +2719,7 @@
    "year": 671,
    "game_age": 2696.0,
    "uncertain": false,
-   "polygon": "mesoamerica",
+   "polygon": "oaxaca-valleys",
    "end_year": 1521,
    "end_convention": "ce",
    "end_game_age": 505.0
@@ -2958,7 +2958,7 @@
    "year": 500,
    "game_age": 2525.0,
    "uncertain": false,
-   "polygon": "arctic",
+   "polygon": "eastern-arctic",
    "end_year": 1300,
    "end_convention": "ce",
    "end_game_age": 726.0
@@ -2974,7 +2974,7 @@
    "year": 500,
    "game_age": 2525.0,
    "uncertain": false,
-   "polygon": "amazonia-and-caribbean",
+   "polygon": "saladoid-islands",
    "end_year": 600,
    "end_convention": "ce",
    "end_game_age": 1426.0
@@ -3315,7 +3315,7 @@
    "year": 1,
    "game_age": 2026.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "south-peru-coast",
    "end_year": 700,
    "end_convention": "ce",
    "end_game_age": 1326.0
@@ -3373,7 +3373,7 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "southwest-us",
+   "polygon": "colorado-plateau",
    "end_year": 1300,
    "end_convention": "ce",
    "end_game_age": 726.0
@@ -3389,7 +3389,7 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "north-peru-coast",
    "end_year": 800,
    "end_convention": "ce",
    "end_game_age": 1226.0
@@ -3495,7 +3495,7 @@
    "year": 250,
    "game_age": 1776.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "maya-area"
   },
   {
    "id": "andes-gran-cocle-ce250",
@@ -3556,7 +3556,7 @@
    "year": 300,
    "game_age": 1726.0,
    "uncertain": false,
-   "polygon": "southwest-us",
+   "polygon": "sonoran-desert",
    "end_year": 1450,
    "end_convention": "ce",
    "end_game_age": 576.0
@@ -3633,7 +3633,7 @@
    "year": 400,
    "game_age": 1626.0,
    "uncertain": false,
-   "polygon": "amazonia-and-caribbean",
+   "polygon": "marajo",
    "end_year": 1400,
    "end_convention": "ce",
    "end_game_age": 626.0
@@ -3692,7 +3692,7 @@
    "year": 500,
    "game_age": 1526.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "wari-highlands",
    "end_year": 1000,
    "end_convention": "ce",
    "end_game_age": 1026.0
@@ -3724,7 +3724,7 @@
    "year": 550,
    "game_age": 1476.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "titicaca",
    "end_year": 1000,
    "end_convention": "ce",
    "end_game_age": 1026.0
@@ -3910,7 +3910,7 @@
    "year": 750,
    "game_age": 1276.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "lambayeque",
    "end_year": 1375,
    "end_convention": "ce",
    "end_game_age": 651.0
@@ -3962,6 +3962,23 @@
    "end_year": 1380,
    "end_convention": "ce",
    "end_game_age": 646.0
+  },
+  {
+   "id": "andes-muisca-ce800",
+   "region": "andes",
+   "name": "Muisca",
+   "kind": "Civilization",
+   "source_row": 159,
+   "source_text": "800",
+   "convention": "ce",
+   "year": 800,
+   "game_age": 1226.0,
+   "uncertain": false,
+   "polygon": "muisca-highlands",
+   "attested_by": true,
+   "end_year": 1538,
+   "end_convention": "ce",
+   "end_game_age": 488.0
   },
   {
    "id": "frangistan-carolingians-ce800",
@@ -4099,7 +4116,7 @@
    "year": 850,
    "game_age": 1176.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "ecuador-coast",
    "end_year": 1532,
    "end_convention": "ce",
    "end_game_age": 494.0
@@ -4150,6 +4167,23 @@
    "end_game_age": 1026.0
   },
   {
+   "id": "north-america-caddo-ce900",
+   "region": "north-america",
+   "name": "Caddo",
+   "kind": "Civilization",
+   "source_row": 279,
+   "source_text": "900",
+   "convention": "ce",
+   "year": 900,
+   "game_age": 1126.0,
+   "uncertain": false,
+   "polygon": "caddo-country",
+   "attested_by": true,
+   "end_year": 1800,
+   "end_convention": "ce",
+   "end_game_age": 226.0
+  },
+  {
    "id": "north-america-mississippian-ce900",
    "region": "north-america",
    "name": "Mississippian",
@@ -4176,8 +4210,42 @@
    "year": 900,
    "game_age": 1126.0,
    "uncertain": false,
-   "polygon": "mesoamerica",
+   "polygon": "maya-area",
    "ends": "mesoamerica-mayans-bce1000"
+  },
+  {
+   "id": "mesoamerica-mixtec-lordships-ce900",
+   "region": "mesoamerica",
+   "name": "Mixtec lordships",
+   "kind": "Civilization",
+   "source_row": 279,
+   "source_text": "900",
+   "convention": "ce",
+   "year": 900,
+   "game_age": 1126.0,
+   "uncertain": false,
+   "polygon": "mixteca-alta",
+   "attested_by": true,
+   "end_year": 1550,
+   "end_convention": "ce",
+   "end_game_age": 476.0
+  },
+  {
+   "id": "mesoamerica-totonacs-ce900",
+   "region": "mesoamerica",
+   "name": "Totonacs",
+   "kind": "Civilization",
+   "source_row": 281,
+   "source_text": "900",
+   "convention": "ce",
+   "year": 900,
+   "game_age": 1126.0,
+   "uncertain": false,
+   "polygon": "totonac-coast",
+   "attested_by": true,
+   "end_year": 1550,
+   "end_convention": "ce",
+   "end_game_age": 476.0
   },
   {
    "id": "andes-chimu-ce900",
@@ -4190,7 +4258,7 @@
    "year": 900,
    "game_age": 1126.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "north-peru-coast",
    "end_year": 1470,
    "end_convention": "ce",
    "end_game_age": 556.0
@@ -4516,6 +4584,23 @@
    "end_game_age": 426.0
   },
   {
+   "id": "amazonia-and-caribbean-guarani-ce1000",
+   "region": "amazonia-and-caribbean",
+   "name": "Guaraní",
+   "kind": "Civilization",
+   "source_row": 290,
+   "source_text": "1000",
+   "convention": "ce",
+   "year": 1000,
+   "game_age": 1026.0,
+   "uncertain": false,
+   "polygon": "parana",
+   "attested_by": true,
+   "end_year": 1537,
+   "end_convention": "ce",
+   "end_game_age": 489.0
+  },
+  {
    "id": "amazonia-and-caribbean-taino-ce1000",
    "region": "amazonia-and-caribbean",
    "name": "Taíno",
@@ -4708,6 +4793,23 @@
    "end_game_age": 129.0
   },
   {
+   "id": "mesoamerica-highland-maya-ce1200",
+   "region": "mesoamerica",
+   "name": "Highland Maya",
+   "kind": "Civilization",
+   "source_row": 196,
+   "source_text": "1200",
+   "convention": "ce",
+   "year": 1200,
+   "game_age": 826.0,
+   "uncertain": false,
+   "polygon": "maya-highlands",
+   "attested_by": true,
+   "end_year": 1550,
+   "end_convention": "ce",
+   "end_game_age": 476.0
+  },
+  {
    "id": "oceania-ancient-hawaii-ce1200",
    "region": "oceania",
    "name": "Ancient Hawaii",
@@ -4786,6 +4888,22 @@
    "end_year": 1517,
    "end_convention": "ce",
    "end_game_age": 509.0
+  },
+  {
+   "id": "amazonia-and-caribbean-upper-xingu-villages-ce1250",
+   "region": "amazonia-and-caribbean",
+   "name": "Upper Xingu villages",
+   "kind": "Civilization",
+   "source_row": 199,
+   "source_text": "1250",
+   "convention": "ce",
+   "year": 1250,
+   "game_age": 776.0,
+   "uncertain": false,
+   "polygon": "upper-xingu",
+   "end_year": 1650,
+   "end_convention": "ce",
+   "end_game_age": 376.0
   },
   {
    "id": "east-africa-ethiopian-empire-ce1270",
@@ -4910,7 +5028,7 @@
    "year": 1300,
    "game_age": 726.0,
    "uncertain": false,
-   "polygon": "southwest-us",
+   "polygon": "colorado-plateau",
    "end_year": 1785,
    "end_convention": "ce",
    "end_game_age": 241.0
@@ -4978,6 +5096,22 @@
    "end_year": 1573,
    "end_convention": "ce",
    "end_game_age": 453.0
+  },
+  {
+   "id": "mesoamerica-purepecha-kingdom-ce1350",
+   "region": "mesoamerica",
+   "name": "Purépecha kingdom",
+   "kind": "Civilization",
+   "source_row": 278,
+   "source_text": "1350",
+   "convention": "ce",
+   "year": 1350,
+   "game_age": 676.0,
+   "uncertain": false,
+   "polygon": "lake-patzcuaro",
+   "end_year": 1530,
+   "end_convention": "ce",
+   "end_game_age": 496.0
   },
   {
    "id": "southeast-asia-ayutthaya-ce1351",
@@ -5092,6 +5226,23 @@
    "end_game_age": 129.0
   },
   {
+   "id": "amazonia-and-caribbean-kalinago-ce1400",
+   "region": "amazonia-and-caribbean",
+   "name": "Kalinago",
+   "kind": "Civilization",
+   "source_row": 282,
+   "source_text": "1400",
+   "convention": "ce",
+   "year": 1400,
+   "game_age": 626.0,
+   "uncertain": false,
+   "polygon": "lesser-antilles",
+   "attested_by": true,
+   "end_year": 1625,
+   "end_convention": "ce",
+   "end_game_age": 401.0
+  },
+  {
    "id": "southern-africa-mutapa-ce1430",
    "region": "southern-africa",
    "name": "Mutapa",
@@ -5118,7 +5269,7 @@
    "year": 1438,
    "game_age": 588.0,
    "uncertain": false,
-   "polygon": "andes",
+   "polygon": "tawantinsuyu",
    "end_year": 1533,
    "end_convention": "ce",
    "end_game_age": 493.0
@@ -5138,6 +5289,23 @@
    "end_year": 1790,
    "end_convention": "ce",
    "end_game_age": 236.0
+  },
+  {
+   "id": "north-america-wendat-ce1450",
+   "region": "north-america",
+   "name": "Wendat",
+   "kind": "Civilization",
+   "source_row": 283,
+   "source_text": "1450",
+   "convention": "ce",
+   "year": 1450,
+   "game_age": 576.0,
+   "uncertain": false,
+   "polygon": "huronia",
+   "attested_by": true,
+   "end_year": 1650,
+   "end_convention": "ce",
+   "end_game_age": 376.0
   },
   {
    "id": "frangistan-ottomans-ce1453",
@@ -5250,6 +5418,159 @@
    "end_year": 1697,
    "end_convention": "ce",
    "end_game_age": 329.0
+  },
+  {
+   "id": "north-america-anishinaabe-ce1500",
+   "region": "north-america",
+   "name": "Anishinaabe",
+   "kind": "Civilization",
+   "source_row": 287,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "lake-superior",
+   "attested_by": true,
+   "end_year": 1800,
+   "end_convention": "ce",
+   "end_game_age": 226.0
+  },
+  {
+   "id": "north-america-calusa-ce1500",
+   "region": "north-america",
+   "name": "Calusa",
+   "kind": "Civilization",
+   "source_row": 289,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "caloosahatchee",
+   "attested_by": true,
+   "end_year": 1763,
+   "end_convention": "ce",
+   "end_game_age": 263.0
+  },
+  {
+   "id": "north-america-chumash-ce1500",
+   "region": "north-america",
+   "name": "Chumash",
+   "kind": "Civilization",
+   "source_row": 284,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "santa-barbara-channel",
+   "attested_by": true,
+   "end_year": 1782,
+   "end_convention": "ce",
+   "end_game_age": 244.0
+  },
+  {
+   "id": "north-america-coast-salish-ce1500",
+   "region": "north-america",
+   "name": "Coast Salish",
+   "kind": "Civilization",
+   "source_row": 225,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "salish-sea",
+   "attested_by": true,
+   "end_year": 1850,
+   "end_convention": "ce",
+   "end_game_age": 176.0
+  },
+  {
+   "id": "north-america-massachusett-ce1500",
+   "region": "north-america",
+   "name": "Massachusett",
+   "kind": "Civilization",
+   "source_row": 293,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "massachusetts-bay",
+   "attested_by": true,
+   "end_year": 1630,
+   "end_convention": "ce",
+   "end_game_age": 396.0
+  },
+  {
+   "id": "north-america-timbisha-shoshone-ce1500",
+   "region": "north-america",
+   "name": "Timbisha Shoshone",
+   "kind": "Civilization",
+   "source_row": 292,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "death-valley",
+   "attested_by": true,
+   "end_year": 1849,
+   "end_convention": "ce",
+   "end_game_age": 177.0
+  },
+  {
+   "id": "north-america-timucua-ce1500",
+   "region": "north-america",
+   "name": "Timucua",
+   "kind": "Civilization",
+   "source_row": 288,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "north-florida",
+   "attested_by": true,
+   "end_year": 1565,
+   "end_convention": "ce",
+   "end_game_age": 461.0
+  },
+  {
+   "id": "north-america-virginia-algonquians-ce1500",
+   "region": "north-america",
+   "name": "Virginia Algonquians",
+   "kind": "Civilization",
+   "source_row": 285,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "chesapeake-tidewater",
+   "attested_by": true,
+   "end_year": 1607,
+   "end_convention": "ce",
+   "end_game_age": 419.0
+  },
+  {
+   "id": "north-america-wampanoag-ce1500",
+   "region": "north-america",
+   "name": "Wampanoag",
+   "kind": "Civilization",
+   "source_row": 286,
+   "source_text": "1500",
+   "convention": "ce",
+   "year": 1500,
+   "game_age": 526.0,
+   "uncertain": false,
+   "polygon": "wampanoag-country",
+   "attested_by": true,
+   "end_year": 1620,
+   "end_convention": "ce",
+   "end_game_age": 406.0
   },
   {
    "id": "central-asia-khanate-of-bukhara-ce1500",
@@ -5426,6 +5747,40 @@
    "end_year": 1805,
    "end_convention": "ce",
    "end_game_age": 221.0
+  },
+  {
+   "id": "amazonia-and-caribbean-aonikenk-ce1520",
+   "region": "amazonia-and-caribbean",
+   "name": "Aónikenk",
+   "kind": "Civilization",
+   "source_row": 291,
+   "source_text": "1520",
+   "convention": "ce",
+   "year": 1520,
+   "game_age": 506.0,
+   "uncertain": false,
+   "polygon": "southern-patagonia",
+   "attested_by": true,
+   "end_year": 1879,
+   "end_convention": "ce",
+   "end_game_age": 147.0
+  },
+  {
+   "id": "mesoamerica-nahua-towns-ce1521",
+   "region": "mesoamerica",
+   "name": "Nahua towns",
+   "kind": "Civilization",
+   "source_row": 280,
+   "source_text": "1521",
+   "convention": "ce",
+   "year": 1521,
+   "game_age": 505.0,
+   "uncertain": false,
+   "polygon": "nahua-towns",
+   "attested_by": true,
+   "end_year": 1550,
+   "end_convention": "ce",
+   "end_game_age": 476.0
   },
   {
    "id": "mesoamerica-new-spain-ce1521",

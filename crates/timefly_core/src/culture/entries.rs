@@ -62,6 +62,8 @@ pub struct Entry {
     pub source_text: String,
     pub game_age: YearsBp,
     pub uncertain: bool,
+    /// The date bounds evidence of presence rather than a founding.
+    pub attested_by: bool,
     /// The region whose outline it captions over: its column's, or a smaller override (D3).
     pub polygon: String,
     /// For an `End`: the civilization it ends.
@@ -186,6 +188,7 @@ impl Chronology {
                 year,
                 source_text: text_of("source_text")?,
                 game_age: YearsBp(game_age),
+                attested_by: e["attested_by"].as_bool().unwrap_or(false),
                 uncertain: e["uncertain"].as_bool().unwrap_or(false),
                 polygon: text_of("polygon")?,
                 ends: None,

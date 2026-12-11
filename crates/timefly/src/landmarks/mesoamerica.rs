@@ -92,6 +92,7 @@ enum Palette {
     #[default]
     Teotihuacan,
     Maya,
+    Adobe,
 }
 
 /// The side of a rectangle a stair climbs: `+x`, `-x`, `+z` or `-z`.
@@ -387,6 +388,7 @@ fn colours(finish: Finish, palette: Palette) -> ([u8; 3], [u8; 3], [u8; 3]) {
     match (finish, palette) {
         (Finish::Plaster, _) => (PLASTER, PLASTER_TOP, PLASTER),
         (Finish::Stone, Palette::Teotihuacan) => (STONE, STONE_TOP, STONE_TOP),
+        (Finish::Stone, Palette::Adobe) => ([174, 139, 99], [187, 153, 113], [187, 153, 113]),
         (Finish::Stone, Palette::Maya) => (LIMESTONE, LIMESTONE_TOP, LIMESTONE_TOP),
         (Finish::Overgrown, _) => (SCRUB, SCRUB_TOP, SCRUB_TOP),
         (Finish::Ruin, _) => (RUIN, RUIN_TOP, RUIN),

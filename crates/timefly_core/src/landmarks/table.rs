@@ -9,7 +9,8 @@ use std::sync::LazyLock;
 /// The highest rank in the catalog (scope doc §2.3): 127, plus the four the owner added on
 /// 2026-12-09 (Central Park 17, Agra Fort 38, St Paul's Cathedral 44, the Red Fort 64) and the
 /// three on 2026-12-10 (Castel dell'Ovo 132, Prague Castle 133, the Brandenburg Gate 134).
-pub const MAX_RANK: u32 = 134;
+/// The six American archaeological sites added in #440 occupy ranks 135–140.
+pub const MAX_RANK: u32 = 140;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
@@ -277,7 +278,7 @@ impl Table {
                     return bad("a generic entry's rank must be 0");
                 }
             } else if !(1..=MAX_RANK).contains(&e.rank) {
-                return bad("rank out of 1..=134");
+                return bad("rank outside the catalog");
             }
             let expected_tier = if detailed_rank(e.rank) { 1 } else { 2 };
             if e.tier != expected_tier {
