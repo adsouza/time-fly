@@ -86,3 +86,17 @@ Rules used to compile it:
 Outlines derived from OpenStreetMap are © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/). Dates and capacities come from
 Wikidata (CC0).
+
+## Surveyed hills
+
+`hills.json` is not a landmark table: it raises city hills that the region terrain's
+one-arc-minute grid averages away (Mount Royal drew as a 125 m swell, Sugarloaf as a 30 m rise).
+Each hill has an `anchor` (`[lat, lon]`), its cited `summit_m`, and `knobs_m` in the landmark
+relief's form (`[east, north, top, radius]`, metres from the anchor). The knobs are fitted to
+Copernicus GLO-30 by [`packaging/fit_hills.py`](../../packaging/fit_hills.py), which lists the
+hills and writes the whole file; rerun it rather than editing the knobs by hand. The game adds
+them to the ground in regions drawn from today's terrain (26 ka and younger), unless the hill
+lies under an ice cap (`timefly_core::landmarks::hills`). Ridged massifs (Victoria Peak, Lion's
+Head, Penang Hill, the Uetliberg, the Kahlenberg, Mount Coot-tha) are left out: round knobs
+fill their valleys.
+
