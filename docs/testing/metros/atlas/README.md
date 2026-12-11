@@ -29,3 +29,5 @@ Generate the named Present flights with the commands in the [baseline guide](../
 ```sh
 uv run --script packaging/metro_approach_atlas.py /path/to/frames /path/to/survey-cache docs/testing/metros/atlas/index.csv docs/testing/metros/atlas
 ```
+
+The [Moscow and St. Petersburg extension](../moscow-petersburg.md) pairs both additional flights with maps and height sources using the same scale. To reproduce its sheet, pass `docs/testing/metros/atlas/russia/index.csv` and `docs/testing/metros/atlas/russia` as the last two arguments.
