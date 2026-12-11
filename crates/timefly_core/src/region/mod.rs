@@ -10,6 +10,7 @@
 
 pub mod biome;
 pub mod coarse;
+pub mod fine_relief;
 pub mod frame;
 pub mod grid;
 pub mod noise;

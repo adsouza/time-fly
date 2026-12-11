@@ -27,3 +27,8 @@ visual approximation, with a one-texel minimum per field. The lines never
 alter the drainage graph, terrain, water levels or physical flow. The review accepted 18 African, 24 South American and 74
 Eurasian channels using mapped water and channel continuity. See the
 [review files](estuaries/) for decisions and geometry.
+
+The fine relief boxes (`data/terrain/fine_relief.bin`) join the 60″ ground the floors and
+ridged steps read. After a box changes, `cargo run --release -p timefly_core --example
+hybrid_terrain -- DIR --relief-patch` moves the four shipped tables by what the boxes change
+and writes them into DIR to copy over `data/hydrology/`.

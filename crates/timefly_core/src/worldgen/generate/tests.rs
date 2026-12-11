@@ -124,6 +124,36 @@ fn detail_never_lifts_open_ocean() {
     }
 }
 
+/// The fine relief boxes ([`crate::region::fine_relief`]) join the inner field's ground where
+/// it is today's terrain: over a flat field at the Grand Canyon, the Colorado's bed at Phantom
+/// Ranch falls and Yavapai Point rises by the shipped box's residual at Present, and nothing
+/// moves at 30,000 years ago (the PaleoDEM-era rule) or in the apron.
+#[test]
+fn fine_relief_joins_todays_ground_only() {
+    let field = FnField {
+        f: |_: RenderDir| 1500.0,
+        spacing_m: 1852.0,
+        koppen: Some(4),
+    };
+    let relief = crate::region::fine_relief::shipped();
+    let centre = dir(36.1, -112.1);
+    let points = [(36.1006, -112.095), (36.0657, -112.1175), (35.75, -112.5)];
+    for (ma, on) in [(0.0, true), (0.03, false)] {
+        let g = RegionGenerator::new(spec_at(centre, ma, 129, 33), &field, None);
+        for (lat, lon) in points {
+            let want = 1500.0 + if on { relief.residual_m(lat, lon) } else { 0.0 };
+            let (h, _) = g.sample_point(dir(lat, lon));
+            assert!(
+                (f64::from(h) - want).abs() < 25.0,
+                "{ma} Ma at {lat}, {lon}: {h} m against {want:.0} m"
+            );
+            let (apron, _) = g.sample_point_in(FieldKind::Apron, dir(lat, lon));
+            assert!((f64::from(apron) - 1500.0).abs() < 25.0, "apron {apron} m");
+        }
+    }
+    assert!(relief.residual_m(36.1006, -112.095) < -200.0);
+}
+
 #[test]
 fn determinism() {
     let field = FnField {

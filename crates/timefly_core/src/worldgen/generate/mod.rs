@@ -393,7 +393,11 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let inner_lattice = if inner_n == apron_n {
             0
         } else {
-            lattices.push(Lattice::new(inner_n, SourceLevel::Tiles, inner_half));
+            // Fine relief boxes only where the ground is today's terrain (module docs there).
+            let relief = spec.snapshot.0 <= crate::region::fine_relief::FINE_RELIEF_MAX_YEARS;
+            lattices.push(
+                Lattice::new(inner_n, SourceLevel::Tiles, inner_half).with_fine_relief(relief),
+            );
             1
         };
         let layer = |res: u32, size_m: f64, lattice: usize, octaves: u32, min_q: f64| {
