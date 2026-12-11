@@ -133,21 +133,24 @@ run() {
     all|core|game) ;;
     *) echo "unknown real-data suite: $suite" >&2; return 2 ;;
   esac
-  local -a names
+  local -a names cargo_args
   while read -r group; do
     read -r pkg bin <<<"$group"
+    # Unify features as in CI's `check` so its dependency cache matches.
+    cargo_args=(--workspace)
     # Keep the two partitions complementary as new binaries are registered.
     if [[ $pkg == timefly_core ]]; then
       [[ $suite != game ]] || continue
+      # These tests repeatedly decompress baked terrain grids. Optimize the decoder only for
+      # this binary: changing the shared ci-test profile also makes Bevy's crates rebuild.
+      cargo_args+=(--config profile.ci-test.package.ruzstd.opt-level=3)
     else
       [[ $suite != core ]] || continue
     fi
     ran=1
     names=()
     while read -r _ _ fn; do names+=("$fn"); done < <(printf '%s\n' "${RUN[@]}" | grep "^$group ")
-    # --workspace, not -p "$pkg": features unify as in CI's `check`, so its cache matches
-    # (test binary names are unique in the workspace).
-    (set -x; cargo test --locked "$@" --workspace --test "$bin" -- --ignored --exact "${names[@]}")
+    (set -x; cargo test --locked "$@" "${cargo_args[@]}" --test "$bin" -- --ignored --exact "${names[@]}")
   done < <(printf '%s\n' "${RUN[@]}" | cut -d' ' -f1-2 | awk '!seen[$0]++')
   if [[ $ran == 0 ]]; then
     echo "empty real-data suite: $suite" >&2

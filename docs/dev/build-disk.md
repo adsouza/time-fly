@@ -15,8 +15,7 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
   and uses Cargo's default 16 codegen units without cross-crate LTO.
 - `dist` inherits `release` and enables thin LTO with one codegen unit for tagged Linux packages.
 - `web-release` inherits `dist`, disables debug info and strips the wasm for browser delivery.
-- `ci-test` inherits `dev` and builds dependencies at optimization level 0, except for `ruzstd`,
-  which runs at level 3 to speed up decoding the real-data grids.
+- `ci-test` inherits `dev` and builds dependencies at optimization level 0 to reduce CI compile time.
 
 ## The guard
 
