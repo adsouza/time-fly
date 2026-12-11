@@ -27,11 +27,42 @@ fn the_shipped_strips_parse_as_generic_entries_on_the_water() {
 #[test]
 fn each_strip_stands_from_its_year() {
     let at = |id: &str, year: i32| standing_at(entry(id), YearsBp::of_year(year)).is_some();
-    assert!(!at("afsluitdijk", 1929) && at("afsluitdijk", 1932) && at("afsluitdijk", 1991));
     assert!(!at("houtribdijk", 1929) && at("houtribdijk", 1991));
+    let afsluitdijk = table::shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "afsluitdijk")
+        .unwrap();
+    assert_eq!(afsluitdijk.rank, 72);
+    assert!(standing_at(afsluitdijk, YearsBp::of_year(1929)).is_none());
+    assert_eq!(
+        standing_at(afsluitdijk, YearsBp::of_year(1932))
+            .unwrap()
+            .model,
+        "causeway"
+    );
     assert!(at("roosevelt-island", 1526) && at("roosevelt-island", 2026));
     // Kai Tak's runway once the airport closed; while it ran, the airport graded its strip.
     assert!(!at("kai-tak-runway", 1991) && at("kai-tak-runway", 2026));
+}
+
+#[test]
+fn the_delta_works_span_the_1958_to_1997_construction_program() {
+    let works = table::shipped()
+        .entries
+        .iter()
+        .filter(|e| e.rank == 84)
+        .collect::<Vec<_>>();
+    assert_eq!(works.len(), 13);
+    for (year, count) in [(1929, 0), (1958, 1), (1991, 11), (2026, 13)] {
+        assert_eq!(
+            works
+                .iter()
+                .filter(|e| standing_at(e, YearsBp::of_year(year)).is_some())
+                .count(),
+            count
+        );
+    }
 }
 
 #[test]
@@ -46,7 +77,7 @@ fn a_ranked_entry_is_no_generic_one_and_narrow_land_never_captions() {
     assert!(table::Table::parse_generic(&generic).is_ok());
     assert!(table::Table::parse(&generic).is_err());
     // Captions come from the named table alone.
-    let [lat, lon] = entry("afsluitdijk").anchor;
+    let [lat, lon] = entry("houtribdijk").anchor;
     let geo = crate::geo::latlon_to_geo(lat, lon);
     assert!(
         near(geo, YearsBp::of_year(1991))

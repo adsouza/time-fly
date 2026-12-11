@@ -6,6 +6,7 @@ use super::{
     PlantSurface, PlantTiles, PlantView,
     tiles::{PlantAssets, PlantTileSystems},
 };
+use crate::landmarks::landscapes::PaddySurface;
 use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
@@ -131,11 +132,18 @@ fn farm_rows(
     });
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FieldSource {
+    Regional,
+    Settlement,
+    Terrace,
+}
+
 fn attach(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
-    checked: Query<(), With<Checked>>,
+    (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
     models: Res<Models>,
     art: Res<PlantAssets>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
@@ -176,16 +184,31 @@ fn attach(
         let (lat, lon) = geo_to_latlon(render_to_geo(
             g.spec.frame().local_to_dir(centre.x, centre.y),
         ));
-        let mut plant = |p: DVec2, axis: DVec2, angle: f32, key, ripe: bool, district: bool| {
+        let terrace = paddies
+            .iter()
+            .find(|s| s.near(centre, rect.size_m as f32 * 0.5));
+        let mut plant = |p: DVec2,
+                         axis: DVec2,
+                         angle: f32,
+                         key,
+                         ripe: bool,
+                         source: FieldSource| {
             let Some(crop) = choose(YearsBp(age), lat, lon, unit_hash(key, 0xa7cc91)) else {
                 return;
             };
             let foot = |q: DVec2| {
                 let (x, z) = (q.x, q.y);
+                let rice_y = terrace.and_then(|s| s.height(q));
+                if source == FieldSource::Terrace {
+                    return rice_y;
+                }
+                if rice_y.is_some() {
+                    return None;
+                }
                 if field
                     .as_ref()
                     .is_some_and(|f| f.cleared(x, z) || f.reserved(x, z))
-                    || (!district
+                    || (source == FieldSource::Regional
                         && (field.as_ref().is_some_and(|f| f.cultivated(x, z))
                             || !cropland(g, x, z)))
                 {
@@ -233,10 +256,29 @@ fn attach(
                 },
             ));
         };
-        rows(rect, |p, a, y, k, r| plant(p, a, y, k, r, false));
+        rows(rect, |p, a, y, k, r| {
+            plant(p, a, y, k, r, FieldSource::Regional)
+        });
+        if let Some(s) = terrace {
+            // Continuous rows share an origin across streamed tiles and stop at each bund.
+            let axis = s.axis;
+            runs(rect, s.origin, axis, |p, u, v| {
+                let key = [(u / 24.).floor() as i32, (v / 12.).floor() as i32];
+                plant(
+                    p,
+                    axis,
+                    axis.y.atan2(axis.x) as f32,
+                    key,
+                    unit_hash(key, WIND) > 0.55,
+                    FieldSource::Terrace,
+                );
+            });
+        }
         if let Some(f) = &field {
             for farm in f.farms() {
-                farm_rows(rect, farm, |p, a, y, k, r| plant(p, a, y, k, r, true));
+                farm_rows(rect, farm, |p, a, y, k, r| {
+                    plant(p, a, y, k, r, FieldSource::Settlement)
+                });
             }
         }
     }

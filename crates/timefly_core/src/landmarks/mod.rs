@@ -29,6 +29,11 @@ pub fn historic_precincts_json() -> &'static str {
     crate::packed::packed_text!("landmarks/sites/historic-precincts.json")
 }
 
+/// Mapped shorelines, fortifications and street plans drawn by the landscape generator.
+pub fn landscape_sites_json() -> &'static str {
+    crate::packed::packed_text!("landmarks/sites/landscapes.json")
+}
+
 /// The stage `entry` is in at game age `age`: the last stage that started by then, or `None`
 /// before the first. A `destroyed` stage is returned like any other; the shell decides what it
 /// draws (Bamiyan's empty niches).
@@ -104,13 +109,21 @@ impl Placed {
         DVec2::from(self.entry.footprint.cleared()) / 2.0
     }
 
+    /// The active stage's surveyed spots or the footprint's default.
+    pub fn cleared_spots(&self) -> Option<&[[f64; 3]]> {
+        self.stage
+            .spots_m
+            .as_deref()
+            .or(self.entry.footprint.spots_m.as_deref())
+    }
+
     /// Whether region-local `p` lies on the cleared ground, widened by `margin` metres: within
     /// a cleared spot ([`table::Footprint::spots_m`]) where the entry lists them, else on the
     /// cleared rectangle.
     pub fn in_clearing(&self, p: DVec2, margin: f64) -> bool {
         let d = p - self.centre;
         let local = DVec2::new(d.dot(self.axis), d.dot(self.axis.perp()));
-        if let Some(spots) = &self.entry.footprint.spots_m {
+        if let Some(spots) = self.cleared_spots() {
             return local.x.abs() <= self.half.x + margin
                 && local.y.abs() <= self.half.y + margin
                 && spots
@@ -124,7 +137,7 @@ impl Placed {
     /// The region-local squares (centre, axis, half sizes) a building must keep off, widened
     /// by `margin`: each cleared spot's, where the entry lists them, else the footprint.
     pub fn keep_off(&self, margin: f64) -> Vec<(DVec2, DVec2, DVec2)> {
-        match &self.entry.footprint.spots_m {
+        match self.cleared_spots() {
             Some(spots) => spots
                 .iter()
                 .map(|&[a, c, r]| (self.point(a, c), self.axis, DVec2::splat(r + margin)))

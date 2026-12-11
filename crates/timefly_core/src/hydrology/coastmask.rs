@@ -778,6 +778,48 @@ mod harbour_tests {
         assert!(!water(40.6990, -73.9950, 1526.0));
     }
 
+    #[test]
+    fn the_delta_barriers_stand_on_their_tidal_channels() {
+        let water = |lat, lon| surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), TODAY_CE);
+        assert!(water(51.91658, 4.57917), "Hollandse IJssel lifting gates");
+        assert!(water(51.95481, 4.16310), "Maeslant gates");
+        assert!(water(51.86611, 4.30944), "Hartel gates");
+        assert!(
+            water(51.5413, 3.8600),
+            "Veerse Meer beside the Zandkreekdam"
+        );
+        assert!(water(51.55114, 3.82853), "the interior of Veerse Meer");
+        assert!(water(51.5413, 3.8715), "the Zandkreekdam's tidal east side");
+        assert!(water(51.64815, 4.16139), "Slaak at the Philipsdam");
+        assert!(
+            water(51.47736, 4.22429),
+            "the eastern side of the Oesterdam"
+        );
+        assert!(water(51.8260, 4.0760), "Haringvliet inside the sluice dam");
+        assert!(water(51.71296, 4.02133), "Grevelingenmeer");
+
+        assert!(
+            !water(51.9184, 4.5765),
+            "the quay on the IJssel's west bank"
+        );
+    }
+
+    #[test]
+    fn the_rotterdam_shipping_cuts_open_before_their_barriers() {
+        for (lat, lon, year) in [
+            (51.968, 4.1368, 1872.0),
+            (51.9557, 4.1465, 1964.0),
+            (51.8661, 4.3094, 1968.0),
+        ] {
+            let at = geo_to_render(latlon_to_geo(lat, lon));
+            assert!(
+                !surveyed_water(at, year - 1.0),
+                "{lat}, {lon} before {year}"
+            );
+            assert!(surveyed_water(at, year), "{lat}, {lon} in {year}");
+        }
+    }
+
     /// The Zuiderzee polders are sea until they fell dry ([`super::super::made_land`]): the
     /// Wieringermeer in 1930, the Noordoostpolder in 1942, East Flevoland in 1957 and South
     /// Flevoland in 1968; Urk and Schokland, islands until then, and the old shore stay land.

@@ -21,4 +21,5 @@ culture/maritime.json
 culture/chronology.json
 landmarks/sites/historic-precincts.json
 landmarks/landmarks.json
+landmarks/sites/landscapes.json
 landmarks/stadiums.json

@@ -42,6 +42,28 @@ the forest has taken the site.
 (`[x, z]` points, split round its courtyards), its roof height and its material, from
 OpenStreetMap (ODbL, via Overture).
 
+The surveyed outlines in `sites/landscapes.json` are a separate database under ODbL 1.0.
+Each site's layers give the first phase shown, minimum detail, floor and top in metres,
+material colour and whether the outline is solid. The web build fetches this table at startup.
+Palm Jumeirah's coast, Palmanova's earthworks, the polder pumping stations and the Delta Works
+use [OpenStreetMap contributor data](https://www.openstreetmap.org/copyright). The Afsluitdijk
+uses the narrow-land causeway model in the ranked table. The three polder stations stand on
+local banks fitted to the Dutch [BGT topographic survey](https://api.pdok.nl/lv/bgt/ogc/v1)
+(Kadaster and the source authorities, CC BY 4.0). The models use its vegetation, paved
+ground, roads and water limits. Yard heights are approximate. The six Delta closure dams take
+their crest lines from Rijkswaterstaat's [National Road Database](https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken).
+All thirteen Delta Works appear at their own sites. The land masks date newly enclosed
+crossings and the excavated Bath canal independently of their concrete gates. The same database holds the Karnak
+pylons, Borobudur terraces, Batad rice field limits, central Brasília and Fort Bourtange.
+`borobudur-stupas.json` gives the OSM centres of the 72 openwork stupas.
+
+`batad-ground.json` samples the Batad fields at 20 m spacing from Copernicus DEM GLO-30.
+The drawn terraces follow 3.5 m survey contours. At runtime the mesh and the rice row
+placements use the difference between this survey and the local terrain grid. Produced using
+Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018,
+provided under COPERNICUS by the European Union and ESA. All rights reserved.
+[Copernicus DEM](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
+
 ## Narrow land
 
 `narrow_land.json` holds land narrower than the region terrain's texels (293 m apart), which the

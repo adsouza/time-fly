@@ -177,6 +177,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             state: State::Built,
             model: "dam".into(),
             params: p,
+            spots_m: None,
             caption: "built".into(),
             top_m: None,
             sources: sources.to_vec(),

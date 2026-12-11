@@ -1084,7 +1084,7 @@ const PAINTED_SPOT_M: f64 = 20.0;
 pub(super) fn landmark_clearings(
     l: &timefly_core::landmarks::Placed,
 ) -> Vec<timefly_core::settlement::OrientedRect> {
-    let Some(spots) = &l.entry.footprint.spots_m else {
+    let Some(spots) = l.cleared_spots() else {
         return vec![landmark_clearing(l)];
     };
     spots
