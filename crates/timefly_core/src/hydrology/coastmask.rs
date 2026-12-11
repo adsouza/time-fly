@@ -1414,6 +1414,7 @@ mod harbour_tests {
             ("the Neva off the Palace Embankment", 59.9463, 30.317),
             ("Port Jackson under the Harbour Bridge", -33.8510, 151.2105),
             ("Port Jackson off the Opera House", -33.8555, 151.2185),
+            ("the lagoon north of Isale Eko", 6.473, 3.388),
             (
                 "the East River under the Brooklyn Bridge",
                 40.7055,
@@ -1448,6 +1449,7 @@ mod harbour_tests {
             ),
             ("the Okhta trading village", 59.944, 30.407),
             ("Observatory Hill, Sydney", -33.8590, 151.2040),
+            ("the Iga quarter, Lagos Island", 6.46512, 3.39038),
             ("Lower Manhattan", 40.7100, -74.0060),
             ("the Tower of London", 51.5081, -0.0759),
             ("Sultanahmet, Istanbul", 41.0055, 28.9770),

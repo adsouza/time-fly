@@ -867,8 +867,8 @@ fn gives_way(a: &Site, b: &Site) -> bool {
     (a.tier, a.buildings, a.seed) < (b.tier, b.buildings, b.seed)
 }
 
-/// `site`'s layout fitted to the region's drawn water: `None` when more than [`MAX_WET_SHARE`]
-/// of its buildings stand in water; otherwise the layout without the buildings touching water
+/// Fits the layout to drawn water. A lattice site is dropped when more than [`MAX_WET_SHARE`]
+/// of its buildings stand in water. Documented sites retain their dry buildings. All layouts omit buildings touching water
 /// (centre or a corner), the path stretches crossing it (probed every [`PATH_PROBE_M`]) and the
 /// fields reaching it. Water is read as eligibility reads it, so overlapping regions agree to
 /// their interpolation.
@@ -886,9 +886,8 @@ pub fn fit_to_water(inputs: &SiteInputs, site: &Site, layout: Layout) -> Option<
 #[derive(Clone)]
 pub struct WaterFit {
     local: FrameBasis,
-    /// Never dropped for its wet share (a skyline's district: its shore lots alone stay out).
-    keep: bool,
-    total: usize,
+    /// How many wet buildings this layout can lose before the site is discarded.
+    max_wet: usize,
     buildings: std::vec::IntoIter<Building>,
     kept: Vec<Building>,
     wet: usize,
@@ -904,13 +903,18 @@ pub struct WaterFit {
 impl WaterFit {
     /// The fit of `site`'s `layout`.
     pub fn new(site: &Site, layout: Layout) -> WaterFit {
+        let count = layout.buildings.len();
+        let max_wet = match site.origin {
+            SiteOrigin::Lattice(_) => (MAX_WET_SHARE * count as f64) as usize,
+            SiteOrigin::Documented(_) => count.saturating_sub(1),
+            SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_) => count,
+        };
         WaterFit {
             local: RegionFrame {
                 center: site.centre,
             }
             .basis(),
-            keep: matches!(site.origin, SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_)),
-            total: layout.buildings.len(),
+            max_wet,
             buildings: layout.buildings.into_iter(),
             kept: Vec::new(),
             wet: 0,
@@ -935,8 +939,6 @@ impl WaterFit {
                 .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
         };
         let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
-        let too_wet =
-            |w: usize| !self.keep && self.total > 0 && w as f64 > MAX_WET_SHARE * self.total as f64;
         if self.buildings.len() > 0 {
             for b in self.buildings.by_ref().take(n) {
                 if wet_rect(&b.footprint) {
@@ -946,7 +948,7 @@ impl WaterFit {
                 }
             }
             // Past the share it can only stay past it.
-            return too_wet(self.wet).then_some(None);
+            return (self.wet > self.max_wet).then_some(None);
         }
         // A path's stretches, up to `n` probes' worth a step.
         if self.path.is_none() {

@@ -27,6 +27,7 @@
      "exclude": [[-90.3371, 29.9322], [-89.6040, 29.4072], [-91.1969, 30.4845], [-90.4099, 30.0387]], "exclude_clear_m": 1500, "river_mouth_m": 150},
     {"id": "rotterdam", "name": "The Nieuwe Waterweg through Rotterdam and the lower Hollandse IJssel at the Delta Works", "bbox": [4.04, 51.85, 4.63, 51.99], "seeds": [[4.1631, 51.9548], [4.57916, 51.91658], [4.13087, 51.88173]]},
     {"id": "zeeland", "name": "The Delta Works from the Veerse Meer to the Haringvliet", "bbox": [3.52, 51.365, 4.48, 51.847], "seeds": [[4.076, 51.826], [3.82853, 51.55114], [4.02133, 51.71296], [3.90214, 51.76686], [4.19727, 51.65897], [4.21569, 51.77229], [3.91185, 51.56726], [4.074, 51.605], [3.747, 51.642], [3.891, 51.6], [4.16139, 51.64815], [4.22429, 51.47736], [4.1724, 51.66244], [4.246, 51.38747], [4.41965, 51.69581], [4.4136, 51.69864], [4.22, 51.48], [4.236, 51.423]]},
+    {"id": "lagos-island", "name": "Lagos Island, the Iddo channel and the lagoon at Isale Eko", "bbox": [3.359, 6.435, 3.425, 6.50], "seeds": [[3.388, 6.473]]},
     {"id": "neva-delta", "name": "The Neva, its delta islands and the Okhta confluence", "bbox": [30.201, 59.905, 30.46, 59.99], "seeds": [[30.317, 59.9463], [30.4015, 59.943]]}
   ]
 }
