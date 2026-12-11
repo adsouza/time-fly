@@ -39,6 +39,8 @@
 //! Like every layout it reads no ground: the shell seats each building, the water fit leaves out
 //! those in drawn water (never the whole district), and landmarks' footprints keep their ground.
 
+mod survey;
+
 use std::sync::OnceLock;
 
 use super::layout::{
@@ -102,10 +104,9 @@ const MIN_PIECE_M2: f64 = 300.0;
 
 /// One of a plan's districts, the site that draws its blocks.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub struct District {
-    /// The plan's index in [`shipped`].
-    pub plan: u16,
-    pub ij: [i32; 2],
+pub enum District {
+    Grid { plan: u16, ij: [i32; 2] },
+    Survey { plan: u16, ij: [i32; 2], year: i32 },
 }
 
 /// A cell's buildings: the share of it under buildings and its median, 90th-percentile and
@@ -1065,6 +1066,8 @@ impl Skyline {
     }
 }
 
+include!(concat!(env!("OUT_DIR"), "/skylines.rs"));
+
 /// The compiled-in skylines, parsed once.
 pub fn shipped() -> &'static [Skyline] {
     static DATA: OnceLock<Vec<Skyline>> = OnceLock::new();
@@ -1072,31 +1075,6 @@ pub fn shipped() -> &'static [Skyline] {
         let plans: serde_json::Value =
             serde_json::from_str(include_str!("../../../../data/culture/skylines.json"))
                 .expect("the shipped skyline plans");
-        let baked = |id: &str| match id {
-            "manhattan" => include_str!("../../../../data/culture/skylines/manhattan.json"),
-            "manhattan-1929" => {
-                include_str!("../../../../data/culture/skylines/manhattan-1929.json")
-            }
-            "manhattan-1991" => {
-                include_str!("../../../../data/culture/skylines/manhattan-1991.json")
-            }
-            "san-francisco" => {
-                include_str!("../../../../data/culture/skylines/san-francisco.json")
-            }
-            "san-francisco-soma" => {
-                include_str!("../../../../data/culture/skylines/san-francisco-soma.json")
-            }
-            "barcelona-eixample" => {
-                include_str!("../../../../data/culture/skylines/barcelona-eixample.json")
-            }
-            "barcelona-eixample-1929" => {
-                include_str!("../../../../data/culture/skylines/barcelona-eixample-1929.json")
-            }
-            "barcelona-eixample-1991" => {
-                include_str!("../../../../data/culture/skylines/barcelona-eixample-1991.json")
-            }
-            other => panic!("no baked heights for skyline {other}"),
-        };
         plans["skylines"]
             .as_array()
             .expect("skylines")
@@ -1121,6 +1099,7 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims(u, v)))
+        || survey::claims(d, age, CLAIM_M)
 }
 
 /// Whether a city's fabric cell `cell_m` across centred at `d` would reach a plan's buildings
@@ -1130,6 +1109,7 @@ pub fn claims_fabric(d: RenderDir, age: YearsBp, cell_m: f64) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims_cell(u, v, cell_m)))
+        || survey::claims(d, age, cell_m * std::f64::consts::FRAC_1_SQRT_2)
 }
 
 /// Open ground farther than this (m) from a region's centre is none of its business.
@@ -1169,20 +1149,13 @@ pub fn open_ground(basis: &FrameBasis, age: YearsBp) -> Vec<OrientedRect> {
 /// `tile` of the region framed by `basis`.
 pub fn sites_in(kits: &Kits, basis: &FrameBasis, tile: TileRect, age: YearsBp) -> Vec<Site> {
     let mut out = Vec::new();
-    for (p, s) in shipped().iter().enumerate() {
-        if !s.standing(age) {
-            continue;
-        }
-        for &ij in s.districts() {
-            let centre = s.district_centre(ij);
-            let Some((x, z)) = basis.dir_to_local(centre) else {
-                continue;
-            };
-            if !tile.contains(x, z) {
-                continue;
-            }
+    let mut add = |district, ij: [i32; 2], p, centre| {
+        if basis
+            .dir_to_local(centre)
+            .is_some_and(|(x, z)| tile.contains(x, z))
+        {
             out.push(Site {
-                origin: SiteOrigin::Skyline(District { plan: p as u16, ij }),
+                origin: SiteOrigin::Skyline(district),
                 tier: Tier::Town,
                 kit: kits.for_family("metro"),
                 centre,
@@ -1196,7 +1169,20 @@ pub fn sites_in(kits: &Kits, basis: &FrameBasis, tile: TileRect, age: YearsBp) -
                 room_m: None,
             });
         }
+    };
+    for (p, s) in shipped().iter().enumerate() {
+        if s.standing(age) {
+            for &ij in s.districts() {
+                add(
+                    District::Grid { plan: p as u16, ij },
+                    ij,
+                    p,
+                    s.district_centre(ij),
+                );
+            }
+        }
     }
+    survey::districts(basis, tile, age, &mut add);
     out
 }
 
@@ -1223,8 +1209,11 @@ const AVENUE_PAINT_M: f64 = 30.0;
 /// extent squared to north would leave a wedge at every district's edge along the park).
 /// `None` for a district without buildings.
 pub fn clearing(d: District, centre: RenderDir) -> Option<OrientedRect> {
-    let s = shipped().get(usize::from(d.plan))?;
-    let [[ua, ub], [va, vb]] = s.cleared(d.ij)?;
+    let District::Grid { plan, ij } = d else {
+        return None;
+    };
+    let s = shipped().get(usize::from(plan))?;
+    let [[ua, ub], [va, vb]] = s.cleared(ij)?;
     let (uc, vc) = ((ua + ub) / 2.0, (va + vb) / 2.0);
     let local = RegionFrame { center: centre }.basis();
     let c = local.dir_to_local(s.dir(uc, vc))?;
@@ -1247,10 +1236,13 @@ pub fn green_code() -> u32 {
 /// frame (as [`clearing`]): each cut to the district, so a street across the city is laid only
 /// by the districts it crosses, each rect turned along its own length.
 pub fn green_ground(d: District, centre: RenderDir) -> Vec<OrientedRect> {
-    let Some(s) = shipped().get(usize::from(d.plan)) else {
+    let District::Grid { plan, ij } = d else {
         return Vec::new();
     };
-    let [[da, db], [dc, dd]] = s.district_bounds(d.ij);
+    let Some(s) = shipped().get(usize::from(plan)) else {
+        return Vec::new();
+    };
+    let [[da, db], [dc, dd]] = s.district_bounds(ij);
     let local = RegionFrame { center: centre }.basis();
     s.green
         .iter()
@@ -1285,14 +1277,18 @@ pub fn green_ground(d: District, centre: RenderDir) -> Vec<OrientedRect> {
 
 /// District `d`'s layout in its site's own tangent frame (metres east and south of `centre`).
 pub fn layout(d: District, centre: RenderDir) -> Layout {
-    let Some(s) = shipped().get(usize::from(d.plan)) else {
+    let (plan, ij) = match d {
+        District::Grid { plan, ij } => (plan, ij),
+        District::Survey { plan, ij, year } => return survey::layout(plan, ij, year, centre),
+    };
+    let Some(s) = shipped().get(usize::from(plan)) else {
         return Layout::default();
     };
     let local = RegionFrame { center: centre }.basis();
     let to_local = |u: f64, v: f64| local.dir_to_local(s.dir(u, v));
     let rendered = s.perimeter.as_ref().is_some_and(|p| p.rendered);
     let mut out = Layout::default();
-    for block in s.blocks(d.ij) {
+    for block in s.blocks(ij) {
         for b in s.block_buildings(&block) {
             let [u, v] = b.centre;
             let (Some(c), Some(e)) = (to_local(u, v), to_local(u + 10.0, v)) else {
@@ -1544,7 +1540,7 @@ mod tests {
             .max_by_key(|&&ij| s.blocks(ij).len())
             .unwrap();
         let centre = s.district_centre(ij);
-        let l = layout(District { plan: 0, ij }, centre);
+        let l = layout(District::Grid { plan: 0, ij }, centre);
         let n: usize = s
             .blocks(ij)
             .iter()
@@ -1593,10 +1589,10 @@ mod tests {
         let then = sites_in(&kits, &basis, tile, YearsBp::of_year(1991));
         assert!(!then.is_empty());
         for site in &then {
-            let SiteOrigin::Skyline(d) = site.origin else {
+            let SiteOrigin::Skyline(District::Grid { plan, .. }) = site.origin else {
                 panic!("a lattice site");
             };
-            assert_eq!(shipped()[usize::from(d.plan)].id, "manhattan-1991");
+            assert_eq!(shipped()[usize::from(plan)].id, "manhattan-1991");
         }
         assert!(sites_in(&kits, &basis, tile, YearsBp::of_year(1776)).is_empty());
     }
@@ -1936,7 +1932,7 @@ mod tests {
             let Some((x, z)) = local.dir_to_local(at(lat, lon)) else {
                 return false;
             };
-            green_ground(District { plan: p as u16, ij }, centre)
+            green_ground(District::Grid { plan: p as u16, ij }, centre)
                 .iter()
                 .any(|r| r.contains(x, z, 0.0))
         })

@@ -1,0 +1,306 @@
+//! Dated, oriented building footprints for irregular blocks and multi-centre skylines.
+use super::*;
+use crate::region::frame::EARTH_RADIUS_M;
+use serde::Deserialize;
+use std::collections::BTreeMap;
+
+const DISTRICT_M: i32 = 400;
+
+// East, north, half-length, half-width, bearing north of east, height, start, exclusive end.
+// Distances are metres. A zero end denotes a surviving building.
+#[derive(Deserialize)]
+struct Footprint {
+    east: i32,
+    north: i32,
+    half_width: i32,
+    half_depth: i32,
+    yaw_deg: i32,
+    height: i32,
+    start: i32,
+    end: i32,
+}
+
+impl Footprint {
+    fn stands(&self, year: i32) -> bool {
+        year >= self.start && (self.end == 0 || year < self.end)
+    }
+
+    fn rect(&self) -> OrientedRect {
+        OrientedRect {
+            centre: [self.east.into(), -f64::from(self.north)],
+            half: [self.half_width.into(), self.half_depth.into()],
+            yaw: f64::from(self.yaw_deg).to_radians(),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Bake {
+    origin: [f64; 2],
+    survey_year: i32,
+    bounds: Vec<[i32; 4]>,
+    buildings: Vec<Footprint>,
+}
+
+struct Group {
+    centre: RenderDir,
+    first_year: i32,
+    buildings: Vec<Footprint>,
+}
+
+struct Survey {
+    frame: FrameBasis,
+    bounds: Vec<[i32; 4]>,
+    survey_year: i32,
+    first_year: i32,
+    radius_m: f64,
+    max_half_diagonal: f64,
+    groups: BTreeMap<[i32; 2], Group>,
+}
+
+fn surveys() -> &'static [Survey] {
+    static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let manifest: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../../data/culture/skylines.json"))
+                .unwrap();
+        manifest["surveys"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| {
+                let bake: Bake = serde_json::from_str(baked(p["id"].as_str().unwrap())).unwrap();
+                let [lat, lon] = bake.origin;
+                let frame = RegionFrame {
+                    center: geo_to_render(latlon_to_geo(lat, lon)),
+                }
+                .basis();
+                let mut groups = BTreeMap::new();
+                let mut max_half_diagonal = 0.0_f64;
+                let mut first_year = bake.survey_year;
+                for b in bake.buildings {
+                    let ij = [
+                        b.east.div_euclid(DISTRICT_M),
+                        b.north.div_euclid(DISTRICT_M),
+                    ];
+                    let g = groups.entry(ij).or_insert_with(|| Group {
+                        centre: frame.local_to_dir(
+                            f64::from((ij[0] * 2 + 1) * DISTRICT_M) / 2.,
+                            -f64::from((ij[1] * 2 + 1) * DISTRICT_M) / 2.,
+                        ),
+                        first_year: b.start,
+                        buildings: Vec::new(),
+                    });
+                    g.first_year = g.first_year.min(b.start);
+                    first_year = first_year.min(b.start);
+                    max_half_diagonal =
+                        max_half_diagonal.max(f64::from(b.half_width).hypot(b.half_depth.into()));
+                    g.buildings.push(b);
+                }
+                let radius_m = bake
+                    .bounds
+                    .iter()
+                    .map(|&[x, y, u, v]| {
+                        f64::from(x.abs().max(u.abs())).hypot(y.abs().max(v.abs()).into())
+                    })
+                    .fold(0.0_f64, f64::max);
+                Survey {
+                    frame,
+                    bounds: bake.bounds,
+                    survey_year: bake.survey_year,
+                    first_year,
+                    radius_m,
+                    max_half_diagonal,
+                    groups,
+                }
+            })
+            .collect()
+    })
+}
+
+pub(super) fn districts(
+    basis: &FrameBasis,
+    tile: TileRect,
+    age: YearsBp,
+    mut add: impl FnMut(District, [i32; 2], usize, RenderDir),
+) {
+    let year = age.calendar_year().floor() as i32;
+    let [x, z] = tile.min_m;
+    let half = tile.size_m / 2.;
+    let tile_centre = basis.local_to_dir(x + half, z + half);
+    for (p, s) in surveys()
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| year >= s.first_year)
+    {
+        // District centres can sit up to half a district diagonal outside the footprint bounds.
+        let reach = (s.radius_m + f64::from(DISTRICT_M) + half.hypot(half)) / EARTH_RADIUS_M;
+        if (tile_centre.0 - s.frame.center).length_squared() > reach * reach {
+            continue;
+        }
+        for (&ij, g) in &s.groups {
+            if year >= g.first_year && g.buildings.iter().any(|b| b.stands(year)) {
+                add(
+                    District::Survey {
+                        plan: p as u16,
+                        ij,
+                        year,
+                    },
+                    ij,
+                    p + shipped().len(),
+                    g.centre,
+                );
+            }
+        }
+    }
+}
+
+pub(super) fn claims(d: RenderDir, age: YearsBp, margin: f64) -> bool {
+    let year = age.calendar_year().floor() as i32;
+    surveys().iter().any(|s| {
+        let reach = (s.radius_m + s.max_half_diagonal + margin) / EARTH_RADIUS_M;
+        if year < s.first_year || (d.0 - s.frame.center).length_squared() > reach * reach {
+            return false;
+        }
+        let Some((x, z)) = s.frame.dir_to_local(d) else {
+            return false;
+        };
+        let y = -z;
+        if year >= s.survey_year
+            && s.bounds.iter().any(|&[w, s, e, n]| {
+                x >= w.into() && x <= e.into() && y >= s.into() && y <= n.into()
+            })
+        {
+            return true;
+        }
+        // Earlier surveys are incomplete. Let historical fabric reach the dated buildings.
+        let r = margin + s.max_half_diagonal;
+        let bin = |m: f64| (m / f64::from(DISTRICT_M)).floor() as i32;
+        (bin(x - r)..=bin(x + r)).any(|i| {
+            (bin(y - r)..=bin(y + r)).any(|j| {
+                s.groups.get(&[i, j]).is_some_and(|g| {
+                    year >= g.first_year
+                        && g.buildings
+                            .iter()
+                            .any(|b| b.stands(year) && b.rect().contains(x, z, margin))
+                })
+            })
+        })
+    })
+}
+
+pub(super) fn layout(plan: u16, ij: [i32; 2], year: i32, centre: RenderDir) -> Layout {
+    let s = &surveys()[usize::from(plan)];
+    let group = &s.groups[&ij];
+    let local = RegionFrame { center: centre }.basis();
+    let mut out = Layout::default();
+    for b in group.buildings.iter().filter(|b| b.stands(year)) {
+        let mut footprint = b.rect();
+        let [x, z] = footprint.centre;
+        let project = |x| local.dir_to_local(s.frame.local_to_dir(x, z)).unwrap();
+        let (u, v) = project(x);
+        let (e, n) = project(x + 10.);
+        footprint.centre = [u, v];
+        footprint.yaw += (v - n).atan2(e - u);
+        let height_m = b.height as f32;
+        let tower = height_m >= TOWER_M;
+        out.buildings.push(Building {
+            footprint,
+            height_m,
+            form: if tower {
+                FORM_STEPPED
+            } else {
+                FORM_COURTYARD_HOUSE
+            },
+            material: if tower {
+                MATERIAL_MONUMENT
+            } else {
+                MATERIAL_BAKED_BRICK
+            },
+        });
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Go through site enumeration and the shared layout entry point so the dates, projection,
+    // district boundaries and metre-scale heights are all checked as the renderer sees them.
+    fn nearby(lat: f64, lon: f64, year: i32, radius: f64) -> Vec<f32> {
+        let centre = geo_to_render(latlon_to_geo(lat, lon));
+        let basis = RegionFrame { center: centre }.basis();
+        let tile = TileRect {
+            min_m: [-800.; 2],
+            size_m: 1600.,
+        };
+        let mut heights = Vec::new();
+        for site in super::super::sites_in(&Kits::single(), &basis, tile, YearsBp::of_year(year)) {
+            let SiteOrigin::Skyline(d) = site.origin else {
+                unreachable!()
+            };
+            let local = RegionFrame {
+                center: site.centre,
+            }
+            .basis();
+            for b in super::super::layout(d, site.centre).buildings {
+                let [x, z] = b.footprint.centre;
+                let (x, z) = basis.dir_to_local(local.local_to_dir(x, z)).unwrap();
+                if x.hypot(z) <= radius {
+                    heights.push(b.height_m);
+                }
+            }
+        }
+        heights
+    }
+
+    #[test]
+    fn shenzhen_towers_follow_their_own_centres_and_dates() {
+        for (lat, lon, height, year) in [
+            (22.53664, 114.05036, 599., 2017),
+            (22.54534, 114.10552, 384., 1996),
+            (22.54571, 114.10158, 442., 2011),
+            (22.54321, 114.11466, 160., 1985),
+        ] {
+            assert!(!nearby(lat, lon, year - 1, 75.).contains(&height));
+            assert!(nearby(lat, lon, year, 75.).contains(&height));
+            assert!(nearby(lat, lon, 2026, 75.).contains(&height));
+        }
+        assert!(nearby(22.54321, 114.11466, 1929, 700.).is_empty());
+        assert!(nearby(22.541, 114.079, 2026, 250.).len() > 10);
+    }
+
+    #[test]
+    fn chicago_succeeding_towers_keep_their_occupations() {
+        let at_morrison = |year| nearby(41.8816, -87.6307, year, 120.);
+        assert!(at_morrison(1929).contains(&160.));
+        assert!(!at_morrison(1965).contains(&160.));
+        assert!(at_morrison(1991).contains(&260.));
+        assert!(!nearby(41.8781, -87.6359, 1929, 100.).contains(&442.));
+        assert!(nearby(41.8781, -87.6359, 1991, 100.).contains(&442.));
+    }
+
+    #[test]
+    fn survey_keeps_open_ground_and_the_outer_fabric() {
+        for (lat, lon) in [
+            (41.8827, -87.6217),
+            (41.8883, -87.6265),
+            (22.5427, 114.0543),
+        ] {
+            let d = geo_to_render(latlon_to_geo(lat, lon));
+            assert!(claims(d, YearsBp(0.), 0.));
+            assert!(nearby(lat, lon, 2026, 24.).is_empty(), "{lat} {lon}");
+        }
+        assert!(!claims(
+            geo_to_render(latlon_to_geo(22.56, 114.096)),
+            YearsBp(0.),
+            30.
+        ));
+        assert!(!claims(
+            geo_to_render(latlon_to_geo(22.53664, 114.05036)),
+            YearsBp::of_year(1991),
+            30.
+        ));
+    }
+}

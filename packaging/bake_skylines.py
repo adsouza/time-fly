@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests"]
+# dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "rasterio"]
 # ///
 """Bake the building heights of the chosen skylines (`data/culture/skylines/<id>.json`).
 
@@ -92,7 +92,7 @@ def keys(theme, kind):
 
 
 @traced
-def fetch(theme, kind, bbox, columns):
+def fetch(theme, kind, bbox, columns, files=None):
     """Overture rows of `kind` whose bbox meets `bbox` (w, s, e, n), reading only the row
     groups whose statistics meet it."""
     from concurrent.futures import ThreadPoolExecutor
@@ -128,7 +128,7 @@ def fetch(theme, kind, bbox, columns):
         return t.filter(keep).select(columns)
 
     with ThreadPoolExecutor(16) as pool:
-        tables = [t for t in pool.map(one, keys(theme, kind)) if t is not None]
+        tables = [t for t in pool.map(one, keys(theme, kind) if files is None else files) if t is not None]
     return pa.concat_tables(tables).to_pylist() if tables else []
 
 
@@ -403,6 +403,14 @@ def main(config_path, out_dir, cache=None, ids=None):
                 then = era_from_today(plan, era, baked, cache)
                 (out / f"{then['id']}.json").write_text(json.dumps(then, indent=1) + "\n")
                 print(f"{then['id']}: today's cells to {era['cap_m']} m")
+
+    from bake_skyline_surveys import bake_survey
+
+    for survey in config.get("surveys", []):
+        if only is None or survey["id"] in only:
+            baked = bake_survey(survey, cache)
+            (out / f"{survey['id']}.json").write_text(json.dumps(baked, separators=(",", ":")) + "\n")
+            print(survey["id"], baked["sources"])
 
 
 if __name__ == "__main__":
