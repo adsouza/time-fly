@@ -162,16 +162,34 @@ pub(crate) mod harbours {
 
     /// One box's distances.
     pub(crate) struct Harbour {
+        id: String,
         west: f64,
         south: f64,
         cell: f64,
         cols: usize,
         rows: usize,
-        /// Rows south to north, each west to east, in [`STEP_M`].
-        distance: Vec<i8>,
+        /// The box's zstd stream of [`Self::distance`].
+        packed: &'static [u8],
+        /// Rows south to north, each west to east, in [`STEP_M`]: inflated from [`Self::packed`]
+        /// at the box's first lookup. The island table inflates to 95 MB, a second of work in
+        /// CI's unoptimized zstd, and decoding it all at once inside the continental pass, on the
+        /// compute pool every test shares, timed out region_loading's 0 ka pass (PR 424).
+        distance: OnceLock<Vec<i8>>,
     }
 
     impl Harbour {
+        fn distance(&self) -> &[i8] {
+            self.distance.get_or_init(|| {
+                let mut out = Vec::with_capacity(self.cols * self.rows);
+                ruzstd::decoding::StreamingDecoder::new(self.packed)
+                    .expect("harbour zstd")
+                    .read_to_end(&mut out)
+                    .expect("harbour zstd");
+                assert_eq!(out.len(), self.cols * self.rows, "harbour {} size", self.id);
+                out.into_iter().map(|b| b as i8).collect()
+            })
+        }
+
         pub(crate) fn west(&self) -> f64 {
             self.west
         }
@@ -212,7 +230,8 @@ pub(crate) mod harbours {
                 (y.floor() as usize).min(self.rows - 2),
             );
             let (fx, fy) = (x - i as f64, y - j as f64);
-            let v = |i: usize, j: usize| f64::from(self.distance[j * self.cols + i]) * STEP_M;
+            let distance = self.distance();
+            let v = |i: usize, j: usize| f64::from(distance[j * self.cols + i]) * STEP_M;
             let south = v(i, j) + (v(i + 1, j) - v(i, j)) * fx;
             let north = v(i, j + 1) + (v(i + 1, j + 1) - v(i, j + 1)) * fx;
             let metres_per_cell = self.cell.to_radians() * crate::region::frame::EARTH_RADIUS_M;
@@ -223,8 +242,8 @@ pub(crate) mod harbours {
     }
 
     /// Boxes in the harbours' layout under `magic` (the reservoir shores share it), with their
-    /// ids.
-    pub(crate) fn parse_boxes(bytes: &[u8], magic: &[u8; 4]) -> Vec<(String, Harbour)> {
+    /// ids. Each box's grid inflates at its first lookup ([`Harbour::at`]).
+    pub(crate) fn parse_boxes(bytes: &'static [u8], magic: &[u8; 4]) -> Vec<(String, Harbour)> {
         assert_eq!(&bytes[..4], magic, "shore boxes' magic");
         let mut at = 4;
         let mut take = |n: usize| {
@@ -241,30 +260,27 @@ pub(crate) mod harbours {
                 let id = String::from_utf8(take(len).to_vec()).expect("harbour id");
                 let (west, south, cell) = (f64_at(take(8)), f64_at(take(8)), f64_at(take(8)));
                 let (cols, rows, packed) = (u32_at(take(4)), u32_at(take(4)), u32_at(take(4)));
-                let mut out = Vec::with_capacity(cols * rows);
-                ruzstd::decoding::StreamingDecoder::new(take(packed))
-                    .expect("harbour zstd")
-                    .read_to_end(&mut out)
-                    .expect("harbour zstd");
-                assert_eq!(out.len(), cols * rows, "harbour {id} size");
+                assert!(cols >= 2 && rows >= 2, "harbour {id} size");
                 let h = Harbour {
+                    id: id.clone(),
                     west,
                     south,
                     cell,
                     cols,
                     rows,
-                    distance: out.into_iter().map(|b| b as i8).collect(),
+                    packed: take(packed),
+                    distance: OnceLock::new(),
                 };
                 (id, h)
             })
             .collect()
     }
 
-    fn parse(bytes: &[u8]) -> Vec<Harbour> {
+    fn parse(bytes: &'static [u8]) -> Vec<Harbour> {
         parse_boxes(bytes, MAGIC).into_iter().map(|b| b.1).collect()
     }
 
-    /// The baked boxes, decoded on first use.
+    /// The baked boxes, read on first use (each grid inflates at its first lookup).
     pub(crate) fn all() -> &'static [Harbour] {
         static ALL: OnceLock<Vec<Harbour>> = OnceLock::new();
         ALL.get_or_init(|| parse(bytes()))
@@ -365,7 +381,7 @@ pub(crate) mod islands {
         crate::packed::packed_bytes!("hydrology/islands.bin")
     }
 
-    /// The baked boxes with their ids, decoded on first use.
+    /// The baked boxes with their ids, read on first use (each grid inflates at its first lookup).
     pub(crate) fn all() -> &'static [(String, Harbour)] {
         static ALL: OnceLock<Vec<(String, Harbour)>> = OnceLock::new();
         ALL.get_or_init(|| parse_boxes(bytes(), MAGIC))
