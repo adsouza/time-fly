@@ -31,9 +31,7 @@ def flight_url(site, eye):
         or url.fragment
     ):
         raise ValueError("use an HTTP(S) site URL without a query or fragment")
-    query = urlencode(
-        {"region": f"{eye[0]},{eye[1]},0", "region-bench": "", "new-flight": ""}
-    )
+    query = urlencode({"region": f"{eye[0]},{eye[1]},0"}) + "&region-bench&new-flight"
     return urlunsplit(url._replace(query=query))
 
 
