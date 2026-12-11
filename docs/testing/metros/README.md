@@ -17,6 +17,8 @@ gzip -dc docs/testing/metros/baseline-064a55c0.jsonl.gz > /tmp/metro-baseline.js
 
 Omit the metro selector for all 108 routes. Compare images at matching coordinates, heading, viewport and year. Generated routes use `--require-water`. The flight waits for a complete terrain build with its own era’s hydrology. Missing terrain tiles and a pass that cannot recover produce a failed shot.
 
+For a regional PR, use the [browser measurement recipe](browser-measurement.md) to compare download size, cold startup and in-flight frame times.
+
 ## What the integration build shows
 
 The [compressed baseline](baseline-064a55c0.jsonl.gz) records the shipped data at `064a55c0`, after the skyline pilot and the merger of PRs #453, #455 and #456. OpenHistoricalMap settlement import #187 remained open. The [Russian extension](moscow-petersburg.md) adds 106 rows from its own integration point. The original 5,618 JSON lines include deep-time stops with empty catalogues. Each centre uses the radius in the fixture. Neighbours can appear in more than one search. Check the record location before assigning it to a particular city.
