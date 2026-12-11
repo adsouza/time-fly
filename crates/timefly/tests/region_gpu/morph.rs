@@ -824,7 +824,7 @@ fn wesl_shared_edges_agree_on_the_gpu() {
 #[test]
 #[ignore = "needs a GPU adapter"]
 fn volcanic_feature_height_matches_collision() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     let mut rng = SplitMix(20261207);
     for count in [200, 300] {
         let mut vents = Vec::new();
@@ -833,13 +833,29 @@ fn volcanic_feature_height_matches_collision() {
             let x = (i as f32 - count as f32 / 2.) * 980.;
             let z = 17. * 8192.;
             let radius = 35. + rng.unit() * 120.;
-            vents.push(Crater {
-                center_radius_rim: [x, z, radius, 1400.],
-                depth_slope: match i % 4 {
-                    0 => [80., 0.15, radius + 58., 0.],
-                    1 => [80., 0.15, 0., 0.],
-                    2 => [1200., 0., radius + 65., -1.],
-                    _ => [0., 1., 45., -2.],
+            vents.push(GroundFeature {
+                centre: [x, z],
+                half_span_m: radius,
+                elevation_m: 1400.,
+                shape: match i % 4 {
+                    0 => GroundShape::Cone {
+                        depth_m: 80.,
+                        slope: 0.15,
+                        extent_m: radius + 58.,
+                    },
+                    1 => GroundShape::Cone {
+                        depth_m: 80.,
+                        slope: 0.15,
+                        extent_m: 0.,
+                    },
+                    2 => GroundShape::Plug {
+                        base_m: 1200.,
+                        extent_m: radius + 65.,
+                    },
+                    _ => GroundShape::Dike {
+                        axis: [0., 1.],
+                        half_width_m: 45.,
+                    },
                 },
             });
             for offset in [0., 19., radius, radius + 28., 490., rng.unit() * 500.] {
@@ -865,7 +881,7 @@ fn volcanic_feature_height_matches_collision() {
 /// `crater_height` on the GPU at each probe `[x, z, ground, _]`, with `vents` packed and binned
 /// as the shell uploads them.
 fn crater_heights_on_gpu(
-    vents: &[timefly_core::region::volcano::Crater],
+    vents: &[timefly_core::region::ground_feature::GroundFeature],
     probes: &[[f32; 4]],
 ) -> Vec<f32> {
     let mut rows = timefly::terrain::material::volcanic_rows(vents);
@@ -884,13 +900,13 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     out.iter().map(|texel| texel[0]).collect()
 }
 
-/// A landmark's relief knobs (`Crater::knob`, kind -4) on the GPU against the collision
+/// A landmark's relief knobs (`GroundFeature::knob`, kind -4) on the GPU against the collision
 /// surface: overlapping knobs of many sizes, some inside a cone's reach and some with tops under
 /// the ground, probed at their centres, across their flanks and past their radius.
 #[test]
 #[ignore = "needs a GPU adapter"]
 fn relief_knob_height_matches_collision() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     let mut rng = SplitMix(20261209);
     let mut vents = Vec::new();
     let mut probes = Vec::new();
@@ -899,9 +915,15 @@ fn relief_knob_height_matches_collision() {
         let z = 11. * 8192. + rng.unit() * 4000.;
         let ground = 1500. + rng.unit() * 40.;
         if i % 4 == 0 {
-            vents.push(Crater {
-                center_radius_rim: [x - 300., z, 90., ground + 150.],
-                depth_slope: [80., 0.15, 148., 0.],
+            vents.push(GroundFeature {
+                centre: [x - 300., z],
+                half_span_m: 90.,
+                elevation_m: ground + 150.,
+                shape: GroundShape::Cone {
+                    depth_m: 80.,
+                    slope: 0.15,
+                    extent_m: 148.,
+                },
             });
         }
         // Two or three overlapping knobs, one now and then with its top under the ground.
@@ -909,7 +931,7 @@ fn relief_knob_height_matches_collision() {
             let radius = 40. + rng.unit() * 700.;
             let top = ground + (rng.unit() - 0.1) * 200.;
             let at = [x + k as f32 * radius * 0.6, z + (rng.unit() - 0.5) * 200.];
-            vents.push(Crater::knob(at, radius, top));
+            vents.push(GroundFeature::knob(at, radius, top));
             for share in [0., 0.3, 0.71, 0.999, 1.0, 1.4, rng.unit() * 1.5] {
                 let angle = rng.unit() * std::f32::consts::TAU;
                 probes.push([
@@ -936,13 +958,13 @@ fn relief_knob_height_matches_collision() {
     assert!(worst.0 <= 0.002, "{} m at {:?}", worst.0, probes[worst.1]);
 }
 
-/// A landmark's pad (`Crater::pad`, kind -3) on the GPU against the collision surface: turned
+/// A landmark's pad (`GroundFeature::pad`, kind -3) on the GPU against the collision surface: turned
 /// rectangles of many sizes, alone and inside a cone's reach, probed on the flat, across the
 /// shoulder along both axes and off a corner, and past the shoulder.
 #[test]
 #[ignore = "needs a GPU adapter"]
 fn landmark_pad_height_matches_collision() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     let mut rng = SplitMix(20261208);
     let mut vents = Vec::new();
     let mut probes = Vec::new();
@@ -960,13 +982,19 @@ fn landmark_pad_height_matches_collision() {
         // A third of the pads lie inside a cone's reach: the two features must compose in the
         // records' order on both sides.
         if i % 3 == 0 {
-            vents.push(Crater {
-                center_radius_rim: [x + 260., z, 90., ground + 150.],
-                depth_slope: [80., 0.15, 148., 0.],
+            vents.push(GroundFeature {
+                centre: [x + 260., z],
+                half_span_m: 90.,
+                elevation_m: ground + 150.,
+                shape: GroundShape::Cone {
+                    depth_m: 80.,
+                    slope: 0.15,
+                    extent_m: 148.,
+                },
             });
         }
         let pad = vents.len();
-        vents.push(Crater::pad([x, z], half, yaw, height, shoulder));
+        vents.push(GroundFeature::pad([x, z], half, yaw, height, shoulder));
         let (sin, cos) = yaw.sin_cos();
         let s = shoulder;
         for (along, across) in [
@@ -1009,7 +1037,7 @@ fn landmark_pad_height_matches_collision() {
         // What the pad alone does to this ground, to count the cases the probes reach.
         let (pad, share) = laid[i];
         let alone = vents[pad].height(x, z, h);
-        let height = vents[pad].center_radius_rim[3];
+        let height = vents[pad].elevation_m;
         if (height - h).abs() < 5. {
             continue;
         }

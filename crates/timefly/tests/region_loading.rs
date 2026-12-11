@@ -4839,20 +4839,21 @@ fn landmark_seat_probe() {
             p.half.y,
             2.0 * p.half.min_element() >= timefly_core::works::GRID_PAD_TEXELS * step
         );
-        for c in grid.craters() {
-            let [x, z, r, rim] = c.center_radius_rim;
+        for c in grid.ground_features() {
+            let [x, z] = c.centre;
+            let (r, rim) = (c.half_span_m, c.elevation_m);
             if c.is_pad() && (f64::from(x) - p.centre.x).hypot(f64::from(z) - p.centre.y) < 50.0 {
                 println!(
                     "pad crater at {x:.1},{z:.1} r {r:.1} level {rim:.2} shape {:?}",
-                    c.depth_slope
+                    c.shape
                 );
             }
         }
         let near = grid
-            .craters()
+            .ground_features()
             .iter()
             .filter(|c| {
-                let [x, z, ..] = c.center_radius_rim;
+                let [x, z] = c.centre;
                 (f64::from(x) - p.centre.x)
                     .abs()
                     .max((f64::from(z) - p.centre.y).abs())

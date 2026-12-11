@@ -1,6 +1,5 @@
 use super::*;
 use crate::deep_time::YearsBp;
-use crate::region::volcano::GORGE_WATER_KIND;
 
 fn spec(lat: f64, lon: f64, year: i32) -> RegionSpec {
     RegionSpec::new(
@@ -22,7 +21,7 @@ fn local(spec: &RegionSpec, [lat, lon]: [f64; 2]) -> [f32; 2] {
     [x as f32, z as f32]
 }
 
-fn ground(records: &[Crater], [x, z]: [f32; 2], land: f32) -> f32 {
+fn ground(records: &[GroundFeature], [x, z]: [f32; 2], land: f32) -> f32 {
     records.iter().fold(land, |h, c| c.height(x, z, h))
 }
 
@@ -88,7 +87,7 @@ fn black_canyon_holds_the_river_then_the_lakes() {
     let side = [dam[0] + 600., dam[1]];
     assert_eq!(ground(&before, side, 365.), 365.);
     // The river: about 4 m over the floor, running.
-    let (level, flow) = Crater::gorge_water_at(&before, dam[0], dam[1]).unwrap();
+    let (level, flow) = GroundFeature::gorge_water_at(&before, dam[0], dam[1]).unwrap();
     assert!((level - 196.).abs() < 0.5, "{level}");
     assert!(flow[0].hypot(flow[1]) > 1.0, "{flow:?}");
 
@@ -96,20 +95,13 @@ fn black_canyon_holds_the_river_then_the_lakes() {
     let dam = local(&s, DAM);
     let up = local(&s, [36.0240, -114.7334]);
     let down = local(&s, [36.0089, -114.7431]);
-    let (mead, flow) = Crater::gorge_water_at(&after, up[0], up[1]).unwrap();
+    let (mead, flow) = GroundFeature::gorge_water_at(&after, up[0], up[1]).unwrap();
     assert_eq!((mead, flow), (339., [0., 0.]));
-    let (mohave, flow) = Crater::gorge_water_at(&after, down[0], down[1]).unwrap();
+    let (mohave, flow) = GroundFeature::gorge_water_at(&after, down[0], down[1]).unwrap();
     assert_eq!((mohave, flow), (195., [0., 0.]));
     // The same canyon either side of the dam.
     assert!((ground(&after, dam, 365.) - 192.).abs() < 0.5);
-    assert!(
-        after
-            .iter()
-            .filter(|c| c.depth_slope[3] == GORGE_WATER_KIND)
-            .count()
-            * 2
-            == after.len()
-    );
+    assert!(after.iter().filter(|c| c.is_gorge_water()).count() * 2 == after.len());
 }
 
 #[test]
@@ -131,7 +123,7 @@ fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
     // The floor at the wall, under ground the 1' terrain draws far higher.
     assert!((ground(&before, dam, 520.) - 382.).abs() < 0.5);
     let up = local(&s, upstream);
-    let (river, flow) = Crater::gorge_water_at(&before, up[0], up[1]).unwrap();
+    let (river, flow) = GroundFeature::gorge_water_at(&before, up[0], up[1]).unwrap();
     assert!((river - 385.1).abs() < 0.5, "{river}");
     assert!(flow[0].hypot(flow[1]) > 0.5, "{flow:?}");
 
@@ -139,8 +131,8 @@ fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
     let after = records(&s);
     let up = local(&s, upstream);
     let down = local(&s, downstream);
-    let (lake, flow) = Crater::gorge_water_at(&after, up[0], up[1]).unwrap();
+    let (lake, flow) = GroundFeature::gorge_water_at(&after, up[0], up[1]).unwrap();
     assert_eq!((lake, flow), (483.5, [0., 0.]));
-    let (river, _) = Crater::gorge_water_at(&after, down[0], down[1]).unwrap();
+    let (river, _) = GroundFeature::gorge_water_at(&after, down[0], down[1]).unwrap();
     assert!((river - 384.).abs() < 0.5, "{river}");
 }

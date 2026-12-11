@@ -11,10 +11,10 @@
 //! floor_m, floor_half_m]` per point, upstream first) and its waters, each a run of the line's
 //! points (`first` to `last`) dated `from` (inclusive) `until` (exclusive) calendar years: a
 //! lake's `level_m`, or a river `depth_m` over the floor. Each piece of the line between two
-//! points is one gorge record ([`Crater::gorge`]: the floor linear between the points' floors,
+//! points is one gorge record ([`GroundFeature::gorge`]: the floor linear between the points' floors,
 //! [`floor_half_m`](Point) either side, walls at
-//! [`GORGE_WALL_SLOPE`](crate::region::volcano::GORGE_WALL_SLOPE)) and one water record
-//! ([`Crater::gorge_water`]) whose band reaches the walls' top, so the gorge's water, not the
+//! [`GORGE_WALL_SLOPE`](crate::region::ground_feature::GORGE_WALL_SLOPE)) and one water record
+//! ([`GroundFeature::gorge_water`]) whose band reaches the walls' top, so the gorge's water, not the
 //! fields' (drawn over the land before the cut), stands in it. A gorge is cut from its `from`
 //! year on (its canyon's age, long before any stop the game draws it at).
 //!
@@ -29,7 +29,7 @@ use serde::Deserialize;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
-use crate::region::volcano::{Crater, GORGE_RELIEF_M, GORGE_WALL_SLOPE};
+use crate::region::ground_feature::{GORGE_RELIEF_M, GORGE_WALL_SLOPE, GroundFeature};
 
 /// The shipped gorges' JSON.
 pub const GORGES_JSON: &str = include_str!("../../../../data/hydrology/gorges.json");
@@ -183,7 +183,7 @@ pub fn shipped() -> &'static [Gorge] {
 
 /// The gorge and gorge-water records of `gorges` in `spec`'s region at its date, in the region
 /// frame: one pair per piece of a cut gorge's line within reach of the inner field.
-pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<Crater> {
+pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<GroundFeature> {
     let basis = spec.frame().basis();
     let year = spec.snapshot.calendar_year();
     let reach = REGION_SIZE_M / 2.0 + REGION_MARGIN_M;
@@ -203,7 +203,7 @@ pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<Crater> {
             };
             let (pa, pb) = ([a.x as f32, a.y as f32], [b.x as f32, b.y as f32]);
             let half = 0.5 * (w[0].floor_half_m() + w[1].floor_half_m());
-            out.push(Crater::gorge(
+            out.push(GroundFeature::gorge(
                 pa,
                 pb,
                 [w[0].floor_m() as f32, w[1].floor_m() as f32],
@@ -215,7 +215,7 @@ pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<Crater> {
                 .find(|x| x.stands_at(year) && x.first <= i && i < x.last)
             {
                 let level = |p: &Point| water.level_at(p.floor_m()) as f32;
-                out.push(Crater::gorge_water(
+                out.push(GroundFeature::gorge_water(
                     pa,
                     pb,
                     [level(&w[0]), level(&w[1])],
@@ -228,7 +228,7 @@ pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<Crater> {
 }
 
 /// [`records_in`] over the shipped gorges.
-pub fn records(spec: &RegionSpec) -> Vec<Crater> {
+pub fn records(spec: &RegionSpec) -> Vec<GroundFeature> {
     records_in(shipped(), spec)
 }
 

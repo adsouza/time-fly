@@ -162,7 +162,7 @@ pub struct Entry {
     pub relief: Option<Relief>,
 }
 
-/// Rounded knobs raised into the ground round a landmark ([`crate::region::volcano::Crater::knob`]):
+/// Rounded knobs raised into the ground round a landmark ([`crate::region::ground_feature::GroundFeature::knob`]):
 /// each `[east, north, top, radius]`, metres east and north of the anchor, its summit's height
 /// above sea level and the radius its flanks reach out to.
 #[derive(Clone, Debug, Deserialize, PartialEq)]

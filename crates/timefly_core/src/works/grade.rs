@@ -13,7 +13,7 @@ use crate::aviation;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::{GroundKind, Placed};
 use crate::region::grid::{Field, RegionGrid, RegionSpec};
-use crate::region::volcano::Crater;
+use crate::region::ground_feature::GroundFeature;
 use bevy_math::DVec2;
 
 /// Coarser texels than this (m) are not graded: the globe's own grid, where a runway or a pad is
@@ -43,18 +43,20 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let pads = analytic_pads(&grid.inner, &works, wet);
     let knobs = relief_knobs(&grid.inner, &works, wet);
     if step_m(&grid.inner) <= MAX_GRADED_STEP_M {
-        grid.inner.crater.extend(super::gorges::records(&grid.spec));
+        grid.inner
+            .ground_features
+            .extend(super::gorges::records(&grid.spec));
     }
-    grid.inner.crater.extend(knobs);
+    grid.inner.ground_features.extend(knobs);
     let hills = hill_knobs(&grid.inner, &grid.spec, wet);
-    grid.inner.crater.extend(hills);
-    grid.inner.crater.extend(pads);
+    grid.inner.ground_features.extend(hills);
+    grid.inner.ground_features.extend(pads);
 }
 
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
-/// ([`Crater::knob`]), in the region frame. A knob whose inner half reaches a river or open
+/// ([`GroundFeature::knob`]), in the region frame. A knob whose inner half reaches a river or open
 /// water is left out, so no rock rises over the water the pass drew.
-pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
+pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
     if step_m(f) > MAX_GRADED_STEP_M {
         return Vec::new();
     }
@@ -71,7 +73,7 @@ pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
         })
         .filter_map(|(at, top, radius)| {
             let radius = dry_radius(f, at, radius, wet)?;
-            Some(Crater::knob(
+            Some(GroundFeature::knob(
                 [at.x as f32, at.y as f32],
                 radius as f32,
                 top as f32,
@@ -87,7 +89,7 @@ pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
 /// surveyed sea already, and the one-minute coast drowns the shore of a hill on a narrow
 /// headland (Sugarloaf and Urca, whose summit knobs went: 2026-12-11 renders). Knobs off the
 /// inner field are left out.
-pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
+pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<GroundFeature> {
     use crate::landmarks::hills::{self, HILLS_MAX_YEARS};
     use crate::landmarks::table::RELIEF_REACH_M;
     use crate::region::biome::BiomeClass;
@@ -124,7 +126,7 @@ pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
         out.extend(h.knobs_m.iter().filter_map(|&[e, n, top, radius]| {
             let at = centre + east * e + north * n;
             let radius = dry_radius(f, at, radius, &inland)?;
-            Some(Crater::knob(
+            Some(GroundFeature::knob(
                 [at.x as f32, at.y as f32],
                 radius as f32,
                 top as f32,
@@ -197,7 +199,7 @@ fn wet_within(f: &Field, p: DVec2, radius: f64, wet: Wet) -> bool {
 /// narrower than [`GRID_PAD_TEXELS`]: each flat at its surveyed height, or the mean ground under
 /// its footprint, and blending into the land over its shoulder. A pad whose centre lies on a
 /// river or open water is left out, as the grid grade leaves those texels.
-pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
+pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
     let step = step_m(f);
     if step > MAX_GRADED_STEP_M {
         return Vec::new();
@@ -213,7 +215,7 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
                 Some(h) => Some(h as f32),
                 None => pad.mean_ground(f),
             }?;
-            Some(Crater::pad(
+            Some(GroundFeature::pad(
                 [pad.centre.x as f32, pad.centre.y as f32],
                 [pad.half.x as f32, pad.half.y as f32],
                 pad.axis.y.atan2(pad.axis.x) as f32,

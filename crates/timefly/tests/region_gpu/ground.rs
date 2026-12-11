@@ -933,7 +933,7 @@ fn wesl_normal_matches_rust() {
         boulders: Vec::new(),
     };
     timefly_core::works::grade(&mut grid, &timefly_core::terrain::drawn::field_wet);
-    let pads = grid.craters().to_vec();
+    let pads = grid.ground_features().to_vec();
     assert!(
         pads.len() >= 5 && pads.iter().all(|c| c.is_pad()),
         "{} ground features at Giza",
@@ -955,7 +955,7 @@ fn wesl_normal_matches_rust() {
     // tap one texel away reaches back onto it.
     let texel = grid.inner.spacing_m();
     for pad in &pads {
-        let [cx, cz, ..] = pad.center_radius_rim;
+        let [cx, cz] = pad.centre;
         for k in 0..64 {
             let span = pad.reach() + [0.0, 1.5 * texel as f32][k % 2];
             let x = cx + (rng.unit() * 2.0 - 1.0) * span;
@@ -1106,7 +1106,7 @@ fn wesl_normal_matches_rust() {
             }
             let (x, z) = (f64::from(local[0]), f64::from(local[1]));
             in_reach += usize::from(pads.iter().any(|pad| {
-                let [cx, cz, ..] = pad.center_radius_rim;
+                let [cx, cz] = pad.centre;
                 (local[0] - cx).abs().max((local[1] - cz).abs()) <= pad.reach()
             }));
             tapped += usize::from(

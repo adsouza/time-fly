@@ -219,7 +219,7 @@ impl RegionSpec {
 /// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
-    pub(crate) crater: Vec<super::volcano::Crater>,
+    pub(crate) ground_features: Vec<super::ground_feature::GroundFeature>,
     /// The rock-layer zones over the field ([`super::strata`]): the inner field's, in eras
     /// drawn from today's terrain; empty elsewhere.
     pub(crate) strata: Vec<super::strata::StrataZone>,
@@ -265,7 +265,7 @@ impl Field {
         let ecology = vec![[0; 4]; elevation_m.len()];
         let landuse = vec![LANDUSE_NONE; elevation_m.len()];
         let field = Field {
-            crater: Default::default(),
+            ground_features: Default::default(),
             strata: Vec::new(),
             volcanic: vec![Default::default(); elevation_m.len()],
             res,
@@ -508,21 +508,25 @@ impl RegionGrid {
         field.volcanic[index(z) * field.res as usize + index(x)]
     }
 
-    pub fn craters(&self) -> &[super::volcano::Crater] {
-        &self.inner.crater
+    pub fn ground_features(&self) -> &[super::ground_feature::GroundFeature] {
+        &self.inner.ground_features
     }
     /// Keep only the craters `keep` passes: for tools that read the ground some of them raise,
     /// without them (`packaging/fit_hills.py`'s base dumps, `real_bake_region`'s
     /// `hill_base_dump`).
-    pub fn retain_craters(&mut self, keep: impl FnMut(&super::volcano::Crater) -> bool) {
-        self.inner.crater.retain(keep);
+    pub fn retain_ground_features(
+        &mut self,
+        keep: impl FnMut(&super::ground_feature::GroundFeature) -> bool,
+    ) {
+        self.inner.ground_features.retain(keep);
     }
     /// The bytes its fields and boulders hold, by capacity.
     pub fn bytes(&self) -> usize {
         [&self.inner, &self.apron]
             .iter()
             .map(|f| {
-                f.crater.capacity() * std::mem::size_of::<super::volcano::Crater>()
+                f.ground_features.capacity()
+                    * std::mem::size_of::<super::ground_feature::GroundFeature>()
                     + f.strata
                         .iter()
                         .map(|z| z.datum_m.capacity() * 4)

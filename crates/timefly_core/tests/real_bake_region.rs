@@ -4128,12 +4128,8 @@ fn hill_base_dump() {
             &grid.spec,
             &timefly_core::terrain::drawn::field_wet,
         );
-        let before = grid.craters().len();
-        grid.retain_craters(|c| {
-            !hk.iter().any(|k| {
-                k.center_radius_rim == c.center_radius_rim && k.depth_slope == c.depth_slope
-            })
-        });
+        let before = grid.ground_features().len();
+        grid.retain_ground_features(|c| !hk.contains(c));
         let basis = frame.basis();
         let local = |la: f64, lo: f64| {
             basis
@@ -4156,7 +4152,7 @@ fn hill_base_dump() {
         println!(
             "{} removed {} of {} craters ({} hill knobs) in {:.1?}",
             h.id,
-            before - grid.craters().len(),
+            before - grid.ground_features().len(),
             before,
             hk.len(),
             t.elapsed()
