@@ -190,6 +190,8 @@ def main(config_path, out_dir, csv_path):
     for plan in config["skylines"]:
         today = json.loads((out / f"{plan['id']}.json").read_text())
         for era in plan.get("eras", []):
+            if era.get("from_today"):
+                continue  # baked with today's cells by packaging/bake_skylines.py
             baked = scaled_era(plan, era, today, rows)
             (out / f"{baked['id']}.json").write_text(json.dumps(baked, indent=1) + "\n")
             print(f"{baked['id']}: {baked['buildings']} buildings by {era['year']}")

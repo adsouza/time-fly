@@ -880,6 +880,31 @@ pub struct Crater {
 pub const PAD_KIND: f32 = -3.;
 /// The kind code of a relief knob ([`Crater::knob`]) in [`Crater::depth_slope`]`[3]`.
 pub const KNOB_KIND: f32 = -4.;
+/// The kind code of a gorge segment ([`Crater::gorge`]) in [`Crater::depth_slope`]`[3]`.
+pub const GORGE_KIND: f32 = -5.;
+/// The kind code of a gorge's water ([`Crater::gorge_water`]) in [`Crater::depth_slope`]`[3]`.
+pub const GORGE_WATER_KIND: f32 = -6.;
+/// How far (m) above its floor a gorge segment's walls reach before it lets the ground be:
+/// deeper than the canyons the game cuts are drawn over the land round them.
+pub const GORGE_RELIEF_M: f32 = 600.;
+/// A gorge's walls' slope (m up per m out): about 51 degrees, the mean of Black Canyon's walls
+/// below the Hoover Dam's crest (180 m up over 140 m out from the river's edge, 2026-12-11
+/// Copernicus GLO-30 survey). One slope for every gorge, so a segment's record has room for
+/// its floor's grade.
+pub const GORGE_WALL_SLOPE: f32 = 1.25;
+/// A gorge's water runs where its level falls more than this (m per m) along it, and stands
+/// (a lake) where it falls less.
+pub const GORGE_RUNNING_GRADE: f32 = 1e-5;
+
+/// How fast (m/s) a gorge's water runs down a level falling `grade` (m per m): none on a lake;
+/// on a river about 0.8 m/s plus 60 times the grade's root (about 2.1 m/s on the Colorado's
+/// 0.5 m per km through Black Canyon before the dams), up to 7 m/s, white water, down a chute.
+pub fn gorge_flow_mps(grade: f32) -> f32 {
+    if grade <= GORGE_RUNNING_GRADE {
+        return 0.;
+    }
+    (0.8 + 60. * grade.sqrt()).min(7.)
+}
 
 impl Crater {
     /// A landmark's pad (landmark plan D4): the rectangle `half` metres either side of `centre`
@@ -906,6 +931,80 @@ impl Crater {
         }
     }
 
+    /// One straight piece of a gorge cut into the ground (a dam's canyon, which the terrain
+    /// grid's texels are too coarse to hold): from `a` to `b`, the ground is lowered to the
+    /// floor, `floor[0]` m at `a` and `floor[1]` m at `b` (linear between), within `floor_half`
+    /// metres of the segment, and rises from there at [`GORGE_WALL_SLOPE`] until it meets the
+    /// land. It only ever lowers the ground, so the pieces of one gorge, sharing their ends'
+    /// floors, overlap into one continuous canyon. Read with the craters (not the pads), so the
+    /// light sees its walls.
+    pub fn gorge(a: [f32; 2], b: [f32; 2], floor: [f32; 2], floor_half: f32) -> Crater {
+        Self::segment(a, b, floor, floor_half.max(0.), GORGE_KIND)
+    }
+
+    /// The water in a gorge segment ([`Crater::gorge`], same `a` and `b`): within `half` m of
+    /// the segment the water stands at `level[0]` m at `a` to `level[1]` m at `b` (linear
+    /// between), over whatever ground is drawn there, in place of the fields' water, which the
+    /// texels drew over the land before the gorge was cut. Running water where the level falls
+    /// downstream (toward `b`), standing water where it is level. It leaves the ground alone.
+    pub fn gorge_water(a: [f32; 2], b: [f32; 2], level: [f32; 2], half: f32) -> Crater {
+        Self::segment(a, b, level, half.max(0.), GORGE_WATER_KIND)
+    }
+
+    /// `[mid x, mid z, half length, value at the middle]`, `[yaw, half width, grade, kind]`.
+    fn segment(a: [f32; 2], b: [f32; 2], value: [f32; 2], half: f32, kind: f32) -> Crater {
+        let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
+        let r = (dx.hypot(dz) / 2.).max(1.);
+        Crater {
+            center_radius_rim: [
+                (a[0] + b[0]) / 2.,
+                (a[1] + b[1]) / 2.,
+                r,
+                (value[0] + value[1]) / 2.,
+            ],
+            depth_slope: [dz.atan2(dx), half, (value[1] - value[0]) / (2. * r), kind],
+        }
+    }
+
+    /// For a gorge segment or its water: how far (m) `(x, z)` lies out from the segment, and the
+    /// floor or level there (the value at the nearest point of the segment).
+    pub fn along_segment(&self, x: f32, z: f32) -> (f32, f32) {
+        let [cx, cz, r, mid] = self.center_radius_rim;
+        let [yaw, _, grade, _] = self.depth_slope;
+        let (sin, cos) = yaw.sin_cos();
+        let (dx, dz) = (x - cx, z - cz);
+        let along = (dx * cos + dz * sin).clamp(-r, r);
+        let out = (dx - cos * along).hypot(dz - sin * along);
+        (out, mid + grade * along)
+    }
+
+    /// The gorge water at `(x, z)` among `records`: the level (m) and flow (m/s, region
+    /// `(+x, +z)`) of the water record ([`Crater::gorge_water`]) whose segment lies nearest
+    /// within its half width, if any. Mirrored by gorge_water in terrain_cdlod.wesl.
+    pub fn gorge_water_at(records: &[Crater], x: f32, z: f32) -> Option<(f32, [f32; 2])> {
+        records
+            .iter()
+            .filter(|c| c.depth_slope[3] == GORGE_WATER_KIND)
+            .filter_map(|c| {
+                let (out, level) = c.along_segment(x, z);
+                (out < c.depth_slope[1]).then_some((out, level, c))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, level, c)| {
+                let [yaw, _, grade, _] = c.depth_slope;
+                // Downhill along the segment: toward `b` where the level falls toward it.
+                let speed = -gorge_flow_mps(grade.abs()) * grade.signum();
+                let (sin, cos) = yaw.sin_cos();
+                (level, [cos * speed, sin * speed])
+            })
+    }
+
+    /// Whether this record is a gorge's water ([`Crater::gorge_water`]), which leaves the
+    /// ground alone.
+    pub fn is_gorge_water(&self) -> bool {
+        self.depth_slope[3] == GORGE_WATER_KIND
+    }
+
     /// Whether this record is a landmark's pad ([`Crater::pad`]).
     pub fn is_pad(&self) -> bool {
         self.depth_slope[3] == PAD_KIND
@@ -921,6 +1020,8 @@ impl Crater {
             -1. => (r + 400.).max(self.depth_slope[2] + 260.),
             PAD_KIND => r.hypot(self.depth_slope[2]) + self.depth_slope[1],
             KNOB_KIND => r,
+            GORGE_KIND => r + self.depth_slope[1] + GORGE_RELIEF_M / GORGE_WALL_SLOPE,
+            GORGE_WATER_KIND => r + self.depth_slope[1],
             _ => r + 400.,
         }
     }
@@ -1058,6 +1159,14 @@ impl Crater {
             let u = d / r;
             let w = (1. - u * u) * (1. - u * u);
             return h + (rim - h).max(0.) * w;
+        }
+        if kind == GORGE_WATER_KIND {
+            return h;
+        }
+        if kind == GORGE_KIND {
+            // slope: the floor's half width.
+            let (out, floor) = self.along_segment(x, z);
+            return h.min(floor + GORGE_WALL_SLOPE * (out - slope).max(0.));
         }
         if kind == PAD_KIND {
             // depth: the yaw; slope: the shoulder; edge: the half width.
@@ -2140,6 +2249,60 @@ fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
 #[cfg(test)]
 mod pads {
     use super::*;
+
+    #[test]
+    fn a_gorge_cuts_a_floor_and_walls_into_the_ground_and_never_raises_it() {
+        // A segment from (0, 0) to (400, 300): 500 m long, its floor from 200 m down to 190 m,
+        // 40 m either side of its line, the walls rising GORGE_WALL_SLOPE per metre out.
+        let g = Crater::gorge([0., 0.], [400., 300.], [200., 190.], 40.);
+        assert!(!g.is_pad());
+        assert_eq!(g.reach(), 250. + 40. + GORGE_RELIEF_M / GORGE_WALL_SLOPE);
+        // On the line and within the floor: the floor, linear along the segment.
+        assert!((g.height(200., 150., 500.) - 195.).abs() < 1e-3);
+        assert!((g.height(0., 0., 500.) - 200.).abs() < 1e-3);
+        assert!((g.height(400., 300., 500.) - 190.).abs() < 1e-3);
+        let (nx, nz) = (-0.6f32, 0.8f32);
+        assert!((g.height(200. + 30. * nx, 150. + 30. * nz, 500.) - 195.).abs() < 1e-3);
+        // Out across the wall: GORGE_WALL_SLOPE up for every metre past the floor's edge.
+        let wall = g.height(200. + 100. * nx, 150. + 100. * nz, 500.);
+        assert!(
+            (wall - (195. + 60. * GORGE_WALL_SLOPE)).abs() < 0.01,
+            "{wall}"
+        );
+        // Past the wall's top the land is untouched, and past the ends the cut rounds off.
+        assert_eq!(g.height(200. + 400. * nx, 150. + 400. * nz, 500.), 500.);
+        let beyond = g.height(400. + 0.8 * 100., 300. + 0.6 * 100., 500.);
+        assert!(
+            (beyond - (190. + 60. * GORGE_WALL_SLOPE)).abs() < 0.01,
+            "{beyond}"
+        );
+        // Ground already below the cut stays as it was.
+        assert_eq!(g.height(200., 150., 150.), 150.);
+        // The next piece shares the joint's floor: one continuous canyon.
+        let next = Crater::gorge([400., 300.], [800., 300.], [190., 188.], 40.);
+        let joint = next.height(400., 300., g.height(400., 300., 500.));
+        assert!((joint - 190.).abs() < 1e-3, "{joint}");
+    }
+
+    #[test]
+    fn gorge_water_stands_in_its_band_at_its_level_and_leaves_the_ground_alone() {
+        let a = Crater::gorge_water([0., 0.], [1000., 0.], [200., 199.], 300.);
+        let b = Crater::gorge_water([1000., 0.], [1000., 1000.], [339., 339.], 300.);
+        assert_eq!(a.height(500., 0., 400.), 400.);
+        assert_eq!(a.reach(), 500. + 300.);
+        let recs = [a, b];
+        // A river running toward +x, 1 m per km: about 2.7 m/s.
+        let (level, flow) = Crater::gorge_water_at(&recs, 500., 100.).unwrap();
+        assert!((level - 199.5).abs() < 1e-3, "{level}");
+        assert!(
+            flow[0] > 2. && flow[0] < 3. && flow[1].abs() < 1e-3,
+            "{flow:?}"
+        );
+        // Nearest segment wins: past the corner, b's lake, standing.
+        let (level, flow) = Crater::gorge_water_at(&recs, 1100., 600.).unwrap();
+        assert_eq!((level, flow), (339., [0., 0.]));
+        assert!(Crater::gorge_water_at(&recs, 500., 301.).is_none());
+    }
 
     #[test]
     fn a_knob_raises_the_ground_toward_its_top_and_never_lowers_it() {

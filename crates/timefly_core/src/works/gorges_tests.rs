@@ -1,0 +1,120 @@
+use super::*;
+use crate::deep_time::YearsBp;
+use crate::region::volcano::GORGE_WATER_KIND;
+
+fn spec(lat: f64, lon: f64, year: i32) -> RegionSpec {
+    RegionSpec::new(
+        geo_to_render(latlon_to_geo(lat, lon)),
+        YearsBp::of_year(year),
+        7,
+    )
+}
+
+/// The Hoover Dam's site: OSM's first Colorado point below it.
+const DAM: [f64; 2] = [36.01629, -114.73723];
+
+fn local(spec: &RegionSpec, [lat, lon]: [f64; 2]) -> [f32; 2] {
+    let (x, z) = spec
+        .frame()
+        .basis()
+        .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+        .unwrap();
+    [x as f32, z as f32]
+}
+
+fn ground(records: &[Crater], [x, z]: [f32; 2], land: f32) -> f32 {
+    records.iter().fold(land, |h, c| c.height(x, z, h))
+}
+
+#[test]
+fn the_shipped_gorges_parse() {
+    let g = shipped();
+    assert!(g.iter().any(|g| g.id == "black-canyon"));
+}
+
+#[test]
+fn a_bad_table_is_refused() {
+    let table = |waters: &str| {
+        format!(
+            r#"{{"comment": "", "gorges": [{{"id": "g", "name": "", "source": "s", "from": 0,
+            "points": [[0, 0, 100, 50], [0, 0.01, 99, 50], [0, 0.02, 98, 50]],
+            "waters": [{waters}]}}]}}"#
+        )
+    };
+    assert!(
+        parse(&table(
+            r#"{"first": 0, "last": 2, "depth_m": 3, "note": "ok"}"#
+        ))
+        .is_ok()
+    );
+    // A run past the line, a water with neither (or both) of a level and a depth, one standing
+    // below its floor, and two filling the same piece at once are refused.
+    for bad in [
+        r#"{"first": 0, "last": 3, "depth_m": 3, "note": "long"}"#,
+        r#"{"first": 0, "last": 2, "note": "none"}"#,
+        r#"{"first": 0, "last": 2, "depth_m": 3, "level_m": 120, "note": "both"}"#,
+        r#"{"first": 0, "last": 2, "level_m": 99.5, "note": "low"}"#,
+        r#"{"first": 0, "last": 2, "depth_m": 3, "note": "a"},
+           {"from": 1900, "first": 1, "last": 2, "level_m": 120, "note": "b"}"#,
+    ] {
+        assert!(parse(&table(bad)).is_err(), "{bad}");
+    }
+    // Back to back in time, or on neighbouring pieces, is fine.
+    assert!(
+        parse(&table(
+            r#"{"until": 1900, "first": 0, "last": 2, "depth_m": 3, "note": "a"},
+               {"from": 1900, "first": 0, "last": 1, "level_m": 120, "note": "b"},
+               {"from": 1900, "first": 1, "last": 2, "depth_m": 3, "note": "c"}"#
+        ))
+        .is_ok()
+    );
+}
+
+/// Black Canyon at the dam: before it, the Colorado runs in the canyon at about 196 m; after,
+/// Lake Mead stands at 339 m above the dam and Lake Mohave at 195 m below it, in a canyon cut
+/// to its floor at 192 m, and the land beside the canyon is left alone.
+#[test]
+fn black_canyon_holds_the_river_then_the_lakes() {
+    let at = |year: i32| {
+        let s = spec(DAM[0], DAM[1], year);
+        (records(&s), s)
+    };
+    let (before, s) = at(1929);
+    let dam = local(&s, DAM);
+    assert!(!before.is_empty());
+    // The canyon's floor at the dam, under land the 1' terrain draws at 365 m.
+    assert!((ground(&before, dam, 365.) - 192.).abs() < 0.5);
+    // 600 m out the land stands as drawn.
+    let side = [dam[0] + 600., dam[1]];
+    assert_eq!(ground(&before, side, 365.), 365.);
+    // The river: about 4 m over the floor, running.
+    let (level, flow) = Crater::gorge_water_at(&before, dam[0], dam[1]).unwrap();
+    assert!((level - 196.).abs() < 0.5, "{level}");
+    assert!(flow[0].hypot(flow[1]) > 1.0, "{flow:?}");
+
+    let (after, s) = at(2026);
+    let dam = local(&s, DAM);
+    let up = local(&s, [36.0240, -114.7334]);
+    let down = local(&s, [36.0089, -114.7431]);
+    let (mead, flow) = Crater::gorge_water_at(&after, up[0], up[1]).unwrap();
+    assert_eq!((mead, flow), (339., [0., 0.]));
+    let (mohave, flow) = Crater::gorge_water_at(&after, down[0], down[1]).unwrap();
+    assert_eq!((mohave, flow), (195., [0., 0.]));
+    // The same canyon either side of the dam.
+    assert!((ground(&after, dam, 365.) - 192.).abs() < 0.5);
+    assert!(
+        after
+            .iter()
+            .filter(|c| c.depth_slope[3] == GORGE_WATER_KIND)
+            .count()
+            * 2
+            == after.len()
+    );
+}
+
+#[test]
+fn a_region_far_from_any_gorge_has_none() {
+    assert!(records(&spec(48.8584, 2.2945, 2026)).is_empty());
+    // Nor one before the gorge's own date.
+    assert!(records(&spec(DAM[0], DAM[1], -20_000)).is_empty());
+}

@@ -148,3 +148,50 @@ fn bad_parameters_make_no_dam() {
         p.insert("footing_m".into(), json!(-1.0));
     }));
 }
+
+#[test]
+fn the_hoover_dam_is_a_concrete_arch_with_its_towers_upstream_and_its_powerhouse_below() {
+    let e = entry("hoover-dam");
+    let base = e.ground.height_m.expect("a fixed height");
+    let p = stage("hoover-dam", 1935);
+    let d = Dam::from_params(&p).unwrap();
+    // The crest at 1,232 ft (375.5 m), 379 m long, bowed upstream (+z) of its ends' chord.
+    assert!((base + f64::from(d.height) - 375.5).abs() < 0.1);
+    assert!((d.length() - 379.0).abs() < 3.0, "{}", d.length());
+    let ends = (d.crest[0].y + d.crest.last().unwrap().y) / 2.0;
+    assert!(d.crest.iter().any(|q| q.y > ends + 100.0));
+    assert_eq!(d.stone, CONCRETE);
+    // Four intake towers upstream of the crest's ends, standing over it; two halls below.
+    assert_eq!(d.towers.len(), 4);
+    assert!(d.towers.iter().all(|t| t[1] > ends && t[4] > d.height));
+    assert_eq!(d.halls.len(), 2);
+    assert!(d.halls.iter().all(|(o, _)| o.iter().all(|q| q.y < ends)));
+    for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+        let m = dam(&p, lod).unwrap();
+        let (lo, hi) = bounds(&m);
+        let [l, w] = e.footprint.rect.map(|v| v as f32);
+        assert!(lo.x >= -l / 2.0 && hi.x <= l / 2.0, "{lo} {hi}");
+        assert!(lo.z >= -w / 2.0 && hi.z <= w / 2.0, "{lo} {hi}");
+        assert!(lo.y >= -d.footing - 0.01, "{lo}");
+    }
+    // The fly meets a tower and a hall.
+    let m = dam(&p, Lod::Mid).unwrap();
+    let t = d.towers[0];
+    assert!(hits(&m, Vec3::new(t[0], t[4] - 5.0, t[1])));
+    let (o, top) = &d.halls[0];
+    let c = o.iter().fold(Vec2::ZERO, |s, q| s + *q) / o.len() as f32;
+    assert!(hits(&m, Vec3::new(c.x, top - 2.0, c.y)));
+}
+
+#[test]
+fn an_unknown_finish_or_a_bad_tower_is_refused() {
+    let mut p = stage("hoover-dam", 1935);
+    p.insert("finish".into(), Value::from("marble"));
+    assert!(Dam::from_params(&p).is_none());
+    let mut p = stage("hoover-dam", 1935);
+    p.insert(
+        "towers_m".into(),
+        serde_json::json!([[0.0, 50.0, 7.0, 100.0, 90.0]]),
+    );
+    assert!(Dam::from_params(&p).is_none());
+}

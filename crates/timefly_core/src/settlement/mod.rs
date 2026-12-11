@@ -40,6 +40,7 @@ pub mod footprint;
 pub mod ghsl;
 pub mod layout;
 pub mod params;
+pub mod perimeter;
 pub mod recorded;
 pub mod sites;
 pub mod skyline;

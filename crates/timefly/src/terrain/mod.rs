@@ -207,6 +207,10 @@ pub struct TerrainScene {
     /// ([`material::no_water_image`]).
     pub no_water: Handle<Image>,
     pub palette: Handle<Image>,
+    /// The grid's ground-feature records ([`material::volcanic_rows`]), which the terrain's
+    /// material binds and the water's too (a gorge's water, `water.wesl`). A replace makes the
+    /// new grid's with its water, so the new water never reads the old grid's gorges.
+    pub volcanic_features: Handle<ShaderBuffer>,
     /// The header without the per-frame camera and debug values.
     pub params: TerrainParams,
     /// `[lowest, highest]` height in either field (m), for the patch bounds.
@@ -766,15 +770,13 @@ fn build_scene(
     free_rivers(grid);
     let palette = images.add(palette_image());
     let buffer = buffers.add(patch_buffer(&params, &[]));
+    let volcanic_features = volcanic_buffer(grid, buffers);
     let material = materials.add(terrain_material(
         &fields,
         &palette,
         &buffer,
         buffers.add(crate::railways::empty_cuts()),
-        buffers.add(ShaderBuffer::new(
-            material::volcanic_rows(grid.craters()),
-            RenderAssetUsages::RENDER_WORLD,
-        )),
+        volcanic_features.clone(),
         look_for(grid, options),
     ));
     let (camera, sun) = spawn_region_view(commands, grid);
@@ -801,6 +803,7 @@ fn build_scene(
         apron_water: fields.apron_water,
         no_water: images.add(material::no_water_image()),
         palette,
+        volcanic_features,
         params,
         height_range_m,
         pool: Vec::new(),
@@ -823,6 +826,17 @@ fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBu
     buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
     buffer.label = "terrain patches".into();
     buffer
+}
+
+/// `grid`'s ground-feature records as a storage buffer ([`material::volcanic_rows`]).
+pub(crate) fn volcanic_buffer(
+    grid: &RegionGrid,
+    buffers: &mut Assets<ShaderBuffer>,
+) -> Handle<ShaderBuffer> {
+    buffers.add(ShaderBuffer::new(
+        material::volcanic_rows(grid.craters()),
+        RenderAssetUsages::RENDER_WORLD,
+    ))
 }
 
 /// The terrain's material over a region's textures (shared with the pipeline warm-up, so its
@@ -909,11 +923,12 @@ fn advance_replace(
             let [inner, apron] = *water;
             scene.inner_water = images.add(inner);
             scene.apron_water = images.add(apron);
+            scene.volcanic_features = volcanic_buffer(&scene.grid, buffers);
             scene.staged = Staged::Drain;
             debug!("terrain water replaced; the heights follow in two frames");
         }
         Staged::Drain => scene.staged = Staged::Heights,
-        Staged::Heights => finish_replace(scene, images, buffers, materials, options),
+        Staged::Heights => finish_replace(scene, images, materials, options),
     }
 }
 
@@ -930,7 +945,6 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
-    buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
 ) {
@@ -962,10 +976,7 @@ fn finish_replace(
         m.extension.apron_surface = apron_surface.clone();
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
-        m.extension.volcanic_features = buffers.add(ShaderBuffer::new(
-            material::volcanic_rows(grid.craters()),
-            RenderAssetUsages::RENDER_WORLD,
-        ));
+        m.extension.volcanic_features = scene.volcanic_features.clone();
         m.extension.landuse = landuse.clone();
         m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);
