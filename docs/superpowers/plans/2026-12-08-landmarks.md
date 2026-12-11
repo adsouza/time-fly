@@ -326,7 +326,7 @@ landmarks on.
 
 ## Progress
 
-Updated 2026-12-11. Phases 0, A and B are done (every P1 rank is built); the owner started Phase C on 2026-12-11.
+Updated 2026-12-11. Every P1 and P2 rank is built. Tasks 28–37 cover all 51 P2 ranks, from Meroë (45) through The World (95).
 The Built column of the owner's ranked catalog doc ticks each rank as it reaches main.
 
 | Task | Ranks | Merged |
@@ -354,6 +354,14 @@ The Built column of the owner's ranked catalog doc ticks each rank as it reaches
 | 27 | 41–44 | Christ #400, Hagia Sophia #401, Leshan #404, #406, St Paul's #403 |
 | 28 | 45–49 | Meroë, Potala Palace, Göbekli Tepe, Parthenon, Monks Mound #449 |
 | 29 | 50–53 | Round City of Baghdad, Hadrian’s Wall, Burj Khalifa, Mecca #450 |
+| 30 | 54–58 | Lalibela, Kremlin and St. Basil’s, Temple of Heaven, Alhambra, Himeji #451 |
+| 31 | 59–63 | Tikal, Cholula, Djoser, Great Zimbabwe, Atacama Giant #451 |
+| 32 | 64–69 | Red Fort, Shwedagon, Petra, Serpent Mound, Ur, Pont du Gard #451 |
+| 33 | 70–73, 84 | Palm Jumeirah, Palmanova, Afsluitdijk, Flevoland, Delta Works #452 |
+| 34 | 74–78 | Karnak, Borobudur, Banaue terraces, Brasília, Fort Bourtange #452 |
+| 35 | 79–83 | Arecibo, National Mall, Kansai, Mir, Arc de Triomphe #453 |
+| 36 | 85–87, 95 | Bingham Canyon, Westminster, Garzweiler, The World #453 |
+| 37 | 88–94 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu #453 |
 
 **Checkpoint B (2026-12-10):** 38 shots, forward and back through 1526, 1776, 1929, 1991 and
 the present. Every landmark showed its stage, and nothing jumped between passes. Findings and
