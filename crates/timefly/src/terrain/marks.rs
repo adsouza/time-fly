@@ -15,8 +15,11 @@
 //! | [`MARK_REF_SLOTS`] | the references, four mark indices a slot |
 //! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]`; a canal's water `cells = [half-width, quay edge width, 1, 2]`, `morph = [a x, a z, b x, b z]` |
 //!
-//! The window is [`MARK_BUCKETS`]² buckets of [`MARK_BUCKET_M`] round the marks' middle (they are
-//! fixed for a region and a date, so the section is written only when the region changes). A
+//! The window is [`MARK_BUCKETS`]² buckets of [`MARK_BUCKET_M`] round the camera's ground, snapped
+//! to [`MARK_RECENTRE_M`] ([`window_focus`]): the marks are fixed for a region and a date, so the
+//! section is written when the region changes or the camera crosses into another snapped cell. A
+//! region's painted canals can run 100 km and more (the Rideau's), past any one window, so the
+//! window follows the fly, as the clearings do, and holds the marks nearest it. A
 //! bucket references every mark that comes within [`MARK_EDGE_M`] of it; one holding more than
 //! [`SUBDIVIDE_OVER`] (a figure: the Spiral packs 363 strokes into 54 m) is split, so a pixel
 //! walks tens of strokes, not hundreds (the first renders: +12 ms a frame over the Spiral).
@@ -59,13 +62,21 @@ pub const FILL_STRENGTH: f32 = 0.55;
 /// where a 1 m line still shows), so a bucket references every mark within it.
 pub const MARK_EDGE_M: f64 = 4.0;
 
-/// The buffer section for `marks` (module docs): always [`MARK_SLOTS`] slots, all zeros without
-/// a mark.
+/// The window re-centres on the camera's ground when the camera moves into another square of
+/// this side (m): the window's 25.6 km keep every mark within 10 km of the camera.
+pub const MARK_RECENTRE_M: f64 = 2_000.0;
+
+/// The window's centre for a camera at region-local `x`, `z` (m): snapped to
+/// [`MARK_RECENTRE_M`], so it moves only every few kilometres.
+pub fn window_focus(x: f64, z: f64) -> [f64; 2] {
+    [
+        (x / MARK_RECENTRE_M).round() * MARK_RECENTRE_M,
+        (z / MARK_RECENTRE_M).round() * MARK_RECENTRE_M,
+    ]
+}
+
+/// The buffer section for `marks` (module docs) with the window round the marks' middle.
 pub fn mark_slots(marks: &[Mark]) -> Vec<PatchInstance> {
-    let mut slots = vec![PatchInstance::default(); MARK_SLOTS];
-    if marks.is_empty() {
-        return slots;
-    }
     let (lo, hi) = marks.iter().fold(
         (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY)),
         |(lo, hi), m| {
@@ -73,7 +84,16 @@ pub fn mark_slots(marks: &[Mark]) -> Vec<PatchInstance> {
             (lo.min(a), hi.max(b))
         },
     );
-    let middle = (lo + hi) / 2.0;
+    mark_slots_at(marks, (lo + hi) / 2.0)
+}
+
+/// The buffer section for `marks` (module docs) with the window round `middle` (region-local
+/// m), keeping the marks nearest it: always [`MARK_SLOTS`] slots, all zeros without a mark.
+pub fn mark_slots_at(marks: &[Mark], middle: DVec2) -> Vec<PatchInstance> {
+    let mut slots = vec![PatchInstance::default(); MARK_SLOTS];
+    if marks.is_empty() {
+        return slots;
+    }
     let side = f64::from(MARK_BUCKET_M);
     let n = MARK_BUCKETS as i64;
     let min = ((middle / side).round() - n as f64 / 2.0) * side;
@@ -98,10 +118,7 @@ pub fn mark_slots(marks: &[Mark]) -> Vec<PatchInstance> {
     let mut order: Vec<(f64, usize, Vec<u32>)> = marks
         .iter()
         .enumerate()
-        .map(|(i, m)| {
-            let (a, b) = m.bounds();
-            ((a + b).distance(middle * 2.0), i, reach(m))
-        })
+        .map(|(i, m)| (m.distance(middle), i, reach(m)))
         .filter(|(_, _, b)| !b.is_empty())
         .collect();
     order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
@@ -474,6 +491,59 @@ mod tests {
         assert_eq!(water(&then, 45.441845, 12.323017), 0.0);
         let (_, old) = slots_at(1776);
         assert!(water(&old, 45.441845, 12.323017) > 0.99);
+    }
+
+    /// The Rideau Canal's Ottawa cut and the Rideau River, painted from a region centred on
+    /// Ottawa: both water at Present, the cut not yet dug in 1776 while the river runs. The
+    /// canal runs 125 km, past one window, so the window follows the camera: the river at
+    /// Smiths Falls, 60 km off, paints only once the camera is over it.
+    #[test]
+    fn the_rideau_canal_fits_the_section() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::landmarks::canals::{for_region, water_marks};
+        use timefly_core::region::grid::RegionSpec;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(45.4215, -75.6972)),
+            YearsBp::of_year(2026),
+            7,
+        );
+        let basis = spec.frame().basis();
+        let local = |lat, lon| {
+            let (x, z) = basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            DVec2::new(x, z)
+        };
+        // Water at `at` with the camera over `camera`.
+        let water = |year: i32, at: (f64, f64), camera: (f64, f64)| {
+            let when = RegionSpec {
+                snapshot: YearsBp::of_year(year),
+                ..spec
+            };
+            let c = local(camera.0, camera.1);
+            let focus = window_focus(c.x, c.y);
+            let slots = mark_slots_at(
+                &water_marks(&for_region(crate::region::canals::courses(), &when)),
+                DVec2::from(focus),
+            );
+            let p = local(at.0, at.1);
+            water_at(&slots, p.x as f32, p.y as f32, 0.5)[0]
+        };
+        let (cut, river, dry) = (
+            (45.399_05, -75.679_75),
+            (45.405_23, -75.669_33),
+            (45.4015, -75.6745),
+        );
+        assert!(water(2026, cut, cut) > 0.99);
+        assert!(water(2026, river, cut) > 0.99);
+        assert_eq!(water(2026, dry, cut), 0.0);
+        assert_eq!(water(1776, cut, cut), 0.0);
+        assert!(water(1776, river, cut) > 0.99);
+        // The Rideau River below Smiths Falls (its course crosses 75.9643 W at 44.8705 N).
+        let smiths = (44.870_48, -75.964_67);
+        assert!(water(2026, smiths, smiths) > 0.99);
+        assert_eq!(water(2026, smiths, cut), 0.0);
     }
 
     #[test]

@@ -29,7 +29,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py), [Rideau bake](../packaging/bake_rideau.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
 | Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
@@ -1334,6 +1334,21 @@ city's districts no longer lay generic canal strips between their blocks.
 
 ```sh
 TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json data/hydrology/made_land.json
+```
+
+The Rideau Canal (opened 1832) runs from Ottawa to Kingston through the Rideau River, the Rideau
+Lakes and the Cataraqui River, joined by short cuts. Its courses are OpenStreetMap's centrelines
+named "Rideau Canal" (`waterway=canal`), "Rideau River" and "Cataraqui River" (`waterway=river`),
+read from the Overture Maps base theme (release 2026-11-18.0) inside 44.20–45.45° N,
+75.60–76.60° W and split where the water across them is 450 m or wider (the lakes, which come
+from the lake data). They are 10 to 300 m wide, so every reach is `painted`; each run's width is
+the median, every 20 m, of OpenStreetMap's water across it, and cut runs wider than 120 m (lock
+basins, bays) are left out. The cuts stand from 1832 (Parks Canada); the rivers stand at every
+stop, captioned as the canal's from 1832. `bake_rideau.py` replaces the `rideau-` reaches in both
+files and keeps the rest:
+
+```sh
+TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
 ```
 
 ## Nazca lines
