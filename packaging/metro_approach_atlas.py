@@ -67,6 +67,7 @@ def main():
     if len(set(requested)) != len(requested) or set(requested) - centres.keys():
         parser.error("the index must contain unique component IDs from the metro fixture")
     args.output.mkdir(exist_ok=True, parents=True)
+    coverage = []
     for region, keys in groups.items():
         sheet = Image.new("RGB", (1000, 48 + 204 * math.ceil(len(keys) / 2)), "#f1eee7")
         draw = ImageDraw.Draw(sheet)
@@ -75,15 +76,30 @@ def main():
             centre = centres[key]
             x, y = i % 2 * 500, i // 2 * 204 + 48
             label = f"{centre['name']} · {centre['feature']}"
-            draw.text((x + 8, y + 1), label, fill="#292b2b", font=ImageFont.load_default(size=15))
+            label_font = ImageFont.load_default(size=15)
+            if draw.textlength(label, font=label_font) > 480:
+                label_font = ImageFont.load_default(size=13)
+            draw.text((x + 8, y + 1), label, fill="#292b2b", font=label_font)
             with Image.open(args.images / f"{key}-2026-shaded.png") as pic:
                 if pic.size != (960, 600):
                     raise ValueError(f"wrong capture dimensions for {key}: {pic.size}")
                 sheet.paste(pic.resize((291, 182), Image.Resampling.LANCZOS), (x + 8, y + 22))
             survey = reference(key, centre, args.cache)
+            counts = survey["sources"][key]
+            coverage.append({
+                "component": key, "feature": centre["feature"], "buildings": len(survey["buildings"]),
+                **{source: counts.get(source, 0) for source in ("reported", "floors", "ghsl_2018", "default")},
+            })
             sheet.paste(district_map(survey["buildings"]), (x + 309, y + 23))
         slug = "-".join(region.lower().replace(",", "").split())
         sheet.save(args.output / f"{slug}.jpg", quality=78, optimize=True)
+
+    with (args.output / "height-sources.csv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=[
+            "component", "feature", "buildings", "reported", "floors", "ghsl_2018", "default",
+        ], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(coverage)
 
 
 if __name__ == "__main__":
