@@ -6678,6 +6678,978 @@
           ]
         }
       ]
+    },
+    {
+      "id": "rideau-canal",
+      "name": "Rideau Canal",
+      "reaches": [
+        {
+          "id": "rideau-rideau-canal-1",
+          "name": "Rideau Canal",
+          "width_m": 44.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 44 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-2",
+          "name": "Rideau Canal",
+          "width_m": 44.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 44 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-3",
+          "name": "Rideau Canal",
+          "width_m": 63.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 63 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-4",
+          "name": "Rideau Canal",
+          "width_m": 26.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-5",
+          "name": "Rideau Canal",
+          "width_m": 31.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 31 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-6",
+          "name": "Rideau Canal",
+          "width_m": 26.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-7",
+          "name": "Rideau Canal",
+          "width_m": 23.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 23 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-8",
+          "name": "Rideau Canal",
+          "width_m": 39.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 39 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-9",
+          "name": "Rideau Canal",
+          "width_m": 18.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-10",
+          "name": "Rideau Canal",
+          "width_m": 20.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 20 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-11",
+          "name": "Rideau Canal",
+          "width_m": 39.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 39 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-12",
+          "name": "Rideau Canal",
+          "width_m": 19.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 19 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-13",
+          "name": "Rideau Canal",
+          "width_m": 19.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 19 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-14",
+          "name": "Rideau Canal",
+          "width_m": 19.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 19 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-15",
+          "name": "Rideau Canal",
+          "width_m": 18.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-16",
+          "name": "Rideau Canal",
+          "width_m": 43.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 43 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-17",
+          "name": "Rideau Canal",
+          "width_m": 43.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 43 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-canal-18",
+          "name": "Rideau Canal",
+          "width_m": 25.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-1",
+          "name": "Rideau River",
+          "width_m": 178.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 178 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-2",
+          "name": "Rideau River",
+          "width_m": 271.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 271 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-3",
+          "name": "Rideau River",
+          "width_m": 284.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 284 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-4",
+          "name": "Rideau River",
+          "width_m": 297.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 297 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-5",
+          "name": "Rideau River",
+          "width_m": 328.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 328 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-6",
+          "name": "Rideau River",
+          "width_m": 148.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 148 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-7",
+          "name": "Rideau River",
+          "width_m": 267.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 267 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-8",
+          "name": "Rideau River",
+          "width_m": 358.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 358 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-9",
+          "name": "Rideau River",
+          "width_m": 352.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 352 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-10",
+          "name": "Rideau River",
+          "width_m": 198.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 198 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-11",
+          "name": "Rideau River",
+          "width_m": 149.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 149 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-12",
+          "name": "Rideau River",
+          "width_m": 134.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 134 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-13",
+          "name": "Rideau River",
+          "width_m": 101.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 101 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-14",
+          "name": "Rideau River",
+          "width_m": 162.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 162 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-15",
+          "name": "Rideau River",
+          "width_m": 267.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 267 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-16",
+          "name": "Rideau River",
+          "width_m": 122.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 122 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-17",
+          "name": "Rideau River",
+          "width_m": 101.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 101 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-18",
+          "name": "Rideau River",
+          "width_m": 51.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 51 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-19",
+          "name": "Rideau River",
+          "width_m": 115.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 115 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-rideau-river-20",
+          "name": "Rideau River",
+          "width_m": 123.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Rideau River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 123 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-cataraqui-river-1",
+          "name": "Cataraqui River",
+          "width_m": 46.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Cataraqui River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 46 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-cataraqui-river-2",
+          "name": "Cataraqui River",
+          "width_m": 112.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Cataraqui River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 112 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-cataraqui-river-3",
+          "name": "Cataraqui River",
+          "width_m": 148.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Cataraqui River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 148 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rideau-cataraqui-river-4",
+          "name": "Cataraqui River",
+          "width_m": 367.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": -4000,
+              "state": "water",
+              "caption": "the Cataraqui River",
+              "sources": [
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+                "its width the median of OpenStreetMap's water across it: 367 m"
+              ]
+            },
+            {
+              "from": 1832,
+              "state": "water",
+              "caption": "the Rideau Canal, opened 1832",
+              "sources": [
+                "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
