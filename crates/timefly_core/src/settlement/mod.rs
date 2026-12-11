@@ -19,7 +19,7 @@
 //!   overlapping regions agree on every footprint. The site's [`Setting`], read from the ground
 //!   where it is placed, lines a lattice site up along the shore or bank of water nearby, the
 //!   contour of a slope, or a valley or spur, and stretches it that way. [`fit_to_water`] then leaves out the
-//!   buildings, path stretches and fields in drawn water, and drops a site more than
+//!   buildings, path stretches and fields in drawn water, and drops a lattice site more than
 //!   [`MAX_WET_SHARE`] of whose buildings would stand in it.
 //! - **Reservation** ([`SettlementField`]): footprints and paths, with a margin, for plant
 //!   placement to skip.

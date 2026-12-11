@@ -2483,8 +2483,20 @@ fn fitted_layouts_stay_out_of_water() {
         "{}",
         fit.buildings.len()
     );
-    let lake = village(3_900.0);
-    assert_eq!(fit_to_water(&i, &lake, layout(&lake)), None);
+    let bank = village(4_000.0);
+    let dry_houses = fit_to_water(&i, &bank, layout(&bank)).expect("documented shore settlement");
+    assert!((1..60).contains(&dry_houses.buildings.len()));
+    let procedural = Site {
+        origin: sites
+            .iter()
+            .find(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+            .unwrap()
+            .origin,
+        ..bank
+    };
+    assert_eq!(fit_to_water(&i, &procedural, layout(&procedural)), None);
+    let submerged = village(0.0);
+    assert_eq!(fit_to_water(&i, &submerged, layout(&submerged)), None);
     // Dry ground leaves a layout as it was.
     let dry = plain();
     let i = inputs(&dry, &lu, &[]);
