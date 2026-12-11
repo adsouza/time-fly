@@ -10,6 +10,7 @@ hydrology/islands.bin
 hydrology/coast_mask.bin
 hydrology/ridged_steps.bin
 hydrology/course_floors.bin
+terrain/fine_relief.bin
 aviation/fields.json
 culture/cities/cities.json
 culture/cities/ghsl_E1990.bin

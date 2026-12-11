@@ -1,0 +1,91 @@
+use super::*;
+
+/// A file of one box: `rows × cols` samples from `f(i, j)`.
+fn file(
+    south_as: i32,
+    west_as: i32,
+    step_as: u16,
+    rows: u16,
+    cols: u16,
+    feather_m: f32,
+    f: impl Fn(usize, usize) -> i16,
+) -> Vec<u8> {
+    let mut raw = Vec::new();
+    for i in 0..rows as usize {
+        for j in 0..cols as usize {
+            raw.extend_from_slice(&f(i, j).to_le_bytes());
+        }
+    }
+    let frame =
+        ruzstd::encoding::compress_to_vec(&raw[..], ruzstd::encoding::CompressionLevel::Fastest);
+    let mut out = b"TFRELIEF".to_vec();
+    out.extend_from_slice(&1u32.to_le_bytes());
+    out.extend_from_slice(&1u32.to_le_bytes());
+    out.push(4);
+    out.extend_from_slice(b"test");
+    out.extend_from_slice(&south_as.to_le_bytes());
+    out.extend_from_slice(&west_as.to_le_bytes());
+    out.extend_from_slice(&step_as.to_le_bytes());
+    out.extend_from_slice(&rows.to_le_bytes());
+    out.extend_from_slice(&cols.to_le_bytes());
+    out.extend_from_slice(&feather_m.to_le_bytes());
+    out.extend_from_slice(&(frame.len() as u32).to_le_bytes());
+    out.extend_from_slice(&frame);
+    out
+}
+
+#[test]
+fn a_box_reads_bilinearly_and_fades_in_from_its_edge() {
+    // 1° square at 10°N 20°E, 6′ steps, residual = 10 × row + col.
+    let bytes = file(36_000, 72_000, 360, 11, 11, 3000.0, |i, j| {
+        (10 * i + j) as i16
+    });
+    let r = FineRelief::parse(&bytes).expect("parses");
+    let b = &r.boxes[0];
+    assert_eq!((b.rows, b.cols, b.id.as_str()), (11, 11, "test"));
+    assert!((b.north() - 11.0).abs() < 1e-12 && (b.east() - 21.0).abs() < 1e-12);
+    // Well inside: the bilinear value, at full weight.
+    let v = r.residual_m(10.55, 20.35);
+    assert!((v - (55.0 + 3.5)).abs() < 1e-9, "{v}");
+    // On the edge nothing; outside nothing; a feather's width in, all of it.
+    assert_eq!(r.residual_m(10.0, 20.5), 0.0);
+    assert_eq!(r.residual_m(9.99, 20.5), 0.0);
+    let inside = 3000.0 / 111_195.0 + 1e-6;
+    let v = r.residual_m(10.0 + inside, 20.5);
+    assert!((v - (10.0 * inside / 0.1 + 5.0)).abs() < 1e-6, "{v}");
+    let half = r.residual_m(10.0 + inside / 2.0, 20.5);
+    assert!(half > 0.0 && half < 5.0 + 10.0 * inside / 0.2, "{half}");
+    // The direction form agrees, and is 0 far away.
+    let dir = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+    assert!((r.residual_at(dir(10.55, 20.35)) - 58.5).abs() < 1e-6);
+    assert_eq!(r.residual_at(dir(-40.0, 100.0)), 0.0);
+}
+
+#[test]
+fn a_bad_file_is_refused() {
+    let good = file(0, 0, 6, 3, 3, 0.0, |_, _| 0);
+    assert!(FineRelief::parse(&good).is_ok());
+    let mut magic = good.clone();
+    magic[0] = b'X';
+    assert!(FineRelief::parse(&magic).is_err());
+    assert!(FineRelief::parse(&good[..good.len() - 3]).is_err());
+    let mut tail = good.clone();
+    tail.push(0);
+    assert!(FineRelief::parse(&tail).is_err());
+    assert!(FineRelief::parse(&file(0, 0, 6, 1, 3, 0.0, |_, _| 0)).is_err());
+}
+
+/// The shipped Grand Canyon box lowers the Colorado's bed and raises the rims the
+/// one-arcminute ground smoothed (GLO-30 against ETOPO 2022, 2026-12-11), and leaves the
+/// plateau far from the canyon alone.
+#[test]
+fn the_grand_canyon_box_deepens_the_canyon_and_raises_its_rims() {
+    let r = shipped();
+    assert!(r.boxes.iter().any(|b| b.id == "grand-canyon"));
+    let at = |lat, lon| r.residual_m(lat, lon);
+    assert!(at(36.1006, -112.0950) < -200.0, "Colorado at Phantom Ranch");
+    assert!(at(36.0657, -112.1175) > 250.0, "Yavapai Point");
+    assert!(at(36.1977, -112.0526) > 250.0, "North Rim lodge");
+    assert!(at(35.75, -112.5).abs() < 30.0, "Coconino Plateau");
+    assert_eq!(at(40.0, -105.0), 0.0);
+}

@@ -185,6 +185,10 @@ pub(super) struct Lattice {
     bbox: [Option<[u32; 4]>; 6],
     /// Filling progress: the face being filled.
     fill_face: usize,
+    /// Whether reads add the fine relief boxes ([`crate::region::fine_relief`]) where the taps
+    /// are today's ground ([`KeyKind::Geographic`]): the inner field's lattice in eras drawn
+    /// from today's terrain.
+    relief: bool,
 }
 
 impl Lattice {
@@ -200,7 +204,21 @@ impl Lattice {
             next_point: 0,
             bbox: [None; 6],
             fill_face: 0,
+            relief: false,
         }
+    }
+
+    /// This lattice with the fine relief boxes added to its reads (see the field).
+    pub(super) fn with_fine_relief(self, relief: bool) -> Lattice {
+        Lattice { relief, ..self }
+    }
+
+    /// The fine relief (m) at `dir` for taps whose today's-ground weight is `geographic`.
+    fn relief_m(&self, dir: RenderDir, geographic: f64) -> f64 {
+        if !self.relief || geographic <= 0.0 {
+            return 0.0;
+        }
+        geographic * crate::region::fine_relief::shipped().residual_at(dir)
     }
 
     /// The distance between nodes at a face centre (m): `2R / n`.
@@ -398,10 +416,14 @@ impl Lattice {
         let (mut best_w, mut kind) = (-1.0, KeyKind::EraFixed);
         let (mut koppen_w, mut koppen) = (-1.0, None);
         let mut taps = [(KeyKind::EraFixed, 0.0); 4];
+        let mut geographic = 0.0;
         for (k, ((face, col, row), w)) in bilinear_taps(dir, self.n).into_iter().enumerate() {
             let node = self.node(field, face, col, row);
             taps[k] = (node.kind, w);
             e += w * f64::from(node.elevation_m);
+            if node.kind == KeyKind::Geographic {
+                geographic += w;
+            }
             ice += w * f64::from(node.ice) / 255.0;
             if w > best_w {
                 best_w = w;
@@ -413,7 +435,7 @@ impl Lattice {
             }
         }
         Coarse {
-            elevation_m: e,
+            elevation_m: e + self.relief_m(dir, geographic),
             ice,
             kind,
             koppen,
@@ -433,13 +455,17 @@ impl Lattice {
         kind
     }
 
+    /// [`interp`](Self::interp)'s elevation alone.
     pub(super) fn elevation<F: CoarseField>(&self, field: &F, dir: RenderDir) -> f64 {
-        bilinear_taps(dir, self.n)
-            .iter()
-            .map(|&((face, col, row), w)| {
-                w * f64::from(self.node(field, face, col, row).elevation_m)
-            })
-            .sum()
+        let (mut e, mut geographic) = (0.0, 0.0);
+        for ((face, col, row), w) in bilinear_taps(dir, self.n) {
+            let node = self.node(field, face, col, row);
+            e += w * f64::from(node.elevation_m);
+            if node.kind == KeyKind::Geographic {
+                geographic += w;
+            }
+        }
+        e + self.relief_m(dir, geographic)
     }
 }
 
