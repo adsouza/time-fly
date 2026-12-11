@@ -597,6 +597,10 @@ pub struct WaterExtension {
     pub apron_water: Handle<Image>,
     #[uniform(103)]
     pub look: WaterLook,
+    /// The terrain's ground-feature records (`TerrainScene::volcanic_features`), at the
+    /// terrain's own binding: a gorge's water and the ground cut under it.
+    #[storage(115, read_only)]
+    pub volcanic_features: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for WaterExtension {
@@ -620,6 +624,7 @@ impl MaterialExtension for WaterExtension {
 /// with the pipeline warm-up, `crate::terrain::warmup`, so its pipeline keys match).
 pub fn water_material(
     patches: &Handle<ShaderBuffer>,
+    volcanic_features: &Handle<ShaderBuffer>,
     inner_water: &Handle<Image>,
     apron_water: &Handle<Image>,
     look: WaterLook,
@@ -641,6 +646,7 @@ pub fn water_material(
             inner_water: inner_water.clone(),
             apron_water: apron_water.clone(),
             look,
+            volcanic_features: volcanic_features.clone(),
         },
     }
 }
@@ -782,6 +788,7 @@ fn draw_water(
 ) -> DrawnWater {
     let material = materials.add(water_material(
         &scene.buffer,
+        &scene.volcanic_features,
         &inner,
         &apron,
         water_look(&scene.grid),
@@ -1899,6 +1906,7 @@ mod tests {
             &Handle::default(),
             &Handle::default(),
             &Handle::default(),
+            &Handle::default(),
             water_look(&look_grid()),
         );
         assert_eq!(m.base.alpha_mode, AlphaMode::Mask(0.0));
@@ -1992,6 +2000,7 @@ mod tests {
             inner_water: Handle::default(),
             apron_water: Handle::default(),
             look: water_look(&look_grid()),
+            volcanic_features: Handle::default(),
         };
         let images: Vec<&str> = (0..ext.field_len())
             .filter(|&i| {

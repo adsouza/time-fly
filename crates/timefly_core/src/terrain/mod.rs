@@ -176,6 +176,9 @@ pub fn blended_water(grid: &RegionGrid, x_m: f64, z_m: f64) -> WaterSample {
 }
 
 fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSample {
+    if let Some(w) = gorge_water(grid, x_m, z_m, ground) {
+        return w;
+    }
     let s = blend_weight(grid, x_m, z_m);
     let read = |f: &Field| {
         let (t, fu, fv) = field_taps(f, x_m, z_m);
@@ -191,6 +194,31 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
         flow: [mix(3), mix(4)],
     }
 }
+
+/// Within a gorge's water ([`Crater::gorge_water_at`](crate::region::volcano::Crater::gorge_water_at)): its level over the drawn ground,
+/// in place of the fields' water, which the texels drew over the land before the gorge was
+/// cut. Running water is a river's channel ([`GORGE_RIBBON_M`] in from its edge) flowing down
+/// the gorge; still water is standing water. Mirrored by `gorge_water` in terrain_cdlod.wesl.
+fn gorge_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> Option<WaterSample> {
+    let (level_m, [fx, fz]) =
+        crate::region::volcano::Crater::gorge_water_at(grid.craters(), x_m as f32, z_m as f32)?;
+    let running = fx != 0. || fz != 0.;
+    Some(WaterSample {
+        level_m,
+        thickness_m: level_m - ground,
+        ribbon_m: if running {
+            GORGE_RIBBON_M
+        } else {
+            RIBBON_NONE_M as f32
+        },
+        // Region +z is south.
+        flow: [fx, -fz],
+    })
+}
+
+/// A gorge's running water's ribbon: well inside a river's channel everywhere in the gorge, so
+/// the canyon's walls, not a ribbon's edge, bound it.
+pub const GORGE_RIBBON_M: f32 = 500.;
 
 /// One texel's drawn quantities, as [`blended_water`] reads them: its height, water level and
 /// river texel (decoded from its f16 bits once), and whether it is a river texel
@@ -368,7 +396,7 @@ pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64
     let e = if grid
         .craters()
         .iter()
-        .any(|c| !c.is_pad() && c.near(x_m, z_m, 0.))
+        .any(|c| !c.is_pad() && !c.is_gorge_water() && c.near(x_m, z_m, 0.))
     {
         8.
     } else if x_m.abs().max(z_m.abs()) < e1 {

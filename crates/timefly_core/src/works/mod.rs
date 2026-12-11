@@ -17,6 +17,7 @@ use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
 use std::collections::HashMap;
 
+pub mod gorges;
 mod grade;
 pub use grade::{
     GRID_PAD_TEXELS, MAX_GRADED_STEP_M, Pad, Wet, analytic_pads, grade, grade_pad, grade_with,
