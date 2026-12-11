@@ -1,0 +1,104 @@
+{
+"canal": {
+  "id": "chicago-river",
+  "name": "Chicago River",
+  "reaches": [
+    {
+      "id": "chicago-main-west",
+      "name": "Main Stem at Wolf Point",
+      "width_m": 71,
+      "depth_m": 6,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1900,
+          "state": "water",
+          "caption": "the engineered Chicago River after the 1900 reversal",
+          "sources": [
+            "Illinois State Geological Survey, Guidebook 37 (2009), pp. 12, 28. The mouth was straightened in the 1830s; the engineered Main Stem reversed in 1900. https://library.isgs.illinois.edu/Pubs/pdfs/guidebooks/guidebook-37.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, line 3a81d24a-821b-3299-847e-7a36b50485d0. Median mapped width at 25 m intervals; nominal model depth 6 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chicago-main-east",
+      "name": "Main Stem at Michigan Avenue",
+      "width_m": 71,
+      "depth_m": 6,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1900,
+          "state": "water",
+          "caption": "the engineered Chicago River after the 1900 reversal",
+          "sources": [
+            "Illinois State Geological Survey, Guidebook 37 (2009), pp. 12, 28. The mouth was straightened in the 1830s; the engineered Main Stem reversed in 1900. https://library.isgs.illinois.edu/Pubs/pdfs/guidebooks/guidebook-37.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, line 32d1b7e1-960c-33de-b921-2e57fe0267bb. Median mapped width at 25 m intervals; nominal model depth 6 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chicago-entrance",
+      "name": "Chicago Harbor entrance",
+      "width_m": 140,
+      "depth_m": 6,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1900,
+          "state": "water",
+          "caption": "the engineered Chicago River after the 1900 reversal",
+          "sources": [
+            "Illinois State Geological Survey, Guidebook 37 (2009), pp. 12, 28. The mouth was straightened in the 1830s; the engineered Main Stem reversed in 1900. https://library.isgs.illinois.edu/Pubs/pdfs/guidebooks/guidebook-37.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, line b4538098-5509-34e0-b9e5-5ba61b4fc153. Median mapped width at 25 m intervals; nominal model depth 6 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chicago-south",
+      "name": "South Branch at the Loop",
+      "width_m": 60,
+      "depth_m": 6,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1900,
+          "state": "water",
+          "caption": "the engineered Chicago River after the 1900 reversal",
+          "sources": [
+            "Illinois State Geological Survey, Guidebook 37 (2009), pp. 12, 28. The mouth was straightened in the 1830s; the engineered Main Stem reversed in 1900. https://library.isgs.illinois.edu/Pubs/pdfs/guidebooks/guidebook-37.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, line aca0192f-2ead-36f4-9159-70fbea5399ad. Median mapped width at 25 m intervals; nominal model depth 6 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chicago-north",
+      "name": "North Branch at Wolf Point",
+      "width_m": 70,
+      "depth_m": 6,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1900,
+          "state": "water",
+          "caption": "the engineered Chicago River after the 1900 reversal",
+          "sources": [
+            "Illinois State Geological Survey, Guidebook 37 (2009), pp. 12, 28. The mouth was straightened in the 1830s; the engineered Main Stem reversed in 1900. https://library.isgs.illinois.edu/Pubs/pdfs/guidebooks/guidebook-37.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, line 05d0610c-6188-3311-ac9a-3fdb7efc813a. Median mapped width at 25 m intervals; nominal model depth 6 m."
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["chicago-main-west",[[41888742,-87625297],[41887561,-87627771],[41887545,-87629353],[41887534,-87631370],[41887532,-87631750],[41887516,-87634138],[41887511,-87635596],[41886541,-87637550],[41886395,-87637762]]],
+["chicago-main-east",[[41888409,-87613595],[41888407,-87613733],[41888369,-87616449],[41888353,-87617651],[41888576,-87620316],[41888800,-87622621],[41888889,-87624596],[41888788,-87625204],[41888742,-87625297]]],
+["chicago-entrance",[[41888417,-87607832],[41888401,-87610329],[41888412,-87611972],[41888409,-87613595]]],
+["chicago-south",[[41886395,-87637762],[41886159,-87637793],[41885631,-87637754],[41884587,-87637927],[41884345,-87637948],[41883290,-87638088],[41882404,-87638187],[41881789,-87638247],[41880520,-87638233],[41879242,-87638105],[41878200,-87637735],[41876699,-87637421],[41875799,-87636865],[41875224,-87636383],[41874568,-87636027],[41874000,-87635900]]],
+["chicago-north",[[41889074,-87639512],[41888950,-87639466],[41888636,-87639276],[41888383,-87639179],[41887222,-87638798],[41886992,-87638680],[41886803,-87638469],[41886395,-87637762]]]
+]}

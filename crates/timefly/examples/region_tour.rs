@@ -2053,6 +2053,55 @@ fn record_gpu_frames(mut tour: ResMut<Tour>, mut frames: MessageReader<GpuFrameM
     }
 }
 
+/// Count the settled block-tier slots once per timing run. Stay inside the nominal range of
+/// each building's band so its end crossfade cannot be mistaken for a missing slot.
+fn report_block_slots(
+    tour: Res<Tour>,
+    tiles: Res<SettlementTiles>,
+    view: Option<Res<timefly::plants::PlantView>>,
+    visibility: Query<&Visibility>,
+    mut reported: Local<bool>,
+) {
+    if *reported || tour.step != Step::Timing || tour.frame_ms.len() < 120 || !tiles.settled() {
+        return;
+    }
+    let Some(view) = view else { return };
+    let mut drawn = [0_u32; 3];
+    let mut missing = [0_u32; 3];
+    let mut tallest_drawn = 0.0_f32;
+    let mut tallest_missing = 0.0_f32;
+    for (_, tile) in tiles.shown() {
+        for (placed, slot) in tile.layout.buildings.iter().zip(&tile.block) {
+            let [x, z] = placed.building.footprint.centre;
+            let distance =
+                view.camera_local_m
+                    .distance(bevy::math::DVec3::new(x, placed.ground_m.into(), z))
+                    as f32;
+            let (inner, outer) = placed.band.block_reach();
+            if distance <= inner || distance >= outer {
+                continue;
+            }
+            let height = placed.building.height_m;
+            let band = usize::from(height > timefly::settlement::pools::CAP_HEIGHT_M)
+                + usize::from(height >= timefly_core::settlement::skyline::TOWER_M);
+            if slot
+                .and_then(|entity| visibility.get(entity).ok())
+                .is_some_and(|v| *v != Visibility::Hidden)
+            {
+                drawn[band] += 1;
+                tallest_drawn = tallest_drawn.max(height);
+            } else {
+                missing[band] += 1;
+                tallest_missing = tallest_missing.max(height);
+            }
+        }
+    }
+    println!(
+        "region tour block slots (<=12 m, 12–45 m, >=45 m): drawn {drawn:?}, missing {missing:?}, tallest drawn {tallest_drawn:.1} m, tallest missing {tallest_missing:.1} m"
+    );
+    *reported = true;
+}
+
 /// `time` mode: the terrain patches drawn each frame while timing, and the region camera's
 /// height above the ground under it (what the terrain selects by).
 fn record_patches(
@@ -2884,6 +2933,7 @@ fn main() -> AppExit {
             (
                 tour.after(FlySystems::Step).before(FlySystems::Apply),
                 record_gpu_frames,
+                report_block_slots,
             ),
         );
     } else if let Mode::Dive { backspace } = mode {
