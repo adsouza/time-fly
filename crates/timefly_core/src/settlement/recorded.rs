@@ -379,6 +379,22 @@ mod tests {
     }
 
     #[test]
+    fn petersburg_changes_its_name_without_splitting_its_population() {
+        let city = shipped_cities()
+            .iter()
+            .find(|city| city.name == "Saint Petersburg")
+            .unwrap();
+        assert!(city.people_in(1702.99).is_none());
+        assert!(city.people_in(1703.).is_some());
+        assert_eq!(city.name_in(1776.), "Saint Petersburg");
+        assert_eq!(city.name_in(1915.), "Petrograd");
+        assert_eq!(city.name_in(1929.), "Leningrad");
+        assert_eq!(city.name_in(1991.), "Leningrad");
+        assert_eq!(city.name_in(1991.8), "Saint Petersburg");
+        assert!(city.people_in(1923.99).is_some() && city.people_in(1924.01).is_some());
+    }
+
+    #[test]
     fn jerusalem_contracts_in_the_year_of_each_destruction() {
         let people = |year: i32| {
             let mut cities = shipped_cities()
@@ -394,22 +410,6 @@ mod tests {
         };
         assert_eq!((people(-586), people(-585)), (6000., 500.));
         assert_eq!((people(69), people(70)), (20000., 3000.));
-    }
-
-    #[test]
-    fn petersburg_changes_its_name_without_splitting_its_population() {
-        let city = shipped_cities()
-            .iter()
-            .find(|city| city.name == "Saint Petersburg")
-            .unwrap();
-        assert!(city.people_in(1702.99).is_none());
-        assert!(city.people_in(1703.).is_some());
-        assert_eq!(city.name_in(1776.), "Saint Petersburg");
-        assert_eq!(city.name_in(1915.), "Petrograd");
-        assert_eq!(city.name_in(1929.), "Leningrad");
-        assert_eq!(city.name_in(1991.), "Leningrad");
-        assert_eq!(city.name_in(1991.8), "Saint Petersburg");
-        assert!(city.people_in(1923.99).is_some() && city.people_in(1924.01).is_some());
     }
 
     #[test]
