@@ -988,6 +988,15 @@ pub(super) fn paint_clearings(
     }
     let ring_count = rings.len();
     rects.extend(rings);
+    // The bazaar streets, one rect each, however many districts they cross.
+    let mut bazaars = Vec::new();
+    for k in &signature.1 {
+        for &r in tiles.shown[k].field.bazaars() {
+            timefly_core::settlement::field::add_ring(&mut bazaars, r);
+        }
+    }
+    let bazaar_count = bazaars.len();
+    rects.extend(bazaars);
     rects.extend(
         signature
             .1
@@ -999,7 +1008,15 @@ pub(super) fn paint_clearings(
         .iter()
         .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
         .collect();
-    clearings.set_land(rects, wandering, verges, paved, ring_count, farms, centre);
+    clearings.set_land(
+        rects,
+        wandering,
+        verges,
+        paved,
+        [ring_count, bazaar_count],
+        farms,
+        centre,
+    );
     *last = Some(signature);
 }
 
