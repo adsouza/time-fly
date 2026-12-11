@@ -476,7 +476,8 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
     // A site whose people's area still builds their own way (the contact table: the Lenape
     // villages' longhouses) takes the area's style, else its culture's.
     let age = inputs.age();
-    let (style, kit) = if s.pleiades_id.is_some() {
+    // A site without an explicit culture takes the regional style and kit for this year.
+    let (style, kit) = if s.culture.is_empty() {
         let style = style_at(s.centre, age, tier);
         (
             style,

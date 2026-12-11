@@ -87,6 +87,7 @@ pub enum SitesError {
 /// Parses a compiled site table: `{ "sites": [{ "name", "lat", "lon", "area_ha", "phases":
 /// [[start_bce, end_bce], ...], "culture", "source" }] }`. Every site needs coordinates in
 /// range, a positive area, at least one phase (start before end) and a source.
+/// A table may instead give half-open calendar-year intervals in `years_ce`.
 pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
     let bad = |what: &str| SitesError::Malformed(what.to_string());
     let value: serde_json::Value =
@@ -105,14 +106,31 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
             .filter(|a| *a > 0.0)
             .ok_or_else(|| refuse("area"))? as f32;
         let mut phases = Vec::new();
-        for p in s["phases"].as_array().ok_or_else(|| refuse("phases"))? {
-            let (Some(start), Some(end)) = (p[0].as_f64(), p[1].as_f64()) else {
-                return Err(refuse("phase"));
-            };
-            if start < end {
-                return Err(refuse("a phase ending before it starts"));
+        if let Some(years) = s.get("years_ce") {
+            if s.get("phases").is_some() {
+                return Err(refuse("multiple phase calendars"));
             }
-            phases.push((bce_age(start), bce_age(end)));
+            for pair in years.as_array().ok_or_else(|| refuse("years_ce"))? {
+                let [start, end]: [i32; 2] =
+                    serde_json::from_value(pair.clone()).map_err(|_| refuse("calendar years"))?;
+                if start >= end {
+                    return Err(refuse("empty or reversed calendar years"));
+                }
+                // Ages run backwards. Store the first representable age inside the
+                // exclusive end so occupied() can use its inclusive interval comparison.
+                let age = |year| f64::from(crate::deep_time::PRESENT_YEAR_CE) - f64::from(year);
+                phases.push((YearsBp(age(start)), YearsBp(age(end).next_up())));
+            }
+        } else {
+            for p in s["phases"].as_array().ok_or_else(|| refuse("phases"))? {
+                let (Some(start), Some(end)) = (p[0].as_f64(), p[1].as_f64()) else {
+                    return Err(refuse("phase"));
+                };
+                if start < end {
+                    return Err(refuse("a phase ending before it starts"));
+                }
+                phases.push((bce_age(start), bce_age(end)));
+            }
         }
         if phases.is_empty() {
             return Err(refuse("no phase"));
@@ -157,6 +175,7 @@ fn catalogue() -> &'static Catalogue {
         let mut sites: Vec<_> = [
             include_str!("../../../../data/culture/sites/indus.json"),
             include_str!("../../../../data/culture/sites/americas.json"),
+            include_str!("../../../../data/culture/sites/asian_trade_centres.json"),
         ]
         .into_iter()
         .flat_map(|t| sites_from_json(t).expect("the shipped site table"))

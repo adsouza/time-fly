@@ -1,6 +1,12 @@
 {
   "notes": "Each phase selects the original population observations within its half-open calendar range and limits extrapolation to those years. A null bound is open. drop_years removes individual observations. grow_from_start uses the existing 2,000-person model floor at the phase start and grows to the first observation. historical_at locates the pre-1950 urban districts while the source coordinates anchor the modern GHSL grid. add_pop supplies dated estimates described by the individual history.",
   "histories": [
+    {"city": "Chittagong", "country": "Bangladesh", "why": "The municipal enumeration in 1869 and town censuses of 1872 and 1901 cover Chittagong town. Hunter, Statistical Account of Bengal vol. 6, p. 151. https://upload.wikimedia.org/wikipedia/commons/e/e6/A_Statistical_Account_of_Bengal_Vol_6_GoogleBooksID_stkMAAAAIAAJ.pdf#page=165 Eastern Bengal District Gazetteers, Chittagong, p. 174. https://www.networkmyanmar.org/ESW/Files/Eastern-Bengal-District-Gazetteers-Chittagong.pdf#page=189 The earlier trading settlement is represented separately at Chaktai.", "add_pop": [[1869,15518],[1872,20604],[1901,22140]], "phases": [
+      {"years":[1869,null], "occupation":{"from":1869}, "source":["chandler1987","modelski2003","hunter1876","chittagong-gazetteer"]}
+    ]},
+    {"city": "Tashkent", "country": "Uzbekistan", "why": "Place the historical population around the Chorsu old city, where the Friday mosque was established in 1451. https://uzbekistan.travel/en/o/kukeldash-madrasah/ Its first population observation is in 1800. Use the documented quarter for the preceding centuries and preserve the modern satellite frame.", "phases": [
+      {"years":[1700,null], "historical_at":[41.3238,69.2373], "occupation":{"from":1700}}
+    ]},
     {"city": "Brasilia", "country": "Brazil", "why": "Construction of the planned capital began in 1956 and it opened in 1960. Start the modeled growth there, before Chandler’s first figure in 1975. https://whc.unesco.org/en/list/445/", "phases": [
       {"years":[1956,null], "grow_from_start":true}
     ]},

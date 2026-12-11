@@ -31,6 +31,7 @@ RUN=(
   "timefly_core real_bake_region harappan_towns_stand_by_their_rivers"
   "timefly_core real_bake_region ancient_towns_build_at_their_archaeological_sites"
   "timefly_core real_bake_region metro_chronology_places_districts_at_the_occupied_site"
+  "timefly_core real_bake_region chittagong_has_a_riverside_market_in_1526"
   "timefly_core real_bake_region rivers_stop_at_the_coast"
   "timefly_core real_bake_region bioko_has_one_shoreline"
   "timefly_core real_bake_region gallipoli_beach_crosses_sea_level_between_texel_centres"
