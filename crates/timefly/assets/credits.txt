@@ -13,6 +13,14 @@ Documented settlements
   Time Fly selects settlement locations, dates and names and reconciles duplicates.
   Location links and individual credits are traceable from data/culture/sites/pleiades.json.
 
+  Historical settlement locations and mapped extents courtesy of OpenHistoricalMap
+  contributors, planet snapshot of 2026-12-11. Time Fly reconciles dated versions
+  and rasterizes settlement outlines. CC0 by default. Feature-specific CC BY,
+  CC BY-SA and ODbL terms and upstream credits are in the source ledger.
+  National Library of Scotland material reproduced with its permission.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/culture/sites
+
 Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
 A 485-million-year history of Earth's surface temperature.
 https://github.com/EJJudd/PhanDA (CC BY 4.0)

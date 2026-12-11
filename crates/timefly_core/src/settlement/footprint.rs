@@ -452,20 +452,71 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let region = spec.frame().basis();
     let inner_half = grid.inner.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
-    if let Some(epoch) = super::ghsl::epoch_for(age.calendar_year()) {
-        return modern_footprints(grid, epoch, reach);
+    let modern = super::ghsl::epoch_for(age.calendar_year());
+    let mut existing: Vec<_> = if let Some(epoch) = modern {
+        epoch
+            .cities
+            .iter()
+            .filter_map(|city| mapped_footprint(grid, city, reach, None))
+            .collect()
+    } else {
+        let centre = render_to_geo(RenderDir(region.center));
+        cities_near(cities, centre, reach, age, 1.0)
+            .into_iter()
+            .filter(|(city, people)| eligible_record(city, *people, age))
+            .filter(|(c, _)| {
+                region
+                    .dir_to_local(geo_to_render(c.centre))
+                    .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
+            })
+            .map(|(city, people)| footprint_of(grid, city, people, age))
+            .collect()
+    };
+    let year = age.calendar_year();
+    let mut mapped = Vec::new();
+    for dated in super::documented::mapped_settlements() {
+        if year < dated.start || year >= dated.end {
+            continue;
+        }
+        let city = &dated.city;
+        let Some(fp) = mapped_footprint(grid, city, reach, Some(dated.id)) else {
+            continue;
+        };
+        if modern.is_none() {
+            existing.retain(|other| {
+                !(other.name.eq_ignore_ascii_case(&fp.name)
+                    && super::sites::angle_m(other.frame.center, fp.frame.center) < 5000.0)
+            });
+        }
+        let area = city.cells.iter().filter(|&&v| v > 0).count() as f64 * city.cell_m.powi(2);
+        mapped.push((area, dated.id, fp));
     }
-    let centre = render_to_geo(RenderDir(region.center));
-    cities_near(cities, centre, reach, age, 1.0)
-        .into_iter()
-        .filter(|(city, people)| eligible_record(city, *people, age))
-        .filter(|(c, _)| {
-            region
-                .dir_to_local(geo_to_render(c.centre))
-                .is_some_and(|(x, z)| x.abs().max(z.abs()) < inner_half + OUTSIDE_REACH_M)
-        })
-        .map(|(city, people)| footprint_of(grid, city, people, age))
-        .collect()
+    // The narrower survey owns shared ground. GHSL takes precedence at its two epochs.
+    if mapped.is_empty() {
+        return existing;
+    }
+    mapped.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    if modern.is_some() {
+        for (_, _, fp) in mapped {
+            if let Some(fp) = uncovered(&existing, fp) {
+                existing.push(fp);
+            }
+        }
+        existing
+    } else {
+        let mut result = Vec::new();
+        for (_, _, fp) in mapped {
+            if let Some(fp) = uncovered(&result, fp) {
+                result.push(fp);
+            }
+        }
+        let baseline: Vec<_> = existing
+            .into_iter()
+            .filter_map(|fp| uncovered(&result, fp))
+            .collect();
+        result.extend(baseline);
+        result
+    }
 }
 
 /// Whether a recorded population qualifies for the historical fabric before the terrain fit.
@@ -480,86 +531,114 @@ pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
         && !documented_holds(city, age)
 }
 
-/// The baked modern footprints ([`super::ghsl`]) of `epoch` whose point lies within `reach_m`
-/// of the region's centre and whose ground reaches its inner square: their cells over the
-/// drawn water or off the region left out, and so are those a skyline plan claims
-/// ([`super::skyline::claims`]), whose towers stand there instead. Each city's people are its
-/// built hectares at its style's density.
-fn modern_footprints(
+/// Fit a dated OHM outline or GHSL survey to this region. Drawn water clips built
+/// cells and skyline plans supply their own buildings. The area left supplies
+/// the regional fabric density estimate used by both sources.
+fn mapped_footprint(
     grid: &RegionGrid,
-    epoch: &super::ghsl::Epoch,
+    c: &super::ghsl::ModernCity,
     reach_m: f64,
-) -> Vec<CityFootprint> {
+    ohm_id: Option<u64>,
+) -> Option<CityFootprint> {
     let spec = &grid.spec;
     let age: YearsBp = spec.snapshot;
     let region = spec.frame().basis();
     let inner_half = grid.inner.size_m / 2.0;
     let half_extent_m = grid.apron.size_m / 2.0;
-    epoch
-        .cities
+    let centre = crate::geo::latlon_to_geo(c.at[0], c.at[1]);
+    let (x, z) = region.dir_to_local(geo_to_render(centre))?;
+    let outside = if ohm_id.is_some() {
+        c.cell_m * f64::from(c.half) * std::f64::consts::SQRT_2
+    } else {
+        OUTSIDE_REACH_M
+    };
+    if x.hypot(z) > reach_m - OUTSIDE_REACH_M + outside
+        || x.abs().max(z.abs()) >= inner_half + outside
+    {
+        return None;
+    }
+    let frame = RegionFrame {
+        center: geo_to_render(centre),
+    }
+    .basis();
+    let probe = Probe {
+        grid,
+        region,
+        city: frame,
+        half_extent_m,
+    };
+    let side = c.half * 2;
+    let mut towers = Vec::new();
+    let cells: Vec<u8> = c
+        .cells
         .iter()
-        .filter_map(|c| {
-            let centre = crate::geo::latlon_to_geo(c.at[0], c.at[1]);
-            let (x, z) = region.dir_to_local(geo_to_render(centre))?;
-            if x.hypot(z) > reach_m || x.abs().max(z.abs()) >= inner_half + OUTSIDE_REACH_M {
-                return None;
+        .enumerate()
+        .map(|(k, &v)| {
+            if v == 0 {
+                return 0;
             }
-            let frame = RegionFrame {
-                center: geo_to_render(centre),
-            }
-            .basis();
-            let probe = Probe {
-                grid,
-                region,
-                city: frame,
-                half_extent_m,
+            let (x, z) = cell_centre(c.cell_m, c.half, k as u32 % side, k as u32 / side);
+            // The survey supplies the built cells. Slope and bank costs are only
+            // needed when growing a historical city.
+            let dir = frame.local_to_dir(x, z);
+            let Some((rx, rz)) = probe.local(dir) else {
+                return 0;
             };
-            let side = c.half * 2;
-            let mut towers = Vec::new();
-            let cells: Vec<u8> = c
-                .cells
-                .iter()
-                .enumerate()
-                .map(|(k, &v)| {
-                    if v == 0 {
-                        return 0;
-                    }
-                    let (x, z) = cell_centre(c.cell_m, c.half, k as u32 % side, k as u32 / side);
-                    // The survey supplies the built cells. Slope and bank costs are only
-                    // needed when growing a historical city.
-                    let dir = frame.local_to_dir(x, z);
-                    let Some((rx, rz)) = probe.local(dir) else {
-                        return 0;
-                    };
-                    if probe.wet_at(rx, rz) {
-                        return 0;
-                    }
-                    if super::skyline::claims_fabric(dir, age, c.cell_m) {
-                        towers.push(k as u32);
-                        return 0;
-                    }
-                    v
-                })
-                .collect();
-            let built = cells.iter().filter(|v| **v > 0).count();
-            if built == 0 && towers.is_empty() {
-                return None;
+            if probe.wet_at(rx, rz) {
+                return 0;
             }
-            let style = style_at(centre, age, Tier::Town);
-            let hectares = built as f64 * c.cell_m * c.cell_m / 1e4;
-            Some(CityFootprint {
-                name: c.name.clone(),
-                people: hectares * density_per_ha(style),
-                style,
-                frame,
-                seed: seed_of(&c.name, c.at[0], c.at[1]),
-                cell_m: c.cell_m,
-                half: c.half,
-                cells,
-                towers,
-            })
+            if super::skyline::claims_fabric(dir, age, c.cell_m) {
+                towers.push(k as u32);
+                return 0;
+            }
+            v
         })
-        .collect()
+        .collect();
+    let built = cells.iter().filter(|v| **v > 0).count();
+    if built == 0 && towers.is_empty() {
+        return None;
+    }
+    let style = style_at(centre, age, Tier::Town);
+    let hectares = built as f64 * c.cell_m * c.cell_m / 1e4;
+    Some(CityFootprint {
+        name: c.name.clone(),
+        people: hectares * density_per_ha(style),
+        style,
+        frame,
+        seed: ohm_id.map_or_else(|| seed_of(&c.name, c.at[0], c.at[1]), super::ohm::seed),
+        cell_m: c.cell_m,
+        half: c.half,
+        cells,
+        towers,
+    })
+}
+
+/// Suppress a second layer of streets and houses in cells already claimed by a survey.
+fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFootprint> {
+    let radius = |p: &CityFootprint| p.cell_m * f64::from(p.half) * std::f64::consts::SQRT_2;
+    let nearby: Vec<_> = placed
+        .iter()
+        .filter(|other| {
+            super::sites::angle_m(other.frame.center, fp.frame.center)
+                <= radius(other) + radius(&fp)
+        })
+        .collect();
+    if !nearby.is_empty() {
+        let side = fp.side();
+        for (k, value) in fp.cells.iter_mut().enumerate().filter(|(_, v)| **v > 0) {
+            let (x, z) = cell_centre(fp.cell_m, fp.half, k as u32 % side, k as u32 / side);
+            let dir = fp.frame.local_to_dir(x, z);
+            if nearby.iter().any(|other| {
+                other
+                    .frame
+                    .dir_to_local(dir)
+                    .is_some_and(|(x, z)| other.covers_local(x, z, 0.))
+            }) {
+                *value = 0;
+            }
+        }
+    }
+    (fp.cells.iter().any(|&v| v > 0) || !fp.towers.is_empty()).then_some(fp)
 }
 
 /// The footprint `city` of `people` lays at `age` over `grid`'s drawn ground ([`footprints`]),

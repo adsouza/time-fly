@@ -180,6 +180,7 @@ mod tests {
     #[test]
     fn credits_cite_every_dataset() {
         for needle in [
+            "https://www.openhistoricalmap.org/copyright",
             "Pleiades creators and contributors",
             "https://creativecommons.org/licenses/by/3.0/",
             "Scotese",
