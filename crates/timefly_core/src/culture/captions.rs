@@ -278,9 +278,14 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     // Reuse the occupation dates from the city bake. The landscape has its own label in
     // the intervals when there is no town. 43 CE marks the invasion, before the foundation.
     #[derive(serde::Deserialize)]
+    struct Dates {
+        from: f64,
+        until: f64,
+    }
+    #[derive(serde::Deserialize)]
     struct Phase {
         caption: String,
-        occupation: crate::settlement::recorded::Occupation,
+        occupation: Dates,
     }
     #[derive(serde::Deserialize)]
     struct History {
@@ -292,10 +297,11 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
         ))
         .expect("London's occupation phases")
     });
-    if let Some(phase) = HISTORY.phases.iter().find(|p| {
-        year >= f64::from(p.occupation.from)
-            && p.occupation.until.is_some_and(|end| year < f64::from(end))
-    }) {
+    if let Some(phase) = HISTORY
+        .phases
+        .iter()
+        .find(|p| (p.occupation.from..p.occupation.until).contains(&year))
+    {
         return Some(&phase.caption);
     }
     Some(if year < 43.0 {
