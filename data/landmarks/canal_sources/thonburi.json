@@ -1,0 +1,104 @@
+{
+"canal": {
+  "id": "thonburi-cut",
+  "name": "Thonburi cut of the Chao Phraya",
+  "reaches": [
+    {
+      "id": "thonburi-cut-1",
+      "name": "Thonburi cut at the royal precincts",
+      "width_m": 241,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya between Thonburi and Rattanakosin",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 714c369c-ced8-3730-acaf-f7e1ae49ca79, d0e6396e-d106-38e9-8901-dd38fc067fac, 0a91baf1-a9fb-3f38-b54b-7ff95e333418, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-2",
+      "name": "Thonburi cut at the royal precincts",
+      "width_m": 208,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya between Thonburi and Rattanakosin",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-3",
+      "name": "Thonburi cut at the royal precincts",
+      "width_m": 198,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya between Thonburi and Rattanakosin",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82, b5a7d0ab-a09c-39b7-990c-26eeaee9923a, 515ffbd3-dba8-3770-b1f7-ce1f81093a5b, b40ef6c4-a853-3542-9f2d-2a3a2f4a1801, f6f00ea9-705e-3d34-b62b-abe73eea1de4, 9dc72cee-b5aa-3e67-a327-6e955b3fdfdb. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-4",
+      "name": "Thonburi cut at the royal precincts",
+      "width_m": 208,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya between Thonburi and Rattanakosin",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 587e80e5-d7c2-316b-8dcf-fdf82aafb4be, 9dc72cee-b5aa-3e67-a327-6e955b3fdfdb, cf8a76ee-4144-3de3-a6b0-0f85a74e2247. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-5",
+      "name": "Thonburi cut at the royal precincts",
+      "width_m": 181,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya between Thonburi and Rattanakosin",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, cf8a76ee-4144-3de3-a6b0-0f85a74e2247. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["thonburi-cut-1",[[13761950,100491135],[13761945,100491129],[13761903,100491080],[13761852,100491019],[13761174,100490188],[13760949,100489958],[13760847,100489881],[13760411,100489546],[13760178,100489367],[13759906,100489176],[13758692,100488536],[13757122,100487984],[13755693,100487752]]],
+["thonburi-cut-2",[[13755693,100487752],[13752461,100487580],[13751550,100487654],[13749563,100487885]]],
+["thonburi-cut-3",[[13749563,100487885],[13748130,100488208],[13748085,100488225],[13746857,100488696],[13745453,100489569],[13745268,100489693],[13745102,100489805],[13744956,100489902],[13743556,100490909]]],
+["thonburi-cut-4",[[13743556,100490909],[13742438,100491903],[13742311,100492026],[13742025,100492300],[13741152,100493277],[13740837,100493655],[13740753,100493778],[13740512,100494130],[13740184,100494764]]],
+["thonburi-cut-5",[[13740184,100494764],[13739821,100495795],[13739312,100497663],[13739300,100497707]]]
+]}

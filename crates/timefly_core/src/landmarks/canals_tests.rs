@@ -59,6 +59,22 @@ fn chicagos_engineered_main_stem_has_water_through_the_loop() {
     }
 }
 
+#[test]
+fn the_thonburi_cut_separates_the_two_capital_banks() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let marks = |year| water_marks(&for_region(&courses, &spec(13.744, 100.491, year)));
+    assert!(marks(1526).is_empty());
+    for year in [1776, 1929, 1991, 2026] {
+        assert!(
+            marks(year).iter().any(|mark| matches!(mark,
+                Mark::Water { half, .. } if (175.0..250.0).contains(&(half * 2.0))
+            )),
+            "{year}"
+        );
+    }
+}
+
 /// Venice's Grand Canal is a still canal at sea level, painted: the region's texels can't hold a
 /// channel 30 to 90 m wide, which the harbour bake leaves out (2026-12-09: a string of round
 /// pools over the islands at 1526). Its course is checked with the shipped courses (the shell's
