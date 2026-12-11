@@ -4,7 +4,7 @@ The historical city table now carries dated locations through one population ser
 
 | Flight | Historical interpretation |
 |---|---|
-| Delhi, 1026 | The population lead-in is assigned to the Mehrauli area. Its 6,581 modeled inhabitants fall below the 10,000-person fabric threshold at this stop. The traditional fort foundation and the population series have different chronologies. |
+| Delhi, 1026 | The population lead-in is assigned to the Mehrauli area. Its 6,581 modeled inhabitants fall below the 20,000-person fabric threshold at this stop. The traditional fort foundation and the population series have different chronologies. |
 | Delhi, 1526 | The 90,000-person observation uses the Firozabad area beside the Yamuna. The older cores were distributed across the region. The later Red Fort belongs to Shahjahanabad. |
 | Delhi, 1776 | The same series now uses Shahjahanabad. The baked data distinguish the centres near Lal Kot, Siri, Tughluqabad, Jahanpanah, Firozabad and Dinpanah before the 1639 transition. Each point represents a nucleus within a larger inhabited area. |
 | Hyōgo, 1776 | The old port is centred on Hyōgo-no-tsu, roughly three kilometres southwest of the modern Kobe source point. The museum places about 20,000 people there during the eighteenth century. The 1868 opening of the international port changes the model’s representative centre. The original port continued in use. |
