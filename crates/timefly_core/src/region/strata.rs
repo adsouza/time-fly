@@ -11,9 +11,9 @@
 //! (rim 2,130 m), 2,572 m at Bright Angel Point (2,510 m) and 2,076 m at Hermits Rest (2,030 m).
 
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::region::BLEND_APRON_TEXELS;
 use crate::region::fine_relief::FINE_RELIEF_MAX_YEARS;
 use crate::region::grid::{Field, RegionGrid, RegionSpec};
-use crate::terrain::BLEND_APRON_TEXELS;
 use serde::Deserialize;
 use std::sync::OnceLock;
 

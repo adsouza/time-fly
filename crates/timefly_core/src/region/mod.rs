@@ -27,3 +27,5 @@ pub const REGION_RES: u32 = 1025;
 pub const APRON_SIZE_M: f64 = 2_400_000.0;
 /// Samples per side of the outer apron.
 pub const APRON_RES: u32 = 513;
+/// Apron texels inside the inner field's edge over which the inner field fades into the apron.
+pub const BLEND_APRON_TEXELS: f64 = 4.0;

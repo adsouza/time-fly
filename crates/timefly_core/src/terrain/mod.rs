@@ -36,8 +36,7 @@ pub const PATCH_QUADS: u32 = 16;
 pub const MORPH_START: f32 = 0.70;
 /// Where a ring's morph ends, as a fraction of the ring.
 pub const MORPH_END: f32 = 0.98;
-/// Apron texels inside the inner field's edge over which the inner field fades into the apron.
-pub const BLEND_APRON_TEXELS: f64 = 4.0;
+pub use crate::region::BLEND_APRON_TEXELS;
 /// The most one river's signed centreline offset changes across a bilinear cell, in texels: the
 /// cell's diagonal (√2, since a distance changes no faster than the point moves) plus slack for
 /// the offsets' f16 rounding. Taps whose offsets differ in sign by more belong to different
