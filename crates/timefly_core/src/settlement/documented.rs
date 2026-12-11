@@ -176,6 +176,7 @@ fn catalogue() -> &'static Catalogue {
             include_str!("../../../../data/culture/sites/indus.json"),
             include_str!("../../../../data/culture/sites/royal_precincts.json"),
             include_str!("../../../../data/culture/sites/americas.json"),
+            include_str!("../../../../data/culture/sites/port_quarters.json"),
             include_str!("../../../../data/culture/sites/asian_trade_centres.json"),
             include_str!("../../../../data/culture/sites/jericho.json"),
             include_str!("../../../../data/culture/sites/nile_centres.json"),
