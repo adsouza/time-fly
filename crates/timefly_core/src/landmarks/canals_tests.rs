@@ -60,6 +60,23 @@ fn chicagos_engineered_main_stem_has_water_through_the_loop() {
 }
 
 #[test]
+fn hare_island_keeps_its_narrow_northern_strait() {
+    let (_, bytes) = shipped_parts();
+    let courses = Courses::parse(bytes).unwrap();
+    let marks = |year| water_marks(&for_region(&courses, &spec(59.951, 30.316, year)));
+    assert!(marks(1526).is_empty());
+    for year in [1776, 1929, 2026] {
+        assert!(
+            marks(year)
+                .iter()
+                .any(|mark| matches!(mark, Mark::Water { half, a, b }
+            if (*half - 25.0).abs() < 0.1 && a.distance(*b) > 50.0)),
+            "{year}"
+        );
+    }
+}
+
+#[test]
 fn the_thonburi_cut_separates_the_two_capital_banks() {
     let (_, bytes) = shipped_parts();
     let courses = Courses::parse(bytes).unwrap();

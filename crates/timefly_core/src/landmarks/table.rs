@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 /// 2026-12-09 (Central Park 17, Agra Fort 38, St Paul's Cathedral 44, the Red Fort 64) and the
 /// three on 2026-12-10 (Castel dell'Ovo 132, Prague Castle 133, the Brandenburg Gate 134).
 /// The six American archaeological sites in #440 occupy ranks 135–140, followed by Jericho’s tower.
-/// Peter and Paul Cathedral on the Neva occupies rank 142.
-pub const MAX_RANK: u32 = 142;
+/// Peter and Paul Cathedral and its surrounding fortress on the Neva occupy ranks 142–143.
+pub const MAX_RANK: u32 = 143;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
