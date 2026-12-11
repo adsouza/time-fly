@@ -185,10 +185,11 @@ pub(super) struct Lattice {
     bbox: [Option<[u32; 4]>; 6],
     /// Filling progress: the face being filled.
     fill_face: usize,
-    /// Whether reads add the fine relief boxes ([`crate::region::fine_relief`]) where the taps
-    /// are today's ground ([`KeyKind::Geographic`]): the inner field's lattice in eras drawn
-    /// from today's terrain.
-    relief: bool,
+    /// The fine relief boxes ([`crate::region::fine_relief`]) reads add where the taps are
+    /// today's ground ([`KeyKind::Geographic`]), by index: those within reach of the inner
+    /// field's lattice in eras drawn from today's terrain, none elsewhere (so a region far from
+    /// every canyon pays nothing per read).
+    relief: Vec<usize>,
 }
 
 impl Lattice {
@@ -204,21 +205,22 @@ impl Lattice {
             next_point: 0,
             bbox: [None; 6],
             fill_face: 0,
-            relief: false,
+            relief: Vec::new(),
         }
     }
 
-    /// This lattice with the fine relief boxes added to its reads (see the field).
-    pub(super) fn with_fine_relief(self, relief: bool) -> Lattice {
+    /// This lattice with the fine relief boxes `relief` (indices) added to its reads (see the
+    /// field).
+    pub(super) fn with_fine_relief(self, relief: Vec<usize>) -> Lattice {
         Lattice { relief, ..self }
     }
 
     /// The fine relief (m) at `dir` for taps whose today's-ground weight is `geographic`.
     fn relief_m(&self, dir: RenderDir, geographic: f64) -> f64 {
-        if !self.relief || geographic <= 0.0 {
+        if self.relief.is_empty() || geographic <= 0.0 {
             return 0.0;
         }
-        geographic * crate::region::fine_relief::shipped().residual_at(dir)
+        geographic * crate::region::fine_relief::shipped().residual_at_in(&self.relief, dir)
     }
 
     /// The distance between nodes at a face centre (m): `2R / n`.

@@ -107,6 +107,9 @@ use water::Water;
 /// Heights within this many metres of sea level count as shoreline, where the sea may stand
 /// (the texel's coarse cell has a corner below sea level, joined to the ocean).
 pub const SHORE_BAND_M: f64 = 15.0;
+/// How far (m) past the inner square's corners a fine relief box still joins the inner
+/// lattice's reads: its planned footprint reaches a few nodes past the square.
+const FINE_RELIEF_MARGIN_M: f64 = 50_000.0;
 /// Coast distance where the apron holds no coast at all.
 pub const COAST_UNKNOWN_KM: f32 = 1.0e6;
 /// Snow fades in over this many metres either side of the snowline.
@@ -393,8 +396,16 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let inner_lattice = if inner_n == apron_n {
             0
         } else {
-            // Fine relief boxes only where the ground is today's terrain (module docs there).
-            let relief = spec.snapshot.0 <= crate::region::fine_relief::FINE_RELIEF_MAX_YEARS;
+            // Fine relief boxes only where the ground is today's terrain (module docs there),
+            // and only those the inner lattice can reach: its square's corners and a margin.
+            let relief = if spec.snapshot.0 <= crate::region::fine_relief::FINE_RELIEF_MAX_YEARS {
+                crate::region::fine_relief::shipped().near(
+                    spec.center,
+                    inner_half * std::f64::consts::SQRT_2 + FINE_RELIEF_MARGIN_M,
+                )
+            } else {
+                Vec::new()
+            };
             lattices.push(
                 Lattice::new(inner_n, SourceLevel::Tiles, inner_half).with_fine_relief(relief),
             );
