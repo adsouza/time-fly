@@ -222,8 +222,8 @@ struct Probe<'a> {
 }
 
 impl Probe<'_> {
-    fn local(&self, x: f64, z: f64) -> Option<(f64, f64)> {
-        let (rx, rz) = self.region.dir_to_local(self.city.local_to_dir(x, z))?;
+    fn local(&self, dir: RenderDir) -> Option<(f64, f64)> {
+        let (rx, rz) = self.region.dir_to_local(dir)?;
         (rx.abs() < self.half_extent_m && rz.abs() < self.half_extent_m).then_some((rx, rz))
     }
 
@@ -232,7 +232,7 @@ impl Probe<'_> {
     }
 
     fn ground(&self, x: f64, z: f64) -> Ground {
-        let Some((rx, rz)) = self.local(x, z) else {
+        let Some((rx, rz)) = self.local(self.city.local_to_dir(x, z)) else {
             return Ground::Off;
         };
         if self.wet_at(rx, rz) {
@@ -258,8 +258,8 @@ pub(super) fn wet_at(grid: &RegionGrid, dir: RenderDir) -> Option<bool> {
         city: grid.spec.frame().basis(),
         half_extent_m: grid.apron.size_m / 2.0,
     };
-    let (rx, rz) = probe.region.dir_to_local(dir)?;
-    (rx.abs() < probe.half_extent_m && rz.abs() < probe.half_extent_m).then(|| probe.wet_at(rx, rz))
+    let (rx, rz) = probe.local(dir)?;
+    Some(probe.wet_at(rx, rz))
 }
 
 /// A smooth noise in `[-1, 1]` at city-frame `(x, z)`: bilinear between hashed lattice values.
@@ -525,10 +525,16 @@ fn modern_footprints(
                         return 0;
                     }
                     let (x, z) = cell_centre(c.cell_m, c.half, k as u32 % side, k as u32 / side);
-                    if !matches!(probe.ground(x, z), Ground::Dry { .. }) {
+                    // The survey supplies the built cells. Slope and bank costs are only
+                    // needed when growing a historical city.
+                    let dir = frame.local_to_dir(x, z);
+                    let Some((rx, rz)) = probe.local(dir) else {
+                        return 0;
+                    };
+                    if probe.wet_at(rx, rz) {
                         return 0;
                     }
-                    if super::skyline::claims_fabric(frame.local_to_dir(x, z), age, c.cell_m) {
+                    if super::skyline::claims_fabric(dir, age, c.cell_m) {
                         towers.push(k as u32);
                         return 0;
                     }
@@ -599,7 +605,7 @@ pub fn footprint_of(
             .map(|k| {
                 let (x, z) = cell_centre(cell_m, half, k % side, k / side);
                 probe
-                    .local(x, z)
+                    .local(frame.local_to_dir(x, z))
                     .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
             })
             .collect();
@@ -761,7 +767,7 @@ enum Ray {
 /// Whether [`ENCLOSED_RAYS`] of eight rays from a place meet built ground or water within
 /// `steps` steps (diagonal rays take steps/√2 of their √2-long steps), [`ENCLOSED_BUILT_RAYS`]
 /// of them built ground; `at(dc, dr, s)` says what the ray along `(dc, dr)` meets `s` steps out.
-fn rays_enclose(steps: i32, at: impl Fn(i32, i32, i32) -> Ray) -> bool {
+fn rays_enclose(steps: i32, mut at: impl FnMut(i32, i32, i32) -> Ray) -> bool {
     const RAYS: [(i32, i32); 8] = [
         (1, 0),
         (1, 1),
@@ -831,6 +837,9 @@ pub fn enclosed_farms(
         s(c1, r1) + s(c0, r0) - s(c0, r1) - s(c1, r0) > 0
     };
     let mut out = vec![false; (res * res) as usize];
+    // Rays from neighbouring texels cross repeatedly. Sample the drawn water only on
+    // the first visit to an unbuilt texel, and only where a ray actually reaches it.
+    let mut water = vec![None; out.len()];
     for r in 0..n {
         for c in 0..n {
             if covered[at(c, r)] >= ENCLOSED_BUILT_SHARE || !near_built(c, r) {
@@ -842,7 +851,7 @@ pub fn enclosed_farms(
                     Ray::Edge
                 } else if built(cc, rr) {
                     Ray::Built
-                } else if wet(cc as u32, rr as u32) {
+                } else if *water[at(cc, rr)].get_or_insert_with(|| wet(cc as u32, rr as u32)) {
                     Ray::Water
                 } else {
                     Ray::Open
@@ -1032,7 +1041,11 @@ mod tests {
         assert!(!at(90, 90), "far outside");
         assert!(!at(65, 50), "in the bay, open to the east");
         // Water closes the sky over the bay as the city does: a shore park is enclosed.
-        let wet = |c: u32, _r: u32| c >= 72;
+        let sampled = std::cell::RefCell::new(std::collections::HashSet::new());
+        let wet = |c: u32, r: u32| {
+            assert!(sampled.borrow_mut().insert((c, r)), "resampled {c}, {r}");
+            c >= 72
+        };
         let enclosed = enclosed_farms(res, texel_m, &covered, wet);
         assert!(
             enclosed[(50 * res + 65) as usize],
