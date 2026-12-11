@@ -188,6 +188,11 @@ pub(crate) mod harbours {
             self.south + (self.rows - 1) as f64 * self.cell
         }
 
+        /// `[west, south, east, north]` degrees: the outer cells' centres.
+        pub(crate) fn bbox(&self) -> [f64; 4] {
+            [self.west, self.south, self.east(), self.north()]
+        }
+
         /// Whether the box holds a point (longitude in [-180, 180)).
         pub(crate) fn holds(&self, lat: f64, lon: f64) -> bool {
             lat >= self.south && lat <= self.north() && lon >= self.west && lon <= self.east()

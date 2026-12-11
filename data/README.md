@@ -14,6 +14,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
+| Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 DEM; Bureau of Reclamation river levels; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA | Hand-run survey (see the section) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
@@ -531,6 +532,44 @@ The bake reads only the Parquet row groups whose bounding boxes meet each box (a
 box over HTTPS, kept in CACHE_DIR if given), then rasterises about 45 minutes more.
 The 6,908,914-byte output (94 tiles) had SHA-256
 `43ac8f2d4f907ed525eb2d909c21d7fc8e9124d57e606195c4c4b0147ceb62f8` (2026-12-11). The shore is today's at every stop, as Natural Earth's coastline is.
+
+## Lake shores
+
+The [lake shore database](hydrology/lake_shores.bin) and its table
+[`hydrology/lake_shores.json`](hydrology/lake_shores.json) are distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. The lake
+map draws Natural Earth's lakes on 3 arc-minute cells (about 5.5 km), and ETOPO smooths a low
+island under its lake, so the islands in a lake cannot show: the St Lawrence's Thousand Islands
+and Toronto's islands were open water in Lake Ontario. Each box holds the shore of
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright) round its lake, read from
+the [Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0): the water areas
+(lakes, rivers, canals, reservoirs and plain water, less OSM's island and islet areas) that join
+one of the box's seeds, where the
+[Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
+surface stands at most 3 m above the box's level (so the Rideau Canal above Kingston Mills, 13 m
+higher, is no part of Lake Ontario). Every other cell is land. Water narrower than 60 m and land
+narrower than 100 m are left out, as in [Island shores](#island-shores). The boxes are the
+Thousand Islands from Amherst Island to Chippewa Bay, and Toronto's waterfront from Humber Bay to
+Ashbridge's Bay, both at Lake Ontario's 74 m.
+
+Each box stores the signed distance to that shore (positive on land, in 8 m steps, clamped to
+±1,016 m) on a grid 4 arcseconds apart, zstd-compressed, in the harbour shores' layout under the
+magic `TFS1`. The game draws the lake's shore from it inside the box, as a reservoir's shore box
+draws its reservoir's, blended across the box's outer 1.5 km. A box's `pieces` date its shore in
+the [made land](#made-land) schema: Toronto's peninsula until the Eastern Gap (1858), the Port
+Lands (1929), Front Street's harbour fill (1925), the island airport over Hanlan's Lagoon (1939)
+and the Leslie Street Spit (1980), each with its source. They stay out of `made_land.json`,
+which dates the coast mask's sea, because the coast mask counts the lake as land. Run from the
+repository root, with the GLO-30 tiles under the boxes (`Copernicus_DSM_COG_10_N44_00_W077_00_DEM.tif`,
+`..._N44_00_W076_00_...`, `..._N43_00_W080_00_...` from `copernicus-dem-30m.s3.amazonaws.com`) in
+`DEM_DIR`:
+
+```sh
+uv run --script packaging/bake_lake_shores.py data/hydrology/lake_shores.json data/hydrology/lake_shores.bin DEM_DIR
+```
+
+The 65,150-byte output had SHA-256
+`25ae2a5f5a0fa3b0bd3ecc8d2175f6b319a26ceb08491d404feb739bc52ab5f1` (2026-12-11).
 
 ## Made land
 

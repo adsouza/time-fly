@@ -138,16 +138,22 @@ impl Piece {
 
 /// Parses `{ "comment", "pieces": [{ "id", "name", "made_ce", "source", "ring" }] }`.
 pub fn parse(json: &str) -> Result<Vec<Piece>, String> {
-    let mut t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
-    for p in &mut t.pieces {
+    let t: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    checked(t.pieces)
+}
+
+/// Pieces read from another table (a lake's shore box, [`super::lakemap`]), checked as
+/// [`parse`] checks them.
+pub fn checked(mut pieces: Vec<Piece>) -> Result<Vec<Piece>, String> {
+    for p in &mut pieces {
         p.check()?;
     }
-    let mut ids: Vec<&str> = t.pieces.iter().map(|p| p.id.as_str()).collect();
+    let mut ids: Vec<&str> = pieces.iter().map(|p| p.id.as_str()).collect();
     ids.sort_unstable();
     if let Some(w) = ids.windows(2).find(|w| w[0] == w[1]) {
         return Err(format!("{}: listed twice", w[0]));
     }
-    Ok(t.pieces)
+    Ok(pieces)
 }
 
 /// The shipped made land, parsed once. Its tests guarantee it parses.

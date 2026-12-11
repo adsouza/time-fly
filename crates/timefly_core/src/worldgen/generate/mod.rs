@@ -1695,16 +1695,17 @@ impl<F: CoarseField> Sampler<'_, F> {
                 }
             }
             // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
-            // High Dam's neck): its water where the survey holds it, even past the lake's reach.
+            // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
+            // Toronto's): its water where the survey holds it, even past the lake's reach.
             // It wins over a lower lake's tap there (a pool in the old river's valley).
             if hydro.data_lakes
-                && let Some(tap) = water::reservoir_water(hydro, dir, level)
+                && let Some(tap) = water::reservoir_water(hydro, dir, level, year_ce)
                 && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
             {
                 carved.lake = Some(tap);
             }
             if let Some(tap) = carved.lake.filter(|_| hydro.data_lakes) {
-                h1 = water::reservoir_shore_m(dir, h0, h1, &tap);
+                h1 = water::reservoir_shore_m(dir, h0, h1, &tap, year_ce);
             }
             ground = h1;
             let (h, hit) = match &self.rivers[kind.index()] {
