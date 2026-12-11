@@ -37,6 +37,8 @@ For each case, compare a stop before the change, a stop during the occupation an
 - [ ] Use Cairo/Memphis, Tehran/Rayy, Delhi’s successive centres, Mexico City/Tenochtitlan/Tenayuca and Keihanshin as checks on relocation and coexistence. In the Americas and Australia include precolonial and Indigenous occupation in the search even where a modern city was founded recently. A correctly placed small site counts as historical coverage in its own right.
 - [ ] Record each reviewed interval as supported, corrected or evidence-limited, with a citation, location uncertainty and a reason. Where attested extent exists, use it. Where only presence is known, show a suitably scaled site and identify the estimate. Review time-sensitive water, shorelines, port traffic and captions together with the settlement.
 
+The [historical review](../../testing/metros/history.md) records the dated comparison and location uncertainties for all 106 centres. Entries marked for correction refer to the post-pilot baseline.
+
 ## 4. Make modern approaches recognizable
 
 **Pilot Chicago and Shenzhen before expanding the bake.** Chicago tests a concentrated downtown, the lakefront and the river. Shenzhen tests multiple centres, large blocks and rapid changes between 1991 and Present. Use Manhattan, downtown San Francisco and the Eixample as controls.
