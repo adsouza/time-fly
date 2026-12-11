@@ -29,6 +29,8 @@ pub const GRID_PAD_TEXELS: f64 = 2.0;
 pub const SHOULDER_GRADE: f64 = 1.0 / 12.0;
 /// The lattice (m) [`wet_within`] reads the water on: a sixth of the radius, within these.
 const WET_LATTICE_M: [f64; 2] = [10.0, 40.0];
+/// Standing water this far (m) above sea level (0) is a lake's, not the sea's ([`inland_wet`]).
+const SEA_LEVEL_SLACK_M: f32 = 0.5;
 /// The widest (m) a shoulder grows to meet the land at [`SHOULDER_GRADE`].
 pub const MAX_SHOULDER_M: f64 = 160.0;
 
@@ -80,8 +82,11 @@ pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
 
 /// The surveyed hills' knobs ([`crate::landmarks::hills`]) in the region frame: in regions drawn
 /// from today's terrain ([`crate::landmarks::hills::HILLS_MAX_YEARS`]), for each hill not under
-/// an ice cap, each knob kept off the water as a landmark's relief is ([`dry_radius`]). Knobs
-/// off the inner field are left out.
+/// an ice cap, each knob kept off rivers and lakes as a landmark's relief is ([`dry_radius`]).
+/// The sea does not drop a knob ([`inland_wet`]): the fit keeps each hill's knobs off the
+/// surveyed sea already, and the one-minute coast drowns the shore of a hill on a narrow
+/// headland (Sugarloaf and Urca, whose summit knobs went: 2026-12-11 renders). Knobs off the
+/// inner field are left out.
 pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
     use crate::landmarks::hills::{self, HILLS_MAX_YEARS};
     use crate::landmarks::table::RELIEF_REACH_M;
@@ -115,9 +120,10 @@ pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
             continue;
         }
         let east = north.perp();
+        let inland = |f: &Field, p: DVec2| inland_wet(f, p, wet);
         out.extend(h.knobs_m.iter().filter_map(|&[e, n, top, radius]| {
             let at = centre + east * e + north * n;
-            let radius = dry_radius(f, at, radius, wet)?;
+            let radius = dry_radius(f, at, radius, &inland)?;
             Some(Crater::knob(
                 [at.x as f32, at.y as f32],
                 radius as f32,
@@ -126,6 +132,28 @@ pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
         }));
     }
     out
+}
+
+/// Whether `wet` holds at region-local `p` and the water is not the open sea: a river runs in a
+/// texel round `p`'s nearest (its ribbon reaches over the dry texels beside it), or one of them
+/// holds standing water above sea level ([`SEA_LEVEL_SLACK_M`]), a lake.
+fn inland_wet(f: &Field, p: DVec2, wet: Wet) -> bool {
+    if !wet(f, p) {
+        return false;
+    }
+    let Some(i) = texel(f, p) else {
+        return true;
+    };
+    let n = f.res() as usize;
+    let (r, c) = (i / n, i % n);
+    (r.saturating_sub(1)..=(r + 1).min(n - 1)).any(|r| {
+        (c.saturating_sub(1)..=(c + 1).min(n - 1)).any(|c| {
+            let j = r * n + c;
+            f.is_river(j)
+                || (f.water_level_m()[j] > SEA_LEVEL_SLACK_M
+                    && f.water_level_m()[j] > f.elevation_m()[j])
+        })
+    })
 }
 
 /// The widest radius (m), up to `radius`, at which a knob at `p` keeps its inner half off the

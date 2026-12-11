@@ -38,7 +38,7 @@ is retained. Continental routing stays unchanged.
 
 ## Full catalog
 
-The 51 original systems form the migration fixture. The 48 additions complete the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
+The 51 original systems form the migration fixture. The 47 additions complete the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md), but for Arthur’s Seat: its schematic cone, stamped on the 293 m grid, drew as faceted shelves, and the surveyed hill ([`../landmarks/hills.json`](../landmarks/hills.json)) now draws it from Copernicus GLO-30 (2026-12-11).
 Coordinates, summit references and event years were checked against the
 [Smithsonian GVP web services](https://volcano.si.edu/database/webservices.cfm)
 using the Holocene and Pleistocene volcano layers and the Holocene eruption
@@ -65,7 +65,7 @@ runtime network dependency on these services.
 - Small summit profiles use the shared flight and shader model. Wide basins,
   shields, domes, rifts and the St. Helens breach use the sampled grid. On
   Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant
-  where footprints overlap. The [flight list](../../docs/testing/volcanoes/playtest.md) covers 99 groups.
+  where footprints overlap. The [flight list](../../docs/testing/volcanoes/playtest.md) covers 98 groups.
 
 ## Composite relief
 

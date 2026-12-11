@@ -662,3 +662,23 @@ fn mount_royal_rises_to_its_summit_in_todays_terrain_only() {
     let (f, spec) = flat_round_mount_royal(20_000.0, BiomeClass::IceCap);
     assert!(crate::works::hill_knobs(&f, &spec, &nowhere_wet).is_empty());
 }
+
+#[test]
+fn a_hill_keeps_its_knobs_by_the_sea_and_drops_them_in_a_lake() {
+    use crate::region::biome::BiomeClass;
+    let royal = crate::landmarks::hills::shipped()
+        .hills
+        .iter()
+        .find(|h| h.id == "mount-royal")
+        .unwrap()
+        .knobs_m
+        .len();
+    // The coarse coast drowns the hill's ground: the sea (level 0) drops no knob.
+    let (mut f, spec) = flat_round_mount_royal(0.0, BiomeClass::TemperateBroadleaf);
+    f.elevation_m_mut().fill(-5.0);
+    assert_eq!(crate::works::hill_knobs(&f, &spec, &texel_wet).len(), royal);
+    // A lake over the same ground (level 30 m, over ground at 20 m) drops every knob.
+    f.elevation_m_mut().fill(20.0);
+    f.water_level_m_mut().fill(30.0);
+    assert!(crate::works::hill_knobs(&f, &spec, &texel_wet).is_empty());
+}

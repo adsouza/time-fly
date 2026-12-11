@@ -25,7 +25,9 @@
 //!   cover as built and as cleared, and loses that share of its cropland and pasture, so fields
 //!   no longer show between the houses. At the present-day stops the ground a city encloses
 //!   (its parks and open ground, which GHSL leaves unbuilt) keeps no farmland
-//!   ([`enclosed_farms`]), and no lattice village lays its fields there ([`encloses`]).
+//!   ([`enclosed_farms`]) and only the built share and clearing its cells give it, so HYDE's
+//!   metro-wide built share doesn't roof it over, and no lattice village lays its fields there
+//!   ([`encloses`]).
 //!
 //! Like a layout, a footprint is a function of the city, the age and the drawn ground, so
 //! overlapping regions agree to their ground's interpolation.
@@ -887,16 +889,37 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     for fp in footprints {
         let side = fp.side();
         let towers = fp.towers.iter().map(|&k| (k % side, k / side, 0));
+        // Half a cell's side, in texels.
+        let h = 0.5 * fp.cell_m / texel_m;
         for (i, j, _) in fp.built().chain(towers) {
             let (x, z) = fp.cell_centre(i, j);
             let Some((rx, rz)) = region.dir_to_local(fp.frame.local_to_dir(x, z)) else {
                 continue;
             };
-            let col = ((rx / size_m + 0.5) * last).round();
-            let row = ((rz / size_m + 0.5) * last).round();
-            if (0.0..=last).contains(&col) && (0.0..=last).contains(&row) {
-                covered[(row as u32 * res + col as u32) as usize] +=
-                    fp.cell_m * fp.cell_m / (texel_m * texel_m);
+            // Each texel takes the share of its square the cell's square covers: rounded to
+            // the nearest texel, 300 m cells on 293 m texels skipped a row or column every
+            // ~40, seams of HYDE's built share through a present-day city.
+            let col = (rx / size_m + 0.5) * last;
+            let row = (rz / size_m + 0.5) * last;
+            let overlap = |centre: f64, k: f64| {
+                ((centre + h).min(k + 0.5) - (centre - h).max(k - 0.5)).max(0.0)
+            };
+            let span = |centre: f64| {
+                let lo = (centre - h - 0.5).ceil().max(0.0);
+                let hi = (centre + h + 0.5).floor().min(last);
+                (lo as i64)..=(hi as i64)
+            };
+            for r in span(row) {
+                let wr = overlap(row, r as f64);
+                if wr <= 0.0 {
+                    continue;
+                }
+                for c in span(col) {
+                    let w = wr * overlap(col, c as f64);
+                    if w > 0.0 {
+                        covered[(r as u32 * res + c as u32) as usize] += w;
+                    }
+                }
             }
         }
     }
@@ -915,8 +938,14 @@ pub fn paint_landuse(grid: &mut RegionGrid, footprints: &[CityFootprint]) {
     let field = &mut grid.inner;
     for (k, (texel, &n)) in field.landuse_mut().iter_mut().zip(&covered).enumerate() {
         if enclosed.get(k).copied().unwrap_or(false) {
+            // GHSL's ground, not HYDE's: its 15′ built share is a whole metro's mean (0.47 over
+            // Montreal at Present), so a park drew as roofs and grew no trees (Mount Royal).
+            let share = encode_landuse_share(Some(n.min(1.0) as f32));
             texel[LANDUSE_CROPLAND] = encode_landuse_share(Some(0.0));
             texel[LANDUSE_PASTURE] = encode_landuse_share(Some(0.0));
+            texel[LANDUSE_BUILT] = share;
+            texel[LANDUSE_CLEARING] = share;
+            continue;
         }
         if n <= 0.0 {
             continue;
@@ -1039,6 +1068,94 @@ mod tests {
         let then = grid(1929);
         let fps = footprints(&then, super::super::recorded::shipped_cities());
         assert!(!encloses(&then, &fps, park), "Central Park in 1929");
+    }
+
+    /// HYDE's 15′ built share is a metro's mean, enough to roof a park over; at the present
+    /// stop Central Park keeps only what GHSL builds there, and in 1929 HYDE's shares stand.
+    /// Midtown's cells cover all its texels: no seams where 300 m cells fall on 293 m texels.
+    #[test]
+    fn a_present_day_park_keeps_ghsl_ground_not_hydes_metro_built_share() {
+        use crate::geo::latlon_to_geo;
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
+        let hyde = [
+            encode_landuse_share(Some(0.25)),
+            encode_landuse_share(Some(0.0)),
+            encode_landuse_share(Some(0.47)),
+            encode_landuse_share(Some(0.72)),
+        ];
+        let grid = |year: i32| {
+            let spec = RegionSpec {
+                inner_res: 1025,
+                apron_res: 65,
+                ..RegionSpec::new(
+                    geo_to_render(latlon_to_geo(40.78, -73.97)),
+                    YearsBp::of_year(year),
+                    1,
+                )
+            };
+            let field = |res: u32, size: f64| {
+                let n = (res * res) as usize;
+                let mut f = Field::dry(res, size, vec![100.0; n], vec![[0; 4]; n]);
+                f.landuse_mut().fill(hyde);
+                f
+            };
+            RegionGrid {
+                spec,
+                inner: field(1025, REGION_SIZE_M),
+                apron: field(65, APRON_SIZE_M),
+                boulders: vec![],
+            }
+        };
+        let texel = |g: &RegionGrid, lat: f64, lon: f64| {
+            let (x, z) = g
+                .spec
+                .frame()
+                .basis()
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            let last = f64::from(g.inner.res() - 1);
+            let col = ((x / g.inner.size_m + 0.5) * last).round() as u32;
+            let row = ((z / g.inner.size_m + 0.5) * last).round() as u32;
+            (col, row)
+        };
+        let share = |g: &RegionGrid, (c, r): (u32, u32), ch: usize| {
+            decode_landuse_share(g.inner.landuse()[(r * g.inner.res() + c) as usize][ch])
+                .unwrap_or_else(|| panic!("unknown {ch} at {c},{r}"))
+        };
+        let mut now = grid(2026);
+        let fps = footprints(&now, super::super::recorded::shipped_cities());
+        paint_landuse(&mut now, &fps);
+        let park = texel(&now, 40.7812, -73.9665);
+        assert!(
+            share(&now, park, LANDUSE_BUILT) < 0.05,
+            "Central Park's roofs"
+        );
+        assert!(
+            share(&now, park, LANDUSE_CLEARING) < 0.05,
+            "Central Park's trees"
+        );
+        assert_eq!(share(&now, park, LANDUSE_CROPLAND), 0.0);
+        let (c0, r0) = texel(&now, 40.752, -73.985);
+        let mut thin = Vec::new();
+        for dr in -3..=3i32 {
+            for dc in -3..=3i32 {
+                let t = ((c0 as i32 + dc) as u32, (r0 as i32 + dr) as u32);
+                let b = share(&now, t, LANDUSE_BUILT);
+                if b < 0.9 {
+                    thin.push((dc, dr, b));
+                }
+            }
+        }
+        assert!(
+            thin.len() <= 3 && thin.iter().all(|t| t.2 >= 0.6),
+            "Midtown's thinly built texels: {thin:?}"
+        );
+        let mut then = grid(1929);
+        let fps = footprints(&then, super::super::recorded::shipped_cities());
+        paint_landuse(&mut then, &fps);
+        let park = texel(&then, 40.7812, -73.9665);
+        assert!(share(&then, park, LANDUSE_BUILT) >= 0.46, "HYDE's in 1929");
     }
 
     #[test]

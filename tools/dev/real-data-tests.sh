@@ -63,6 +63,7 @@ MANUAL=(
   "timefly_core real_bake_region panama_divide_dump"
   "timefly_core real_bake_region shot_rivers_dump"
   "timefly_core real_bake_region past_lakes_on_the_real_overview"
+  "timefly_core real_bake_region hill_base_dump"
   "timefly region_loading real_region_timing"
   "timefly region_loading aegean_time_boxed_slices"
   "timefly region_loading real_continental_pass_timing"

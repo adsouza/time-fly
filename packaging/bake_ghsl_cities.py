@@ -26,7 +26,10 @@ reduces it to the footprint grid the game lays (`timefly_core::settlement::footp
 
     uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json EPOCH OUT [CACHE_DIR]
 
-EPOCH is 1990 or 2020. Tiles (10 degrees square, 30 to 90 MB) are fetched one at a time from
+EPOCH is 1990 or 2020. With GHSL_ONLY (names, comma-separated), only those cities and the
+cities beside them (whose ground they share, step 2) are baked again; every other city keeps
+its record from the OUT already there (a moved point, `points.json`, without fetching the
+world's tiles). Tiles (10 degrees square, 30 to 90 MB) are fetched one at a time from
 jeodpp.jrc.ec.europa.eu into CACHE_DIR (default a temporary directory) and removed once read.
 
 Layout of the output (little-endian): b"TFG1", u16 epoch, u32 city count, u32 byte length, then
@@ -228,6 +231,28 @@ def finish(city, others):
 
 
 @traced
+def read_records(path, epoch):
+    """The records of an OUT already baked, by (name, lat, lon): (cell_m, half, cells)."""
+    raw = open(path, "rb").read()
+    assert raw[:4] == b"TFG1", path
+    got_epoch, count, length = struct.unpack("<HII", raw[4:14])
+    assert got_epoch == epoch, f"{path} holds epoch {got_epoch}"
+    body = zstandard.ZstdDecompressor().decompress(raw[14 : 14 + length], max_output_size=1 << 31)
+    out, o = {}, 0
+    for _ in range(count):
+        n = body[o]
+        name = body[o + 1 : o + 1 + n].decode("utf-8")
+        o += 1 + n
+        lat, lon, cell_m, half = struct.unpack("<ddHH", body[o : o + 20])
+        o += 20
+        side = 2 * half
+        cells = np.frombuffer(body[o : o + side * side], np.uint8).reshape(side, side)
+        o += side * side
+        out[name, lat, lon] = (cell_m, half, cells)
+    return out
+
+
+@traced
 def recorded(c):
     years = [y for y, p in c["pop"] if p > 0]
     return bool(years) and max(years) >= RECORDED_FROM
@@ -248,12 +273,6 @@ def main(cities_path, epoch, out_path, cache=None):
             cities += [City(a, anchor=True) for a in json.load(f)["anchors"]]
     cache = cache or tempfile.mkdtemp(prefix="ghsl-")
     os.makedirs(cache, exist_ok=True)
-    by_tile = {}
-    for c in cities:
-        for t in c.tiles:
-            by_tile.setdefault(t, []).append(c)
-    left = {id(c): len(c.tiles) for c in cities}
-    done = {}
     neighbours = {
         id(c): [
             o
@@ -264,6 +283,21 @@ def main(cities_path, epoch, out_path, cache=None):
         ]
         for c in cities
     }
+    kept = {}
+    baked = cities
+    only = os.environ.get("GHSL_ONLY")
+    if only:
+        names = set(only.split(","))
+        moved = [c for c in cities if c.name in names]
+        baked = [c for c in cities if c in moved or any(o in moved for o in neighbours[id(c)])]
+        kept = read_records(out_path, epoch)
+        print(f"baking {len(baked)} cities again: {', '.join(c.name for c in baked)}", flush=True)
+    by_tile = {}
+    for c in baked:
+        for t in c.tiles:
+            by_tile.setdefault(t, []).append(c)
+    left = {id(c): len(c.tiles) for c in baked}
+    done = {}
     for n, (t, members) in enumerate(sorted(by_tile.items())):
         path = os.path.join(cache, f"E{epoch}_R{t[0]}_C{t[1]}.zip")
         for attempt in range(5):
@@ -294,6 +328,8 @@ def main(cities_path, epoch, out_path, cache=None):
     count = 0
     for c in cities:
         got = done.get((c.name, c.lat, c.lon))
+        if got is None and c not in baked:
+            got = kept.get((c.name, c.lat, c.lon))
         if got is None:
             continue
         cell_m, half, cells = got
