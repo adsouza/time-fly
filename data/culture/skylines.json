@@ -187,9 +187,9 @@
         { "name": "Poblenou superblock: Ciutat de Granada × Almogàvers", "square_m": [1060.0, 2487.0], "from_year": 2016 },
         { "name": "Poblenou superblock: Roc Boronat × Sancho d'Àvila", "square_m": [930.0, 2620.5], "from_year": 2016 },
         { "name": "Poblenou superblock: Roc Boronat × Almogàvers", "square_m": [1060.0, 2620.5], "from_year": 2016 },
-        { "name": "Sant Antoni superblock: Carrer del Comte Borrell, Floridablanca to Manso", "street_m": -1257.0, "u_m": [661.5, 930.0], "from_year": 2018 },
-        { "name": "Sant Antoni superblock: Carrer de Tamarit, Viladomat to Comte d'Urgell", "avenue_m": 794.5, "v_m": [-1391.0, -1124.0], "from_year": 2018 },
-        { "name": "Sant Antoni superblock: Comte Borrell × Tamarit", "square_m": [794.5, -1257.0], "from_year": 2018 },
+        { "name": "Sant Antoni superblock: Carrer del Comte Borrell, Floridablanca to Manso", "street_m": -1257.0, "u_m": [661.5, 930.0], "from_year": 2019 },
+        { "name": "Sant Antoni superblock: Carrer de Tamarit, Viladomat to Comte d'Urgell", "avenue_m": 794.5, "v_m": [-1391.0, -1124.0], "from_year": 2019 },
+        { "name": "Sant Antoni superblock: Comte Borrell × Tamarit", "square_m": [794.5, -1257.0], "from_year": 2019 },
         { "name": "Sant Antoni superblock: Carrer del Comte Borrell, Gran Via to Floridablanca", "street_m": -1257.0, "u_m": [378.5, 661.5], "from_year": 2019 },
         { "name": "Sant Antoni superblock: Carrer de Tamarit, Calàbria to Viladomat", "avenue_m": 794.5, "v_m": [-1524.0, -1391.0], "from_year": 2019 },
         { "name": "Sant Antoni superblock: Carrer de Tamarit, Comte d'Urgell to Villarroel", "avenue_m": 794.5, "v_m": [-1124.0, -988.5], "from_year": 2019 },
@@ -209,6 +209,156 @@
       "district_m": [800.0, 800.0],
       "district_origin_m": [0.0, 0.0],
       "sources": ["https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan (Ildefons Cerdà's plan of 1859, approved 1860: 113.3 m blocks with chamfered corners, 20 m streets, wider avenues, the Diagonal, Meridiana and Paral·lel across the grid; the 1891 ordinance's 20 m cornices)", "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-11 for the grid's bearings, its lines and the old roads' courses", "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, from Spain's cadastre): the gaps between the buildings' fronts (the lines' widths), the chamfers, the ring's depth and the heights (floors at 3.6 m)", "Overture Maps divisions theme, release 2026-11-18.0: l'Eixample district (the 1929 era)"]
+    }
+  ],
+  "surveys": [
+    {
+      "id": "chicago-loop",
+      "origin": [
+        41.883,
+        -87.631
+      ],
+      "bbox": [
+        -87.643,
+        41.874,
+        -87.619,
+        41.892
+      ],
+      "areas": {
+        "Loop and River North": [
+          -87.643,
+          41.874,
+          -87.619,
+          41.892
+        ]
+      },
+      "municipal": true,
+      "towers": [
+        {
+          "name": "Willis Tower",
+          "id": "92ff52ee-71d4-40e1-98b2-2d2287e4ad23",
+          "height_m": 442,
+          "from_year": 1974,
+          "half_m": [
+            32,
+            32
+          ]
+        },
+        {
+          "name": "Chicago Temple",
+          "id": "0639f062-e534-4b2d-a5a4-ccd0bc95ff6d",
+          "height_m": 173,
+          "from_year": 1924,
+          "half_m": [
+            22,
+            16
+          ]
+        },
+        {
+          "name": "Chase Tower",
+          "id": "bde91c4c-1a04-46b2-8c5d-82f370c9ee7a",
+          "height_m": 260,
+          "from_year": 1969
+        },
+        {
+          "name": "Trump International Hotel and Tower",
+          "id": "5c1ea6b7-a02a-451a-9516-08c3903d529a",
+          "height_m": 423,
+          "from_year": 2009,
+          "half_m": [
+            36,
+            22
+          ]
+        },
+        {
+          "name": "Aon Center",
+          "id": "aef295ec-4ca7-4a15-9e0a-1b3a980d34f1",
+          "height_m": 346,
+          "from_year": 1973
+        }
+      ],
+      "retired": [
+        {
+          "name": "Morrison Hotel tower",
+          "latlon": [
+            41.8816,
+            -87.6307
+          ],
+          "half_m": [
+            22,
+            18
+          ],
+          "yaw_deg": 1,
+          "height_m": 160,
+          "from_year": 1925,
+          "until_year": 1965
+        }
+      ]
+    },
+    {
+      "id": "shenzhen",
+      "origin": [
+        22.54,
+        114.085
+      ],
+      "bbox": [
+        114.044,
+        22.529,
+        114.126,
+        22.552
+      ],
+      "areas": {
+        "Futian": [
+          114.044,
+          22.529,
+          114.06,
+          22.552
+        ],
+        "Between centres": [
+          114.06,
+          22.533,
+          114.099,
+          22.545
+        ],
+        "Luohu": [
+          114.099,
+          22.529,
+          114.126,
+          22.552
+        ]
+      },
+      "towers": [
+        {
+          "name": "Ping An Finance Center",
+          "id": "825c9559-0144-4342-a025-a1e4b93d49a0",
+          "height_m": 599,
+          "from_year": 2017
+        },
+        {
+          "name": "Ping An Finance Center South",
+          "id": "f915213b-135b-4fdb-865e-4c4361180d3e",
+          "height_m": 286,
+          "from_year": 2019
+        },
+        {
+          "name": "KK100",
+          "id": "445951e2-739e-4df2-aeaa-2e84f62ef871",
+          "height_m": 442,
+          "from_year": 2011
+        },
+        {
+          "name": "Shun Hing Square",
+          "id": "72599a1d-78e2-4528-8b05-04aa6864b69a",
+          "height_m": 384,
+          "from_year": 1996
+        },
+        {
+          "name": "International Trade Centre",
+          "id": "f63849a3-9e0f-4ade-9f56-d631fbe133b2",
+          "height_m": 160,
+          "from_year": 1985
+        }
+      ]
     }
   ]
 }
