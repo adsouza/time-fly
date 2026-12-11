@@ -9,7 +9,8 @@
 //!   between those the record is silent.
 //! - **Before the first record** the city grows in: over [`LEAD_YEARS`] back from it the
 //!   population falls on a log scale to [`LEAD_FLOOR_PEOPLE`], and before that the record is
-//!   silent. A town first listed in 1900 (Chandler lists only the larger towns of each year, and
+//!   silent. A sourced growth phase uses its own span from the documented start to the first
+//!   observation. A town first listed in 1900 (Chandler lists only the larger towns of each year, and
 //!   Bournemouth was founded in 1810) is no city in 1776. **After the last record** the last figure
 //!   holds for [`HOLD_YEARS`], except that a city recorded from [`LIVING_FROM_YEAR`] on holds to
 //!   the present (the tables stop at 1975 and 2000; the modern stops take their outlines from
@@ -58,6 +59,8 @@ pub struct RecordedCity {
     pub occupation: Option<Occupation>,
     /// Its populations as `(astronomical year, people)`, in year order, each year once.
     pub pop: Vec<(f64, f64)>,
+    /// Modeled growth before the first observation, normally [`LEAD_YEARS`].
+    lead_years: f64,
     /// Known span of the recorded settlement at this location, in calendar years.
     pub years: std::ops::Range<f64>,
 }
@@ -72,7 +75,7 @@ impl RecordedCity {
         let pop = &self.pop;
         let (first, last) = (pop.first()?, pop.last()?);
         if year < first.0 {
-            let t = (first.0 - year) / LEAD_YEARS;
+            let t = (first.0 - year) / self.lead_years;
             if t > 1.0 {
                 return None;
             }
@@ -141,6 +144,15 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
         if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
             return Err(refuse("coordinates out of range"));
         }
+        // Modern GHSL grids keep their baked frames. Historical districts can instead grow
+        // around the old town centre when the source point describes the later metropolis.
+        let [lat, lon] = match c.get("historical_at") {
+            Some(point) => serde_json::from_value::<[f64; 2]>(point.clone())
+                .ok()
+                .filter(|[lat, lon]| (-90.0..=90.0).contains(lat) && (-180.0..=180.0).contains(lon))
+                .ok_or_else(|| refuse("historical coordinates"))?,
+            None => [lat, lon],
+        };
         let certainty = c["certainty"].as_u64().unwrap_or(1).clamp(1, 3) as u8;
         let mut pop: Vec<(f64, f64)> = Vec::new();
         for p in c["pop"].as_array().ok_or_else(|| refuse("pop"))? {
@@ -184,7 +196,15 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
         if !pop.iter().all(|(year, _)| years.contains(year)) {
             return Err(refuse("observation outside the settlement span"));
         }
+        let lead_years = match c.get("grow_from_start").map(|v| v.as_bool()) {
+            Some(Some(true)) if years.start.is_finite() && years.start < pop[0].0 => {
+                pop[0].0 - years.start
+            }
+            None | Some(Some(false)) => LEAD_YEARS,
+            _ => return Err(refuse("growth must start before the first observation")),
+        };
         out.push(RecordedCity {
+            lead_years,
             years,
             occupation,
             centre: latlon_to_geo(lat, lon),
@@ -238,6 +258,7 @@ mod tests {
 
     fn city(pop: &[(f64, f64)]) -> RecordedCity {
         RecordedCity {
+            lead_years: LEAD_YEARS,
             name: "Test".into(),
             years: f64::NEG_INFINITY..f64::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),
@@ -350,6 +371,29 @@ mod tests {
         );
         assert_eq!(near.first().map(|(c, _)| c.name.as_str()), Some("London"));
         assert!(near.iter().all(|(c, _)| c.name != "Paris"));
+    }
+
+    #[test]
+    fn planned_capitals_grow_from_construction_to_the_first_supported_estimate() {
+        for (name, lon, start, first, population) in [
+            ("Brasilia", -47.93, 1956.0, 1975.0, 763_000.0),
+            ("Hyderabad", 78.47, 1591.0, 1600.0, 80_000.0),
+        ] {
+            let city = shipped_cities()
+                .iter()
+                .find(|c| c.name == name && (c.lon_deg - lon).abs() < 0.01)
+                .unwrap();
+            assert_eq!(city.people_in(start - 1.0), None);
+            assert!((city.people_in(start).unwrap() - LEAD_FLOOR_PEOPLE).abs() < 1e-6);
+            let halfway = city.people_in((start + first) / 2.0).unwrap();
+            assert!((halfway - (LEAD_FLOOR_PEOPLE * population).sqrt()).abs() < 1e-6);
+            assert_eq!(city.people_in(first), Some(population));
+        }
+        let sindh = shipped_cities()
+            .iter()
+            .find(|c| c.name == "Hyderabad" && c.lon_deg < 70.0)
+            .unwrap();
+        assert_eq!(sindh.pop, [(2000.0, 1_167_000.0)]);
     }
 
     #[test]

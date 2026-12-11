@@ -933,9 +933,16 @@ its own Yekaterinburg row. They were found by checking every city of 20,000 or m
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,775 records contain 10,310 population figures. The game draws districts
+exclusive end year. The 1,776 records contain 10,308 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
-London's documented occupations also draw at smaller sizes, including the declining Roman city.
+Documented occupations can also draw at smaller sizes, including declining Roman London and
+the Qutb Shahi capital at Golconda.
+
+[`histories.json`](culture/cities/histories.json) gives the evidence for each dated correction.
+With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
+and the model grows to its first population observation over that interval. Other records
+retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
+the old town. Both modern GHSL epochs use their original baked frames.
 
 [Ancient town estimates](culture/cities/ancient_towns.json) add 14 Roman British towns and
 15 towns in Roman North Africa. Their estimates use Hanson's site areas and the Hanson–Ortman
