@@ -1,0 +1,5 @@
+{"version": 1, "sites": [
+  {"name": "Edo Castle", "lat": 35.6852, "lon": 139.7528, "area_ha": 1, "years_ce": [[1457, 1590]], "source": "japan-environment-edo", "extent": "Estimated early castle precinct before Tokugawa expansion"},
+  {"name": "Thonburi", "lat": 13.7425, "lon": 100.4896, "area_ha": 2, "years_ce": [[1767, 1782]], "source": "unesco-thonburi", "extent": "Estimated palace and garrison core on the west bank"},
+  {"name": "Thăng Long", "lat": 21.03752, "lon": 105.83862, "area_ha": 3, "years_ce": [[1010, 1250]], "source": "unesco-thang-long", "extent": "Estimated eleventh-century core inside the larger surviving citadel property"}
+]}
