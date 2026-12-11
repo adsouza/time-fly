@@ -115,8 +115,6 @@ pub enum Surface {
     Macadam = 4,
     /// Lime plaster: the Mesoamerican plaza and causeway.
     Plaster = 5,
-    /// Canal water between a lagoon city's blocks ([`Style::Lagoon`]).
-    Canal = 6,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
@@ -143,8 +141,9 @@ pub fn surfaces(style: Style, year: f64) -> (Surface, Surface) {
         Style::Colonial => european(1800.0),
         Style::Castrum => (Stone, Stone),
         Style::Plaza => (Plaster, Earth),
-        // Stone quays and squares, canals between the blocks.
-        Style::Lagoon => (Stone, Canal),
+        // Stone quays, squares and calli. The canals between the blocks are the city's own rii,
+        // painted at their true width from their survey (`landmarks::canals::water_marks`).
+        Style::Lagoon => (Stone, Stone),
         Style::Wards if year >= 1900.0 => (Macadam, Earth),
         // The default grid is no one culture's: earth until the paved modern road.
         Style::Grid if year >= MACADAM_FROM_CE => (Macadam, Earth),
@@ -267,7 +266,8 @@ pub fn grain(style: Style) -> Grain {
             ..base
         },
         // Venice: small blocks of houses wall to wall, three or four storeys, each block turned
-        // its own way (the islands of the parishes), canals for lanes between them.
+        // its own way (the islands of the parishes), narrow stone calli between them; the rii are
+        // the surveyed canals, painted.
         Style::Lagoon => Grain {
             block_m: [60.0, 45.0],
             street_m: 8.0,

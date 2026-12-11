@@ -244,7 +244,7 @@ fn streets_are_laid_by_style_and_year() {
     assert_eq!(surfaces(Style::Plaza, 1500.0), (Plaster, Earth));
     assert_eq!(surfaces(Style::Colonial, 1700.0), (Earth, Earth));
     assert_eq!(surfaces(Style::Grid, 1776.0), (Earth, Earth));
-    assert_eq!(surfaces(Style::Lagoon, 1526.0), (Stone, Canal));
+    assert_eq!(surfaces(Style::Lagoon, 1526.0), (Stone, Stone));
     let code = Surface::code(Setts, Cobbles, 11.0);
     assert_eq!((code & 15, code >> 4 & 15, code >> 8), (2, 1, 11));
 }

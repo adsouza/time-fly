@@ -427,6 +427,55 @@ mod tests {
         assert_eq!(dry, 0.0);
     }
 
+    /// Venice's rii and Grand Canal, painted from a region centred on the Rialto: water under
+    /// the bridge and on the Rio Novo at Present; the Rio Novo not yet dug in 1929, and the Rio
+    /// Terà Lista di Spagna a rio in 1776, filled by 1929.
+    #[test]
+    fn venices_canals_fit_the_section() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::landmarks::canals::{for_region, water_marks};
+        use timefly_core::region::grid::RegionSpec;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(45.4381, 12.3359)),
+            YearsBp::of_year(2026),
+            7,
+        );
+        let basis = spec.frame().basis();
+        let local = |lat, lon| {
+            let (x, z) = basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            (x as f32, z as f32)
+        };
+        let slots_at = |year: i32| {
+            let at = RegionSpec {
+                snapshot: YearsBp::of_year(year),
+                ..spec
+            };
+            let marks = water_marks(&for_region(crate::region::canals::courses(), &at));
+            let slots = mark_slots(&marks);
+            assert_eq!(slots[0].cells[0] as usize, marks.len());
+            assert!((slots[0].cells[1] as usize) < MAX_MARK_REFS / 2);
+            (marks.len(), slots)
+        };
+        let water = |slots: &[PatchInstance], lat, lon| {
+            let (x, z) = local(lat, lon);
+            water_at(slots, x, z, 0.5)[0]
+        };
+        let (count, now) = slots_at(2026);
+        assert!(count > 500, "{count}");
+        assert!(water(&now, 45.4381, 12.3359) > 0.99);
+        assert!(water(&now, 45.436228, 12.320655) > 0.99);
+        // A house's yard between the Rio Novo and the Grand Canal: dry.
+        assert_eq!(water(&now, 45.4378, 12.3225), 0.0);
+        let (_, then) = slots_at(1929);
+        assert_eq!(water(&then, 45.436228, 12.320655), 0.0);
+        assert_eq!(water(&then, 45.441845, 12.323017), 0.0);
+        let (_, old) = slots_at(1776);
+        assert!(water(&old, 45.441845, 12.323017) > 0.99);
+    }
+
     #[test]
     fn the_nazca_figures_fit_the_section() {
         use timefly_core::deep_time::YearsBp;

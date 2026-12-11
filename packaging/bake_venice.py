@@ -4,13 +4,15 @@
 # dependencies = ["shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests"]
 # ///
 """Bake Venice's Grand Canal into `canals.tfc`, beside the reaches already there (the Grand
-Canal of China's and the Panama Canal's), replacing any `venice-` reaches.
+Canal of China's and the Panama Canal's), replacing its own reaches (REACHES; the rii are
+`bake_venice_rii.py`'s).
 
 The region's texels are about 293 m apart and the Grand Canal is 30 to 90 m wide, so the
 harbour bake leaves Venice's canals out of the shore (`min_water_m` in
-`data/hydrology/harbours.json`) and the canal is drawn at its true width as a still canal at
-sea level (`timefly_core::landmarks::canals`), as the Panama Canal's sea-level reaches are.
-Before, the few texels that fell on the widened canal drew it as a string of round pools.
+`data/hydrology/harbours.json`) and the canal is `painted` in `data/landmarks/canals.json`: the
+terrain paint draws it as water at its true width (`timefly_core::landmarks::canals::water_marks`),
+as it does the rii and Amsterdam's grachten. Before, the few texels that fell on the widened
+canal drew it as a string of round pools, and then its graded dish a band too wide for it.
 
 The course is OpenStreetMap's centreline of the Canal Grande (`waterway=canal`), as Overture
 Maps' base theme carries it (release RELEASE, type `water`, lines of class `canal` named
@@ -190,7 +192,7 @@ def main(tfc_path):
         if course[0][1] < course[-1][1]:
             course.reverse()
         new.append((rid, simplify(resample(course))))
-    kept = [(rid, pts) for rid, pts in read_tfc(tfc_path) if not rid.startswith("venice-")]
+    kept = [(rid, pts) for rid, pts in read_tfc(tfc_path) if rid not in dict(REACHES)]
     write_tfc(tfc_path, kept + new)
     for rid, pts in new:
         km = sum(_dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
