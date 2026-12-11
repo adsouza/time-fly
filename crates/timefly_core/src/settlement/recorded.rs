@@ -58,6 +58,14 @@ struct FormerName {
     until: i32,
 }
 
+/// An earlier representative centre in a continuous metropolitan population series.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EarlierCentre {
+    at: [f64; 2],
+    until: i32,
+}
+
 /// One recorded city.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedCity {
@@ -230,7 +238,7 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             .map(|n| serde_json::from_value::<FormerName>(n.clone()))
             .transpose()
             .map_err(|_| refuse("former name"))?;
-        out.push(RecordedCity {
+        let mut current = RecordedCity {
             lead_years,
             former_name,
             years,
@@ -241,7 +249,39 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             certainty,
             pop,
             name,
-        });
+        };
+        if let Some(earlier) = c.get("earlier_centres") {
+            let centres: Vec<EarlierCentre> = serde_json::from_value(earlier.clone())
+                .map_err(|_| CitiesError::City(current.name.clone(), "earlier centres"))?;
+            for EarlierCentre {
+                at: [lat, lon],
+                until,
+            } in centres
+            {
+                let until = f64::from(until);
+                if !(-90.0..=90.0).contains(&lat)
+                    || !(-180.0..=180.0).contains(&lon)
+                    || until <= current.years.start
+                    || until >= current.years.end
+                {
+                    return Err(CitiesError::City(
+                        current.name.clone(),
+                        "earlier centre span or location",
+                    ));
+                }
+                // Each location sees the whole population series. The exclusive span selects
+                // one footprint and preserves interpolation across a move between observations.
+                out.push(RecordedCity {
+                    centre: latlon_to_geo(lat, lon),
+                    lat_deg: lat,
+                    lon_deg: lon,
+                    years: current.years.start..until,
+                    ..current.clone()
+                });
+                current.years.start = until;
+            }
+        }
+        out.push(current);
     }
     Ok(out)
 }
@@ -342,6 +382,38 @@ mod tests {
         };
         assert_eq!((people(-586), people(-585)), (6000., 500.));
         assert_eq!((people(69), people(70)), (20000., 3000.));
+    }
+
+    #[test]
+    fn successive_centres_keep_the_population_series_across_moves() {
+        let at = |name: &str, year: f64| {
+            let mut active = shipped_cities()
+                .iter()
+                .filter(|c| c.name == name && c.people_in(year).is_some());
+            let city = active.next().unwrap();
+            assert!(
+                active.next().is_none(),
+                "{name} has overlapping centres in {year}"
+            );
+            city
+        };
+        let old = at("Kobe", 1867.99);
+        let new = at("Kobe", 1868.0);
+        assert_eq!(old.name_in(1776.0), "Hyōgo-no-tsu");
+        assert_eq!([old.lat_deg, old.lon_deg], [34.6641, 135.1751]);
+        assert_eq!(new.name_in(1868.0), "Kobe");
+        assert_eq!(old.pop, new.pop);
+        assert!(
+            (old.people_in(1867.99).unwrap() / new.people_in(1868.0).unwrap() - 1.0).abs() < 0.001
+        );
+        let delhi = at("Delhi", 1526.0);
+        assert_eq!(delhi.people_in(1526.0), Some(90_000.0));
+        assert_eq!([delhi.lat_deg, delhi.lon_deg], [28.636, 77.245]);
+        assert_eq!(at("Delhi", 1776.0).lat_deg, 28.6515);
+        let mexico = at("Mexico City", 1520.0);
+        assert_eq!(mexico.name_in(1520.0), "Tenochtitlan");
+        assert_eq!(mexico.name_in(1526.0), "Mexico City");
+        assert_eq!(mexico.people_in(1324.0), None);
     }
 
     #[test]
