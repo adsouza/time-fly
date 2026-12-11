@@ -270,6 +270,70 @@ pub(crate) mod harbours {
         ALL.get_or_init(|| parse(bytes()))
     }
 
+    /// The boxes' settings that the game reads from `data/hydrology/harbours.json` (the rest
+    /// is the bake's): each box's bounds, its `river_mouth_m` and whether it `draws_lakes`.
+    struct Setting {
+        bbox: [f64; 4],
+        river_mouth_m: f64,
+        draws_lakes: bool,
+    }
+
+    fn settings() -> &'static [Setting] {
+        #[derive(serde::Deserialize)]
+        struct Config {
+            boxes: Vec<Row>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Row {
+            bbox: [f64; 4],
+            #[serde(default)]
+            river_mouth_m: f64,
+            #[serde(default)]
+            draws_lakes: bool,
+        }
+        static SETTINGS: OnceLock<Vec<Setting>> = OnceLock::new();
+        SETTINGS.get_or_init(|| {
+            let config: Config = serde_json::from_str(crate::hydrology::lakemap::HARBOURS_JSON)
+                .expect("the harbour boxes parse");
+            config
+                .boxes
+                .into_iter()
+                .filter(|b| b.river_mouth_m > 0.0 || b.draws_lakes)
+                .map(|b| Setting {
+                    bbox: b.bbox,
+                    river_mouth_m: b.river_mouth_m,
+                    draws_lakes: b.draws_lakes,
+                })
+                .collect()
+        })
+    }
+
+    fn setting(lat: f64, lon: f64) -> Option<&'static Setting> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        settings().iter().find(|b| {
+            let [w, s, e, n] = b.bbox;
+            lat >= s && lat <= n && lon >= w && lon <= e
+        })
+    }
+
+    /// How far (m) into a box's water a river drawn through it must run to end there (the box's
+    /// `river_mouth_m`, else 0), at a point inside the box's bounds. The Mississippi crosses the
+    /// New Orleans box as a river, left out of the box's water, and ended where it brushed the
+    /// Bonnet Carré Spillway, leaving the river below undrawn (2026-12-11).
+    pub(crate) fn river_mouth_m(lat: f64, lon: f64) -> f64 {
+        setting(lat, lon).map_or(0.0, |b| b.river_mouth_m)
+    }
+
+    /// Whether a box that `draws_lakes` holds the point past its edge band's middle: there its
+    /// shore is all the standing water a region draws, and the hydrology's lakes are not drawn.
+    /// The lake map's cells lie three arc-minutes apart: at the present day they drew Lake
+    /// Maurepas and Lake Salvador as square lumps twice their size, and in every past era the
+    /// lakes were gone (New Orleans, 2026-12-11).
+    pub(crate) fn draws_lakes(lat: f64, lon: f64) -> bool {
+        setting(lat, lon).is_some_and(|b| b.draws_lakes)
+            && shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5)
+    }
+
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
     /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
@@ -448,12 +512,14 @@ pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
 pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 
 /// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
-/// a half (inside its edge band's middle): where a region's rivers end (the river builder's
+/// a half (inside its edge band's middle), at least the box's river mouth depth from its shore
+/// ([`harbours::river_mouth_m`]): where a region's rivers end (the river builder's
 /// `end_in_harbours`), in `year_ce`.
 pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    harbours::shore_m(lat, lon)
-        .is_some_and(|(fine, weight)| weight > 0.5 && unmade(fine, lat, lon, year_ce) < 0.0)
+    harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| {
+        weight > 0.5 && unmade(fine, lat, lon, year_ce) < -harbours::river_mouth_m(lat, lon)
+    })
 }
 
 /// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
@@ -585,6 +651,22 @@ mod tests {
         let hudson = geo_to_render(latlon_to_geo(40.75, -74.015));
         assert_eq!(water(hudson, TODAY_CE, false, || Some(3.0)), Some(true));
         assert_eq!(land_at(-16.4, 179.3), land_at(-16.4, -180.7));
+    }
+
+    /// The New Orleans box draws its own lakes and lets the Mississippi run through its canals'
+    /// mouths; the other boxes keep the hydrology's lakes and end rivers at their water.
+    #[test]
+    fn the_new_orleans_box_draws_its_lakes_and_keeps_the_river() {
+        // Lake Maurepas and Lake Salvador, well inside the box.
+        for (lat, lon) in [(30.25, -90.50), (29.74, -90.26)] {
+            assert!(harbours::draws_lakes(lat, lon), "{lat} {lon}");
+            assert_eq!(harbours::river_mouth_m(lat, lon), 150.0);
+        }
+        // The IJsselmeer and Sydney Harbour.
+        for (lat, lon) in [(52.8093, 5.3748), (-33.85, 151.23)] {
+            assert!(!harbours::draws_lakes(lat, lon), "{lat} {lon}");
+            assert_eq!(harbours::river_mouth_m(lat, lon), 0.0);
+        }
     }
 }
 
