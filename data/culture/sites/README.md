@@ -103,11 +103,11 @@ uv run --project tools/bake --frozen timefly-bake sites --pleiades /tmp/pleiades
 | Examined | 41,480 |
 | Outside settlement classification | 27,805 |
 | Candidates | 13,675 |
-| Imported identities | 11,347 |
-| Merged into a curated site or another Pleiades identity | 13 |
+| Imported identities | 11,346 |
+| Merged into a curated site or another Pleiades identity | 14 |
 | Skipped candidates | 2,315 |
 
-There are 11,457 placement rows because some sites have different locations in
+There are 11,456 placement rows because some sites have different locations in
 different periods. The audit lists the IDs of every merged or skipped candidate by
 reason. Of the skips, 793 have rough or absent geometry, 540 have only a modern proxy,
 425 have unmatched features, 342 lack matched date evidence, and 169 lack a direct
@@ -149,7 +149,8 @@ use the place ID.
 layout for rendering. Its source area stays absent. At Mashkan-Shapir the description
 reports 56 ha, so it receives a town layout. Pleiades sites use the existing regional
 culture and architecture rules for the displayed era. Five Indus matches defer to the
-curated locations, phases, extents and layouts. Eight additional duplicate identities
+curated locations, phases, extents and layouts. The Byzantium entry likewise defers to
+the dated city record for Byzantion and Constantinople. Eight additional duplicate identities
 share placements through the periods in which their evidence overlaps. Recorded city
 fabric and skyline plans retain their footprints. Procedural villages use the existing
 clearance around documented sites. The shipped OpenHistoricalMap layers describe

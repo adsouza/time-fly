@@ -253,7 +253,7 @@ def merge(tables: list[list[dict]]) -> list[dict]:
 
 
 def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
-    """Split a named city into its documented locations and limit its population series."""
+    """Apply sourced population revisions and split each city into dated locations."""
     by_city = {(h["city"], h["country"]): h for h in histories}
     if len(by_city) != len(histories):
         raise CitiesError("duplicate city history")
@@ -267,6 +267,10 @@ def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
         for year in history.get("drop_years", []):
             if remaining.pop(year, None) is None:
                 raise CitiesError(f"{city['name']}: no observation in {year}")
+        for year, people in history.get("add_pop", []):
+            if year in remaining or people < 0:
+                raise CitiesError(f"{city['name']}: invalid additional observation for {year}")
+            remaining[year] = people
         previous_end = -float("inf")
         for phase in history["phases"]:
             start, end = phase["years"]
@@ -275,7 +279,7 @@ def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
             if lower < previous_end or lower >= upper:
                 raise CitiesError(f"{city['name']}: overlapping or inverted phase {phase['years']}")
             previous_end = upper
-            pop = [[y, p] for y, p in remaining.items()
+            pop = [[y, p] for y, p in sorted(remaining.items())
                    if (start is None or y >= start) and (end is None or y < end)]
             if not pop:
                 raise CitiesError(f"{city['name']}: empty phase {phase['years']}")
@@ -350,7 +354,7 @@ def _ancient_towns(cities: list[dict], history: dict) -> None:
 def cities_json(cities: list[dict]) -> str:
     """The committed file's text: one city per line, stable key order, UTF-8."""
     keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
-    keys += ("years", "occupation", "grow_from_start", "historical_at")
+    keys += ("years", "occupation", "grow_from_start", "historical_at", "former_name")
     lines = [json.dumps({k: c[k] for k in keys if k in c}, ensure_ascii=False)
              for c in cities]
     body = ",\n  ".join(lines)

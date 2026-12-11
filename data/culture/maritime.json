@@ -2275,7 +2275,7 @@
       "culture": "Greek and Roman",
       "water": {
         "kind": "coast",
-        "name": "Constantinople to Gallipoli",
+        "name": "Golden Horn to Gallipoli",
         "points": [
           [40.95, 28.98],
           [40.75, 28.0],
@@ -2319,7 +2319,7 @@
       "culture": "Ottoman and European",
       "water": {
         "kind": "coast",
-        "name": "Constantinople to Gallipoli",
+        "name": "Golden Horn to Gallipoli",
         "points": [
           [40.95, 28.98],
           [40.75, 28.0],
@@ -2340,7 +2340,7 @@
       "culture": "Turkish",
       "water": {
         "kind": "coast",
-        "name": "Constantinople to Gallipoli",
+        "name": "Istanbul to Gallipoli",
         "points": [
           [40.95, 28.98],
           [40.75, 28.0],

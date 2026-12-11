@@ -161,7 +161,7 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
             if year < rule.from || year >= rule.until {
                 return None;
             }
-            let city = city_of(fp)?;
+            let city = city_of(fp, year)?;
             if traced_for(city).is_some_and(|wall| {
                 if city.occupation.as_ref().is_some_and(|o| o.wall.is_some()) {
                     // The archaeological course replaces the generated ring even before the
@@ -182,11 +182,11 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
 }
 
 /// The recorded city `fp` was laid for.
-fn city_of(fp: &CityFootprint) -> Option<&'static RecordedCity> {
+fn city_of(fp: &CityFootprint, year: f64) -> Option<&'static RecordedCity> {
     let here = fp.frame.center;
     shipped_cities()
         .iter()
-        .find(|c| c.name == fp.name && geo_to_render(c.centre).0.distance(here) < 1e-6)
+        .find(|c| c.name_in(year) == fp.name && geo_to_render(c.centre).0.distance(here) < 1e-6)
 }
 
 /// `city`'s wall under `rule`, its footprint now `fp` (module docs).
@@ -214,7 +214,7 @@ fn wall_of(
         .map(|run| run.into_iter().map(to_latlon).collect())
         .collect::<Vec<_>>();
     (!runs.is_empty()).then(|| CityWall {
-        name: city.name.clone(),
+        name: fp.name.clone(),
         build: rule.build,
         built: built as i32,
         runs,

@@ -32,6 +32,7 @@ CURATED = {
     168523099: "Rakhigarhi",
     590230980: "Dholavira",
     717754049: "Shortugai",
+    520985: "Byzantion",
 }
 
 

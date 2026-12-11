@@ -40,13 +40,13 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
-use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
     climate_at, first_farming, shipped_sites,
 };
+use timefly_core::settlement::{city, footprint};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
@@ -318,6 +318,7 @@ pub struct SettlementSource {
     pub settings: LodSettings,
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
+    city_footprints: Arc<Vec<footprint::CityFootprint>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
 }
@@ -345,6 +346,7 @@ impl SettlementSource {
             ),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
+            city_footprints: footprint::region_footprints(&grid),
             grid,
             settings,
             kits: shipped_kits(),
@@ -752,8 +754,8 @@ impl SettlementTiles {
         self.shown.iter()
     }
 
-    /// Name the closest documented settlement under the fly from the tiles on screen.
-    pub fn documented_name_near(
+    /// Name the closest documented settlement under the fly, or the city whose built cells it crosses.
+    pub fn settlement_name_near(
         &self,
         place: &crate::application::position::Place,
     ) -> Option<&str> {
@@ -778,6 +780,13 @@ impl SettlementTiles {
             })
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
             .map(|(_, _, r)| r.name_at(age))
+            .or_else(|| {
+                source
+                    .city_footprints
+                    .iter()
+                    .find(|city| footprint::covers(std::slice::from_ref(city), here, 0.0))
+                    .map(|city| city.name.as_str())
+            })
     }
 
     /// The reservation for plant tile `rect` (region-local) on `grid`: the sites of every shown
