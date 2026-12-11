@@ -3,8 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard", "pyproj"]
 # ///
-"""Bake the Rideau Canal, Ottawa to Kingston, into `canals.tfc` and its dated reaches into
-`data/landmarks/canals.json` (the canal `rideau-canal`), replacing any `rideau-` reaches.
+"""Refresh the rideau survey source for the assembled canal catalogue.
 
 The canal (opened 1832) is a chain of rivers and lakes joined by short cuts and raised by dams:
 the Rideau River from Ottawa to the Rideau Lakes, the Cataraqui River from them to Kingston, and
@@ -27,7 +26,7 @@ of a cross-section ACROSS_M long that holds the centreline), as `bake_venice_rii
 listing, 2007). The rivers stand at every stop, captioned as the canal's from 1832, when its
 dams raised them to the levels OpenStreetMap maps (their widths are today's at every stop).
 
-    TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+    TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py
 """
 
 import json
@@ -48,6 +47,7 @@ if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 import bake_venice as venice
 import trace_made_land as made
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 
 RELEASE = made.RELEASE
@@ -218,22 +218,14 @@ def reaches():
 
 
 @traced
-def main(tfc_path, json_path):
+def main():
     venice.SIMPLIFY_M = SIMPLIFY_M
     new = reaches()
-    kept = [(rid, pts) for rid, pts in venice.read_tfc(tfc_path) if not rid.startswith("rideau-")]
-    venice.write_tfc(tfc_path, kept + [(rid, pts) for rid, _, _, _, pts in new])
-    table = json.loads(Path(json_path).read_text())
-    canal = {
-        "id": "rideau-canal",
-        "name": "Rideau Canal",
-        "reaches": [
-            {"id": rid, "name": name, "width_m": float(w), "depth_m": DEPTH_M, "painted": True, "stages": stages}
+    metadata = [
+        {"id": rid, "name": name, "width_m": float(w), "depth_m": DEPTH_M, "painted": True, "stages": stages}
             for rid, name, w, stages, _ in new
-        ],
-    }
-    table["canals"] = [c for c in table["canals"] if c["id"] != "rideau-canal"] + [canal]
-    Path(json_path).write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n")
+    ]
+    canal_sources.update("rideau", [(rid, pts) for rid, _, _, _, pts in new], metadata)
     points = sum(len(pts) for *_, pts in new)
     km = sum(sum(venice._dist(a, b) for a, b in zip(pts, pts[1:])) for *_, pts in new) / 1000
     print(f"{len(new)} reaches, {points} points, {km:.1f} km", file=sys.stderr)
@@ -241,4 +233,4 @@ def main(tfc_path, json_path):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

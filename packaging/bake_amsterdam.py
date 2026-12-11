@@ -3,8 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard", "pyproj"]
 # ///
-"""Bake Amsterdam's canals into `canals.tfc` and their dated reaches into
-`data/landmarks/canals.json` (the canal `amsterdam-canals`), replacing any `amsterdam-` reaches.
+"""Refresh the amsterdam survey source for the assembled canal catalogue.
 
 The canals of the ring are 10 to 35 m wide and run 100 m apart, finer than the region's 293 m
 texels can hold, so every reach is `painted`: the terrain paint draws it as water at its true
@@ -31,7 +30,7 @@ are cut where the Leidsegracht meets them (RING_CUT): the part north of it dug f
 rest from 1662. A filled canal is gone from the year it was filled (Bakker's survey of filled
 canals, SOURCES).
 
-    uv run --script packaging/bake_amsterdam.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+    uv run --script packaging/bake_amsterdam.py
 """
 
 import json
@@ -50,6 +49,7 @@ if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 import bake_venice as venice
 import trace_made_land as made
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 
 RELEASE = made.RELEASE
@@ -329,22 +329,14 @@ def reaches():
 
 
 @traced
-def main(tfc_path, json_path):
+def main():
     venice.SIMPLIFY_M = SIMPLIFY_M
     new = reaches()
-    kept = [(rid, pts) for rid, pts in venice.read_tfc(tfc_path) if not rid.startswith("amsterdam-")]
-    venice.write_tfc(tfc_path, kept + [(rid, pts) for rid, _, _, _, pts in new])
-    table = json.loads(Path(json_path).read_text())
-    canal = {
-        "id": "amsterdam-canals",
-        "name": "Canals of Amsterdam",
-        "reaches": [
-            {"id": rid, "name": name, "width_m": float(width), "depth_m": DEPTH_M, "painted": True, "stages": stages}
+    metadata = [
+        {"id": rid, "name": name, "width_m": float(width), "depth_m": DEPTH_M, "painted": True, "stages": stages}
             for rid, name, width, stages, _ in new
-        ],
-    }
-    table["canals"] = [c for c in table["canals"] if c["id"] != "amsterdam-canals"] + [canal]
-    Path(json_path).write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n")
+    ]
+    canal_sources.update("amsterdam", [(rid, pts) for rid, _, _, _, pts in new], metadata)
     points = sum(len(pts) for *_, pts in new)
     km = sum(sum(venice._dist(a, b) for a, b in zip(pts, pts[1:])) for *_, pts in new) / 1000
     print(f"{len(new)} reaches, {points} points, {km:.1f} km", file=sys.stderr)
@@ -352,4 +344,4 @@ def main(tfc_path, json_path):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

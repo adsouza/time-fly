@@ -1,0 +1,38 @@
+{
+"canal": {
+  "id": "venice-canals",
+  "name": "Canals of Venice",
+  "reaches": [
+    {
+      "id": "venice-canal-grande",
+      "name": "Grand Canal",
+      "width_m": 60.0,
+      "depth_m": 5.0,
+      "level_m": 0.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "a channel of the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Venetian_Lagoon (the lagoon formed after the sea's rise, about 6,000 years ago; the Grand Canal follows an old river channel through it)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-09 through Overture Maps release 2026-11-18.0: the Canal Grande's centreline (waterway=canal), 4.3 km (packaging/bake_venice.py)",
+            "its width the median of OpenStreetMap's water across it (packaging/bake_venice_rii.py's measure): 60 m, of the Grand Canal's 30 to 90 m; builder's estimate (to cite): 5 m deep"
+          ]
+        },
+        {
+          "from": 811,
+          "state": "water",
+          "caption": "Venice's high street since 811",
+          "sources": [
+            "Madden, T. F. (2012). Venice: A New History. Viking. (the doge's seat moved to the Rialto islands in 811, and the city grew along the Grand Canal)"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["venice-canal-grande",[[45431428,12340660],[45431577,12338326],[45431587,12337070],[45431253,12332526],[45431247,12330725],[45431380,12329810],[45431754,12328714],[45432428,12327687],[45434336,12327127],[45434622,12327252],[45435007,12327886],[45435619,12329583],[45436718,12333602],[45437433,12335137],[45438136,12336030],[45438376,12336195],[45438959,12336051],[45439236,12335880],[45439718,12335366],[45440581,12333476],[45441591,12331651],[45442025,12330491],[45442323,12329075],[45442399,12327405],[45442292,12326430],[45441711,12324229],[45441074,12322595],[45440544,12321810],[45439128,12320360],[45438836,12319768],[45438823,12319524],[45438878,12319270],[45439016,12319081],[45440985,12317654],[45441905,12316218],[45442127,12315385]]]
+]}

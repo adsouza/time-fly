@@ -1,5 +1,5 @@
 //! The canals' courses (landmark plan Task 11): the separate ODbL database baked from
-//! OpenStreetMap (`assets/landmarks/canals.tfc`, data/README.md "Canal courses"), carried in the
+//! OpenStreetMap (`assets/landmarks/canals.tfc2`, data/README.md "Canal courses"), carried in the
 //! binary as the estuary lines are, so a region's water can be graded from the first region on
 //! ([`timefly_core::landmarks::canals::grade`]).
 
@@ -10,7 +10,7 @@ use timefly_core::landmarks::canals::Courses;
 pub fn courses() -> &'static Courses {
     static COURSES: OnceLock<Courses> = OnceLock::new();
     COURSES.get_or_init(|| {
-        Courses::parse(include_bytes!("../../assets/landmarks/canals.tfc"))
+        Courses::parse(timefly_core::landmarks::canals::shipped_parts().1)
             .expect("the shipped canal courses")
     })
 }

@@ -3,8 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests"]
 # ///
-"""Bake the Suez Canal's reaches into `canals.tfc`, beside the reaches already there,
-replacing any `suez-` reaches.
+"""Refresh the suez survey source for the assembled canal catalogue.
 
 The canal is a still channel at sea level from Port Said to Suez (`timefly_core::landmarks::
 canals`), cut through the desert and through Lake Timsah and the Bitter Lakes; where the region
@@ -20,20 +19,20 @@ simplified to SIMPLIFY_M:
 - `suez-port-said-bypass` and `suez-ballah-bypass`: the 1980 bypasses;
 - `suez-new-channel`: the parallel channel opened on 6 August 2015.
 
-    uv run --script packaging/bake_suez.py crates/timefly/assets/landmarks/canals.tfc
+    uv run --script packaging/bake_suez.py
 
 The layout is `bake_canals.py`'s.
 """
 
 import math
 import re
-import struct
 import sys
 from pathlib import Path
 
 _BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 
 RELEASE = "2026-11-18.0"
@@ -139,36 +138,6 @@ def simplify(pts):
 
 
 @traced
-def read_tfc(path):
-    data = Path(path).read_bytes()
-    assert data[:4] == b"TFC1", "not a canal file"
-    (count,) = struct.unpack_from("<I", data, 4)
-    at, out = 8, []
-    for _ in range(count):
-        n = data[at]
-        rid = data[at + 1: at + 1 + n].decode()
-        at += 1 + n
-        (m,) = struct.unpack_from("<I", data, at)
-        at += 4
-        pts = [(la * 1e-6, lo * 1e-6) for la, lo in struct.iter_unpack("<ii", data[at: at + 8 * m])]
-        at += 8 * m
-        out.append((rid, pts))
-    assert at == len(data), "trailing bytes"
-    return out
-
-
-@traced
-def write_tfc(path, reaches):
-    out = bytearray(b"TFC1") + struct.pack("<I", len(reaches))
-    for rid, pts in reaches:
-        b = rid.encode()
-        out += struct.pack("<B", len(b)) + b + struct.pack("<I", len(pts))
-        for lat, lon in pts:
-            out += struct.pack("<ii", round(lat * 1e6), round(lon * 1e6))
-    Path(path).write_bytes(bytes(out))
-
-
-@traced
 def pick(found, name, start, end):
     """The line called `name` running from `start` to `end` (either way round)."""
     for n, pts in found:
@@ -181,18 +150,15 @@ def pick(found, name, start, end):
 
 
 @traced
-def main(tfc_path):
+def main():
     found = lines()
     new = [(rid, simplify(resample(pick(found, name, a, b)))) for rid, name, a, b in REACHES]
-    kept = [(rid, pts) for rid, pts in read_tfc(tfc_path) if not rid.startswith("suez-")]
-    write_tfc(tfc_path, kept + new)
+    canal_sources.update("suez", new)
     for rid, pts in new:
         km = sum(_dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
         print(f"{rid}: {len(pts)} points, {km:.1f} km")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
     configure(None)
-    main(sys.argv[1])
+    main(*sys.argv[1:])

@@ -103,6 +103,8 @@ jobs:
       - uses: actions/checkout@v7
 
       # Bevy's native build links these (as in linux-package.yml's test job).
+      - name: Verify assembled canal catalogue
+        run: PYTHONPATH=tools/bake python3 -m timefly_bake.canal_sources --check
       - name: Install system packages
         run: |
           sudo apt-get update

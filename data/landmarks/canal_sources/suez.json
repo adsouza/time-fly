@@ -1,0 +1,182 @@
+{
+"canal": {
+  "id": "suez-canal",
+  "name": "Suez Canal",
+  "rank": 25,
+  "reaches": [
+    {
+      "id": "suez-north",
+      "name": "Port Said to Ismailia",
+      "width_m": 205.0,
+      "depth_m": 24.0,
+      "level_m": 0.0,
+      "stages": [
+        {
+          "from": 1869,
+          "state": "water",
+          "width_m": 60.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-10 through Overture Maps release 2026-11-18.0: the canal's centrelines (waterway=canal, named قناة السويس and قناة السويس الجديدة), 222 km in five reaches (packaging/bake_suez.py)",
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "water",
+          "width_m": 100.0,
+          "caption": "opened 1869",
+          "sources": [
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "water",
+          "width_m": 180.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "water",
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suez-south",
+      "name": "Ismailia to Suez, through the Bitter Lakes",
+      "width_m": 205.0,
+      "depth_m": 24.0,
+      "level_m": 0.0,
+      "stages": [
+        {
+          "from": 1869,
+          "state": "water",
+          "width_m": 60.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-10 through Overture Maps release 2026-11-18.0: the canal's centrelines (waterway=canal, named قناة السويس and قناة السويس الجديدة), 222 km in five reaches (packaging/bake_suez.py)",
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 1914,
+          "state": "water",
+          "width_m": 100.0,
+          "caption": "opened 1869",
+          "sources": [
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "water",
+          "width_m": 180.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "water",
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suez-port-said-bypass",
+      "name": "Port Said bypass",
+      "width_m": 205.0,
+      "depth_m": 24.0,
+      "level_m": 0.0,
+      "stages": [
+        {
+          "from": 1980,
+          "state": "water",
+          "width_m": 180.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-10 through Overture Maps release 2026-11-18.0: the canal's centrelines (waterway=canal, named قناة السويس and قناة السويس الجديدة), 222 km in five reaches (packaging/bake_suez.py)",
+            "builder's estimate (to cite): the channel's width at the surface, about 60 m in 1869, 100 m after the widenings before the First World War, 180 m after the 1980 works and 205 m from 2010"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "water",
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suez-ballah-bypass",
+      "name": "Ballah bypass",
+      "width_m": 312.0,
+      "depth_m": 24.0,
+      "level_m": 0.0,
+      "stages": [
+        {
+          "from": 1980,
+          "state": "water",
+          "width_m": 61.0,
+          "caption": "opened 1869",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-10 through Overture Maps release 2026-11-18.0: the canal's centrelines (waterway=canal, named قناة السويس and قناة السويس الجديدة), 222 km in five reaches (packaging/bake_suez.py)"
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "water",
+          "caption": "opened 1869, new channel 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suez-new-channel",
+      "name": "New Suez Canal",
+      "width_m": 312.0,
+      "depth_m": 24.0,
+      "level_m": 0.0,
+      "stages": [
+        {
+          "from": 2015,
+          "state": "water",
+          "caption": "opened 1869, new channel 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suez_Canal (opened in 1869, 164 km long and 8 m deep; bypasses totalling 78 km completed in 1980: the Port Said bypass 36.5 km, the Ballah bypass and anchorage 9 km, the Timsah bypass 5 km, the Deversoir bypass 27.5 km; the 2014-2015 works widened the Ballah bypass from 61 m to 312 m for 35 km as a parallel channel opened on 6 August 2015; today 193.3 km long, 24 m deep and 205 m wide; closed from 5 June 1967 to 5 June 1975)",
+            "OpenStreetMap contributors (ODbL), surveyed 2026-12-10 through Overture Maps release 2026-11-18.0: the canal's centrelines (waterway=canal, named قناة السويس and قناة السويس الجديدة), 222 km in five reaches (packaging/bake_suez.py)"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["suez-north",[[31275712,32326332],[31263163,32315930],[31250520,32306732],[31245859,32305175],[31240173,32304701],[31228650,32304078],[31220009,32304320],[31193798,32305401],[31096973,32308840],[30959484,32313349],[30881891,32315801],[30832008,32316749],[30818442,32317177],[30811430,32317669],[30805119,32319202],[30748205,32335298],[30725630,32340812],[30712811,32343728],[30705045,32344013],[30697890,32342476],[30685757,32340245],[30670622,32336755],[30656302,32333354],[30620015,32324259],[30616423,32322923],[30596237,32311989],[30591852,32310058],[30580932,32304839],[30570936,32303776],[30565621,32303946],[30560251,32305155],[30549640,32308778],[30544911,32312801],[30535668,32320118],[30526559,32328006],[30518056,32334230],[30512121,32336788],[30506124,32338970],[30476297,32345429],[30452174,32349985]]],
+["suez-south",[[30452174,32349985],[30435216,32357802],[30413240,32362452],[30401903,32365013],[30364477,32371307],[30362383,32372000],[30360631,32372923],[30358856,32374320],[30314052,32413348],[30284826,32439923],[30282656,32442811],[30273356,32468300],[30261663,32506479],[30254081,32527621],[30253229,32529166],[30248280,32534594],[30242899,32538655],[30223001,32552050],[30200991,32565398],[30193881,32567636],[30186485,32568511],[30100287,32570858],[30065454,32572038],[30053687,32573102],[29990980,32584745],[29978490,32586595],[29972830,32586837],[29964753,32586118],[29957644,32584110],[29950635,32580461],[29943603,32575860],[29939105,32571401],[29935892,32567231],[29931928,32562780],[29930335,32560698]]],
+["suez-port-said-bypass",[[31234231,32347005],[31101482,32308680]]],
+["suez-ballah-bypass",[[30811430,32317669],[30805572,32317248],[30790532,32315403],[30787804,32315532],[30750598,32322827],[30747758,32323643],[30744549,32325016],[30741524,32326733],[30738316,32328836],[30720024,32342098]]],
+["suez-new-channel",[[30736395,32338183],[30722259,32346039],[30717353,32348271],[30708571,32351490],[30706099,32352133],[30697649,32353206],[30694660,32353378],[30687095,32352734],[30684050,32351876],[30603134,32332650],[30600131,32332077],[30592819,32331287],[30589503,32331491],[30582336,32332220],[30485388,32351854],[30471146,32355015],[30465506,32356088],[30458396,32356811],[30435216,32357802]]]
+]}
