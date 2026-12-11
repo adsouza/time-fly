@@ -1411,6 +1411,7 @@ mod harbour_tests {
     #[test]
     fn narrow_harbours_hold_water_beside_their_landmarks() {
         let water = [
+            ("the Neva off the Palace Embankment", 59.9463, 30.317),
             ("Port Jackson under the Harbour Bridge", -33.8510, 151.2105),
             ("Port Jackson off the Opera House", -33.8555, 151.2185),
             (
@@ -1440,6 +1441,12 @@ mod harbour_tests {
             );
         }
         let land = [
+            (
+                "Peter and Paul Cathedral on Hare Island",
+                59.950207,
+                30.316464,
+            ),
+            ("the Okhta trading village", 59.944, 30.407),
             ("Observatory Hill, Sydney", -33.8590, 151.2040),
             ("Lower Manhattan", 40.7100, -74.0060),
             ("the Tower of London", 51.5081, -0.0759),
