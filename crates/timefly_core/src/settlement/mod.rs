@@ -217,7 +217,8 @@ pub struct Site {
 
 /// How a culture lays out its settlements (the styles the owner approved on 2026-12-03;
 /// [`styles::style_for_culture`] picks one).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Style {
     /// Streets in a grid near the cardinal directions with blocks of four plots (towns, as the
     /// Harappan towns were), or rows of plots along lanes (villages): the default.

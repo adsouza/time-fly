@@ -924,8 +924,25 @@ moves of 20 points that lie far from their city (a lost minus sign, as Richmond'
 a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
 matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
 its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
-Natural Earth 5.1.2's populated places and countries. The committed table holds 1,722 cities and 10,258 figures; the core compiles it in
-(`settlement::recorded`). The game's dense city fabric sizes each city from it.
+Natural Earth 5.1.2's populated places and countries.
+The bake replaces London's pre-Roman outlier with the occupations and population estimates in
+[early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
+exclusive end year. The 1,775 records contain 10,310 population figures. The game draws districts
+for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
+London's documented occupations also draw at smaller sizes, including the declining Roman city.
+
+[Ancient town estimates](culture/cities/ancient_towns.json) add 14 Roman British towns and
+15 towns in Roman North Africa. Their estimates use Hanson's site areas and the Hanson–Ortman
+population model, with 200 CE as a representative Imperial date. For North Africa, the comparison
+uses sites with a single estimate of inhabited area and a modeled population of 5,000–19,999.
+
+The same file adds Bibracte, Maidanetske and Pompeii in Europe, Kerma in Sudan, Liangzhu,
+Shimao and Taosi in China, Sisupalgarh in India and Koh Ker in Cambodia. It also adds four
+Maya settlements (Copán, Pacbitun, Pusilhá and Sayil) and four Andean settlements (Galindo,
+Huacas de Moche, Huari and Pampa Grande). Each record links its population to a dated phase.
+The sources and notes give the underlying estimates and the dates chosen to represent them.
+Two revisions place Djenné's 800 CE population at Djenné-Djeno in Mali and extend Monte
+Albán's population series back to its founding.
 
 ## Modern city outlines
 
@@ -1003,10 +1020,13 @@ city walls (the Second Ring Road and the Qianmen, Chongwenmen and Xuanwumen stre
 and 1957). The core matches each section to its wall by box and year built, so the White City's
 sections inside the Earth Town's box keep their own dates.
 
-The 77,208-byte output (1,021 sections) had SHA-256
-`9da839ddbd3c1eac29093642927ed71ca8b47bba0dcdb72a2a5190d6582ce504`. The core lays a traced wall from its year on (until its `until`) and its city's wall
-by rule (`settlement::walls`) gives way to it; Paris and London, whose walls left no ring road
-on their line, keep the rule wall until they came down.
+London's early landward wall uses seven schematic sections between its six gate sites, with
+the Thames on its open side. It appears around 200 CE, outlasts the Roman occupation and
+encloses the later Saxon town. From the western realignment for Blackfriars in 1275, the
+generated medieval wall takes over. [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1018884), [London Museum](https://www.londonmuseum.org.uk/collections/london-stories/7-main-gates-london-wall/).
+
+The 77,432-byte output (1,028 sections) has SHA-256
+`3b2d317281bb20b5ae557d6c4149b5c286e3ced39fbab1e6adafd8ef4931333c`.
 
 ## Human arrival
 

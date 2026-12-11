@@ -75,6 +75,7 @@ pub enum Wording {
 pub enum Subject {
     Entry(EntryId),
     Epoch(usize),
+    Place(&'static str),
     Eruption(&'static str, &'static str),
     /// A landmark by ID, in the stage of that index (landmark plan D7).
     Landmark(&'static str, usize),
@@ -93,7 +94,10 @@ impl Caption {
     pub fn entry(&self) -> Option<EntryId> {
         match self.subject {
             Subject::Entry(id) => Some(id),
-            Subject::Epoch(_) | Subject::Eruption(..) | Subject::Landmark(..) => None,
+            Subject::Epoch(_)
+            | Subject::Place(_)
+            | Subject::Eruption(..)
+            | Subject::Landmark(..) => None,
         }
     }
 }
@@ -260,6 +264,49 @@ fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<Entry
         .collect()
 }
 
+/// Local history within sight of London's early settlements. A continental chronology entry
+/// can cover this reach centuries before it applies there (Rome in 26 CE).
+fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
+    let year = age.calendar_year();
+    if !(-799.0..1066.0).contains(&year) {
+        return None;
+    }
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    if !(51.46..=51.56).contains(&lat) || !(-0.19..=0.0).contains(&lon) {
+        return None;
+    }
+    // Reuse the occupation dates from the city bake. The landscape has its own label in
+    // the intervals when there is no town. 43 CE marks the invasion, before the foundation.
+    #[derive(serde::Deserialize)]
+    struct Phase {
+        caption: String,
+        occupation: crate::settlement::recorded::Occupation,
+    }
+    #[derive(serde::Deserialize)]
+    struct History {
+        phases: Vec<Phase>,
+    }
+    static HISTORY: std::sync::LazyLock<History> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!(
+            "../../../../data/culture/cities/early_london.json"
+        ))
+        .expect("London's occupation phases")
+    });
+    if let Some(phase) = HISTORY.phases.iter().find(|p| {
+        year >= f64::from(p.occupation.from)
+            && p.occupation.until.is_some_and(|end| year < f64::from(end))
+    }) {
+        return Some(&phase.caption);
+    }
+    Some(if year < 43.0 {
+        "Iron Age Britain · Thames valley"
+    } else if year < 47.0 {
+        "Roman conquest · Thames valley"
+    } else {
+        "Post-Roman Britain · Thames valley"
+    })
+}
+
 /// The captions eligible now, in the order they should show.
 fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let CaptionInput {
@@ -270,7 +317,10 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         age,
         ..
     } = *input;
-    let here = entries_here(chron, regions, geo);
+    let local = early_london_caption(geo, age);
+    let relevant = |id| local.is_none() || chron.get(id).polygon != "frangistan";
+    let mut here = entries_here(chron, regions, geo);
+    here.retain(|&id| relevant(id));
     let mut out: Vec<Caption> = Vec::new();
     if let Some(epoch) = epoch_at(age) {
         out.push(Caption {
@@ -312,8 +362,16 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text,
             });
         }
+        if let Some(text) = local {
+            out.push(Caption {
+                subject: Subject::Place(text),
+                wording: Wording::Arrival,
+                text: text.into(),
+            });
+        }
         let arrival = culture_at(chron, regions, geo, age)
-            .first()
+            .into_iter()
+            .find(|a| relevant(a.civilization))
             .map(|a| a.civilization);
         if let Some(civ) = arrival {
             out.push(caption(civ, Wording::Arrival));

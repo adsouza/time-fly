@@ -290,11 +290,65 @@ def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
     return sorted(result, key=lambda c: (c["name"], c["lat"], c["lon"]))
 
 
+def _early_london(cities: list[dict], history: dict) -> None:
+    """Replace the pre-Roman outlier with dated, independently located settlements."""
+    london = next(
+        (
+            c
+            for c in cities
+            if (c["name"], c["country"]) == (history["name"], history["country"])
+        ),
+        None,
+    )
+    if london is None or london["pop"][:1] != [history["omit"]]:
+        raise CitiesError("London's early source records have changed")
+    if (
+        len(london["pop"]) < 2
+        or history["additional_pop"][-1][0] >= london["pop"][1][0]
+    ):
+        raise CitiesError("London's early source records have changed")
+    london["pop"] = history["additional_pop"] + london["pop"][1:]
+    london["occupation"] = history["continuation"]
+    for phase in history["phases"]:
+        cities.append(
+            {**phase, "other": [], "country": london["country"], "certainty": 2}
+        )
+
+
+def _ancient_towns(cities: list[dict], history: dict) -> None:
+    """Apply dated archaeological estimates after the source tables have been joined.
+
+    A historic centre can stand close to a later namesake. Keep its independent dates
+    and point. Revisions to a continuous series instead identify its existing source row.
+    """
+    for revision in history["revisions"]:
+        matches = [c for c in cities if [c["name"], c["country"]] == revision["match"]]
+        if len(matches) != 1:
+            raise CitiesError(f"expected one city for {revision['match']}")
+        city = matches[0]
+        for point in revision.get("remove_pop", []):
+            if point not in city["pop"]:
+                raise CitiesError(f"{city['name']} has no population record {point}")
+            city["pop"].remove(point)
+        city["pop"] = sorted(city["pop"] + revision.get("add_pop", []))
+        if len({y for y, _ in city["pop"]}) != len(city["pop"]):
+            raise CitiesError(f"{city['name']} has overlapping population records")
+        city.update(revision.get("set", {}))
+        city["source"].extend(revision["source"])
+    for town in history["towns"]:
+        if any(
+            c["name"] == town["name"] and c["country"] == town["country"]
+            for c in cities
+        ):
+            raise CitiesError(f"duplicate city {town['name']}")
+        cities.append({"other": [], "certainty": 2, **town})
+
+
 @traced
 def cities_json(cities: list[dict]) -> str:
     """The committed file's text: one city per line, stable key order, UTF-8."""
     keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
-    lines = [json.dumps({k: c[k] for k in (*keys, "years") if k in c}, ensure_ascii=False)
+    lines = [json.dumps({k: c[k] for k in (*keys, "years", "occupation") if k in c}, ensure_ascii=False)
              for c in cities]
     body = ",\n  ".join(lines)
     return f'{{"version": {CITIES_VERSION}, "cities": [\n  {body}\n]}}\n'
@@ -314,6 +368,13 @@ def bake_cities(raw: Path, out: Path, points: Path | None = None) -> list[dict]:
     histories = points.with_name("histories.json")
     if histories.exists():
         cities = apply_histories(cities, json.loads(histories.read_text("utf-8"))["histories"])
+    history = points.with_name("early_london.json")
+    if history.exists():
+        _early_london(cities, json.loads(history.read_text(encoding="utf-8")))
+    towns = points.with_name("ancient_towns.json")
+    if towns.exists():
+        _ancient_towns(cities, json.loads(towns.read_text(encoding="utf-8")))
+    cities.sort(key=lambda c: (c["name"], c["lat"], c["lon"]))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(cities_json(cities), encoding="utf-8")
     _log.info("cities: %d cities from %s to %s", len(cities), raw, out)

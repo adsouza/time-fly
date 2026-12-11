@@ -162,7 +162,15 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
                 return None;
             }
             let city = city_of(fp)?;
-            if traced_for(city).is_some_and(|t| year >= f64::from(t.built)) {
+            if traced_for(city).is_some_and(|wall| {
+                if city.occupation.as_ref().is_some_and(|o| o.wall.is_some()) {
+                    // The archaeological course replaces the generated ring even before the
+                    // Romans built it. After the medieval realignment the later rule takes over.
+                    wall.until.is_none_or(|end| year < f64::from(end))
+                } else {
+                    year >= f64::from(wall.built)
+                }
+            }) {
                 return None;
             }
             if demolished(city).is_some_and(|y| year >= y) {
@@ -317,8 +325,10 @@ pub fn traced() -> &'static Traced {
 
 /// The traced wall standing for `city`, if there is one.
 fn traced_for(city: &RecordedCity) -> Option<&'static TracedWall> {
+    let known = city.occupation.as_ref().and_then(|o| o.wall.as_deref());
     traced().0.iter().find(|w| {
-        w.city.as_deref() == Some(city.name.as_str()) && w.holds([city.lat_deg, city.lon_deg])
+        (known == Some(w.id.as_str()) || w.city.as_deref() == Some(city.name.as_str()))
+            && w.holds([city.lat_deg, city.lon_deg])
     })
 }
 

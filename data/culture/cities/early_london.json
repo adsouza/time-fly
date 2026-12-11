@@ -1,0 +1,18 @@
+{
+  "name": "London",
+  "country": "United Kingdom",
+  "omit": [-99, 30000],
+  "continuation": {"from": 1066, "wall": "roman-london"},
+  "additional_pop": [[1066, 10000], [1085, 10000]],
+  "notes": [
+    "Chandler's 100 BCE figure predates the Roman foundation. Norman London uses the City centre at Bank. Its medieval population series retains all the original figures from 1199. The phases below are reconstructions with approximate centres and sizes. Occupation includes the first year and excludes the last.",
+    "Londinium grew on the north bank, reached its peak in the second century and contracted before the end of Roman rule. The population at 150 is the midpoint of the City of London's 20,000–30,000 estimate. The other figures model growth and decline. 200 represents the approximate start of the wall (200–220).",
+    "Lundenwic centres on the excavations near Covent Garden. At its eighth-century peak the model uses 6,000 people at 100 per hectare, within Historic England's estimates of 6,000–7,000 people and about 60 ha. Its early and late populations are estimates.",
+    "Lundenburh centres inland of Queenhithe, the first market of the reoccupied walled city. The initial population is an estimate. The 1066 handover is a modelling boundary at the Conquest. The estimate of 10,000 there is held to London Museum’s estimate for 1085."
+  ],
+  "phases": [
+    {"name": "Londinium", "caption": "Londinium · Roman Britain", "lat": 51.5133, "lon": -0.089, "occupation": {"from": 47, "until": 410, "style": "castrum", "wall": "roman-london"}, "pop": [[47, 500], [60, 9000], [61, 1000], [150, 25000], [250, 20000], [390, 4000], [409, 1000]], "source": ["https://www.londonmuseum.org.uk/collections/london-stories/timeline-roman-london-londinium/", "https://www.cityoflondon.gov.uk/assets/Things-to-do/roman-amphitheatre-roman-london.pdf"]},
+    {"name": "Lundenwic", "caption": "Lundenwic · Saxon trading town on the Strand", "lat": 51.5118, "lon": -0.1217, "occupation": {"from": 600, "until": 886, "style": "longhouses"}, "pop": [[600, 400], [650, 1500], [750, 6000], [840, 6000], [885, 1000]], "source": ["https://www.londonmuseum.org.uk/collections/london-stories/lundenwic-other-medieval-london/", "https://www.westminster.gov.uk/sites/default/files/ev_dh_009_archaeological_priority_areas_appraisal_historic_england_2017.pdf"]},
+    {"name": "Lundenburh", "caption": "Lundenburh · Saxon town inside the Roman walls", "lat": 51.5116, "lon": -0.0957, "occupation": {"from": 886, "until": 1066, "style": "medieval", "wall": "roman-london"}, "pop": [[886, 4000], [1065, 10000]], "source": ["https://researchframeworks.org/rfla/saxon-ad-410-1066/", "https://www.londonmuseum.org.uk/collections/london-stories/how-norman-conquest-changed-london/"]}
+  ]
+}

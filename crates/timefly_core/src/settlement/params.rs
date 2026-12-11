@@ -46,9 +46,18 @@ pub const MAX_SITE_P: f64 = 0.8;
 pub const MARKET_TOWN_HA: f32 = 3.0;
 pub const TOWN_HA: f32 = 10.0;
 pub const CITY_HA: f32 = 50.0;
-/// A recorded city ([`super::recorded`]) of at least this many people is drawn as dense city
-/// fabric over its footprint (owner, 2026-12-09: every recorded city of 20,000 or more).
+/// Minimum population for recorded city fabric from 1000 CE onward.
 pub const CITY_FABRIC_MIN_PEOPLE: f64 = 20_000.0;
+
+/// Minimum population for a recorded city to generate districts in the absence of a
+/// documented occupation. The first millennium and earlier include smaller urban centres.
+pub fn city_fabric_min_people(year_ce: f64) -> f64 {
+    if year_ce < 1000.0 {
+        5_000.0
+    } else {
+        CITY_FABRIC_MIN_PEOPLE
+    }
+}
 /// Buildings per hectare of a documented site (Harappan towns housed about 200–400 people a
 /// hectare).
 pub const DOCUMENTED_BUILDINGS_PER_HA: f32 = 30.0;

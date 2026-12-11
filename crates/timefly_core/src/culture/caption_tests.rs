@@ -104,6 +104,24 @@ impl Fly {
 }
 
 #[test]
+fn early_london_shows_the_local_history_on_arrival() {
+    for (year, place) in [
+        (26, "Iron Age Britain"),
+        (250, "Londinium"),
+        (520, "Post-Roman Britain"),
+        (750, "Lundenwic"),
+        (940, "Lundenburh"),
+    ] {
+        let texts = Fly::new((51.51, -0.10), ce(year as f64), true).texts_over(22.0);
+        assert!(texts[0].starts_with(place), "{year}: {texts:?}");
+        assert!(
+            !texts.iter().any(|s| s.contains("Roman Empire · Europe")),
+            "{year}: {texts:?}"
+        );
+    }
+}
+
+#[test]
 fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
     let mantenos = entry("andes-mantenos-guancavilcas-ce850");
     let mut fly = Fly::new(ECUADOR_COAST, ce(849.0), false);

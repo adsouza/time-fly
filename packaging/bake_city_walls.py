@@ -344,6 +344,12 @@ def _excluded(entry, to_m):
 def bake(config, release, cache=None):
     sections = []
     for entry in config["walls"]:
+        if "courses" in entry:
+            sections.extend(
+                (ERA_CITY, BUILDS[entry["build"]], entry["built"], points)
+                for points in entry["courses"]
+            )
+            continue
         lat, lon = entry["at"]
         to_m, to_deg = _frame(lat, lon)
         rows = rows_for(entry, release, cache)

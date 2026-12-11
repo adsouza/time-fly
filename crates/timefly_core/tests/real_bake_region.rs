@@ -1584,6 +1584,63 @@ fn climate_region_grid(
     (grid, frame, took)
 }
 
+/// Small recorded towns must produce districts on their own terrain, including riverine
+/// Djenné-Djeno, the hillfort of Bibracte and the site of Pompeii before the eruption.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn ancient_towns_build_at_their_archaeological_sites() {
+    use timefly_core::settlement::{fabric, footprint};
+    for (name, lat, lon, year) in [
+        ("Maidanetske", 48.8072, 30.6849, -3749),
+        ("Bibracte", 46.923, 4.039, -49),
+        ("Pompeii", 40.7504, 14.4868, 26),
+        ("Viroconium", 52.6743, -2.644, 250),
+        ("Pacbitun", 17.092, -88.995, 800),
+        ("Pusilhá", 16.1129, -89.1948, 750),
+        ("Sayil", 20.1783, -89.6522, 900),
+        ("Djenné-Djeno", 13.8903, -4.5404, 800),
+        ("Taosi", 35.8906, 111.49717, -2049),
+        ("Shimao", 38.5657, 110.3252, -1999),
+        ("Liangzhu", 30.39556, 119.99083, -2799),
+        ("Kerma", 19.6005, 30.40976, -1699),
+        ("Sisupalgarh", 20.22916, 85.84948, 100),
+        ("Koh Ker", 13.78306, 104.53722, 928),
+        ("Pampa Grande", -6.76256, -79.47396, 675),
+        ("Galindo", -8.07044, -78.90687, 750),
+        ("Huacas de Moche", -8.132, -78.994, 600),
+        ("Huari", -13.06137, -74.19403, 800),
+        ("Copán", 14.8384, -89.1415, 750),
+        ("Diospolis Inferior", 31.25861, 31.57139, 200),
+        ("Heracleopolis Parva", 30.982139, 32.167572, 200),
+        ("Heroonpolis", 30.553048, 32.099207, 200),
+        ("Leontopolis", 30.68306, 31.35556, 200),
+        ("Metelis", 31.12039, 30.375411, 200),
+        ("Gigthis", 33.5415, 10.6795, 200),
+        ("Leptiminus", 35.666, 10.898, 200),
+        ("Meninx", 33.685817, 10.922214, 200),
+        ("Ksar el Guelal", 35.266667, 8.966667, 200),
+        ("Utica", 37.056626, 10.062339, 200),
+        ("Taucheira", 32.537142, 20.565847, 200),
+        ("Tubusuctu", 36.665461, 4.841954, 200),
+        ("Ammaedara", 35.565382, 8.455266, 200),
+        ("Hippo Regius", 36.881305, 7.747415, 200),
+        ("Thamugadi", 35.485017, 6.468525, 200),
+    ] {
+        let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
+        let footprints = footprint::region_footprints(&grid);
+        let fp = footprints.iter().find(|fp| fp.name == name).expect(name);
+        let (x, z) = frame
+            .basis()
+            .dir_to_local(RenderDir(fp.frame.center))
+            .unwrap();
+        assert!(x.hypot(z) < 150.0, "{name} centre: {x}, {z}");
+        assert!(
+            !fabric::districts(fp).is_empty(),
+            "no buildable ground in {name} at {year}"
+        );
+    }
+}
+
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).
 fn dry_land(f: &timefly_core::worldgen::generate::Field, i: usize) -> bool {
     let h = f.elevation_m()[i];

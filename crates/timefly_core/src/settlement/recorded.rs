@@ -31,6 +31,21 @@ pub const LEAD_FLOOR_PEOPLE: f64 = 2_000.0;
 /// A city whose last record is from this year (CE) or later holds to the present.
 pub const LIVING_FROM_YEAR: f64 = 1900.0;
 
+/// A historically bounded occupation. Within it a documented town can have a footprint
+/// below the general population threshold. The end year is exclusive.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Occupation {
+    pub from: i32,
+    pub until: Option<i32>,
+    pub style: Option<super::Style>,
+    pub wall: Option<String>,
+    /// A dated population estimate still needs to clear the era's cutoff. The older
+    /// occupation records explicitly reconstruct a town even during its smaller phases.
+    #[serde(default)]
+    pub apply_population_threshold: bool,
+}
+
 /// One recorded city.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedCity {
@@ -40,6 +55,7 @@ pub struct RecordedCity {
     pub lon_deg: f64,
     /// The tables' certainty of its location: 1 sure, 2 likely, 3 approximate.
     pub certainty: u8,
+    pub occupation: Option<Occupation>,
     /// Its populations as `(astronomical year, people)`, in year order, each year once.
     pub pop: Vec<(f64, f64)>,
     /// Known span of the recorded settlement at this location, in calendar years.
@@ -86,6 +102,9 @@ impl RecordedCity {
             };
         }
         let t = (year - y0) / (y1 - y0);
+        if p0 == p1 {
+            return Some(p0);
+        }
         Some(if p0 > 0.0 && p1 > 0.0 {
             (p0.ln() + t * (p1.ln() - p0.ln())).exp()
         } else {
@@ -150,12 +169,24 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
                     *bound = value.as_f64().ok_or_else(|| refuse("year boundary"))?;
                 }
             }
-            if !pop.iter().all(|(year, _)| years.contains(year)) {
-                return Err(refuse("observation outside the settlement span"));
+        }
+        let occupation = c
+            .get("occupation")
+            .map(|o| serde_json::from_value::<Occupation>(o.clone()))
+            .transpose()
+            .map_err(|_| refuse("occupation"))?;
+        if let Some(o) = &occupation {
+            years.start = years.start.max(f64::from(o.from));
+            if let Some(end) = o.until {
+                years.end = years.end.min(f64::from(end));
             }
+        }
+        if !pop.iter().all(|(year, _)| years.contains(year)) {
+            return Err(refuse("observation outside the settlement span"));
         }
         out.push(RecordedCity {
             years,
+            occupation,
             centre: latlon_to_geo(lat, lon),
             lat_deg: lat,
             lon_deg: lon,
@@ -213,6 +244,7 @@ mod tests {
             lat_deg: 0.0,
             lon_deg: 0.0,
             certainty: 1,
+            occupation: None,
             pop: pop.to_vec(),
         }
     }
@@ -224,6 +256,12 @@ mod tests {
         let mid = c.people_in(1750.0).unwrap();
         assert!((mid - 200_000.0).abs() < 1.0, "{mid}");
         assert_eq!(c.people_in(1800.0), Some(400_000.0));
+    }
+
+    #[test]
+    fn a_constant_population_at_the_cutoff_stays_exact() {
+        let c = city(&[(700.0, 5_000.0), (900.0, 5_000.0)]);
+        assert_eq!(c.people_in(800.0), Some(5_000.0));
     }
 
     #[test]

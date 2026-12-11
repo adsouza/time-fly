@@ -3718,6 +3718,175 @@ fn plants_keep_off_built_ground() {
     assert_eq!(count(&built(1.0)), vec![0; SizeClass::ALL.len()]);
 }
 
+#[test]
+fn early_london_has_one_occupied_centre_and_the_roman_wall_outlasts_the_city() {
+    let city = (51.5133, -0.089);
+    let strand = (51.5118, -0.1217);
+    let queenhithe = (51.5116, -0.0957);
+    for (year, expected) in [
+        (26, None),
+        (250, Some(("Londinium", city))),
+        (390, Some(("Londinium", city))),
+        (520, None),
+        (640, Some(("Lundenwic", strand))),
+        (750, Some(("Lundenwic", strand))),
+        (850, Some(("Lundenwic", strand))),
+        (885, Some(("Lundenwic", strand))),
+        (886, Some(("Lundenburh", queenhithe))),
+        (940, Some(("Lundenburh", queenhithe))),
+        (1026, Some(("Lundenburh", queenhithe))),
+        (1066, Some(("London", city))),
+        (1526, Some(("London", city))),
+    ] {
+        let age = YearsBp::of_year(year);
+        let grid = grid_at_age(
+            dir(city.0, city.1),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.0,
+            age,
+        );
+        let footprints = footprint::region_footprints(&grid);
+        let local: Vec<_> = footprints
+            .iter()
+            .filter(|fp| {
+                matches!(
+                    fp.name.as_str(),
+                    "London" | "Londinium" | "Lundenwic" | "Lundenburh"
+                )
+            })
+            .collect();
+        assert_eq!(local.len(), usize::from(expected.is_some()), "{year}");
+        if let Some((name, at)) = expected {
+            let fp = local[0];
+            assert_eq!(fp.name, name, "{year}");
+            assert!(fp.frame.center.distance(dir(at.0, at.1).0) < 1e-8, "{year}");
+            assert!(!fabric::districts(fp).is_empty(), "{year}");
+            if year == 750 {
+                assert!((59.0..=61.0).contains(&fp.area_ha()));
+                assert_eq!(fp.style, Style::Longhouses);
+            }
+            if year == 250 {
+                assert_eq!(fp.style, Style::Castrum);
+            }
+        }
+        let roman_wall = walls::traced_standing(f64::from(year), [city.0, city.1], 3000.0)
+            .any(|section| section.built == 200);
+        assert_eq!(roman_wall, (200..1275).contains(&year), "{year}");
+    }
+}
+
+#[test]
+fn small_recorded_cities_use_the_lower_threshold_before_1000_ce() {
+    let sample = |people| {
+        recorded::cities_from_json(&format!(
+        r#"{{"cities":[{{"name":"Town","lat":51.51,"lon":-0.09,"pop":[[999,{people}],[1000,{people}]]}}]}}"#
+    )).unwrap()
+    };
+    for (year, people, drawn) in [
+        (999, 4999, false),
+        (999, 5000, true),
+        (1000, 19999, false),
+        (1000, 20000, true),
+    ] {
+        let grid = grid_at_age(
+            dir(51.51, -0.09),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.0,
+            YearsBp::of_year(year),
+        );
+        assert_eq!(
+            !footprint::footprints(&grid, &sample(people)).is_empty(),
+            drawn,
+            "{people} in {year}"
+        );
+    }
+}
+
+/// Check every town with a direct observation in the newly admitted population band.
+/// The four excavated Indus cities already have their own layouts at these dates.
+#[test]
+fn smaller_ancient_towns_have_explicit_settlements_worldwide() {
+    let table = recorded::shipped_cities();
+    let mut checked = 0;
+    for town in table {
+        let Some(&(year, _)) = town
+            .pop
+            .iter()
+            .find(|&&(y, p)| y < 1000.0 && (5000.0..20000.0).contains(&p))
+        else {
+            continue;
+        };
+        let grid = grid_at_age(
+            geo_to_render(town.centre),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.0,
+            YearsBp::of_year(year as i32),
+        );
+        let footprints = footprint::region_footprints(&grid);
+        let footprint = footprints.iter().find(|fp| fp.name == town.name);
+        let documented_name = match town.name.as_str() {
+            "Mohenjodaro" => Some("Mohenjo-daro"),
+            "Harappa" | "Dholavira" | "Rakhigarhi" => Some(town.name.as_str()),
+            _ => None,
+        };
+        if let Some(name) = documented_name {
+            let documented = documented::shipped_sites();
+            let tile = SiteTile {
+                min_m: [-4000.0, -4000.0],
+                size_m: 8000.0,
+            };
+            let sites = sites_in(&inputs(&grid, &farmed(100.0), documented), tile);
+            assert!(
+                sites.iter().any(
+                    |s| matches!(s.origin, SiteOrigin::Documented(i) if documented[i].name == name)
+                ),
+                "{name} in {year}"
+            );
+            assert!(footprint.is_none(), "duplicate {name} in {year}");
+        } else {
+            let fp = footprint.unwrap_or_else(|| panic!("missing {} in {year}", town.name));
+            assert!(!fabric::districts(fp).is_empty(), "{} in {year}", town.name);
+        }
+        checked += 1;
+    }
+    assert!(checked >= 114, "only {checked} smaller ancient towns");
+}
+
+#[test]
+fn ancient_town_estimates_respect_their_dates_and_the_ordinary_cutoff() {
+    for (name, year, draws) in [
+        ("Pompeii", 78, true),
+        ("Pompeii", 79, false),
+        ("Pacbitun", 800, true),
+        ("Pacbitun", 900, false),
+        ("Isca", 100, false), // Its estimated lead-in is still below 5,000.
+        ("Isca", 200, true),
+        ("Monte Alban", -499, false),
+        ("Monte Alban", -299, true),
+        ("Djenné-Djeno", 800, true),
+        ("Djenné", 800, false),
+    ] {
+        let town = recorded::shipped_cities()
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap();
+        let grid = grid_at_age(
+            geo_to_render(town.centre),
+            BiomeClass::TemperateBroadleaf,
+            0,
+            |_| 20.0,
+            YearsBp::of_year(year),
+        );
+        let drawn = footprint::region_footprints(&grid)
+            .iter()
+            .any(|fp| fp.name == name);
+        assert_eq!(drawn, draws, "{name} in {year}");
+    }
+}
+
 /// A recorded city is drawn as its districts' houses (city fabric step 4): London in 1776 on
 /// open ground, its districts' houses about its people's need, no lattice site among them.
 #[test]

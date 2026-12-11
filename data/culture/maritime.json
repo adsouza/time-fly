@@ -2899,9 +2899,67 @@
       ]
     },
     {
+      "id": "londinium-barge",
+      "type": "european-river-barge",
+      "culture": "Romano-British",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.5082, -0.0825],
+        "from_note": "the Billingsgate waterfront",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["50 CE", "250 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/timeline-roman-london-londinium/",
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "lundenwic-boat",
+      "type": "european-river-barge",
+      "culture": "Middle Saxon",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.5094, -0.1198],
+        "from_note": "the waterfront below the Strand",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["650 CE", "885 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/lundenwic-other-medieval-london/",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "lundenburh-boat",
+      "type": "european-river-barge",
+      "culture": "Late Saxon and medieval English",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.5099, -0.0965],
+        "from_note": "Queenhithe on the north bank",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["886 CE", "1199 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "https://researchframeworks.org/rfla/saxon-ad-410-1066/",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
       "id": "thames-barge",
       "type": "european-river-barge",
-      "culture": "Roman and European",
+      "culture": "European",
       "water": {
         "kind": "river",
         "river": "Thames",
@@ -2910,7 +2968,7 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["50 CE", "1900 CE"],
+      "era": ["1200 CE", "1900 CE"],
       "traffic_per_100km": 2.0,
       "citations": [
         "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
