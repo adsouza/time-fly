@@ -42690,7 +42690,7 @@
       },
       "ground": {
         "kind": "fixed",
-        "height_m": 2610,
+        "height_m": 2168,
         "shoulder_m": 0
       },
       "tier": 2,
@@ -42722,13 +42722,14 @@
             "pit_m": [
               730,
               580,
-              290
+              281
             ]
           },
           "caption": "rail benches spread across the mountain",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate.",
+            "https://utahrails.net/bingham/bingham-mine-levels.html (6,190 ft early lowest bench; equivalent to about 1,887 m)."
           ],
           "from": 1920
         },
@@ -42740,13 +42741,14 @@
             "pit_m": [
               1750,
               1500,
-              780
+              663
             ]
           },
           "caption": "deep copper workings across Bingham Canyon",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate.",
+            "https://www.utah.gov/pmn/files/1319589.pdf (open pit at 4,750 ft in 1998, 4,600 ft in 2001; the 1991 stage approximates the earlier floor)."
           ],
           "from": 1980
         },
@@ -42758,13 +42760,14 @@
             "pit_m": [
               2040,
               1830,
-              1200
+              801
             ]
           },
           "caption": "deep open pit after the Manefay slide",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate.",
+            "Copernicus DEM GLO-30, N40 W113: the mean of 16 rim samples on the modeled perimeter is 2,168 m, the lowest surveyed cell inside the central quarter is 1,367 m. Data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model"
           ],
           "from": 2013
         }

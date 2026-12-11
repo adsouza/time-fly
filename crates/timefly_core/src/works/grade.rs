@@ -648,8 +648,9 @@ mod excavation_tests {
         );
         let records = excavation_records(&spec);
         let at = |x| records.iter().fold(2000., |h, r| r.height(x, 0., h));
-        assert!(at(1200.) > at(1650.) + 100.);
-        assert!(at(1650.) < 2200.);
+        // The 2,168 m mean rim feathers into a 2,000 m regional hillside.
+        assert!(at(1200.) > at(1650.) + 30.);
+        assert!(at(1650.) < 2050.);
         assert_eq!(at(2500.), 2000.);
     }
 
