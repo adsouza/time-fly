@@ -15,8 +15,9 @@
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
 # and PR runs only restore it (per-PR copies of the large Rust target would evict
-# useful entries). `check` saves the ci-test Rust cache; `test`, `bench` and `real-data` restore
-# it (shared-key: check). `lint` saves its own (the dev and wasm32 check builds).
+# useful entries). The lib/world, bench and game real-data tests restore the ci-test cache
+# saved by `check`. The core unit and real-data jobs each cache their own dependencies.
+# `lint` saves its own cache for the dev and wasm32 check builds.
 #
 # rust-cache keeps only the dependencies, and every job used to rebuild our own two crates from
 # scratch (about 3.3 of a job's 8 to 10 minutes; the timefly lib alone takes about 170 s). So
@@ -135,9 +136,8 @@ jobs:
 
   # The timefly crate's test files, binary and test examples (all but the benches), its doc
   # tests and the Tint shader check. The two libs' own unit tests run in `test`, beside it.
-  # This job builds the ci-test dependencies every test job uses, so it owns their Rust cache
-  # (`bench`, `test` and `real-data` restore it with shared-key: check) and the incremental
-  # state of the timefly lib that `bench` and `real-data` also build.
+  # This job owns the Rust cache for the workspace ci-test dependencies and the incremental
+  # state of the timefly lib, shared with the benches and the game real-data tests.
   check:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -519,6 +519,7 @@ jobs:
                   path.unlink()
 
       - uses: astral-sh/setup-uv@v10.3.3
+        if: matrix.suite != 'core' || steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
@@ -585,6 +586,7 @@ jobs:
         run: rm -rf data/raw
 
       - name: Install system packages
+        if: matrix.suite != 'core'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -593,17 +595,21 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
-      # Restores `check`'s cache (same key: shared-key replaces the job id, and the env and
-      # lockfile hashes match), so the ci-test test binaries are mostly built already. Never
-      # saves: `check` owns that cache. If `check` is renamed, update shared-key here and in
-      # `bench`.
+      # The standalone core runner builds only timefly_core and its optimized dependencies.
+      # Game and combined runners restore the workspace ci-test build from `check`.
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: check
-          save-if: false
+          shared-key: ${{ matrix.suite == 'core' && 'real-data-core' || 'check' }}
+          save-if: ${{ matrix.suite == 'core' && github.ref == 'refs/heads/main' }}
 
-      # `check`'s incremental build state (see the header); restore only.
+      - name: Core real-data tests
+        if: matrix.suite != 'game'
+        env:
+          REAL_DATA_SUITE: core
+        run: tools/dev/real-data-tests.sh run --profile real-data
+
       - name: Restore incremental build state
+        if: matrix.suite != 'core'
         uses: actions/cache/restore@v6
         with:
           path: target/ci-test/incremental
@@ -611,13 +617,13 @@ jobs:
           restore-keys: ci-test-incremental-
 
       - name: Build our crates incrementally
+        if: matrix.suite != 'core'
         run: echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
 
-      # Same profile as `check`'s tests and --workspace feature unification (the script passes
-      # it), so its cache covers this build.
-      - name: Real-data tests
+      - name: Game real-data tests
+        if: matrix.suite != 'core'
         env:
-          REAL_DATA_SUITE: ${{ matrix.suite }}
+          REAL_DATA_SUITE: game
         run: tools/dev/real-data-tests.sh run --profile ci-test
 
       # Let the concurrent Pages build populate the railway cache while

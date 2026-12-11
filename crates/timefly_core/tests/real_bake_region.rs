@@ -4,6 +4,7 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, OnceLock};
 
 use timefly_core::cube::bilinear_taps;
 use timefly_core::deep_time::YearsBp;
@@ -120,9 +121,7 @@ fn ten_ma_channels() {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
     let mut tiles = TileSet::new();
-    tiles
-        .set_overview(read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap())
-        .unwrap();
+    tiles.set_overview(probe_tiles().overview.clone()).unwrap();
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -330,7 +329,7 @@ fn modern_path_on_the_real_bake() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     let globe = data().join("globe");
     let b = bake(&globe);
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     // 3 Ma (Panama's bench age) is past the two-level path: the field is the reference there.
     let ages: Vec<ModernPathAge> = [0.05, 0.1, 1.0, 2.0, 3.0]
         .into_iter()
@@ -424,7 +423,7 @@ impl ModernPathAge {
 fn modern_path_case(
     b: &Bake,
     at: &ModernPathAge,
-    overview: &Grid,
+    overview: &Arc<Grid>,
     name: &str,
     lat: f64,
     lon: f64,
@@ -548,7 +547,7 @@ struct CandidateStats {
 fn candidate_stats(
     b: &Bake,
     globe: &Path,
-    overview: &Grid,
+    overview: &Arc<Grid>,
     lat: f64,
     lon: f64,
     years: f64,
@@ -674,7 +673,7 @@ fn candidate_stats(
 fn bench_region_candidates() {
     let globe = data().join("globe");
     let b = bake(&globe);
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let list = std::env::var("TIMEFLY_CANDIDATES")
         .unwrap_or_else(|_| "Himalayas:28,86.9,0;Aegean:38,24.5,1000000".to_string());
     let generate = std::env::var("TIMEFLY_GENERATE").is_ok_and(|v| v == "1");
@@ -750,7 +749,7 @@ fn dry_snowline_on_the_real_bake() {
     use timefly_core::region::biome::{BiomeClass, snowline_m};
     let globe = data().join("globe");
     let b = bake(&globe);
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let grid_at = |lat: f64, lon: f64| {
         let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
         for i in frames_needed(&b.timeline, 0.0) {
@@ -852,17 +851,39 @@ fn dry_snowline_on_the_real_bake() {
     }
 }
 
-fn load_probe_tiles(tile_root: &Path, needed: &[(u8, u8)]) -> TileSet {
-    let dir = active_tile_dir(tile_root);
-    let read = |name: &str| read_tfgrid(&fs::read(dir.join(name)).unwrap()).unwrap();
-    let mut tiles = TileSet::new();
-    tiles.set_overview(read("overview.tfgrid")).unwrap();
-    for &(r, c) in needed {
-        tiles
-            .insert(r, c, read(&format!("r{r:02}c{c:02}.tfgrid")))
-            .unwrap();
+/// All probes read the same published overview. Share its decoded grid while keeping
+/// each region's requested fine tiles in a separate set.
+struct ProbeTiles {
+    dir: PathBuf,
+    overview: Arc<Grid>,
+}
+
+impl ProbeTiles {
+    fn open(root: &Path) -> Self {
+        let dir = active_tile_dir(root);
+        let overview = read_tfgrid(&fs::read(dir.join("overview.tfgrid")).unwrap()).unwrap();
+        Self {
+            dir,
+            overview: Arc::new(overview),
+        }
     }
-    tiles
+
+    fn load(&self, needed: &[(u8, u8)]) -> TileSet {
+        let mut tiles = TileSet::new();
+        tiles.set_overview(self.overview.clone()).unwrap();
+        for &(r, c) in needed {
+            let path = self.dir.join(format!("r{r:02}c{c:02}.tfgrid"));
+            tiles
+                .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
+                .unwrap();
+        }
+        tiles
+    }
+}
+
+fn probe_tiles() -> &'static ProbeTiles {
+    static TILES: OnceLock<ProbeTiles> = OnceLock::new();
+    TILES.get_or_init(|| ProbeTiles::open(&data().join("tiles")))
 }
 
 #[test]
@@ -887,7 +908,7 @@ fn art_probes_read_overview_and_tiles_from_the_published_generation() {
         fs::write(root.join(name), b"obsolete flat payload").unwrap();
     }
     for layout in [&fixture, &root] {
-        let tiles = load_probe_tiles(layout, &[(17, 35)]);
+        let tiles = ProbeTiles::open(layout).load(&[(17, 35)]);
         assert!(tiles.has_overview() && tiles.contains(17, 35));
     }
     fs::remove_dir_all(root).unwrap();
@@ -909,7 +930,7 @@ fn inner_field_at(lat: f64, lon: f64) -> timefly_core::worldgen::generate::Field
         grids[i].as_ref().unwrap()
     })
     .unwrap();
-    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let tiles = probe_tiles().load(&probe.tiles_needed(&frame));
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -1122,7 +1143,7 @@ fn todays_lakes_on_the_real_overview() {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview.clone()).unwrap();
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -1390,7 +1411,7 @@ fn ice_age_central_europe_is_tundra_or_steppe() {
         grids[i].as_ref().unwrap()
     })
     .unwrap();
-    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let tiles = probe_tiles().load(&probe.tiles_needed(&frame));
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -1545,7 +1566,7 @@ fn climate_region_grid(
         grids[i].as_ref().unwrap()
     })
     .unwrap();
-    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let tiles = probe_tiles().load(&probe.tiles_needed(&frame));
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -1777,7 +1798,7 @@ fn panama_sea_dashes_dump() {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview.clone()).unwrap();
     let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -1888,7 +1909,7 @@ fn panama_divide_dump() {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview.clone()).unwrap();
     let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -2125,7 +2146,7 @@ fn shot_rivers_dump() {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview.clone()).unwrap();
     let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -2284,7 +2305,7 @@ fn fine_ground_bench() {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview).unwrap();
     let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -2402,7 +2423,7 @@ fn with_real_region<R>(
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview).unwrap();
     let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -2678,6 +2699,21 @@ fn river_fit_survey() {
 /// The continental pass at `ka` on the real overview and Beyer's bracketing grids, as the game
 /// runs it: anchored to today's lake map under Beyer's 0 ka grid, or not.
 fn past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
+    use timefly_core::hydrology::EraHydrology;
+    // The river and vessel tests repeatedly build these two continental passes. Clone the
+    // finished pass for each caller so each test starts with empty region and inlet caches.
+    static TODAY: OnceLock<EraHydrology> = OnceLock::new();
+    static CENTURY_AGO: OnceLock<EraHydrology> = OnceLock::new();
+    match (ka, anchored) {
+        (0.0, true) => TODAY.get_or_init(|| build_past_pass(0.0, true)).clone(),
+        (0.1, true) => CENTURY_AGO
+            .get_or_init(|| build_past_pass(0.1, true))
+            .clone(),
+        _ => build_past_pass(ka, anchored),
+    }
+}
+
+fn build_past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
     use timefly_core::hydrology::climate::{BeyerClimate, ZonalClimate, climate_bracket};
     use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
@@ -2688,7 +2724,7 @@ fn past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
     for i in frames_needed(&b.timeline, age) {
         grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
     }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let overview = probe_tiles().overview.clone();
     let mut tiles = TileSet::new();
     tiles.set_overview(overview).unwrap();
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
@@ -2887,7 +2923,7 @@ fn harappan_towns_stand_by_their_rivers() {
         })
         .unwrap();
         let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let tiles = probe_tiles().load(&needed);
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
             grids[i].as_ref().unwrap()
         })
@@ -2990,7 +3026,7 @@ fn rivers_stop_at_the_coast() {
         })
         .unwrap();
         let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let tiles = probe_tiles().load(&needed);
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
             grids[i].as_ref().unwrap()
         })
@@ -3070,7 +3106,7 @@ fn rivers_do_not_cross_themselves_in_the_niger_delta() {
     })
     .unwrap();
     let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let tiles = probe_tiles().load(&needed);
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -3163,7 +3199,7 @@ fn rivers_through_raised_survey_land_keep_their_water() {
     })
     .unwrap();
     let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let tiles = probe_tiles().load(&needed);
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -3267,7 +3303,7 @@ fn sibling_streams_do_not_run_side_by_side() {
         })
         .unwrap();
         let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let tiles = probe_tiles().load(&needed);
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
             grids[i].as_ref().unwrap()
         })
@@ -3608,7 +3644,7 @@ fn volcano_catalog_on_real_tiles() {
             row["lon"].as_f64().unwrap(),
         ));
         let frame = RegionFrame { center };
-        let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+        let tiles = probe_tiles().load(&probe.tiles_needed(&frame));
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0., |i| {
             grids[i].as_ref().unwrap()
         })
@@ -3740,7 +3776,7 @@ fn the_bare_shelf_coast_off_hainan_is_not_ruled_straight() {
     })
     .unwrap();
     let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let tiles = probe_tiles().load(&needed);
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -3827,7 +3863,7 @@ fn no_shallow_sea_stands_on_the_ice_in_east_antarctica() {
     })
     .unwrap();
     let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-    let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+    let tiles = probe_tiles().load(&needed);
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -4017,7 +4053,7 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         })
         .unwrap();
         let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let tiles = probe_tiles().load(&needed);
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0.0, |i| {
             grids[i].as_ref().unwrap()
         })
@@ -4203,7 +4239,7 @@ fn new_orleans_draws_its_lakes_and_keeps_the_mississippi() {
         })
         .unwrap();
         let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
-        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let tiles = probe_tiles().load(&needed);
         let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
             grids[i].as_ref().unwrap()
         })

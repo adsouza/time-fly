@@ -136,16 +136,14 @@ run() {
   local -a names cargo_args
   while read -r group; do
     read -r pkg bin <<<"$group"
-    # Unify features as in CI's `check` so its dependency cache matches.
-    cargo_args=(--workspace)
     # Keep the two partitions complementary as new binaries are registered.
     if [[ $pkg == timefly_core ]]; then
       [[ $suite != game ]] || continue
-      # These tests repeatedly decompress baked terrain grids. Optimize the decoder only for
-      # this binary: changing the shared ci-test profile also makes Bevy's crates rebuild.
-      cargo_args+=(--config profile.ci-test.package.ruzstd.opt-level=3)
+      cargo_args=(-p "$pkg")
     else
       [[ $suite != core ]] || continue
+      # Match the workspace features in the game runner's dependency cache.
+      cargo_args=(--workspace)
     fi
     ran=1
     names=()
