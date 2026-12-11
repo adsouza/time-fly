@@ -289,12 +289,24 @@ impl Skyline {
         inside
     }
 
+    /// Can a search extending `reach` metres on each axis touch the baked grid?
+    fn near_cells(&self, u: f64, v: f64, reach: f64) -> bool {
+        let [left, bottom] = self.grid_origin_m;
+        u >= left - reach
+            && u <= left + self.columns as f64 * self.cell_m + reach
+            && v >= bottom - reach
+            && v <= bottom + self.rows as f64 * self.cell_m + reach
+    }
+
     /// Whether `(u, v)` lies on or within [`CLAIM_M`] of a built cell or the open ground.
     pub fn claims(&self, u: f64, v: f64) -> bool {
         if self.in_open(u, v, CLAIM_M) {
             return true;
         }
         let k = (CLAIM_M / self.cell_m).ceil() as i32;
+        if !self.near_cells(u, v, f64::from(k) * self.cell_m) {
+            return false;
+        }
         (-k..=k).any(|dj| {
             (-k..=k).any(|di| {
                 self.cell(
@@ -321,6 +333,9 @@ impl Skyline {
         let reach = (cell_m + self.cell_m) * half_diagonal + PERIMETER_REACH_M;
         if self.in_open(u, v, reach) {
             return true;
+        }
+        if !self.near_cells(u, v, reach) {
+            return false;
         }
         let [gu, gv] = self.grid_origin_m;
         let (i0, j0) = (
@@ -1333,6 +1348,25 @@ mod tests {
             .iter()
             .find(|s| s.id == "manhattan")
             .expect("Manhattan")
+    }
+
+    #[test]
+    fn skyline_claims_reach_past_the_grid_and_include_outlying_open_ground() {
+        for template in [manhattan(), eixample()] {
+            let mut plan = template.clone();
+            plan.grid_origin_m = [0.0, 0.0];
+            plan.cell_m = 120.0;
+            plan.columns = 1;
+            plan.rows = 1;
+            plan.cells = vec![[250, 0, 0, 0]];
+            plan.open = vec![[[1000.0, 1100.0], [0.0, 120.0]]];
+
+            // Non-perimeter plans search two whole cells (240 m) for a 200 m claim.
+            assert!(plan.claims(-230.0, 60.0));
+            assert!(plan.claims_cell(-100.0, 60.0, 100.0));
+            assert!(plan.claims_cell(1050.0, 60.0, 100.0));
+            assert!(!plan.claims_cell(5000.0, 60.0, 100.0));
+        }
     }
 
     fn at(lat: f64, lon: f64) -> RenderDir {
