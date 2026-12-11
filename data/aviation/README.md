@@ -1,6 +1,8 @@
 # Airport data and limits
 
-The baked table is offline and covers three snapshots. Each row is
+The baked table is offline and covers three snapshots (1929, 1991 and the
+present); [Years between the stops](#years-between-the-stops) says how other
+years are drawn from them. Each row is
 `[year, site ID, movements per operating day, strips]`. US land fields in 1929 also have a fifth column with estimated Ford Trimotor and Ryan M-1 shares. A strip gives latitude
 and longitude at both ends, width and elevation in metres, then a surface code
 (0 paved, 1 unpaved, 2 water). One takeoff or one landing counts as one
@@ -84,7 +86,7 @@ the same airports.csv and these inputs.
 
 ## Aircraft types
 
-The game draws 47 real types, or one named representative of a family (the
+The game draws 54 real types, or one named representative of a family (the
 A320 for the A319/A320/A321 ceo, the MD-82 for the DC-9/MD-80 line, the
 An-24 for China's licence-built Y-7). Each type carries its published length,
 span and fuselage diameter, wing and engine layout, final approach speed,
@@ -92,7 +94,11 @@ the shortest runway it uses in regular service, the surfaces it can use and
 its years in airline service. A type is never drawn outside those years or
 on a strip that is too short or the wrong surface.
 
-[fleets.json](fleets.json) holds the fleet tables. A field uses its own table
+[fleets.json](fleets.json) holds the fleet tables, for 1929, 1950, 1965,
+1975, 1991 and the present. A year between two table years mixes the two
+years' tables, each weighted by how near it is, and leaves out the types not
+in service that year; the DC-3 stands in for the Soviet Li-2 and Chinese
+licence builds. A field uses its own table
 where one exists (Heathrow 1991 and Present, Kai Tak, Chek Lap Kok, Croydon,
 Le Bourget, Dinner Key and the Aéropostale fields), else its region's table
 for its size class, else the default for that class. Regions follow the ICAO
@@ -181,3 +187,40 @@ Additional evidence for the approximate positions includes
 The point estimates vary in precision. Some use the general vicinity of the
 field, especially Bakersfield, Fresno, Wichita and St Joseph. The grass strip
 direction, dimensions and elevation are proxies.
+
+## Years between the stops
+
+Regions only open at the slider's stops today, but the airports are keyed to
+the year so a new stop needs no airport work. At 1929, 1991 and the present
+the game draws exactly the rows of that stop, as before.
+
+* **Sites.** Rows with the same ID are one site. A 1929 field within about
+  5 km of a later row is the same site; the later airport is its successor
+  (Chicago Municipal becomes Midway, Denver Municipal becomes Stapleton, the
+  three Barcelona fields become El Prat).
+* **Which row.** A site with rows at two stops shows the earlier row until the
+  midpoint (1960 between 1929 and 1991, 2009 between 1991 and the present) and
+  the later one from then on, so a layout comes from the nearest stop.
+* **Opening.** A site first seen in 1991 opens in the year
+  [openings.json](openings.json) gives (from 1930, since the 1929 table does
+  not list it), else at the midpoint. A site first seen at the present opens in
+  the year `opened_after_1991` in [years.json](years.json) gives, else in 2009.
+  Those 219 years come from Wikidata openings (P1619) or inceptions (P571)
+  after 1991, matched by IATA code and position within 4 km; sites in the 1991
+  table ignore later dates, which are mostly new terminals. Rebuild them with
+  `python3 tools/bake/airport_years.py RAW`, with airports.csv and the query's
+  rows as wikidata_after1991.csv in RAW (see the script). The `opened` table
+  in years.json adds a few hand-checked years for sites the 1991 history list
+  added. 1929 fields are shown from 1919, the first year of airline services.
+* **Closing.** Kai Tak (1998), Stapleton (1995), Riem (1992), Tegel (2020),
+  Coventry (2008) and Croydon (1959) close in their years (`closed` in
+  years.json). A 1929 field with no successor and no closing year is shown
+  until 1959; one with a later closing year (Tempelhof) only until 1990,
+  because the 1991 table does not list it.
+* **Traffic.** Between two stops of a site, movements move geometrically from
+  one stop's rate to the other's as world airline departures grow (World Bank
+  IS.AIR.DPRT for 1970 to 2019; earlier years and the trend to the present are
+  estimates). Beyond its stops a site's rate follows world departures, with the
+  2020 to 2024 slump applied. A 1929 field keeps its 1929 rate.
+* **Looks.** Fields before 1950 keep the small 1929 buildings and stands.
+  Heathrow's Terminal 4 appears from 1986 and Terminal 5 from 2008.

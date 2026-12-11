@@ -18,6 +18,14 @@ pub enum Model {
     FokkerF7,
     Latecoere26,
     SikorskyS38,
+    // Mid-century airliners
+    Dc3,
+    Il14,
+    Dc6,
+    Viscount,
+    Il18,
+    B707,
+    Caravelle,
     // Light aircraft, floatplanes and business jets
     Cessna172,
     Caravan,
@@ -223,7 +231,7 @@ const fn prop(
 }
 
 impl Model {
-    pub const ALL: [Model; 47] = {
+    pub const ALL: [Model; 54] = {
         use Model::*;
         [
             FordTrimotor,
@@ -234,6 +242,13 @@ impl Model {
             FokkerF7,
             Latecoere26,
             SikorskyS38,
+            Dc3,
+            Il14,
+            Dc6,
+            Viscount,
+            Il18,
+            B707,
+            Caravelle,
             Cessna172,
             Caravan,
             Beaver,
@@ -391,6 +406,115 @@ impl Model {
                 WATER,
                 (1928, 1945),
                 [228, 228, 218],
+                BLUE,
+            ),
+            Dc3 => Airframe {
+                wake: Medium,
+                ..prop(
+                    "Douglas DC-3",
+                    (19.7, 29.0, 2.4),
+                    Low,
+                    WingProps(2),
+                    Tailwheel,
+                    3.5,
+                    39.,
+                    800.,
+                    grass,
+                    (1936, 2000),
+                    SILVER,
+                    BLUE,
+                )
+            },
+            Il14 => Airframe {
+                wake: Medium,
+                ..prop(
+                    "Ilyushin Il-14",
+                    (22.3, 31.7, 2.8),
+                    Low,
+                    WingProps(2),
+                    Tricycle,
+                    3.8,
+                    46.,
+                    1000.,
+                    grass,
+                    (1954, 1990),
+                    SILVER,
+                    AEROFLOT,
+                )
+            },
+            Dc6 => Airframe {
+                wake: Medium,
+                ..prop(
+                    "Douglas DC-6B",
+                    (32.2, 35.8, 3.4),
+                    Low,
+                    WingProps(4),
+                    Tricycle,
+                    4.1,
+                    57.,
+                    1500.,
+                    PAVED,
+                    (1947, 1980),
+                    SILVER,
+                    RED,
+                )
+            },
+            Viscount => Airframe {
+                wake: Medium,
+                ..prop(
+                    "Vickers Viscount 800",
+                    (26.1, 28.6, 3.0),
+                    Low,
+                    WingProps(4),
+                    Tricycle,
+                    3.0,
+                    56.,
+                    1300.,
+                    PAVED,
+                    (1953, 1990),
+                    WHITE,
+                    RED,
+                )
+            },
+            Il18 => Airframe {
+                wake: Medium,
+                ..prop(
+                    "Ilyushin Il-18",
+                    (35.9, 37.4, 3.5),
+                    Low,
+                    WingProps(4),
+                    Tricycle,
+                    4.5,
+                    59.,
+                    1800.,
+                    PAVED,
+                    (1959, 2000),
+                    WHITE,
+                    AEROFLOT,
+                )
+            },
+            B707 => jet(
+                "Boeing 707-320B",
+                (46.6, 44.4, 3.8),
+                35.,
+                WingJets(4),
+                Tail::Low,
+                72.,
+                2400.,
+                (1958, 2013),
+                Heavy,
+                BLUE,
+            ),
+            Caravelle => jet(
+                "Sud Aviation Caravelle III",
+                (32.0, 34.3, 3.2),
+                20.,
+                Rear(2),
+                Tail::Low,
+                64.,
+                1800.,
+                (1959, 2005),
+                Medium,
                 BLUE,
             ),
             Cessna172 => prop(
@@ -968,6 +1092,10 @@ pub enum Region {
 }
 pub fn region(key: &str, lat: f64, lon: f64, year: i32) -> Option<Region> {
     use Region::*;
+    // British Hong Kong's airlines, before China's carriers came to Kai Tak.
+    if key == "KAI" && year < 1991 {
+        return Some(EastAsia);
+    }
     let b = key.as_bytes();
     if b.len() == 4 && b.iter().all(u8::is_ascii_uppercase) {
         let p = &key[..2];
@@ -1080,6 +1208,17 @@ fn tables() -> &'static [Table] {
         .tables
 }
 
+/// The years the fleet tables describe, oldest first.
+fn table_years() -> &'static [i32] {
+    static YEARS: OnceLock<Vec<i32>> = OnceLock::new();
+    YEARS.get_or_init(|| {
+        let mut years: Vec<i32> = tables().iter().map(|t| t.year).collect();
+        years.sort_unstable();
+        years.dedup();
+        years
+    })
+}
+
 /// The weighted types a field draws from, in a stable order.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Fleet {
@@ -1088,9 +1227,61 @@ pub struct Fleet {
     pub unsupported: f64,
 }
 impl Fleet {
-    /// The field's table: its own, else its region's for the tier, else the
-    /// default for the tier. US land fields of 1929 use their mail shares.
+    /// The field's fleet in `year`: the tables of the nearest table years either side
+    /// (1929, 1950, 1965, 1991, 2026), weighted by how close each is, without the types not
+    /// in service that year. At a table year it is that year's table.
     pub fn of(key: &str, year: i32, region: Option<Region>, tier: Tier, mail: [f64; 2]) -> Fleet {
+        let years = table_years();
+        let after = years
+            .iter()
+            .position(|&y| y >= year)
+            .unwrap_or(years.len() - 1);
+        let (a, b) = (years[after.saturating_sub(1)], years[after]);
+        if b <= year || a >= year || a == b {
+            let at = if year <= years[0] { years[0] } else { b };
+            return Self::table(key, at, region, tier, mail).within(year);
+        }
+        let t = f64::from(year - a) / f64::from(b - a);
+        let (x, y) = (
+            Self::table(key, a, region, tier, mail).within(year),
+            Self::table(key, b, region, tier, mail).within(year),
+        );
+        match (x.weights.is_empty(), y.weights.is_empty()) {
+            (true, _) => y,
+            (_, true) => x,
+            _ => {
+                let mut weights = BTreeMap::new();
+                for (side, share) in [(&x, 1. - t), (&y, t)] {
+                    for &(m, w) in &side.weights {
+                        *weights.entry(m).or_insert(0.) += w * share;
+                    }
+                }
+                Fleet {
+                    weights: weights.into_iter().collect(),
+                    unsupported: x.unsupported * (1. - t) + y.unsupported * t,
+                }
+            }
+        }
+    }
+    /// Only the types in service in `year`, their weights renormalised.
+    fn within(self, year: i32) -> Fleet {
+        if self.weights.iter().all(|w| w.0.in_service(year)) {
+            return self;
+        }
+        let weights: Vec<_> = self
+            .weights
+            .into_iter()
+            .filter(|w| w.0.in_service(year))
+            .collect();
+        let sum: f64 = weights.iter().map(|w| w.1).sum();
+        Fleet {
+            weights: weights.into_iter().map(|(m, w)| (m, w / sum)).collect(),
+            unsupported: self.unsupported,
+        }
+    }
+    /// The table of table year `year`: the field's own, else its region's for the tier, else
+    /// the default for the tier. US land fields of 1929 use their mail shares.
+    fn table(key: &str, year: i32, region: Option<Region>, tier: Tier, mail: [f64; 2]) -> Fleet {
         if year == 1929 && mail != [0., 0.] || region == Some(Region::NorthAmerica) && year == 1929
         {
             let [ford, ryan] = mail;

@@ -10,7 +10,7 @@ use crate::{
     region::grid::{Field, RegionSpec},
 };
 use bevy_math::DVec2;
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 #[derive(serde::Deserialize)]
 struct Record(i32, String, f64, Vec<[f64; 7]>, #[serde(default)] [f64; 2]);
@@ -26,7 +26,10 @@ const REGION_HALF: f64 = 157000.;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Strip {
     pub key: &'static str,
+    /// The year shown.
     pub year: i32,
+    /// The stop whose table row gave the strip's layout (1929, 1991 or 2026).
+    pub layout: i32,
     pub a: DVec2,
     pub dir: DVec2,
     pub length: f64,
@@ -37,7 +40,7 @@ pub struct Strip {
     /// Whether the strip carries scheduled traffic.
     pub active: bool,
 }
-/// One field at one stop: its strips, its fleet and what its scheduler needs.
+/// One field in one year: its strips, its fleet and what its scheduler needs.
 #[derive(Clone, Debug)]
 pub struct Airport {
     pub key: &'static str,
@@ -55,16 +58,217 @@ pub struct Airport {
     /// The stand beside each active strip, for each direction of use.
     stands: Vec<[Stand; 2]>,
 }
+/// One table row's place in time: the years it is the row shown for its site, inclusive.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Window {
+    from: i32,
+    until: i32,
+    site: usize,
+}
+#[derive(serde::Deserialize)]
+struct Years {
+    opened: HashMap<String, (i32, String)>,
+    closed: HashMap<String, (i32, String)>,
+    opened_after_1991: HashMap<String, (i32, String)>,
+}
+/// The stops the field table describes, oldest first.
+const STOPS: [i32; 3] = [1929, 1991, 2026];
+/// The year each stop's rows give way to the next stop's at a site that has both: the
+/// midpoint, the later stop on a tie.
+const HANDOVER: [i32; 2] = [1960, 2009];
+/// Within this distance (degrees of latitude, about 5 km) a 1929 field and a later one are
+/// the same site, the later one its successor.
+const SAME_SITE: f64 = 0.045;
+fn centre(rows: &[[f64; 7]]) -> (f64, f64) {
+    let r = rows[0];
+    ((r[0] + r[2]) / 2., (r[1] + r[3]) / 2.)
+}
+/// Each row's window, in catalog order. Rows of one site hand over at [`HANDOVER`]; a site's
+/// first row starts at its opening year where one is recorded and its last ends at its
+/// closing, else at the handover. At a stop the rows shown are exactly that stop's rows.
+fn windows() -> &'static [Window] {
+    static DATA: OnceLock<Vec<Window>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let years: Years =
+            serde_json::from_str(include_str!("../../../../data/aviation/years.json"))
+                .expect("airport years");
+        let openings: HashMap<String, (i32, String)> =
+            serde_json::from_str(include_str!("../../../../data/aviation/openings.json"))
+                .expect("airport openings");
+        let rows = catalog();
+        // Sites: one per key, and each 1929 field joins the nearest later site within reach.
+        let mut keys: HashMap<&str, usize> = HashMap::new();
+        let mut site = vec![usize::MAX; rows.len()];
+        for (i, r) in rows.iter().enumerate().filter(|(_, r)| r.0 != 1929) {
+            let n = keys.len();
+            site[i] = *keys.entry(r.1.as_str()).or_insert(n);
+        }
+        for (i, r) in rows.iter().enumerate().filter(|(_, r)| r.0 == 1929) {
+            let (lat, lon) = centre(&r.3);
+            let near = rows
+                .iter()
+                .enumerate()
+                .filter(|(_, q)| q.0 != 1929)
+                .map(|(j, q)| {
+                    let (a, b) = centre(&q.3);
+                    ((a - lat).hypot((b - lon) * lat.to_radians().cos()), j)
+                })
+                .filter(|&(d, _)| d < SAME_SITE)
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            site[i] = match near {
+                Some((_, j)) => site[j],
+                None => {
+                    let n = keys.len();
+                    *keys.entry(r.1.as_str()).or_insert(n)
+                }
+            };
+        }
+        let mut stops = vec![[false; 3]; keys.len()];
+        for (i, r) in rows.iter().enumerate() {
+            stops[site[i]][STOPS.iter().position(|&s| s == r.0).expect("a stop")] = true;
+        }
+        let year = |table: &HashMap<String, (i32, String)>, key: &str| table.get(key).map(|v| v.0);
+        rows.iter()
+            .enumerate()
+            .map(|(i, r)| {
+                let has = stops[site[i]];
+                let key = r.1.as_str();
+                let (from, until) = match r.0 {
+                    1929 => (
+                        FIRST_AIRLINES,
+                        if has[1] || has[2] {
+                            HANDOVER[0] - 1
+                        } else {
+                            year(&years.closed, key)
+                                .unwrap_or(HANDOVER[0] - 1)
+                                .min(1990)
+                        },
+                    ),
+                    1991 => (
+                        if has[0] {
+                            HANDOVER[0]
+                        } else {
+                            year(&years.opened, key)
+                                .or(year(&openings, key))
+                                .map_or(HANDOVER[0], |y| y.clamp(1930, 1991))
+                        },
+                        if has[2] {
+                            HANDOVER[1] - 1
+                        } else {
+                            year(&years.closed, key)
+                                .map_or(HANDOVER[1] - 1, |y| y.clamp(1991, 2025))
+                        },
+                    ),
+                    _ => (
+                        if has[0] || has[1] {
+                            HANDOVER[1]
+                        } else {
+                            year(&years.opened_after_1991, key)
+                                .map_or(HANDOVER[1], |y| y.clamp(1992, 2026))
+                        },
+                        i32::MAX,
+                    ),
+                };
+                Window {
+                    from,
+                    until,
+                    site: site[i],
+                }
+            })
+            .collect()
+    })
+}
+/// World airline departures in millions (World Bank IS.AIR.DPRT, 1970 to 2019; earlier, and
+/// the trend on to the present, estimates), the yardstick for traffic between a site's stops.
+const TRAFFIC: [(i32, f64); 19] = [
+    (1929, 0.35),
+    (1938, 1.0),
+    (1946, 2.0),
+    (1950, 3.0),
+    (1955, 4.6),
+    (1960, 6.2),
+    (1965, 8.0),
+    (1970, 9.45),
+    (1975, 9.24),
+    (1980, 10.7),
+    (1985, 11.9),
+    (1991, 14.36),
+    (1995, 18.0),
+    (2000, 22.0),
+    (2005, 24.2),
+    (2010, 29.6),
+    (2015, 33.4),
+    (2019, 39.2),
+    (2026, 40.5),
+];
+/// The pandemic's slump against that trend (20.5 million departures in 2020, then a
+/// recovery estimated from airline counts).
+const SLUMP: [(i32, f64); 5] = [
+    (2020, 0.52),
+    (2021, 0.62),
+    (2022, 0.78),
+    (2023, 0.89),
+    (2024, 0.95),
+];
+/// No airline flew before 1919.
+const FIRST_AIRLINES: i32 = 1919;
+fn traffic(year: i32) -> f64 {
+    let i = TRAFFIC.partition_point(|t| t.0 < year);
+    if i == 0 {
+        return TRAFFIC[0].1;
+    }
+    let Some(&(y1, v1)) = TRAFFIC.get(i) else {
+        return TRAFFIC[TRAFFIC.len() - 1].1;
+    };
+    let (y0, v0) = TRAFFIC[i - 1];
+    v0 + (v1 - v0) * f64::from(year - y0) / f64::from(y1 - y0)
+}
+/// Movements per day at row `i` in `year`, inside its window. Between two stops of its site
+/// the rate moves geometrically from one stop's to the other's (a row's part of its stop's
+/// rows) as world traffic grows; beyond the site's stops it follows world traffic. 1929 fields
+/// keep their 1929 rate: the bigger airports that replaced them carry the growth.
+fn daily_in(i: usize, year: i32) -> f64 {
+    let rows = catalog();
+    let w = windows();
+    let own = &rows[i];
+    if year == own.0 {
+        return own.2;
+    }
+    let site = w[i].site;
+    let total = |stop: i32| -> Option<f64> {
+        let rates: Vec<f64> = (0..rows.len())
+            .filter(|&j| w[j].site == site && rows[j].0 == stop)
+            .map(|j| rows[j].2)
+            .collect();
+        (!rates.is_empty()).then(|| rates.iter().sum())
+    };
+    let other = STOPS
+        .iter()
+        .copied()
+        .filter(|&s| if year > own.0 { s > own.0 } else { s < own.0 })
+        .find_map(|s| total(s).map(|d| (s, d)));
+    let slump = SLUMP.iter().find(|s| s.0 == year).map_or(1., |s| s.1);
+    slump
+        * match other {
+            Some((stop, there)) if own.2 > 0. && there > 0. => {
+                let part = own.2 / total(own.0).unwrap_or(own.2);
+                let f =
+                    (traffic(year) / traffic(own.0)).ln() / (traffic(stop) / traffic(own.0)).ln();
+                own.2 * (there * part / own.2).powf(f)
+            }
+            _ if own.0 == 1929 && year > 1929 => own.2,
+            _ => own.2 * traffic(year) / traffic(own.0),
+        }
+}
 pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
     let year = 2026 - spec.snapshot.0.round() as i32;
-    if !matches!(year, 1929 | 1991 | 2026) {
-        return Vec::new();
-    }
     let basis = spec.frame().basis();
     let center_lat = crate::geo::geo_to_latlon(crate::geo::render_to_geo(spec.center)).0;
     let mut out = vec![];
-    for Record(date, key, daily, rows, mix) in catalog() {
-        if year != *date || (rows[0][0] - center_lat).abs() > 2.4 {
+    for (index, (Record(date, key, _, rows, mix), window)) in
+        catalog().iter().zip(windows()).enumerate()
+    {
+        if !(window.from..=window.until).contains(&year) || (rows[0][0] - center_lat).abs() > 2.4 {
             continue;
         }
         let first = geo_to_render(latlon_to_geo(rows[0][0], rows[0][1]));
@@ -95,6 +299,7 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
             strips.push(Strip {
                 key,
                 year,
+                layout: *date,
                 a,
                 dir: (b - a) / length,
                 length,
@@ -119,12 +324,13 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
             .map(|s| s.length)
             .fold(0., f64::max);
         let surface = rows[0][6] as u8;
-        let tier = fleet::tier(year, *daily, longest, surface);
+        let daily = daily_in(index, year);
+        let tier = fleet::tier(year, daily, longest, surface);
         let region = fleet::region(key, rows[0][0], rows[0][1], year);
         out.push(Airport::new(
             key,
             year,
-            *daily,
+            daily,
             tier,
             Fleet::of(key, year, region, tier, *mix),
             strips,
@@ -191,7 +397,7 @@ pub(crate) fn grade_strip(f: &mut Field, r: &Strip) {
             // The region DEM cannot resolve the water on both sides of
             // its narrow embankment. Keep a graded strip plus a shoulder
             // of one texel, then restore the harbour along its outer end.
-            if r.key == "KAI" && r.year == 1991 {
+            if r.key == "KAI" && r.layout == 1991 {
                 let local = DVec2::new(x, z) - r.a;
                 let along = local.dot(r.dir);
                 let across = local.dot(r.dir.perp());
@@ -596,6 +802,81 @@ mod tests {
                 g.inner.elevation_m()[i] > g.inner.water_level_m()[i],
                 offset == 0.
             );
+        }
+    }
+    fn keys(year: i32, lat: f64, lon: f64) -> Vec<&'static str> {
+        airports(&spec(year, lat, lon))
+            .iter()
+            .map(|a| a.key)
+            .collect()
+    }
+    #[test]
+    fn each_stop_shows_exactly_its_own_rows() {
+        for (Record(date, key, ..), w) in catalog().iter().zip(windows()) {
+            for stop in STOPS {
+                assert_eq!(
+                    (w.from..=w.until).contains(&stop),
+                    stop == *date,
+                    "{date} {key} {w:?}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn airports_open_and_close_in_their_years() {
+        let denver = |y| keys(y, 39.8, -104.8);
+        assert!(denver(1994).contains(&"STAPLETON") && !denver(1994).contains(&"KDEN"));
+        assert!(denver(1996).contains(&"KDEN") && !denver(1996).contains(&"STAPLETON"));
+        let hong_kong = |y| keys(y, 22.3, 114.05);
+        assert!(hong_kong(1997).contains(&"KAI") && !hong_kong(1997).contains(&"VHHH"));
+        assert!(hong_kong(1999).contains(&"VHHH") && !hong_kong(1999).contains(&"KAI"));
+        let london = |y| keys(y, 51.42, -0.3);
+        assert!(!london(1945).contains(&"EGLL") && london(1946).contains(&"EGLL"));
+        assert!(london(1959).contains(&"CROYDON") && !london(1960).contains(&"CROYDON"));
+        let berlin = |y| keys(y, 52.45, 13.35);
+        assert!(berlin(1990).contains(&"TEMPELHOF") && berlin(2020).contains(&"TEGEL"));
+        assert!(!berlin(2021).contains(&"TEGEL") && berlin(2021).contains(&"EDDB"));
+        // A 1929 field hands over to the airport that grew on its site.
+        let chicago = |y| keys(y, 41.85, -87.8);
+        assert!(chicago(1950).contains(&"CHICAGO-MUNICIPAL") && !chicago(1950).contains(&"KMDW"));
+        assert!(chicago(1960).contains(&"KMDW") && !chicago(1960).contains(&"CHICAGO-MUNICIPAL"));
+        assert!(keys(1776, 51.42, -0.3).is_empty());
+    }
+    #[test]
+    fn traffic_follows_the_years_between_stops() {
+        let daily = |y| field(y, 51.47, -0.46, "EGLL").daily;
+        assert!(daily(1950) < daily(1975) && daily(1975) < daily(1991));
+        assert!(daily(1991) < daily(2010) && daily(2010) < daily(2026));
+        assert!(daily(2020) < 0.6 * daily(2019), "the 2020 slump");
+        let kai = |y| field(y, 22.31, 114.2, "KAI").daily;
+        assert!(kai(1960) > 10. && kai(1975) > kai(1960) && kai(1975) < kai(1991));
+    }
+    #[test]
+    fn fleets_follow_the_years_between_stops() {
+        let heathrow = |y| types(&field(y, 51.47, -0.46, "EGLL"), 0..2);
+        let early = heathrow(1952);
+        assert!(early.contains(&Model::Dc3) && early.contains(&Model::Dc6));
+        assert!(
+            !early.iter().any(|m| m.airframe().prop == 0.),
+            "no jets in 1952"
+        );
+        let sixties = heathrow(1965);
+        assert!(sixties.contains(&Model::B707) && sixties.contains(&Model::Caravelle));
+        let late = heathrow(2005);
+        assert!(late.contains(&Model::B777) && !late.contains(&Model::A380));
+        assert!(!heathrow(2004).contains(&Model::Concorde));
+        let moscow = types(&field(1965, 55.97, 37.41, "UUEE"), 0..2);
+        assert!(moscow.contains(&Model::Il18) && !moscow.contains(&Model::B707));
+        for year in (1930..2026).step_by(7) {
+            for (lat, lon) in [(51.42, -0.3), (41.85, -87.8), (22.3, 114.05), (55.9, 37.5)] {
+                for a in airports(&spec(year, lat, lon)) {
+                    let day = a.schedule(0);
+                    assert!(day.shortfall == 0, "{year} {}", a.key);
+                    for t in &day.turnarounds {
+                        assert!(t.model.in_service(year), "{year} {} {:?}", a.key, t.model);
+                    }
+                }
+            }
         }
     }
 }
