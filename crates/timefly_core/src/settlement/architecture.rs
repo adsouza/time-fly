@@ -166,8 +166,9 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
     if within("india") && year >= -250 {
         return if year >= 1550 && lat > 23. && lon < 89. && site.seed.is_multiple_of(3) {
             single(Mughal, None)
-        } else if lat < 14. && year >= 1100 {
-            // The vimana first: a temple town's sanctum, then the gateway at its court's gate.
+        } else if (lat < 14. || site.style == Style::TempleTown) && year >= 1100 {
+            // The vimana first: a temple town's sanctum, then the gateway at its court's gate
+            // (Vijayanagara's too: Hampi's Virupaksha gopura stands some 50 m).
             pair(Vimana, Gopuram, None)
         } else if lat < 16. && year >= 600 {
             // The Dravidian temple of the Pallavas, Chalukyas and Cholas: a square shrine under
@@ -318,8 +319,16 @@ pub fn regional_layout(site: &Site, age: YearsBp) -> Layout {
         site.origin,
         super::SiteOrigin::Fabric(d) if d.temple.is_some() && !d.holds_temple()
     );
-    let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere;
-    let mut civic = [Some(t.civic), t.companion].into_iter().flatten();
+    // A district of a city whose temples open onto bazaar streets raises a temple for each one
+    // standing on its ground, and none where none does ([`super::fabric::bazaars`]).
+    let temples = match site.origin {
+        super::SiteOrigin::Fabric(d) if d.bazaars != 0 => super::fabric::temples_held(d, site),
+        _ => 1,
+    };
+    let town = (site.tier >= Tier::MarketTown || sanctuary) && !ringed_elsewhere && temples > 0;
+    let mut civic = std::iter::repeat_n([Some(t.civic), t.companion], temples)
+        .flatten()
+        .flatten();
     for b in &mut out.buildings {
         if matches!(b.form, FORM_SPHERE | FORM_MOUND | FORM_PALISADE) {
             continue;

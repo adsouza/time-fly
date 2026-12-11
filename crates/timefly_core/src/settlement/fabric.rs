@@ -90,6 +90,11 @@ pub struct District {
     /// temple's point east and south of the district's centre (m, in the city's axes): its
     /// houses then stand in the rings ([`rings`]), not in blocks.
     pub temple: Option<[f32; 2]>,
+    /// Where its city's temples open onto long straight bazaar streets
+    /// ([`temple_town::BAZAAR_STREETS`]), a bit for each street laid out by the district's date:
+    /// its blocks then keep off the streets, their colonnades and their temples' courts, and it
+    /// raises the temples and colonnades that stand in it ([`bazaars`]).
+    pub bazaars: u8,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -402,6 +407,11 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
     let mut out = Vec::new();
     for fp in fps.iter() {
         let temple = temple_of(fp);
+        let bazaars = if fp.style == Style::TempleTown {
+            temple_town::city_bazaars(&fp.name, age.calendar_year())
+        } else {
+            0
+        };
         for (ab, district) in districts(fp) {
             let centre = district_centre(fp, ab);
             let Some((x, z)) = basis.dir_to_local(centre) else {
@@ -419,6 +429,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 main,
                 lanes,
                 temple: temple.map(|t| temple_from(fp, ab, t)),
+                bazaars,
                 ..district
             };
             let family =
@@ -480,6 +491,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     main: Surface::Earth,
                     lanes: Surface::Earth,
                     temple: None,
+                    bazaars: 0,
                 },
             ));
         }
@@ -533,6 +545,19 @@ pub fn layout(d: District, site: &Site) -> Layout {
     if let Some(t) = d.temple {
         return rings(d, site, t);
     }
+    let (houses, block_of, blocks) = grid(d, site);
+    if d.bazaars != 0 {
+        let (houses, block_of) = bazaars(d, site, houses, block_of);
+        return finish(d, site, houses, block_of, &blocks);
+    }
+    finish(d, site, houses, block_of, &blocks)
+}
+
+/// A district's houses in blocks between its streets (module docs), each one's block (`None`
+/// for a landmark), and the blocks.
+type Blocks = (Vec<Building>, Vec<Option<usize>>, Vec<OrientedRect>);
+
+fn grid(d: District, site: &Site) -> Blocks {
     let g = grain(site.style);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = f64::from(d.turn);
@@ -641,7 +666,166 @@ pub fn layout(d: District, site: &Site) -> Layout {
             }
         }
     }
-    finish(d, site, houses, block_of, &blocks)
+    (houses, block_of, blocks)
+}
+
+/// A bazaar street of `site`'s city in the site's frame (m east and south of its centre): its
+/// temple's shrine and gateway, its way (a unit vector) and its length and open width.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct SiteBazaar {
+    pub sanctum: [f64; 2],
+    pub gate: [f64; 2],
+    pub way: [f64; 2],
+    pub length_m: f64,
+    pub width_m: f64,
+}
+
+impl SiteBazaar {
+    /// `p` in the street's axes: m along it from the gate, and across it (positive on its
+    /// right).
+    pub fn along_across(&self, p: [f64; 2]) -> [f64; 2] {
+        let [dx, dz] = [p[0] - self.gate[0], p[1] - self.gate[1]];
+        let [wx, wz] = self.way;
+        [dx * wx + dz * wz, -dx * wz + dz * wx]
+    }
+
+    /// The point `along` the street and `across` it, in the site's frame.
+    pub fn at(&self, along: f64, across: f64) -> [f64; 2] {
+        let [wx, wz] = self.way;
+        [
+            self.gate[0] + along * wx - across * wz,
+            self.gate[1] + along * wz + across * wx,
+        ]
+    }
+
+    /// Whether the houses keep off `p`: on the street, under its colonnades or near them, or in
+    /// its temple's court (round the shrine, the gateway and between them).
+    pub fn keeps_clear(&self, p: [f64; 2]) -> bool {
+        let [along, across] = self.along_across(p);
+        let reach = self.width_m / 2.0 + temple_town::COLONNADE_M[1] + temple_town::BAZAAR_CLEAR_M;
+        if (-temple_town::BAZAAR_CLEAR_M..=self.length_m + temple_town::BAZAAR_CLEAR_M)
+            .contains(&along)
+            && across.abs() < reach
+        {
+            return true;
+        }
+        super::field::segment_distance(self.sanctum, self.gate, p) < temple_town::BAZAAR_COURT_M
+    }
+}
+
+/// The bazaar streets of `d` (its [`District::bazaars`] bits) in `site`'s frame.
+pub fn site_bazaars(d: District, site: &Site) -> Vec<SiteBazaar> {
+    let frame = RegionFrame {
+        center: site.centre,
+    }
+    .basis();
+    let local = |[lat, lon]: [f64; 2]| {
+        frame
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .map(|(x, z)| [x, z])
+    };
+    temple_town::BAZAAR_STREETS
+        .iter()
+        .enumerate()
+        .filter(|(k, _)| d.bazaars & (1 << k) != 0)
+        .filter_map(|(_, b)| {
+            let (s, c) = b.bearing_deg.to_radians().sin_cos();
+            Some(SiteBazaar {
+                sanctum: local(b.sanctum)?,
+                gate: local(b.gate)?,
+                way: [s, -c],
+                length_m: b.length_m,
+                width_m: b.width_m,
+            })
+        })
+        .collect()
+}
+
+/// Whether `p` (in `site`'s frame) lies on district `d`'s own ground: its square in the city's
+/// axes, half open, so neighbouring districts never both take a point.
+fn on_ground(d: District, p: [f64; 2]) -> bool {
+    let (s, c) = f64::from(d.turn).sin_cos();
+    // The inverse of the layouts' `to_site`.
+    let [u, v] = [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+    let half = d.side_m() / 2.0;
+    (-half..half).contains(&u) && (-half..half).contains(&v)
+}
+
+/// How many of its bazaar streets' temples stand on district `d`'s ground: it raises a vimana
+/// and a gopuram for each ([`super::architecture::regional_layout`]).
+pub fn temples_held(d: District, site: &Site) -> usize {
+    site_bazaars(d, site)
+        .iter()
+        .filter(|b| on_ground(d, b.sanctum))
+        .count()
+}
+
+/// A district of a city whose temples open onto bazaar streets ([`temple_town::BAZAAR_STREETS`]):
+/// the shrine and gateway of each temple on its ground first, in pairs, so
+/// [`super::architecture::regional_layout`] makes them a vimana and a gopuram; then the
+/// colonnaded pavilions on its ground facing each other across each street; then its blocks'
+/// houses, those on a street, under or beside its colonnades or in a temple's court left out.
+pub fn bazaars(
+    d: District,
+    site: &Site,
+    houses: Vec<Building>,
+    block_of: Vec<Option<usize>>,
+) -> (Vec<Building>, Vec<Option<usize>>) {
+    let streets = site_bazaars(d, site);
+    let mut out: Vec<Building> = Vec::new();
+    let yaw_of = |[wx, wz]: [f64; 2]| (-wz).atan2(wx);
+    for b in streets.iter().filter(|b| on_ground(d, b.sanctum)) {
+        let [gl, gd] = temple_town::CITY_GATE_HALF_M;
+        let into = [b.sanctum[0] - b.gate[0], b.sanctum[1] - b.gate[1]];
+        let yaw = if into[0].hypot(into[1]) > 1.0 {
+            yaw_of([-into[0], -into[1]])
+        } else {
+            yaw_of(b.way)
+        };
+        for (at, half, height) in [
+            (b.sanctum, [temple_town::CITY_SANCTUM_HALF_M; 2], 14.0),
+            (b.gate, [gd, gl], 10.0),
+        ] {
+            out.push(Building {
+                footprint: OrientedRect {
+                    centre: at,
+                    half,
+                    yaw,
+                },
+                height_m: height,
+                form: FORM_STEPPED,
+                material: MATERIAL_MONUMENT,
+            });
+        }
+    }
+    for b in &streets {
+        let (length, rows) = temple_town::colonnades(b.length_m, b.width_m);
+        for [along, across] in rows {
+            let centre = b.at(along, across);
+            if !on_ground(d, centre) {
+                continue;
+            }
+            out.push(Building {
+                footprint: OrientedRect {
+                    centre,
+                    half: [length / 2.0, temple_town::COLONNADE_M[1] / 2.0],
+                    yaw: yaw_of(b.way),
+                },
+                height_m: temple_town::COLONNADE_HEIGHT_M,
+                form: FORM_HOUSE,
+                material: MATERIAL_MONUMENT,
+            });
+        }
+    }
+    let mut out_blocks = vec![None; out.len()];
+    for (h, k) in houses.into_iter().zip(block_of) {
+        if streets.iter().any(|b| b.keeps_clear(h.footprint.centre)) {
+            continue;
+        }
+        out.push(h);
+        out_blocks.push(k);
+    }
+    (out, out_blocks)
 }
 
 /// The layout of a district of a city whose car streets ring its great temple, `temple` east and

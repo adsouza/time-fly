@@ -239,9 +239,8 @@ fn house(p: Plot, size: f64, height_m: f32) -> (Building, Path) {
 /// (latitude, longitude): [`super::fabric`] lays their districts' houses in rings round it, not
 /// in blocks round the city's recorded point. Madurai's Meenakshi (the Chithirai, Avani Moola and
 /// Masi streets), Thanjavur's Brihadeeswarar, Kanchipuram's Ekambareswarar and Kumbakonam's Adi
-/// Kumbeswarar. Vijayanagar (Hampi) is left out: its temples open onto long straight car streets
-/// lined with colonnaded bazaars (the Virupaksha bazaar runs most of a kilometre east of its
-/// gateway), not rings.
+/// Kumbeswarar. Vijayanagar (Hampi) is not ringed: its temples open onto long straight car
+/// streets lined with colonnaded bazaars ([`BAZAAR_STREETS`]).
 pub const CITY_TEMPLES: [(&str, [f64; 2]); 4] = [
     ("Madurai", [9.9197, 78.1194]),
     ("Thanjavur", [10.7828, 79.1318]),
@@ -352,4 +351,119 @@ pub fn city_ring_blocks(near: f64, far: f64) -> Vec<RingBlock> {
         }
     }
     out
+}
+
+/// A temple whose car street runs straight out from its gateway, lined on both sides with
+/// colonnaded bazaar pavilions (Vijayanagara's capital: Fritz & Michell, *Hampi*; the ASI's
+/// survey of the sacred centre). Points are (latitude, longitude) from OpenStreetMap's
+/// buildings and paths; the open street's width between the colonnades is an estimate from
+/// the ruins' plan.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct BazaarStreet {
+    /// The recorded city it stands in.
+    pub city: &'static str,
+    pub temple: &'static str,
+    /// The main shrine.
+    pub sanctum: [f64; 2],
+    /// The gateway the street runs out from.
+    pub gate: [f64; 2],
+    /// The street's bearing (degrees clockwise from north), its length from the gate and its
+    /// open width between the colonnades (m).
+    pub bearing_deg: f64,
+    pub length_m: f64,
+    pub width_m: f64,
+    /// The calendar year the street and its colonnades were laid out (about).
+    pub from_ce: f64,
+}
+
+/// Vijayanagar's four great bazaars: the Virupaksha bazaar, 750 m east from the temple's east
+/// gopura to the Nandi; the Krishna bazaar, about 570 m long and 50 m wide with its colonnades,
+/// east from Krishnadevaraya's temple of 1515; the Achyutaraya (Sule) bazaar, north from the
+/// temple of 1534 toward the river; and the Vitthala bazaar, almost a kilometre east-south-east
+/// from the temple's east gate.
+pub const BAZAAR_STREETS: [BazaarStreet; 4] = [
+    BazaarStreet {
+        city: "Vijayanagar",
+        temple: "Virupaksha",
+        sanctum: [15.335171, 76.458683],
+        gate: [15.335062, 76.45993],
+        bearing_deg: 100.5,
+        length_m: 750.0,
+        width_m: 30.0,
+        from_ce: 1336.0,
+    },
+    BazaarStreet {
+        city: "Vijayanagar",
+        temple: "Krishna",
+        sanctum: [15.330204, 76.460438],
+        gate: [15.3302, 76.461],
+        bearing_deg: 90.0,
+        length_m: 600.0,
+        width_m: 34.0,
+        from_ce: 1515.0,
+    },
+    BazaarStreet {
+        city: "Vijayanagar",
+        temple: "Achyutaraya",
+        sanctum: [15.331961, 76.470085],
+        gate: [15.332617, 76.470146],
+        bearing_deg: 355.3,
+        length_m: 325.0,
+        width_m: 25.0,
+        from_ce: 1534.0,
+    },
+    BazaarStreet {
+        city: "Vijayanagar",
+        temple: "Vitthala",
+        sanctum: [15.342229, 76.475178],
+        gate: [15.3422, 76.47645],
+        bearing_deg: 106.2,
+        length_m: 940.0,
+        width_m: 30.0,
+        from_ce: 1513.0,
+    },
+];
+/// A bazaar pavilion's length along the street and its depth (m): a colonnaded hall of a few
+/// bays under a flat granite roof, one or two storeys.
+pub const COLONNADE_M: [f64; 2] = [24.0, 8.0];
+/// The gap between neighbouring pavilions (m), and how far the first stands from the gate.
+pub const COLONNADE_GAP_M: f64 = 3.0;
+pub const COLONNADE_START_M: f64 = 12.0;
+/// A pavilion's height (m).
+pub const COLONNADE_HEIGHT_M: f32 = 5.5;
+/// How far the houses keep from a bazaar street's colonnades and from its temple's shrine and
+/// gateway (m): the temple's court.
+pub const BAZAAR_CLEAR_M: f64 = 3.0;
+pub const BAZAAR_COURT_M: f64 = 45.0;
+
+/// The bit (in [`super::fabric::District::bazaars`]) of each of `city`'s bazaar streets laid
+/// out by calendar `year`.
+pub fn city_bazaars(city: &str, year: f64) -> u8 {
+    BAZAAR_STREETS
+        .iter()
+        .enumerate()
+        .filter(|(_, b)| b.city == city && b.from_ce <= year)
+        .fold(0, |bits, (k, _)| bits | 1 << k)
+}
+
+/// The pavilions along a bazaar street of `length` and open `width`, in the street's axes (m
+/// along it from the gate, and across it, positive on its right): two rows facing each other
+/// across the street, evenly from [`COLONNADE_START_M`] to its end; and their length along it
+/// (about [`COLONNADE_M`]).
+pub fn colonnades(length: f64, width: f64) -> (f64, Vec<[f64; 2]>) {
+    let [bay, depth] = COLONNADE_M;
+    let run = length - COLONNADE_START_M;
+    let n = ((run + COLONNADE_GAP_M) / (bay + COLONNADE_GAP_M)).floor();
+    if n < 1.0 {
+        return (0.0, Vec::new());
+    }
+    let step = (run + COLONNADE_GAP_M) / n;
+    let across = width / 2.0 + depth / 2.0;
+    let mut out = Vec::new();
+    for i in 0..n as usize {
+        let along = COLONNADE_START_M + i as f64 * step + (step - COLONNADE_GAP_M) / 2.0;
+        out.push([along, -across]);
+        out.push([along, across]);
+    }
+    (step - COLONNADE_GAP_M, out)
 }
