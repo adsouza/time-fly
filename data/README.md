@@ -29,7 +29,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
 | Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (the Grand Canyon, tiles N35–N36 W112–W114, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
@@ -1279,9 +1279,10 @@ It also holds Venice's Grand Canal (`venice-canal-grande`): OpenStreetMap contri
 of the Canal Grande (`waterway=canal`), read from the [Overture Maps](https://overturemaps.org)
 base theme (release 2026-11-18.0, `type=water` lines of class `canal` so named in the historic
 city), chained from the Bacino di San Marco to Santa Chiara, resampled every 10 m and simplified
-to 5 m: 36 points, 4.3 km (2026-12-09). It is a still canal at sea level (`level_m` 0), 50 m
-wide; the harbour bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
-the `venice-` reaches and keeps the rest:
+to 5 m: 36 points, 4.3 km (2026-12-09). It is a still canal at sea level (`level_m` 0), 60 m
+wide (the median of OpenStreetMap's water across it) and `painted`, as the rii are; the harbour
+bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
+`venice-canal-grande` and keeps the rest:
 
 ```sh
 uv run --script packaging/bake_venice.py crates/timefly/assets/landmarks/canals.tfc
@@ -1315,6 +1316,24 @@ and keeps the rest; re-bake the harbour grid after it ([Harbour shores](#harbour
 
 ```sh
 uv run --script packaging/bake_amsterdam.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+```
+
+It also holds Venice's rii (`venice-rii-`, 2026-12-11): OpenStreetMap contributors' canal
+centrelines (`waterway=canal`) in the historic city, the Giudecca and Sant'Elena, read from the
+Overture Maps base theme (release 2026-11-18.0) and merged per name, each trimmed to where the
+water across it is narrower than the harbour grid's 200 m (the lagoon's channels and the
+Giudecca canal stay the grid's), and the rii terà, the rii filled in since, traced along the
+streets laid on them: 208 reaches, 845 points, 48.7 km. Every reach is `painted`. Widths are the
+median of OpenStreetMap's water across each centreline, sampled every 10 m. A rio is dated from
+1500 (Jacopo de' Barbari's view), one on later made land
+([`hydrology/made_land.json`](hydrology/made_land.json)) from that land's year, the Rio Novo from
+1933 and the Rio de la Crea filled 1834 to 1998; a rio terà is gone from the year it was filled
+(Conoscere Venezia's list of the rii terà; 35 rii, those filled before 1526 left out). The lagoon
+city's districts no longer lay generic canal strips between their blocks.
+`bake_venice_rii.py` replaces the `venice-rii-` reaches in both files and keeps the rest:
+
+```sh
+TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json data/hydrology/made_land.json
 ```
 
 ## Nazca lines

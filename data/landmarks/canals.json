@@ -562,9 +562,10 @@
         {
           "id": "venice-canal-grande",
           "name": "Grand Canal",
-          "width_m": 50.0,
+          "width_m": 60.0,
           "depth_m": 5.0,
           "level_m": 0.0,
+          "painted": true,
           "stages": [
             {
               "from": -4000,
@@ -573,7 +574,7 @@
               "sources": [
                 "https://en.wikipedia.org/wiki/Venetian_Lagoon (the lagoon formed after the sea's rise, about 6,000 years ago; the Grand Canal follows an old river channel through it)",
                 "OpenStreetMap contributors (ODbL), surveyed 2026-12-09 through Overture Maps release 2026-11-18.0: the Canal Grande's centreline (waterway=canal), 4.3 km (packaging/bake_venice.py)",
-                "builder's estimate (to cite): 50 m wide, the mean of the Grand Canal's 30 to 90 m, 5 m deep"
+                "its width the median of OpenStreetMap's water across it (packaging/bake_venice_rii.py's measure): 60 m, of the Grand Canal's 30 to 90 m; builder's estimate (to cite): 5 m deep"
               ]
             },
             {
@@ -582,6 +583,4254 @@
               "caption": "Venice's high street since 811",
               "sources": [
                 "Madden, T. F. (2012). Venice: A New History. Viking. (the doge's seat moved to the Rialto islands in 811, and the city grew along the Grand Canal)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-de-sacca-san-biagio-1",
+          "name": "Canale de Sacca San Biagio",
+          "width_m": 93.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1965,
+              "state": "water",
+              "caption": "dug with Sacca Fisola, 1965",
+              "sources": [
+                "data/hydrology/made_land.json: Sacca Fisola, off the Giudecca, made 1965",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 93 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-dei-lavraneri-1",
+          "name": "Canale dei Lavraneri",
+          "width_m": 67.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 67 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-della-misericordia-1",
+          "name": "Canale della Misericordia",
+          "width_m": 26.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-delle-galeazze-1",
+          "name": "Canale delle Galeazze",
+          "width_m": 56.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 56 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-di-cannaregio-1",
+          "name": "Canale di Cannaregio",
+          "width_m": 23.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 23 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-di-quintavalle-1",
+          "name": "Canale di Quintavalle",
+          "width_m": 37.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 37 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-di-san-pietro-1",
+          "name": "Canale di San Pietro",
+          "width_m": 50.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 50 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-canale-di-scomenzera-1",
+          "name": "Canale di Scomenzera",
+          "width_m": 46.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1880,
+              "state": "water",
+              "caption": "dug with Venezia Marittima, 1880",
+              "sources": [
+                "data/hydrology/made_land.json: Venezia Marittima, made 1880",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 46 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-ramo-primo-de-sacca-fisola-1",
+          "name": "Ramo primo de Sacca Fisola",
+          "width_m": 18.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1965,
+              "state": "water",
+              "caption": "dug with Sacca Fisola, 1965",
+              "sources": [
+                "data/hydrology/made_land.json: Sacca Fisola, off the Giudecca, made 1965",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-ramo-secondo-de-sacca-fisola-1",
+          "name": "Ramo secondo de Sacca Fisola",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1965,
+              "state": "water",
+              "caption": "dug with Sacca Fisola, 1965",
+              "sources": [
+                "data/hydrology/made_land.json: Sacca Fisola, off the Giudecca, made 1965",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rielo-de-san-daniel-1",
+          "name": "Rielo de San Daniel",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rielo-de-le-erbe-o-priuli-1",
+          "name": "Rielo de le Erbe o Priuli",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rielo-drio-la-celestia-1",
+          "name": "Rielo drio la Celestia",
+          "width_m": 15.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-brazzo-1",
+          "name": "Rio Brazzo",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-briati-1",
+          "name": "Rio Briati",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-grimani-1",
+          "name": "Rio Grimani",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-lustraferi-1",
+          "name": "Rio Lustraferi",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-madonna-dell-orto-1",
+          "name": "Rio Madonna dell' Orto",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-malpaga-1",
+          "name": "Rio Malpaga",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-marin-1",
+          "name": "Rio Marin",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-menuo-1",
+          "name": "Rio Menuo",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-menuo-o-de-la-verona-1",
+          "name": "Rio Menuo o de la Verona",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-novo-1",
+          "name": "Rio Novo",
+          "width_m": 18.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1933,
+              "state": "water",
+              "caption": "dug in 1933",
+              "sources": [
+                "Wikipedia, Rio Novo (Venezia): dug in 1932 and 1933 from the Piazzale Roma to the Grand Canal at Ca' Foscari, to shorten the way from the new road bridge",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-orseolo-1",
+          "name": "Rio Orseolo",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-priuli-o-de-santa-sofia-1",
+          "name": "Rio Priuli o de Santa Sofia",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-agostin-1",
+          "name": "Rio San Agostin",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-barnaba-1",
+          "name": "Rio San Barnaba",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-cassian-1",
+          "name": "Rio San Cassian",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-giovanni-grisostomo-1",
+          "name": "Rio San Giovanni Grisostomo",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-girolamo-1",
+          "name": "Rio San Girolamo",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-giuseppe-1",
+          "name": "Rio San Giuseppe",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-luca-1",
+          "name": "Rio San Luca",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-maurizio-malatin-1",
+          "name": "Rio San Maurizio - Malatin",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-polo-1",
+          "name": "Rio San Polo",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-provolo-1",
+          "name": "Rio San Provolo",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-san-stae-1",
+          "name": "Rio San Stae",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-sant-aponal-1",
+          "name": "Rio Sant'Aponal",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-santa-eufemia-1",
+          "name": "Rio Santa Eufemia",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-widmann-1",
+          "name": "Rio Widmann",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ca-corner-1",
+          "name": "Rio de Ca' Corner",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ca-foscari-1",
+          "name": "Rio de Ca' Foscari",
+          "width_m": 15.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ca-garzoni-1",
+          "name": "Rio de Ca' Garzoni",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ca-rizzi-1",
+          "name": "Rio de Ca' Rizzi",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ca-tron-1",
+          "name": "Rio de Ca' Tron",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-ognisanti-1",
+          "name": "Rio de Ognisanti",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-s-giacomo-dell-orio-1",
+          "name": "Rio de S. Giacomo dell'Orio",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-s-giovanni-evangelista-1",
+          "name": "Rio de S. Giovanni Evangelista",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-sacca-fisola-1",
+          "name": "Rio de Sacca Fisola",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1965,
+              "state": "water",
+              "caption": "dug with Sacca Fisola, 1965",
+              "sources": [
+                "data/hydrology/made_land.json: Sacca Fisola, off the Giudecca, made 1965",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-boldo-1",
+          "name": "Rio de San Boldo",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-felice-1",
+          "name": "Rio de San Felice",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-gerolamo-1",
+          "name": "Rio de San Gerolamo",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-giovanni-laterano-1",
+          "name": "Rio de San Giovanni Laterano",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-lio-1",
+          "name": "Rio de San Lio",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-marcuola-1",
+          "name": "Rio de San Marcuola",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-martin-1",
+          "name": "Rio de San Martin",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-nicolo-dei-mendicoli-1",
+          "name": "Rio de San Nicolo dei Mendicoli",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-pantalon-1",
+          "name": "Rio de San Pantalon",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-salvador-1",
+          "name": "Rio de San Salvador",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-sebastian-1",
+          "name": "Rio de San Sebastian",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-severo-1",
+          "name": "Rio de San Severo",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-stin-1",
+          "name": "Rio de San Stin",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-toma-1",
+          "name": "Rio de San Tomà",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-trovaso-1",
+          "name": "Rio de San Trovaso",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-vidal-1",
+          "name": "Rio de San Vidal",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-vio-1",
+          "name": "Rio de San Vio",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-zan-degola-1",
+          "name": "Rio de San Zan Degolà",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-san-zuilian-1",
+          "name": "Rio de San Zuilian",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-sant-ana-1",
+          "name": "Rio de Sant'Ana",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-sant-andrea-1",
+          "name": "Rio de Sant'Andrea",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-anna-1",
+          "name": "Rio de Santa Anna",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-caterina-1",
+          "name": "Rio de Santa Caterina",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-giustina-1",
+          "name": "Rio de Santa Giustina",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-margarita-1",
+          "name": "Rio de Santa Margarita",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-maria-formosa-1",
+          "name": "Rio de Santa Maria Formosa",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-santa-marina-1",
+          "name": "Rio de Santa Marina",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-l-acqua-dolce-1",
+          "name": "Rio de l'Acqua Dolce",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-l-anzolo-1",
+          "name": "Rio de l'Anzolo",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-l-arzere-1",
+          "name": "Rio de l'Arzere",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-l-avogaria-1",
+          "name": "Rio de l'Avogaria",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-crea-1",
+          "name": "Rio de la Crea",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            },
+            {
+              "from": 1834,
+              "state": "gone",
+              "caption": "filled in 1834",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà': the Rio de la Crea filled in 1834 and dug out again in 1998"
+              ]
+            },
+            {
+              "from": 1998,
+              "state": "water",
+              "caption": "dug out again in 1998",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà': the Rio de la Crea filled in 1834 and dug out again in 1998"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-croce-1",
+          "name": "Rio de la Croce",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-fava-1",
+          "name": "Rio de la Fava",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-fornasa-1",
+          "name": "Rio de la Fornasa",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-frescada-1",
+          "name": "Rio de la Frescada",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-guerra-1",
+          "name": "Rio de la Guerra",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-madoneta-1",
+          "name": "Rio de la Madoneta",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-panada-1",
+          "name": "Rio de la Panada",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-pergola-o-de-ca-pesaro-1",
+          "name": "Rio de la Pergola o de Ca' Pesaro",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-pieta-1",
+          "name": "Rio de la Pietà",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-racheta-1",
+          "name": "Rio de la Racheta",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-tetta-1",
+          "name": "Rio de la Tetta",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-toletta-1",
+          "name": "Rio de la Toletta",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-la-veste-1",
+          "name": "Rio de la Veste",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-becarie-1",
+          "name": "Rio de le Becarie",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-do-torre-o-de-s-maria-mater-domini-1",
+          "name": "Rio de le Do Torre o de S. Maria Mater Domini",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-eremite-1",
+          "name": "Rio de le Eremite",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-gorne-1",
+          "name": "Rio de le Gorne",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-procuratie-1",
+          "name": "Rio de le Procuratie",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-terese-1",
+          "name": "Rio de le Terese",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-toresele-1",
+          "name": "Rio de le Toresele",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-torrette-1",
+          "name": "Rio de le Torrette",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-de-le-vergini-1",
+          "name": "Rio de le Vergini",
+          "width_m": 14.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 14 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-degli-zecchini-1",
+          "name": "Rio degli Zecchini",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-bareteri-1",
+          "name": "Rio dei Bareteri",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-carmini-1",
+          "name": "Rio dei Carmini",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-ferai-1",
+          "name": "Rio dei Ferai",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-frari-1",
+          "name": "Rio dei Frari",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-fuseri-1",
+          "name": "Rio dei Fuseri",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-gesuiti-1",
+          "name": "Rio dei Gesuiti",
+          "width_m": 18.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-giardinetti-1",
+          "name": "Rio dei Giardinetti",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-giardini-1",
+          "name": "Rio dei Giardini",
+          "width_m": 20.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1900,
+              "state": "water",
+              "caption": "dug with Sant'Elena, 1900",
+              "sources": [
+                "data/hydrology/made_land.json: Sant'Elena, filled out round its old monastery island, made 1900",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 20 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-greci-1",
+          "name": "Rio dei Greci",
+          "width_m": 13.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 13 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-meloni-1",
+          "name": "Rio dei Meloni",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-mendicanti-1",
+          "name": "Rio dei Mendicanti",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-miracoli-1",
+          "name": "Rio dei Miracoli",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-muti-1",
+          "name": "Rio dei Muti",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-riformati-1",
+          "name": "Rio dei Riformati",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-santi-apostoli-1",
+          "name": "Rio dei Santi Apostoli",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-scoacamini-1",
+          "name": "Rio dei Scoacamini",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-scudi-santa-ternita-1",
+          "name": "Rio dei Scudi Santa Ternita'",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-servi-1",
+          "name": "Rio dei Servi",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-tolentini-1",
+          "name": "Rio dei Tolentini",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-trasti-1",
+          "name": "Rio dei Trasti",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dei-tre-ponti-1",
+          "name": "Rio dei Tre Ponti",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-battello-1",
+          "name": "Rio del Battello",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-cappello-1",
+          "name": "Rio del Cappello",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-duca-1",
+          "name": "Rio del Duca",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-fontego-dei-tedeschi-1",
+          "name": "Rio del Fontego dei Tedeschi",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-ghetto-nuovo-1",
+          "name": "Rio del Ghetto Nuovo",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-gozzi-1",
+          "name": "Rio del Gozzi",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-magazen-1",
+          "name": "Rio del Magazen",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-malcanton-1",
+          "name": "Rio del Malcanton",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-megio-1",
+          "name": "Rio del Megio",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-mondo-novo-1",
+          "name": "Rio del Mondo Novo",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-palazzo-1",
+          "name": "Rio del Palazzo",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-pestrin-1",
+          "name": "Rio del Pestrin",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-piombo-1",
+          "name": "Rio del Piombo",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-ponte-longo-1",
+          "name": "Rio del Ponte Longo",
+          "width_m": 35.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 35 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-ponte-picolo-1",
+          "name": "Rio del Ponte Picolo",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-santissimo-1",
+          "name": "Rio del Santissimo",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-tintor-1",
+          "name": "Rio del Tintòr",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-trapolin-1",
+          "name": "Rio del Trapolin",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-del-vin-1",
+          "name": "Rio del Vin",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dell-arsenale-1",
+          "name": "Rio dell'Arsenale",
+          "width_m": 15.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dell-arsenale-2",
+          "name": "Rio dell'Arsenale",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-dell-orso-1",
+          "name": "Rio dell'Orso",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-ca-di-dio-1",
+          "name": "Rio della Ca'di Dio",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-maddalena-1",
+          "name": "Rio della Maddalena",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-misericordia-1",
+          "name": "Rio della Misericórdia",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-salute-1",
+          "name": "Rio della Salute",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-sensa-1",
+          "name": "Rio della Sensa",
+          "width_m": 13.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 13 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-della-tana-1",
+          "name": "Rio della Tana",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-delle-botte-1",
+          "name": "Rio delle Botte",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-delle-burchielle-1",
+          "name": "Rio delle Burchielle",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-delle-convertite-1",
+          "name": "Rio delle Convertite",
+          "width_m": 15.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-delle-muneghete-1",
+          "name": "Rio delle Muneghete",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-delle-ostreghe-1",
+          "name": "Rio delle Ostreghe",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-noale-1",
+          "name": "Rio di Noale",
+          "width_m": 14.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 14 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-antonin-1",
+          "name": "Rio di San Antonin",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-biagio-1",
+          "name": "Rio di San Biagio",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 12 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-francesco-della-vigna-celestia-1",
+          "name": "Rio di San Francesco della Vigna - Celestia",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 8 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-giobbe-1",
+          "name": "Rio di San Giobbe",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 7 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-lorenzo-1",
+          "name": "Rio di San Lorenzo",
+          "width_m": 13.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 13 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-moise-1",
+          "name": "Rio di San Moisè",
+          "width_m": 9.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 9 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-san-zaninovo-1",
+          "name": "Rio di San Zaninovo",
+          "width_m": 4.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 4 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-sant-alvise-1",
+          "name": "Rio di Sant' Alvise",
+          "width_m": 15.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-sant-angelo-1",
+          "name": "Rio di Sant'Angelo",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-sant-elena-1",
+          "name": "Rio di Sant'Elena",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-santa-fosca-1",
+          "name": "Rio di Santa Fosca",
+          "width_m": 11.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-santa-maria-maggiore-1",
+          "name": "Rio di Santa Maria Maggiore",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-santa-maria-zobenigo-1",
+          "name": "Rio di Santa Maria Zobenigo",
+          "width_m": 5.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 5 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-santa-marta-1",
+          "name": "Rio di Santa Marta",
+          "width_m": 22.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 22 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-rio-di-santo-stefano-1",
+          "name": "Rio di Santo Stefano",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py)",
+                "its width the median of OpenStreetMap's water across it: 6 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-via-giuseppe-garibaldi",
+          "name": "Via Giuseppe Garibaldi",
+          "width_m": 16.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Via Giuseppe Garibaldi",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 16 m"
+              ]
+            },
+            {
+              "from": 1812,
+              "state": "gone",
+              "caption": "filled in 1812",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-terra-sant-isepo",
+          "name": "Rio Terrà Sant'Isepo",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terrà Sant'Isepo",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1811,
+              "state": "gone",
+              "caption": "filled in 1811",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-salizada-del-pignater",
+          "name": "Salizada del Pignater",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Salizada del Pignater",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1805,
+              "state": "gone",
+              "caption": "filled in 1805",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-san-paternian",
+          "name": "Rio Terà San Paternian",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà San Paternian",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1776,
+              "state": "gone",
+              "caption": "filled in 1776",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-calle-de-la-mandola",
+          "name": "Calle de la Mandola",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Calle de la Mandola",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1791,
+              "state": "gone",
+              "caption": "filled in 1791",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-de-le-colonne",
+          "name": "Rio Terà de le Colonne",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà de le Colonne",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1837,
+              "state": "gone",
+              "caption": "filled in 1837",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-dei-assassini",
+          "name": "Rio Terà dei Assassini",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà dei Assassini",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1798,
+              "state": "gone",
+              "caption": "filled in 1798",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-calle-priuli-dei-cavaletti",
+          "name": "Calle Priuli dei Cavaletti",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Calle Priuli dei Cavaletti",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1835,
+              "state": "gone",
+              "caption": "filled in 1835",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-barba-frutariol",
+          "name": "Rio Terà Barba Frutariol",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Barba Frutariol",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1818,
+              "state": "gone",
+              "caption": "filled in 1818",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-dei-biri-o-del-parsemolo",
+          "name": "Rio Terà dei Biri o del Parsemolo",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà dei Biri o del Parsemolo",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1775,
+              "state": "gone",
+              "caption": "filled in 1775",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-dei-franceschi",
+          "name": "Rio Terà dei Franceschi",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà dei Franceschi",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1806,
+              "state": "gone",
+              "caption": "filled in 1806",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-istituto-manin-o-dei-sabioni",
+          "name": "Rio Terà Istituto Manin o dei Sabioni",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Istituto Manin o dei Sabioni",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1847,
+              "state": "gone",
+              "caption": "filled in 1847",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-del-bagatin",
+          "name": "Rio Terà del Bagatin",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà del Bagatin",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1774,
+              "state": "gone",
+              "caption": "filled in 1774",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-del-cristo",
+          "name": "Rio Terà del Cristo",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà del Cristo",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1818,
+              "state": "gone",
+              "caption": "filled in 1818",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-drio-la-chiesa",
+          "name": "Rio Terà Drio la Chiesa",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Drio la Chiesa",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1818,
+              "state": "gone",
+              "caption": "filled in 1818",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-farsetti",
+          "name": "Rio Terà Farsetti",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Farsetti",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1915,
+              "state": "gone",
+              "caption": "filled in 1915",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-lista-di-spagna",
+          "name": "Rio Terà Lista di Spagna",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Lista di Spagna",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 10 m"
+              ]
+            },
+            {
+              "from": 1847,
+              "state": "gone",
+              "caption": "filled in 1847",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-san-leonardo",
+          "name": "Rio Terà San Leonardo",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà San Leonardo",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 12 m"
+              ]
+            },
+            {
+              "from": 1818,
+              "state": "gone",
+              "caption": "filled in 1818",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-santi-apostoli",
+          "name": "Rio Terà Santi Apostoli",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Santi Apostoli",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1776,
+              "state": "gone",
+              "caption": "filled in 1776",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-calle-sechera",
+          "name": "Calle Sechera",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Calle Sechera",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 6 m"
+              ]
+            },
+            {
+              "from": 1856,
+              "state": "gone",
+              "caption": "filled in 1856",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-de-l-isola",
+          "name": "Rio Terà de l'Isola",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà de l'Isola",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1968,
+              "state": "gone",
+              "caption": "filled in 1968",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-dei-pensieri",
+          "name": "Rio Terà dei Pensieri",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà dei Pensieri",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1845,
+              "state": "gone",
+              "caption": "filled in 1845",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-de-le-carampane",
+          "name": "Rio Terà de le Carampane",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà de le Carampane",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1847,
+              "state": "gone",
+              "caption": "filled in 1847",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-dei-nomboli",
+          "name": "Rio Terà dei Nomboli",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà dei Nomboli",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 6 m"
+              ]
+            },
+            {
+              "from": 1818,
+              "state": "gone",
+              "caption": "filled in 1818",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-primo-del-parucheta",
+          "name": "Rio Terà Primo del Parucheta",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Primo del Parucheta",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 6 m"
+              ]
+            },
+            {
+              "from": 1806,
+              "state": "gone",
+              "caption": "filled in 1806",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-san-silvestro",
+          "name": "Rio Terà San Silvestro",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà San Silvestro",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1846,
+              "state": "gone",
+              "caption": "filled in 1846",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-san-toma",
+          "name": "Rio Terà San Tomà",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà San Tomà",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1801,
+              "state": "gone",
+              "caption": "filled in 1801",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-sant-aponal",
+          "name": "Rio Terà Sant'Aponal",
+          "width_m": 7.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Sant'Aponal",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 7 m"
+              ]
+            },
+            {
+              "from": 1842,
+              "state": "gone",
+              "caption": "filled in 1842",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-antonio-foscarini",
+          "name": "Rio Terà Antonio Foscarini",
+          "width_m": 12.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Antonio Foscarini",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 12 m"
+              ]
+            },
+            {
+              "from": 1863,
+              "state": "gone",
+              "caption": "filled in 1863",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-canal",
+          "name": "Rio Terà Canal",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Canal",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1862,
+              "state": "gone",
+              "caption": "filled in 1862",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-de-la-scoazzera",
+          "name": "Rio Terà de la Scoazzera",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà de la Scoazzera",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1862,
+              "state": "gone",
+              "caption": "filled in 1862",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-de-la-carita",
+          "name": "Rio Terà de la Carità",
+          "width_m": 10.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà de la Carità",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 10 m"
+              ]
+            },
+            {
+              "from": 1817,
+              "state": "gone",
+              "caption": "filled in 1817",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-ai-saloni",
+          "name": "Rio Terà ai Saloni",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà ai Saloni",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1844,
+              "state": "gone",
+              "caption": "filled in 1844",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-del-spezier",
+          "name": "Rio Terà del Spezier",
+          "width_m": 6.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà del Spezier",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 6 m"
+              ]
+            },
+            {
+              "from": 1755,
+              "state": "gone",
+              "caption": "filled in 1755",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "venice-rii-filled-rio-tera-ognisanti",
+          "name": "Rio Terà Ognisanti",
+          "width_m": 8.0,
+          "depth_m": 2.0,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1500,
+              "state": "water",
+              "caption": "a rio of the city",
+              "sources": [
+                "Jacopo de' Barbari, Veduta di Venezia (1500), Museo Correr: the city's rii drawn much as they run today (builder's estimate per rio, to cite: standing by 1500)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_venice_rii.py), along Rio Terà Ognisanti",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 8 m"
+              ]
+            },
+            {
+              "from": 1866,
+              "state": "gone",
+              "caption": "filled in 1866",
+              "sources": [
+                "Conoscere Venezia, 'Elenco dei rio terà' (conoscerevenezia.it/?p=5053): the year each rio was filled; Insula, Quaderni 3 (2000) for San Polo and Santa Croce"
               ]
             }
           ]

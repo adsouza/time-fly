@@ -271,9 +271,9 @@ pub enum Style {
     /// joined by stone paths (the Tairona towns of the Sierra Nevada de Santa Marta, Ciudad
     /// Perdida).
     Terraces,
-    /// The lagoon city: small islands of houses wall to wall, each block turned its own way and
-    /// set apart by canals instead of lanes, its quays and squares paved in stone (Venice;
-    /// [`styles::PLACE_STYLES`]).
+    /// The lagoon city: small islands of houses wall to wall, each block turned its own way,
+    /// its quays, squares and calli paved in stone (Venice; [`styles::PLACE_STYLES`]); the rii
+    /// between them are its surveyed canals (`landmarks::canals`), which keep the houses off.
     Lagoon,
     /// The Tamil temple town: the temple in its court square to the compass, its gateway on
     /// the east, and rings of car streets round it lined with row houses wall to wall, the
