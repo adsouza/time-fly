@@ -241,6 +241,17 @@ const SURFACE_MACADAM: vec3<f32> = vec3<f32>(0.27, 0.27, 0.26);
 const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
 // A lagoon city's canals between its blocks (`Surface::Canal`): the lagoon's green water.
 const SURFACE_CANAL: vec3<f32> = vec3<f32>(0.10, 0.20, 0.19);
+// A green street (`Surface::Greenway`): pale concrete paving with planting beds in it
+// (Barcelona's superblocks and green axes).
+const SURFACE_GREENWAY: vec3<f32> = vec3<f32>(0.56, 0.54, 0.50);
+const SURFACE_PLANTING: vec3<f32> = vec3<f32>(0.20, 0.28, 0.12);
+// The planting beds' scale (m), the noise band of their edges, and about the share of the
+// street they cover (the colour they blend to once the pixel outgrows them).
+const PLANTING_SCALE_M: f32 = 9.0;
+const PLANTING_EDGE: vec2<f32> = vec2<f32>(0.08, 0.2);
+const PLANTING_SHARE: f32 = 0.3;
+// The paved-rect code bit laying a rect over its district (`fabric::STREET_OVER`).
+const STREET_OVER: u32 = 65536u;
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
 // Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
@@ -700,9 +711,14 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     land.ring = vec4<f32>(rect.morph.xy, c, s);
                 }
             } else if rect.cells.w == 3u {
-                // Districts tile the city edge to edge: no wobble, the nearer edge wins.
+                // Districts tile the city edge to edge: no wobble, the nearer edge wins. A rect
+                // laid over its district (a green street, STREET_OVER) wins wherever it reaches,
+                // and no district takes its ground back.
                 let fade = clearing_fade(dist - CLEARING_FADE_M);
-                if fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m) {
+                let over = (rect.cells.z & STREET_OVER) != 0u;
+                let held = (land.street_code & STREET_OVER) != 0u && land.paved >= 1.0;
+                if (over && dist <= 0.0)
+                    || (!held && (fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m))) {
                     land.paved = fade;
                     land.street_code = rect.cells.z;
                     land.paved_inside_m = -dist;
@@ -1018,6 +1034,12 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
         case 6u: { colour = SURFACE_CANAL; }
+        case 7u: {
+            // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
+            let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));
+            let seen = octave_weight(footprint, PLANTING_SCALE_M);
+            colour = mix(SURFACE_GREENWAY, SURFACE_PLANTING, mix(PLANTING_SHARE, bed, seen));
+        }
         default: {}
     }
     // Wear and dirt on the scale of a few metres, whatever the surface.

@@ -196,6 +196,19 @@ impl SettlementField {
                 if skyline {
                     f.paved.push((rect, super::skyline::street_code()));
                 }
+                // Its green streets and squares, over its asphalt.
+                if let super::SiteOrigin::Skyline(d) = site.origin {
+                    for g in super::skyline::green_ground(d, site.centre) {
+                        if let Some(centre) = to_region(g.centre) {
+                            let rect = OrientedRect {
+                                centre: [centre.0, centre.1],
+                                yaw: g.yaw + turn,
+                                ..g
+                            };
+                            f.paved.push((rect, super::skyline::green_code()));
+                        }
+                    }
+                }
                 f.add_clearing(rect, !skyline);
             }
             for p in &layout.fields {

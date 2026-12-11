@@ -117,6 +117,9 @@ pub enum Surface {
     Plaster = 5,
     /// Canal water between a lagoon city's blocks ([`Style::Lagoon`]).
     Canal = 6,
+    /// A green street: pale paving with planting beds where the cars have gone (Barcelona's
+    /// superblocks and green axes, [`super::skyline`]).
+    Greenway = 7,
 }
 
 /// The year cobbled main streets give way to setts in Europe and its colonies (London's
@@ -159,6 +162,11 @@ impl Surface {
         main as u32 | (lanes as u32) << 4 | (main_m.round().clamp(0.0, 255.0) as u32) << 8
     }
 }
+
+/// A paved rect's code bit (above [`Surface::code`]'s) that lays it over the district it lies
+/// in: the paint keeps it wherever the rect reaches, not the rect the pixel lies deepest in (a
+/// green street through a skyline district).
+pub const STREET_OVER: u32 = 1 << 16;
 
 impl District {
     /// Its side (m).

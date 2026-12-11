@@ -144,6 +144,8 @@ pub struct Skyline {
     street_widths_m: Vec<f64>,
     perimeter: Option<Perimeter>,
     cuts: Vec<Cut>,
+    /// Its green streets and squares.
+    pub green: Vec<Green>,
     avenue_pitch_out_m: f64,
     street_pitch_m: f64,
     street_width_m: f64,
@@ -198,6 +200,19 @@ pub struct Cut {
     pub half_m: f64,
     /// Its centre line, `(u, v)` (m).
     pub line: Vec<[f64; 2]>,
+}
+
+/// A green street or square on a plan's grid (`green` in `skylines.json`): ground taken from the
+/// cars and given to people and planting (Barcelona's superblocks from 2016 and the Eixample's
+/// green axes of 2023), which the paint lays near the camera over the district's asphalt.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Green {
+    pub name: String,
+    /// The age from which it is green.
+    pub from: YearsBp,
+    /// Its `[u range, v range]` (m): a street's whole width between the two crossings' centre
+    /// lines, or a crossing's square out to its corners' chamfers.
+    pub rect: [[f64; 2]; 2],
 }
 
 /// A block between two avenues and two streets: its `[u range, v range]` (m) and its seed.
@@ -733,8 +748,84 @@ pub fn era_from_json(
         return Err(bad("until_year not after from_year"));
     }
     s.era = true;
+    // An earlier era's ground is green only where it was green when the era began.
+    let from = s.from;
+    s.green.retain(|g| g.from.0 >= from.0);
     s.districts = s.lot_districts();
     Ok(s)
+}
+
+/// A plan's `green` list: each a street along an avenue (`avenue_m` with its `v_m` ends) or a
+/// street (`street_m` with its `u_m` ends), as wide as the plan's line it names, or a crossing's
+/// square (`square_m`, the two lines' crossing) out to the corners' chamfers; each `from_year`.
+fn green_from_json(
+    list: &serde_json::Value,
+    avenues: &[f64],
+    avenue_widths: &[f64],
+    streets: &[f64],
+    street_widths: &[f64],
+    chamfer_m: f64,
+) -> Result<Vec<Green>, SkylineError> {
+    let bad = |what: &str| SkylineError(format!("green: {what}"));
+    let Some(items) = list.as_array() else {
+        return Ok(Vec::new());
+    };
+    // A listed line's width: green ground lies only on the plan's own lines.
+    let width = |lines: &[f64], widths: &[f64], at: f64, what: &str| {
+        lines
+            .iter()
+            .position(|&l| (l - at).abs() < 0.01)
+            .and_then(|k| widths.get(k))
+            .copied()
+            .ok_or_else(|| {
+                bad(&format!(
+                    "{what} {at} is not one of the plan's listed lines"
+                ))
+            })
+    };
+    let span = |v: &serde_json::Value, what: &str| -> Result<[f64; 2], SkylineError> {
+        match v
+            .as_array()
+            .map(|a| a.iter().map(|x| x.as_f64()).collect::<Vec<_>>())
+        {
+            Some(a) if a.len() == 2 && a.iter().all(Option::is_some) => {
+                let (x, y) = (a[0].unwrap_or(0.0), a[1].unwrap_or(0.0));
+                if x < y {
+                    Ok([x, y])
+                } else {
+                    Err(bad(&format!("{what} ends not in order")))
+                }
+            }
+            _ => Err(bad(what)),
+        }
+    };
+    items
+        .iter()
+        .map(|g| {
+            let name = g["name"].as_str().unwrap_or("?").to_string();
+            let year = g["from_year"].as_i64().ok_or_else(|| bad("from_year"))?;
+            let rect = if let Some(u) = g["avenue_m"].as_f64() {
+                let half = width(avenues, avenue_widths, u, "avenue")? / 2.0;
+                [[u - half, u + half], span(&g["v_m"], "avenue's v_m")?]
+            } else if let Some(v) = g["street_m"].as_f64() {
+                let half = width(streets, street_widths, v, "street")? / 2.0;
+                [span(&g["u_m"], "street's u_m")?, [v - half, v + half]]
+            } else {
+                let at = |k: usize| g["square_m"].get(k).and_then(serde_json::Value::as_f64);
+                let (Some(u), Some(v)) = (at(0), at(1)) else {
+                    return Err(bad(&format!("{name}: avenue_m, street_m or square_m")));
+                };
+                let hu = width(avenues, avenue_widths, u, "square's avenue")? / 2.0 + chamfer_m;
+                let hv = width(streets, street_widths, v, "square's street")? / 2.0 + chamfer_m;
+                [[u - hu, u + hu], [v - hv, v + hv]]
+            };
+            Ok(Green {
+                name,
+                from: YearsBp::of_year(year as i32),
+                rect,
+            })
+        })
+        .collect()
 }
 
 /// Plan `plan` with the heights baked under `baked_id`, its seeds from the plan's own id and
@@ -866,6 +957,14 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         })
         .transpose()?
         .unwrap_or_default();
+    let green = green_from_json(
+        &plan["green"],
+        &avenues_u_m,
+        &avenue_widths_m,
+        &streets_v_m,
+        &street_widths_m,
+        perimeter.as_ref().map_or(0.0, |p| p.chamfer_m),
+    )?;
     Ok(Skyline {
         name: plan["name"].as_str().unwrap_or(&id).to_string(),
         from,
@@ -884,6 +983,7 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         street_widths_m,
         perimeter,
         cuts,
+        green,
         avenue_pitch_out_m: num(&plan["avenue_pitch_out_m"], "avenue pitch")?,
         street_pitch_m: num(&plan["street_pitch_m"], "street pitch")?,
         street_width_m: num(&plan["street_width_m"], "street width")?,
@@ -1134,6 +1234,53 @@ pub fn clearing(d: District, centre: RenderDir) -> Option<OrientedRect> {
         half: [(ub - ua) / 2.0, (vb - va) / 2.0],
         yaw: (-(e.1 - c.1)).atan2(e.0 - c.0),
     })
+}
+
+/// The paint's code for a plan's green streets and squares ([`Green`]): pale paving and
+/// planting beds over the district's asphalt wherever they reach.
+pub fn green_code() -> u32 {
+    use super::fabric::{STREET_OVER, Surface};
+    Surface::code(Surface::Greenway, Surface::Greenway, 255.0) | STREET_OVER
+}
+
+/// District `d`'s pieces of its plan's green streets and squares in its site's own tangent
+/// frame (as [`clearing`]): each cut to the district, so a street across the city is laid only
+/// by the districts it crosses, each rect turned along its own length.
+pub fn green_ground(d: District, centre: RenderDir) -> Vec<OrientedRect> {
+    let Some(s) = shipped().get(usize::from(d.plan)) else {
+        return Vec::new();
+    };
+    let [[da, db], [dc, dd]] = s.district_bounds(d.ij);
+    let local = RegionFrame { center: centre }.basis();
+    s.green
+        .iter()
+        .filter_map(|g| {
+            let [[ua, ub], [va, vb]] = g.rect;
+            let (ua, ub, va, vb) = (ua.max(da), ub.min(db), va.max(dc), vb.min(dd));
+            if ub - ua < 1.0 || vb - va < 1.0 {
+                return None;
+            }
+            let (uc, vc) = ((ua + ub) / 2.0, (va + vb) / 2.0);
+            let c = local.dir_to_local(s.dir(uc, vc))?;
+            // Along its length: the cross streets meet the avenues a hair off square.
+            let along_u = ub - ua >= vb - va;
+            let e = local.dir_to_local(if along_u {
+                s.dir(uc + 10.0, vc)
+            } else {
+                s.dir(uc, vc + 10.0)
+            })?;
+            let half = if along_u {
+                [(ub - ua) / 2.0, (vb - va) / 2.0]
+            } else {
+                [(vb - va) / 2.0, (ub - ua) / 2.0]
+            };
+            Some(OrientedRect {
+                centre: [c.0, c.1],
+                half,
+                yaw: (-(e.1 - c.1)).atan2(e.0 - c.0),
+            })
+        })
+        .collect()
 }
 
 /// District `d`'s layout in its site's own tangent frame (metres east and south of `centre`).
@@ -1775,6 +1922,112 @@ mod tests {
         assert!(count_in(then, 41.4000479, 2.1685814, 100.0) >= 8);
     }
 
+    /// The green ground a real place lies in, if any: the district pieces of the plan's green
+    /// streets and squares ([`green_ground`]), each in its district's own frame.
+    fn green_at(lat: f64, lon: f64) -> bool {
+        let p = shipped()
+            .iter()
+            .position(|s| s.id == "barcelona-eixample")
+            .unwrap();
+        let s = &shipped()[p];
+        s.districts().iter().any(|&ij| {
+            let centre = s.district_centre(ij);
+            let local = RegionFrame { center: centre }.basis();
+            let Some((x, z)) = local.dir_to_local(at(lat, lon)) else {
+                return false;
+            };
+            green_ground(District { plan: p as u16, ij }, centre)
+                .iter()
+                .any(|r| r.contains(x, z, 0.0))
+        })
+    }
+
+    /// The superblocks and green axes lie on their real streets (OpenStreetMap's crossings),
+    /// cut into the districts they cross, and the streets beside them stay asphalt.
+    #[test]
+    fn barcelonas_green_streets_lie_on_their_real_streets() {
+        for (name, lat, lon) in [
+            ("Consell de Cent x Girona", 41.3951552, 2.1708859),
+            ("Consell de Cent x Rocafort", 41.3805236, 2.1516787),
+            ("Consell de Cent x Enric Granados", 41.3881984, 2.1616669),
+            ("Consell de Cent x Aribau", 41.3873389, 2.1607230),
+            ("Girona x Valencia", 41.3967534, 2.1685735),
+            ("Rocafort x Diputacio", 41.3796302, 2.1528609),
+            (
+                "Comte Borrell x Tamarit (Sant Antoni)",
+                41.3784486,
+                2.1611905,
+            ),
+            (
+                "Roc Boronat x Sancho d'Avila (Poblenou)",
+                41.4025491,
+                2.1947953,
+            ),
+            (
+                "Ciutat de Granada x Almogavers (Poblenou)",
+                41.4002322,
+                2.1956172,
+            ),
+        ] {
+            assert!(green_at(lat, lon), "{name} is not green");
+        }
+        for (name, lat, lon) in [
+            ("Balmes x Diputacio", 41.3881942, 2.1641217),
+            (
+                "Roc Boronat x Pujades, past the superblock",
+                41.3998870,
+                2.1983140,
+            ),
+            ("Balmes x Mallorca", 41.3916003, 2.1595883),
+        ] {
+            assert!(!green_at(lat, lon), "{name} is green");
+        }
+        // A square reaches out to its corners' chamfers; a street keeps to its width.
+        let s = eixample();
+        let sq = s
+            .green
+            .iter()
+            .find(|g| g.name.ends_with("Consell de Cent × Girona"))
+            .unwrap();
+        let p = s.perimeter.as_ref().unwrap();
+        assert!((sq.rect[0][1] - sq.rect[0][0] - (20.0 + 2.0 * p.chamfer_m)).abs() < 1e-9);
+        let girona = s
+            .green
+            .iter()
+            .find(|g| g.name.contains("Carrer de Girona"))
+            .unwrap();
+        assert!((girona.rect[1][1] - girona.rect[1][0] - 20.0).abs() < 1e-9);
+    }
+
+    /// Green ground is today's: the earlier eras keep none, and no stop the plan stands at
+    /// comes before a street turned green.
+    #[test]
+    fn barcelonas_green_streets_are_drawn_only_once_they_were_made() {
+        let s = eixample();
+        assert_eq!(s.green.len(), 23);
+        for id in ["barcelona-eixample-1929", "barcelona-eixample-1991"] {
+            assert!(plan(id).green.is_empty(), "{id}");
+        }
+        for stop in crate::deep_time::StopCatalog::shipped().stops() {
+            for p in shipped().iter().filter(|p| p.standing(stop.age)) {
+                for g in &p.green {
+                    assert!(
+                        g.from.0 >= stop.age.0,
+                        "{} shows {} at {:?}",
+                        p.id,
+                        g.name,
+                        stop.age
+                    );
+                }
+            }
+        }
+        // The superblocks' green is over the district's asphalt, whichever is deeper.
+        use super::super::fabric::{STREET_OVER, Surface};
+        assert_eq!(green_code() & 0xf, Surface::Greenway as u32);
+        assert_ne!(green_code() & STREET_OVER, 0);
+        assert_eq!(street_code() & STREET_OVER, 0);
+    }
+
     /// The city's own houses run up to the Eixample's edge: no 100 m fabric cell the plan
     /// leaves unclaimed reaches one of its buildings, yet the city keeps cells the old
     /// [`CLAIM_M`] window took (the grey band round 1929's Eixample).
@@ -1816,6 +2069,30 @@ mod tests {
             assert!(
                 kept > 50,
                 "{id}: the fabric kept only {kept} cells by the plan's edge"
+            );
+        }
+    }
+
+    /// A green street names one of the plan's own lines.
+    #[test]
+    fn a_green_street_off_the_plans_lines_is_refused() {
+        let avenues = [0.0, 100.0];
+        let widths = [20.0, 30.0];
+        let ok = serde_json::json!([{ "name": "a", "avenue_m": 100.0, "v_m": [0.0, 50.0], "from_year": 2020 }]);
+        let g = green_from_json(&ok, &avenues, &widths, &avenues, &widths, 10.0).unwrap();
+        assert_eq!(g[0].rect, [[85.0, 115.0], [0.0, 50.0]]);
+        let sq = serde_json::json!([{ "name": "s", "square_m": [100.0, 0.0], "from_year": 2020 }]);
+        let g = green_from_json(&sq, &avenues, &widths, &avenues, &widths, 10.0).unwrap();
+        assert_eq!(g[0].rect, [[75.0, 125.0], [-20.0, 20.0]]);
+        for bad in [
+            serde_json::json!([{ "name": "b", "avenue_m": 50.0, "v_m": [0.0, 50.0], "from_year": 2020 }]),
+            serde_json::json!([{ "name": "c", "street_m": 0.0, "u_m": [50.0, 0.0], "from_year": 2020 }]),
+            serde_json::json!([{ "name": "d", "street_m": 0.0, "u_m": [0.0, 50.0] }]),
+            serde_json::json!([{ "name": "e", "square_m": [100.0], "from_year": 2020 }]),
+        ] {
+            assert!(
+                green_from_json(&bad, &avenues, &widths, &avenues, &widths, 10.0).is_err(),
+                "{bad}"
             );
         }
     }
