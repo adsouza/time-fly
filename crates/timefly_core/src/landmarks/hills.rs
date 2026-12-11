@@ -18,7 +18,7 @@
 //!   height where the survey peaks.
 //! - **The rule.** In a region drawn from today's terrain (ages to [`HILLS_MAX_YEARS`]), each
 //!   hill whose anchor lies in the inner field and is not under an ice cap adds its knobs to the
-//!   ground ([`crate::region::volcano::Crater::knob`]), as a landmark's relief does
+//!   ground ([`crate::region::ground_feature::GroundFeature::knob`]), as a landmark's relief does
 //!   ([`crate::works::grade::relief_knobs`]): only ever raising the ground, keeping each knob's
 //!   inner half off the drawn water. The city footprints are laid after them, so a hill's slopes
 //!   cost the growth as the real ones do.

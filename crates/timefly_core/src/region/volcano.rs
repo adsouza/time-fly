@@ -869,348 +869,118 @@ impl State {
     }
 }
 
-/// Fine crater parameters for the CPU and WESL ground readers.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Crater {
-    pub center_radius_rim: [f32; 4],
-    pub depth_slope: [f32; 4],
-}
+use super::ground_feature::{GroundFeature, GroundShape};
 
-/// The kind code of a landmark pad (landmark plan D4, Task 3) in [`Crater::depth_slope`]`[3]`.
-pub const PAD_KIND: f32 = -3.;
-/// The kind code of a relief knob ([`Crater::knob`]) in [`Crater::depth_slope`]`[3]`.
-pub const KNOB_KIND: f32 = -4.;
-/// The kind code of a gorge segment ([`Crater::gorge`]) in [`Crater::depth_slope`]`[3]`.
-pub const GORGE_KIND: f32 = -5.;
-/// The kind code of a gorge's water ([`Crater::gorge_water`]) in [`Crater::depth_slope`]`[3]`.
-pub const GORGE_WATER_KIND: f32 = -6.;
-/// How far (m) above its floor a gorge segment's walls reach before it lets the ground be:
-/// deeper than the canyons the game cuts are drawn over the land round them.
-pub const GORGE_RELIEF_M: f32 = 600.;
-/// A gorge's walls' slope (m up per m out): about 51 degrees, the mean of Black Canyon's walls
-/// below the Hoover Dam's crest (180 m up over 140 m out from the river's edge, 2026-12-11
-/// Copernicus GLO-30 survey). One slope for every gorge, so a segment's record has room for
-/// its floor's grade.
-pub const GORGE_WALL_SLOPE: f32 = 1.25;
-/// A gorge's water runs where its level falls more than this (m per m) along it, and stands
-/// (a lake) where it falls less.
-pub const GORGE_RUNNING_GRADE: f32 = 1e-5;
-
-/// How fast (m/s) a gorge's water runs down a level falling `grade` (m per m): none on a lake;
-/// on a river about 0.8 m/s plus 60 times the grade's root (about 2.1 m/s on the Colorado's
-/// 0.5 m per km through Black Canyon before the dams), up to 7 m/s, white water, down a chute.
-pub fn gorge_flow_mps(grade: f32) -> f32 {
-    if grade <= GORGE_RUNNING_GRADE {
-        return 0.;
-    }
-    (0.8 + 60. * grade.sqrt()).min(7.)
-}
-
-impl Crater {
-    /// A landmark's pad (landmark plan D4): the rectangle `half` metres either side of `centre`
-    /// along its length axis (turned `yaw` radians from the region's `+x` toward `+z`) and
-    /// across it, flat at `height`, blending into the land over `shoulder` metres outside it.
-    /// Rides in the same records, bins and shader loop as the craters, so the CPU ground and
-    /// the drawn mesh agree on it.
-    pub fn pad(centre: [f32; 2], half: [f32; 2], yaw: f32, height: f32, shoulder: f32) -> Crater {
-        Crater {
-            center_radius_rim: [centre[0], centre[1], half[0], height],
-            depth_slope: [yaw, shoulder.max(1.), half[1], PAD_KIND],
+pub(crate) fn ground_features(
+    spec: RegionSpec,
+    floor: impl Fn(RenderDir) -> Option<f64>,
+) -> Vec<GroundFeature> {
+    let mut out = Vec::new();
+    let frame = RegionFrame {
+        center: spec.center,
+    };
+    for v in VENTS.iter() {
+        if v.state(spec.snapshot).is_none() {
+            continue;
         }
-    }
-
-    /// A rounded knob of rock (a landmark's relief, [`crate::landmarks::table::Relief`]): the
-    /// ground rises toward `top` metres, reached at `centre`, by the weight `(1 − (d/r)²)²` out
-    /// to `radius`. It only ever raises the ground, so neighbouring knobs overlap into a ridge
-    /// and the land beyond the radius is untouched. Read with the craters (not the pads), so the
-    /// light sees it.
-    pub fn knob(centre: [f32; 2], radius: f32, top: f32) -> Crater {
-        Crater {
-            center_radius_rim: [centre[0], centre[1], radius, top],
-            depth_slope: [0., 0., 0., KNOB_KIND],
-        }
-    }
-
-    /// One straight piece of a gorge cut into the ground (a dam's canyon, which the terrain
-    /// grid's texels are too coarse to hold): from `a` to `b`, the ground is lowered to the
-    /// floor, `floor[0]` m at `a` and `floor[1]` m at `b` (linear between), within `floor_half`
-    /// metres of the segment, and rises from there at [`GORGE_WALL_SLOPE`] until it meets the
-    /// land. It only ever lowers the ground, so the pieces of one gorge, sharing their ends'
-    /// floors, overlap into one continuous canyon. Read with the craters (not the pads), so the
-    /// light sees its walls.
-    pub fn gorge(a: [f32; 2], b: [f32; 2], floor: [f32; 2], floor_half: f32) -> Crater {
-        Self::segment(a, b, floor, floor_half.max(0.), GORGE_KIND)
-    }
-
-    /// The water in a gorge segment ([`Crater::gorge`], same `a` and `b`): within `half` m of
-    /// the segment the water stands at `level[0]` m at `a` to `level[1]` m at `b` (linear
-    /// between), over whatever ground is drawn there, in place of the fields' water, which the
-    /// texels drew over the land before the gorge was cut. Running water where the level falls
-    /// downstream (toward `b`), standing water where it is level. It leaves the ground alone.
-    pub fn gorge_water(a: [f32; 2], b: [f32; 2], level: [f32; 2], half: f32) -> Crater {
-        Self::segment(a, b, level, half.max(0.), GORGE_WATER_KIND)
-    }
-
-    /// `[mid x, mid z, half length, value at the middle]`, `[yaw, half width, grade, kind]`.
-    fn segment(a: [f32; 2], b: [f32; 2], value: [f32; 2], half: f32, kind: f32) -> Crater {
-        let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
-        let r = (dx.hypot(dz) / 2.).max(1.);
-        Crater {
-            center_radius_rim: [
-                (a[0] + b[0]) / 2.,
-                (a[1] + b[1]) / 2.,
-                r,
-                (value[0] + value[1]) / 2.,
-            ],
-            depth_slope: [dz.atan2(dx), half, (value[1] - value[0]) / (2. * r), kind],
-        }
-    }
-
-    /// For a gorge segment or its water: how far (m) `(x, z)` lies out from the segment, and the
-    /// floor or level there (the value at the nearest point of the segment).
-    pub fn along_segment(&self, x: f32, z: f32) -> (f32, f32) {
-        let [cx, cz, r, mid] = self.center_radius_rim;
-        let [yaw, _, grade, _] = self.depth_slope;
-        let (sin, cos) = yaw.sin_cos();
-        let (dx, dz) = (x - cx, z - cz);
-        let along = (dx * cos + dz * sin).clamp(-r, r);
-        let out = (dx - cos * along).hypot(dz - sin * along);
-        (out, mid + grade * along)
-    }
-
-    /// The gorge water at `(x, z)` among `records`: the level (m) and flow (m/s, region
-    /// `(+x, +z)`) of the water record ([`Crater::gorge_water`]) whose segment lies nearest
-    /// within its half width, if any. Mirrored by gorge_water in terrain_cdlod.wesl.
-    pub fn gorge_water_at(records: &[Crater], x: f32, z: f32) -> Option<(f32, [f32; 2])> {
-        records
-            .iter()
-            .filter(|c| c.depth_slope[3] == GORGE_WATER_KIND)
-            .filter_map(|c| {
-                let (out, level) = c.along_segment(x, z);
-                (out < c.depth_slope[1]).then_some((out, level, c))
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, level, c)| {
-                let [yaw, _, grade, _] = c.depth_slope;
-                // Downhill along the segment: toward `b` where the level falls toward it.
-                let speed = -gorge_flow_mps(grade.abs()) * grade.signum();
-                let (sin, cos) = yaw.sin_cos();
-                (level, [cos * speed, sin * speed])
-            })
-    }
-
-    /// Whether this record is a gorge's water ([`Crater::gorge_water`]), which leaves the
-    /// ground alone.
-    pub fn is_gorge_water(&self) -> bool {
-        self.depth_slope[3] == GORGE_WATER_KIND
-    }
-
-    /// Whether this record is a landmark's pad ([`Crater::pad`]).
-    pub fn is_pad(&self) -> bool {
-        self.depth_slope[3] == PAD_KIND
-    }
-
-    /// Distance from the centre past which the record leaves the ground alone.
-    /// A plug's wall fades out 260 m past its extent, which can lie beyond
-    /// the usual 400 m margin (Shiprock); a pad reaches its corners and shoulder. Mirrored in
-    /// terrain_cdlod.wesl.
-    pub fn reach(&self) -> f32 {
-        let r = self.center_radius_rim[2];
-        match self.depth_slope[3] {
-            -1. => (r + 400.).max(self.depth_slope[2] + 260.),
-            PAD_KIND => r.hypot(self.depth_slope[2]) + self.depth_slope[1],
-            KNOB_KIND => r,
-            GORGE_KIND => r + self.depth_slope[1] + GORGE_RELIEF_M / GORGE_WALL_SLOPE,
-            GORGE_WATER_KIND => r + self.depth_slope[1],
-            _ => r + 400.,
-        }
-    }
-
-    pub(crate) fn near(&self, x: f64, z: f64, margin: f64) -> bool {
-        let [cx, cz, r, _] = self.center_radius_rim;
-        r > 0.
-            && (x - f64::from(cx)).abs().max((z - f64::from(cz)).abs())
-                <= f64::from(self.reach()) + margin
-    }
-
-    pub(crate) fn for_region(
-        spec: RegionSpec,
-        floor: impl Fn(RenderDir) -> Option<f64>,
-    ) -> Vec<Self> {
-        let mut out = Vec::new();
-        let frame = RegionFrame {
-            center: spec.center,
-        };
-        for v in VENTS.iter() {
-            if v.state(spec.snapshot).is_none() {
+        // A negative fourth component marks a plug (-1) or dike (-2).
+        // Cache the line direction in the receiving region's tangent frame.
+        for form in v.site.landforms.iter().filter(|f| {
+            f.active(spec.snapshot) && matches!(f.kind, basin::Shape::Dike | basin::Shape::Column)
+        }) {
+            let [u, w] = form.center_m;
+            let dir = v.frame.local_to_dir(u, w);
+            let Some((x, z)) = frame.dir_to_local(dir) else {
+                continue;
+            };
+            if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + form.extent_m + 400. {
                 continue;
             }
-            // A negative fourth component marks a plug (-1) or dike (-2).
-            // Cache the line direction in the receiving region's tangent frame.
-            for form in v.site.landforms.iter().filter(|f| {
-                f.active(spec.snapshot)
-                    && matches!(f.kind, basin::Shape::Dike | basin::Shape::Column)
-            }) {
-                let [u, w] = form.center_m;
+            let Some(bed) = floor(dir) else { continue };
+            if form.kind == basin::Shape::Column {
+                let base =
+                    floor(v.frame.local_to_dir(u + form.extent_m, w)).unwrap_or(v.site.base_m);
+                out.push(GroundFeature {
+                    centre: [x as f32, z as f32],
+                    half_span_m: form.radius_m as f32,
+                    elevation_m: bed as f32,
+                    shape: GroundShape::Plug {
+                        base_m: base as f32,
+                        extent_m: form.extent_m as f32,
+                    },
+                });
+            } else {
+                let (sin, cos) = form.bearing_deg.to_radians().sin_cos();
+                let Some((a, b)) =
+                    frame.dir_to_local(v.frame.local_to_dir(u + sin * 100., w - cos * 100.))
+                else {
+                    continue;
+                };
+                let length = (a - x).hypot(b - z);
+                out.push(GroundFeature {
+                    centre: [x as f32, z as f32],
+                    half_span_m: form.extent_m as f32,
+                    elevation_m: bed as f32,
+                    shape: GroundShape::Dike {
+                        axis: [((a - x) / length) as f32, ((b - z) / length) as f32],
+                        half_width_m: form.radius_m as f32,
+                    },
+                });
+            }
+        }
+        for chain in v
+            .site
+            .vent_chains
+            .iter()
+            .filter(|c| spec.snapshot.0 <= c.from_years_ago)
+        {
+            for [u, w] in chain.vents() {
                 let dir = v.frame.local_to_dir(u, w);
                 let Some((x, z)) = frame.dir_to_local(dir) else {
                     continue;
                 };
-                if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + form.extent_m + 400. {
+                if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + chain.extent_m {
                     continue;
                 }
                 let Some(bed) = floor(dir) else { continue };
-                if form.kind == basin::Shape::Column {
-                    let base =
-                        floor(v.frame.local_to_dir(u + form.extent_m, w)).unwrap_or(v.site.base_m);
-                    out.push(Self {
-                        center_radius_rim: [x as f32, z as f32, form.radius_m as f32, bed as f32],
-                        depth_slope: [base as f32, 0., form.extent_m as f32, -1.],
-                    });
-                } else {
-                    let (sin, cos) = form.bearing_deg.to_radians().sin_cos();
-                    let Some((a, b)) =
-                        frame.dir_to_local(v.frame.local_to_dir(u + sin * 100., w - cos * 100.))
-                    else {
-                        continue;
-                    };
-                    let length = (a - x).hypot(b - z);
-                    out.push(Self {
-                        center_radius_rim: [x as f32, z as f32, form.extent_m as f32, bed as f32],
-                        depth_slope: [
-                            ((a - x) / length) as f32,
-                            ((b - z) / length) as f32,
-                            form.radius_m as f32,
-                            -2.,
-                        ],
-                    });
-                }
+                out.push(GroundFeature {
+                    centre: [x as f32, z as f32],
+                    half_span_m: chain.radius_m as f32,
+                    elevation_m: (bed + chain.height_m) as f32,
+                    shape: GroundShape::Cone {
+                        depth_m: chain.depth_m as f32,
+                        slope: (chain.height_m / (chain.extent_m - chain.radius_m)) as f32,
+                        extent_m: chain.extent_m as f32,
+                    },
+                });
             }
-            for chain in v
-                .site
-                .vent_chains
-                .iter()
-                .filter(|c| spec.snapshot.0 <= c.from_years_ago)
-            {
-                for [u, w] in chain.vents() {
-                    let dir = v.frame.local_to_dir(u, w);
-                    let Some((x, z)) = frame.dir_to_local(dir) else {
-                        continue;
-                    };
-                    if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + chain.extent_m {
-                        continue;
-                    }
-                    let Some(bed) = floor(dir) else { continue };
-                    out.push(Self {
-                        center_radius_rim: [
-                            x as f32,
-                            z as f32,
-                            chain.radius_m as f32,
-                            (bed + chain.height_m) as f32,
-                        ],
-                        depth_slope: [
-                            chain.depth_m as f32,
-                            (chain.height_m / (chain.extent_m - chain.radius_m)) as f32,
-                            chain.extent_m as f32,
-                            0.,
-                        ],
-                    });
-                }
-            }
-            let Some(s) = v.state(spec.snapshot).filter(|s| s.small()) else {
-                continue;
-            };
-            let Some((x, z)) = frame.dir_to_local(v.frame.center) else {
-                continue;
-            };
-            if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + 900. {
-                continue;
-            }
-            let Some(bed) = floor(v.frame.center) else {
-                continue;
-            };
-            let slope =
-                (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.edifice()) - s.radius_m);
-            out.push(Self {
-                center_radius_rim: [
-                    x as f32,
-                    z as f32,
-                    s.radius_m as f32,
-                    (bed + s.depth_m) as f32,
-                ],
-                depth_slope: [s.depth_m as f32, slope as f32, 0., 0.],
-            });
         }
-        out
-    }
-
-    /// Mirrored by crater_height in terrain_cdlod.wesl.
-    pub fn height(self, x: f32, z: f32, h: f32) -> f32 {
-        let [cx, cz, r, rim] = self.center_radius_rim;
-        if r == 0. {
-            return h;
-        }
-        let d = ((x - cx).powi(2) + (z - cz).powi(2)).sqrt();
-        if d >= self.reach() {
-            return h;
-        }
-        let [depth, slope, edge, kind] = self.depth_slope;
-        if kind == KNOB_KIND {
-            let u = d / r;
-            let w = (1. - u * u) * (1. - u * u);
-            return h + (rim - h).max(0.) * w;
-        }
-        if kind == GORGE_WATER_KIND {
-            return h;
-        }
-        if kind == GORGE_KIND {
-            // slope: the floor's half width.
-            let (out, floor) = self.along_segment(x, z);
-            return h.min(floor + GORGE_WALL_SLOPE * (out - slope).max(0.));
-        }
-        if kind == PAD_KIND {
-            // depth: the yaw; slope: the shoulder; edge: the half width.
-            let (sin, cos) = depth.sin_cos();
-            let (dx, dz) = (x - cx, z - cz);
-            let u = (dx * cos + dz * sin).abs() - r;
-            let v = (dz * cos - dx * sin).abs() - edge;
-            let out = u.max(0.).hypot(v.max(0.));
-            if out >= slope {
-                return h;
-            }
-            let t = out / slope;
-            return rim + (h - rim) * (t * t * (3. - 2. * t));
-        }
-        if kind == -2. {
-            let dx = x - cx;
-            let dz = z - cz;
-            let along = (dx * depth + dz * slope).clamp(-r, r);
-            let distance = ((dx - depth * along).powi(2) + (dz - slope * along).powi(2)).sqrt();
-            if distance >= edge {
-                return h;
-            }
-            let t = distance / edge;
-            return rim + (h - rim) * (t * t * (3. - 2. * t));
-        }
-        if kind == -1. {
-            let t = ((d - r) / (edge - r)).clamp(0., 1.);
-            let wall = rim + (depth - rim) * (t * t * (3. - 2. * t));
-            let fade = ((d - edge) / 260.).clamp(0., 1.);
-            return wall + (h - wall) * (fade * fade * (3. - 2. * fade));
-        }
-        let t = ((d / r - 0.32) / 0.68).clamp(0., 1.);
-        let profile = rim - depth * (1. - t * t * (3. - 2. * t)) - slope * (d - r).max(0.);
-        let reach = self.depth_slope[2];
-        let a = if reach > 0. {
-            if d >= reach {
-                return h;
-            }
-            ((d - r) / (reach - r)).clamp(0., 1.)
-        } else {
-            ((d - r - 100.) / 300.).clamp(0., 1.)
+        let Some(s) = v.state(spec.snapshot).filter(|s| s.small()) else {
+            continue;
         };
-        profile + (h - profile) * (a * a * (3. - 2. * a))
+        let Some((x, z)) = frame.dir_to_local(v.frame.center) else {
+            continue;
+        };
+        if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + 900. {
+            continue;
+        }
+        let Some(bed) = floor(v.frame.center) else {
+            continue;
+        };
+        let slope =
+            (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.edifice()) - s.radius_m);
+        out.push(GroundFeature {
+            centre: [x as f32, z as f32],
+            half_span_m: s.radius_m as f32,
+            elevation_m: (bed + s.depth_m) as f32,
+            shape: GroundShape::Cone {
+                depth_m: s.depth_m as f32,
+                slope: slope as f32,
+                extent_m: 0.,
+            },
+        });
     }
+    out
 }
 
 #[cfg(test)]
@@ -1470,7 +1240,7 @@ mod tests {
             koppen: None,
         };
         let g = RegionGenerator::new(spec(vent(283030).frame.center, 0.), &ocean, None).finish();
-        assert_eq!(g.craters(), &[]);
+        assert_eq!(g.ground_features(), &[]);
         assert!(blended_surface_m(&g, 0., 0.) <= 0.);
     }
 
@@ -1539,7 +1309,7 @@ mod tests {
 
     // Fold every analytic record over the bed, as the shader and the CPU
     // ground reader do.
-    fn analytic(craters: &[Crater], x: f64, z: f64, bed: f32) -> f32 {
+    fn analytic(craters: &[GroundFeature], x: f64, z: f64, bed: f32) -> f32 {
         craters
             .iter()
             .fold(bed, |h, c| c.height(x as f32, z as f32, h))
@@ -1555,8 +1325,8 @@ mod tests {
         let near_edge = spec(v.frame.local_to_dir(-140_000., 0.), 97.);
         let centred = spec(v.frame.center, 97.);
         let (a, b) = (
-            Crater::for_region(near_edge, bed),
-            Crater::for_region(centred, bed),
+            ground_features(near_edge, bed),
+            ground_features(centred, bed),
         );
         assert_eq!(a.len(), b.len());
         let mut worst = 0_f32;
@@ -1588,7 +1358,7 @@ mod tests {
         // neighbours dips below both, and each crater floor below its rim.
         for id in ["laki", "tolbachik", "puy-de-dome"] {
             let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
-            let craters = Crater::for_region(spec(v.frame.center, 0.), |_| Some(650.));
+            let craters = ground_features(spec(v.frame.center, 0.), |_| Some(650.));
             for chain in &v.site.vent_chains {
                 let vents: Vec<_> = chain.vents().collect();
                 let at = |[x, z]: [f64; 2]| analytic(&craters, x, z, 650.);
@@ -1659,7 +1429,7 @@ mod tests {
             assert!((blended_surface_m(&g, 0., 0.) - (rim - depth)).abs() < 1.);
             assert!(nearby_height_bound_m(&g, radius, 0., 10.) >= rim);
         }
-        assert_eq!(grid(341060, 100.).craters(), &[]);
+        assert_eq!(grid(341060, 100.).ground_features(), &[]);
         assert_eq!(blended_surface_m(&grid(322160, 0.), 0., 0.), 1883.);
     }
 
@@ -1791,9 +1561,14 @@ mod tests {
     #[test]
     fn volcano_plug_wall_fades_out_without_a_step() {
         // Shiprock's column: the wall's fade ends past the usual 400 m margin.
-        let plug = Crater {
-            center_radius_rim: [0., 0., 112., 1980.],
-            depth_slope: [1500., 0., 412., -1.],
+        let plug = GroundFeature {
+            centre: [0., 0.],
+            half_span_m: 112.,
+            elevation_m: 1980.,
+            shape: GroundShape::Plug {
+                base_m: 1500.,
+                extent_m: 412.,
+            },
         };
         let mut last = plug.height(0., 0., 1520.);
         for step in 1..=1600 {
@@ -2003,17 +1778,24 @@ mod composites {
 fn volcano_laki_absent_in_1776_present_in_1929() {
     let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
     let chain = |age| {
-        Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(age), 7), |_| {
+        ground_features(RegionSpec::new(v.frame.center, YearsBp(age), 7), |_| {
             Some(650.)
         })
     };
     let prior = chain(250.);
     let after = chain(97.);
     assert!(after.len() >= prior.len() + 100);
-    for vent in after.iter().filter(|c| c.depth_slope[2] > 0.) {
-        let [x, z, r, _] = vent.center_radius_rim;
+    for vent in after
+        .iter()
+        .filter(|c| matches!(c.shape, GroundShape::Cone { extent_m, .. } if extent_m > 0.))
+    {
+        let [x, z] = vent.centre;
+        let r = vent.half_span_m;
         assert!(vent.height(x + r, z, 650.) > vent.height(x, z, 650.));
-        assert_eq!(vent.height(x + vent.depth_slope[2] + 1., z, 650.), 650.);
+        let GroundShape::Cone { extent_m, .. } = vent.shape else {
+            unreachable!()
+        };
+        assert_eq!(vent.height(x + extent_m + 1., z, 650.), 650.);
     }
 }
 
@@ -2196,7 +1978,7 @@ fn volcano_third_tier_stop_pairs() {
 fn volcano_plugs_and_dikes_retain_subgrid_relief() {
     for (id, expected) in [("devils-tower", 1558.), ("shiprock", 2188.)] {
         let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
-        let shapes = Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(0.), 7), |dir| {
+        let shapes = ground_features(RegionSpec::new(v.frame.center, YearsBp(0.), 7), |dir| {
             profile(v, dir, YearsBp(0.), |_| 0., 1500.).map(|s| s.height)
         });
         let read = |x, z| shapes.iter().fold(1500., |h, s| s.height(x, z, h));
@@ -2244,111 +2026,4 @@ fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
     assert!((before.height - 600.).abs() < 0.5, "{}", before.height);
     assert!((after.height - before.height - 12.).abs() < 0.001);
     assert!(before.deposit.is_none());
-}
-
-#[cfg(test)]
-mod pads {
-    use super::*;
-
-    #[test]
-    fn a_gorge_cuts_a_floor_and_walls_into_the_ground_and_never_raises_it() {
-        // A segment from (0, 0) to (400, 300): 500 m long, its floor from 200 m down to 190 m,
-        // 40 m either side of its line, the walls rising GORGE_WALL_SLOPE per metre out.
-        let g = Crater::gorge([0., 0.], [400., 300.], [200., 190.], 40.);
-        assert!(!g.is_pad());
-        assert_eq!(g.reach(), 250. + 40. + GORGE_RELIEF_M / GORGE_WALL_SLOPE);
-        // On the line and within the floor: the floor, linear along the segment.
-        assert!((g.height(200., 150., 500.) - 195.).abs() < 1e-3);
-        assert!((g.height(0., 0., 500.) - 200.).abs() < 1e-3);
-        assert!((g.height(400., 300., 500.) - 190.).abs() < 1e-3);
-        let (nx, nz) = (-0.6f32, 0.8f32);
-        assert!((g.height(200. + 30. * nx, 150. + 30. * nz, 500.) - 195.).abs() < 1e-3);
-        // Out across the wall: GORGE_WALL_SLOPE up for every metre past the floor's edge.
-        let wall = g.height(200. + 100. * nx, 150. + 100. * nz, 500.);
-        assert!(
-            (wall - (195. + 60. * GORGE_WALL_SLOPE)).abs() < 0.01,
-            "{wall}"
-        );
-        // Past the wall's top the land is untouched, and past the ends the cut rounds off.
-        assert_eq!(g.height(200. + 400. * nx, 150. + 400. * nz, 500.), 500.);
-        let beyond = g.height(400. + 0.8 * 100., 300. + 0.6 * 100., 500.);
-        assert!(
-            (beyond - (190. + 60. * GORGE_WALL_SLOPE)).abs() < 0.01,
-            "{beyond}"
-        );
-        // Ground already below the cut stays as it was.
-        assert_eq!(g.height(200., 150., 150.), 150.);
-        // The next piece shares the joint's floor: one continuous canyon.
-        let next = Crater::gorge([400., 300.], [800., 300.], [190., 188.], 40.);
-        let joint = next.height(400., 300., g.height(400., 300., 500.));
-        assert!((joint - 190.).abs() < 1e-3, "{joint}");
-    }
-
-    #[test]
-    fn gorge_water_stands_in_its_band_at_its_level_and_leaves_the_ground_alone() {
-        let a = Crater::gorge_water([0., 0.], [1000., 0.], [200., 199.], 300.);
-        let b = Crater::gorge_water([1000., 0.], [1000., 1000.], [339., 339.], 300.);
-        assert_eq!(a.height(500., 0., 400.), 400.);
-        assert_eq!(a.reach(), 500. + 300.);
-        let recs = [a, b];
-        // A river running toward +x, 1 m per km: about 2.7 m/s.
-        let (level, flow) = Crater::gorge_water_at(&recs, 500., 100.).unwrap();
-        assert!((level - 199.5).abs() < 1e-3, "{level}");
-        assert!(
-            flow[0] > 2. && flow[0] < 3. && flow[1].abs() < 1e-3,
-            "{flow:?}"
-        );
-        // Nearest segment wins: past the corner, b's lake, standing.
-        let (level, flow) = Crater::gorge_water_at(&recs, 1100., 600.).unwrap();
-        assert_eq!((level, flow), (339., [0., 0.]));
-        assert!(Crater::gorge_water_at(&recs, 500., 301.).is_none());
-    }
-
-    #[test]
-    fn a_knob_raises_the_ground_toward_its_top_and_never_lowers_it() {
-        let knob = Crater::knob([100., -50.], 200., 1700.);
-        assert!(!knob.is_pad());
-        assert_eq!(knob.reach(), 200.);
-        // At its centre the ground reaches the top; half way out, (1 - 0.25)^2 of the rise.
-        assert!((knob.height(100., -50., 1500.) - 1700.).abs() < 1e-3);
-        let half = knob.height(200., -50., 1500.);
-        assert!((half - (1500. + 200. * 0.5625)).abs() < 1e-2, "{half}");
-        // Rising toward the centre, untouched at and past the radius.
-        assert!(knob.height(250., -50., 1500.) < half);
-        assert_eq!(knob.height(300., -50., 1500.), 1500.);
-        assert_eq!(knob.height(100., 160., 1500.), 1500.);
-        // Ground already above the top stays as it was.
-        assert_eq!(knob.height(100., -50., 1800.), 1800.);
-        // A second knob on the first's flank only adds: a ridge, never a notch.
-        let next = Crater::knob([250., -50.], 150., 1650.);
-        let ridge = next.height(180., -50., knob.height(180., -50., 1500.));
-        assert!(ridge >= knob.height(180., -50., 1500.));
-    }
-
-    #[test]
-    fn a_pad_is_flat_inside_and_blends_over_its_shoulder() {
-        // 200 × 100 m, its length turned 30° from +x toward +z, flat at 20 m, 30 m shoulder.
-        let yaw = 30f32.to_radians();
-        let pad = Crater::pad([500., -200.], [100., 50.], yaw, 20., 30.);
-        let (sin, cos) = yaw.sin_cos();
-        let at = |along: f32, across: f32| {
-            let x = 500. + along * cos - across * sin;
-            let z = -200. + along * sin + across * cos;
-            pad.height(x, z, 50.)
-        };
-        for (along, across) in [(0., 0.), (99., 0.), (-99., 49.), (60., -49.)] {
-            assert!((at(along, across) - 20.).abs() < 1e-3, "{along} {across}");
-        }
-        // Half way across the shoulder, half way between: smoothstep(0.5) = 0.5.
-        assert!((at(115., 0.) - 35.).abs() < 1e-3);
-        assert!((at(0., 65.) - 35.).abs() < 1e-3);
-        // Rising with distance out to the shoulder, untouched past it.
-        assert!(at(0., 55.) < at(0., 70.));
-        assert_eq!(at(131., 0.), 50.);
-        assert_eq!(at(0., 81.), 50.);
-        // The corners reach out diagonally, and the reach covers them.
-        assert!(at(110., 60.) < 50.);
-        assert!(pad.reach() >= 100f32.hypot(50.) + 30.);
-        assert!(pad.near(500. + 130., -200., 0.));
-    }
 }

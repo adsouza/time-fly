@@ -1128,8 +1128,8 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             let layer = self.layers[kind.index()];
             let total = layer.res as usize * layer.res as usize;
             let mut field = Field {
-                crater: if kind == FieldKind::Inner {
-                    crate::region::volcano::Crater::for_region(self.spec, |dir| {
+                ground_features: if kind == FieldKind::Inner {
+                    crate::region::volcano::ground_features(self.spec, |dir| {
                         self.sampler().terrain(kind, dir).3.map(|s| s.height)
                     })
                 } else {

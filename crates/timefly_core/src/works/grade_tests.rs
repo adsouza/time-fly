@@ -2,7 +2,7 @@ use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::grid::{Field, RIVER_NONE, RegionGrid};
-use crate::region::volcano::Crater;
+use crate::region::ground_feature::GroundFeature;
 use crate::works::grade::{MAX_SHOULDER_M, SHOULDER_GRADE};
 use bevy_math::DVec2;
 
@@ -230,13 +230,16 @@ fn small_pads_lie_flat_among_the_ground_features() {
     // As `grade` does, over those works alone.
     grade_with(&mut g.inner, &works);
     let laid = analytic_pads(&g.inner, &works, &texel_wet);
-    g.inner.crater.extend(laid);
+    g.inner.ground_features.extend(laid);
     assert_eq!(digest(&g.inner), digest(&before.inner));
-    assert_eq!(g.craters().len(), before.craters().len() + pads.len());
+    assert_eq!(
+        g.ground_features().len(),
+        before.ground_features().len() + pads.len()
+    );
     // The ground the CPU and shader read: the inner field, then each crater record in turn.
     let blended = |g: &RegionGrid, p: DVec2| {
         let h = g.inner.height_at(p.x, p.y).expect("on the field");
-        g.craters()
+        g.ground_features()
             .iter()
             .fold(h, |h, c| c.height(p.x as f32, p.y as f32, h))
     };
@@ -285,7 +288,8 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
     // North and east at the anchor: the first knob lies where its offsets say.
     let [e, n, top, radius] = relief.knobs_m[0];
     let at = rushmore.centre + rushmore.north().perp() * e + rushmore.north() * n;
-    let [x, z, r, t] = knobs[0].center_radius_rim;
+    let [x, z] = knobs[0].centre;
+    let (r, t) = (knobs[0].half_span_m, knobs[0].elevation_m);
     assert!((f64::from(x) - at.x).abs() < 0.01 && (f64::from(z) - at.y).abs() < 0.01);
     assert_eq!((r, t), (radius as f32, top as f32));
     // North is -z near the region's centre.
@@ -296,19 +300,20 @@ fn rushmore_s_relief_rises_round_the_carving_and_keeps_off_water() {
         assert!(!rushmore.contains(p, radius), "{e} {n} {radius}");
     }
     // The ground under a knob's centre reaches its top; far off it is untouched.
-    g.inner.crater.extend(knobs.iter().copied());
+    g.inner.ground_features.extend(knobs.iter().copied());
     let blended = |g: &RegionGrid, x: f32, z: f32| {
         let h = g
             .inner
             .height_at(f64::from(x), f64::from(z))
             .expect("on the field");
-        g.craters().iter().fold(h, |h, c| c.height(x, z, h))
+        g.ground_features().iter().fold(h, |h, c| c.height(x, z, h))
     };
     let tallest = knobs
         .iter()
-        .max_by(|a, b| a.center_radius_rim[3].total_cmp(&b.center_radius_rim[3]))
+        .max_by(|a, b| a.elevation_m.total_cmp(&b.elevation_m))
         .unwrap();
-    let [x, z, _, top] = tallest.center_radius_rim;
+    let [x, z] = tallest.centre;
+    let top = tallest.elevation_m;
     assert!(blended(&g, x, z) >= top - 0.01);
     let far = rushmore.centre + DVec2::new(9_000.0, 0.0);
     let flat = g.inner.height_at(far.x, far.y).unwrap();
@@ -386,7 +391,7 @@ fn shoulders_widen_to_meet_rising_ground_gently() {
     let height = f64::from(p.mean_ground(&f).expect("on the field"));
     let shoulder = p.shoulder_for(&f, height);
     assert!(shoulder > 40.0 && shoulder < MAX_SHOULDER_M, "{shoulder}");
-    let crater = Crater::pad(
+    let crater = GroundFeature::pad(
         [0.0, 0.0],
         [115.0, 115.0],
         p.axis.y.atan2(p.axis.x) as f32,
@@ -431,14 +436,18 @@ mod lit {
         let mut g = grid(2026, 29.98, 31.13);
         g.inner = slope(0.04);
         g.apron = slope(0.04);
-        g.inner
-            .crater
-            .push(Crater::pad([0.0, 0.0], [115.0, 115.0], 0.0, 100.0, 40.0));
+        g.inner.ground_features.push(GroundFeature::pad(
+            [0.0, 0.0],
+            [115.0, 115.0],
+            0.0,
+            100.0,
+            40.0,
+        ));
         let (x, z) = (-140.0, 0.0);
         assert_ne!(blended_height_m(&g, x, z), lit_height_m(&g, x, z));
         let n = surface_normal(&g, [x, z], x, z);
         let mut bare = g.clone();
-        bare.inner.crater.clear();
+        bare.inner.ground_features.clear();
         assert_eq!(n, surface_normal(&bare, [x, z], x, z));
     }
 }
@@ -543,11 +552,11 @@ fn a_knob_beside_water_narrows_rather_than_going() {
     let knob = knobs
         .iter()
         .find(|k| {
-            let [x, z, ..] = k.center_radius_rim;
+            let [x, z] = k.centre;
             (f64::from(x) - at.x).abs() < 0.01 && (f64::from(z) - at.y).abs() < 0.01
         })
         .unwrap_or_else(|| panic!("the knob went: step {step} m, water {d} m off"));
-    let r = knob.center_radius_rim[2];
+    let r = knob.half_span_m;
     assert!(f64::from(r) < radius, "{r} of {radius}");
     assert!(
         f64::from(r) / 2.0 + step < d + step,

@@ -79,7 +79,7 @@ fn height_with(grid: &RegionGrid, x_m: f64, z_m: f64, pads: bool) -> f32 {
     let hi = sample_clamped(&grid.inner, x_m, z_m);
     let ha = sample_clamped(&grid.apron, x_m, z_m);
     let fold = |pad: bool, h: f32| {
-        grid.craters()
+        grid.ground_features()
             .iter()
             .filter(|c| c.is_pad() == pad)
             .fold(h, |height, crater| {
@@ -107,10 +107,10 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
             .fold(f32::NEG_INFINITY, f32::max)
     };
     let peak = grid
-        .craters()
+        .ground_features()
         .iter()
         .filter(|c| c.near(x, z, radius))
-        .map(|c| c.center_radius_rim[3])
+        .map(|c| c.elevation_m)
         .fold(f32::NEG_INFINITY, f32::max);
     if blend_weight(
         grid,
@@ -195,13 +195,16 @@ fn sample_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> WaterSamp
     }
 }
 
-/// Within a gorge's water ([`Crater::gorge_water_at`](crate::region::volcano::Crater::gorge_water_at)): its level over the drawn ground,
+/// Within a gorge's water ([`GroundFeature::gorge_water_at`](crate::region::ground_feature::GroundFeature::gorge_water_at)): its level over the drawn ground,
 /// in place of the fields' water, which the texels drew over the land before the gorge was
 /// cut. Running water is a river's channel ([`GORGE_RIBBON_M`] in from its edge) flowing down
 /// the gorge; still water is standing water. Mirrored by `gorge_water` in terrain_cdlod.wesl.
 fn gorge_water(grid: &RegionGrid, x_m: f64, z_m: f64, ground: f32) -> Option<WaterSample> {
-    let (level_m, [fx, fz]) =
-        crate::region::volcano::Crater::gorge_water_at(grid.craters(), x_m as f32, z_m as f32)?;
+    let (level_m, [fx, fz]) = crate::region::ground_feature::GroundFeature::gorge_water_at(
+        grid.ground_features(),
+        x_m as f32,
+        z_m as f32,
+    )?;
     let running = fx != 0. || fz != 0.;
     Some(WaterSample {
         level_m,
@@ -394,7 +397,7 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64) -> [f32; 3] {
     let e1 = grid.inner.size_m / 2.0;
     let e = if grid
-        .craters()
+        .ground_features()
         .iter()
         .any(|c| !c.is_pad() && !c.is_gorge_water() && c.near(x_m, z_m, 0.))
     {

@@ -2496,7 +2496,7 @@ mod water {
                 corner(i0 + 1.0, j0 + 1.0),
             ];
             let field = Field {
-                crater: Default::default(),
+                ground_features: Default::default(),
                 strata: Vec::new(),
                 volcanic: vec![Default::default(); 4],
                 res: 2,

@@ -291,6 +291,29 @@ fn volcanic_sub_bin(m: f32, bin: usize) -> usize {
     ((m - origin) / VOLCANIC_SUB_M).floor().clamp(0., 15.) as usize
 }
 
+/// The two WESL rows for one analytic terrain feature.
+fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) -> [[f32; 4]; 2] {
+    use timefly_core::region::ground_feature::GroundShape;
+    let [x, z] = feature.centre;
+    let shape = match feature.shape {
+        GroundShape::Cone {
+            depth_m,
+            slope,
+            extent_m,
+        } => [depth_m, slope, extent_m, 0.],
+        GroundShape::Plug { base_m, extent_m } => [base_m, 0., extent_m, -1.],
+        GroundShape::Dike { axis, half_width_m } => [axis[0], axis[1], half_width_m, -2.],
+        GroundShape::Pad {
+            yaw_rad,
+            shoulder_m,
+            half_width_m,
+        } => [yaw_rad, shoulder_m, half_width_m, -3.],
+        GroundShape::Knob => [0., 0., 0., -4.],
+        GroundShape::Gorge(s) => [s.yaw_rad, s.half_width_m, s.grade, -5.],
+        GroundShape::GorgeWater(s) => [s.yaw_rad, s.half_width_m, s.grade, -6.],
+    };
+    [[x, z, feature.half_span_m, feature.elevation_m], shape]
+}
 /// Static per-region storage, in two levels so a fragment walks only the records near it.
 /// Row 0 flags any records. Rows 1..=4096 are the 64 by 64 bins of 8192 m: an empty bin is
 /// `[0, 0, 0, 0]`; a non-empty one holds in `z` the row of its 16 by 16 table of 512 m sub-bins.
@@ -300,14 +323,17 @@ fn volcanic_sub_bin(m: f32, bin: usize) -> usize {
 /// lit ground (`lit_height`) walks `[start, pads_start)` and never reads a pad. Records are duplicated across sub-bins to avoid indirect
 /// reads. Pads cluster round a landmark: one 8192 m bin held all ten of Giza's, which every
 /// height tap of every fragment in the bin walked.
-pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f32; 4]> {
-    use timefly_core::region::volcano::Crater;
+pub fn volcanic_rows(
+    vents: &[timefly_core::region::ground_feature::GroundFeature],
+) -> Vec<[f32; 4]> {
+    use timefly_core::region::ground_feature::GroundFeature;
     if vents.is_empty() {
         return vec![[0.; 4]];
     }
-    let mut bins: Vec<Vec<Vec<&timefly_core::region::volcano::Crater>>> = vec![Vec::new(); 64 * 64];
+    let mut bins: Vec<Vec<Vec<&timefly_core::region::ground_feature::GroundFeature>>> =
+        vec![Vec::new(); 64 * 64];
     for vent in vents {
-        let [x, z, ..] = vent.center_radius_rim;
+        let [x, z] = vent.centre;
         let reach = vent.reach();
         for row in volcanic_bin(z - reach)..=volcanic_bin(z + reach) {
             for col in volcanic_bin(x - reach)..=volcanic_bin(x + reach) {
@@ -334,16 +360,14 @@ pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f3
         rows.extend(std::iter::repeat_n([0.; 4], 256));
         for (k, sub) in subs.into_iter().enumerate() {
             let start = rows.len();
-            let (pads, craters): (Vec<&Crater>, Vec<&Crater>) =
+            let (pads, craters): (Vec<&GroundFeature>, Vec<&GroundFeature>) =
                 sub.into_iter().partition(|v| v.is_pad());
             for vent in &craters {
-                rows.push(vent.center_radius_rim);
-                rows.push(vent.depth_slope);
+                rows.extend(ground_rows(vent));
             }
             let crater_end = rows.len();
             for vent in &pads {
-                rows.push(vent.center_radius_rim);
-                rows.push(vent.depth_slope);
+                rows.extend(ground_rows(vent));
             }
             rows[table + k] = [start as f32, rows.len() as f32, crater_end as f32, 0.];
         }
@@ -354,7 +378,7 @@ pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f3
 /// A grid's ground-feature rows: its craters ([`volcanic_rows`]) and then its rock-layer zones
 /// ([`strata_rows`]), whose first row row 0's `y` names (0: none).
 pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 4]> {
-    let mut rows = volcanic_rows(grid.craters());
+    let mut rows = volcanic_rows(grid.ground_features());
     let zones = grid.inner.strata();
     if !zones.is_empty() {
         let start = rows.len();
@@ -426,16 +450,22 @@ fn volcanic_span(rows: &[[f32; 4]], x: f32, z: f32) -> (usize, usize) {
 #[cfg(test)]
 #[test]
 fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     let vents: Vec<_> = (0..300)
-        .map(|i| Crater {
-            center_radius_rim: [(i as f32 - 150.) * 900., 0., 32., 1000.],
-            depth_slope: [50., 0.1, 0., 0.],
+        .map(|i| GroundFeature {
+            centre: [(i as f32 - 150.) * 900., 0.],
+            half_span_m: 32.,
+            elevation_m: 1000.,
+            shape: GroundShape::Cone {
+                depth_m: 50.,
+                slope: 0.1,
+                extent_m: 0.,
+            },
         })
         .collect();
     let rows = volcanic_rows(&vents);
     for vent in &vents {
-        let [x, _, _, _] = vent.center_radius_rim;
+        let [x, _] = vent.centre;
         for z in [-1., 1.] {
             let (start, end) = volcanic_span(&rows, x, z);
             assert!(
@@ -443,7 +473,7 @@ fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
                     .as_chunks::<2>()
                     .0
                     .iter()
-                    .any(|r| r[0] == vent.center_radius_rim)
+                    .any(|r| r[0] == ground_rows(vent)[0])
             );
         }
     }
@@ -452,11 +482,11 @@ fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
 #[cfg(test)]
 #[test]
 fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     // Ten pads round a plateau, as Giza's, and a crater near a bin corner.
-    let mut vents: Vec<Crater> = (0..10)
+    let mut vents: Vec<GroundFeature> = (0..10)
         .map(|i| {
-            Crater::pad(
+            GroundFeature::pad(
                 [1000. + 140. * i as f32, -500. + 90. * (i % 3) as f32],
                 [25., 25.],
                 0.3,
@@ -465,13 +495,19 @@ fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
             )
         })
         .collect();
-    vents.push(Crater {
-        center_radius_rim: [8192. - 30., 8192. + 20., 300., 1000.],
-        depth_slope: [50., 0.1, 0., 0.],
+    vents.push(GroundFeature {
+        centre: [8192. - 30., 8192. + 20.],
+        half_span_m: 300.,
+        elevation_m: 1000.,
+        shape: GroundShape::Cone {
+            depth_m: 50.,
+            slope: 0.1,
+            extent_m: 0.,
+        },
     });
     let rows = volcanic_rows(&vents);
     for vent in &vents {
-        let [x, z, ..] = vent.center_radius_rim;
+        let [x, z] = vent.centre;
         let reach = vent.reach() * 0.999;
         for (dx, dz) in [
             (0., 0.),
@@ -486,7 +522,7 @@ fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
                     .as_chunks::<2>()
                     .0
                     .iter()
-                    .any(|r| r[0] == vent.center_radius_rim),
+                    .any(|r| r[0] == ground_rows(vent)[0]),
                 "{x} {z} {dx} {dz}"
             );
         }
@@ -495,9 +531,15 @@ fn every_point_within_reach_walks_its_record_and_far_points_walk_few() {
     let (start, end) = volcanic_span(&rows, 1600., -3500.);
     assert_eq!(start, end);
     // Off the table's edge the clamped bins still find an edge crater.
-    let edge = [Crater {
-        center_radius_rim: [270_000., 0., 300., 1000.],
-        depth_slope: [50., 0.1, 0., 0.],
+    let edge = [GroundFeature {
+        centre: [270_000., 0.],
+        half_span_m: 300.,
+        elevation_m: 1000.,
+        shape: GroundShape::Cone {
+            depth_m: 50.,
+            slope: 0.1,
+            extent_m: 0.,
+        },
     }];
     let rows = volcanic_rows(&edge);
     let (start, end) = volcanic_span(&rows, 270_000., 0.);
@@ -1757,13 +1799,19 @@ mod tests {
 #[cfg(test)]
 #[test]
 fn pads_come_last_in_each_sub_bin() {
-    use timefly_core::region::volcano::Crater;
+    use timefly_core::region::ground_feature::{GroundFeature, GroundShape};
     // A pad listed before a crater at the same spot: the sub-bin keeps the crater first and
     // marks where the pads begin, so the lit ground walks the crater alone.
-    let pad = Crater::pad([100., 100.], [40., 40.], 0., 30., 20.);
-    let crater = Crater {
-        center_radius_rim: [120., 90., 32., 60.],
-        depth_slope: [20., 0.1, 0., 0.],
+    let pad = GroundFeature::pad([100., 100.], [40., 40.], 0., 30., 20.);
+    let crater = GroundFeature {
+        centre: [120., 90.],
+        half_span_m: 32.,
+        elevation_m: 60.,
+        shape: GroundShape::Cone {
+            depth_m: 20.,
+            slope: 0.1,
+            extent_m: 0.,
+        },
     };
     let rows = volcanic_rows(&[pad, crater]);
     let (col, row) = (volcanic_bin(110.), volcanic_bin(95.));
@@ -1771,6 +1819,6 @@ fn pads_come_last_in_each_sub_bin() {
     let sub = rows[table + volcanic_sub_bin(95., row) * 16 + volcanic_sub_bin(110., col)];
     let (start, end, pads) = (sub[0] as usize, sub[1] as usize, sub[2] as usize);
     assert_eq!((end - start, pads - start), (4, 2));
-    assert_eq!(rows[start], crater.center_radius_rim);
-    assert_eq!(rows[pads], pad.center_radius_rim);
+    assert_eq!(rows[start], ground_rows(&crater)[0]);
+    assert_eq!(rows[pads], ground_rows(&pad)[0]);
 }
