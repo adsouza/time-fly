@@ -1,5 +1,5 @@
-//! City footprints (the dense city fabric's second step): the ground each recorded city of
-//! [`CITY_FABRIC_MIN_PEOPLE`] or more covers at the region's age, and that ground written into the
+//! City footprints: the ground occupied by a dated town or a city meeting its era's
+//! population threshold ([`city_fabric_min_people`]), and that ground written into the
 //! region's land use as built over.
 //!
 //! - **Area from people.** A city covers its people ([`super::recorded`]) at its style's density
@@ -36,7 +36,7 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::sync::Arc;
 
-use super::params::CITY_FABRIC_MIN_PEOPLE;
+use super::params::city_fabric_min_people;
 use super::recorded::{RecordedCity, cities_near};
 use super::sites::seed_unit_at;
 use super::styles::style_at;
@@ -445,8 +445,7 @@ fn rectangle(
     cells
 }
 
-/// The footprints of the recorded cities of [`CITY_FABRIC_MIN_PEOPLE`] or more at the region's
-/// age whose ground reaches its inner square.
+/// Footprints of occupied towns and recorded cities whose ground reaches the inner square.
 pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootprint> {
     let spec = &grid.spec;
     let age: YearsBp = spec.snapshot;
@@ -457,8 +456,16 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         return modern_footprints(grid, epoch, reach);
     }
     let centre = render_to_geo(RenderDir(region.center));
-    cities_near(cities, centre, reach, age, CITY_FABRIC_MIN_PEOPLE)
+    let minimum = city_fabric_min_people(age.calendar_year());
+    cities_near(cities, centre, reach, age, 1.0)
         .into_iter()
+        .filter(|(city, people)| {
+            *people >= minimum
+                || city
+                    .occupation
+                    .as_ref()
+                    .is_some_and(|o| !o.apply_population_threshold)
+        })
         .filter(|(c, _)| !documented_holds(c, age))
         .filter(|(c, _)| {
             region
@@ -555,7 +562,11 @@ pub fn footprint_of(
 ) -> CityFootprint {
     let region = grid.spec.frame().basis();
     let half_extent_m = grid.apron.size_m / 2.0;
-    let style = style_at(city.centre, age, Tier::Town);
+    let style = city
+        .occupation
+        .as_ref()
+        .and_then(|o| o.style)
+        .unwrap_or_else(|| style_at(city.centre, age, Tier::Town));
     let hectares = people / density_per_ha(style);
     let cell_m = cell_m_for(hectares);
     let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;

@@ -28625,6 +28625,66 @@
       "kind": "surveyed",
       "stages": [
         {
+          "from": 604,
+          "state": "built",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 604
+          },
+          "caption": "the early Saxon cathedral, founded in 604",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (foundation in 604, rebuilding in 962 and 1087, consecration in 1240 and completion in 1314)",
+            "https://archaeology.co.uk/articles/news/st-pauls-before-wren.htm (steeple on the city seal around 1220)",
+            "Schematic reconstruction. Saxon and unfinished Norman dimensions, colours and placement on the later cathedral axis are estimates."
+          ]
+        },
+        {
+          "from": 962,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 962
+          },
+          "caption": "the late Saxon cathedral, rebuilt in 962",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (foundation in 604, rebuilding in 962 and 1087, consecration in 1240 and completion in 1314)",
+            "https://archaeology.co.uk/articles/news/st-pauls-before-wren.htm (steeple on the city seal around 1220)",
+            "Schematic reconstruction. Saxon and unfinished Norman dimensions, colours and placement on the later cathedral axis are estimates."
+          ]
+        },
+        {
+          "from": 1087,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1087
+          },
+          "caption": "the Norman cathedral under construction",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (foundation in 604, rebuilding in 962 and 1087, consecration in 1240 and completion in 1314)",
+            "https://archaeology.co.uk/articles/news/st-pauls-before-wren.htm (steeple on the city seal around 1220)",
+            "Schematic reconstruction. Saxon and unfinished Norman dimensions, colours and placement on the later cathedral axis are estimates."
+          ]
+        },
+        {
+          "from": 1220,
+          "state": "altered",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "st-pauls",
+            "year": 1220
+          },
+          "caption": "Old St Paul’s with its medieval steeple",
+          "sources": [
+            "https://www.stpauls.co.uk/our-timeline (foundation in 604, rebuilding in 962 and 1087, consecration in 1240 and completion in 1314)",
+            "https://archaeology.co.uk/articles/news/st-pauls-before-wren.htm (steeple on the city seal around 1220)",
+            "Schematic reconstruction. Saxon and unfinished Norman dimensions, colours and placement on the later cathedral axis are estimates."
+          ]
+        },
+        {
           "from": 1314,
           "state": "built",
           "model": "surveyed_parts",

@@ -135,6 +135,31 @@ def test_same_name_far_apart_stays_apart():
     assert len(out) == 2
 
 
+def test_ancient_town_revisions_preserve_later_observations_and_move_the_early_one():
+    history = json.loads(
+        POINTS.with_name("ancient_towns.json").read_text(encoding="utf-8")
+    )
+    rows = [
+        city(
+            "Dienne",
+            15.03337,
+            -16.35012,
+            [(800, 10000), (1500, 20000)],
+            country="Senegal",
+        ),
+        city("Monte Alban", 17.04399, -96.76747, [(800, 30000)], country="Mexico"),
+    ]
+    cities._ancient_towns(rows, history)
+    places = {c["name"]: c for c in rows}
+    assert places["Djenné"]["pop"] == [[1500, 20000]]
+    assert places["Djenné-Djeno"]["pop"] == [[800, 10000]]
+    for name in ("Djenné", "Djenné-Djeno"):
+        assert places[name]["country"] == "Mali"
+    assert places["Djenné-Djeno"]["lat"] < places["Djenné"]["lat"]
+    assert [-299, 5000] in places["Monte Alban"]["pop"]
+    assert places["Monte Alban"]["pop"][-1] == [800, 30000]
+
+
 def test_the_committed_table_holds_the_big_cities_of_1750():
     data = json.loads(COMMITTED.read_text(encoding="utf-8"))
     assert data["version"] == cities.CITIES_VERSION

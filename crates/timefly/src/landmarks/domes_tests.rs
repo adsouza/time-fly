@@ -152,6 +152,9 @@ fn st_pauls_builds_inside_its_footprint() {
 #[test]
 fn old_st_pauls_spire_falls_in_1561_and_wrens_dome_rises_in_1708() {
     let top_at = |from| top(&surveyed_parts(&st_pauls(from), Lod::Full).unwrap());
+    assert!(top_at(604) < top_at(962));
+    assert!(top_at(962) < top_at(1087));
+    assert_eq!(top_at(1220), top_at(1314));
     // The Gothic spire to 149 m, the tower alone after the fire of 1561.
     assert!((top_at(1314) - 149.0).abs() < 0.01, "{}", top_at(1314));
     assert!((top_at(1561) - 62.0).abs() < 0.01, "{}", top_at(1561));

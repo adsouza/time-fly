@@ -1,0 +1,154 @@
+{
+  "sources": {
+    "hanson2016": "J. W. Hanson, An Urban Geography of the Roman World, 100 BC to AD 300 (2016), and OxREP Cities Database v1, Cities and Areas tables. https://oxrep.web.ox.ac.uk/cities-database",
+    "hansonortman2017": "J. W. Hanson and S. G. Ortman, A systematic method for estimating the populations of Greek and Roman settlements, Tables 5–6. https://doi.org/10.1017/S1047759400074134",
+    "maidanetske": "Dal Corso et al., Modelling landscape transformation at the Chalcolithic Tripolye mega-site of Maidanetske, estimates by settlement phase. https://doi.org/10.1177/0959683619857229",
+    "maidanetske-point": "Pickartz et al., Deciphering archeological contexts from the magnetic map, site coordinates. https://doi.org/10.1177/0959683619857238",
+    "bibracte": "Bibracte archaeological centre, Bibracte throughout time. https://www.bibracte.fr/en/bibracte-throughout-time",
+    "bibracte-peak": "Goláňová et al., Investigating the complex story of one ditch, site chronology. https://pmc.ncbi.nlm.nih.gov/articles/PMC7170226/",
+    "pacbitun": "Healy et al., Survey, Settlement, and Population History at the Ancient Maya Site of Pacbitun, Belize (2007), final Late Classic population including the periphery. https://doi.org/10.1179/009346907791071737",
+    "unesco-djenne": "UNESCO, Old Towns of Djenné, component 116-001 (ancient town) and 116-004 (later town). https://whc.unesco.org/en/list/0116/maps/",
+    "mcintosh": "R. J. and S. K. McIntosh, The Inland Niger Delta before the Empire of Mali. https://doi.org/10.1017/S0021853700018983",
+    "oaxaca-survey": "University of Michigan Museum of Anthropological Archaeology, Origins of the State, Valley of Oaxaca settlement survey. https://sites.lsa.umich.edu/oaxaca-archaeology/origins-of-the-state/",
+    "spencer2010": "C. Spencer, Territorial expansion and primary state formation, Late Monte Albán I population range. https://pmc.ncbi.nlm.nih.gov/articles/PMC2867764/",
+    "volta2007": "B. Volta, Settlement patterns and political geography at Pusilhá, Belize (2007), p. 39, survey estimate. https://pages.ucsd.edu/~gbraswell/docs/Volta_MA_Finalcopy_opt.pdf",
+    "inah-sayil": "Instituto Nacional de Antropología e Historia, Sayil, site chronology and population estimate. https://lugares.inah.gob.mx/es/node/4458",
+    "taosi": "Campbell et al., Chinese Bronze Age Political Economies, Middle Taosi population estimates. https://cris.haifa.ac.il/en/publications/chinese-bronze-age-political-economies-a-complex-polity-provision/",
+    "taosi-date": "Portal to the Heritage of Astronomy, Taosi, chronology of the walled site. https://web.astronomicalheritage.net/index.php/show-entity?identity=16&idsubentity=1",
+    "shimao": "National Geographic, reporting the Shimao excavation team’s population estimate. https://www.nationalgeographic.com/history/article/mysterious-carvings-evidence-human-sacrifice-uncovered-ancient-city-china",
+    "shimao-date": "Ancient Mitogenomes Reveal the Origins and Genetic Structure of the Neolithic Shimao Population in Northern China, site chronology. https://doi.org/10.3389/fgene.2022.909267",
+    "liangzhu": "Liu et al., Earliest hydraulic enterprise in China, size and population of Liangzhu. https://pmc.ncbi.nlm.nih.gov/articles/PMC5748178/",
+    "liangzhu-date": "UNESCO, Archaeological Ruins of Liangzhu City, site chronology and location. https://whc.unesco.org/en/list/1592/",
+    "kerma": "DK, The Black History Book, Kerma’s urban population estimate. https://content.fimsschools.com/ebooks/Same%20Books/The%20Black%20History%20Book.pdf#page=31",
+    "kerma-date": "Swiss Archaeological Mission at Kerma, Classic Kerma chronology. https://kerma.ch/en/history/",
+    "sisupalgarh": "M. L. Smith, Urban empty spaces, settlement population and plan at Sisupalgarh. https://anthro.ucla.edu/wp-content/uploads/2025/11/2008SmithSpaceArchDialogues.pdf",
+    "sisupalgarh-date": "Lal, Mohanty and Smith, Sisupalgarh, excavated phases. https://anthro.ucla.edu/wp-content/uploads/2025/11/2014LalMohantySmithSisupalgarh.pdf",
+    "koh-ker": "Cambodian World Heritage nomination dossier, capital period and estimate from inscriptions. https://whc.unesco.org/document/186494#page=70",
+    "pampa-grande": "Applied Sciences, Pampa Grande, late Moche urban occupation and peak population. https://www.mdpi.com/2076-3417/16/13/6610",
+    "moche-survey": "Moche settlement population estimates, Table 4.11, University of Pittsburgh. https://d-scholarship.pitt.edu/concern/etds/454170aa-486e-4bb3-970d-181bbb8e9bfa",
+    "moche-dates": "Lockard, The Occupational History of Galindo, Moche Valley, Peru. https://www.cambridge.org/core/journals/latin-american-antiquity/article/abs/occupational-history-of-galindo-moche-valley-peru/344CCED88CCE38FFFDD20A66797FDA6A",
+    "huari": "Isbell, Palaces and Politics in the Andean Middle Horizon, conservative and high population models for Huari around 800 CE. https://ens9004-infd.mendoza.edu.ar/sitio/historia-america-latina/upload/05-%20EVANS%20%26%20PILLSBURY%20-%20LIBRO%20-%20Palaces%20of%20the%20Ancient%20New%20World.pdf#page=212",
+    "copan": "Okayama University, Copan archaeological research, p. 3, peak population citing Webster (1999), pp. 26–27. https://ousar.lib.okayama-u.ac.jp/files/public/6/61009/20201208165537833598/fulltext.pdf#page=3",
+    "hippo-point": "NYU Institute for the Study of the Ancient World, Pliny database, Hippo Regius, site point. https://isaw.nyu.edu/research/pliny-the-elder/pliny_database_ver_2.pdf/at_download/file#page=48",
+    "utica-point": "Institut National du Patrimoine, Utique archaeological site, UTM coordinates. https://www.inp2020.tn/en/2020/06/23/utique-2/",
+    "leontopolis-point": "Digital Atlas of the Roman Empire, Leontopolis / Tell el-Moqdam. https://imperium.ahlfeldt.se/places/21713.html",
+    "meninx-point": "Meninx archaeological site, coastal ruins on Djerba. https://en.wikipedia.org/wiki/Meninx_(town)",
+    "balamun-point": "Tell el-Balamun archaeological site, town mound. https://en.wikipedia.org/wiki/Tell_el-Balamun",
+    "ksar-name": "Institut National du Patrimoine, Africa XI–XII, Ksar el Guelal site identification and area. https://www.inp2020.tn/periodiques/Africa11_12.pdf#page=172"
+  },
+  "notes": [
+    "Years are astronomical. The bounded phases describe the period for which the model has urban population evidence. Their endpoints can differ from the first and last human occupation of a site.",
+    "Roman Britain includes every OxREP Britannia town whose area implies 5,000–19,999 people under the Hanson–Ortman area model (Table 5B, 41.84 × hectares^1.34). Estimates are rounded to the nearest hundred after selection. Londinium already has a local series. Each estimate is placed at 200 CE as a representative Imperial date, with the standard city lead-in and hold limited to the source dates through 300 CE. The model cannot date population changes within that period.",
+    "Bibracte uses the midpoint of the site museum’s 5,000–10,000 estimate during its first-century BCE floruit. Maidanetske uses the study’s 7,750 peak-phase model. Pacbitun uses the 5,400 estimate for the settlement including its surveyed periphery, rounded by the investigators.",
+    "Pompeii uses the Table 6 intramural estimate, rounded to 10,000, during the Roman colony phase (from 80 BCE). The year 79 CE shows the aftermath of the eruption.",
+    "The 800 CE Chandler population belongs at the ancient mound of Djenné-Djeno. The later records follow the present town of Djenné. The digitised row had placed both in Senegal.",
+    "Monte Albán uses the Early Period I survey estimates and the midpoint of Spencer’s 10,200–20,400 Late Period I range, placed at 100 BCE. Chandler’s later estimate is retained.",
+    "Pusilhá uses Volta’s settlement survey estimate at 750 CE within its Late Classic occupation. Sayil uses the INAH site estimate at 900 CE during its Puuc florescence.",
+    "For estimates reported by archaeological phase, the year in the population series represents a date within that phase. The usual lead-in and hold apply within the occupation bounds.",
+    "Middle Taosi uses 12,000, the midpoint of the conservative 9,000–15,000 reconstruction. Shimao uses the midpoint of 10,000–20,000. The 28,600 for mature Liangzhu rounds the midpoint of the published 22,900–34,350 estimate.",
+    "Classic Kerma uses a peak estimate of up to 10,000. Sisupalgarh uses Smith’s estimate of about 25,000 within its walls, placed at a representative 100 CE. Koh Ker uses 10,000 as a lower estimate for the city and its environs during its period as sole Khmer capital, 928–944 CE.",
+    "Pampa Grande uses a late Moche peak estimate of 15,000. Galindo and Huacas de Moche use rounded midpoints of 7,550–15,100 and 6,000–9,000 respectively. Huari uses the midpoint of Isbell’s conservative peak estimate of 10,000–20,000 around 800 CE. Copán uses 25,000, the midpoint of a 20,000–30,000 peak settlement estimate, placed in the Late Classic.",
+    "In North Africa the OxREP comparison selects settlements with one area estimate classified as “Inhabited area” and an unrounded model population of 5,000–19,999. Heliopolis and Saldae (Béjaïa) already have catalog records. The 15 additional towns use the same area model and Imperial reference year as Roman Britain. Ksar el Guelal uses the modern site name because its ancient name is unknown."
+  ],
+  "revisions": [
+    {
+      "match": [
+        "Dienne",
+        "Senegal"
+      ],
+      "remove_pop": [
+        [
+          800,
+          10000
+        ]
+      ],
+      "set": {
+        "name": "Djenné",
+        "other": [
+          "Dienne",
+          "Jenne"
+        ],
+        "country": "Mali",
+        "lat": 13.90527,
+        "lon": -4.55537
+      },
+      "source": [
+        "unesco-djenne",
+        "mcintosh"
+      ]
+    },
+    {
+      "match": [
+        "Monte Alban",
+        "Mexico"
+      ],
+      "add_pop": [
+        [
+          -499,
+          2000
+        ],
+        [
+          -299,
+          5000
+        ],
+        [
+          -99,
+          15300
+        ]
+      ],
+      "source": [
+        "oaxaca-survey",
+        "spencer2010"
+      ]
+    }
+  ],
+  "towns": [
+    {"name": "Ammaedara", "country": "Tunisia", "lat": 35.565382, "lon": 8.455266, "pop": [[200, 12200]], "source": ["hanson2016", "hansonortman2017"], "other": ["Haidra"], "occupation": {"from": 14, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 69, "oxrep_id": "Hanson2016_1239"},
+    {"name": "Bibracte", "country": "France", "lat": 46.923, "lon": 4.039, "pop": [[-99, 5000], [-49, 7500]], "source": ["bibracte", "bibracte-peak"], "occupation": {"from": -99, "until": 1, "style": "longhouses", "apply_population_threshold": true}},
+    {"name": "Calleva", "country": "United Kingdom", "lat": 51.35715, "lon": -1.08282, "pop": [[200, 6900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Silchester"], "occupation": {"from": 50, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 45, "oxrep_id": "Hanson2016_385"},
+    {"name": "Camulodunum", "country": "United Kingdom", "lat": 51.89096, "lon": 0.89903, "pop": [[200, 7500]], "source": ["hanson2016", "hansonortman2017"], "other": ["Colchester"], "occupation": {"from": 49, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 48, "oxrep_id": "Hanson2016_386"},
+    {"name": "Copán", "country": "Honduras", "lat": 14.8384, "lon": -89.1415, "pop": [[750, 25000]], "source": ["copan"], "other": ["Copan"], "occupation": {"from": 600, "until": 901, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Corinium Dobunnorum", "country": "United Kingdom", "lat": 51.71364, "lon": -1.96675, "pop": [[200, 18200]], "source": ["hanson2016", "hansonortman2017"], "other": ["Cirencester"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 93, "oxrep_id": "Hanson2016_387"},
+    {"name": "Diospolis Inferior", "country": "Egypt", "lat": 31.25861, "lon": 31.57139, "pop": [[200, 14600]], "source": ["hanson2016", "hansonortman2017", "balamun-point"], "other": ["Tell el Balamun"], "occupation": {"from": -99, "until": 301, "style": "tell", "apply_population_threshold": true}, "area_ha": 79, "oxrep_id": "Hanson2016_123"},
+    {"name": "Djenné-Djeno", "country": "Mali", "lat": 13.89026, "lon": -4.54044, "pop": [[800, 10000]], "source": ["chandler1987", "unesco-djenne", "mcintosh"], "other": ["Jenné-jeno"]},
+    {"name": "Durnovaria", "country": "United Kingdom", "lat": 50.71094, "lon": -2.4405, "pop": [[200, 5700]], "source": ["hanson2016", "hansonortman2017"], "other": ["Dorchester"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 39, "oxrep_id": "Hanson2016_389"},
+    {"name": "Durovernum", "country": "United Kingdom", "lat": 51.27872, "lon": 1.0805, "pop": [[200, 9900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Canterbury"], "occupation": {"from": 70, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 59, "oxrep_id": "Hanson2016_392"},
+    {"name": "Eburacum", "country": "United Kingdom", "lat": 53.9577, "lon": -1.08229, "pop": [[200, 5900]], "source": ["hanson2016", "hansonortman2017"], "other": ["York"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 40, "oxrep_id": "Hanson2016_393"},
+    {"name": "Galindo", "country": "Peru", "lat": -8.07044, "lon": -78.90687, "pop": [[750, 11300]], "source": ["moche-survey", "moche-dates"], "occupation": {"from": 650, "until": 801, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Gigthis", "country": "Tunisia", "lat": 33.5415, "lon": 10.6795, "pop": [[200, 7900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Bou Grara"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 50, "oxrep_id": "Hanson2016_177"},
+    {"name": "Glevum", "country": "United Kingdom", "lat": 51.86532, "lon": -2.24584, "pop": [[200, 8300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Gloucester"], "occupation": {"from": 96, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 52, "oxrep_id": "Hanson2016_394"},
+    {"name": "Heracleopolis Parva", "country": "Egypt", "lat": 30.982139, "lon": 32.167572, "pop": [[200, 9400]], "source": ["hanson2016", "hansonortman2017"], "other": ["Tell Belim"], "occupation": {"from": -99, "until": 301, "style": "tell", "apply_population_threshold": true}, "area_ha": 57, "oxrep_id": "Hanson2016_129"},
+    {"name": "Heroonpolis", "country": "Egypt", "lat": 30.553048, "lon": 32.099207, "pop": [[200, 5900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Tell el Maskhuta"], "occupation": {"from": -99, "until": 301, "style": "tell", "apply_population_threshold": true}, "area_ha": 40, "oxrep_id": "Hanson2016_133"},
+    {"name": "Hippo Regius", "country": "Algeria", "lat": 36.881305, "lon": 7.747415, "pop": [[200, 10100]], "source": ["hanson2016", "hansonortman2017", "hippo-point"], "other": ["Annaba"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 60, "oxrep_id": "Hanson2016_1246"},
+    {"name": "Huacas de Moche", "country": "Peru", "lat": -8.132, "lon": -78.994, "pop": [[600, 7500]], "source": ["moche-survey", "moche-dates"], "other": ["Huacas del Sol y de la Luna"], "occupation": {"from": 400, "until": 751, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Huari", "country": "Peru", "lat": -13.06137, "lon": -74.19403, "pop": [[800, 15000]], "source": ["huari"], "other": ["Wari"], "occupation": {"from": 600, "until": 1000, "style": "grid", "apply_population_threshold": true}},
+    {"name": "Isca", "country": "United Kingdom", "lat": 50.72243, "lon": -3.53003, "pop": [[200, 5300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Exeter"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 37, "oxrep_id": "Hanson2016_395"},
+    {"name": "Kerma", "country": "Sudan", "lat": 19.6005, "lon": 30.40976, "pop": [[-1699, 10000]], "source": ["kerma", "kerma-date"], "occupation": {"from": -1749, "until": -1479, "style": "tell", "apply_population_threshold": true}},
+    {"name": "Koh Ker", "country": "Cambodia", "lat": 13.78306, "lon": 104.53722, "pop": [[928, 10000]], "source": ["koh-ker"], "other": ["Chok Gargyar", "Lingapura"], "occupation": {"from": 928, "until": 945, "apply_population_threshold": true}},
+    {"name": "Ksar el Guelal", "country": "Tunisia", "lat": 35.266667, "lon": 8.966667, "pop": [[200, 8600]], "source": ["hanson2016", "hansonortman2017", "ksar-name"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 53, "oxrep_id": "Hanson2016_215"},
+    {"name": "Leontopolis", "country": "Egypt", "lat": 30.68306, "lon": 31.35556, "pop": [[200, 13600]], "source": ["hanson2016", "hansonortman2017", "leontopolis-point"], "other": ["Tell el Moqdam"], "occupation": {"from": -99, "until": 301, "style": "tell", "apply_population_threshold": true}, "area_ha": 75, "oxrep_id": "Hanson2016_136"},
+    {"name": "Leptiminus", "country": "Tunisia", "lat": 35.666, "lon": 10.898, "pop": [[200, 8300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Lemta"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 52, "oxrep_id": "Hanson2016_181"},
+    {"name": "Liangzhu", "country": "China", "lat": 30.39556, "lon": 119.99083, "pop": [[-2799, 28600]], "source": ["liangzhu", "liangzhu-date"], "occupation": {"from": -2999, "until": -2299, "apply_population_threshold": true}},
+    {"name": "Lindum", "country": "United Kingdom", "lat": 53.23486, "lon": -0.53844, "pop": [[200, 6100]], "source": ["hanson2016", "hansonortman2017"], "other": ["Lincoln"], "occupation": {"from": 90, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 41, "oxrep_id": "Hanson2016_398"},
+    {"name": "Maidanetske", "country": "Ukraine", "lat": 48.80719, "lon": 30.68494, "pop": [[-3799, 7750]], "source": ["maidanetske", "maidanetske-point"], "occupation": {"from": -3799, "until": -3699, "style": "ring", "apply_population_threshold": true}},
+    {"name": "Meninx", "country": "Tunisia", "lat": 33.685817, "lon": 10.922214, "pop": [[200, 6500]], "source": ["hanson2016", "hansonortman2017", "meninx-point"], "other": ["Bordj el Kantara"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 43, "oxrep_id": "Hanson2016_187"},
+    {"name": "Metelis", "country": "Egypt", "lat": 31.12039, "lon": 30.375411, "pop": [[200, 5900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Tell Mutubis"], "occupation": {"from": -99, "until": 301, "style": "tell", "apply_population_threshold": true}, "area_ha": 40, "oxrep_id": "Hanson2016_141"},
+    {"name": "Noviomagus", "country": "United Kingdom", "lat": 50.83651, "lon": -0.7792, "pop": [[200, 6300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Chichester"], "occupation": {"from": 70, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 42, "oxrep_id": "Hanson2016_402"},
+    {"name": "Pacbitun", "country": "Belize", "lat": 17.092, "lon": -88.995, "pop": [[700, 5400], [899, 5400]], "source": ["pacbitun"], "occupation": {"from": 700, "until": 900, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Pampa Grande", "country": "Peru", "lat": -6.76256, "lon": -79.47396, "pop": [[675, 15000]], "source": ["pampa-grande"], "other": ["Pampa Grande de Lambayeque"], "occupation": {"from": 600, "until": 751, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Pompeii", "country": "Italy", "lat": 40.7504, "lon": 14.4868, "pop": [[-79, 10000], [78, 10000]], "source": ["hanson2016", "hansonortman2017"], "occupation": {"from": -79, "until": 79, "style": "castrum", "apply_population_threshold": true}},
+    {"name": "Pusilhá", "country": "Belize", "lat": 16.11294, "lon": -89.19478, "pop": [[750, 6600]], "source": ["volta2007"], "occupation": {"from": 600, "until": 850, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Ratae", "country": "United Kingdom", "lat": 52.63497, "lon": -1.13981, "pop": [[200, 7100]], "source": ["hanson2016", "hansonortman2017"], "other": ["Leicester"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 46, "oxrep_id": "Hanson2016_404"},
+    {"name": "Sayil", "country": "Mexico", "lat": 20.17826, "lon": -89.65224, "pop": [[900, 10000]], "source": ["inah-sayil"], "occupation": {"from": 800, "until": 1000, "style": "plaza", "apply_population_threshold": true}},
+    {"name": "Shimao", "country": "China", "lat": 38.5657, "lon": 110.3252, "pop": [[-1999, 15000]], "source": ["shimao", "shimao-date"], "occupation": {"from": -2299, "until": -1799, "apply_population_threshold": true}},
+    {"name": "Sisupalgarh", "country": "India", "lat": 20.22916, "lon": 85.84948, "pop": [[100, 25000]], "source": ["sisupalgarh", "sisupalgarh-date"], "other": ["Sisupalagarh"], "occupation": {"from": -199, "until": 351, "style": "grid", "apply_population_threshold": true}},
+    {"name": "Taosi", "country": "China", "lat": 35.8906, "lon": 111.49717, "pop": [[-2049, 12000]], "source": ["taosi", "taosi-date"], "occupation": {"from": -2099, "until": -1999, "apply_population_threshold": true}},
+    {"name": "Taucheira", "country": "Libya", "lat": 32.537142, "lon": 20.565847, "pop": [[200, 6100]], "source": ["hanson2016", "hansonortman2017"], "other": ["Tawqrah"], "occupation": {"from": -99, "until": 301, "style": "hippodamian", "apply_population_threshold": true}, "area_ha": 41, "oxrep_id": "Hanson2016_490"},
+    {"name": "Thamugadi", "country": "Algeria", "lat": 35.485017, "lon": 6.468525, "pop": [[200, 7900]], "source": ["hanson2016", "hansonortman2017"], "other": ["Timgad"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 50, "oxrep_id": "Hanson2016_1258"},
+    {"name": "Tubusuctu", "country": "Algeria", "lat": 36.665461, "lon": 4.841954, "pop": [[200, 5700]], "source": ["hanson2016", "hansonortman2017"], "other": ["Tiklat"], "occupation": {"from": -32, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 39, "oxrep_id": "Hanson2016_1194"},
+    {"name": "Utica", "country": "Tunisia", "lat": 37.056626, "lon": 10.062339, "pop": [[200, 16900]], "source": ["hanson2016", "hansonortman2017", "utica-point"], "other": ["Utique"], "occupation": {"from": -99, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 88, "oxrep_id": "Hanson2016_217"},
+    {"name": "Venta Belgarum", "country": "United Kingdom", "lat": 51.06294, "lon": -1.3165, "pop": [[200, 9700]], "source": ["hanson2016", "hansonortman2017"], "other": ["Winchester"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 58, "oxrep_id": "Hanson2016_405"},
+    {"name": "Verulamium", "country": "United Kingdom", "lat": 51.75221, "lon": -0.35728, "pop": [[200, 17400]], "source": ["hanson2016", "hansonortman2017"], "other": ["S. Albans"], "occupation": {"from": 50, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 90, "oxrep_id": "Hanson2016_408"},
+    {"name": "Viroconium", "country": "United Kingdom", "lat": 52.6743, "lon": -2.64403, "pop": [[200, 15300]], "source": ["hanson2016", "hansonortman2017"], "other": ["Wroxeter"], "occupation": {"from": 100, "until": 301, "style": "castrum", "apply_population_threshold": true}, "area_ha": 82, "oxrep_id": "Hanson2016_409"}
+  ]
+}
