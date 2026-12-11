@@ -179,3 +179,5 @@ share placements through the periods in which their evidence overlaps. Recorded 
 fabric and skyline plans retain their footprints. Procedural villages use the existing
 clearance around documented sites. The shipped OpenHistoricalMap layers describe
 railways and aviation facilities and contain no settlement catalogue to reconcile.
+
+[Six matched native flights before and after the Pearl River and Hakata Bay corrections](../../../docs/testing/metros/east-asian-ports.jpg). All cameras face north from 340 m above terrain at 960 × 600. Camera coordinates in plate order are 23.123/113.2648, 23.0385/113.746, 22.5397/113.91646, 22.5412/114.11556, 33.5794/130.38536 and 33.5865/130.4105.
