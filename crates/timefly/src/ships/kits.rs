@@ -68,6 +68,13 @@ pub enum Rig {
     Sloop {
         height_m: f32,
     },
+    /// A four-sided mainsail between a boom of `boom_m` and a gaff peaked up aft, its luff on
+    /// the mast; and, when `jib_m` is above zero, a jib tacked that far ahead of the mast.
+    Gaff {
+        height_m: f32,
+        boom_m: f32,
+        jib_m: f32,
+    },
     /// A triangular sail under a long slanting yard.
     Lateen {
         yard_m: f32,
@@ -430,11 +437,66 @@ fn sloop(yacht: bool) -> VesselKit {
     k
 }
 
+/// Before glass fibre: a wooden hull, cream cotton on a gaff (the yacht, with a skylight and a
+/// jib) or on a small gaff and jib (the clinker dinghy).
+fn wooden_sloop(yacht: bool) -> VesselKit {
+    let varnish = paint(0.55, 0.36, 0.18, 0.45);
+    let hull = if yacht {
+        paint(0.93, 0.92, 0.87, 0.6)
+    } else {
+        varnish
+    };
+    let mut k = bare(
+        HullForm {
+            deck_m: if yacht { 0.9 } else { 0.4 },
+            deck_drop_m: if yacht { 0.0 } else { 0.2 },
+            prow_rise_m: if yacht { 0.35 } else { 0.12 },
+            stern_rise_m: if yacht { 0.1 } else { 0.04 },
+            fineness: if yacht { 2.2 } else { 2.6 },
+            ..BASE_FORM
+        },
+        hull,
+    );
+    k.colours.extend([varnish, COTTON]);
+    k.spar_colour = 1;
+    k.sail_colour = 2;
+    // The yacht's mast stands well forward with a long boom over the counter; the dinghy's is
+    // a third of the way aft of the stem.
+    let (at, height_m, boom_m, jib_m) = if yacht {
+        (0.3, 13.0, 7.4, 4.0)
+    } else {
+        (0.35, 5.6, 2.7, 1.3)
+    };
+    k.masts.push(Mast {
+        at,
+        height_m,
+        radius_m: height_m * 0.012,
+        rig: Rig::Gaff {
+            height_m,
+            boom_m,
+            jib_m,
+        },
+    });
+    if yacht {
+        k.cabins.push(Cabin {
+            at: -0.05,
+            length_share: 0.3,
+            beam_share: 0.45,
+            height_m: 0.35,
+            base_m: 0.0,
+            colour: 1,
+        });
+    }
+    k
+}
+
 /// The kit of vessel type `type_id`, if it has one yet.
 pub fn kit(type_id: &str) -> Option<VesselKit> {
     Some(match type_id {
         "sailing-dinghy" => sloop(false),
         "sailing-yacht" => sloop(true),
+        "wooden-dinghy" => wooden_sloop(false),
+        "gaff-yacht" => wooden_sloop(true),
         "mail-liner" => passenger(&[-0.16, 0.16], 2, 2.3, false),
         "express-liner" => passenger(&[-0.36, -0.12, 0.12, 0.36], 3, 3.7, false),
         "deco-liner" => passenger(&[-0.32, 0., 0.32], 5, 5.5, false),
