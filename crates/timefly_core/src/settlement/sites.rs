@@ -450,7 +450,7 @@ pub fn place_documented(
         .then_some(d)
     };
     if let Some(d) = ok(x, z) {
-        return Some(if site.pleiades_id.is_some() { dir } else { d });
+        return Some(if site.gazetteer() { dir } else { d });
     }
     let local = RegionFrame { center: dir }.basis();
     let rings = (DOCUMENTED_SHIFT_M / SHIFT_RING_M) as usize;
@@ -458,7 +458,7 @@ pub fn place_documented(
         let r = SHIFT_RING_M * ring as f64;
         (0..SHIFT_PROBES).find_map(|k| {
             let a = std::f64::consts::TAU * k as f64 / SHIFT_PROBES as f64;
-            if site.pleiades_id.is_some() {
+            if site.gazetteer() {
                 let probe = local.local_to_dir(r * a.cos(), r * a.sin());
                 let (px, pz) = basis.dir_to_local(probe)?;
                 ok(px, pz).map(|_| probe)
@@ -503,10 +503,13 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         tier,
         kit,
         centre: RenderDir(centre.0.normalize()),
-        seed: s.pleiades_id.unwrap_or_else(|| name_seed(&s.name)),
+        seed: s.ohm_id.map_or_else(
+            || s.pleiades_id.unwrap_or_else(|| name_seed(&s.name)),
+            super::ohm::seed,
+        ),
         buildings,
         city: s.city(),
-        farming: s.pleiades_id.is_none()
+        farming: !s.gazetteer()
             || farming(
                 &(inputs.landuse)(s.centre),
                 age,
@@ -540,7 +543,7 @@ fn documented_near(
     // The projection preserves radial distance and contracts transverse distances
     // on the sphere. The latitude query also includes the largest layout radius.
     let reach = (mid + reach_m + DOCUMENTED_SHIFT_M) * std::f64::consts::SQRT_2;
-    super::documented::nearby_indices(inputs.documented, centre.0.y.clamp(-1., 1.).asin(), reach)
+    super::documented::nearby_indices(inputs.documented, render_to_geo(centre), reach)
         .map(|i| (i, &inputs.documented[i]))
         .filter(|(_, s)| s.occupied(age))
         .filter(|(_, s)| {
@@ -556,7 +559,7 @@ fn documented_near(
         })
         .filter_map(|(i, s)| {
             let placed = place_documented(inputs, basis, s);
-            if s.pleiades_id.is_some() {
+            if s.gazetteer() {
                 let centre = placed.unwrap_or_else(|| geo_to_render(s.centre));
                 if super::skyline::claims(centre, age)
                     || super::footprint::covers(

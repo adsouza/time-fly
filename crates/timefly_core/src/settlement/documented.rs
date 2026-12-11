@@ -14,6 +14,8 @@ pub struct DocumentedSite {
     /// Area reported for the site (ha), when known.
     pub area_ha: Option<f32>,
     pub pleiades_id: Option<u32>,
+    /// Stable OHM identity shared by dated versions of the same settlement.
+    pub ohm_id: Option<u64>,
     /// Period-specific geographic names, narrowest attestation first.
     pub names: Vec<(YearsBp, YearsBp, String)>,
     /// Each occupation phase as `(start, end)`: the start the older age.
@@ -23,6 +25,10 @@ pub struct DocumentedSite {
 }
 
 impl DocumentedSite {
+    pub(super) fn gazetteer(&self) -> bool {
+        self.pleiades_id.is_some() || self.ohm_id.is_some()
+    }
+
     // Pleiades attests whole calendar years, including the last year of a period.
     fn attestation_age(&self, age: YearsBp) -> YearsBp {
         if self.pleiades_id.is_some() {
@@ -34,6 +40,18 @@ impl DocumentedSite {
 
     /// Whether one of its phases holds `age` (both ends included).
     pub fn occupied(&self, age: YearsBp) -> bool {
+        if let Some(intervals) = self
+            .pleiades_id
+            .and_then(|id| CATALOGUE.get()?.overrides.get(&id))
+        {
+            let year = age.calendar_year();
+            if intervals
+                .iter()
+                .any(|&[start, end]| year >= start && year < end)
+            {
+                return false;
+            }
+        }
         let age = self.attestation_age(age);
         self.phases
             .iter()
@@ -49,7 +67,7 @@ impl DocumentedSite {
             .map_or(&self.name, |(_, _, name)| name)
     }
 
-    /// One hectare represents a village when Pleiades gives no measured footprint.
+    /// One hectare represents a village when the gazetteer gives no measured footprint.
     pub fn layout_area_ha(&self) -> f32 {
         self.area_ha.unwrap_or(1.0)
     }
@@ -68,7 +86,7 @@ impl DocumentedSite {
     /// Whether it is a chosen city (M6, O11): laid out on the Harappan cities' plan
     /// ([`super::city`]) until then.
     pub fn city(&self) -> bool {
-        self.pleiades_id.is_none() && self.layout_area_ha() >= CITY_HA
+        !self.gazetteer() && self.layout_area_ha() >= CITY_HA
     }
 
     /// The radius (m) of a disc of its area.
@@ -142,6 +160,7 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
             centre: latlon_to_geo(lat, lon),
             area_ha: Some(area_ha),
             pleiades_id: None,
+            ohm_id: None,
             names: Vec::new(),
             phases,
             culture: s["culture"].as_str().unwrap_or("").to_string(),
@@ -165,7 +184,10 @@ struct GazetteerSite {
 struct Catalogue {
     sites: Vec<DocumentedSite>,
     curated: usize,
+    mapped: Vec<super::ohm::DatedFootprint>,
+    overrides: super::ohm::Overrides,
     max_gazetteer_radius_m: f64,
+    bins: std::collections::HashMap<(i32, i32), Vec<usize>>,
 }
 
 static CATALOGUE: std::sync::OnceLock<Catalogue> = std::sync::OnceLock::new();
@@ -206,6 +228,7 @@ fn catalogue() -> &'static Catalogue {
                     .collect(),
                 culture: String::new(),
                 pleiades_id: Some(s.pleiades_id),
+                ohm_id: None,
                 names: s
                     .names
                     .into_iter()
@@ -213,16 +236,32 @@ fn catalogue() -> &'static Catalogue {
                     .collect(),
             }
         }));
+        let (mapped, overrides) = super::ohm::load(&mut sites);
+        sites[curated..].sort_by(|a, b| a.centre.0.z.total_cmp(&b.centre.0.z));
         let max_gazetteer_radius_m = sites[curated..]
             .iter()
             .map(DocumentedSite::radius_m)
             .fold(0., f64::max);
+        let mut bins = std::collections::HashMap::<_, Vec<_>>::new();
+        for (i, site) in sites.iter().enumerate().skip(curated) {
+            let (lat, lon) = crate::geo::geo_to_latlon(site.centre);
+            bins.entry((lat.floor() as i32, (lon.floor() as i32).rem_euclid(360)))
+                .or_default()
+                .push(i);
+        }
         Catalogue {
             sites,
             curated,
+            mapped,
+            overrides,
             max_gazetteer_radius_m,
+            bins,
         }
     })
+}
+
+pub(super) fn mapped_settlements() -> &'static [super::ohm::DatedFootprint] {
+    &catalogue().mapped
 }
 
 pub fn shipped_sites() -> &'static [DocumentedSite] {
@@ -234,25 +273,41 @@ pub fn curated_sites() -> &'static [DocumentedSite] {
     &catalogue().sites[..catalogue().curated]
 }
 
-/// A tile only projects the gazetteer latitude band within its reach. Curated rows
-/// and caller-supplied slices retain their original indices and order.
+/// A spherical cap intersects a few one-degree bins. Wrap their longitudes at the
+/// antimeridian and include every longitude if the cap reaches a pole.
 pub(super) fn nearby_indices(
     sites: &[DocumentedSite],
-    latitude: f64,
+    centre: GeoDir,
     reach_m: f64,
 ) -> impl Iterator<Item = usize> {
     let Some(cat) = CATALOGUE
         .get()
         .filter(|c| std::ptr::eq(sites, c.sites.as_slice()))
     else {
-        return (0..sites.len()).chain(0..0);
+        return (0..sites.len()).chain(Vec::new());
     };
-    let rows = &sites[cat.curated..];
     let angle = (reach_m + cat.max_gazetteer_radius_m * std::f64::consts::SQRT_2)
         / (crate::geo::EARTH_RADIUS_KM * 1000.);
-    let lower = (latitude - angle).max(-std::f64::consts::FRAC_PI_2).sin();
-    let upper = (latitude + angle).min(std::f64::consts::FRAC_PI_2).sin();
-    let start = rows.partition_point(|s| s.centre.0.z < lower);
-    let end = rows.partition_point(|s| s.centre.0.z <= upper);
-    (0..cat.curated).chain(cat.curated + start..cat.curated + end)
+    let (lat, lon) = crate::geo::geo_to_latlon(centre);
+    let lower = (lat - angle.to_degrees()).max(-90.).floor() as i32;
+    let upper = (lat + angle.to_degrees()).min(90.).floor() as i32;
+    let (left, right) = if lat.abs() + angle.to_degrees() >= 90. {
+        (0, 359)
+    } else {
+        let delta = (angle.sin() / lat.to_radians().cos())
+            .clamp(-1., 1.)
+            .asin()
+            .to_degrees();
+        ((lon - delta).floor() as i32, (lon + delta).floor() as i32)
+    };
+    let mut near = Vec::new();
+    for row in lower..=upper {
+        for col in left..=right {
+            if let Some(indices) = cat.bins.get(&(row, col.rem_euclid(360))) {
+                near.extend_from_slice(indices);
+            }
+        }
+    }
+    near.sort_unstable();
+    (0..cat.curated).chain(near)
 }

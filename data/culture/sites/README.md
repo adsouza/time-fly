@@ -187,11 +187,33 @@ curated locations, phases, extents and layouts. Jericho follows the curated phas
 The gazetteer entries for Byzantium, Beroia, Jerusalem and Marakanda defer to their dated city records. Eight additional duplicate identities
 share placements through the periods in which their evidence overlaps. Recorded city
 fabric and skyline plans retain their footprints. Procedural villages use the existing
-clearance around documented sites. The shipped OpenHistoricalMap layers describe
-railways and aviation facilities and contain no settlement catalogue to reconcile.
+clearance around documented sites. The OpenHistoricalMap settlement import below also reconciles gazetteer identities by period.
 
 ## Fustat and Cairo
 
 The early population estimates in the Cairo series include the aliases Fostat and Fustat. The first Islamic capital grew around the Mosque of Amr after 641. The model places the figures through 969 at Fustat. Later estimates cover an agglomeration centred on Fatimid Cairo, founded farther north in 969. They provide no split between the two centres. A three-hectare estimated residential quarter retains Fustat during their coexistence. The 1168 fire ends that modeled phase. Excavations document later redevelopment as well. [Egyptian Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo) · [Historic Cairo](https://whc.unesco.org/en/list/89/) · [Sheehan on abandonment and redevelopment](https://doi.org/10.5743/cairo/9789774162992.003.0006)
 
 [Six matched native flights before and after the Pearl River and Hakata Bay corrections](../../../docs/testing/metros/east-asian-ports.jpg). All cameras face north from 340 m above terrain at 960 × 600. Camera coordinates in plate order are 23.123/113.2648, 23.0385/113.746, 22.5397/113.91646, 22.5412/114.11556, 33.5794/130.38536 and 33.5865/130.4105.
+
+## OpenHistoricalMap settlements
+
+The worldwide input is the [11 December 2026 OHM planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf). The baker verifies its SHA-256 before extraction and assembles closed ways and multipolygon relations with their member geometry. To reproduce the three outputs, install the `osmium` command and run the following from the repository root.
+
+```sh
+curl -fLO https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf
+uv run --script packaging/bake_ohm_settlements.py planet-261211_0000.osm.pbf
+```
+
+**Selection and dates.** Candidates include settlement-class place points and areas, explicitly tagged archaeological and abandoned settlements, place boundaries, and named residential polygons. A residential polygon needs a matching settlement. A municipal boundary can identify a settlement by its centre or a uniquely matching place inside it. Its jurisdiction supplies no built extent. Unknown population, area and name are allowed.
+
+The game tests the inclusive start and exclusive end at the resolution supplied by the mapper, including months and days. OHM uses astronomical Gregorian years (year zero is 1 BCE). An open end continues to the snapshot year for an extant place. An end date alone gives no founding date. An independently dated survey or population observation can establish a start where it is missing or marked arbitrary. Otherwise the audit records the missing or arbitrary date. The numerical date from OHM is the rendering estimate when the mapper also gives an EDTF qualifier. Standalone EDTF ranges use the later possible start or earlier possible end. Unresolved expressions are audited. The ledger preserves the date strings, qualifiers and location warnings. [OHM date conventions](https://wiki.openstreetmap.org/wiki/OpenHistoricalMap/Tags/Key/end_date)
+
+**Reconciliation.** Settlement identities use centre members, chronology relations, local matches on Wikidata IDs, and matching names within 350 metres or inside a named footprint. The source ID survives changes of name, position and extent. Distinct active polygons for one settlement form a union. A shared Pleiades reference or a local name match within 1.5 km links existing records. Curated sites and measured Pleiades sites retain their active periods. A dated mapped extent takes precedence over an unsurveyed Pleiades point during its own interval. The earlier and later evidence still applies on either side.
+
+**Rendering.** For a point, the documented-site system uses the regional kit and its one-hectare fallback. For a polygon, the baker samples the inhabited area into an east/south grid and retains holes and disconnected parts. The game clips streets and buildings against water, survey overlap and skyline claims. The drawn edge reflects the grid resolution stored with each footprint. GHSL supplies the higher-priority urban survey at its modern epochs. Procedural sites yield to the occupied ground.
+
+**Audit and attribution.** [ohm-audit.json](ohm-audit.json) totals the input and its dispositions. [ohm-sources.jsonl.gz](ohm-sources.jsonl.gz) contains one gzipped JSON line per candidate, with `[feature, disposition, settlement, matched_catalogues, original_tags]`. Decode a feature number with `divmod(feature, 4)`. The quotient is the OHM element ID, and remainders 0, 1 and 2 mean node, way and relation. For example, feature 8383712808 is [the OHM Oretum node](https://www.openhistoricalmap.org/node/2095928202). A zero settlement field marks a skipped candidate. The rendering table uses the same settlement keys. The included count covers new identities. The merged count covers additional source features or identities matched to the existing catalogues. Placements count the surviving dated point and footprint rows.
+
+Map data courtesy of OpenHistoricalMap contributors. The default dedication is CC0. Individual source and licence tags, including CC BY, CC BY-SA and ODbL exceptions, remain in the ledger. Those terms apply to the corresponding adapted data. The baker selects, reconciles and rasterizes these features. National Library of Scotland material is reproduced with its permission. [OHM copyright and acknowledgements](https://www.openhistoricalmap.org/copyright) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
+
+[Six in-game captures](../../../docs/testing/settlements/ohm-flights.jpg) show Kazimierz in 1338 and 1350, All Pines in 1940 and 1970, and Oretum in 200 and 680. The Kazimierz and All Pines pairs use the same camera position. The Oretum pair follows the occupied centre from Pleiades to OHM.

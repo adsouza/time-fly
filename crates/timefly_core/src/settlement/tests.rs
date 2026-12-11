@@ -162,6 +162,7 @@ fn site_named(
         centre: latlon_to_geo(lat, lon),
         area_ha: Some(area_ha),
         pleiades_id: None,
+        ohm_id: None,
         names: Vec::new(),
         phases: phases
             .iter()
@@ -4370,7 +4371,15 @@ fn pleiades_placement_agrees_across_overlapping_regions() {
     assert_eq!(first.seed, 398671587);
     assert_eq!(first.buildings, 30);
     // The five reviewed Indus overlaps keep their original identity and layout.
-    assert_eq!(catalogue.iter().filter(|s| s.name == "Harappa").count(), 1);
+    // OHM supplies an earlier phase. Only one placement is occupied at the handoff.
+    for year in [-3350, -3299, -2259] {
+        let occupied: Vec<_> = catalogue
+            .iter()
+            .filter(|s| s.name == "Harappa" && s.occupied(YearsBp::of_year(year)))
+            .collect();
+        assert_eq!(occupied.len(), 1, "{year}");
+        assert_eq!(occupied[0].ohm_id.is_some(), year < -3299);
+    }
     let harappa = curated_sites()
         .iter()
         .find(|s| s.name == "Harappa")
@@ -4423,5 +4432,96 @@ fn asian_trade_centres_follow_the_dated_occupations() {
         assert!(city.people_in(year - 0.25).is_none());
         assert!(occupied(name, year).is_empty());
         assert!((city.people_in(year).unwrap() - people).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn ohm_places_one_dated_settlement_across_regions_and_sources() {
+    let sites = shipped_sites();
+    let matching = |year| {
+        sites
+            .iter()
+            .filter(|s| s.name == "Oretum" && s.occupied(YearsBp::of_year(year)))
+            .collect::<Vec<_>>()
+    };
+    for year in [-550, -330, -329, 200, 640, 641, 710] {
+        assert_eq!(matching(year).len(), 1, "{year}");
+    }
+    assert!(matching(711).is_empty());
+    assert_eq!(matching(200)[0].pleiades_id, Some(265990));
+    let later = matching(680)[0];
+    assert_eq!(later.ohm_id, Some(8383712808));
+    let dry = |_| LandUseSample::default();
+    let place = |centre| {
+        let grid = grid_at_age(
+            centre,
+            BiomeClass::HotDesert,
+            0,
+            |_| 60.,
+            YearsBp::of_year(680),
+        );
+        sites_in(&inputs(&grid, &dry, sites), middle())
+            .into_iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Documented(i) if sites[i].name=="Oretum"))
+            .collect::<Vec<_>>()
+    };
+    let here = place(geo_to_render(later.centre));
+    assert_eq!(here.len(), 1);
+    assert_eq!(here, place(dir(38.78, -3.70)));
+    let pines = sites.iter().find(|s| s.ohm_id == Some(8418405228)).unwrap();
+    assert!(pines.occupied(YearsBp(YearsBp::of_year(1960).0 + 0.25)));
+    assert!(!pines.occupied(YearsBp::of_year(1960)));
+}
+
+#[test]
+fn ohm_mapped_expansion_changes_the_same_ground_across_regions() {
+    let added = dir(50.0561909, 19.9486279);
+    let urban = |centre, year| {
+        let grid = grid_at_age(
+            centre,
+            BiomeClass::HotDesert,
+            0,
+            |_| 60.,
+            YearsBp::of_year(year),
+        );
+        super::footprint::footprints(&grid, &[])
+            .into_iter()
+            .filter(|fp| {
+                fp.name == "Kazimierz"
+                    && super::footprint::covers(std::slice::from_ref(fp), added, 0.)
+            })
+            .count()
+    };
+    for centre in [added, dir(50.07, 19.92)] {
+        assert_eq!(urban(centre, 1338), 0);
+        assert_eq!(urban(centre, 1340), 1);
+        assert_eq!(urban(centre, 1795), 0);
+    }
+}
+
+#[test]
+fn ohm_unmapped_ground_keeps_its_procedural_settlements() {
+    let grid = grid_at(dir(-21., 134.), BiomeClass::HotDesert, 0, |_| 60.);
+    let land = farmed(60.);
+    let baseline = sites_in(&inputs(&grid, &land, &[]), middle());
+    assert!(!baseline.is_empty());
+    assert_eq!(
+        baseline,
+        sites_in(&inputs(&grid, &land, shipped_sites()), middle())
+    );
+}
+
+#[test]
+fn ohm_index_finds_both_sides_of_the_antimeridian() {
+    let sites = shipped_sites();
+    for lat in [-16., 89.9] {
+        let here = latlon_to_geo(lat, 179.9);
+        let near: std::collections::HashSet<_> =
+            documented::nearby_indices(sites, here, 160_000.).collect();
+        for (i, s) in sites.iter().enumerate() {
+            if sites::angle_m(here.0, s.centre.0) < 160_000. {
+                assert!(near.contains(&i), "missed {}", s.name);
+            }
+        }
     }
 }

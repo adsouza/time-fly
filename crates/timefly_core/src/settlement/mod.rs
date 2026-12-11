@@ -39,6 +39,7 @@ pub mod field;
 pub mod footprint;
 pub mod ghsl;
 pub mod layout;
+mod ohm;
 pub mod params;
 pub mod perimeter;
 pub mod recorded;
