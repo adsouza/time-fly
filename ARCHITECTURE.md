@@ -334,8 +334,9 @@ tables, compiled in, and answers that depend only on the place and the age.
   (`data/ecology/crops.json`, with wheat standing in for the small grains), livestock by region
   (`livestock.json`), and the fields and tracks a farming settlement cultivates on its
   accessible side, laid out in site metres after water fitting.
-- **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas for the recent
-  stops, their strips, the real aircraft types and fleets that use them, and a representative
+- **Aviation** (`timefly_core::aviation`, `data/aviation/`): dated landing areas from 1919 on,
+  keyed to the year (each site opens, closes and changes layout between the 1929, 1991 and
+  present tables; `years.json`), their strips, the real aircraft types and fleets that use them, and a representative
   operating day's schedule, with one scheduler across all of a field's runways.
 - **Landmarks** (`timefly_core::landmarks`, `data/landmarks/`): the M6 catalog of large
   human-made features, each with dated stages (built, altered, in ruins). The context decides
