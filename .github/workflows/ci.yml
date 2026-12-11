@@ -1,32 +1,36 @@
-# Pull-request gate: formatting, clippy, the CPU tests and the wasm32 build check (`check`, on
-# committed fixtures), and the real-data tests on the full bake (`real-data`), on every PR
-# against main and every push to main. No secrets. The GPU tests stay #[ignore]d everywhere.
+# Pull-request gate: formatting, clippy and the wasm32 build check (`lint`), the CPU tests (`check`
+# and `test`, on committed fixtures) and the real-data tests on the full bake (`real-data`), on
+# every PR against main and every push to main. No secrets. The GPU tests stay #[ignore]d
+# everywhere.
 #
 # The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
 # one per runner (journey_bench and region_bench, about 2.5 and 3 minutes on 2026-12-03),
-# `real-data` runs the #[ignore]d real-bake tests on the baked data set, and `check` runs
-# everything else. The benches gate fixed-step holds that race wall-time jobs, so they get
-# runners of their own instead of sharing `check`'s 4 vCPUs with the unit tests. Together on one
-# runner they made `bench` the slowest job (about 9 minutes).
+# `real-data` runs the #[ignore]d real-bake tests on the baked data set, `test` runs the libs'
+# unit tests in three shards, and `check` runs the timefly crate's other test files. The benches
+# gate fixed-step holds that race wall-time jobs, so they get runners of their own instead of
+# sharing the unit tests' 4 vCPUs. Together on one runner they made `bench` the slowest job
+# (about 9 minutes). All the tests on one runner made `check` the slowest (about 19 minutes on
+# 2026-12-11: 6.8 compiling the three big test builds side by side, then 9.5 running them).
 #
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
 # and PR runs only restore it (per-PR copies of the large Rust target would evict
-# useful entries). Only `check` saves the Rust cache; `bench` and `real-data` restore it
-# (shared-key: check).
+# useful entries). `check` saves the ci-test Rust cache; `test`, `bench` and `real-data` restore
+# it (shared-key: check). `lint` saves its own (the dev and wasm32 check builds).
 #
 # rust-cache keeps only the dependencies, and every job used to rebuild our own two crates from
 # scratch (about 3.3 of a job's 8 to 10 minutes; the timefly lib alone takes about 170 s). So
 # `check` also saves their incremental build state (target/ci-test/incremental, about 0.9 GB)
 # from main, and all three jobs restore it and build with CARGO_INCREMENTAL=1: a PR then
 # rebuilds them in about 1.5 minutes (app changes) to 2.3 minutes (core changes), measured on a
-# 4-vCPU machine on 2026-12-03. After a push to main, `prune-caches` deletes the superseded
+# 4-vCPU machine on 2026-12-03. `test`'s shards build other targets and keep their own
+# (ci-test-lib-incremental-, ci-test-core-incremental-). After a push to main, `prune-caches` deletes the superseded
 # copies of each cache on main, so the repository's 10 GB cache quota holds one of each.
 #
 # Merge gate: a ruleset on main requires the `ci-passed` check, so a PR can't merge (not even
-# through auto-merge, and with no bypass for admins) until check, bench and real-data have all
-# passed. A required check that never starts blocks a PR forever, so PRs no longer use
-# paths-ignore: every PR runs this workflow, and `changes` skips the three gate jobs when the PR
+# through auto-merge, and with no bypass for admins) until lint, check, test, bench and
+# real-data have all passed. A required check that never starts blocks a PR forever, so PRs no
+# longer use paths-ignore: every PR runs this workflow, and `changes` skips the gate jobs when the PR
 # touches only docs/** and Markdown (a skipped job counts as passed). New gate jobs go in
 # `ci-passed`'s needs. Pushes to main keep paths-ignore, since nothing waits on them.
 name: ci
@@ -81,17 +85,20 @@ jobs:
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
             if ! grep -vE '^docs/|\.md$' "$RUNNER_TEMP/files.txt"; then
               code=false
-              echo "Docs and Markdown only: check, bench and real-data skip." \
+              echo "Docs and Markdown only: the test and lint jobs skip." \
                 | tee -a "$GITHUB_STEP_SUMMARY"
             fi
           fi
           echo "code=$code" >>"$GITHUB_OUTPUT"
 
-  check:
+  # Formatting, the architecture rules, Clippy and the wasm32 checks: everything that needs no
+  # test build, on a runner of its own. It keeps its own Rust cache (the dev and wasm32 check
+  # builds; rust-cache's default key is the job id), saved from main like `check`'s.
+  lint:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -120,7 +127,40 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
-      # After Clippy, which builds the dev profile, not ci-test. See the header on this cache.
+      - name: wasm32 build check
+        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
+
+      - name: No trace spans on wasm (ruling R29)
+        run: tools/dev/test-check-wasm-spans.sh
+
+  # The timefly crate's test files, binary and test examples (all but the benches), its doc
+  # tests and the Tint shader check. The two libs' own unit tests run in `test`, beside it.
+  # This job builds the ci-test dependencies every test job uses, so it owns their Rust cache
+  # (`bench`, `test` and `real-data` restore it with shared-key: check) and the incremental
+  # state of the timefly lib that `bench` and `real-data` also build.
+  check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-on-failure: true
+
+      # See the header on this cache.
       - name: Restore incremental build state
         id: incremental
         uses: actions/cache/restore@v6
@@ -137,23 +177,25 @@ jobs:
           touch "$RUNNER_TEMP/incremental-start"
 
       # The `ci-test` profile (Cargo.toml): dependencies unoptimized, so Bevy compiles fast.
-      # Every target plain `cargo test --workspace` runs, except the files in BENCH_TESTS (the
-      # `bench` job's). The list comes from cargo metadata, so a new test file lands here
-      # without a workflow edit. run-test-binaries.sh runs the light binaries beside the timefly
-      # lib, then the heavy ones alone (its header says why that order).
-      - name: Tests (all but the benches)
+      # Every test file and test example of the timefly crate except the files in BENCH_TESTS
+      # (the `bench` job's), and its binary. The list comes from cargo metadata, so a new test
+      # file lands here without a workflow edit. --workspace keeps dependency features unified
+      # as before, so the Rust cache matches. run-test-binaries.sh runs the light binaries one
+      # by one beside shader_compile, then region_loading (wall-clock bounds) alone.
+      - name: Tests (the timefly crate's test files)
         env:
           BENCH_TESTS: journey_bench region_bench
+          TEST_PAIRED: shader_compile:test
+          TEST_SERIAL: region_loading:test
         run: |
-          args=(--lib --bins)
+          args=(--bins)
           while read -r kind name; do
             if [[ $kind == test && " $BENCH_TESTS " == *" $name "* ]]; then
               continue
             fi
             args+=("--$kind" "$name")
           done < <(cargo metadata --locked --no-deps --format-version 1 | jq -r '
-            .workspace_members as $members
-            | .packages[] | select(.id as $id | $members | index($id))
+            .packages[] | select(.name == "timefly")
             | .targets[] | select(.test)
             | select(.kind == ["test"] or .kind == ["example"])
             | "\(.kind[0]) \(.name)"')
@@ -165,12 +207,6 @@ jobs:
       # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.
       - name: Shaders compile in Chrome's compiler (Tint)
         run: tools/dev/tint-check.sh ci-test
-
-      - name: wasm32 build check
-        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
-
-      - name: No trace spans on wasm (ruling R29)
-        run: tools/dev/test-check-wasm-spans.sh
 
       # Main only, like the Rust cache. Drops crate directories this run didn't build (targets
       # since removed or renamed), so restored state doesn't pile up from run to run.
@@ -187,6 +223,98 @@ jobs:
         with:
           path: target/ci-test/incremental
           key: ci-test-incremental-${{ github.sha }}
+
+  # The libs' own unit tests, split over runners so no runner waits on the whole list. Each shard
+  # builds only its own test harness: the timefly lib's (`world` and `lib`, about 2.7 minutes on
+  # a 4-vCPU cloud machine, 2026-12-11) or the core's and timefly_flow's (`core`, about 1.9
+  # minutes, never building the timefly crate). `check`'s build is about 2.7 minutes too, where
+  # all four used to take about 6 side by side.
+  #   world: the timefly lib's world_consistency tests, whose worlds settle against wall-clock
+  #          limits; consistent_world_farmland alone took 122 s on a 4-vCPU machine (2026-12-11).
+  #          On a runner of their own they no longer share its cores with the other 1,460 tests.
+  #   lib:   the rest of the timefly lib (plants' fade test, about 66 s, is its longest).
+  #   core:  timefly_core's and timefly_flow's unit tests and test files. A new workspace
+  #          package's tests need adding here or in `check`.
+  # Each cache group keeps its own incremental state (ci-test-<group>-incremental-<sha>, a
+  # prefix `check`'s restore key doesn't match), saved from main by one shard.
+  test:
+    name: test (${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: world
+            packages: -p timefly --lib
+            filter: "world_consistency::"
+            group: lib
+            save: true
+          - shard: lib
+            packages: -p timefly --lib
+            filter: "--skip world_consistency::"
+            group: lib
+            save: false
+          - shard: core
+            packages: -p timefly_core -p timefly_flow --lib --tests
+            filter: ""
+            group: core
+            save: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      # The timefly lib shards restore `check`'s cache and never save it, so the quota holds one
+      # copy. `core` keeps a small cache of its own, saved from main: built without the timefly
+      # crate, the core's dependencies resolve other features than in `check`'s --workspace build
+      # (about 30 crates, from libc to proptest, rebuilt in a 2-minute build on 2026-12-11).
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ matrix.group == 'core' && 'test-core' || 'check' }}
+          save-if: ${{ matrix.group == 'core' && github.ref == 'refs/heads/main' }}
+
+      - name: Restore incremental build state
+        id: incremental
+        uses: actions/cache/restore@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-${{ matrix.group }}-incremental-${{ github.sha }}
+          restore-keys: ci-test-${{ matrix.group }}-incremental-
+
+      - name: Build our crates incrementally
+        run: |
+          echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
+          touch "$RUNNER_TEMP/incremental-start"
+
+      - name: Build (${{ matrix.packages }})
+        run: cargo test --locked --profile ci-test ${{ matrix.packages }} --no-run
+
+      - name: Tests (${{ matrix.shard }})
+        run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
+
+      - name: Save incremental build state
+        if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        run: |
+          find target/ci-test/incremental -mindepth 1 -maxdepth 1 -type d \
+            ! -newer "$RUNNER_TEMP/incremental-start" -print -exec rm -rf {} +
+          du -sh target/ci-test/incremental
+
+      - name: Upload incremental build state
+        if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-${{ matrix.group }}-incremental-${{ github.sha }}
 
   bench:
     name: bench (${{ matrix.test }})
@@ -503,7 +631,8 @@ jobs:
   # After a push to main, once every job above has saved what it saves: keeps only the newest
   # cache of each family on main and deletes the rest. A family is a key without its last
   # `-` part (the content hash or commit), so baked-tiles-<hash>, raw-data-<hash>,
-  # ci-test-incremental-<sha> and v0-rust-check-Linux-x64-<env>-<lockfile> each keep one copy,
+  # ci-test-incremental-<sha>, ci-test-lib-incremental-<sha> and
+# v0-rust-check-Linux-x64-<env>-<lockfile> (and `lint`'s and `test (core)`'s) each keep one copy,
   # while caches whose keys differ before that part (rust-cache's per-environment keys, setup-uv's
   # per-platform keys) are separate families. Superseded copies otherwise sat in the 10 GB quota
   # (9.5 GB used on 2026-12-03, about 2.7 GB of it current) until GitHub evicted them, least
@@ -511,7 +640,7 @@ jobs:
   # when it closes, and GitHub drops any cache unused for 7 days.
   prune-caches:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, bench, real-data]
+    needs: [lint, check, test, bench, real-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -540,7 +669,7 @@ jobs:
   # `changes` succeeded and each gate job succeeded, or was skipped for a docs-only PR.
   ci-passed:
     if: always()
-    needs: [changes, check, bench, plan-real-data, real-data]
+    needs: [changes, lint, check, test, bench, plan-real-data, real-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
