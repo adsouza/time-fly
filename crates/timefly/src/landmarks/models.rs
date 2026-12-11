@@ -115,6 +115,22 @@ impl Model {
         }
     }
 
+    /// Batch flat, matching materials before converting a compound's parts into GPU meshes.
+    pub(super) fn batch_flat_parts(&mut self) {
+        let mut combined = Vec::<(Builder, [u8; 3], bool)>::new();
+        for (builder, colour, smooth) in self.parts.drain(..) {
+            if !smooth
+                && let Some((dest, _, _)) =
+                    combined.iter_mut().find(|(_, c, s)| *c == colour && !*s)
+            {
+                dest.append_shifted(&builder, Vec3::ZERO);
+            } else {
+                combined.push((builder, colour, smooth));
+            }
+        }
+        self.parts = combined;
+    }
+
     pub(super) fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
             centre,
@@ -274,6 +290,8 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "palace_halls" => super::imperial::palace_halls(params, lod),
         "temple_field" => super::pagan::temple_field(params, lod),
         "nubian_cemetery" => super::nubian::cemetery(params, lod),
+        "roman_milecastle" => super::milecastle::build(params, lod),
+        "historic_precinct" => super::precincts::precinct(params, lod),
         "potala_palace" => super::tibetan::palace(params, lod),
         "pillar_enclosures" => super::enclosures::enclosures(params, lod),
         "doric_temple" => super::doric::temple(params, lod),
@@ -683,10 +701,7 @@ mod tests {
     fn every_shipped_stage_builds_at_every_lod() {
         for e in &shipped().entries {
             // A moved stage is never drawn at its old footprint.
-            let drawn = e
-                .stages
-                .iter()
-                .filter(|s| s.state != timefly_core::landmarks::State::Moved);
+            let drawn = e.stages.iter().filter(|s| s.state.has_footprint());
             for s in drawn {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
                     let m = build(&s.model, &s.params, lod)
@@ -717,7 +732,7 @@ mod tests {
                 continue;
             }
             for s in e.stages.iter() {
-                if s.state == timefly_core::landmarks::State::Moved {
+                if !s.state.has_footprint() {
                     continue;
                 }
                 let mut params = s.params.clone();
@@ -741,7 +756,7 @@ mod tests {
                 continue;
             }
             for s in e.stages.iter() {
-                if s.state == timefly_core::landmarks::State::Moved {
+                if !s.state.has_footprint() {
                     continue;
                 }
                 let Some(m) = build(&s.model, &s.params, Lod::Mid) else {

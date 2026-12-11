@@ -39,10 +39,11 @@ pub enum Era {
     /// A recorded city's own wall (`settlement::walls`): laid per region from the city's
     /// footprint, standing while the city kept it, never in the baked file.
     City,
+    Roman,
 }
 
 impl Era {
-    pub const ALL: [Era; 9] = [
+    pub const ALL: [Era; 10] = [
         Era::WarringStates,
         Era::Qin,
         Era::Han,
@@ -52,6 +53,7 @@ impl Era {
         Era::Jin,
         Era::Ming,
         Era::City,
+        Era::Roman,
     ];
 
     fn from_u8(v: u8) -> Option<Era> {
@@ -72,6 +74,7 @@ impl Era {
             Era::Ming => 1474,
             // A city wall always carries its own year.
             Era::City => 1000,
+            Era::Roman => 122,
         }
     }
 
@@ -87,6 +90,7 @@ impl Era {
             Era::Jin => "Jin",
             Era::Ming => "Ming",
             Era::City => "City",
+            Era::Roman => "Roman",
         }
     }
 }
@@ -103,13 +107,24 @@ pub enum Build {
     /// A Chinese city wall: rammed earth faced in brick, about 12 m high and 15 m thick at
     /// the foot, crenellated, with solid bastions (the Ming walls of Beijing and Xi'an).
     Rampart,
+    /// Hadrian's narrow stone curtain. The two forms distinguish known stretches
+    /// of upstanding masonry from stretches lost to quarrying and later roads.
+    RomanCurtain,
+    RomanBuried,
 }
 
 impl Build {
     fn from_u8(v: u8) -> Option<Build> {
-        [Build::Masonry, Build::Earth, Build::Trench, Build::Rampart]
-            .get(usize::from(v))
-            .copied()
+        [
+            Build::Masonry,
+            Build::Earth,
+            Build::Trench,
+            Build::Rampart,
+            Build::RomanCurtain,
+            Build::RomanBuried,
+        ]
+        .get(usize::from(v))
+        .copied()
     }
 }
 
@@ -189,6 +204,7 @@ pub const RESTORATIONS: &[Restoration] = &[
 fn decay_years(build: Build, built: i32) -> (i32, i32) {
     match build {
         Build::Masonry | Build::Rampart => (1700.max(built + 150), 1900.max(built + 300)),
+        Build::RomanCurtain | Build::RomanBuried => (410, 1066),
         Build::Earth => (built + 150, built + 600),
         Build::Trench => (1234.max(built), 1234.max(built)),
     }
@@ -198,12 +214,21 @@ fn decay_years(build: Build, built: i32) -> (i32, i32) {
 /// (Qi Jiguang's towers on the Ming masonry, 1569 on), and the caption's stage phrase.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Look {
+    pub era: Era,
     pub condition: Condition,
     pub towers: bool,
     pub caption: String,
 }
 
 impl Look {
+    pub fn landmark_id(&self) -> &'static str {
+        if self.era == Era::Roman {
+            "hadrians-wall"
+        } else {
+            GREAT_WALL_ID
+        }
+    }
+
     /// A stable code for the caption shown, so the caption line tells one look from another.
     pub fn code(&self) -> usize {
         self.caption.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
@@ -219,7 +244,12 @@ pub const CAPTION_RADIUS_M: f64 = 1_000.0;
 
 /// The caption line for the wall's look (ruling L3): *Great Wall · Ming wall, built from 1474*.
 pub fn caption_text(look: &Look) -> String {
-    format!("Great Wall · {}", look.caption)
+    let name = if look.era == Era::Roman {
+        "Hadrian’s Wall"
+    } else {
+        "Great Wall"
+    };
+    format!("{name} · {}", look.caption)
 }
 
 /// The year the Ming hollow towers went up on the masonry wall (Qi Jiguang, 1569–1583).
@@ -234,10 +264,14 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
     // A city's wall is laid only while the city keeps it (`settlement::walls`).
     if section.era == Era::City {
         return Some(Look {
+            era: section.era,
             condition: Condition::Standing,
             towers: false,
             caption: "city wall".to_owned(),
         });
+    }
+    if section.build == Build::RomanBuried && year >= 1752 {
+        return None;
     }
     let (worn, ruin) = decay_years(section.build, section.built);
     let mut condition = if year >= ruin {
@@ -261,6 +295,11 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
         r.caption.to_owned()
     } else {
         match (section.era, section.build) {
+            (Era::Roman, _) => match condition {
+                Condition::Standing => "Roman frontier built in the 120s".to_owned(),
+                Condition::Worn => "curtain wall after Roman withdrawal".to_owned(),
+                _ => "surviving Roman curtain".to_owned(),
+            },
             (Era::Jin, Build::Trench) => "Jin border trench, dug 1123–1198".to_owned(),
             (Era::Ming, _) if year >= 1644 => "Ming wall, unkept since 1644".to_owned(),
             (Era::Ming, _) => format!("Ming wall, built from {}", section.built),
@@ -272,6 +311,7 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
         }
     };
     Some(Look {
+        era: section.era,
         condition,
         towers,
         caption,
@@ -383,6 +423,22 @@ pub enum ParseError {
 /// The baked file's magic: "Time Fly lines", version 1.
 pub const MAGIC: &[u8; 4] = b"TFL1";
 
+/// Mapped exterior in east/south metres and connecting curtain in geographic coordinates.
+/// Source and ODbL attribution are recorded in data/landmarks/README.md.
+#[derive(serde::Deserialize)]
+pub struct CastleNick {
+    pub outline: Vec<[f32; 2]>,
+    east: Vec<[f64; 2]>,
+    west: Vec<[f64; 2]>,
+}
+
+pub static CASTLE_NICK: std::sync::LazyLock<CastleNick> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/landmarks/sites/castle-nick.json"
+    ))
+    .expect("Castle Nick surveyed plan and adjoining wall")
+});
+
 impl Sections {
     pub fn new(sections: Vec<Section>) -> Sections {
         let bounds = sections
@@ -405,6 +461,49 @@ impl Sections {
             bounds,
             links,
         }
+    }
+
+    /// Combine independent wall systems. Links are geographic coordinates, so
+    /// their indices stay valid when the British sections follow the Chinese ones.
+    pub fn with_hadrians_wall(mut self) -> Self {
+        let points: Vec<[f64; 2]> = serde_json::from_str(include_str!(
+            "../../../../data/landmarks/sites/hadrians-wall.json"
+        ))
+        .expect("81 numbered milecastles along Hadrian’s Wall");
+        let mut british = Self::new(
+            points
+                .windows(2)
+                .enumerate()
+                .map(|(mile, pair)| Section {
+                    era: Era::Roman,
+                    build: if matches!(mile, 12 | 34..=51) {
+                        Build::RomanCurtain
+                    } else {
+                        Build::RomanBuried
+                    },
+                    built: 128,
+                    // At Castle Nick the catalog model supplies its own north curtain
+                    // and gate. Meet its eastern and western corners without crossing the yard.
+                    points: match mile {
+                        38 => std::iter::once(pair[0])
+                            .chain(CASTLE_NICK.east.iter().copied())
+                            .collect(),
+                        39 => CASTLE_NICK
+                            .west
+                            .iter()
+                            .copied()
+                            .chain(std::iter::once(pair[1]))
+                            .collect(),
+                        _ => pair.to_vec(),
+                    },
+                    inside: None,
+                })
+                .collect(),
+        );
+        self.sections.append(&mut british.sections);
+        self.bounds.append(&mut british.bounds);
+        self.links.append(&mut british.links);
+        self
     }
 
     /// The point past each end of section `index` that the wall carries on to, if any.
@@ -483,6 +582,8 @@ impl Sections {
                 Build::Earth => 1,
                 Build::Trench => 2,
                 Build::Rampart => 3,
+                Build::RomanCurtain => 4,
+                Build::RomanBuried => 5,
             });
             out.extend((s.built.clamp(-32768, 32767) as i16).to_le_bytes());
             out.extend((s.points.len() as u32).to_le_bytes());

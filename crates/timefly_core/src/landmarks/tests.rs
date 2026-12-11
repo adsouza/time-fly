@@ -499,6 +499,22 @@ fn task_28_stages_at_shipped_stops() {
 }
 
 #[test]
+fn task_29_resolves_the_extinct_city_and_the_changing_mosque_plot() {
+    let shows =
+        |id: &str, year: i32| standing_at(entry(id), YearsBp::of_year(year)).map(|s| s.from);
+    assert_eq!(shows("baghdad", 640), None);
+    assert_eq!(shows("baghdad", 850), Some(766));
+    assert_eq!(shows("baghdad", 1026), Some(941));
+    assert_eq!(shows("baghdad", 1526), None);
+    assert_eq!(shows("burj-khalifa", 1991), None);
+    assert_eq!(shows("burj-khalifa", 2026), Some(2010));
+    assert_eq!(shows("kaaba-early", 640), Some(605));
+    assert_eq!(shows("mecca", 640), None);
+    assert_eq!(shows("kaaba-early", 850), None);
+    assert_eq!(shows("mecca", 850), Some(785));
+}
+
+#[test]
 fn american_landmarks_follow_the_flight_dates() {
     for (id, earlier, later, stage) in [
         ("cliff-palace", 1026, 1526, 1280),

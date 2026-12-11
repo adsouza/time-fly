@@ -104,6 +104,23 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
         top: body,
     };
     match (build, condition) {
+        (Build::RomanCurtain | Build::RomanBuried, state) => {
+            let ruined = state == Condition::Ruin;
+            Profile {
+                base_half: 1.55,
+                top_half: 1.13,
+                top: [94, 91, 79],
+                ..masonry(
+                    if ruined { 1.65 } else { 4.4 },
+                    if ruined { 0. } else { 0.9 },
+                    false,
+                    0.,
+                    1.,
+                    ruined,
+                    [107, 104, 91],
+                )
+            }
+        }
         (Build::Masonry, Condition::Standing) => masonry(7.0, 1.8, true, 1.0, 1.0, false, BRICK),
         (Build::Masonry, Condition::Restored) => masonry(7.0, 1.8, true, 1.0, 1.0, false, RESTORED),
         (Build::Masonry, Condition::Worn) => masonry(6.4, 1.2, false, 0.8, 0.6, false, WEATHERED),
@@ -257,7 +274,9 @@ fn samples(
                 .min(ground(p + n * prof.base_half))
                 .min(ground(p - n * prof.base_half));
             let along = piece.start_m + along;
-            let factor = if prof.ragged {
+            let factor = if piece.build == Build::RomanCurtain && prof.ragged {
+                0.77 + 0.25 * noise(along, 11.0, piece.section as u64)
+            } else if prof.ragged {
                 ragged_factor(along, piece.section)
             } else {
                 1.0
@@ -318,6 +337,96 @@ fn body(
         quad(body, [c[0], c[1], c[2], c[3]]);
         let c = corners(last);
         quad(body, [c[3], c[2], c[1], c[0]]);
+    }
+}
+
+/// Faced sandstone either side of the curtain, following its slope and batter.
+/// Each material is one mesh per full-detail piece. The rubble core supplies collision.
+fn roman_facing(samples: &[Sample], profile: &Profile, origin: DVec3, model: &mut Model) {
+    let mut stone: [crate::geometry::Builder; 4] = std::array::from_fn(|_| Default::default());
+    for pair in samples.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let courses = ((a.top - a.ground).max(b.top - b.ground) / 0.36)
+            .round()
+            .max(1.) as usize;
+        let length = a.p.distance(b.p);
+        for row in 0..courses {
+            let low = row as f64 / courses as f64;
+            let high = (row + 1) as f64 / courses as f64;
+            let mut left = 0.;
+            let mut col = 0;
+            while left < length - 0.04 {
+                let seed = (a.along as u64).wrapping_mul(31) + row as u64 * 23 + col * 13;
+                let span =
+                    (0.52 + hash01(seed) * 0.38) * if row % 2 == 1 && col == 0 { 0.5 } else { 1.0 };
+                let right = (left + span).min(length);
+                for side in [-1., 1.] {
+                    let point = |d: f64, h: f64| {
+                        let t = d / length;
+                        let ground = a.ground + (b.ground - a.ground) * t;
+                        let top = a.top + (b.top - a.top) * t;
+                        let base = a.base + (b.base - a.base) * t;
+                        let y = ground + h * (top - ground);
+                        let batter = ((y - base) / (top - base).max(0.01)).clamp(0., 1.);
+                        let half = profile.base_half
+                            + (profile.top_half - profile.base_half) * batter
+                            + 0.016;
+                        at(a.p.lerp(b.p, t) + a.n.lerp(b.n, t) * side * half, y, origin)
+                    };
+                    let mut q = [
+                        point(left, low + 0.008),
+                        point(right - 0.012, low + 0.008),
+                        point(right - 0.012, high - 0.008),
+                        point(left, high - 0.008),
+                    ];
+                    if side < 0. {
+                        q.reverse();
+                    }
+                    quad(&mut stone[(seed % 4) as usize], q);
+                }
+                if row + 1 == courses {
+                    // The exposed rubble core has several stones across its width.
+                    // Keep thin joints and tilt each cap a little on the slope.
+                    let cap = |along: f64, across: f64, rise: f64| {
+                        let t = along / length;
+                        at(
+                            a.p.lerp(b.p, t) + a.n.lerp(b.n, t) * across,
+                            a.top + (b.top - a.top) * t + rise,
+                            origin,
+                        )
+                    };
+                    for k in 0..5 {
+                        let w = 2. * profile.top_half / 5.;
+                        let lo = -profile.top_half + k as f64 * w + 0.012;
+                        let hi = lo + w - 0.024;
+                        let salt = seed ^ (k * 71) as u64;
+                        let l = left + 0.01;
+                        let r = right - 0.012;
+                        let h = 0.022 + 0.045 * hash01(salt);
+                        super::parts::face(
+                            &mut stone[((salt >> 1) % 4) as usize],
+                            &[
+                                cap(l, lo, h + 0.01),
+                                cap(r, lo, h),
+                                cap(r, hi, 0.018),
+                                cap(l, hi, h * 0.8),
+                            ],
+                            Vec3::Y,
+                        );
+                    }
+                }
+                left = right;
+                col += 1;
+            }
+        }
+    }
+    for (mesh, colour) in stone.into_iter().zip([
+        [118, 115, 100],
+        [133, 128, 110],
+        [143, 136, 117],
+        [124, 122, 107],
+    ]) {
+        *model.part(colour) = mesh;
     }
 }
 
@@ -602,12 +711,12 @@ fn tower(
 
 /// The towers of a masonry piece: `(along, position, direction)` at every multiple of
 /// [`TOWER_SPACING_M`] along its section that falls in the piece.
-fn tower_sites(s: &[Sample]) -> Vec<(f64, DVec2, DVec2, f64, f64)> {
+fn tower_sites(s: &[Sample], spacing: f64) -> Vec<(f64, DVec2, DVec2, f64, f64)> {
     let mut out = Vec::new();
     for w in s.windows(2) {
         let (a, b) = (w[0], w[1]);
-        let k0 = (a.along / TOWER_SPACING_M).ceil();
-        let at_m = k0 * TOWER_SPACING_M;
+        let k0 = (a.along / spacing).ceil();
+        let at_m = k0 * spacing;
         if at_m >= a.along && at_m < b.along {
             let f = (at_m - a.along) / (b.along - a.along).max(1e-9);
             let p = a.p.lerp(b.p, f);
@@ -686,43 +795,62 @@ pub fn piece_model(
         &mut top_b,
     );
     *model.part(prof.body) = body_b;
-    if lod != Lod::Far {
+    let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
+    if roman && lod == Lod::Full {
+        roman_facing(&s, &prof, origin, &mut model);
+    }
+    if lod != Lod::Far || roman {
         *model.part(prof.top) = top_b;
-        if matches!(piece.build, Build::Masonry | Build::Rampart) {
-            let full = lod == Lod::Full;
-            let mut par = crate::geometry::Builder::default();
-            parapet(
-                &s,
-                prof.top_half,
-                side,
-                prof.outer,
-                prof.merlons && full,
-                prof.parapet_share,
-                piece.section,
-                origin,
-                &mut par,
-            );
-            parapet(
-                &s,
-                prof.top_half,
-                -side,
-                prof.inner,
-                false,
-                prof.parapet_share,
-                piece.section,
-                origin,
-                &mut par,
-            );
-            *model.part(prof.body) = par;
-        }
+    }
+    if lod != Lod::Far
+        && matches!(
+            piece.build,
+            Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+        )
+    {
+        let full = lod == Lod::Full;
+        let mut par = crate::geometry::Builder::default();
+        parapet(
+            &s,
+            prof.top_half,
+            side,
+            prof.outer,
+            prof.merlons && full,
+            prof.parapet_share,
+            piece.section,
+            origin,
+            &mut par,
+        );
+        parapet(
+            &s,
+            prof.top_half,
+            -side,
+            prof.inner,
+            false,
+            prof.parapet_share,
+            piece.section,
+            origin,
+            &mut par,
+        );
+        *model.part(prof.body) = par;
     }
     if piece.build == Build::Trench {
         ditch(&s, &prof, side, lod, origin, ground, model.part(DITCH));
     }
     let mut boxes = Vec::new();
-    if matches!(piece.build, Build::Masonry | Build::Rampart) {
-        for (along, p, t, g, base) in tower_sites(&s) {
+    if matches!(
+        piece.build,
+        Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+    ) {
+        let spacing = if roman { 493. } else { TOWER_SPACING_M };
+        for (along, p, t, g, base) in tower_sites(&s, spacing) {
+            // The milecastle occupies the mile boundary. Only reconstruct intermediate
+            // turrets while the frontier is manned.
+            if roman && (along < 1. || along > 1050. || piece.look.condition == Condition::Ruin) {
+                continue;
+            }
             let (hollow, half, height) = match piece.look.condition {
+                _ if roman => (false, 2.7, 7.),
                 _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
                 _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),
                 Condition::Standing | Condition::Restored => (true, 5.0, prof.height + 5.0),

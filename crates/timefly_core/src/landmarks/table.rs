@@ -34,7 +34,15 @@ pub enum State {
     Ruined,
     Destroyed,
     Moved,
+    /// No visible structure or remains survive at this footprint.
+    Gone,
     Restored,
+}
+
+impl State {
+    pub fn has_footprint(self) -> bool {
+        !matches!(self, Self::Moved | Self::Gone)
+    }
 }
 
 /// How sure the shape is: traced from a survey or plan, or made from published sizes (B2).

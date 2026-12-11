@@ -106,8 +106,8 @@ fn the_baked_layout_round_trips_and_refuses_damage() {
         Err(ParseError::Truncated)
     );
     let mut bad = bytes.clone();
-    bad[8] = 9;
-    assert_eq!(Sections::parse(&bad), Err(ParseError::Era(9)));
+    bad[8] = 10;
+    assert_eq!(Sections::parse(&bad), Err(ParseError::Era(10)));
 }
 
 #[test]
@@ -287,4 +287,38 @@ fn verges_cover_the_course_in_few_straight_runs() {
     }
     assert!(!verges.iter().any(|v| v.contains(DVec2::new(150.0, 30.0))));
     assert!(!verges.iter().any(|v| v.contains(DVec2::new(250.0, 100.0))));
+}
+
+#[test]
+fn hadrians_wall_streams_between_the_tyne_and_solway_by_era() {
+    let sections = Sections::new(vec![]).with_hadrians_wall();
+    assert_eq!(sections.sections().len(), 80);
+    // The measured curtain bends over both crags and meets opposite ends of the
+    // enclosure. Closing the gap with a straight segment would block its north gate.
+    let east = &sections.sections()[38].points;
+    let west = &sections.sections()[39].points;
+    assert!(east.len() > 25 && west.len() > 20);
+    let gap = surface_m(*east.last().unwrap(), west[0]);
+    assert!(
+        (17.0..20.0).contains(&gap),
+        "surveyor's north wall: {gap} m"
+    );
+    let center = sections.sections()[38].points[0];
+    let at = |year| near(&sections, center, YearsBp::of_year(year), 50.);
+    assert!(at(26).is_none());
+    let (roman, _) = at(250).unwrap();
+    assert_eq!(roman.condition, Condition::Standing);
+    assert_eq!(roman.landmark_id(), "hadrians-wall");
+    assert!(caption_text(&roman).starts_with("Hadrian’s Wall"));
+    assert_eq!(at(2026).unwrap().0.condition, Condition::Ruin);
+    let east = sections.sections()[0].points[0];
+    assert!(near(&sections, east, YearsBp::of_year(2026), 50.).is_none());
+    assert!(near(&sections, east, YearsBp::of_year(250), 50.).is_some());
+    let length: f64 = sections
+        .sections()
+        .iter()
+        .flat_map(|s| s.points.windows(2))
+        .map(|p| surface_m(p[0], p[1]))
+        .sum();
+    assert!((107_000. ..121_000.).contains(&length), "{length}");
 }

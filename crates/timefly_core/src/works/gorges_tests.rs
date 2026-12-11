@@ -136,3 +136,17 @@ fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
     let (river, _) = GroundFeature::gorge_water_at(&after, down[0], down[1]).unwrap();
     assert!((river - 384.).abs() < 0.5, "{river}");
 }
+
+#[test]
+fn crag_lough_has_standing_water_beneath_the_sill() {
+    let spec = spec(55.0058, -2.3653, 150);
+    let records = records(&spec);
+    let lake = local(&spec, [55.005853, -2.365318]);
+    assert_eq!(
+        GroundFeature::gorge_water_at(&records, lake[0], lake[1]),
+        Some((240.53, [0., 0.]))
+    );
+    assert!((ground(&records, lake, 260.) - 238.8).abs() < 0.01);
+    let crag = local(&spec, [55.0050, -2.3669]);
+    assert!(GroundFeature::gorge_water_at(&records, crag[0], crag[1]).is_none());
+}

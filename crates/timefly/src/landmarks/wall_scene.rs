@@ -67,7 +67,7 @@ impl AssetLoader for WallLoader {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
         Sections::parse(&bytes)
-            .map(WallAsset)
+            .map(|walls| WallAsset(walls.with_hadrians_wall()))
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{e:?}")))
     }
     fn extensions(&self) -> &[&str] {
@@ -451,6 +451,7 @@ mod tests {
             era: Era::Ming,
             build: Build::Masonry,
             look: Look {
+                era: Era::Ming,
                 condition: Condition::Standing,
                 towers: true,
                 caption: String::new(),

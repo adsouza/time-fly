@@ -37,6 +37,8 @@ pub const RAMPART_RESERVE_M: f64 = 13.0;
 pub fn wall_reserve_m(build: lines::Build) -> f64 {
     match build {
         lines::Build::Rampart => RAMPART_RESERVE_M,
+        // Room for the Roman frontier ditch, the military route and overhanging crowns.
+        lines::Build::RomanCurtain | lines::Build::RomanBuried => 18.,
         _ => WALL_RESERVE_M,
     }
 }

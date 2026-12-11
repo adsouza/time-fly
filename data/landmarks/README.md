@@ -105,3 +105,12 @@ lies under an ice cap (`timefly_core::landmarks::hills`). Ridged massifs (Victor
 Head, Penang Hill, the Uetliberg, the Kahlenberg, Mount Coot-tha) are left out: round knobs
 fill their valleys.
 
+
+Hadrian’s Wall uses the numbered milecastle positions in `sites/hadrians-wall.json`
+to stream the frontier between Wallsend and Bowness. Coordinates 0–79 come from
+Wikidata (CC0). The western terminus is approximate. The wall between positions,
+the modeled areas of surviving fabric and the turret spacing are schematic.
+`sites/castle-nick.json` contains the Castle Nick outline and its adjoining mapped curtain, derived from [OpenStreetMap contributors](https://www.openstreetmap.org/way/273116758) and distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The outline is in local east/south metres and both curtain runs are in latitude/longitude, ordered east to west.
+
+The late north gate narrows in accordance with the excavated phase recorded in [Northumberland HER N6561](https://keystothepast.info/search-records/results-of-search/results-of-search-2/site-details/?PRN=N6561). The Castle Nick entry supplies its north gate and the adjoining milecastle.
+The other compounds in task 29 use dated parts in `sites/`, in local metres.

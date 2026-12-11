@@ -29837,6 +29837,361 @@
       ]
     },
     {
+      "id": "baghdad",
+      "rank": 50,
+      "group": "baghdad",
+      "name": "Round City of Baghdad",
+      "category": "monument",
+      "anchor": [
+        33.348,
+        44.344
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          2200,
+          2200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 766,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "baghdad",
+            "year": 766
+          },
+          "caption": "al-Mansur’s round capital completed in 766",
+          "sources": [
+            "https://www.islam.museum/en/place/baghdad/ (four gates, concentric walls and the Green Dome collapse). https://ocrdigitalfile.nvli.in/dlirepository/1388/Baghdad-During-The-Abbasid-Caliphate-ocr.pdf (Le Strange, Baghdad During the Abbasid Caliphate, chapter III). https://mla.vilniustech.lt/index.php/JAU/article/download/3345/2779 (four iwans and central audience chambers). Palace apartments and the date of the final disappearance are approximate."
+          ]
+        },
+        {
+          "from": 941,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "baghdad",
+            "year": 941
+          },
+          "caption": "Green Dome lost in 941",
+          "sources": [
+            "https://www.islam.museum/en/place/baghdad/ (four gates, concentric walls and the Green Dome collapse). https://ocrdigitalfile.nvli.in/dlirepository/1388/Baghdad-During-The-Abbasid-Caliphate-ocr.pdf (Le Strange, Baghdad During the Abbasid Caliphate, chapter III). https://mla.vilniustech.lt/index.php/JAU/article/download/3345/2779 (four iwans and central audience chambers). Palace apartments and the date of the final disappearance are approximate."
+          ]
+        },
+        {
+          "from": 1258,
+          "state": "gone",
+          "model": "historic_precinct",
+          "params": {
+            "site": "baghdad",
+            "year": 1258
+          },
+          "caption": "medieval round city lost",
+          "sources": [
+            "https://www.islam.museum/en/place/baghdad/ (four gates, concentric walls and the Green Dome collapse). https://ocrdigitalfile.nvli.in/dlirepository/1388/Baghdad-During-The-Abbasid-Caliphate-ocr.pdf (Le Strange, Baghdad During the Abbasid Caliphate, chapter III). https://mla.vilniustech.lt/index.php/JAU/article/download/3345/2779 (four iwans and central audience chambers). Palace apartments and the date of the final disappearance are approximate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burj-khalifa",
+      "rank": 52,
+      "group": "burj-khalifa",
+      "name": "Burj Khalifa",
+      "category": "monument",
+      "anchor": [
+        25.1972,
+        55.27438
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          180,
+          180
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "burj-khalifa",
+            "year": 2010
+          },
+          "caption": "opened in 2010",
+          "sources": [
+            "https://www.som.com/projects/burj-khalifa/ (828 m, three buttressed wings with spiral setbacks). Schematic tier heights and glazing bays."
+          ],
+          "top_m": 828
+        }
+      ]
+    },
+    {
+      "id": "mecca",
+      "rank": 53,
+      "group": "mecca",
+      "name": "Great Mosque of Mecca and the Kaaba",
+      "category": "monument",
+      "anchor": [
+        21.42249,
+        39.82618
+      ],
+      "yaw_deg": 37,
+      "footprint": {
+        "rect": [
+          420,
+          304
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 785,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 785
+          },
+          "caption": "Abbasid courtyard completed around 785",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 1577,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 1577
+          },
+          "caption": "Ottoman arcades completed in 1577",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 1630,
+          "state": "restored",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 1630
+          },
+          "caption": "Kaaba rebuilt after the flood of 1630",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 1976
+          },
+          "caption": "first Saudi expansion completed in 1976",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 2015,
+          "state": "altered",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 2015
+          },
+          "caption": "expanded prayer galleries in the twenty-first century",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hadrians-wall",
+      "rank": 51,
+      "group": "hadrians-wall",
+      "name": "Hadrian’s Wall",
+      "category": "monument",
+      "anchor": [
+        55.00365,
+        -2.375803
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          30,
+          32
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          55.00378,
+          -2.3762
+        ],
+        "rect": [
+          1900,
+          560
+        ],
+        "yaw_deg": 75,
+        "sources": [
+          "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (open Whin Sill ridge and pasture between the crags; the clearance boundary is approximate)."
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "height_m": 258.3,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 128,
+          "state": "built",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 128
+          },
+          "caption": "Castle Nick milecastle on the Roman frontier",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 300,
+          "state": "altered",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 300
+          },
+          "caption": "late Roman buildings within the milecastle",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 410,
+          "state": "altered",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 410
+          },
+          "caption": "milecastle after Roman withdrawal",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 1066,
+          "state": "ruined",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 1066
+          },
+          "caption": "surviving milecastle foundations",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "ruined",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 1987
+          },
+          "caption": "excavated foundations at Castle Nick",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaaba-early",
+      "rank": 53,
+      "group": "mecca",
+      "name": "Kaaba",
+      "category": "monument",
+      "anchor": [
+        21.42249,
+        39.82618
+      ],
+      "yaw_deg": 37,
+      "footprint": {
+        "rect": [
+          20,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 605,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 605
+          },
+          "caption": "Kaaba rebuilt around 605",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        },
+        {
+          "from": 785,
+          "state": "gone",
+          "model": "historic_precinct",
+          "params": {
+            "site": "mecca",
+            "year": 785
+          },
+          "caption": "incorporated into the Great Mosque courtyard",
+          "sources": [
+            "https://next.archnet.org/sites/3792 (Makkah, the cloisters, Ottoman and modern enlargements). https://saudipedia.com/en/grand-mosque (courtyard and third expansion). Gallery dimensions and roof bays are schematic."
+          ]
+        }
+      ]
+    },
+    {
       "id": "cliff-palace",
       "rank": 135,
       "group": "cliff-palace",

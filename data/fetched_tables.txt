@@ -19,5 +19,6 @@ culture/cities/ghsl_E2020.bin
 culture/regions.json
 culture/maritime.json
 culture/chronology.json
+landmarks/sites/historic-precincts.json
 landmarks/landmarks.json
 landmarks/stadiums.json
