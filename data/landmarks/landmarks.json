@@ -29614,6 +29614,12 @@
       },
       "tier": 1,
       "kind": "schematic",
+      "precinct": {
+        "anchor": [37.97168, 23.72632],
+        "yaw_deg": 77,
+        "rect": [270, 114],
+        "sources": ["https://whc.unesco.org/en/list/404/ (the sacred rock of the Acropolis). The schematic clearing on the plateau keeps generated Athens houses off the temple approaches."]
+      },
       "relief": {
         "knobs_m": [
           [

@@ -22,7 +22,7 @@ fn column(m: &mut Model, c: Vec2, height: f32, lod: Lod, colour: [u8; 3]) {
             let b = m.part(jitter(colour, d, 3));
             let p = |i: usize, y: f32| {
                 let a = std::f32::consts::TAU * i as f32 / 40.;
-                let r = radius(y) * if i % 2 == 0 { 1. } else { 0.94 };
+                let r = radius(y) * if i.is_multiple_of(2) { 1. } else { 0.94 };
                 Vec3::new(c.x + r * a.cos(), FLOOR + y, c.y + r * a.sin())
             };
             for i in 0..40 {

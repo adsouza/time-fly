@@ -184,10 +184,6 @@ pub(super) fn lathe(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, 
     }
 }
 
-#[cfg(test)]
-#[path = "parts_tests.rs"]
-mod tests;
-
 /// A solid rectangular course, tapering from one plan to another. Plans give
 /// full widths along and across the model axis. Collision follows the batter
 /// in horizontal slices, including on the sloping sides of earth terraces.
@@ -229,3 +225,7 @@ pub(super) fn solid(model: &mut super::models::Model, colour: [u8; 3], centre: V
     model.part(colour).cuboid(centre, size, Quat::IDENTITY);
     model.collide(centre, size);
 }
+
+#[cfg(test)]
+#[path = "parts_tests.rs"]
+mod tests;
