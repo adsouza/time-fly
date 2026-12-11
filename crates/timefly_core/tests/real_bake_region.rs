@@ -4096,3 +4096,113 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         }
     }
 }
+
+/// 2026-12-11 (New Orleans): the lake map's three-arc-minute cells drew Lakes Maurepas and
+/// Salvador as square lumps twice their size at the present day and not at all before it, and a
+/// made-up stream ran from the Mississippi north through Mid-City into Lake Pontchartrain. The
+/// New Orleans harbour box draws the lakes from OpenStreetMap's shore at every stop, the stream
+/// is gone, and the Mississippi still runs past the French Quarter.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn new_orleans_draws_its_lakes_and_keeps_the_mississippi() {
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let (lat, lon) = (29.95, -90.07);
+    let centre = geo_to_render(latlon_to_geo(lat, lon));
+    let frame = RegionFrame { center: centre };
+    let local = |la: f64, lo: f64| {
+        frame
+            .dir_to_local(geo_to_render(latlon_to_geo(la, lo)))
+            .unwrap()
+    };
+    let mut failed = Vec::new();
+    // The present day and 1776.
+    for ka in [0.0, 0.25] {
+        let age = ka / 1000.0;
+        let h = past_pass(ka, true);
+        // Beyer's grids lie 1 ka apart: today's serves both.
+        let climate = baked_region_climate(0.0);
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, age) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, age, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 2132672514,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+            ..RegionSpec::new(centre, YearsBp(ka * 1000.0), 0)
+        };
+        let generator = RegionPrep::new(spec, &field, Some(&h), Some(&climate)).finish();
+        let drawn: Vec<(f64, f64)> = generator
+            .rivers(FieldKind::Inner)
+            .expect("a pass")
+            .sub_segments()
+            .filter_map(|(a, _)| frame.dir_to_local(RenderDir(a.dir)))
+            .collect();
+        let nearest = |(x, z): (f64, f64)| {
+            drawn
+                .iter()
+                .map(|&(a, b)| (a - x).hypot(b - z))
+                .fold(f64::INFINITY, f64::min)
+        };
+        // The Mississippi off Jackson Square; the stream ran through Mid-City 5 km north.
+        let river = nearest(local(29.9535, -90.059));
+        let stream = nearest(local(30.0, -90.06));
+        if river > 1_500.0 || stream < 3_000.0 {
+            failed.push(format!(
+                "{ka} ka: the river {river:.0} m from Jackson Square, a stream {stream:.0} m \
+                 from Mid-City"
+            ));
+        }
+        let grid = generator.finish();
+        let f = &grid.inner;
+        let n = f.res() as usize;
+        let step = f.spacing_m();
+        let half = (n as f64 - 1.0) * 0.5;
+        let (hgt, level) = (f.elevation_m(), f.water_level_m());
+        let wet_around = |la: f64, lo: f64| {
+            let (x, z) = local(la, lo);
+            let (c, r) = (
+                (x / step + half).floor() as usize,
+                (z / step + half).floor() as usize,
+            );
+            [(r, c), (r, c + 1), (r + 1, c), (r + 1, c + 1)]
+                .into_iter()
+                .filter(|&(r, c)| level[r * n + c] > hgt[r * n + c])
+                .count()
+        };
+        // Lake Maurepas, Lake Salvador and Lake Cataouatche hold water.
+        for (name, la, lo) in [
+            ("Lake Maurepas", 30.27, -90.50),
+            ("Lake Salvador", 29.74, -90.26),
+            ("Lake Cataouatche", 29.845, -90.235),
+        ] {
+            let wet = wet_around(la, lo);
+            if wet < 4 {
+                failed.push(format!("{ka} ka: {name} has {wet} of 4 texels wet"));
+            }
+        }
+        // Where the lake map's square lumps stood beyond the lakes' shores: dry.
+        for (la, lo) in [(30.1408, -90.6593), (29.8308, -90.1034)] {
+            let wet = wet_around(la, lo);
+            if wet > 0 {
+                failed.push(format!("{ka} ka: ({la}, {lo}) has {wet} of 4 texels wet"));
+            }
+        }
+    }
+    assert!(failed.is_empty(), "{failed:#?}");
+}

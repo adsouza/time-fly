@@ -13,6 +13,10 @@
 # test plants::tiles::tests::placement_never_blocks_a_frame_on_the_web failed that way, two at a
 # time as well as three.
 #
+# TEST_PAIRED and TEST_SERIAL override the two lists (space-separated name:kind ids). CI's `check`
+# job, which no longer builds the libs' unit tests (the `test` job runs those), pairs the light
+# binaries with shader_compile and runs region_loading alone after them.
+#
 # Usage: tools/dev/run-test-binaries.sh [cargo test args...]
 #   e.g. tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace --lib --test plants
 #
@@ -23,8 +27,8 @@
 # `cargo test --doc`. A name below that isn't built is skipped.
 set -euo pipefail
 
-PAIRED="timefly:lib"
-SERIAL="timefly_core:lib region_loading:test"
+PAIRED=${TEST_PAIRED-timefly:lib}
+SERIAL=${TEST_SERIAL-timefly_core:lib region_loading:test}
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
