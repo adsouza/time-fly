@@ -234,7 +234,7 @@ fn update_readout(
     if place.world == ShotWorld::Region
         && let Some(name) = settlements
             .as_ref()
-            .and_then(|s| s.documented_name_near(&place))
+            .and_then(|s| s.settlement_name_near(&place))
     {
         scratch.push_str(" · ");
         scratch.push_str(name);
