@@ -365,4 +365,5 @@ Marpo Ri ridge elevations: Copernicus DEM GLO-30, WorldDEM-30 (c) DLR e.V.
 COPERNICUS by the European Union and ESA. All rights reserved.
 
 Hadrian's Wall course: numbered milecastle coordinates from Wikidata (CC0).
+Castle Nick outline and adjacent curtain: (c) OpenStreetMap contributors, ODbL 1.0.
 Castle Nick plan and remains: Historic England, National Heritage List entry 1010966.

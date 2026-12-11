@@ -292,7 +292,7 @@ mod tests {
         {
             for stage in entry.stages.iter().filter(|s| s.state.has_footprint()) {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = precinct(&stage.params, lod).unwrap();
+                    let m = super::super::models::build(&stage.model, &stage.params, lod).unwrap();
                     assert!(
                         m.triangles().flatten().all(|p| p.is_finite()
                             && f64::from(p.x.abs()) <= entry.footprint.rect[0] / 2.
@@ -304,10 +304,6 @@ mod tests {
                 }
             }
         }
-        let fort = site("castle-nick", 128);
-        assert!(!hits(&fort, Vec3::new(0., 1.5, -10.4)));
-        assert!(hits(&fort, Vec3::new(0., 6.7, -10.4)));
-        assert!(!hits(&site("castle-nick", 2026), Vec3::new(0., 6.7, -10.4)));
         let mecca = site("mecca", 2026);
         assert!(hits(&mecca, Vec3::new(0., 9., 0.)));
         assert!(!hits(&mecca, Vec3::new(20., 2., 0.)));

@@ -42,6 +42,7 @@ pub mod kofun;
 pub mod lattice;
 pub mod locks;
 pub mod mesoamerica;
+mod milecastle;
 pub mod moai;
 pub mod models;
 pub mod mughal;

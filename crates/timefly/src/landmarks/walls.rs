@@ -746,8 +746,12 @@ pub fn piece_model(
         let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
         let spacing = if roman { 493. } else { TOWER_SPACING_M };
         for (along, p, t, g, base) in tower_sites(&s, spacing) {
+            // The milecastle occupies the mile boundary. Only reconstruct intermediate
+            // turrets while the frontier is manned.
+            if roman && (along < 1. || along > 1050. || piece.look.condition == Condition::Ruin) {
+                continue;
+            }
             let (hollow, half, height) = match piece.look.condition {
-                Condition::Ruin if roman => (false, 2.5, 1.25),
                 _ if roman => (false, 2.7, 7.),
                 _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
                 _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),

@@ -30039,25 +30039,33 @@
       "name": "Hadrian’s Wall",
       "category": "monument",
       "anchor": [
-        55.0036,
-        -2.37576
+        55.00365,
+        -2.375803
       ],
       "yaw_deg": 90,
       "footprint": {
         "rect": [
-          24,
-          28
+          30,
+          32
         ]
       },
       "precinct": {
-        "anchor": [55.0036, -2.37576],
-        "rect": [150, 100],
-        "yaw_deg": 90,
-        "sources": ["https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (Castle Nick occupies the open gap between the crags, with views north and south). The local clearance around the gate and adjoining curtain is schematic."]
+        "anchor": [
+          55.00378,
+          -2.3762
+        ],
+        "rect": [
+          1900,
+          560
+        ],
+        "yaw_deg": 75,
+        "sources": [
+          "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (open Whin Sill ridge and pasture between the crags; the clearance boundary is approximate)."
+        ]
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 15
+        "shoulder_m": 4
       },
       "tier": 1,
       "kind": "schematic",
@@ -30065,40 +30073,66 @@
         {
           "from": 128,
           "state": "built",
-          "model": "historic_precinct",
+          "model": "roman_milecastle",
           "params": {
-            "site": "castle-nick",
             "year": 128
           },
           "caption": "Castle Nick milecastle on the Roman frontier",
           "sources": [
-            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (Castle Nick position, gates, internal buildings and remains). https://www.wikidata.org/ (CC0 positions of milecastles 0–79). The intervening curtain, turrets and changing heights are schematic."
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 300,
+          "state": "altered",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 300
+          },
+          "caption": "late Roman buildings within the milecastle",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
           ]
         },
         {
           "from": 410,
           "state": "altered",
-          "model": "historic_precinct",
+          "model": "roman_milecastle",
           "params": {
-            "site": "castle-nick",
             "year": 410
           },
           "caption": "milecastle after Roman withdrawal",
           "sources": [
-            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (Castle Nick position, gates, internal buildings and remains). https://www.wikidata.org/ (CC0 positions of milecastles 0–79). The intervening curtain, turrets and changing heights are schematic."
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
           ]
         },
         {
           "from": 1066,
           "state": "ruined",
-          "model": "historic_precinct",
+          "model": "roman_milecastle",
           "params": {
-            "site": "castle-nick",
             "year": 1066
           },
           "caption": "surviving milecastle foundations",
           "sources": [
-            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (Castle Nick position, gates, internal buildings and remains). https://www.wikidata.org/ (CC0 positions of milecastles 0–79). The intervening curtain, turrets and changing heights are schematic."
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "ruined",
+          "model": "roman_milecastle",
+          "params": {
+            "year": 1987
+          },
+          "caption": "excavated foundations at Castle Nick",
+          "sources": [
+            "https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (occupation, later individual buildings, north and south gateways, post-Roman reuse and consolidated remains).",
+            "https://www.openstreetmap.org/way/273116758 (mapped outline and adjacent curtain). Reconstructed heights, internal buildings and intermediate dates are approximate."
           ]
         }
       ]

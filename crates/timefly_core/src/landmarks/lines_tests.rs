@@ -307,7 +307,8 @@ fn hadrians_wall_streams_between_the_tyne_and_solway_by_era() {
     let length: f64 = sections
         .sections()
         .iter()
-        .map(|s| surface_m(s.points[0], s.points[1]))
+        .flat_map(|s| s.points.windows(2))
+        .map(|p| surface_m(p[0], p[1]))
         .sum();
     assert!((107_000. ..121_000.).contains(&length), "{length}");
 }

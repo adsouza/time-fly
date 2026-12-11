@@ -423,6 +423,22 @@ pub enum ParseError {
 /// The baked file's magic: "Time Fly lines", version 1.
 pub const MAGIC: &[u8; 4] = b"TFL1";
 
+/// Mapped exterior in east/south metres and connecting curtain in geographic coordinates.
+/// Source and ODbL attribution are recorded in data/landmarks/README.md.
+#[derive(serde::Deserialize)]
+pub struct CastleNick {
+    pub outline: Vec<[f32; 2]>,
+    east: Vec<[f64; 2]>,
+    west: Vec<[f64; 2]>,
+}
+
+pub static CASTLE_NICK: std::sync::LazyLock<CastleNick> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/landmarks/sites/castle-nick.json"
+    ))
+    .expect("Castle Nick surveyed plan and adjoining wall")
+});
+
 impl Sections {
     pub fn new(sections: Vec<Section>) -> Sections {
         let bounds = sections
@@ -468,21 +484,17 @@ impl Sections {
                     built: 128,
                     // At Castle Nick the catalog model supplies its own north curtain
                     // and gate. Meet its eastern and western corners without crossing the yard.
-                    points: {
-                        let mut ends = pair.to_vec();
-                        let corner = |east: f64| {
-                            [
-                                points[39][0] + 10.4 / 111_195.,
-                                points[39][1]
-                                    + east / (111_195. * points[39][0].to_radians().cos()),
-                            ]
-                        };
-                        match mile {
-                            38 => ends[1] = corner(9.2),
-                            39 => ends[0] = corner(-9.2),
-                            _ => {}
-                        }
-                        ends
+                    points: match mile {
+                        38 => std::iter::once(pair[0])
+                            .chain(CASTLE_NICK.east.iter().copied())
+                            .collect(),
+                        39 => CASTLE_NICK
+                            .west
+                            .iter()
+                            .copied()
+                            .chain(std::iter::once(pair[1]))
+                            .collect(),
+                        _ => pair.to_vec(),
                     },
                     inside: None,
                 })
