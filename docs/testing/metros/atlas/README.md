@@ -14,6 +14,8 @@ The 106 views cover every component of the 101 metros outside London. Each pair 
 | [Latin America](latin-america.jpg) | 16 |
 | [Australia](australia.jpg) | 2 |
 
+The [two-epoch plates](epochs/README.md) match the same cameras in 1991 and Present and tabulate where the built-mask probes change.
+
 ## Reading the reference map
 
 The red cross marks the geographic target. The black bar spans 100 m. Each rectangle preserves the area and orientation of a mapped building of at least 36 m². The map spans 740 m. From light to dark, the five height bands are below 8 m, 8–17 m, 18–44 m, 45–119 m and 120 m or taller.
