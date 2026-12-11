@@ -361,7 +361,7 @@ def _dated_towns(cities: list[dict], history: dict) -> None:
 def cities_json(cities: list[dict]) -> str:
     """The committed file's text: one city per line, stable key order, UTF-8."""
     keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
-    keys += ("years", "occupation", "grow_from_start", "historical_at", "former_name", "former_names")
+    keys += ("years", "occupation", "grow_from_start", "historical_at", "former_name", "former_names", "earlier_centres")
     lines = [json.dumps({k: c[k] for k in keys if k in c}, ensure_ascii=False)
              for c in cities]
     body = ",\n  ".join(lines)
