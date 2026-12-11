@@ -1,6 +1,6 @@
 # Metro flight and settlement baseline
 
-The fixture covers the 101 requested metros outside London. It includes separate approaches to Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe. Each approach looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
+The original fixture covers the 101 requested metros outside London. The Moscow and St. Petersburg extension brings the total to 103 metros. It includes separate approaches to Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe. Each approach looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
 
 ## Reproduce a flight or audit
 
@@ -11,14 +11,15 @@ mkdir -p /tmp/metro-shots
 python3 tools/dev/metro-flights.py /tmp/metro-shots --metros chicago shenzhen --years 1929 1991 2026 > /tmp/metro.batch
 cargo run --locked -p timefly --example region_tour -- --batch /tmp/metro.batch
 cargo run --locked -p timefly_core --example metro_audit > /tmp/metro.jsonl
-gzip -dc docs/testing/metros/baseline-064a55c0.jsonl.gz | diff - /tmp/metro.jsonl
+# Read the original integration baseline separately for comparison.
+gzip -dc docs/testing/metros/baseline-064a55c0.jsonl.gz > /tmp/metro-baseline.jsonl
 ```
 
-Omit the metro selector for all 106 routes. Compare images at matching coordinates, heading, viewport and year. Generated routes use `--require-water`. The flight waits for a complete terrain build with its own era’s hydrology. Missing terrain tiles and a pass that cannot recover produce a failed shot.
+Omit the metro selector for all 108 routes. Compare images at matching coordinates, heading, viewport and year. Generated routes use `--require-water`. The flight waits for a complete terrain build with its own era’s hydrology. Missing terrain tiles and a pass that cannot recover produce a failed shot.
 
 ## What the integration build shows
 
-The [compressed baseline](baseline-064a55c0.jsonl.gz) records the shipped data at `064a55c0`, after the skyline pilot and the merger of PRs #453, #455 and #456. OpenHistoricalMap settlement import #187 remained open. The 5,618 JSON lines include deep-time stops with empty catalogues. Each centre uses the radius in the fixture. Neighbours can appear in more than one search. Check the record location before assigning it to a particular city.
+The [compressed baseline](baseline-064a55c0.jsonl.gz) records the shipped data at `064a55c0`, after the skyline pilot and the merger of PRs #453, #455 and #456. OpenHistoricalMap settlement import #187 remained open. The [Russian extension](moscow-petersburg.md) adds 106 rows from its own integration point. The original 5,618 JSON lines include deep-time stops with empty catalogues. Each centre uses the radius in the fixture. Neighbours can appear in more than one search. Check the record location before assigning it to a particular city.
 
 | Playable year | Centres with eligible historical population fabric | Centres with active documented sites |
 | --- | ---: | ---: |
