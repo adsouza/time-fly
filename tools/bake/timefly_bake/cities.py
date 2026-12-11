@@ -282,6 +282,8 @@ def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
             for year, _ in pop:
                 del remaining[year]
             site = {**city, **phase, "pop": pop}
+            if phase.get("grow_from_start") and (start is None or start >= pop[0][0]):
+                raise CitiesError(f"{city['name']}: growth must start before the first observation")
             result.append(site)
         if remaining:
             raise CitiesError(f"{city['name']}: unassigned observations {list(remaining)}")
@@ -348,7 +350,8 @@ def _ancient_towns(cities: list[dict], history: dict) -> None:
 def cities_json(cities: list[dict]) -> str:
     """The committed file's text: one city per line, stable key order, UTF-8."""
     keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
-    lines = [json.dumps({k: c[k] for k in (*keys, "years", "occupation") if k in c}, ensure_ascii=False)
+    keys += ("years", "occupation", "grow_from_start", "historical_at")
+    lines = [json.dumps({k: c[k] for k in keys if k in c}, ensure_ascii=False)
              for c in cities]
     body = ",\n  ".join(lines)
     return f'{{"version": {CITIES_VERSION}, "cities": [\n  {body}\n]}}\n'

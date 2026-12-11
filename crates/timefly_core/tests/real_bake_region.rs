@@ -1641,6 +1641,38 @@ fn ancient_towns_build_at_their_archaeological_sites() {
     }
 }
 
+/// The Qutb Shahi capitals share a region, but their districts originate at different sites.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn metro_chronology_places_districts_at_the_occupied_site() {
+    use timefly_core::settlement::{fabric, footprint};
+
+    for (name, lat, lon, year, expected) in [
+        ("Brasilia", -15.77972, -47.92972, 1929, false),
+        ("Brasilia", -15.77972, -47.92972, 1991, true),
+        ("Brasilia", -15.77972, -47.92972, 2026, true),
+        ("Shanghai", 31.225, 121.49, -419, false),
+        ("City Song", 34.367, 115.599, -419, true),
+        ("Shanghai", 31.225, 121.49, 1526, true),
+        ("Hyderabad", 17.3614, 78.4744, 1526, false),
+        ("Golkonda", 17.38299, 78.402, 1526, true),
+        ("Hyderabad", 17.3614, 78.4744, 1776, true),
+    ] {
+        let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
+        let footprints = footprint::region_footprints(&grid);
+        let city = footprints.iter().find(|fp| fp.name == name);
+        assert_eq!(city.is_some(), expected, "{name} in {year}");
+        if let Some(fp) = city {
+            let (x, z) = frame
+                .basis()
+                .dir_to_local(RenderDir(fp.frame.center))
+                .unwrap();
+            assert!(x.hypot(z) < 150.0, "{name} centre in {year}: {x}, {z}");
+            assert!(!fabric::districts(fp).is_empty(), "{name} in {year}");
+        }
+    }
+}
+
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).
 fn dry_land(f: &timefly_core::worldgen::generate::Field, i: usize) -> bool {
     let h = f.elevation_m()[i];
