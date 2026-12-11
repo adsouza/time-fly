@@ -592,6 +592,7 @@ struct NavWriters<'w> {
 /// What navigation reads of the region and the globe.
 #[derive(SystemParam)]
 struct NavWorld<'w> {
+    bench: Option<Res<'w, crate::bench::region::RegionBench>>,
     hydro: Option<Res<'w, crate::hydro::HydroCache>>,
     hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
     provenance: Option<Res<'w, super::RegionProvenance>>,
@@ -714,7 +715,8 @@ fn navigate(
             flies.placer.fly(),
             world.globe.as_deref(),
             world.frames.as_deref(),
-            water_recovered,
+            // A scripted benchmark measures one terrain build for its entire path.
+            water_recovered && world.bench.as_deref().is_none_or(|b| b.summary().is_some()),
         ),
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
