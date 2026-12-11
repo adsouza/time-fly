@@ -81,7 +81,8 @@ fn main() {
         "cargo::rustc-env=TIMEFLY_GENERATION_DIGEST={}",
         sha256::sha256_hex(&inputs)
     );
-    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    let data = Path::new(&std::env::var_os("CARGO_MANIFEST_DIR").expect("crate directory"))
+        .join("../../data");
     let list = data.join("fetched_tables.txt");
     println!("cargo::rerun-if-changed={}", list.display());
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
