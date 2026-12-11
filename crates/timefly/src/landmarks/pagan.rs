@@ -71,7 +71,7 @@ struct Stage {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct GroundGrid {
+pub(super) struct GroundGrid {
     origin_m: [f32; 2],
     step_m: f32,
     cols: usize,
@@ -81,7 +81,7 @@ struct GroundGrid {
 
 impl GroundGrid {
     /// The drawn ground (m over the base) at `(x, z)`, bilinear, clamped to the grid.
-    fn at(&self, x: f32, z: f32) -> f32 {
+    pub(super) fn at(&self, x: f32, z: f32) -> f32 {
         if self.cols < 2 || self.rows < 2 || self.heights_m.len() < self.cols * self.rows {
             return 0.0;
         }

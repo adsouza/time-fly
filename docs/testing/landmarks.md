@@ -38,3 +38,13 @@ For every landmark, at every stop in its life and in both directions:
 | Temple of Heaven, 39.88225, 116.40662 | 1526, 1776, 1889, 1929 | The rectangular hall gives way to three blue circular roofs. The fire leaves its white terraces. Fly south to the Imperial Vault and unroofed altar. |
 | Alhambra, 37.17735, -3.5896 | 1526, 1776 | Pass over the reflecting pool towards the Comares tower. Descend into the circular courtyard of the later palace, south of the Nasrid courts. |
 | Himeji, 34.83933, 134.69402 | 1526, 1776 | Compare the earlier fort with the five white tiers on a sloping stone footing, surrounded by lower keeps. |
+
+### Stepped monuments and the Atacama Giant (59–63)
+
+| Site and centre | Stages to compare | Flight check |
+| --- | --- | --- |
+| Tikal, 17.2221, -89.6236 | 526, 826, 1526, present | Cross the Great Plaza between Temples I and II, then fly west to the taller Temple IV. Each has a steep stair and roof comb. |
+| Cholula, 19.05812, -98.30172 | 526, 1026, 1776, present | Compare adobe terraces and the grassed hill. The summit acquires a small chapel, then a twin-towered church. |
+| Djoser, 29.87128, 31.21649 | 4000 BCE, 2000 BCE, present | Count six steps. The surrounding wall and Heb-Sed court lie below the stepped pyramid. |
+| Great Zimbabwe, -20.27298, 30.93435 | 1026, 1426, present | Look into the open centre and towards the solid conical tower on the southeast. The ruined stage lacks the earlier dwellings. |
+| Atacama Giant, -19.94916, -69.63372 | 526, 1526 | Approach Cerro Unita from above. The ground carries the head rays, eyes, arms and forked legs, with no raised structure or collision. |

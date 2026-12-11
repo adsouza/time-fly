@@ -846,6 +846,7 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
     let marks = refs + MARK_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.05);
     var cover = vec3<f32>(0.0);
+    var fill = 0.0;
     for (var k = 0u; k < count; k++) {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
@@ -879,9 +880,13 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
                 ),
                 dot(xz - c, vec2<f32>(e2.y, -e2.x)) / max(length(e2), 1e-6),
             );
-            cover.x = max(cover.x, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+            // Adjacent triangles share the pixel at their common edge. Sum
+            // their coverage up to one filled area, keeping strokes independent.
+            let strength = bitcast<f32>(m.cells.z);
+            fill = min(strength, fill + strength * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
         }
     }
+    cover.x = max(cover.x, fill);
     // A quay edge never paints over another canal's water.
     cover.z = min(cover.z, 1.0 - cover.y);
     return cover;

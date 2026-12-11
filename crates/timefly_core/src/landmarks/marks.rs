@@ -174,6 +174,9 @@ pub fn table() -> &'static Table {
         let more = Table::parse(include_str!("../../../../data/landmarks/marks.json"))
             .expect("the shipped hand-written marks parse");
         table.sites.extend(more.sites);
+        let giant = Table::parse(include_str!("../../../../data/landmarks/atacama.json"))
+            .expect("the shipped Atacama geoglyph parses");
+        table.sites.extend(giant.sites);
         table
     })
 }

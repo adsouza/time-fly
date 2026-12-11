@@ -1463,3 +1463,5 @@ gets a simple wall ([`landmarks/dam_walls.json`](landmarks/dam_walls.json), read
 the line fitted across the valley by the reservoir table's round-4 wall fit (PR 352's history,
 commit 45d89b6), at least as long as the gorge is wide at the crest; concrete when at least
 60 m high and shorter than 8 times its height, an embankment otherwise.
+
+The Atacama Giant terrain fill in `landmarks/atacama.json` follows OpenStreetMap relation 4298320. The Great Enclosure wall in `crates/timefly/assets/landmarks/zimbabwe-outline.json` follows way 335665013. These geometry databases are © OpenStreetMap contributors, licensed under the [ODbL](https://www.openstreetmap.org/copyright). The local mesh coordinates are metres north and east of each landmark’s anchor.

@@ -285,6 +285,7 @@ fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3
     let aa = (0.5 * footprint).max(0.05);
     let p = Vec2::new(x, z);
     let mut cover = [0.0f32; 3];
+    let mut fill = 0.0f32;
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let m = slots[mark0 + k];
@@ -321,8 +322,13 @@ fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3
                     .fold(f32::MIN, f32::max);
                 ((aa - out) / (2.0 * aa)).clamp(0.0, 1.0)
             };
-        cover[0] = cover[0].max(c);
+        if m.cells[3] == 0 {
+            cover[0] = cover[0].max(c);
+        } else {
+            fill = (fill + c).min(strength);
+        }
     }
+    cover[0] = cover[0].max(fill);
     // A quay edge never paints over another canal's water.
     cover[2] = cover[2].min(1.0 - cover[1]);
     cover
@@ -393,6 +399,27 @@ mod tests {
         // The long line touches only the buckets along it, not its whole bounds.
         let refs = slots[0].cells[1] as usize;
         assert!(refs < 6_000 / 250 * 3, "{refs}");
+    }
+
+    #[test]
+    fn a_filled_geoglyph_has_no_seam_between_its_triangles() {
+        let p = DVec2::new;
+        let slots = mark_slots(&[
+            Mark::Fill {
+                a: p(0., 0.),
+                b: p(10., 0.),
+                c: p(10., 10.),
+            },
+            Mark::Fill {
+                a: p(0., 0.),
+                b: p(10., 10.),
+                c: p(0., 10.),
+            },
+        ]);
+        for x in [4.75, 5., 5.25] {
+            assert!((marked_at(&slots, x, 5., 1.) - FILL_STRENGTH).abs() < 1e-5);
+        }
+        assert_eq!(marked_at(&slots, 12., 5., 1.), 0.);
     }
 
     #[test]

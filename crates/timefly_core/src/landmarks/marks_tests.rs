@@ -245,3 +245,13 @@ fn the_table_refuses_a_bad_path() {
     let backwards = good.replacen("\"until\": 1624", "\"until\": 900", 1);
     assert!(Table::parse(&backwards).is_err());
 }
+
+#[test]
+fn the_atacama_giant_is_a_dated_ground_fill() {
+    let at = [-19.94916, -69.63372];
+    assert!(for_region(&spec(at[0], at[1], 500)).is_empty());
+    let marks = for_region(&spec(at[0], at[1], 1526));
+    assert!(marks.len() > 80);
+    assert!(marks.iter().all(|m| matches!(m, Mark::Fill { .. })));
+    assert_eq!(near(at, YearsBp::of_year(1526), 90.).unwrap().0.rank, 63);
+}

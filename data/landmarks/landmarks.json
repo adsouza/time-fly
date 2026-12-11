@@ -33032,6 +33032,2572 @@
       "part_of": "himeji"
     },
     {
+      "id": "tikal-temple-i",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Tikal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22206,
+        -89.62312
+      ],
+      "yaw_deg": 260,
+      "footprint": {
+        "rect": [
+          58,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 734,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "plaster",
+            "masonry": {
+              "finish": "plaster",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -17.0,
+                    -18.5,
+                    17.0,
+                    18.5
+                  ],
+                  "bodies": [
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    7.05,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              39.95,
+              47,
+              7.5,
+              11
+            ]
+          },
+          "caption": "painted stepped pyramid, sanctuary and roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "overgrown",
+            "masonry": {
+              "finish": "overgrown",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -17.0,
+                    -18.5,
+                    17.0,
+                    18.5
+                  ],
+                  "bodies": [
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    7.05,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              39.95,
+              47,
+              7.5,
+              11
+            ]
+          },
+          "caption": "stone temple overgrown after the city’s decline",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "stone",
+            "masonry": {
+              "finish": "stone",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -17.0,
+                    -18.5,
+                    17.0,
+                    18.5
+                  ],
+                  "bodies": [
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ],
+                    [
+                      3.656,
+                      0.747,
+                      0.75,
+                      0.42
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    7.05,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              39.95,
+              47,
+              7.5,
+              11
+            ]
+          },
+          "caption": "excavated temple and surviving roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tikal-temple-ii",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Temple II",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.2222,
+        -89.62409
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          60,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "plaster",
+            "masonry": {
+              "finish": "plaster",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -18.0,
+                    -20.5,
+                    18.0,
+                    20.5
+                  ],
+                  "bodies": [
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    5.7,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              32.3,
+              38,
+              7.5,
+              13
+            ]
+          },
+          "caption": "painted stepped pyramid, sanctuary and roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "overgrown",
+            "masonry": {
+              "finish": "overgrown",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -18.0,
+                    -20.5,
+                    18.0,
+                    20.5
+                  ],
+                  "bodies": [
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    5.7,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              32.3,
+              38,
+              7.5,
+              13
+            ]
+          },
+          "caption": "stone temple overgrown after the city’s decline",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "stone",
+            "masonry": {
+              "finish": "stone",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -18.0,
+                    -20.5,
+                    18.0,
+                    20.5
+                  ],
+                  "bodies": [
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ],
+                    [
+                      8.867,
+                      2.453,
+                      0.75,
+                      1.38
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    5.7,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              32.3,
+              38,
+              7.5,
+              13
+            ]
+          },
+          "caption": "excavated temple and surviving roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "tikal-temple-iii",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Temple III",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22199,
+        -89.62606
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          67,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 810,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "plaster",
+            "masonry": {
+              "finish": "plaster",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -21.5,
+                    -25.5,
+                    21.5,
+                    25.5
+                  ],
+                  "bodies": [
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.25,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              46.75,
+              55,
+              7.5,
+              16
+            ]
+          },
+          "caption": "painted stepped pyramid, sanctuary and roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "overgrown",
+            "masonry": {
+              "finish": "overgrown",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -21.5,
+                    -25.5,
+                    21.5,
+                    25.5
+                  ],
+                  "bodies": [
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.25,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              46.75,
+              55,
+              7.5,
+              16
+            ]
+          },
+          "caption": "stone temple overgrown after the city’s decline",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "stone",
+            "masonry": {
+              "finish": "stone",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -21.5,
+                    -25.5,
+                    21.5,
+                    25.5
+                  ],
+                  "bodies": [
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ],
+                    [
+                      4.278,
+                      1.067,
+                      0.75,
+                      0.6
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.25,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              46.75,
+              55,
+              7.5,
+              16
+            ]
+          },
+          "caption": "excavated temple and surviving roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "tikal-temple-iv",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Temple IV",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22367,
+        -89.62972
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          107,
+          104
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 741,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "plaster",
+            "masonry": {
+              "finish": "plaster",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -41.5,
+                    -44.5,
+                    41.5,
+                    44.5
+                  ],
+                  "bodies": [
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    9.75,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              55.25,
+              65,
+              7.5,
+              14
+            ]
+          },
+          "caption": "painted stepped pyramid, sanctuary and roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "overgrown",
+            "masonry": {
+              "finish": "overgrown",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -41.5,
+                    -44.5,
+                    41.5,
+                    44.5
+                  ],
+                  "bodies": [
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    9.75,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              55.25,
+              65,
+              7.5,
+              14
+            ]
+          },
+          "caption": "stone temple overgrown after the city’s decline",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "stone",
+            "masonry": {
+              "finish": "stone",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -41.5,
+                    -44.5,
+                    41.5,
+                    44.5
+                  ],
+                  "bodies": [
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ],
+                    [
+                      6.5,
+                      3.2,
+                      0.75,
+                      1.8
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    9.75,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              55.25,
+              65,
+              7.5,
+              14
+            ]
+          },
+          "caption": "excavated temple and surviving roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "tikal-temple-v",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Temple V",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.21982,
+        -89.6237
+      ],
+      "yaw_deg": 350,
+      "footprint": {
+        "rect": [
+          75,
+          74
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 700,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "plaster",
+            "masonry": {
+              "finish": "plaster",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -25.5,
+                    -29.5,
+                    25.5,
+                    29.5
+                  ],
+                  "bodies": [
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.55,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              48.45,
+              57,
+              7.5,
+              16
+            ]
+          },
+          "caption": "painted stepped pyramid, sanctuary and roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "overgrown",
+            "masonry": {
+              "finish": "overgrown",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -25.5,
+                    -29.5,
+                    25.5,
+                    29.5
+                  ],
+                  "bodies": [
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.55,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              48.45,
+              57,
+              7.5,
+              16
+            ]
+          },
+          "caption": "stone temple overgrown after the city’s decline",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1996,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal",
+            "phase": "stone",
+            "masonry": {
+              "finish": "stone",
+              "palette": "maya",
+              "pyramids": [
+                {
+                  "rect_m": [
+                    -25.5,
+                    -29.5,
+                    25.5,
+                    29.5
+                  ],
+                  "bodies": [
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ],
+                    [
+                      5.7,
+                      1.737,
+                      0.75,
+                      0.977
+                    ]
+                  ],
+                  "stairs": [
+                    {
+                      "face": "+x",
+                      "width_m": 7.5
+                    }
+                  ],
+                  "temple_m": [
+                    8.55,
+                    0.7
+                  ],
+                  "temple_survives": true
+                }
+              ]
+            },
+            "roof_m": [
+              48.45,
+              57,
+              7.5,
+              16
+            ]
+          },
+          "caption": "excavated temple and surviving roof comb",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "tikal-great-plaza",
+      "rank": 59,
+      "group": "tikal",
+      "name": "Great Plaza",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22202,
+        -89.62364
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          80,
+          65
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -350,
+          "state": "begun",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal-plaza",
+            "phase": "paved"
+          },
+          "caption": "early ceremonial plaza, date approximate",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic).",
+            "https://www.openstreetmap.org/way/157389696 (OpenStreetMap contributors, ODbL. Great Plaza centre and dimensions approximate; north-side stela and altar groups are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal-plaza",
+            "phase": "overgrown"
+          },
+          "caption": "plaza reclaimed by vegetation",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic).",
+            "https://www.openstreetmap.org/way/157389696 (OpenStreetMap contributors, ODbL. Great Plaza centre and dimensions approximate; north-side stela and altar groups are schematic)."
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "tikal-plaza",
+            "phase": "lawn"
+          },
+          "caption": "cleared plaza with standing stelae and altars",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic).",
+            "https://www.openstreetmap.org/way/157389696 (OpenStreetMap contributors, ODbL. Great Plaza centre and dimensions approximate; north-side stela and altar groups are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "tikal-north-acropolis",
+      "rank": 59,
+      "group": "tikal",
+      "name": "North Acropolis",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        17.22271,
+        -89.62355
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          75,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -350,
+          "state": "begun",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "plaster",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [
+                  -31,
+                  -43,
+                  31,
+                  43
+                ],
+                "bodies": [
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -30,
+                  -4,
+                  -16
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -7,
+                  -4,
+                  7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  16,
+                  -4,
+                  30
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  -21,
+                  20,
+                  -7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  8,
+                  20,
+                  22
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              }
+            ]
+          },
+          "caption": "early ceremonial platform, schematic",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 950,
+          "state": "ruined",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "overgrown",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [
+                  -31,
+                  -43,
+                  31,
+                  43
+                ],
+                "bodies": [
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -30,
+                  -4,
+                  -16
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -7,
+                  -4,
+                  7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  16,
+                  -4,
+                  30
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  -21,
+                  20,
+                  -7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  8,
+                  20,
+                  22
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              }
+            ]
+          },
+          "caption": "overgrown acropolis",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        },
+        {
+          "from": 1960,
+          "state": "restored",
+          "model": "talud_tablero",
+          "params": {
+            "finish": "stone",
+            "palette": "maya",
+            "pyramids": [
+              {
+                "rect_m": [
+                  -31,
+                  -43,
+                  31,
+                  43
+                ],
+                "bodies": [
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ],
+                  [
+                    3,
+                    2,
+                    0.5,
+                    1
+                  ]
+                ]
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -30,
+                  -4,
+                  -16
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  -7,
+                  -4,
+                  7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  -18,
+                  16,
+                  -4,
+                  30
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  -21,
+                  20,
+                  -7
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              },
+              {
+                "rect_m": [
+                  6,
+                  8,
+                  20,
+                  22
+                ],
+                "base_m": 9,
+                "bodies": [
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ],
+                  [
+                    2,
+                    1,
+                    0.5,
+                    0.4
+                  ]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 4
+                  }
+                ],
+                "temple_m": [
+                  3,
+                  1
+                ],
+                "temple_survives": true
+              }
+            ]
+          },
+          "caption": "excavated temples north of the Great Plaza",
+          "sources": [
+            "https://whc.unesco.org/en/list/64/ (Maya centre occupied from the sixth century BCE into the tenth century CE).",
+            "https://inguat.gob.gt/es/descargas-inguat-guatemala/41-mapas.html?download=1175%3Amapa-turistico-de-tikal-ingles-marzo-2026 (Guatemala tourism board park map, plans and temple heights).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate centres. Platform tapers, roof combs and excavation dates are schematic)."
+          ]
+        }
+      ],
+      "part_of": "tikal-temple-i"
+    },
+    {
+      "id": "cholula",
+      "rank": 60,
+      "group": "cholula",
+      "name": "Great Pyramid of Cholula",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        19.05812,
+        -98.30172
+      ],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [
+          410,
+          410
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 100,
+          "state": "begun",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "cholula",
+            "phase": "early"
+          },
+          "caption": "early painted adobe pyramid",
+          "sources": [
+            "https://www.inah.gob.mx/index.php/foto-del-dia/cruz-atrial-sobre-el-valle-de-cholula (summit shrine begun in 1594).",
+            "https://www.mna.gub.uy/innovaportal/file/115258/1/gestion-del-patrimonio-paisajes-culturales-y-participacion-ciudadana_cpcn-irn-uruguay1.pdf (construction from the first century, final 400 m square adobe mass, 62–65 m tall; earthquake and rebuilding of the shrine)."
+          ]
+        },
+        {
+          "from": 650,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "cholula",
+            "phase": "completed"
+          },
+          "caption": "great stepped ceremonial platform",
+          "sources": [
+            "https://www.inah.gob.mx/index.php/foto-del-dia/cruz-atrial-sobre-el-valle-de-cholula (summit shrine begun in 1594).",
+            "https://www.mna.gub.uy/innovaportal/file/115258/1/gestion-del-patrimonio-paisajes-culturales-y-participacion-ciudadana_cpcn-irn-uruguay1.pdf (construction from the first century, final 400 m square adobe mass, 62–65 m tall; earthquake and rebuilding of the shrine)."
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "cholula",
+            "phase": "overgrown"
+          },
+          "caption": "grass-covered mound after the main construction phases",
+          "sources": [
+            "https://www.inah.gob.mx/index.php/foto-del-dia/cruz-atrial-sobre-el-valle-de-cholula (summit shrine begun in 1594).",
+            "https://www.mna.gub.uy/innovaportal/file/115258/1/gestion-del-patrimonio-paisajes-culturales-y-participacion-ciudadana_cpcn-irn-uruguay1.pdf (construction from the first century, final 400 m square adobe mass, 62–65 m tall; earthquake and rebuilding of the shrine)."
+          ]
+        },
+        {
+          "from": 1594,
+          "state": "altered",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "cholula",
+            "phase": "chapel"
+          },
+          "caption": "first shrine on the summit",
+          "sources": [
+            "https://www.inah.gob.mx/index.php/foto-del-dia/cruz-atrial-sobre-el-valle-de-cholula (summit shrine begun in 1594).",
+            "https://www.mna.gub.uy/innovaportal/file/115258/1/gestion-del-patrimonio-paisajes-culturales-y-participacion-ciudadana_cpcn-irn-uruguay1.pdf (construction from the first century, final 400 m square adobe mass, 62–65 m tall; earthquake and rebuilding of the shrine)."
+          ]
+        },
+        {
+          "from": 1874,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "cholula",
+            "phase": "church"
+          },
+          "caption": "rebuilt twin-towered hilltop sanctuary",
+          "sources": [
+            "https://www.inah.gob.mx/index.php/foto-del-dia/cruz-atrial-sobre-el-valle-de-cholula (summit shrine begun in 1594).",
+            "https://www.mna.gub.uy/innovaportal/file/115258/1/gestion-del-patrimonio-paisajes-culturales-y-participacion-ciudadana_cpcn-irn-uruguay1.pdf (construction from the first century, final 400 m square adobe mass, 62–65 m tall; earthquake and rebuilding of the shrine)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djoser",
+      "rank": 61,
+      "group": "saqqara",
+      "name": "Step Pyramid of Djoser",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        29.87128,
+        31.21649
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          125,
+          113
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2667,
+          "state": "begun",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "djoser",
+            "phase": "mastaba"
+          },
+          "caption": "first mastaba, Third Dynasty chronology approximate",
+          "sources": [
+            "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser (Third Dynasty, six superimposed mastabas and surrounding complex).",
+            "https://classic.memphis.edu/egypt/resources/colortour/saqqara2.php (height and Heb-Sed court with dummy shrines).",
+            "https://whc.unesco.org/en/list/86/ (Memphis and its necropolis)."
+          ]
+        },
+        {
+          "from": -2648,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "djoser",
+            "phase": "limestone"
+          },
+          "caption": "six dressed limestone steps",
+          "sources": [
+            "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser (Third Dynasty, six superimposed mastabas and surrounding complex).",
+            "https://classic.memphis.edu/egypt/resources/colortour/saqqara2.php (height and Heb-Sed court with dummy shrines).",
+            "https://whc.unesco.org/en/list/86/ (Memphis and its necropolis)."
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "altered",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "djoser",
+            "phase": "weathered"
+          },
+          "caption": "weathered core masonry",
+          "sources": [
+            "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser (Third Dynasty, six superimposed mastabas and surrounding complex).",
+            "https://classic.memphis.edu/egypt/resources/colortour/saqqara2.php (height and Heb-Sed court with dummy shrines).",
+            "https://whc.unesco.org/en/list/86/ (Memphis and its necropolis)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "djoser-enclosure",
+      "rank": 61,
+      "group": "saqqara",
+      "name": "Djoser’s enclosure and Heb-Sed court",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        29.87073,
+        31.21675
+      ],
+      "yaw_deg": 6,
+      "footprint": {
+        "rect": [
+          548,
+          281
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2648,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "saqqara",
+            "phase": "built"
+          },
+          "caption": "panelled precinct wall and festival court",
+          "sources": [
+            "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser (Third Dynasty, six superimposed mastabas and surrounding complex).",
+            "https://classic.memphis.edu/egypt/resources/colortour/saqqara2.php (height and Heb-Sed court with dummy shrines).",
+            "https://whc.unesco.org/en/list/86/ (Memphis and its necropolis)."
+          ]
+        },
+        {
+          "from": -1000,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "saqqara",
+            "phase": "ruin"
+          },
+          "caption": "lower standing walls of the ceremonial enclosure",
+          "sources": [
+            "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser (Third Dynasty, six superimposed mastabas and surrounding complex).",
+            "https://classic.memphis.edu/egypt/resources/colortour/saqqara2.php (height and Heb-Sed court with dummy shrines).",
+            "https://whc.unesco.org/en/list/86/ (Memphis and its necropolis)."
+          ]
+        }
+      ],
+      "part_of": "djoser"
+    },
+    {
+      "id": "great-zimbabwe",
+      "rank": 62,
+      "group": "great-zimbabwe",
+      "name": "Great Zimbabwe",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -20.27298,
+        30.93435
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          92,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "zimbabwe",
+            "phase": "occupied",
+            "height_m": 10.7
+          },
+          "caption": "great drystone enclosure and conical tower, inhabited",
+          "sources": [
+            "https://whc.unesco.org/en/list/364/ (hill complex, dry granite circuit, conical tower, enclosed domestic quarters and occupation dates).",
+            "https://www.openstreetmap.org/way/335665013 (OpenStreetMap contributors, ODbL; actual outer wall footprint and its entrance in zimbabwe-outline.json; remaining masonry height, internal passage and dwellings schematic)."
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "zimbabwe",
+            "phase": "ruin",
+            "height_m": 9.8
+          },
+          "caption": "abandoned enclosure with its conical tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/364/ (hill complex, dry granite circuit, conical tower, enclosed domestic quarters and occupation dates).",
+            "https://www.openstreetmap.org/way/335665013 (OpenStreetMap contributors, ODbL; actual outer wall footprint and its entrance in zimbabwe-outline.json; remaining masonry height, internal passage and dwellings schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zimbabwe-hill",
+      "rank": 62,
+      "group": "great-zimbabwe",
+      "name": "Hill Complex",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -20.26745,
+        30.93228
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          100,
+          69
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "begun",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "hill-enclosure",
+            "phase": "occupied"
+          },
+          "caption": "hilltop settlement, date approximate",
+          "sources": [
+            "https://whc.unesco.org/en/list/364/ (hill complex, dry granite circuit, conical tower, enclosed domestic quarters and occupation dates).",
+            "https://www.openstreetmap.org/way/335665013 (OpenStreetMap contributors, ODbL; actual outer wall footprint and its entrance in zimbabwe-outline.json; remaining masonry height, internal passage and dwellings schematic)."
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "hill-enclosure",
+            "phase": "ruin"
+          },
+          "caption": "standing granite walls around the western enclosure",
+          "sources": [
+            "https://whc.unesco.org/en/list/364/ (hill complex, dry granite circuit, conical tower, enclosed domestic quarters and occupation dates).",
+            "https://www.openstreetmap.org/way/335665013 (OpenStreetMap contributors, ODbL; actual outer wall footprint and its entrance in zimbabwe-outline.json; remaining masonry height, internal passage and dwellings schematic)."
+          ]
+        }
+      ],
+      "part_of": "great-zimbabwe"
+    },
+    {
       "id": "meroe-north",
       "rank": 45,
       "group": "meroe",

@@ -18,6 +18,7 @@
 //! (`approach_end_m`), so its approaches run down to the streets.
 
 pub mod abbey;
+pub mod ancient_monuments;
 pub mod arches;
 pub mod baroque;
 pub mod bascules;
@@ -502,3 +503,6 @@ mod task28_tests;
 
 #[cfg(test)]
 mod castles_tests;
+
+#[cfg(test)]
+mod ancient_monuments_tests;

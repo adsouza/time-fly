@@ -21,3 +21,10 @@ stages whose year is a stand-in for an undated change. Every row cites its sourc
 - The Kremlin brick circuit and Cathedral Square predate St Basil’s Cathedral. The medieval gates have lower rooflines and St Basil’s later domes use several colours. The Kremlin wall sections follow the named tower centres, with schematic straight curtains between them. The major towers share approximate upper-storey forms.
 - The Temple of Heaven begins with the rectangular Ming hall. The circular hall has three roof colours before the Qing blue tiles, then bare terraces between the 1889 fire and reconstruction. The Circular Mound Altar and Imperial Vault occupy their own sites to the south.
 - At the Alhambra the Nasrid courts predate the square Renaissance palace and its round courtyard. Himeji’s early fort and Hideyoshi’s three-tier keep precede the present group. Early structures and interior details are schematic.
+
+### Ranks 59–63
+
+- The Tikal temples face their plazas at separate sites. Temple IV, west of the Great Plaza, is taller than the facing pair. The North Acropolis’s early platforms predate the major Late Classic temples. Painted and overgrown surfaces and the excavated state approximate the changing finishes.
+- Cholula’s enclosing adobe phases precede the overgrown hill and Spanish shrine. The 1594 chapel is smaller than the church rebuilt after the nineteenth-century earthquake. At Saqqara the progression from mastaba to six limestone steps predates the later exposed core.
+- Great Zimbabwe’s occupied enclosure has dwellings, a separate conical tower and a passage behind the granite circuit. The outer wall footprint follows OpenStreetMap. Wall heights, internal passage and hill enclosure are schematic.
+- The Atacama Giant is a terrain mark on Cerro Unita. The mapped outline and its internal openings survive triangulation. A separate nine-knob fit to Copernicus GLO-30 raises the low Cerro Unita ridge under the ground mark. The start at 1000 CE approximates a disputed pre-Hispanic date.

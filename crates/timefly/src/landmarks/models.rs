@@ -290,6 +290,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "palace_halls" => super::imperial::palace_halls(params, lod),
         "temple_field" => super::pagan::temple_field(params, lod),
         "fortified_halls" => super::castles::build(params, lod),
+        "stepped_earthwork" => super::ancient_monuments::build(params, lod),
         "nubian_cemetery" => super::nubian::cemetery(params, lod),
         "roman_milecastle" => super::milecastle::build(params, lod),
         "historic_precinct" => super::precincts::precinct(params, lod),

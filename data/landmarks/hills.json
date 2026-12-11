@@ -1021,6 +1021,25 @@
         [-50, 0, 274.7, 24]
       ],
       "sources": ["Environment Agency, LIDAR Composite Digital Terrain Model 1 m (elevation). Defra Open Data, https://www.arcgis.com/home/item.html?id=f9c4694d7d5140638536c4afe4119e6d. Contains Environment Agency information © Environment Agency copyright and/or database right 2025. All rights reserved. Licensed under the Open Government Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/.", "2 m sampling in British National Grid E375060–377060, N567200–568250, metres ODN. Defra composite index identifies survey P_10668 flown 8 January 2018. Fitted against the shipped ETOPO tile at 55.0036 N, 2.37576 W; the cropped DTM ranges from 223.74 to 302.73 m ODN."]
+    },
+    {
+      "id": "cerro-unita",
+      "name": "Cerro Unita",
+      "city": "Huara",
+      "anchor": [-19.94916, -69.63372],
+      "summit_m": 1263.0,
+      "knobs_m": [
+        [-5.0, -232.3, 1225.0, 214.1],
+        [677.7, 517.7, 1233.9, 184.6],
+        [61.7, -57.3, 1234.7, 272.2],
+        [483.9, 422.3, 1239.5, 215.1],
+        [36.6, -154.0, 1240.2, 129.8],
+        [214.7, 190.7, 1241.0, 127.0],
+        [322.8, 308.2, 1242.8, 228.4],
+        [402.6, 364.8, 1245.9, 107.9],
+        [137.4, 111.5, 1251.5, 279.7]
+      ],
+      "sources": ["Copernicus DEM GLO-30 (produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), tile S20 W070, read 2026-12-11: knobs fitted to its surface over ETOPO 2022 60″ by packaging/fit_hills.py; the hill's ground within 4 m RMS of the survey (ETOPO alone 32 m)", "https://patrimonio.bienes.cl/patrimonio/cerro-unita/ (isolated hill rising above the pampa; summit height from the local maximum of the cited Copernicus tile)."]
     }
   ]
 }
