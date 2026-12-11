@@ -316,8 +316,10 @@ fn shown(app: &mut App) -> Shown {
 
 /// How long [`settle`] keeps updating past its frames while placement tasks are still running:
 /// natively a tile's placement runs on the task pool, so on a slow, unoptimised build the
-/// frames can run out before the work does.
-const SETTLE_WALL: std::time::Duration = std::time::Duration::from_secs(90);
+/// frames can run out before the work does. The farmland world takes 60 to 90 s on CI's
+/// runner beside the other worlds (main's runs of 2026-12-11: passed after 60 s on 4e87b34,
+/// gave up at 90 s on dbafa4f), so the cap leaves it twice that.
+const SETTLE_WALL: std::time::Duration = std::time::Duration::from_secs(180);
 
 /// Updates until every needed settlement tile is drawn and the boats are built (at least
 /// `frames` frames, and at least [`SETTLE_WALL`] of wall time, before giving up), handing the
