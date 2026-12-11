@@ -356,3 +356,10 @@ Built with the Bevy game engine (https://bevyengine.org, MIT or Apache-2.0) and 
 Rust crates listed in Cargo.lock, each under its own licence.
 Bevy's built-in font, a Fira Mono subset (SIL Open Font License 1.1), is compiled in but
 replaced by the fonts above.
+
+Meroe northern cemetery base positions and sizes: (c) OpenStreetMap contributors,
+Open Database License 1.0 (https://www.openstreetmap.org/copyright).
+Monks Mound elevations: USGS 3D Elevation Program, public domain.
+Marpo Ri ridge elevations: Copernicus DEM GLO-30, WorldDEM-30 (c) DLR e.V.
+2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under
+COPERNICUS by the European Union and ESA. All rights reserved.

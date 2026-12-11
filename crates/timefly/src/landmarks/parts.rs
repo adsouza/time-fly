@@ -184,6 +184,48 @@ pub(super) fn lathe(b: &mut Builder, c: Vec2, profile: &[(f32, f32)], n: usize, 
     }
 }
 
+/// A solid rectangular course, tapering from one plan to another. Plans give
+/// full widths along and across the model axis. Collision follows the batter
+/// in horizontal slices, including on the sloping sides of earth terraces.
+pub(super) fn battered(
+    model: &mut super::models::Model,
+    colour: [u8; 3],
+    centre: Vec2,
+    bottom: (f32, Vec2),
+    top: (f32, Vec2),
+) {
+    let ring = |(y, size): (f32, Vec2)| {
+        [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
+            .map(|(x, z)| Vec3::new(centre.x + x * size.x * 0.5, y, centre.y + z * size.y * 0.5))
+    };
+    let (lo, hi) = (ring(bottom), ring(top));
+    let b = model.part(colour);
+    face(b, &hi, Vec3::Y);
+    face(b, &lo, Vec3::NEG_Y);
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        let out = (lo[i] + lo[j]) * 0.5 - Vec3::new(centre.x, bottom.0, centre.y);
+        face(b, &[lo[i], lo[j], hi[j], hi[i]], out);
+    }
+    let slices = ((bottom.1 - top.1).abs().max_element() * 0.5)
+        .ceil()
+        .clamp(1., 32.) as usize;
+    let dy = (top.0 - bottom.0) / slices as f32;
+    for i in 0..slices {
+        let t = (i as f32 + 0.5) / slices as f32;
+        let size = bottom.1.lerp(top.1, t);
+        model.collide(
+            Vec3::new(centre.x, bottom.0 + (i as f32 + 0.5) * dy, centre.y),
+            Vec3::new(size.x, dy, size.y),
+        );
+    }
+}
+
+pub(super) fn solid(model: &mut super::models::Model, colour: [u8; 3], centre: Vec3, size: Vec3) {
+    model.part(colour).cuboid(centre, size, Quat::IDENTITY);
+    model.collide(centre, size);
+}
+
 #[cfg(test)]
 #[path = "parts_tests.rs"]
 mod tests;
