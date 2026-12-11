@@ -169,3 +169,7 @@ share placements through the periods in which their evidence overlaps. Recorded 
 fabric and skyline plans retain their footprints. Procedural villages use the existing
 clearance around documented sites. The shipped OpenHistoricalMap layers describe
 railways and aviation facilities and contain no settlement catalogue to reconcile.
+
+## Fustat and Cairo
+
+The early population estimates in the Cairo series include the aliases Fostat and Fustat. The first Islamic capital grew around the Mosque of Amr after 641. The model places the figures through 969 at Fustat. Later estimates cover an agglomeration centred on Fatimid Cairo, founded farther north in 969. They provide no split between the two centres. A three-hectare estimated residential quarter retains Fustat during their coexistence. The 1168 fire ends that modeled phase. Excavations document later redevelopment as well. [Egyptian Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo) · [Historic Cairo](https://whc.unesco.org/en/list/89/) · [Sheehan on abandonment and redevelopment](https://doi.org/10.5743/cairo/9789774162992.003.0006)
