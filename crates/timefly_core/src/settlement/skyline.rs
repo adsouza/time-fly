@@ -8,7 +8,11 @@
 //! it and the South of Market grid, each kept to its own side by its clip.
 //!
 //! - **The frame:** the tangent plane at the plan's origin (as a region's frame), turned
-//!   `yaw_deg` east of north: `v` runs along the avenues, `u` across them.
+//!   `yaw_deg` east of north: `v` runs along the avenues, `u` across them. A plan surveyed a
+//!   little off square gives `skew_deg`, the cross streets' further turn (Barcelona's Eixample:
+//!   its cross streets meet the avenues at 90.25°).
+//! - **Lines:** the avenues at the plan's `avenues_u_m`, the streets at its `streets_v_m` or at a
+//!   set pitch from the origin's; each line its own width where the plan lists them.
 //! - **Blocks:** between the plan's avenue lines (past either end, more at a set pitch) and its
 //!   numbered streets (a set pitch from the origin's street, wide streets wider). A block is cut
 //!   across into lots, narrower where the bake says towers stand.
@@ -17,6 +21,11 @@
 //!   lot draws its height between the median and the 90th percentile, now and then up to the
 //!   highest. A lot in a cell buildings barely cover (the water, piers, parks, highways) stays
 //!   empty, and so does one in the plan's open ground (Central Park).
+//! - **Perimeter blocks** (a plan's `perimeter`, Barcelona's Eixample): each block an octagon,
+//!   its corners chamfered, ringed with houses along every side round a courtyard, workshops
+//!   built over the courtyard where the bake finds it covered; the old roads crossing the grid
+//!   at a slant (`cuts`: the Diagonal, Passeig de Gràcia) cut blocks into pieces, each ringed in
+//!   turn ([`super::perimeter`]).
 //! - **Buildings:** a lot as tall as [`TOWER_M`] or more is a glass tower ([`FORM_STEPPED`] in
 //!   the kit's concrete and glass) set back from the lot's sides; a lower one fills its lot round
 //!   a yard ([`FORM_COURTYARD_HOUSE`]: the "flats"), brick up to [`BRICK_M`], steel and glass above.
@@ -33,9 +42,10 @@
 use std::sync::OnceLock;
 
 use super::layout::{
-    Building, FORM_COURTYARD_HOUSE, FORM_STEPPED, Layout, MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT,
-    OrientedRect,
+    Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout, MATERIAL_BAKED_BRICK,
+    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
 };
+use super::perimeter;
 use super::sites::seed_unit_at;
 use super::{Kits, Setting, Site, SiteOrigin, Style, Tier};
 use crate::deep_time::YearsBp;
@@ -71,6 +81,12 @@ const PEAK_CHANCE: f64 = 0.1;
 /// Lattice sites keep this far (m) off a plan's built cells and open ground.
 pub const CLAIM_M: f64 = 200.0;
 
+/// How far (m) a perimeter plan's building reaches from the centre of the built cell it
+/// stands for: a lot's half-diagonal, or a courtyard's (the Eixample's 113 m blocks less two
+/// 26 m rings leave a 61 m yard, 43 m from its centre to a corner), with the cell's own
+/// half-diagonal added by [`Skyline::claims_cell`].
+pub const PERIMETER_REACH_M: f64 = 50.0;
+
 const SEED: u32 = 0x5C71_14E5;
 const STREAM_WIDTH: u32 = 1;
 const STREAM_HEIGHT: u32 = 2;
@@ -79,6 +95,10 @@ const STREAM_TOWER: u32 = 4;
 const STREAM_PEAK_HEIGHT: u32 = 5;
 const STREAM_TOWER_DEPTH: u32 = 6;
 const STREAM_TOWER_SIDE: u32 = 7;
+const STREAM_LOT: u32 = 8;
+const STREAM_YARD: u32 = 9;
+/// A piece of a perimeter block smaller than this (m²) is left as street or square.
+const MIN_PIECE_M2: f64 = 300.0;
 
 /// One of a plan's districts, the site that draws its blocks.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -112,8 +132,18 @@ pub struct Skyline {
     pub era: bool,
     origin: FrameBasis,
     yaw: (f64, f64),
+    /// The sine and cosine of the cross streets' turn, `yaw_deg + skew_deg`.
+    cross: (f64, f64),
     avenues_u_m: Vec<f64>,
     avenue_width_m: f64,
+    /// Each avenue's own width (m), where the plan lists them.
+    avenue_widths_m: Vec<f64>,
+    /// The streets' centre lines (m along) and widths, where the plan lists them (else at
+    /// `street_pitch_m` from the origin's street).
+    streets_v_m: Vec<f64>,
+    street_widths_m: Vec<f64>,
+    perimeter: Option<Perimeter>,
+    cuts: Vec<Cut>,
     avenue_pitch_out_m: f64,
     street_pitch_m: f64,
     street_width_m: f64,
@@ -142,6 +172,34 @@ pub struct Skyline {
     salt: u32,
 }
 
+/// How a plan's perimeter blocks stand (`perimeter` in `skylines.json`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Perimeter {
+    /// How far (m) each corner is cut back along both sides.
+    pub chamfer_m: f64,
+    /// The houses' depth (m) behind the street.
+    pub depth_m: f64,
+    /// The range of a house's frontage (m).
+    pub lot_m: [f64; 2],
+    /// A courtyard whose cell the bake finds at least this share covered is built over.
+    pub yard_cover: f32,
+    /// The courtyard workshops' height range (m).
+    pub yard_height_m: [f32; 2],
+    /// Whether the houses are rendered (stucco and stone, [`MATERIAL_MUD_BRICK`] in the kit),
+    /// not brick.
+    pub rendered: bool,
+}
+
+/// An old road across a plan's grid, cutting its blocks (`cuts` in `skylines.json`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cut {
+    pub name: String,
+    /// Half its width (m) between the house fronts.
+    pub half_m: f64,
+    /// Its centre line, `(u, v)` (m).
+    pub line: Vec<[f64; 2]>,
+}
+
 /// A block between two avenues and two streets: its `[u range, v range]` (m) and its seed.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Block {
@@ -159,8 +217,9 @@ impl Skyline {
     /// The plan's point `(u, v)` (m) as a direction.
     pub fn dir(&self, u: f64, v: f64) -> RenderDir {
         let (s, c) = self.yaw;
-        let east = u * c + v * s;
-        let north = -u * s + v * c;
+        let (sk, ck) = self.cross;
+        let east = u * ck + v * s;
+        let north = -u * sk + v * c;
         self.origin.local_to_dir(east, -north)
     }
 
@@ -168,8 +227,10 @@ impl Skyline {
     pub fn uv(&self, d: RenderDir) -> Option<[f64; 2]> {
         let (east, south) = self.origin.dir_to_local(d)?;
         let (s, c) = self.yaw;
+        let (sk, ck) = self.cross;
         let north = -south;
-        Some([east * c - north * s, east * s + north * c])
+        let det = ck * c + s * sk;
+        Some([(c * east - s * north) / det, (sk * east + ck * north) / det])
     }
 
     /// The baked cell holding `(u, v)`, where the bake has one.
@@ -229,6 +290,38 @@ impl Skyline {
         })
     }
 
+    /// Whether a city's fabric cell `cell_m` across, centred at `(u, v)`, could reach one of
+    /// the plan's buildings. A perimeter plan's buildings stand within [`PERIMETER_REACH_M`] of
+    /// a built cell's centre, and the cell's houses within its half-diagonal of its centre, so
+    /// it claims a cell only where the two reaches meet: the city's houses run on up to the
+    /// plan's edge, not [`CLAIM_M`] short of it (a grey band round the Eixample of 1929,
+    /// renders 2026-12-11). Other plans, whose lots can be whole blocks, claim as
+    /// [`Self::claims`].
+    pub fn claims_cell(&self, u: f64, v: f64, cell_m: f64) -> bool {
+        if self.perimeter.is_none() {
+            return self.claims(u, v);
+        }
+        let half_diagonal = std::f64::consts::FRAC_1_SQRT_2;
+        let reach = (cell_m + self.cell_m) * half_diagonal + PERIMETER_REACH_M;
+        if self.in_open(u, v, reach) {
+            return true;
+        }
+        let [gu, gv] = self.grid_origin_m;
+        let (i0, j0) = (
+            ((u - gu) / self.cell_m).floor(),
+            ((v - gv) / self.cell_m).floor(),
+        );
+        let k = (reach / self.cell_m).ceil() as i32 + 1;
+        (-k..=k).any(|dj| {
+            (-k..=k).any(|di| {
+                let cu = gu + (i0 + f64::from(di) + 0.5) * self.cell_m;
+                let cv = gv + (j0 + f64::from(dj) + 0.5) * self.cell_m;
+                (cu - u).hypot(cv - v) <= reach
+                    && self.cell(cu, cv).is_some_and(|c| c.cover >= MIN_COVER)
+            })
+        })
+    }
+
     /// Avenue `k`'s centre line (m across): the plan's lines, and past either end more at
     /// `avenue_pitch_out_m`.
     fn avenue(&self, k: i64) -> f64 {
@@ -242,18 +335,57 @@ impl Skyline {
         }
     }
 
-    /// Street `n`'s centre line (m along) and width (m).
+    /// Avenue `k`'s width (m).
+    fn avenue_width(&self, k: i64) -> f64 {
+        usize::try_from(k)
+            .ok()
+            .and_then(|k| self.avenue_widths_m.get(k))
+            .copied()
+            .unwrap_or(self.avenue_width_m)
+    }
+
+    /// Street `n`'s centre line (m along) and width (m): the plan's listed lines (past either
+    /// end, more at `street_pitch_m`), or every `street_pitch_m` from the origin's street.
     fn street(&self, n: i64) -> (f64, f64) {
-        let v = (n - i64::from(self.street_at_origin)) as f64 * self.street_pitch_m;
         let wide = i32::try_from(n).is_ok_and(|n| self.wide_streets.contains(&n));
-        (
-            v,
-            if wide {
-                self.wide_street_width_m
-            } else {
-                self.street_width_m
-            },
-        )
+        let mut width = if wide {
+            self.wide_street_width_m
+        } else {
+            self.street_width_m
+        };
+        let len = self.streets_v_m.len() as i64;
+        if len == 0 {
+            let v = (n - i64::from(self.street_at_origin)) as f64 * self.street_pitch_m;
+            return (v, width);
+        }
+        let v = if n < 0 {
+            self.streets_v_m[0] + n as f64 * self.street_pitch_m
+        } else if n >= len {
+            self.streets_v_m[len as usize - 1] + (n - len + 1) as f64 * self.street_pitch_m
+        } else {
+            if let Some(&w) = self.street_widths_m.get(n as usize) {
+                width = w;
+            }
+            self.streets_v_m[n as usize]
+        };
+        (v, width)
+    }
+
+    /// The street whose centre line lies at or just south of `v` (m along).
+    fn street_at(&self, v: f64) -> i64 {
+        let lines = &self.streets_v_m;
+        let pitch = self.street_pitch_m;
+        if lines.is_empty() {
+            return i64::from(self.street_at_origin) + (v / pitch).floor() as i64;
+        }
+        let last = lines.len() - 1;
+        if v < lines[0] {
+            ((v - lines[0]) / pitch).floor() as i64
+        } else if v >= lines[last] {
+            last as i64 + ((v - lines[last]) / pitch).floor() as i64
+        } else {
+            lines.partition_point(|&l| l <= v) as i64 - 1
+        }
     }
 
     /// District `ij`'s `[u range, v range]` (m).
@@ -280,13 +412,15 @@ impl Skyline {
         while self.avenue(k + 1) < ua - pitch {
             k += 1;
         }
-        let n0 = i64::from(self.street_at_origin) + (va / self.street_pitch_m).floor() as i64 - 1;
-        let n1 = i64::from(self.street_at_origin) + (vb / self.street_pitch_m).ceil() as i64 + 1;
+        let n0 = self.street_at(va) - 1;
+        let n1 = self.street_at(vb) + 2;
         let mut out = Vec::new();
         while self.avenue(k) < ub {
             let (a, b) = (self.avenue(k), self.avenue(k + 1));
-            let half = self.avenue_width_m / 2.0;
-            let u = [a + half, b - half];
+            let u = [
+                a + self.avenue_width(k) / 2.0,
+                b - self.avenue_width(k + 1) / 2.0,
+            ];
             for n in n0..n1 {
                 let ((s0, w0), (s1, w1)) = (self.street(n), self.street(n + 1));
                 let v = [s0 + w0 / 2.0, s1 - w1 / 2.0];
@@ -307,6 +441,9 @@ impl Skyline {
     /// Block `b`'s buildings, in the plan's frame: footprints as `(centre (u, v), half (u, v))`
     /// with their heights, forms and materials.
     pub fn block_buildings(&self, b: &Block) -> Vec<PlanBuilding> {
+        if let Some(p) = &self.perimeter {
+            return self.perimeter_buildings(b, p);
+        }
         let unit = |stream: u32, k: u64| seed_unit_at(b.seed, stream, k);
         let range = |[lo, hi]: [f64; 2], x: f64| lo + (hi - lo) * x;
         let vc = (b.v[0] + b.v[1]) / 2.0;
@@ -358,26 +495,115 @@ impl Skyline {
                 PlanBuilding {
                     centre: [uc, v],
                     half: [w / 2.0 - gap, d / 2.0 - gap],
+                    yaw: 0.0,
                     height_m: h,
                     tower: true,
+                    yard: false,
                 }
             } else {
                 PlanBuilding {
                     centre: [uc, vc],
                     half: [width / 2.0 - gap, depth / 2.0 - gap],
+                    yaw: 0.0,
                     height_m: h,
                     tower: false,
+                    yard: false,
                 }
             };
-            let [cu, cv] = building.centre;
-            let [hu, hv] = building.half;
-            if [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
-                .iter()
-                .any(|(su, sv)| !self.in_clip(cu + su * hu, cv + sv * hv))
-            {
+            if building.corners().iter().any(|&[u, v]| !self.in_clip(u, v)) {
                 continue;
             }
             out.push(building);
+        }
+        out
+    }
+
+    /// A perimeter lot's height (m) in `cell`, drawn by `unit`: between the cell's median and
+    /// 90th percentile, now and then up to its highest only where the cell stands tall (a
+    /// steeple or a dome in a cell of six-storey houses raises no tower beside it).
+    fn lot_height(cell: Cell, unit: impl Fn(u32) -> f64) -> f32 {
+        let t = unit(STREAM_HEIGHT);
+        let mut h = cell.h50 + (cell.h90 - cell.h50).max(0.0) * (t * t) as f32;
+        if cell.h90 >= TALL_CELL_M && unit(STREAM_PEAK) < PEAK_CHANCE {
+            h = cell.h90 + (cell.hmax - cell.h90).max(0.0) * unit(STREAM_PEAK_HEIGHT) as f32;
+        }
+        h.max(MIN_HEIGHT_M)
+    }
+
+    /// Block `b`'s houses as a perimeter block ([`super::perimeter`]): the octagon cut by the
+    /// plan's old roads, each piece ringed with houses, the whole block's courtyard built over
+    /// where its cell is covered.
+    fn perimeter_buildings(&self, b: &Block, p: &Perimeter) -> Vec<PlanBuilding> {
+        let unit = |stream: u32, k: u64| seed_unit_at(b.seed, stream, k);
+        let block = perimeter::octagon(b.u, b.v, p.chamfer_m);
+        let mut pieces = vec![block.clone()];
+        for cut in &self.cuts {
+            for leg in cut.line.windows(2) {
+                pieces = pieces
+                    .iter()
+                    .flat_map(|q| perimeter::split(q, leg[0], leg[1], cut.half_m))
+                    .collect();
+            }
+        }
+        let whole = pieces.len() == 1 && pieces[0] == block;
+        let mut out = Vec::new();
+        let keep = |pb: PlanBuilding, out: &mut Vec<PlanBuilding>| {
+            if !pb.corners().iter().any(|&[u, v]| !self.in_clip(u, v)) {
+                out.push(pb);
+            }
+        };
+        for (i, piece) in pieces.iter().enumerate() {
+            if perimeter::area(piece) < MIN_PIECE_M2 {
+                continue;
+            }
+            let base = (i as u64 + 1) << 16;
+            let lots = perimeter::ring(piece, p.depth_m, p.lot_m, PARTY_GAP_M, |k| {
+                unit(STREAM_LOT, base + k)
+            });
+            for (k, lot) in lots.iter().enumerate() {
+                let [u, v] = lot.centre;
+                if self.in_open(u, v, 0.0) {
+                    continue;
+                }
+                let Some(cell) = self.cell(u, v).filter(|c| c.cover >= MIN_COVER) else {
+                    continue;
+                };
+                let k = base + k as u64 + 1;
+                let h = Self::lot_height(cell, |s| unit(s, k));
+                keep(
+                    PlanBuilding {
+                        centre: lot.centre,
+                        half: lot.half,
+                        yaw: lot.yaw,
+                        height_m: h,
+                        tower: h >= TOWER_M,
+                        yard: false,
+                    },
+                    &mut out,
+                );
+            }
+        }
+        let centre = [(b.u[0] + b.u[1]) / 2.0, (b.v[0] + b.v[1]) / 2.0];
+        let built_over = self
+            .cell(centre[0], centre[1])
+            .is_some_and(|c| c.cover >= p.yard_cover);
+        if whole
+            && built_over
+            && !self.in_open(centre[0], centre[1], 0.0)
+            && let Some([yu, yv]) = perimeter::courtyard(&block, p.depth_m + PARTY_GAP_M)
+        {
+            let [lo, hi] = p.yard_height_m;
+            keep(
+                PlanBuilding {
+                    centre: [(yu[0] + yu[1]) / 2.0, (yv[0] + yv[1]) / 2.0],
+                    half: [(yu[1] - yu[0]) / 2.0, (yv[1] - yv[0]) / 2.0],
+                    yaw: 0.0,
+                    height_m: lo + (hi - lo) * unit(STREAM_YARD, 0) as f32,
+                    tower: false,
+                    yard: true,
+                },
+                &mut out,
+            );
         }
         out
     }
@@ -402,9 +628,11 @@ impl Skyline {
         let mut hi = [f64::NEG_INFINITY; 2];
         for block in self.blocks(ij) {
             for b in self.block_buildings(&block) {
-                for k in 0..2 {
-                    lo[k] = lo[k].min(b.centre[k] - b.half[k]);
-                    hi[k] = hi[k].max(b.centre[k] + b.half[k]);
+                for c in b.corners() {
+                    for k in 0..2 {
+                        lo[k] = lo[k].min(c[k]);
+                        hi[k] = hi[k].max(c[k]);
+                    }
                 }
             }
         }
@@ -424,12 +652,23 @@ impl Skyline {
 /// A building of a block in the plan's frame.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct PlanBuilding {
-    /// Its footprint's centre `(u, v)` and half sizes along `u` and `v` (m).
+    /// Its footprint's centre `(u, v)` and half sizes along `u` and `v` (m), turned `yaw`
+    /// (radians, counter-clockwise from `u`: a perimeter block's chamfers and cut sides).
     pub centre: [f64; 2],
     pub half: [f64; 2],
+    pub yaw: f64,
     pub height_m: f32,
     /// A tower (else a block of flats round a yard).
     pub tower: bool,
+    /// The workshops over a perimeter block's courtyard.
+    pub yard: bool,
+}
+
+impl PlanBuilding {
+    /// Its footprint's corners `(u, v)` (m).
+    pub fn corners(&self) -> [[f64; 2]; 4] {
+        perimeter::corners(self.centre, self.half, self.yaw)
+    }
 }
 
 /// Why a skyline table was refused.
@@ -523,6 +762,73 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         return Err(bad("cells of the wrong size"));
     }
     let yaw = num(&plan["yaw_deg"], "yaw")?.to_radians();
+    let skew = match plan.get("skew_deg") {
+        None => 0.0,
+        Some(k) => num(k, "skew")?.to_radians(),
+    };
+    let list = |key: &str| -> Result<Vec<f64>, SkylineError> {
+        plan.get(key)
+            .map(|a| {
+                a.as_array()
+                    .ok_or_else(|| bad(key))?
+                    .iter()
+                    .map(|x| num(x, key))
+                    .collect::<Result<Vec<_>, _>>()
+            })
+            .transpose()
+            .map(Option::unwrap_or_default)
+    };
+    let streets_v_m = list("streets_v_m")?;
+    if streets_v_m.windows(2).any(|w| w[0] >= w[1]) {
+        return Err(bad("streets not in order south to north"));
+    }
+    let streets_listed = !streets_v_m.is_empty();
+    let street_widths_m = list("street_widths_m")?;
+    if !street_widths_m.is_empty() && street_widths_m.len() != streets_v_m.len() {
+        return Err(bad("a width for every street"));
+    }
+    let avenue_widths_m = list("avenue_widths_m")?;
+    let perimeter = plan
+        .get("perimeter")
+        .map(|p| -> Result<Perimeter, SkylineError> {
+            let pair32 = |key: &str| -> Result<[f32; 2], SkylineError> {
+                let [a, b] = pair(&p[key], key)?;
+                Ok([a as f32, b as f32])
+            };
+            Ok(Perimeter {
+                chamfer_m: num(&p["chamfer_m"], "chamfer")?,
+                depth_m: num(&p["depth_m"], "depth")?,
+                lot_m: pair(&p["lot_m"], "lot")?,
+                yard_cover: num(&p["yard_cover"], "yard cover")? as f32,
+                yard_height_m: pair32("yard_height_m")?,
+                rendered: p["walls"].as_str() == Some("rendered"),
+            })
+        })
+        .transpose()?;
+    let cuts = plan["cuts"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .map(|c| -> Result<Cut, SkylineError> {
+                    let line = c["line_m"]
+                        .as_array()
+                        .ok_or_else(|| bad("cut line"))?
+                        .iter()
+                        .map(|q| pair(q, "cut point"))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    if line.len() < 2 {
+                        return Err(bad("a cut needs two points or more"));
+                    }
+                    Ok(Cut {
+                        name: c["name"].as_str().unwrap_or("?").to_string(),
+                        half_m: num(&c["width_m"], "cut width")? / 2.0,
+                        line,
+                    })
+                })
+                .collect::<Result<Vec<_>, _>>()
+        })
+        .transpose()?
+        .unwrap_or_default();
     let avenues_u_m: Vec<f64> = plan["avenues_u_m"]
         .as_array()
         .ok_or_else(|| bad("avenues"))?
@@ -531,6 +837,9 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         .collect::<Result<_, _>>()?;
     if avenues_u_m.is_empty() || avenues_u_m.windows(2).any(|w| w[0] >= w[1]) {
         return Err(bad("avenues not in order west to east"));
+    }
+    if !avenue_widths_m.is_empty() && avenue_widths_m.len() != avenues_u_m.len() {
+        return Err(bad("a width for every avenue"));
     }
     let open = plan["open"]
         .as_array()
@@ -567,13 +876,23 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         }
         .basis(),
         yaw: yaw.sin_cos(),
+        cross: (yaw + skew).sin_cos(),
         avenues_u_m,
         avenue_width_m: num(&plan["avenue_width_m"], "avenue width")?,
+        avenue_widths_m,
+        streets_v_m,
+        street_widths_m,
+        perimeter,
+        cuts,
         avenue_pitch_out_m: num(&plan["avenue_pitch_out_m"], "avenue pitch")?,
         street_pitch_m: num(&plan["street_pitch_m"], "street pitch")?,
         street_width_m: num(&plan["street_width_m"], "street width")?,
         wide_street_width_m: num(&plan["wide_street_width_m"], "wide street width")?,
-        street_at_origin: num(&plan["street_at_origin"], "origin street")? as i32,
+        street_at_origin: match plan.get("street_at_origin") {
+            None if streets_listed => 0,
+            None => return Err(bad("origin street")),
+            Some(n) => num(n, "origin street")? as i32,
+        },
         wide_streets: plan["wide_streets"]
             .as_array()
             .map(|a| {
@@ -667,6 +986,15 @@ pub fn shipped() -> &'static [Skyline] {
             "san-francisco-soma" => {
                 include_str!("../../../../data/culture/skylines/san-francisco-soma.json")
             }
+            "barcelona-eixample" => {
+                include_str!("../../../../data/culture/skylines/barcelona-eixample.json")
+            }
+            "barcelona-eixample-1929" => {
+                include_str!("../../../../data/culture/skylines/barcelona-eixample-1929.json")
+            }
+            "barcelona-eixample-1991" => {
+                include_str!("../../../../data/culture/skylines/barcelona-eixample-1991.json")
+            }
             other => panic!("no baked heights for skyline {other}"),
         };
         plans["skylines"]
@@ -693,6 +1021,15 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims(u, v)))
+}
+
+/// Whether a city's fabric cell `cell_m` across centred at `d` would reach a plan's buildings
+/// standing at `age` ([`Skyline::claims_cell`]): the city's footprint leaves its houses out of
+/// such a cell ([`super::footprint`]), the plan's own buildings stand there.
+pub fn claims_fabric(d: RenderDir, age: YearsBp, cell_m: f64) -> bool {
+    shipped()
+        .iter()
+        .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims_cell(u, v, cell_m)))
 }
 
 /// Open ground farther than this (m) from a region's centre is none of its business.
@@ -806,6 +1143,7 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
     };
     let local = RegionFrame { center: centre }.basis();
     let to_local = |u: f64, v: f64| local.dir_to_local(s.dir(u, v));
+    let rendered = s.perimeter.as_ref().is_some_and(|p| p.rendered);
     let mut out = Layout::default();
     for block in s.blocks(d.ij) {
         for b in s.block_buildings(&block) {
@@ -817,16 +1155,22 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
                 footprint: OrientedRect {
                     centre: [c.0, c.1],
                     half: b.half,
-                    yaw: (-(e.1 - c.1)).atan2(e.0 - c.0),
+                    yaw: (-(e.1 - c.1)).atan2(e.0 - c.0) + b.yaw,
                 },
                 height_m: b.height_m,
-                form: if b.tower {
+                form: if b.yard {
+                    FORM_SHELTER
+                } else if b.tower {
                     FORM_STEPPED
                 } else {
                     FORM_COURTYARD_HOUSE
                 },
-                material: if b.tower || b.height_m > BRICK_M {
+                material: if b.yard {
+                    MATERIAL_REED
+                } else if b.tower || b.height_m > BRICK_M {
                     MATERIAL_MONUMENT
+                } else if rendered {
+                    MATERIAL_MUD_BRICK
                 } else {
                     MATERIAL_BAKED_BRICK
                 },
@@ -1230,6 +1574,250 @@ mod tests {
                 .iter()
                 .all(|b| (b.centre[0] - u).hypot(b.centre[1] - v) > 40.0)
         );
+    }
+
+    fn eixample() -> &'static Skyline {
+        plan("barcelona-eixample")
+    }
+
+    /// Every building of a plan with its block.
+    fn with_blocks(s: &Skyline) -> Vec<(Block, PlanBuilding)> {
+        s.districts()
+            .iter()
+            .flat_map(|&ij| s.blocks(ij))
+            .flat_map(|b| s.block_buildings(&b).into_iter().map(move |pb| (b, pb)))
+            .collect()
+    }
+
+    /// How many of a plan's buildings stand within `r` metres of a place.
+    fn count_in(s: &Skyline, lat: f64, lon: f64, r: f64) -> usize {
+        let [u, v] = s.uv(at(lat, lon)).unwrap();
+        buildings(s)
+            .iter()
+            .filter(|b| (b.centre[0] - u).hypot(b.centre[1] - v) < r)
+            .count()
+    }
+
+    #[test]
+    fn the_eixample_grid_lies_on_barcelonas_streets() {
+        let s = eixample();
+        // Crossings of OpenStreetMap's centre lines: Balmes and Mallorca in the Eixample's
+        // west, Passeig de Sant Joan and Provença 1.2 km east, Sardenya and Mallorca by the
+        // Sagrada Família 0.5 km further.
+        for (name, lat, lon, u, v) in [
+            ("Balmes x Mallorca", 41.3916003, 2.1595883, -305.5, -319.5),
+            (
+                "Passeig de Sant Joan x Provença",
+                41.4000911,
+                2.1686663,
+                -438.0,
+                880.0,
+            ),
+            ("Sardenya x Mallorca", 41.4026495, 2.174301, -305.5, 1415.0),
+        ] {
+            let [pu, pv] = s.uv(at(lat, lon)).unwrap();
+            assert!(
+                (pu - u).abs() < 8.0 && (pv - v).abs() < 8.0,
+                "{name}: ({pu:.1}, {pv:.1}) against ({u}, {v})"
+            );
+        }
+        // The frame round-trips, skew and all.
+        let [u, v] = s.uv(s.dir(1234.0, -567.0)).unwrap();
+        assert!(
+            (u - 1234.0).abs() < 1e-6 && (v + 567.0).abs() < 1e-6,
+            "{u} {v}"
+        );
+        // The Sagrada Família's block: Mallorca, Provença, Sardenya and Marina.
+        let [u, v] = s.uv(at(41.403589, 2.174349)).unwrap();
+        assert!(
+            u > -438.0 && u < -305.5 && v > 1415.0 && v < 1557.0,
+            "{u} {v}"
+        );
+    }
+
+    #[test]
+    fn the_eixample_is_built_within_the_settlement_budgets() {
+        let b = buildings(eixample());
+        let yards = b.iter().filter(|b| b.yard).count();
+        let towers = b.iter().filter(|b| b.tower).count();
+        assert!((8_000..20_000).contains(&b.len()), "{}", b.len());
+        // Most courtyards are built over; a few towers stand by the sea and at Glòries.
+        assert!(
+            yards > 300 && yards < b.len() / 10,
+            "{yards} of {}",
+            b.len()
+        );
+        assert!(towers < b.len() / 50, "{towers} of {}", b.len());
+        let mut h: Vec<f32> = b.iter().filter(|b| !b.yard).map(|b| b.height_m).collect();
+        h.sort_by(f32::total_cmp);
+        let median = h[h.len() / 2];
+        assert!((16.0..=28.0).contains(&median), "{median}");
+        for b in &b {
+            assert!(b.half[0] >= 2.0 && b.half[1] >= 2.0, "{b:?}");
+        }
+    }
+
+    #[test]
+    fn eixample_blocks_keep_their_chamfers_and_courtyards() {
+        let s = eixample();
+        let p = s.perimeter.as_ref().unwrap();
+        let mut turned = 0;
+        for (block, b) in with_blocks(s) {
+            for [cu, cv] in b.corners() {
+                for (bu, bv) in [
+                    (block.u[0], block.v[0]),
+                    (block.u[1], block.v[0]),
+                    (block.u[0], block.v[1]),
+                    (block.u[1], block.v[1]),
+                ] {
+                    // Outside the corner the chamfer cuts away.
+                    assert!(
+                        (cu - bu).abs() + (cv - bv).abs() >= p.chamfer_m - 0.1,
+                        "{b:?} in the chamfer of {block:?}"
+                    );
+                }
+            }
+            let a = b.yaw.rem_euclid(std::f64::consts::FRAC_PI_2);
+            if (a - std::f64::consts::FRAC_PI_4).abs() < 1e-6 {
+                turned += 1;
+            }
+            let on_grid = b.yaw.rem_euclid(std::f64::consts::FRAC_PI_4) < 1e-6
+                || b.yaw.rem_euclid(std::f64::consts::FRAC_PI_4)
+                    > std::f64::consts::FRAC_PI_4 - 1e-6;
+            if b.yard {
+                assert!(b.height_m <= 7.0);
+            } else if on_grid {
+                // The ring stands along the streets, the courtyard open behind it.
+                let to_street = [
+                    b.centre[0] - block.u[0],
+                    block.u[1] - b.centre[0],
+                    b.centre[1] - block.v[0],
+                    block.v[1] - b.centre[1],
+                ]
+                .into_iter()
+                .fold(f64::MAX, f64::min);
+                assert!(
+                    to_street <= p.depth_m,
+                    "{b:?} in the courtyard of {block:?}"
+                );
+            }
+        }
+        // Thousands of chamfer houses, turned to face the crossings.
+        assert!(turned > 2_000, "{turned}");
+    }
+
+    #[test]
+    fn the_old_roads_cut_through_the_eixample_blocks() {
+        let s = eixample();
+        let all = buildings(s);
+        for cut in &s.cuts {
+            let mut fronting = 0;
+            for leg in cut.line.windows(2) {
+                let [a, b] = [leg[0], leg[1]];
+                let d = [b[0] - a[0], b[1] - a[1]];
+                let len = d[0].hypot(d[1]);
+                let dir = [d[0] / len, d[1] / len];
+                for pb in &all {
+                    for [cu, cv] in pb.corners() {
+                        let q = [cu - a[0], cv - a[1]];
+                        let t = q[0] * dir[0] + q[1] * dir[1];
+                        if t < 0.0 || t > len {
+                            continue;
+                        }
+                        let off = (q[0] * dir[1] - q[1] * dir[0]).abs();
+                        assert!(off >= cut.half_m - 0.1, "{pb:?} stands on {}", cut.name);
+                    }
+                    // Houses along the road face it.
+                    let along = (pb.yaw - dir[1].atan2(dir[0])).rem_euclid(std::f64::consts::PI);
+                    let q = [pb.centre[0] - a[0], pb.centre[1] - a[1]];
+                    let off = (q[0] * dir[1] - q[1] * dir[0]).abs();
+                    let t = q[0] * dir[0] + q[1] * dir[1];
+                    let parallel = along < 1e-6 || along > std::f64::consts::PI - 1e-6;
+                    if parallel && off < cut.half_m + 30.0 && (0.0..=len).contains(&t) {
+                        fronting += 1;
+                    }
+                }
+            }
+            assert!(fronting > 20, "{}: {fronting} houses face it", cut.name);
+        }
+    }
+
+    #[test]
+    fn gracia_and_the_old_town_keep_their_own_streets() {
+        let s = eixample();
+        // Plaça del Sol in Gràcia, Plaça Reial in the Barri Gòtic, Plaça d'Espanya's west side
+        // in Sants: none of the grid's blocks.
+        for (name, lat, lon) in [
+            ("Plaça del Sol", 41.40128, 2.15739),
+            ("Plaça Reial", 41.38013, 2.17537),
+            ("Hostafrancs", 41.37474, 2.14308),
+        ] {
+            assert_eq!(count_in(s, lat, lon, 150.0), 0, "{name}");
+        }
+        // The grid's own crossings are built round.
+        for (name, lat, lon) in [
+            ("Passeig de Sant Joan x Provença", 41.4000479, 2.1685814),
+            ("Rambla del Poblenou x Pujades", 41.4015546, 2.2006321),
+        ] {
+            assert!(count_in(s, lat, lon, 100.0) >= 8, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_eixample_of_1929_stands_lower_and_only_in_todays_district() {
+        let then = plan("barcelona-eixample-1929");
+        assert!(then.standing(YearsBp::of_year(1929)) && !then.standing(YearsBp::of_year(1991)));
+        let b = buildings(then);
+        assert!(b.len() > 3_000, "{}", b.len());
+        assert!(b.iter().all(|b| b.height_m <= 24.0 && !b.tower));
+        // Poblenou's factories, not yet blocks of flats.
+        assert_eq!(count_in(then, 41.4015546, 2.2006321, 150.0), 0);
+        assert!(count_in(then, 41.4000479, 2.1685814, 100.0) >= 8);
+    }
+
+    /// The city's own houses run up to the Eixample's edge: no 100 m fabric cell the plan
+    /// leaves unclaimed reaches one of its buildings, yet the city keeps cells the old
+    /// [`CLAIM_M`] window took (the grey band round 1929's Eixample).
+    #[test]
+    fn the_citys_fabric_meets_the_eixample_without_overlapping_it() {
+        for id in ["barcelona-eixample-1929", "barcelona-eixample"] {
+            let s = plan(id);
+            let mut kept = 0;
+            for (n, b) in buildings(s).iter().enumerate() {
+                for [u, v] in b.corners().into_iter().filter(|_| n % 7 == 0) {
+                    // Any 100 m cell holding this corner has its centre within 70.7 m of it.
+                    for (du, dv) in [
+                        (0.0, 0.0),
+                        (70.0, 0.0),
+                        (-70.0, 0.0),
+                        (0.0, 70.0),
+                        (0.0, -70.0),
+                        (49.0, 49.0),
+                        (-49.0, 49.0),
+                        (49.0, -49.0),
+                        (-49.0, -49.0),
+                    ] {
+                        assert!(
+                            s.claims_cell(u + du, v + dv, 100.0),
+                            "{id}: a fabric cell at {:?} reaches {:?}",
+                            [u + du, v + dv],
+                            [u, v]
+                        );
+                    }
+                }
+                // 170 m out across the nearest street from a ring's outer face.
+                let [u, v] = b.centre;
+                for (du, dv) in [(170.0, 0.0), (-170.0, 0.0), (0.0, 170.0), (0.0, -170.0)] {
+                    if s.claims(u + du, v + dv) && !s.claims_cell(u + du, v + dv, 100.0) {
+                        kept += 1;
+                    }
+                }
+            }
+            assert!(
+                kept > 50,
+                "{id}: the fabric kept only {kept} cells by the plan's edge"
+            );
+        }
     }
 
     #[test]

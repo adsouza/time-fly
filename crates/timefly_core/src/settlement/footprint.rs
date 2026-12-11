@@ -515,7 +515,7 @@ fn modern_footprints(
                     if !matches!(probe.ground(x, z), Ground::Dry { .. }) {
                         return 0;
                     }
-                    if super::skyline::claims(frame.local_to_dir(x, z), age) {
+                    if super::skyline::claims_fabric(frame.local_to_dir(x, z), age, c.cell_m) {
                         towers.push(k as u32);
                         return 0;
                     }
@@ -610,7 +610,7 @@ pub fn footprint_of(
             continue;
         }
         let (x, z) = cell_centre(cell_m, half, k as u32 % side, k as u32 / side);
-        if super::skyline::claims(frame.local_to_dir(x, z), age) {
+        if super::skyline::claims_fabric(frame.local_to_dir(x, z), age, cell_m) {
             towers.push(k as u32);
             *v = 0;
         }
