@@ -218,6 +218,19 @@ const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
 // lays its streets instead of roofs, giving way to the roofscape over this range (m) from the
 // camera (`settlement::tiles::PAVED_RANGE_M` sends the districts a little past it).
 const TOWN_NEAR_M: vec2<f32> = vec2<f32>(1100.0, 1600.0);
+// A ringed temple city's plan (`temple_town::city_ring_blocks`, which lays its houses): the
+// temple's court, the car streets round it two house depths apart, the four axial streets out
+// from its gates and the cross lanes along each ring. Kept equal to the Rust constants (a test
+// checks), so the painted streets run where the houses leave them.
+const RING_COURT_HALF_M: f32 = 120.0;
+const RING_CAR_STREET_M: f32 = 9.0;
+const RING_HOUSE_DEPTH_M: f32 = 15.0;
+const RING_HOUSE_M: f32 = 7.5;
+const RING_AXIAL_STREET_M: f32 = 10.0;
+const RING_BLOCK_M: f32 = 120.0;
+const RING_CROSS_LANE_M: f32 = 5.0;
+// The temple court's paving and sand.
+const RING_COURT: vec3<f32> = vec3<f32>(0.44, 0.40, 0.33);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
 // macadam, lime plaster, canal water; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
@@ -628,6 +641,10 @@ struct SettlementLand {
     paved: f32,
     street_code: u32,
     paved_inside_m: f32,
+    // A ringed temple city's rings (cells.w 4) over xz: 1 inside its square, and its temple
+    // (centre x, z) with the city's axes (cos, sin of its turn).
+    ringed: f32,
+    ring: vec4<f32>,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -677,7 +694,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     * (0.5 + 0.5 * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
                         + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu)));
             }
-            if rect.cells.w == 3u {
+            if rect.cells.w == 4u {
+                if dist <= 0.0 {
+                    land.ringed = 1.0;
+                    land.ring = vec4<f32>(rect.morph.xy, c, s);
+                }
+            } else if rect.cells.w == 3u {
                 // Districts tile the city edge to edge: no wobble, the nearer edge wins.
                 let fade = clearing_fade(dist - CLEARING_FADE_M);
                 if fade > land.paved || (fade >= 1.0 && -dist > land.paved_inside_m) {
@@ -819,7 +841,60 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
 // colour, its ridge darker. As the pixel footprint outgrows the houses and then the streets,
 // the colour fades to their mean, so a city reads from the air without sparkle. Returns the
 // colour and its weight.
-fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32) -> vec4<f32> {
+// Where a ringed temple city's pixel lies in its plan (`ring_cell`): how much street covers it,
+// whether it is in the temple's court, its block, and where in the block (m along it from its
+// start, and across it from the band's inner street).
+struct RingCell {
+    street: f32,
+    court: f32,
+    block: vec2<i32>,
+    along: f32,
+    across: f32,
+}
+
+// `uv` (m east and south of the temple, in the city's axes) in a ringed city's plan, as
+// `temple_town::city_ring_blocks` lays it: square bands of two house rows back to back between
+// car streets, the north and south sides running out over the corners, each side cut by the
+// axial street and evenly by cross lanes about every RING_BLOCK_M.
+fn ring_cell(uv: vec2<f32>, footprint: f32) -> RingCell {
+    var out: RingCell;
+    let a = abs(uv);
+    let r = max(a.x, a.y);
+    out.court = 1.0 - smoothstep(RING_COURT_HALF_M - 2.0, RING_COURT_HALF_M, r);
+    let pitch = 2.0 * RING_HOUSE_DEPTH_M + RING_CAR_STREET_M;
+    // The car streets' middles: the first just outside the court's wall, then every pitch.
+    let s = r - RING_COURT_HALF_M - 0.5 * RING_CAR_STREET_M;
+    var street = aa_line(abs(s - round(s / pitch) * pitch), RING_CAR_STREET_M, footprint)
+        * step(RING_COURT_HALF_M, r);
+    street = max(street, aa_line(min(a.x, a.y), RING_AXIAL_STREET_M, footprint) * step(RING_COURT_HALF_M, r));
+    let first = RING_COURT_HALF_M + RING_CAR_STREET_M;
+    let k = max(floor((r - first) / pitch), 0.0);
+    let inner = first + k * pitch;
+    // North and south sides take the band's corners.
+    let ns = a.y >= inner;
+    let along = select(a.y, a.x, ns);
+    let reach = select(inner, inner + 2.0 * RING_HOUSE_DEPTH_M, ns);
+    let gap = 0.5 * RING_AXIAL_STREET_M;
+    let len = reach - gap;
+    let n = max(round((len + RING_CROSS_LANE_M) / (RING_BLOCK_M + RING_CROSS_LANE_M)), 1.0);
+    let step_m = (len + RING_CROSS_LANE_M) / n;
+    let t = along - gap;
+    let i = floor(t / step_m);
+    let f = t - i * step_m;
+    // The lane closing block i, the last block's none.
+    let lane = aa_line(abs(f - (step_m - 0.5 * RING_CROSS_LANE_M)), RING_CROSS_LANE_M, footprint)
+        * step(i, n - 2.0);
+    out.street = max(street, lane);
+    out.block = vec2<i32>(
+        i32(k) * 8 + select(0, 4, ns) + select(0, 2, uv.x < 0.0) + select(0, 1, uv.y < 0.0),
+        i32(i),
+    );
+    out.along = f;
+    out.across = select(a.x, a.y, ns) - inner;
+    return out;
+}
+
+fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, ringed: f32, ring: vec4<f32>) -> vec4<f32> {
     let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
     let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
     if weight <= 0.0 {
@@ -839,6 +914,29 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32) -> ve
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
     let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
     let mean = mix(mix(mean_roof, yard_tone, yard_share), street_tone, street_share) * quarter;
+    if ringed > 0.0 {
+        // A ringed temple city: the roofs in its rings' blocks, its streets where its houses
+        // leave them, and the temple's court open (`fabric::rings`).
+        let d = xz - ring.xy;
+        let rc = ring_cell(vec2<f32>(d.x * ring.z - d.y * ring.w, d.x * ring.w + d.y * ring.z), footprint);
+        let bh = unit_hash(rc.block, 0x70c1u);
+        let block_roof = mix(
+            select(select(roof_brown, roof_slate, bh < 0.7), roof_tile, bh < 0.4),
+            mean_roof,
+            0.45,
+        ) * (0.88 + 0.22 * unit_hash(rc.block, 0x70c2u)) * quarter;
+        // Two rows of houses back to back, each its frontage along the street.
+        let back = select(0, 1, rc.across > RING_HOUSE_DEPTH_M);
+        let house = vec2<i32>(i32(floor(rc.along / RING_HOUSE_M)), back);
+        let h = unit_hash(rc.block * 64 + house, 0x70c3u);
+        var roof = select(select(roof_brown, roof_slate, h < 0.75), roof_tile, h < 0.5);
+        roof = mix(roof, block_roof, 0.5) * (0.8 + 0.35 * unit_hash(rc.block * 64 + house, 0x70c4u)) * quarter;
+        var colour = mix(block_roof, roof, octave_weight(footprint, RING_HOUSE_M));
+        colour = mix(mean, colour, octave_weight(footprint, 2.0 * RING_HOUSE_DEPTH_M));
+        colour = mix(colour, street_tone, rc.street * TOWN_STREET_STRENGTH);
+        colour = mix(colour, RING_COURT * quarter, rc.court);
+        return vec4<f32>(colour, weight);
+    }
     let p = xz + wander * TOWN_STREET_WARP_M;
     // The main streets: along most of the districts' edges, wide enough to read from high up;
     // an edge's stretch is left out now and then, so they don't close into a grid.
@@ -1646,7 +1744,7 @@ fn paint(
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
     if lu.z > TOWN_BUILT.x - 0.12 {
-        let town = town_at(xz, wander, lu.z, footprint);
+        let town = town_at(xz, wander, lu.z, footprint, district.ringed, district.ring);
         // Near the camera a city district's houses stand on its streets.
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
         var town_colour = town.rgb;

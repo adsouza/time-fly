@@ -1081,6 +1081,7 @@ fn update_patches(
                     c.wandering,
                     c.verges,
                     &c.paved,
+                    c.rings,
                     &c.farms,
                     c.centre_m,
                 ),

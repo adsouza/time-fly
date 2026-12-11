@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`), `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
@@ -72,6 +72,10 @@ pub struct TerrainClearings {
     /// The street codes of the rects after the verges that are a city district's paved
     /// ground ([`timefly_core::settlement::SettlementField::paved`]), one each.
     pub paved: Vec<u32>,
+    /// How many rects after the paved ones are a ringed temple city's rings
+    /// ([`timefly_core::settlement::SettlementField::rings`]): the paint lays the city's
+    /// roofscape in its rings there, and clears nothing.
+    pub rings: usize,
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
@@ -81,17 +85,20 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        self.set_land(rects, 0, 0, Vec::new(), Vec::new(), centre_m);
+        self.set_land(rects, 0, 0, Vec::new(), 0, Vec::new(), centre_m);
     }
     /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks', the
-    /// `verges` after them as a wall's verge, and the `paved.len()` after those as city
-    /// districts' paved ground with their street codes.
+    /// `verges` after them as a wall's verge, the `paved.len()` after those as city
+    /// districts' paved ground with their street codes, and the `rings` after those as ringed
+    /// temple cities' rings.
+    #[allow(clippy::too_many_arguments)]
     pub fn set_land(
         &mut self,
         rects: Vec<OrientedRect>,
         wandering: usize,
         verges: usize,
         paved: Vec<u32>,
+        rings: usize,
         farms: Vec<FieldPatch>,
         centre_m: [f64; 2],
     ) {
@@ -99,6 +106,7 @@ impl TerrainClearings {
             && wandering == self.wandering
             && verges == self.verges
             && paved == self.paved
+            && rings == self.rings
             && farms == self.farms
             && centre_m == self.centre_m
         {
@@ -107,6 +115,7 @@ impl TerrainClearings {
         self.wandering = wandering;
         self.verges = verges;
         self.paved = paved;
+        self.rings = rings;
         self.farms = farms;
         self.rects = rects;
         self.centre_m = centre_m;
@@ -152,17 +161,20 @@ pub fn land_slots_with(
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
-    land_slots_paved(clearings, wandering, verges, &[], farms, centre_m)
+    land_slots_paved(clearings, wandering, verges, &[], 0, farms, centre_m)
 }
 
 /// [`land_slots_with`] with the `paved.len()` clearings after the verges marked as a city
 /// district's paved ground (`cells.z` its street code, `cells.w` 3): the paint lays its streets'
-/// surfaces under its houses near the camera, in place of the roofscape.
+/// surfaces under its houses near the camera, in place of the roofscape; and the `rings` after
+/// those as a ringed temple city's rings (`cells.w` 4), where the paint lays the roofscape in
+/// the rings' streets and blocks instead of its own.
 pub fn land_slots_paved(
     clearings: &[OrientedRect],
     wandering: usize,
     verges: usize,
     paved: &[u32],
+    rings: usize,
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
@@ -251,6 +263,7 @@ pub fn land_slots_paved(
             None if i < wandering => [0, 1],
             None if i < wandering + verges => [0, 2],
             None if i < wandering + verges + paved.len() => [paved[i - wandering - verges], 3],
+            None if i < wandering + verges + paved.len() + rings => [0, 4],
             None => [0, 0],
         };
         slots[rect0 + k] = PatchInstance {
@@ -290,7 +303,7 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let rect = slots[rect0 + k];
-        if rect.cells[2] != 0 {
+        if rect.cells[2] != 0 || rect.cells[3] == 4 {
             continue;
         }
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
@@ -424,6 +437,164 @@ mod tests {
         // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.
         let margin = timefly_core::settlement::params::CLEARING_MARGIN_M as f32;
         assert!(CLEARING_FADE_M + CLEARING_WOBBLE_M * 1.5 <= margin);
+    }
+
+    /// A ringed temple city's rings are marked `cells.w` 4 after the paved districts, and clear
+    /// nothing: the paint lays the city's roofscape in them.
+    #[test]
+    fn a_ringed_citys_rings_are_marked_and_clear_nothing() {
+        let centre = [0.0, 0.0];
+        let district = rect(400.0, 0.0, 250.0, 250.0, 0.0);
+        let ring = rect(300.0, 100.0, 900.0, 900.0, 0.2);
+        let slots = land_slots_paved(&[district, ring], 0, 0, &[7], 1, &[], centre);
+        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let kinds: Vec<[u32; 2]> = (0..2)
+            .map(|k| [slots[rect0 + k].cells[2], slots[rect0 + k].cells[3]])
+            .collect();
+        assert!(
+            kinds.contains(&[7, 3]) && kinds.contains(&[0, 4]),
+            "{kinds:?}"
+        );
+        // Inside the ring but off the district: nothing cleared.
+        assert_eq!(cleared_at(&slots, -400.0, 500.0), 0.0);
+    }
+
+    /// The paint's ringed-city plan is the one `temple_town::city_ring_blocks` lays the houses
+    /// in: its constants are the Rust ones, and a CPU copy of `ring_cell` finds no street under
+    /// any house slot of the rings' blocks, and street on every car street, axial street and
+    /// cross lane between them.
+    #[test]
+    fn the_paint_rings_a_temple_city_where_its_houses_ring_it() {
+        use crate::art::wesl_const_f32;
+        use timefly_core::settlement::temple_town::{
+            AXIAL_STREET_M, CAR_STREET_M, CITY_BLOCK_M, CITY_COURT_HALF_M, CROSS_LANE_M, HOUSE_M,
+            city_band, city_ring_blocks,
+        };
+        let src = include_str!("../../assets/shaders/terrain.wesl");
+        for (name, v) in [
+            ("RING_COURT_HALF_M", CITY_COURT_HALF_M),
+            ("RING_CAR_STREET_M", CAR_STREET_M),
+            ("RING_HOUSE_DEPTH_M", HOUSE_M[1]),
+            ("RING_HOUSE_M", HOUSE_M[0]),
+            ("RING_AXIAL_STREET_M", AXIAL_STREET_M),
+            ("RING_BLOCK_M", CITY_BLOCK_M),
+            ("RING_CROSS_LANE_M", CROSS_LANE_M),
+        ] {
+            assert_eq!(wesl_const_f32(src, name), v as f32, "{name}");
+        }
+        // A fine footprint: streets are sharp.
+        let fp = 0.05;
+        for block in city_ring_blocks(0.0, 1_500.0) {
+            let (lo, hi) = block.bounds();
+            for (fu, fv) in [
+                (0.5, 0.5),
+                (0.02, 0.02),
+                (0.98, 0.02),
+                (0.02, 0.98),
+                (0.98, 0.98),
+            ] {
+                let p = [
+                    (lo[0] + fu * (hi[0] - lo[0])) as f32,
+                    (lo[1] + fv * (hi[1] - lo[1])) as f32,
+                ];
+                let c = ring_cell(p, fp);
+                assert!(c.street < 0.01, "street {} over a house at {p:?}", c.street);
+                assert!(c.court < 0.01, "court over a house at {p:?}");
+            }
+        }
+        // The car streets between bands, the axial streets and the court.
+        for k in 0..8 {
+            let [a, b] = city_band(k);
+            let before = (a - CAR_STREET_M / 2.0) as f32;
+            assert!(
+                ring_cell([before, 60.0], fp).street > 0.99,
+                "car street {k}"
+            );
+            assert!(
+                ring_cell([-60.0, -before], fp).street > 0.99,
+                "car street {k}"
+            );
+            let mid = ((a + b) / 2.0) as f32;
+            assert!(ring_cell([0.0, mid], fp).street > 0.99, "axial {k}");
+            assert!(ring_cell([-mid, 0.0], fp).street > 0.99, "axial {k}");
+        }
+        assert!(ring_cell([30.0, -50.0], fp).court > 0.99);
+        // The cross lanes: midway between neighbouring blocks along a ring.
+        let blocks = city_ring_blocks(0.0, 600.0);
+        let mut lanes = 0;
+        for (p, q) in blocks.iter().zip(&blocks[1..]) {
+            if p.north_south != q.north_south
+                || p.centre[usize::from(!p.north_south)] != q.centre[usize::from(!p.north_south)]
+            {
+                continue;
+            }
+            let axis = usize::from(p.north_south);
+            let gap = (q.centre[axis] - p.centre[axis]).abs() - p.size[0];
+            if (gap - CROSS_LANE_M).abs() > 1e-6 {
+                continue;
+            }
+            let mut m = p.centre.map(|x| x as f32);
+            m[axis] = ((p.centre[axis] + q.centre[axis]) / 2.0) as f32;
+            assert!(ring_cell(m, fp).street > 0.99, "cross lane at {m:?}");
+            lanes += 1;
+        }
+        assert!(lanes > 10, "{lanes}");
+    }
+
+    /// The streets and court of a ringed city's plan at `uv` (m east and south of its temple),
+    /// as `terrain.wesl`'s `ring_cell` paints them: a CPU copy for the tests.
+    struct RingCell {
+        street: f32,
+        court: f32,
+    }
+
+    fn ring_cell(uv: [f32; 2], footprint: f32) -> RingCell {
+        let src = include_str!("../../assets/shaders/terrain.wesl");
+        let k = |name| crate::art::wesl_const_f32(src, name);
+        let (court_half, car, depth, axial, block, lane_m) = (
+            k("RING_COURT_HALF_M"),
+            k("RING_CAR_STREET_M"),
+            k("RING_HOUSE_DEPTH_M"),
+            k("RING_AXIAL_STREET_M"),
+            k("RING_BLOCK_M"),
+            k("RING_CROSS_LANE_M"),
+        );
+        let smoothstep = |e0: f32, e1: f32, x: f32| {
+            let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+            t * t * (3.0 - 2.0 * t)
+        };
+        let aa_line = |dist: f32, width: f32| {
+            let w = width.max(footprint);
+            (width / w)
+                * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist))
+        };
+        let step = |edge: f32, x: f32| if x < edge { 0.0 } else { 1.0 };
+        let a = uv.map(f32::abs);
+        let r = a[0].max(a[1]);
+        let court = 1.0 - smoothstep(court_half - 2.0, court_half, r);
+        let pitch = 2.0 * depth + car;
+        let s = r - court_half - 0.5 * car;
+        let mut street =
+            aa_line((s - (s / pitch).round() * pitch).abs(), car) * step(court_half, r);
+        street = street.max(aa_line(a[0].min(a[1]), axial) * step(court_half, r));
+        let first = court_half + car;
+        let kk = ((r - first) / pitch).floor().max(0.0);
+        let inner = first + kk * pitch;
+        let ns = a[1] >= inner;
+        let along = if ns { a[0] } else { a[1] };
+        let reach = if ns { inner + 2.0 * depth } else { inner };
+        let gap = 0.5 * axial;
+        let len = reach - gap;
+        let n = ((len + lane_m) / (block + lane_m)).round().max(1.0);
+        let step_m = (len + lane_m) / n;
+        let t = along - gap;
+        let i = (t / step_m).floor();
+        let f = t - i * step_m;
+        let lane = aa_line((f - (step_m - 0.5 * lane_m)).abs(), lane_m) * step(i, n - 2.0);
+        RingCell {
+            street: street.max(lane),
+            court,
+        }
     }
 
     /// Past the limits the nearest rects are kept and every kept one still reads back.

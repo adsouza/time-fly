@@ -506,3 +506,72 @@ fn the_ringed_cities_are_recorded_and_their_temples_near_them() {
         assert!(km_lat.hypot(km_lon) < 3.0, "{name}: {km_lat} {km_lon}");
     }
 }
+
+/// A ringed city's field holds one square for its rings, centred on its temple and turned to
+/// the city's axes, out over all its districts: every house its districts lay, carried to the
+/// region and read in the square's axes, stands in one of the rings' blocks, so the paint that
+/// lays the rings from the square (`terrain.wesl` `ring_cell`) leaves its streets where the
+/// houses leave them.
+#[test]
+fn a_ringed_citys_field_squares_its_rings_on_its_temple() {
+    use super::super::field::{SettlementField, SiteCarry};
+    use super::temple_town::city_ring_blocks;
+    let fp = footprint(Style::TempleTown, 30, |_, _| 200);
+    let temple = [130.0, -220.0];
+    // A region centred off the city, so its frame turns against the city's.
+    let basis = RegionFrame {
+        center: fp.frame.local_to_dir(6_000.0, -4_000.0),
+    }
+    .basis();
+    let sites: Vec<(Site, Layout)> = districts(&fp)
+        .into_iter()
+        .map(|(ab, d)| {
+            let centre = district_centre(&fp, ab);
+            let d = District {
+                turn: turn_at(&fp, centre).unwrap(),
+                temple: Some(temple_from(&fp, ab, temple)),
+                ..d
+            };
+            let s = Site {
+                centre,
+                ..site(Style::TempleTown, d, 9)
+            };
+            (s, layout(d, &s))
+        })
+        .collect();
+    let field = SettlementField::new(&basis, &sites);
+    assert_eq!(field.rings().len(), 1);
+    let ring = field.rings()[0];
+    let (tx, tz) = basis
+        .dir_to_local(fp.frame.local_to_dir(temple[0], temple[1]))
+        .unwrap();
+    assert!(
+        (ring.centre[0] - tx).hypot(ring.centre[1] - tz) < 0.5,
+        "{:?} {tx} {tz}",
+        ring.centre
+    );
+    let blocks = city_ring_blocks(0.0, 3_000.0);
+    let mut houses = 0;
+    for (s, l) in &sites {
+        let carry = SiteCarry::new(&basis, s).unwrap();
+        for b in l
+            .buildings
+            .iter()
+            .filter(|b| b.material != MATERIAL_MONUMENT)
+        {
+            let (x, z) = carry.point(&basis, b.footprint.centre).unwrap();
+            let [u, v] = ring.to_local(x, z);
+            assert!(
+                u.abs() <= ring.half[0] && v.abs() <= ring.half[1],
+                "a house outside the square: {u} {v}"
+            );
+            let inside = blocks.iter().any(|k| {
+                let (lo, hi) = k.bounds();
+                u > lo[0] - 0.5 && u < hi[0] + 0.5 && v > lo[1] - 0.5 && v < hi[1] + 0.5
+            });
+            assert!(inside, "a house off the rings' blocks: {u} {v}");
+            houses += 1;
+        }
+    }
+    assert!(houses > 1_000, "{houses}");
+}
