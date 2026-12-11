@@ -46,3 +46,17 @@ The matched native views use the `region_tour` example at 960 × 600, on integra
 | Chicago River toward the Loop | 41.8874, −87.6198 | 263° | 280 m | Present |
 | Futian from the civic axis | 22.5507, 114.0546 | 195° | 800 m | Present |
 | Luohu from the south | 22.5322, 114.1089 | 355° | 420 m | 1929, 1991, Present |
+
+## Matched flight views
+
+![Chicago before and after from the lake and the river, including 1991 and 1929](chicago-skyline.jpg)
+
+![Futian and Luohu before and after, including Luohu in 1991 and 1929](shenzhen-skyline.jpg)
+
+All eight paired views used the real terrain and completed hydrology. The river pass shows water between the tower blocks. In Luohu the single tall form in the 1991 approach is Guomao. The 1929 pair retains the earlier landscape.
+
+## Detail and size
+
+The two skyline tables add 214,550 bytes of JSON, or 59,352 bytes when individually gzip-compressed. On the settled native lake approach the block tier retained the 442 m Willis Tower. On the Futian approach it retained the 599 m Ping An tower. In the first Futian sample 12,505 eligible blocks lacked a visible slot. The tallest omitted building was 18.2 m. All 736 eligible buildings at least 45 m tall had visible slots. These are counts across the camera's loaded region, including buildings behind it.
+
+Run `region_tour` in `time` mode for a 30-second frame distribution and one settled block-slot count. Chrome's `?region-bench&region=LAT,LON,0` runs the game's 75-second scripted flight. The [pull request](https://github.com/adsouza/time-fly/pull/461) records the before/after timings and browser startup results.
