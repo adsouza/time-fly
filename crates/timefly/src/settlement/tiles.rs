@@ -746,6 +746,34 @@ impl SettlementTiles {
         self.shown.iter()
     }
 
+    /// Name the closest documented settlement under the fly from the tiles on screen.
+    pub fn documented_name_near(
+        &self,
+        place: &crate::application::position::Place,
+    ) -> Option<&str> {
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::settlement::sites::angle_m;
+        let source = self.source.as_ref()?;
+        let age = source.grid.spec.snapshot;
+        if age.0 != place.era_years {
+            return None;
+        }
+        let here = geo_to_render(latlon_to_geo(place.lat_deg, place.lon_deg));
+        self.shown
+            .values()
+            .flat_map(|tile| &tile.layout.sites)
+            .filter_map(|(site, _)| {
+                let SiteOrigin::Documented(index) = site.origin else {
+                    return None;
+                };
+                let record = &source.documented[index];
+                let distance = angle_m(here.0, site.centre.0);
+                (distance <= record.radius_m() + 100.).then_some((distance, index, record))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+            .map(|(_, _, r)| r.name_at(age))
+    }
+
     /// The reservation for plant tile `rect` (region-local) on `grid`: the sites of every shown
     /// tile within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed,
     /// or while the settlements are not yet placed from `grid` itself (after a snapshot change

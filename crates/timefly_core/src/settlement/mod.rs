@@ -62,7 +62,7 @@ use crate::region::grid::RegionGrid;
 use crate::spatial::{LatticeCell, TileRect};
 
 pub use crate::deep_time::bce_age;
-pub use documented::{DocumentedSite, SitesError, shipped_sites, sites_from_json};
+pub use documented::{DocumentedSite, SitesError, curated_sites, shipped_sites, sites_from_json};
 pub use field::{SettlementField, SiteCarry};
 pub use layout::{
     Building, FieldPatch, FormId, Landing, Layout, MaterialId, OrientedRect, Path, layout,

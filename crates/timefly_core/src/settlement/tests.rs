@@ -160,7 +160,9 @@ fn site_named(
     DocumentedSite {
         name: name.to_string(),
         centre: latlon_to_geo(lat, lon),
-        area_ha,
+        area_ha: Some(area_ha),
+        pleiades_id: None,
+        names: Vec::new(),
         phases: phases
             .iter()
             .map(|&(a, b)| (bce_age(a), bce_age(b)))
@@ -1277,7 +1279,11 @@ fn the_shipped_site_table_parses() {
         .expect("Mohenjo-daro");
     assert!(mohenjo.city() && mohenjo.occupied(AGE));
     for s in sites {
-        assert!(!s.phases.is_empty() && s.area_ha > 0.0, "{}", s.name);
+        assert!(
+            !s.phases.is_empty() && s.layout_area_ha() > 0.0,
+            "{}",
+            s.name
+        );
     }
 }
 
@@ -4103,4 +4109,69 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
             .iter()
             .all(|b| Design::from_form(b.form).is_none()),
     );
+}
+
+#[test]
+fn pleiades_keeps_calendar_boundaries_names_and_reoccupation_gaps() {
+    let sites = shipped_sites();
+    let find = |id| sites.iter().find(|s| s.pleiades_id == Some(id)).unwrap();
+    let tepe = find(29783);
+    for year in [-5999, 0, 200, 299] {
+        assert!(tepe.occupied(YearsBp::of_year(year)), "{year}");
+    }
+    for year in [-6000, 1, 199, 300] {
+        assert!(!tepe.occupied(YearsBp::of_year(year)), "{year}");
+    }
+    assert_eq!(tepe.area_ha, None);
+    assert_eq!(tepe.tier(), Tier::Village);
+    let mashkan = find(715980704);
+    assert_eq!(mashkan.area_ha, Some(56.));
+    assert!(!mashkan.city()); // Mesopotamia uses its regional layout.
+    let volna = find(916523749);
+    for (year, occupied) in [
+        (300, true),
+        (600, false),
+        (800, true),
+        (1000, false),
+        (1200, true),
+        (1500, false),
+        (1700, true),
+    ] {
+        assert_eq!(volna.occupied(YearsBp::of_year(year)), occupied);
+    }
+    assert!(tepe.occupied(YearsBp(YearsBp::of_year(299).0 - 0.75)));
+    let egypt = find(736989);
+    assert_eq!(egypt.name_at(bce_age(200.)), "Panarachthis");
+    assert_eq!(egypt.name_at(YearsBp::of_year(450)), "Pinarachthis");
+    assert_eq!(egypt.name_at(YearsBp::of_year(150)), egypt.name);
+}
+
+#[test]
+fn pleiades_placement_agrees_across_overlapping_regions() {
+    let catalogue = shipped_sites();
+    let (id, site) = catalogue
+        .iter()
+        .enumerate()
+        .find(|(_, s)| s.pleiades_id == Some(398671587))
+        .unwrap();
+    let empty = |_| LandUseSample::default();
+    let placed = |centre| {
+        let g = grid_at(centre, BiomeClass::HotDesert, 0, |_| 60.);
+        sites_in(&inputs(&g, &empty, catalogue), middle())
+            .into_iter()
+            .find(|s| s.origin == SiteOrigin::Documented(id))
+            .unwrap()
+    };
+    let first = placed(geo_to_render(site.centre));
+    assert_eq!(first, placed(dir(24.98, 67.36)));
+    assert_eq!(first.seed, 398671587);
+    assert_eq!(first.buildings, 30);
+    // The five reviewed Indus overlaps keep their original identity and layout.
+    assert_eq!(catalogue.iter().filter(|s| s.name == "Harappa").count(), 1);
+    let harappa = curated_sites()
+        .iter()
+        .find(|s| s.name == "Harappa")
+        .unwrap();
+    assert!(harappa.city() && harappa.occupied(AGE));
+    assert_eq!(harappa.area_ha, Some(150.));
 }

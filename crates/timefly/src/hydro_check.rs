@@ -1208,7 +1208,7 @@ pub const SLICE_STOPS: &[(&str, f64)] = &[("2260 BCE", 4285.0), ("2610 BCE", 463
 fn slice_sites(
     age: YearsBp,
 ) -> impl Iterator<Item = &'static timefly_core::settlement::DocumentedSite> {
-    timefly_core::settlement::shipped_sites()
+    timefly_core::settlement::curated_sites()
         .iter()
         .filter(move |site| {
             site.occupied(age) || (site.name == "Mohenjo-daro" && age == YearsBp(4635.0))
