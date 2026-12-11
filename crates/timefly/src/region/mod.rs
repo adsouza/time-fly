@@ -100,11 +100,13 @@ pub enum RegionState {
 pub use timefly_flow::{RequestId, RequestPurpose};
 
 /// Bump when an identical spec and bake intentionally produce a different world.
-pub const GENERATOR_VERSION: u32 = 4;
+pub const GENERATOR_VERSION: u32 = 5;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GenerationContract {
     pub generator: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generation_digest: Option<String>,
     pub hydrology_resolution: Option<u32>,
     pub historical_climate: bool,
     pub land_use_loaded: bool,

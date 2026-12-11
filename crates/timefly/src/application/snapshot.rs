@@ -545,6 +545,7 @@ pub struct ShotRestore {
     /// The [`LoadClock`] when the region was asked for.
     requested_at: Option<std::time::Duration>,
     pub pending: PendingRestore,
+    terrain_changed: bool,
 }
 
 impl ShotRestore {
@@ -555,6 +556,7 @@ impl ShotRestore {
             kind: RestoreKind::Repro,
             requested_at: None,
             pending: PendingRestore::default(),
+            terrain_changed: false,
         }
     }
 
@@ -658,6 +660,7 @@ fn restore_shot(
             && let Some(saved) = &pose.generation
             && saved != &inputs.contract
         {
+            restore.terrain_changed = true;
             warn!(
                 saved_generator = saved.generator,
                 current_generator = inputs.contract.generator,
@@ -765,7 +768,7 @@ fn restore_shot(
             *worlds.placer.place_in_region() = fly;
             worlds.fly_chase.reset();
             // Changed ground can bury a saved camera. Let the chase reset on resume.
-            if same || !resume {
+            if !resume || (same && !restore.terrain_changed) {
                 commands.insert_resource(HeldCamera {
                     world: ShotWorld::Region,
                     camera: pose.camera,
