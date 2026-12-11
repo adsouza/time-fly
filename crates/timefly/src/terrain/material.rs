@@ -351,6 +351,63 @@ pub fn volcanic_rows(vents: &[timefly_core::region::volcano::Crater]) -> Vec<[f3
     rows
 }
 
+/// A grid's ground-feature rows: its craters ([`volcanic_rows`]) and then its rock-layer zones
+/// ([`strata_rows`]), whose first row row 0's `y` names (0: none).
+pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 4]> {
+    let mut rows = volcanic_rows(grid.craters());
+    let zones = grid.inner.strata();
+    if !zones.is_empty() {
+        let start = rows.len();
+        rows[0][1] = start as f32;
+        rows.extend(strata_rows(zones));
+    }
+    rows
+}
+
+/// The rock-layer zones as the shader reads them (`strata_zone` in `terrain_cdlod.wesl`), from
+/// their first row: `[count, 0, 0, 0]`, then four header rows a zone,
+/// `[x0, z0, x1, z1]`, `[feather m, warp m, depth m, period m]`,
+/// `[datum origin x, origin z, cell m, columns]`, `[rows, first datum row, first unit row,
+/// unit count]` (rows counted from the zones' first row), then each zone's units, three rows
+/// each (`[thickness m, cliff, run, 0]`, `[cliff rgb, 0]`, `[slope rgb, 0]`) after its basement
+/// colour (`[rgb, 0]`), then its datum heights four to a row.
+pub fn strata_rows(zones: &[timefly_core::region::strata::StrataZone]) -> Vec<[f32; 4]> {
+    let mut rows = vec![[zones.len() as f32, 0., 0., 0.]];
+    let headers = rows.len();
+    rows.extend(std::iter::repeat_n([0.; 4], 4 * zones.len()));
+    for (k, z) in zones.iter().enumerate() {
+        let units = rows.len();
+        rows.push([z.basement_rgb[0], z.basement_rgb[1], z.basement_rgb[2], 0.]);
+        for u in &z.units {
+            rows.push([u.thickness_m, u.cliff, u.run, 0.]);
+            rows.push([u.cliff_rgb[0], u.cliff_rgb[1], u.cliff_rgb[2], 0.]);
+            rows.push([u.slope_rgb[0], u.slope_rgb[1], u.slope_rgb[2], 0.]);
+        }
+        let datum = rows.len();
+        for chunk in z.datum_m.chunks(4) {
+            let mut row = [0.; 4];
+            row[..chunk.len()].copy_from_slice(chunk);
+            rows.push(row);
+        }
+        let h = headers + 4 * k;
+        rows[h] = z.rect_m;
+        rows[h + 1] = [z.feather_m, z.warp_m, z.depth_m, z.period_m];
+        rows[h + 2] = [
+            z.datum_origin_m[0],
+            z.datum_origin_m[1],
+            z.datum_cell_m,
+            z.datum_cols as f32,
+        ];
+        rows[h + 3] = [
+            z.datum_rows as f32,
+            datum as f32,
+            units as f32,
+            z.units.len() as f32,
+        ];
+    }
+    rows
+}
+
 /// The rows `[start, end)` the shader walks at region-local `(x, z)`: `volcanic_range`.
 #[cfg(test)]
 fn volcanic_span(rows: &[[f32; 4]], x: f32, z: f32) -> (usize, usize) {

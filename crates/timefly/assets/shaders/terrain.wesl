@@ -49,7 +49,8 @@
 import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
-    grid_index_of, lit_height, origin_cells, terrain_normal, to_local,
+    grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -244,15 +245,13 @@ const BAZAAR_CLEAR_M: f32 = 3.0;
 const BAZAAR_STREET: vec3<f32> = vec3<f32>(0.52, 0.47, 0.39);
 const BAZAAR_ROOF: vec3<f32> = vec3<f32>(0.64, 0.60, 0.53);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
-// macadam, lime plaster, canal water; and the size (m) of each one's stones.
+// macadam, lime plaster; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
 const SURFACE_COBBLES: vec3<f32> = vec3<f32>(0.34, 0.32, 0.29);
 const SURFACE_SETTS: vec3<f32> = vec3<f32>(0.37, 0.36, 0.35);
 const SURFACE_STONE: vec3<f32> = vec3<f32>(0.24, 0.24, 0.25);
 const SURFACE_MACADAM: vec3<f32> = vec3<f32>(0.27, 0.27, 0.26);
 const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
-// A lagoon city's canals between its blocks (`Surface::Canal`): the lagoon's green water.
-const SURFACE_CANAL: vec3<f32> = vec3<f32>(0.10, 0.20, 0.19);
 // A green street (`Surface::Greenway`): pale concrete paving with planting beds in it
 // (Barcelona's superblocks and green axes).
 const SURFACE_GREENWAY: vec3<f32> = vec3<f32>(0.56, 0.54, 0.50);
@@ -302,7 +301,7 @@ const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
 // A painted canal's water (`timefly_core::landmarks::canals::water_marks`): the dark, faintly
-// green water of Amsterdam's grachten; and its quays' stone edges.
+// green water of Amsterdam's grachten and Venice's rii; and its quays' stone edges.
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
@@ -1116,7 +1115,6 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
-        case 6u: { colour = SURFACE_CANAL; }
         case 7u: {
             // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
             let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));
@@ -1666,6 +1664,7 @@ fn paint(
     offset: vec2<f32>,
     relief: f32,
     camera_distance: f32,
+    strata_rock: vec4<f32>,
 ) -> Paint {
     // Keep the large patterns in place. Fade the finer octaves first, then the medium ones.
     let reduction = params.origin.w;
@@ -1681,6 +1680,8 @@ fn paint(
             * fine_warp_weight;
     }
     var surf = surface_at(params, xz + warp);
+    // A canyon's rock layers colour its rock (`strata_rock`, premultiplied by the zone's weight).
+    surf.rock = surf.rock * (1.0 - strata_rock.a) + strata_rock.rgb;
     // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
     // weight (the ecology field's distance to the river is the river's own). The overlays painted
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
@@ -2149,7 +2150,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
     // quad as its vertices weighted them and faded by the pixel's footprint.
     let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
-    let relief_gradient = detail_relief_gradient(
+    var relief_gradient = detail_relief_gradient(
         cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
     ) / quad;
 
@@ -2159,9 +2160,33 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // floors' lowering (a coarse trench beside a river is still the ground around it).
     let height =
         in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief + in.river_drop;
+    // The rock layers in a canyon's zone (`strata_offset`): their gradient joins the relief's, so
+    // each cliff and ledge is lit by its own slope, band-limited by the pixel's footprint (the
+    // light shows the cliffs farther out than the vertices draw them); the paint reads the slope
+    // with the cliffs in it and the layer's rock colour at the rock's own depth.
+    let zone = strata_zone(xz);
+    var layer_rock = vec4<f32>(0.0);
+    var paint_slope = slope;
+    if zone.weight > 0.0 {
+        let w = strata_weight(zone.weight, slope, in.ecology.y);
+        let depth = strata_datum(zone, xz) - height;
+        var rock_depth = depth;
+        if w > 0.0 {
+            let wander = strata_wander(zone, cell, offset, slope, depth);
+            let f = strata_terrace(zone, depth + wander, max(footprint, quad), slope);
+            let wander_gradient = strata_wander_gradient(zone, cell, offset, slope, depth, quad);
+            // The ground's gradient is -gradient; the offset's is w((F' - 1)∇h - F'∇W).
+            let strata_gradient = w * ((1.0 - f.y) * gradient - f.y * wander_gradient);
+            relief_gradient = relief_gradient + strata_gradient;
+            paint_slope = length(gradient - strata_gradient);
+            rock_depth = depth + w * (f.x - depth);
+        }
+        layer_rock = strata_rock(zone, rock_depth) * zone.weight;
+    }
     let painted = paint(
-        params, xz, height, slope, footprint, cell, offset,
+        params, xz, height, paint_slope, footprint, cell, offset,
         detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),
+        layer_rock,
     );
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
     // its own slope (which face is lit depends on where the sun stands against the wind). It is

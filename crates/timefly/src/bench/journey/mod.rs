@@ -85,6 +85,7 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
+use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
@@ -150,15 +151,16 @@ pub const HOPS_PER_CYCLE: u32 = 2;
 pub const TIME_STEPS_PER_LEG: u32 = 6;
 /// The longest hold natively, per transition (design §11, gated).
 pub const HOLD_LIMIT_NATIVE_MS: f64 = 3_000.0;
-/// The longest hold in the headless tests ([`JourneyBenchConfig::headless`]), per transition.
-/// They step time by a fixed 16.67 ms per update while the region job and the continental pass
-/// run on threads in wall time, so a hold there counts updates, not the job's time: the faster
-/// the update loop or the slower the job (other tests or builds on the machine, unoptimized
-/// dependencies under CI's `ci-test` profile), the longer it reads. A dive's hold there is about
-/// 2.3 s alone and read over 3 s under load, so the native gate made the tests fail by load.
-/// The tests check the script (stops, routes, summaries), not the hold's length; a hold that
-/// never ends still fails here, before a stage's [`STAGE_TIMEOUT_SECS`].
-pub const HOLD_LIMIT_HEADLESS_MS: f64 = 60_000.0;
+/// The longest hold in the headless tests ([`JourneyBenchConfig::headless`]), per transition, in
+/// wall time ([`JourneyBenchConfig::wall_holds`]). They step time by a fixed 16.67 ms per update
+/// while the region job and the continental pass run on threads in wall time, so a hold timed on
+/// that clock counts updates: the faster the update loop, the longer it read, about 6x the wall
+/// time on CI's runners (a dive read 62-63 s against 10.6 s of region job, 2026-12-11), and the
+/// 60 s limit it had failed most runs. Timed in wall time, a hold is the job's time again, as
+/// natively. The tests check the script (stops, routes, summaries), not the hold's length: this
+/// is about 3x CI's slowest dive (the first, which also parses the shipped tables, all at
+/// `ci-test`'s unoptimized dependencies) and 10x the native gate.
+pub const HOLD_LIMIT_HEADLESS_MS: f64 = 30_000.0;
 /// The headless tests' floor on the journey memory cycles' allowance (MiB): a repeat visit may
 /// grow by [`CYCLE_MEMORY_TOLERANCE`] or by this much, whichever is larger
 /// ([`JourneyBenchConfig::headless`]). Headless, with no renderer, the process holds about
@@ -492,6 +494,9 @@ pub struct JourneyBenchConfig {
     /// Each hold's native gate: [`HOLD_LIMIT_NATIVE_MS`] for the game's bench,
     /// [`HOLD_LIMIT_HEADLESS_MS`] for the headless tests ([`Self::headless`]).
     pub hold_limit_ms: f64,
+    /// Whether holds are timed in wall time instead of `Time<Real>` (the headless tests, whose
+    /// `Time<Real>` advances a fixed step per update: [`HOLD_LIMIT_HEADLESS_MS`]).
+    pub wall_holds: bool,
     /// The journey memory cycles' absolute floor (bytes): a repeat visit passes within the
     /// larger of [`CYCLE_MEMORY_TOLERANCE`] and this. 0 for the game's bench (10% alone),
     /// [`HEADLESS_MEMORY_CYCLE_FLOOR_MIB`] for the headless tests ([`Self::headless`]).
@@ -508,6 +513,7 @@ impl JourneyBenchConfig {
             exit_when_done,
             keep_going: false,
             hold_limit_ms: HOLD_LIMIT_NATIVE_MS,
+            wall_holds: false,
             memory_cycle_floor_bytes: 0,
         }
     }
@@ -521,16 +527,18 @@ impl JourneyBenchConfig {
             exit_when_done,
             keep_going: false,
             hold_limit_ms: HOLD_LIMIT_NATIVE_MS,
+            wall_holds: false,
             memory_cycle_floor_bytes: 0,
         }
     }
 
-    /// The same run judged as the headless tests run it: holds at [`HOLD_LIMIT_HEADLESS_MS`],
-    /// the journey memory cycles within the larger of 10% and
+    /// The same run judged as the headless tests run it: holds timed in wall time and judged at
+    /// [`HOLD_LIMIT_HEADLESS_MS`], the journey memory cycles within the larger of 10% and
     /// [`HEADLESS_MEMORY_CYCLE_FLOOR_MIB`], every other gate as the bench's.
     pub fn headless(self) -> Self {
         JourneyBenchConfig {
             hold_limit_ms: HOLD_LIMIT_HEADLESS_MS,
+            wall_holds: true,
             memory_cycle_floor_bytes: HEADLESS_MEMORY_CYCLE_FLOOR_MIB << 20,
             ..self
         }
@@ -827,6 +835,8 @@ pub struct JourneyBench {
     passed: Option<bool>,
     /// Where the run stopped at its first failed gate, if it did.
     stopped: Option<EarlyStop>,
+    /// The wall clock's start, for holds timed in wall time ([`JourneyBenchConfig::wall_holds`]).
+    wall_start: Option<Instant>,
 }
 
 impl JourneyBench {
@@ -854,6 +864,7 @@ impl JourneyBench {
             summary: None,
             passed: None,
             stopped: None,
+            wall_start: None,
         }
     }
 
@@ -1477,8 +1488,18 @@ fn record_frame(bench: &mut JourneyBench, cycle: u32, frame: Frame, region: Opti
         NavPhase::Climbing { .. } if entered => bench.start_hold(Transition::Climb, cycle),
         _ => {}
     }
+    // Natively `Time<Real>` is the wall; the headless tests step it a fixed amount per update.
+    let hold_now = if bench.config.wall_holds {
+        bench
+            .wall_start
+            .get_or_insert_with(Instant::now)
+            .elapsed()
+            .as_secs_f64()
+    } else {
+        now
+    };
     if let Some(hold) = bench.holds.last_mut() {
-        hold.clock.observe(now, density);
+        hold.clock.observe(hold_now, density);
     }
     // Swaps: the swap frame and the frames after it.
     for swap in bench.swaps.iter_mut().filter(|s| s.frames_left > 0) {
@@ -1678,7 +1699,7 @@ fn finish(
             format!("native gate <= {HOLD_LIMIT_NATIVE_MS:.0} ms each")
         } else {
             format!(
-                "headless gate <= {:.0} ms each (fixed-step test; the native gate is {HOLD_LIMIT_NATIVE_MS:.0} ms)",
+                "headless gate <= {:.0} ms each (wall time in a fixed-step test; the native gate is {HOLD_LIMIT_NATIVE_MS:.0} ms)",
                 config.hold_limit_ms
             )
         }

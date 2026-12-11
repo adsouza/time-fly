@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy", "scipy", "tifffile", "imagecodecs", "zstandard"]
+# ///
+"""Bake the fine relief boxes (`data/terrain/fine_relief.bin`, `timefly_core::region::fine_relief`).
+
+A region's ground is ETOPO 2022 at one arc-minute, each node the mean of the four cells round
+it (`tools/bake/timefly_bake/etopo.py`), read bilinearly. A canyon narrower than a few
+kilometres loses most of its depth to that: the Colorado at Phantom Ranch drew 330 m over its
+bed, the rims 200 m under theirs, and no wall steeper than 14 degrees (the survey's: 45 and
+more). For each box of BOXES below this:
+
+1. Reads Copernicus GLO-30 (pixel centres on whole arc-seconds, first row on the north edge;
+   fetched from copernicus-dem-30m.s3.amazonaws.com into CACHE_DIR) and takes its mean over each
+   STEP_AS cell, centred on whole multiples of STEP_AS (a 7-pixel box, the edge pixels at half
+   weight): the survey.
+2. Reads the ETOPO 60″ cells round the box (a local copy of the global netCDF when ETOPO_NC is
+   given, else NCEI's OPeNDAP server) and builds the game's coarse ground at the same points:
+   node means, bilinear.
+3. Stores the survey less the coarse ground, whole metres (i16), rows from the south, as one
+   zstd frame per box.
+
+    uv run --script packaging/bake_fine_relief.py data/terrain/fine_relief.bin [CACHE_DIR] [ETOPO_NC]
+
+Format, little-endian: `"TFRELIEF"`, `version: u32` (1), `count: u32`; per box `id_len: u8`,
+the id (UTF-8), `south_as: i32`, `west_as: i32` (arc-seconds, the first sample's), `step_as:
+u16`, `rows: u16`, `cols: u16`, `feather_m: f32`, `bytes: u32`, then that many bytes: a zstd
+frame of `rows × cols` i16, row 0 the southernmost. Deterministic: the same tiles, ETOPO and
+table give the same bytes. The shipped file was baked from the local netCDF; the OPeNDAP
+server's ASCII rounds a few cells, which moves about one sample in 200,000 by a metre. Prints, per box, the residual's range and the coarse ground's RMS
+error before (the residual) and after (its rounding).
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import re
+import struct
+import sys
+import tempfile
+import urllib.request
+
+from pathlib import Path
+
+import numpy as np
+import tifffile
+import zstandard
+
+_BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
+if _BAKE not in sys.path:
+    sys.path.insert(0, _BAKE)
+from timefly_bake.log import configure, traced  # noqa: E402
+
+STEP_AS = 6
+EARTH_M_PER_DEG = 111_195.0
+# A corridor's waypoint moves to the lowest ground within this (m); see `corridor_weight`.
+SNAP_M = 3000.0
+LOW_WINDOW_M = 3000.0
+# The band (m) inside a box's edge over which its relief fades in.
+FEATHER_M = 3000.0
+GLO_URL = "https://copernicus-dem-30m.s3.amazonaws.com/{n}/{n}.tif"
+ETOPO_URL = (
+    "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/"
+    "ETOPO_2022_v1_60s_N90W180_surface.nc"
+)
+
+# id, name, south, west, north, east (degrees; edges on whole multiples of STEP_AS)
+# A box's corridor: the residual is kept within `full_m` of the paths (each the least-cost way
+# along the valley floor through its waypoints, upstream first) and fades out over `fade_m`
+# beyond. Without one a whole box takes the survey, which reads as a rectangle of sharp ground
+# in country that is rugged all round (Colca, the Yarlung Tsangpo); the Grand Canyon's plateau
+# is smooth round its box, which keeps its side canyons whole.
+def _lane(full_m, fade_m, *paths):
+    return {"full_m": full_m, "fade_m": fade_m, "paths": paths}
+
+
+# id, name, south, west, north, east (degrees; edges on whole multiples of STEP_AS), corridor
+BOXES = [
+    # Lees Ferry and Marble Canyon to the Grand Wash Cliffs, with the Little Colorado's gorge,
+    # Havasu Canyon and Peach Springs Canyon down to Diamond Creek.
+    ("grand-canyon", "Grand Canyon", 35.70, -113.98, 36.95, -111.55, None),
+    # The Colca from Chivay past Cabanaconde to below Huambo.
+    ("colca", "Colca Canyon", -15.95, -72.40, -15.40, -71.50,
+     _lane(5000, 8000, [(-15.638, -71.601), (-15.62, -71.97), (-15.85, -72.30)])),
+    # The Cotahuasi from the town of Cotahuasi to its meeting with the Ocoña.
+    ("cotahuasi", "Cotahuasi Canyon", -15.55, -73.20, -15.05, -72.75,
+     _lane(5000, 8000, [(-15.215, -72.890), (-15.45, -73.13)])),
+    # The great bend round Namcha Barwa: Pe to Medog.
+    ("yarlung-tsangpo", "Yarlung Tsangpo Grand Canyon", 29.25, 94.60, 30.10, 95.55,
+     _lane(6000, 10000, [(29.51, 94.86), (29.34, 95.33)])),
+    # The Kali Gandaki between Dhaulagiri and Annapurna, Jomsom to Tatopani.
+    ("kali-gandaki", "Kali Gandaki Gorge", 28.35, 83.45, 28.90, 83.85,
+     _lane(6000, 10000, [(28.78, 83.73), (28.48, 83.65)])),
+    # The Jinsha between the Jade Dragon and Haba Snow Mountains, Qiaotou to Daju.
+    ("tiger-leaping", "Tiger Leaping Gorge", 27.05, 99.95, 27.45, 100.35,
+     _lane(5000, 8000, [(27.205, 100.075), (27.35, 100.23)])),
+    # The Urique through the Barranca del Cobre to Urique town.
+    ("copper-canyon", "Copper Canyon", 27.00, -108.10, 27.85, -107.45,
+     _lane(6000, 8000, [(27.75, -107.60), (27.52, -107.80), (27.215, -107.917)])),
+    # The Snake from Hells Canyon Dam to the Salmon's mouth.
+    ("hells-canyon", "Hells Canyon", 45.10, -116.95, 45.95, -116.45,
+     _lane(6000, 8000, [(45.244, -116.701), (45.857, -116.792)])),
+    # The Tara through Durmitor to Šćepan Polje.
+    ("tara", "Tara River Canyon", 42.90, 18.85, 43.40, 19.65,
+     _lane(4000, 6000, [(42.97, 19.57), (43.149, 19.296), (43.33, 18.87)])),
+    # The Gunnison below the Crystal Dam.
+    ("black-canyon-gunnison", "Black Canyon of the Gunnison", 38.45, -107.95, 38.75, -107.55,
+     _lane(3000, 5000, [(38.51, -107.62), (38.58, -107.72), (38.70, -107.90)])),
+    # The Fish River from below Seeheim to Ai-Ais.
+    ("fish-river", "Fish River Canyon", -28.00, 17.40, -27.30, 17.80,
+     _lane(4000, 6000, [(-27.38, 17.66), (-27.65, 17.60), (-27.92, 17.49)])),
+    # The Blyde from Bourke's Luck to the Blydepoort dam.
+    ("blyde-river", "Blyde River Canyon", -24.80, 30.70, -24.45, 30.95,
+     _lane(4000, 6000, [(-24.676, 30.812), (-24.54, 30.80)])),
+    # The Verdon from Castellane to the Lac de Sainte-Croix.
+    ("verdon", "Gorges du Verdon", 43.68, 6.15, 43.88, 6.58,
+     _lane(3000, 5000, [(43.847, 6.513), (43.78, 6.38), (43.764, 6.250)])),
+    # The Green and the Colorado to their meeting, and Cataract Canyon below.
+    ("canyonlands", "Canyonlands", 37.90, -110.25, 38.70, -109.50,
+     _lane(6000, 8000, [(38.58, -109.60), (38.19, -109.89), (37.98, -110.18)],
+              [(38.62, -110.15), (38.19, -109.89)])),
+]
+
+
+@traced
+def tile_name(a: int, o: int) -> str:
+    ns = f"N{a:02d}" if a >= 0 else f"S{-a:02d}"
+    ew = f"E{o:03d}" if o >= 0 else f"W{-o:03d}"
+    return f"Copernicus_DSM_COG_10_{ns}_00_{ew}_00_DEM"
+
+
+class Glo:
+    def __init__(self, cache: str):
+        self.cache, self.tiles, self.used = cache, {}, []
+
+    def tile(self, a: int, o: int):
+        if (a, o) not in self.tiles:
+            name = tile_name(a, o)
+            path = os.path.join(self.cache, name + ".tif")
+            if not os.path.exists(path):
+                urllib.request.urlretrieve(GLO_URL.format(n=name), path + ".part")
+                os.replace(path + ".part", path)
+            self.tiles[(a, o)] = tifffile.imread(path).astype(np.float64)
+            self.used.append(name)
+        return self.tiles[(a, o)]
+
+    def pixels(self, lat_as: np.ndarray, lon_as: np.ndarray) -> np.ndarray:
+        """GLO-30 at whole arc-second points (rows `lat_as`, columns `lon_as`), tiles 3600 wide
+        (all boxes lie within 50 degrees of the equator)."""
+        out = np.empty((lat_as.size, lon_as.size))
+        # A tile's rows run from its north edge (row 0) down to one arc-second over its south
+        # edge, which is the row 0 of the tile below.
+        for a in range(math.floor((lat_as.min() - 1) / 3600), math.floor((lat_as.max() - 1) / 3600) + 1):
+            for o in range(math.floor(lon_as.min() / 3600), math.floor(lon_as.max() / 3600) + 1):
+                mi = (lat_as > a * 3600) & (lat_as <= (a + 1) * 3600)
+                mj = (lon_as >= o * 3600) & (lon_as < (o + 1) * 3600)
+                if not (mi.any() and mj.any()):
+                    continue
+                t = self.tile(a, o)
+                if t.shape != (3600, 3600):
+                    raise SystemExit(f"{tile_name(a, o)}: {t.shape} is not 3600 x 3600")
+                r = (a + 1) * 3600 - lat_as[mi]
+                c = lon_as[mj] - o * 3600
+                out[np.ix_(mi, mj)] = t[np.ix_(r, c)]
+        return out
+
+
+@traced
+def survey(glo: Glo, lat_as: np.ndarray, lon_as: np.ndarray) -> np.ndarray:
+    """The mean of GLO-30 over each STEP_AS cell centred on the points."""
+    h = STEP_AS // 2
+    lat_px = np.arange(lat_as.min() - h, lat_as.max() + h + 1)
+    lon_px = np.arange(lon_as.min() - h, lon_as.max() + h + 1)
+    px = glo.pixels(lat_px, lon_px)
+    if (px < -1000).any():
+        raise SystemExit("GLO-30 has no-data pixels in the box")
+    k = np.ones(STEP_AS + 1)
+    k[0] = k[-1] = 0.5
+    k /= k.sum()
+    rows = np.apply_along_axis(lambda v: np.convolve(v, k, mode="valid"), 0, px)
+    both = np.apply_along_axis(lambda v: np.convolve(v, k, mode="valid"), 1, rows)
+    return both[:: STEP_AS, :: STEP_AS]
+
+
+@traced
+def etopo_cells(i0: int, i1: int, j0: int, j1: int, cache: str, nc: str | None) -> np.ndarray:
+    """ETOPO 60″ cells [i0, i1) x [j0, j1) (cell i centred at -90 + (i + 0.5)/60)."""
+    if nc:
+        import netCDF4
+
+        with netCDF4.Dataset(nc) as ds:
+            return np.asarray(ds["z"][i0:i1, j0:j1], dtype=np.float64)
+    path = os.path.join(cache, f"etopo_{i0}_{i1}_{j0}_{j1}.txt")
+    if not os.path.exists(path):
+        url = f"{ETOPO_URL}.ascii?z%5B{i0}:1:{i1 - 1}%5D%5B{j0}:1:{j1 - 1}%5D"
+        with urllib.request.urlopen(url, timeout=300) as r, open(path + ".part", "w") as f:
+            f.write(r.read().decode())
+        os.replace(path + ".part", path)
+    rows = []
+    for line in open(path):
+        m = re.match(r"^\[(\d+)\], (.*)", line)
+        if m:
+            rows.append([float(x) for x in m.group(2).split(",")])
+    return np.array(rows, np.float64)
+
+
+@traced
+def coarse(lat_as, lon_as, cache, nc):
+    """The game's coarse ground at the points: ETOPO node means, bilinear."""
+    i0 = (int(lat_as.min()) + 90 * 3600) // 60 - 2
+    i1 = (int(lat_as.max()) + 90 * 3600) // 60 + 3
+    j0 = (int(lon_as.min()) + 180 * 3600) // 60 - 2
+    j1 = (int(lon_as.max()) + 180 * 3600) // 60 + 3
+    z = etopo_cells(i0, i1, j0, j1, cache, nc)
+    nodes = (z[:-1, :-1] + z[1:, :-1] + z[:-1, 1:] + z[1:, 1:]) / 4
+    # node (0, 0) sits between cells i0 and i0 + 1: at -90 + (i0 + 1)/60
+    u = (lat_as[:, None] / 60.0 + 90 * 60) - (i0 + 1)
+    v = (lon_as[None, :] / 60.0 + 180 * 60) - (j0 + 1)
+    i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - i, v - j
+    a = nodes[i, j] * (1 - fv) + nodes[i, j + 1] * fv
+    b = nodes[i + 1, j] * (1 - fv) + nodes[i + 1, j + 1] * fv
+    return a * (1 - fu) + b * fu
+
+
+def _cell(lat_as, lon_as, lat, lon):
+    return (int(round((lat * 3600 - lat_as[0]) / STEP_AS)), int(round((lon * 3600 - lon_as[0]) / STEP_AS)))
+
+
+@traced
+def corridor_weight(bid, ground, lat_as, lon_as, lane):
+    """1 within the lane's full width of its paths, fading to 0 over its fade (smoothstep)."""
+    from scipy.ndimage import distance_transform_edt, minimum_filter
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    rows, cols = ground.shape
+    dy = STEP_AS / 3600 * EARTH_M_PER_DEG
+    dx = dy * math.cos(math.radians(lat_as.mean() / 3600))
+    # Each step costs its length times a steep penalty on height over the lowest ground within
+    # LOW_WINDOW_M round it, so the cheapest way between two points of a river is down its
+    # valley however far round the valley bends (the Yarlung Tsangpo's 250 km round Namcha
+    # Barwa, against 45 km over the massif).
+    low = minimum_filter(ground, size=2 * int(LOW_WINDOW_M / dy) + 1)
+    cost = np.exp(np.minimum((ground - low) / 40.0, 40.0))
+    idx = np.arange(rows * cols).reshape(rows, cols)
+    src, dst, wt = [], [], []
+    for di, dj in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        a = idx[0 : rows - di, max(0, -dj) : cols - max(0, dj)]
+        b = idx[di:rows, max(0, dj) : cols - max(0, -dj)]
+        length = math.hypot(di * dy, dj * dx)
+        ca = cost.ravel()[a.ravel()]
+        cb = cost.ravel()[b.ravel()]
+        src.append(a.ravel())
+        dst.append(b.ravel())
+        wt.append(0.5 * (ca + cb) * length)
+    src, dst, wt = np.concatenate(src), np.concatenate(dst), np.concatenate(wt)
+    graph = coo_matrix(
+        (np.concatenate([wt, wt]), (np.concatenate([src, dst]), np.concatenate([dst, src]))),
+        shape=(rows * cols, rows * cols),
+    ).tocsr()
+    on = np.zeros((rows, cols), bool)
+    snap = int(round(SNAP_M / dy))
+    for path in lane["paths"]:
+        cells = []
+        for lat, lon in path:
+            i, j = _cell(lat_as, lon_as, lat, lon)
+            if not (0 <= i < rows and 0 <= j < cols):
+                raise SystemExit(f"{bid}: waypoint {lat}, {lon} lies outside the box")
+            i0, i1, j0, j1 = max(0, i - snap), min(rows, i + snap + 1), max(0, j - snap), min(cols, j + snap + 1)
+            k = np.argmin(ground[i0:i1, j0:j1])
+            cells.append((i0 + k // (j1 - j0), j0 + k % (j1 - j0)))
+        for (i, j), (k, l) in zip(cells, cells[1:]):
+            _, pred = dijkstra(graph, indices=idx[i, j], return_predecessors=True)
+            v, top, steps = idx[k, l], ground[k, l], 0
+            while v != idx[i, j]:
+                if v < 0:
+                    raise SystemExit(f"{bid}: no path between waypoints")
+                on.flat[v] = True
+                top = max(top, ground.flat[v])
+                v, steps = pred[v], steps + 1
+            on[i, j] = True
+            print(
+                f"{bid}: path {ground[i, j]:.0f} m to {ground[k, l]:.0f} m, {steps} cells, "
+                f"highest {top:.0f} m"
+            )
+    dist = distance_transform_edt(~on, sampling=(dy, dx))
+    t = np.clip((lane["full_m"] + lane["fade_m"] - dist) / lane["fade_m"], 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+@traced
+def bake_box(box, glo, cache, nc):
+    bid, name, s, w, n, e, lane = box
+    s_as, w_as, n_as, e_as = (round(x * 3600) for x in (s, w, n, e))
+    for x in (s_as, w_as, n_as, e_as):
+        if x % STEP_AS:
+            raise SystemExit(f"{bid}: edge {x}″ is not on the {STEP_AS}″ lattice")
+    lat_as = np.arange(s_as, n_as + 1, STEP_AS)
+    lon_as = np.arange(w_as, e_as + 1, STEP_AS)
+    ground = survey(glo, lat_as, lon_as)
+    resid = ground - coarse(lat_as, lon_as, cache, nc)
+    if lane:
+        resid *= corridor_weight(bid, ground, lat_as, lon_as, lane)
+    q = np.round(resid).astype("<i2")
+    frame = zstandard.ZstdCompressor(level=19).compress(q.tobytes())
+    print(
+        f"{bid}: {q.shape[0]} x {q.shape[1]} at {STEP_AS}″, residual {q.min()}..{q.max()} m, "
+        f"coarse RMS error {math.sqrt(float((resid**2).mean())):.0f} m, "
+        f"{len(frame) / 1e6:.2f} MB"
+    )
+    ident = bid.encode()
+    head = struct.pack("<B", len(ident)) + ident
+    head += struct.pack("<iiHHHfI", s_as, w_as, STEP_AS, q.shape[0], q.shape[1], FEATHER_M, len(frame))
+    return head + frame
+
+
+@traced
+def main():
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    out = sys.argv[1]
+    cache = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp()
+    nc = sys.argv[3] if len(sys.argv) > 3 else None
+    configure(None)
+    glo = Glo(cache)
+    body = b"".join(bake_box(b, glo, cache, nc) for b in BOXES)
+    with open(out, "wb") as f:
+        f.write(b"TFRELIEF" + struct.pack("<II", 1, len(BOXES)) + body)
+    print("GLO-30 tiles:", ", ".join(sorted(glo.used)))
+
+
+if __name__ == "__main__":
+    main()

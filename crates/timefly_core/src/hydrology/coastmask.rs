@@ -96,15 +96,21 @@ pub(crate) const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
 /// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
-/// box holds the point ([`harbours::shore_m`]), or else an island box ([`islands::shore_m`]),
-/// blended across the box's edge; in `year_ce`,
+/// box holds the point ([`harbours::shore_m`]) over an island box's ([`islands::shore_m`]),
+/// each blended across its box's edge; in `year_ce`,
 /// no more than minus the distance into made land not yet made ([`super::made_land`]).
 fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
     let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
-    let today = match harbours::shore_m(lat, lon).or_else(|| islands::shore_m(lat, lon)) {
-        Some((fine, weight)) => coarse + (fine - coarse) * weight,
-        None => coarse,
+    let blend = |under: f64, over: Option<(f64, f64)>| match over {
+        Some((fine, weight)) => under + (fine - under) * weight,
+        None => under,
     };
+    // A harbour box over an island box (the IJsselmeer's in the Wadden's) blends into the
+    // island shore across its edge, not into the coast mask.
+    let today = blend(
+        blend(coarse, islands::shore_m(lat, lon)),
+        harbours::shore_m(lat, lon),
+    );
     unmade(today, lat, lon, year_ce)
 }
 
@@ -166,22 +172,25 @@ pub(crate) mod harbours {
     }
 
     impl Harbour {
-        #[cfg(test)]
         pub(crate) fn west(&self) -> f64 {
             self.west
         }
 
-        #[cfg(test)]
         pub(crate) fn south(&self) -> f64 {
             self.south
         }
 
-        fn east(&self) -> f64 {
+        pub(crate) fn east(&self) -> f64 {
             self.west + (self.cols - 1) as f64 * self.cell
         }
 
-        fn north(&self) -> f64 {
+        pub(crate) fn north(&self) -> f64 {
             self.south + (self.rows - 1) as f64 * self.cell
+        }
+
+        /// `[west, south, east, north]` degrees: the outer cells' centres.
+        pub(crate) fn bbox(&self) -> [f64; 4] {
+            [self.west, self.south, self.east(), self.north()]
         }
 
         /// Whether the box holds a point (longitude in [-180, 180)).
@@ -261,6 +270,70 @@ pub(crate) mod harbours {
         ALL.get_or_init(|| parse(bytes()))
     }
 
+    /// The boxes' settings that the game reads from `data/hydrology/harbours.json` (the rest
+    /// is the bake's): each box's bounds, its `river_mouth_m` and whether it `draws_lakes`.
+    struct Setting {
+        bbox: [f64; 4],
+        river_mouth_m: f64,
+        draws_lakes: bool,
+    }
+
+    fn settings() -> &'static [Setting] {
+        #[derive(serde::Deserialize)]
+        struct Config {
+            boxes: Vec<Row>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Row {
+            bbox: [f64; 4],
+            #[serde(default)]
+            river_mouth_m: f64,
+            #[serde(default)]
+            draws_lakes: bool,
+        }
+        static SETTINGS: OnceLock<Vec<Setting>> = OnceLock::new();
+        SETTINGS.get_or_init(|| {
+            let config: Config = serde_json::from_str(crate::hydrology::lakemap::HARBOURS_JSON)
+                .expect("the harbour boxes parse");
+            config
+                .boxes
+                .into_iter()
+                .filter(|b| b.river_mouth_m > 0.0 || b.draws_lakes)
+                .map(|b| Setting {
+                    bbox: b.bbox,
+                    river_mouth_m: b.river_mouth_m,
+                    draws_lakes: b.draws_lakes,
+                })
+                .collect()
+        })
+    }
+
+    fn setting(lat: f64, lon: f64) -> Option<&'static Setting> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        settings().iter().find(|b| {
+            let [w, s, e, n] = b.bbox;
+            lat >= s && lat <= n && lon >= w && lon <= e
+        })
+    }
+
+    /// How far (m) into a box's water a river drawn through it must run to end there (the box's
+    /// `river_mouth_m`, else 0), at a point inside the box's bounds. The Mississippi crosses the
+    /// New Orleans box as a river, left out of the box's water, and ended where it brushed the
+    /// Bonnet Carré Spillway, leaving the river below undrawn (2026-12-11).
+    pub(crate) fn river_mouth_m(lat: f64, lon: f64) -> f64 {
+        setting(lat, lon).map_or(0.0, |b| b.river_mouth_m)
+    }
+
+    /// Whether a box that `draws_lakes` holds the point past its edge band's middle: there its
+    /// shore is all the standing water a region draws, and the hydrology's lakes are not drawn.
+    /// The lake map's cells lie three arc-minutes apart: at the present day they drew Lake
+    /// Maurepas and Lake Salvador as square lumps twice their size, and in every past era the
+    /// lakes were gone (New Orleans, 2026-12-11).
+    pub(crate) fn draws_lakes(lat: f64, lon: f64) -> bool {
+        setting(lat, lon).is_some_and(|b| b.draws_lakes)
+            && shore_m(lat, lon).is_some_and(|(_, weight)| weight > 0.5)
+    }
+
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point a harbour box
     /// holds, with the box's weight: 0 on its edge, 1 from [`BLEND_M`] inside it on.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
@@ -298,10 +371,68 @@ pub(crate) mod islands {
         ALL.get_or_init(|| parse_boxes(bytes(), MAGIC))
     }
 
+    /// The boxes by whole degree of latitude and longitude: cell `y * 360 + x` (`y` from 90° S,
+    /// `x` from 180° W) lists, in file order, the boxes reaching into it. [`shore_m`] runs at
+    /// every sample of the land function anywhere on the globe, and with 94 tiles a scan of
+    /// them all slowed the continental pass past its tests' time limits (PR 424).
+    struct Index {
+        /// Where each cell's boxes start in `boxes`, and the end after the last cell.
+        start: Vec<u32>,
+        boxes: Vec<u32>,
+    }
+
+    const CELLS_LON: usize = 360;
+    const CELLS_LAT: usize = 180;
+
+    fn cell_x(lon: f64) -> usize {
+        ((lon + 180.0).floor() as isize).clamp(0, CELLS_LON as isize - 1) as usize
+    }
+
+    fn cell_y(lat: f64) -> usize {
+        ((lat + 90.0).floor() as isize).clamp(0, CELLS_LAT as isize - 1) as usize
+    }
+
+    fn index() -> &'static Index {
+        static INDEX: OnceLock<Index> = OnceLock::new();
+        INDEX.get_or_init(|| {
+            let mut cells = vec![Vec::new(); CELLS_LON * CELLS_LAT];
+            for (k, (_, h)) in all().iter().enumerate() {
+                let k = u32::try_from(k).expect("island boxes fit u32");
+                for y in cell_y(h.south())..=cell_y(h.north()) {
+                    for x in cell_x(h.west())..=cell_x(h.east()) {
+                        cells[y * CELLS_LON + x].push(k);
+                    }
+                }
+            }
+            let mut start = Vec::with_capacity(cells.len() + 1);
+            let mut boxes = Vec::new();
+            for cell in &cells {
+                start.push(u32::try_from(boxes.len()).expect("index fits u32"));
+                boxes.extend_from_slice(cell);
+            }
+            start.push(u32::try_from(boxes.len()).expect("index fits u32"));
+            Index { start, boxes }
+        })
+    }
+
     /// The distance (m, positive on land) to OpenStreetMap's shore at a point an island box
     /// holds, with the box's weight: 0 on its edge, 1 from [`super::harbours::BLEND_M`] inside
     /// it on. Where boxes overlap, the one the point lies deepest inside.
     pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        let (index, all) = (index(), all());
+        let c = cell_y(lat) * CELLS_LON + cell_x(lon);
+        index.boxes[index.start[c] as usize..index.start[c + 1] as usize]
+            .iter()
+            .map(|&k| &all[k as usize].1)
+            .filter(|h| h.holds(lat, lon))
+            .filter_map(|h| h.at(lat, lon))
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+    }
+
+    /// [`shore_m`] by testing every box: what the index must agree with.
+    #[cfg(test)]
+    pub(crate) fn shore_m_scanning_all(lat: f64, lon: f64) -> Option<(f64, f64)> {
         let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
         all()
             .iter()
@@ -381,12 +512,14 @@ pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
 pub(crate) const HARBOUR_CHANNEL_GROUND_M: f64 = 80.0;
 
 /// Whether a harbour box's shore ([`harbours`]) holds water at `dir`, with the box's weight past
-/// a half (inside its edge band's middle): where a region's rivers end (the river builder's
+/// a half (inside its edge band's middle), at least the box's river mouth depth from its shore
+/// ([`harbours::river_mouth_m`]): where a region's rivers end (the river builder's
 /// `end_in_harbours`), in `year_ce`.
 pub(crate) fn harbour_water(dir: RenderDir, year_ce: f64) -> bool {
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    harbours::shore_m(lat, lon)
-        .is_some_and(|(fine, weight)| weight > 0.5 && unmade(fine, lat, lon, year_ce) < 0.0)
+    harbours::shore_m(lat, lon).is_some_and(|(fine, weight)| {
+        weight > 0.5 && unmade(fine, lat, lon, year_ce) < -harbours::river_mouth_m(lat, lon)
+    })
 }
 
 /// Whether a harbour box's land texel at `dir` joins harbour water that would otherwise meet
@@ -518,6 +651,22 @@ mod tests {
         let hudson = geo_to_render(latlon_to_geo(40.75, -74.015));
         assert_eq!(water(hudson, TODAY_CE, false, || Some(3.0)), Some(true));
         assert_eq!(land_at(-16.4, 179.3), land_at(-16.4, -180.7));
+    }
+
+    /// The New Orleans box draws its own lakes and lets the Mississippi run through its canals'
+    /// mouths; the other boxes keep the hydrology's lakes and end rivers at their water.
+    #[test]
+    fn the_new_orleans_box_draws_its_lakes_and_keeps_the_river() {
+        // Lake Maurepas and Lake Salvador, well inside the box.
+        for (lat, lon) in [(30.25, -90.50), (29.74, -90.26)] {
+            assert!(harbours::draws_lakes(lat, lon), "{lat} {lon}");
+            assert_eq!(harbours::river_mouth_m(lat, lon), 150.0);
+        }
+        // The IJsselmeer and Sydney Harbour.
+        for (lat, lon) in [(52.8093, 5.3748), (-33.85, 151.23)] {
+            assert!(!harbours::draws_lakes(lat, lon), "{lat} {lon}");
+            assert_eq!(harbours::river_mouth_m(lat, lon), 0.0);
+        }
     }
 }
 
@@ -1324,6 +1473,57 @@ mod harbour_tests {
         assert_eq!(broken, 0, "grids whose Thames breaks between the bridges");
     }
 
+    /// The island boxes' degree index finds what testing every box finds, bit for bit: at
+    /// points on and just past each box's corners and edges, and at points spread over the
+    /// globe and inside every box.
+    #[test]
+    fn the_island_index_finds_what_a_scan_of_every_box_finds() {
+        let mut points = Vec::new();
+        for (_, h) in islands::all() {
+            let (w, s, e, n) = (h.west(), h.south(), h.east(), h.north());
+            for lat in [s - 1e-9, s, (s + n) / 2.0, n, n + 1e-9] {
+                for lon in [w - 1e-9, w, (w + e) / 2.0, e, e + 1e-9] {
+                    points.push((lat, lon));
+                }
+            }
+            for k in 0..200 {
+                let f = f64::from(k) / 199.0;
+                let g = (f * 7.31).fract();
+                points.push((s + (n - s) * f, w + (e - w) * g));
+            }
+        }
+        // Whole degrees, where a point falls on a cell's edge, and a spread over the globe.
+        let mut seed = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut next = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        for _ in 0..200_000 {
+            points.push((next() * 180.0 - 90.0, next() * 360.0 - 180.0));
+        }
+        for lat in -90..=90 {
+            for lon in -180..=180 {
+                points.push((f64::from(lat), f64::from(lon)));
+            }
+        }
+        let mut inside = 0;
+        for (lat, lon) in points {
+            let (found, scanned) = (
+                islands::shore_m(lat, lon),
+                islands::shore_m_scanning_all(lat, lon),
+            );
+            assert_eq!(
+                found.map(|(d, w)| (d.to_bits(), w.to_bits())),
+                scanned.map(|(d, w)| (d.to_bits(), w.to_bits())),
+                "at {lat}, {lon}"
+            );
+            inside += usize::from(found.is_some());
+        }
+        assert!(inside > 10_000, "points inside a box: {inside}");
+    }
+
     /// Across every box's edge the land function changes smoothly: the blend leaves no step
     /// where the coast mask's shore meets OpenStreetMap's.
     #[test]
@@ -1405,58 +1605,60 @@ mod harbour_tests {
         }
     }
 
+    /// Pieces of land (4-connected) on a region's grid of texels 293 m apart over a box.
+    fn islands_on_grid(south: f64, west: f64, north: f64, east: f64) -> usize {
+        let texel = 300_000.0 / 1024.0;
+        let d_lat = texel / 111_200.0;
+        let d_lon = d_lat / ((south + north) / 2.0).to_radians().cos();
+        let (rows, cols) = (
+            ((north - south) / d_lat) as usize,
+            ((east - west) / d_lon) as usize,
+        );
+        let dry: Vec<bool> = (0..rows * cols)
+            .map(|n| {
+                let (i, j) = (n % cols, n / cols);
+                land_at(south + j as f64 * d_lat, west + i as f64 * d_lon)
+            })
+            .collect();
+        let mut seen = vec![false; dry.len()];
+        let mut count = 0;
+        for start in 0..dry.len() {
+            if !dry[start] || seen[start] {
+                continue;
+            }
+            count += 1;
+            seen[start] = true;
+            let mut stack = vec![start];
+            while let Some(n) = stack.pop() {
+                let (i, j) = (n % cols, n / cols);
+                let mut next = Vec::with_capacity(4);
+                if i > 0 {
+                    next.push(n - 1);
+                }
+                if i + 1 < cols {
+                    next.push(n + 1);
+                }
+                if j > 0 {
+                    next.push(n - cols);
+                }
+                if j + 1 < rows {
+                    next.push(n + cols);
+                }
+                for m in next {
+                    if dry[m] && !seen[m] {
+                        seen[m] = true;
+                        stack.push(m);
+                    }
+                }
+            }
+        }
+        count
+    }
+
     /// On a region's grid of texels 293 m apart, the Ten Thousand Islands are many islands,
     /// not the coast mask's five lumps, and the Keys more than its 25 pieces.
     #[test]
     fn island_boxes_draw_many_islands_on_a_regions_grid() {
-        let islands_on_grid = |south: f64, west: f64, north: f64, east: f64| {
-            let texel = 300_000.0 / 1024.0;
-            let d_lat = texel / 111_200.0;
-            let d_lon = d_lat / ((south + north) / 2.0).to_radians().cos();
-            let (rows, cols) = (
-                ((north - south) / d_lat) as usize,
-                ((east - west) / d_lon) as usize,
-            );
-            let dry: Vec<bool> = (0..rows * cols)
-                .map(|n| {
-                    let (i, j) = (n % cols, n / cols);
-                    land_at(south + j as f64 * d_lat, west + i as f64 * d_lon)
-                })
-                .collect();
-            let mut seen = vec![false; dry.len()];
-            let mut count = 0;
-            for start in 0..dry.len() {
-                if !dry[start] || seen[start] {
-                    continue;
-                }
-                count += 1;
-                seen[start] = true;
-                let mut stack = vec![start];
-                while let Some(n) = stack.pop() {
-                    let (i, j) = (n % cols, n / cols);
-                    let mut next = Vec::with_capacity(4);
-                    if i > 0 {
-                        next.push(n - 1);
-                    }
-                    if i + 1 < cols {
-                        next.push(n + 1);
-                    }
-                    if j > 0 {
-                        next.push(n - cols);
-                    }
-                    if j + 1 < rows {
-                        next.push(n + cols);
-                    }
-                    for m in next {
-                        if dry[m] && !seen[m] {
-                            seen[m] = true;
-                            stack.push(m);
-                        }
-                    }
-                }
-            }
-            count
-        };
         let ten_thousand = islands_on_grid(25.60, -81.75, 25.95, -81.25);
         assert!(
             ten_thousand >= 80,
@@ -1464,5 +1666,250 @@ mod harbour_tests {
         );
         let keys = islands_on_grid(24.52, -81.85, 25.10, -80.40);
         assert!(keys >= 150, "{keys} pieces of land along the Keys");
+    }
+
+    /// Every archipelago's island box draws many times the coast mask's pieces of land on a
+    /// region's grid: (the area, its sample box south, west, north, east, the coast mask's own
+    /// count there, and at least how many the island shore draws, about 60% of its 2026-12-11
+    /// count).
+    #[test]
+    fn archipelagos_draw_their_islands_on_a_regions_grid() {
+        let areas: [(&str, [f64; 4], usize, usize); 35] = [
+            (
+                "Stockholm archipelago",
+                [59.00, 18.30, 59.80, 19.30],
+                41,
+                430,
+            ),
+            (
+                "Turku and Åland archipelago",
+                [59.90, 20.80, 60.50, 22.40],
+                70,
+                840,
+            ),
+            ("Exuma Cays, Bahamas", [23.60, -76.90, 24.60, -76.00], 6, 83),
+            (
+                "Belize barrier reef cays",
+                [16.80, -88.30, 17.90, -87.70],
+                13,
+                70,
+            ),
+            (
+                "Maldives, North and South Malé atolls",
+                [3.80, 73.20, 4.70, 73.80],
+                2,
+                43,
+            ),
+            (
+                "Dalmatian islands (Kornati to Šibenik)",
+                [43.50, 15.00, 44.10, 16.10],
+                19,
+                104,
+            ),
+            (
+                "Cyclades islets, Greece",
+                [36.60, 24.80, 37.50, 25.80],
+                13,
+                17,
+            ),
+            (
+                "Hạ Long Bay and Bái Tử Long",
+                [20.60, 106.90, 21.10, 107.70],
+                32,
+                208,
+            ),
+            (
+                "Raja Ampat (Wayag to Misool)",
+                [-0.50, 130.00, 0.30, 131.00],
+                5,
+                73,
+            ),
+            ("Palau's Rock Islands", [7.00, 134.20, 7.45, 134.60], 7, 57),
+            (
+                "El Nido and the Calamian Islands, Philippines",
+                [11.00, 119.20, 12.30, 120.40],
+                22,
+                163,
+            ),
+            ("Phang Nga Bay, Thailand", [7.90, 98.30, 8.40, 98.80], 4, 7),
+            (
+                "Seto Inland Sea (Shiwaku and Geiyo islands)",
+                [34.00, 132.80, 34.50, 133.90],
+                23,
+                21,
+            ),
+            (
+                "Zhoushan archipelago",
+                [29.60, 121.90, 30.60, 122.80],
+                33,
+                126,
+            ),
+            (
+                "Lofoten and Vesterålen skerries",
+                [67.80, 13.00, 68.60, 15.50],
+                17,
+                168,
+            ),
+            (
+                "Helgeland coast skerries, Norway",
+                [65.50, 11.80, 66.40, 12.90],
+                22,
+                306,
+            ),
+            ("Outer Hebrides", [57.00, -7.70, 58.00, -6.70], 9, 63),
+            (
+                "San Juan and Gulf Islands",
+                [48.40, -123.40, 49.00, -122.70],
+                24,
+                72,
+            ),
+            (
+                "Maine coast islands (Penobscot Bay to Mount Desert)",
+                [43.90, -69.20, 44.50, -68.10],
+                14,
+                148,
+            ),
+            (
+                "Chiloé inner archipelago, Chile",
+                [-42.80, -73.80, -42.00, -72.80],
+                10,
+                34,
+            ),
+            (
+                "Whitsunday Islands",
+                [-20.50, 148.60, -19.90, 149.30],
+                8,
+                42,
+            ),
+            (
+                "Torres Strait islands",
+                [-10.80, 142.00, -9.90, 142.90],
+                10,
+                54,
+            ),
+            (
+                "Bijagós Archipelago",
+                [10.80, -16.40, 11.70, -15.40],
+                16,
+                49,
+            ),
+            (
+                "Sundarbans delta islands",
+                [21.50, 88.80, 22.20, 89.80],
+                4,
+                28,
+            ),
+            (
+                "Los Roques, Venezuela",
+                [11.70, -66.95, 12.00, -66.55],
+                10,
+                41,
+            ),
+            (
+                "Guna Yala (San Blas) cays, Panama",
+                [9.20, -79.20, 9.65, -78.40],
+                1,
+                22,
+            ),
+            (
+                "Bocas del Toro, Panama",
+                [9.10, -82.40, 9.50, -81.90],
+                7,
+                34,
+            ),
+            (
+                "Thousand Islands (Kepulauan Seribu), Jakarta",
+                [-5.95, 106.40, -5.40, 106.75],
+                0,
+                30,
+            ),
+            (
+                "Yasawa and Mamanuca islands, Fiji",
+                [-17.90, 176.90, -16.80, 177.60],
+                5,
+                34,
+            ),
+            (
+                "Lamu archipelago, Kenya",
+                [-2.40, 40.70, -1.90, 41.40],
+                2,
+                54,
+            ),
+            (
+                "Pine Island Sound and Charlotte Harbor, Florida",
+                [26.40, -82.35, 26.95, -81.95],
+                9,
+                78,
+            ),
+            (
+                "Louisiana marsh islands (Barataria to Chandeleur)",
+                [29.00, -90.20, 29.90, -88.80],
+                20,
+                240,
+            ),
+            (
+                "Wadden islands (Dutch and German)",
+                [53.00, 4.70, 53.80, 7.20],
+                18,
+                22,
+            ),
+            (
+                "Broughton Archipelago, British Columbia",
+                [50.50, -127.00, 51.00, -126.00],
+                14,
+                79,
+            ),
+            (
+                "Kvarken archipelago, Finland",
+                [63.00, 21.00, 63.60, 22.00],
+                11,
+                166,
+            ),
+        ];
+        let short: Vec<String> = areas
+            .iter()
+            .filter_map(|&(name, [s, w, n, e], mask, least)| {
+                let got = islands_on_grid(s, w, n, e);
+                (got < least).then(|| format!("{name}: {got} (coast mask {mask}, want {least})"))
+            })
+            .collect();
+        assert!(short.is_empty(), "too few islands: {short:?}");
+    }
+
+    /// Named islands across the boxes stand as land, and estuaries the coast mask draws inside
+    /// OSM's coastline land (the Ems below Emden) stay water.
+    #[test]
+    fn named_islands_stand_and_estuaries_stay_water() {
+        let land = [
+            ("Vaxholm, Stockholm archipelago", 59.4025, 18.3510),
+            ("Koror, Palau", 7.3400, 134.4750),
+            ("Lamu town", -2.2700, 40.9020),
+            ("Caye Caulker, Belize", 17.7450, -88.0250),
+            ("Staniel Cay, Exumas", 24.1720, -76.4400),
+            ("Bocas Town, Bocas del Toro", 9.3400, -82.2410),
+            ("Thursday Island, Torres Strait", -10.5800, 142.2200),
+            ("Hamilton Island, Whitsundays", -20.3500, 148.9560),
+            ("Malé", 4.1755, 73.5093),
+            ("Cát Bà town", 20.7270, 107.0480),
+        ];
+        for (name, lat, lon) in land {
+            assert!(
+                land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as water: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        let water = [
+            ("the Ems below Emden", 53.3230, 7.2940),
+            ("the Ems at Knock", 53.3350, 7.0300),
+            ("Hạ Long Bay among its towers", 20.8800, 107.1000),
+        ];
+        for (name, lat, lon) in water {
+            assert!(
+                !land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as land: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
     }
 }

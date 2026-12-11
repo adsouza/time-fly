@@ -15,7 +15,12 @@ positive on land, on a grid `cell_arcsec` apart. The game blends it over the coa
 
 Water is OSM's sea (outside the coastline's land) and every river, canal, dock or other water
 area joined to it inside the box, or to one of the box's `seeds`. Lakes and ponds that touch
-no sea stay land, as in Natural Earth's land, unless a seed lies in one (the IJsselmeer).
+no sea stay land, as in Natural Earth's land, unless a seed lies in one (the IJsselmeer). A water
+area holding one of the box's `exclude` points is left out: a river the region draws as a river
+(the Mississippi through New Orleans), whose own course would otherwise end where it met the
+box's water and leave the river below it undrawn. The box's `exclude_clear_m` leaves out its
+water within that distance of the excluded areas too: canals that meet the river (the Harvey and
+Algiers canals) drew the region's course of the Mississippi down them.
 
     uv run --script packaging/bake_harbours.py data/hydrology/harbours.json data/hydrology/harbours.bin [CACHE_DIR]
 
@@ -148,12 +153,16 @@ def polygons(rows, accept):
 
 
 @traced
-def water_area(land_rows, water_rows, frame, seeds):
+def water_area(land_rows, water_rows, frame, seeds, exclude=(), clear_m=0.0):
     """The box's water: the sea outside the coastline's land, and the water areas joined to it
-    or to a seed."""
+    or to a seed, less the areas holding an `exclude` point and anything within `clear_m` of
+    them."""
     land = shapely.unary_union(polygons(land_rows, lambda r: r["subtype"] == "land" and r["class"] in LAND_CLASSES))
     sea = frame.difference(land)
-    areas = polygons(water_rows, lambda r: (r["subtype"], r["class"]) in WATER)
+    left_out = [shapely.Point(p) for p in exclude]
+    areas, excluded = [], []
+    for g in polygons(water_rows, lambda r: (r["subtype"], r["class"]) in WATER):
+        (excluded if any(g.contains(q) for q in left_out) else areas).append(g)
     # A lake holding a seed is water too: the IJsselmeer, the Zuiderzee closed off in 1932.
     seed_points = [shapely.Point(p) for p in seeds]
     areas += [
@@ -162,6 +171,10 @@ def water_area(land_rows, water_rows, frame, seeds):
         if any(g.contains(q) for q in seed_points)
     ]
     joined = shapely.unary_union([sea, *areas]).intersection(frame)
+    if clear_m > 0 and excluded:
+        # Degrees: the box's latitude makes a degree of longitude shorter, so clear the wider.
+        lat = math.radians(frame.centroid.y)
+        joined = joined.difference(shapely.unary_union(excluded).buffer(clear_m / (EARTH_RADIUS_M * math.pi / 180 * math.cos(lat))))
     parts = getattr(joined, "geoms", [joined])
     # A part is sea where the coastline's sea fills more than a sliver of it.
     keep = [
@@ -283,7 +296,7 @@ def bake_box(box, release, cell, cache=None):
     n0 = s0 + (ny - 1) * r
     land_rows, water_rows = features_for(box["id"], release, w0, s0, e0, n0, cache)
     frame = shapely.box(w0 - r, s0 - r, e0 + r, n0 + r)
-    water = water_area(land_rows, water_rows, frame, box.get("seeds", []))
+    water = water_area(land_rows, water_rows, frame, box.get("seeds", []), box.get("exclude", []), box.get("exclude_clear_m", 0.0))
     # Pixel centres at (w0 + k r, s0 + j r), rows south to north.
     transform = Affine(r, 0, w0 - r / 2, 0, r, s0 - r / 2)
     wet = features.rasterize(

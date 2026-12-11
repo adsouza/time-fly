@@ -220,6 +220,9 @@ impl RegionSpec {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
     pub(crate) crater: Vec<super::volcano::Crater>,
+    /// The rock-layer zones over the field ([`super::strata`]): the inner field's, in eras
+    /// drawn from today's terrain; empty elsewhere.
+    pub(crate) strata: Vec<super::strata::StrataZone>,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
@@ -263,6 +266,7 @@ impl Field {
         let landuse = vec![LANDUSE_NONE; elevation_m.len()];
         let field = Field {
             crater: Default::default(),
+            strata: Vec::new(),
             volcanic: vec![Default::default(); elevation_m.len()],
             res,
             size_m,
@@ -282,6 +286,13 @@ impl Field {
 
     pub fn res(&self) -> u32 {
         self.res
+    }
+    /// The rock-layer zones over the field ([`super::strata`]).
+    pub fn strata(&self) -> &[super::strata::StrataZone] {
+        &self.strata
+    }
+    pub fn strata_mut(&mut self) -> &mut Vec<super::strata::StrataZone> {
+        &mut self.strata
     }
     pub fn elevation_m(&self) -> &[f32] {
         &self.elevation_m
@@ -512,6 +523,10 @@ impl RegionGrid {
             .iter()
             .map(|f| {
                 f.crater.capacity() * std::mem::size_of::<super::volcano::Crater>()
+                    + f.strata
+                        .iter()
+                        .map(|z| z.datum_m.capacity() * 4)
+                        .sum::<usize>()
                     + f.elevation_m.capacity() * 4
                     + f.volcanic.capacity()
                     + f.surface.capacity() * 4

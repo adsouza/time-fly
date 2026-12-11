@@ -1,0 +1,37 @@
+{
+  "comment": "Natural lakes, and the rivers leaving them, whose islands the lake map's 3 arc-minute cells (about 5.5 km) cannot hold: each box gets a signed distance to OpenStreetMap's shore of the lake, baked into lake_shores.bin by packaging/bake_lake_shores.py, and the game draws the lake's shore from it inside the box at level_m (which must be the lake map's level for the lake at lake_at, [lat, lon]). bbox is [west, south, east, north]; seeds are [lon, lat] points on the lake's water; cell_arcsec is the grid; min_land_m leaves out land narrower than that (m) in place of the bake's 100 m. pieces date a box's shore: made land in the made land table's schema (data/hydrology/made_land.json), filled pieces water and dug pieces land before made_ce; they are kept out of made_land.json, which dates the sea, because the coast mask counts the lake as land.",
+  "release": "2026-11-18.0",
+  "cell_arcsec": 4,
+  "boxes": [
+    {
+      "id": "thousand-islands",
+      "name": "The Thousand Islands, where Lake Ontario runs into the St Lawrence, from Amherst Island to Chippewa Bay",
+      "lake": "Lake Ontario",
+      "level_m": 74.0,
+      "lake_at": [43.7, -77.9],
+      "bbox": [-76.9, 44.07, -75.8, 44.56],
+      "seeds": [[-76.6, 44.15]]
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto's waterfront: the Toronto Islands, the harbour, the Port Lands and the Leslie Street Spit, from Humber Bay to Ashbridge's Bay",
+      "lake": "Lake Ontario",
+      "level_m": 74.0,
+      "lake_at": [43.7, -77.9],
+      "bbox": [-79.5, 43.58, -79.28, 43.68],
+      "seeds": [[-79.4, 43.6]],
+      "pieces": [
+        {"id": "toronto-eastern-gap", "name": "The Eastern Gap, cut through the peninsula east of Ward's Island", "made_ce": 1858, "dug": true, "source": "Wikipedia, Toronto Islands (read 2026-12-11): the peninsula was first cut off from the mainland to the east by a storm in 1852, but a breakwater was built and the channel filled with silt; a violent storm on April 13, 1858 widened the channel and made it permanent, the Eastern Gap. Before it the peninsula's sandbar ran on east to the mainland past Ashbridge's Bay.",
+         "ring": [[43.6318, -79.3565], [43.6352, -79.3565], [43.6372, -79.35], [43.6372, -79.347], [43.6318, -79.347]]},
+        {"id": "toronto-port-lands", "name": "The Port Lands, filled out of Ashbridge's Bay behind its outer sandbar", "made_ce": 1929, "source": "Wikipedia, Port Lands (read 2026-12-11): the Toronto Harbour Commission's Ashbridge's Bay Reclamation Scheme from 1912; 200 hectares of marsh filled by 1922 and another 200 later in the 1920s; the marsh reached east to today's Leslie Street. Outline: Lake Shore Boulevard East, Leslie Street and 100 m inside Unwin Avenue (which runs along the old outer sandbar, Fisherman's Island, now Cherry Beach), from OpenStreetMap via Overture Maps 2026-11-18.0, and out over the harbour.",
+         "ring": [[43.6479, -79.3612], [43.6485, -79.3591], [43.6489, -79.3574], [43.6486, -79.3556], [43.6484, -79.354], [43.649, -79.3521], [43.6498, -79.3504], [43.6505, -79.3487], [43.651, -79.347], [43.6519, -79.3451], [43.6528, -79.343], [43.6535, -79.3414], [43.6542, -79.3398], [43.6548, -79.338], [43.6561, -79.3355], [43.6567, -79.3338], [43.6575, -79.3321], [43.6583, -79.3303], [43.6591, -79.3287], [43.6567, -79.3264], [43.652, -79.3237], [43.6516, -79.3273], [43.6488, -79.3295], [43.6479, -79.3312], [43.6465, -79.3338], [43.6456, -79.3354], [43.6456, -79.3369], [43.6448, -79.3385], [43.6434, -79.3409], [43.6423, -79.343], [43.641, -79.3452], [43.6393, -79.3481], [43.6382, -79.3501], [43.6373, -79.3517], [43.64, -79.357], [43.644, -79.363]]},
+        {"id": "toronto-island-airport", "name": "The Toronto Island Airport, filled over Hanlan's Lagoon", "made_ce": 1939, "source": "Wikipedia, History of Toronto Island Airport and Toronto Islands (read 2026-12-11): built from 1937 by dredging about 1,300,000 cubic yards of harbour sand, which filled Hanlan's Lagoon and joined Hanlan's Point to the Western Sandbar; the runways opened in 1939. Outline: the airport's land less the western sandbar along the lake and Hanlan's Point at its north end, which stood before.",
+         "ring": [[43.6295, -79.403], [43.6295, -79.3885], [43.6153, -79.3885]]},
+        {"id": "toronto-leslie-street-spit", "name": "The Leslie Street Spit and its embayments", "made_ce": 1980, "source": "Wikipedia, Leslie Street Spit (read 2026-12-11): lakefilling for a breakwater from the 1950s, about 5 km long today after five decades of filling; 1980 for its outline (any year between the 1929 and 1991 stops draws the same).",
+         "ring": [[43.6425, -79.337], [43.6475, -79.3245], [43.6495, -79.3195], [43.646, -79.31], [43.605, -79.31], [43.605, -79.348], [43.625, -79.348]]},
+        {"id": "toronto-front-street", "name": "Toronto's harbour front, Front Street out to Queens Quay", "made_ce": 1925, "source": "Wikipedia, Front Street (Toronto) (read 2026-12-11): the street was laid out along the shoreline of Lake Ontario as it then stood; Wikipedia, Toronto waterfront (read 2026-12-11): in the 1920s the Toronto Harbour Commission filled the shore south of Harbour Street from Bathurst Street to the Don River. 1925 for the outline (the railway fill along the Esplanade came in the 1850s; any year between the 1776 and 1929 stops draws the same). Front Street from OpenStreetMap via Overture Maps 2026-11-18.0.",
+         "ring": [[43.6407, -79.4014], [43.6414, -79.3989], [43.6419, -79.3969], [43.6425, -79.395], [43.6431, -79.3926], [43.6435, -79.3911], [43.6438, -79.3894], [43.6447, -79.3852], [43.6451, -79.3836], [43.6454, -79.3818], [43.6457, -79.3802], [43.6461, -79.3786], [43.6468, -79.3771], [43.6469, -79.3768], [43.6482, -79.3742], [43.6492, -79.3722], [43.6498, -79.3704], [43.6502, -79.3687], [43.6506, -79.3672], [43.6512, -79.3641], [43.6518, -79.3617], [43.6523, -79.3595], [43.6527, -79.3579], [43.653, -79.3564], [43.6535, -79.3539], [43.6477, -79.3612], [43.64, -79.365], [43.637, -79.38], [43.6345, -79.395], [43.634, -79.4014]]}
+      ]
+    }
+  ]
+}

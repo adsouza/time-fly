@@ -54,7 +54,7 @@ use std::ops::{Not, Range};
 
 use tracing::instrument;
 
-use crate::geo::RenderDir;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::hydrology::climate::RegionClimate;
 use crate::hydrology::params::{
     APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, RIVER_MIN_DISCHARGE_M3S,
@@ -107,6 +107,9 @@ use water::Water;
 /// Heights within this many metres of sea level count as shoreline, where the sea may stand
 /// (the texel's coarse cell has a corner below sea level, joined to the ocean).
 pub const SHORE_BAND_M: f64 = 15.0;
+/// How far (m) past the inner square's corners a fine relief box still joins the inner
+/// lattice's reads: its planned footprint reaches a few nodes past the square.
+const FINE_RELIEF_MARGIN_M: f64 = 50_000.0;
 /// Coast distance where the apron holds no coast at all.
 pub const COAST_UNKNOWN_KM: f32 = 1.0e6;
 /// Snow fades in over this many metres either side of the snowline.
@@ -393,7 +396,19 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let inner_lattice = if inner_n == apron_n {
             0
         } else {
-            lattices.push(Lattice::new(inner_n, SourceLevel::Tiles, inner_half));
+            // Fine relief boxes only where the ground is today's terrain (module docs there),
+            // and only those the inner lattice can reach: its square's corners and a margin.
+            let relief = if spec.snapshot.0 <= crate::region::fine_relief::FINE_RELIEF_MAX_YEARS {
+                crate::region::fine_relief::shipped().near(
+                    spec.center,
+                    inner_half * std::f64::consts::SQRT_2 + FINE_RELIEF_MARGIN_M,
+                )
+            } else {
+                Vec::new()
+            };
+            lattices.push(
+                Lattice::new(inner_n, SourceLevel::Tiles, inner_half).with_fine_relief(relief),
+            );
             1
         };
         let layer = |res: u32, size_m: f64, lattice: usize, octaves: u32, min_q: f64| {
@@ -1120,6 +1135,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 } else {
                     Default::default()
                 },
+                strata: Vec::new(),
                 res: layer.res,
                 size_m: layer.size_m,
                 elevation_m: Vec::with_capacity(total),
@@ -1649,7 +1665,15 @@ impl<F: CoarseField> Sampler<'_, F> {
         if let Some(hydro) = self.hydro {
             let year_ce = self.snapshot.calendar_year();
             let level = |l: u16| self.lake_level(hydro, l);
-            carved.lake = hydro.lake_tap_at_levels(dir, level);
+            // A harbour box that draws its lakes holds all the standing water here: the
+            // hydrology's lakes, three arc-minute lumps, are not drawn.
+            let harbour_lakes = hydro.data_lakes && {
+                let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+                crate::hydrology::coastmask::harbours::draws_lakes(lat, lon)
+            };
+            carved.lake = hydro
+                .lake_tap_at_levels(dir, level)
+                .filter(|_| !harbour_lakes);
             // A harbour's water joined across this texel, where it would meet only at a corner.
             let bridged = hydro.data_lakes
                 && !below_sea
@@ -1683,7 +1707,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
-            if carved.lake.is_none() {
+            if carved.lake.is_none() && !harbour_lakes {
                 match water::lake_spread(hydro, dir, h1, layer.texel_m, level) {
                     water::Spread::Dry => {}
                     water::Spread::Lake(tap) => carved.lake = Some(tap),
@@ -1691,16 +1715,18 @@ impl<F: CoarseField> Sampler<'_, F> {
                 }
             }
             // A reservoir lake's surveyed shore beside a landmark (Abu Simbel's promontory, the
-            // High Dam's neck): its water where the survey holds it, even past the lake's reach.
+            // High Dam's neck), or a natural lake's round its islands (the Thousand Islands,
+            // Toronto's): its water where the survey holds it, even past the lake's reach.
             // It wins over a lower lake's tap there (a pool in the old river's valley).
             if hydro.data_lakes
-                && let Some(tap) = water::reservoir_water(hydro, dir, level)
+                && !harbour_lakes
+                && let Some(tap) = water::reservoir_water(hydro, dir, level, year_ce)
                 && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
             {
                 carved.lake = Some(tap);
             }
             if let Some(tap) = carved.lake.filter(|_| hydro.data_lakes) {
-                h1 = water::reservoir_shore_m(dir, h0, h1, &tap);
+                h1 = water::reservoir_shore_m(dir, h0, h1, &tap, year_ce);
             }
             ground = h1;
             let (h, hit) = match &self.rivers[kind.index()] {
@@ -1907,6 +1933,7 @@ pub fn finalize_grid(
         crate::landmarks::canals::grade(grid, courses);
     }
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    crate::region::strata::lay(grid);
 }
 
 #[cfg(test)]

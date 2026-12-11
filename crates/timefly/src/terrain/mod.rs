@@ -43,7 +43,7 @@ use std::sync::Arc;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
 use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
-use bevy::math::DVec3;
+use bevy::math::{DVec2, DVec3};
 use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::pbr::MaterialPlugin;
 use bevy::prelude::*;
@@ -315,8 +315,13 @@ struct PatchCache {
     visible: Option<bool>,
     /// The [`TerrainClearings`] version the buffer's clearing section holds.
     clearings: Option<u64>,
-    /// The region whose ground marks the buffer holds ([`marks`]).
-    marks: Option<timefly_core::region::grid::RegionSpec>,
+    /// The region whose ground marks the buffer holds ([`marks`]), and the window's centre.
+    marks: Option<(timefly_core::region::grid::RegionSpec, [f64; 2])>,
+    /// The region's ground marks and painted canals' water, made once per region.
+    mark_list: Option<(
+        timefly_core::region::grid::RegionSpec,
+        Vec<timefly_core::landmarks::marks::Mark>,
+    )>,
 }
 
 impl PatchCache {
@@ -485,15 +490,24 @@ pub fn grid_mesh(quads: u32) -> Mesh {
     .with_inserted_indices(Indices::U32(indices))
 }
 
-/// `[lowest, highest]` height over both fields of a grid.
+/// `[lowest, highest]` height over both fields of a grid, widened by the most its rock-layer
+/// zones move the drawn ground ([`StrataZone::max_offset_m`](timefly_core::region::strata::StrataZone::max_offset_m)).
 pub fn height_range_m(grid: &RegionGrid) -> [f32; 2] {
-    grid.inner
+    let strata = grid
+        .inner
+        .strata()
+        .iter()
+        .map(|z| z.max_offset_m())
+        .fold(0.0, f32::max);
+    let [lo, hi] = grid
+        .inner
         .elevation_m()
         .iter()
         .chain(grid.apron.elevation_m())
         .fold([f32::INFINITY, f32::NEG_INFINITY], |[lo, hi], &h| {
             [lo.min(h), hi.max(h)]
-        })
+        });
+    [lo - strata, hi + strata]
 }
 
 pub struct TerrainCdlodPlugin;
@@ -828,13 +842,14 @@ fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBu
     buffer
 }
 
-/// `grid`'s ground-feature records as a storage buffer ([`material::volcanic_rows`]).
+/// `grid`'s ground-feature records as a storage buffer ([`material::feature_rows`]: its
+/// craters, then its rock-layer zones).
 pub(crate) fn volcanic_buffer(
     grid: &RegionGrid,
     buffers: &mut Assets<ShaderBuffer>,
 ) -> Handle<ShaderBuffer> {
     buffers.add(ShaderBuffer::new(
-        material::volcanic_rows(grid.craters()),
+        material::feature_rows(grid),
         RenderAssetUsages::RENDER_WORLD,
     ))
 }
@@ -1043,7 +1058,8 @@ fn update_patches(
     let visibility_changed = cached.visible != Some(settings.visible);
     let clearings_version = clearings.as_ref().map_or(0, |c| c.version);
     let clearings_changed = cached.clearings != Some(clearings_version);
-    let marks_changed = cached.marks != Some(scene.grid.spec);
+    let mark_focus = marks::window_focus(inputs.camera_m.x, inputs.camera_m.z);
+    let marks_changed = cached.marks != Some((scene.grid.spec, mark_focus));
     if !geometry_changed
         && !header_changed
         && !visibility_changed
@@ -1103,16 +1119,22 @@ fn update_patches(
         }
         if marks_changed {
             let spec = scene.grid.spec;
-            let mut marks = timefly_core::landmarks::marks::for_region(&spec);
-            // Painted canals' water (Amsterdam's) rides with the marks.
-            marks.extend(timefly_core::landmarks::canals::water_marks(
-                &timefly_core::landmarks::canals::for_region(
-                    crate::region::canals::courses(),
-                    &spec,
-                ),
-            ));
-            mark_section.copy_from_slice(bytemuck::cast_slice(&marks::mark_slots(&marks)));
-            cached.marks = Some(spec);
+            if cached.mark_list.as_ref().is_none_or(|(s, _)| *s != spec) {
+                let mut list = timefly_core::landmarks::marks::for_region(&spec);
+                // Painted canals' water (Amsterdam's, Venice's, the Rideau's) rides with the
+                // marks.
+                list.extend(timefly_core::landmarks::canals::water_marks(
+                    &timefly_core::landmarks::canals::for_region(
+                        crate::region::canals::courses(),
+                        &spec,
+                    ),
+                ));
+                cached.mark_list = Some((spec, list));
+            }
+            let list = cached.mark_list.as_ref().map_or(&[][..], |(_, l)| &l[..]);
+            let written = marks::mark_slots_at(list, DVec2::from(mark_focus));
+            mark_section.copy_from_slice(bytemuck::cast_slice(&written));
+            cached.marks = Some((spec, mark_focus));
         }
     }
     let visibility_changed = visibility_changed || previous_slots != plan.instances.len();

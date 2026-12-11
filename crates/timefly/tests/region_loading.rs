@@ -47,8 +47,16 @@ use timefly_core::sha256::sha256_hex;
 use timefly_core::worldgen::generate::river_tile_margin_m;
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
-/// Generation must finish within this (the brief's bound).
-const REGION_TIMEOUT: Duration = Duration::from_secs(20);
+/// How long a test waits in wall time for anything (a region, a pass, a load) before calling it
+/// a hang. This binary's tests run four at a time on CI's 4 vCPUs at `ci-test`'s unoptimized
+/// dependencies, each region job and continental pass spreading over every core, so a wait's
+/// wall time follows the other tests and the runner's load, not the game: at 20 s (the brief's
+/// bound for a native generation, which the bench jobs time) waits for a 0 ka pass and for
+/// regions failed on about half of `check`'s runs (2026-12-11), a different test each time,
+/// while the binary passed in about 90 s. A wait that never ends still fails here, three times
+/// the old limit, and the game's own load timeouts (`LOAD_TIMEOUT_S` on the load clock) are
+/// unchanged.
+const REGION_TIMEOUT: Duration = Duration::from_secs(60);
 /// The fixture tiles: the four around (0°, 0°).
 const FIXTURE_TILES: [(u8, u8); 4] = [(17, 35), (17, 36), (18, 35), (18, 36)];
 /// The fixture overview's nodes per degree (the bake uses 12).
