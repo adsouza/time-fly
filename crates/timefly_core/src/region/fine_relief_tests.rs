@@ -97,7 +97,7 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
     let r = shipped();
     assert_eq!(r.boxes.len(), 14);
     for b in &r.boxes {
-        let deepest = b.resid.iter().copied().min().unwrap_or(0);
+        let deepest = b.resid().iter().copied().min().unwrap_or(0);
         assert!(deepest < -250, "{}: deepest {deepest} m", b.id);
         for (lat, lon) in [
             (b.south, b.west),
@@ -108,4 +108,35 @@ fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
             assert_eq!(r.residual_m(lat, lon), 0.0, "{} at {lat}, {lon}", b.id);
         }
     }
+}
+
+#[test]
+fn a_region_reads_only_the_boxes_near_it_and_decodes_none_it_does_not_read() {
+    let relief = FineRelief::parse_lazy(bytes()).unwrap();
+    let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon));
+    let id = |i: &usize| relief.boxes[*i].id.as_str();
+    // The Alps (journey_bench's dive) reach no box; the Grand Canyon's region reaches its own.
+    assert!(relief.near(at(46.5, 10.0), 262_000.0).is_empty());
+    let gc: Vec<&str> = relief
+        .near(at(36.1, -112.1), 262_000.0)
+        .iter()
+        .map(id)
+        .collect();
+    assert!(
+        gc.contains(&"grand-canyon") && !gc.contains(&"verdon"),
+        "{gc:?}"
+    );
+    // Nothing is decoded until a read lands in a box, and then only that box.
+    assert!(relief.boxes.iter().all(|b| b.decoded.get().is_none()));
+    let only = relief.near(at(36.1, -112.1), 262_000.0);
+    assert_eq!(relief.residual_at_in(&only, at(46.5, 10.0)), 0.0);
+    assert!(relief.boxes.iter().all(|b| b.decoded.get().is_none()));
+    assert!(relief.residual_at_in(&only, at(36.1006, -112.095)) < -200.0);
+    let decoded: Vec<&str> = relief
+        .boxes
+        .iter()
+        .filter(|b| b.decoded.get().is_some())
+        .map(|b| b.id.as_str())
+        .collect();
+    assert_eq!(decoded, ["grand-canyon"]);
 }

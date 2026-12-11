@@ -26,7 +26,7 @@
 
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use bevy_math::DVec3;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 /// Boxes are drawn in regions this young (years before present): the ICE-6G eras, whose ground
 /// is today's terrain moved by the ice and the sea, as the surveyed hills are
@@ -49,8 +49,11 @@ pub struct ReliefBox {
     pub cols: usize,
     /// The band (m) inside the edge over which the relief fades in.
     pub feather_m: f64,
-    /// `rows × cols` residuals (m), row-major from the south-west.
-    pub resid: Vec<i16>,
+    /// The zstd frame of the `rows × cols` residuals (m, i16 little-endian), row-major from
+    /// the south-west, decoded on first read ([`resid`](Self::resid)): a region far from every
+    /// box never decodes one (journey_bench's Alps dive, 2026-12-11).
+    frame: Vec<u8>,
+    decoded: OnceLock<Vec<i16>>,
     /// The box's centre and the cosine of the angle from it to its farthest corner: a cheap
     /// test on a direction before it is turned into degrees.
     centre: DVec3,
@@ -71,8 +74,16 @@ impl ReliefBox {
         (self.south..=self.north()).contains(&lat) && (self.west..=self.east()).contains(&lon)
     }
 
+    /// The residuals (m), row-major from the south-west.
+    pub fn resid(&self) -> &[i16] {
+        self.decoded.get_or_init(|| {
+            decode(&self.frame, self.rows * self.cols)
+                .unwrap_or_else(|e| panic!("fine relief box {}: {e}", self.id))
+        })
+    }
+
     fn at(&self, i: usize, j: usize) -> f64 {
-        f64::from(self.resid[i * self.cols + j])
+        f64::from(self.resid()[i * self.cols + j])
     }
 
     /// The weighted residual (m) at a point the box holds.
@@ -94,6 +105,25 @@ impl ReliefBox {
             .min((self.east() - lon) * east_m);
         r * smoothstep(0.0, self.feather_m, edge_m)
     }
+}
+
+/// `n` i16 samples from a zstd frame.
+fn decode(frame: &[u8], n: usize) -> Result<Vec<i16>, String> {
+    use std::io::Read;
+    let mut raw = Vec::new();
+    ruzstd::decoding::StreamingDecoder::new(frame)
+        .map_err(|e| format!("zstd: {e}"))?
+        .read_to_end(&mut raw)
+        .map_err(|e| format!("zstd: {e}"))?;
+    if raw.len() != n * 2 {
+        return Err("the samples don't fill the lattice".into());
+    }
+    Ok(raw
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&c| i16::from_le_bytes(c))
+        .collect())
 }
 
 fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
@@ -150,8 +180,19 @@ impl<'a> Reader<'a> {
 }
 
 impl FineRelief {
+    /// Parses and decodes every box, refusing a box whose samples don't decode.
     pub fn parse(bytes: &[u8]) -> Result<FineRelief, ReliefError> {
-        use std::io::Read;
+        let relief = Self::parse_lazy(bytes)?;
+        for b in &relief.boxes {
+            let resid = decode(&b.frame, b.rows * b.cols)
+                .map_err(|e| ReliefError(format!("box {}: {e}", b.id)))?;
+            b.decoded.set(resid).expect("not decoded yet");
+        }
+        Ok(relief)
+    }
+
+    /// Parses the boxes' headers, leaving each box's samples to be decoded on first read.
+    pub fn parse_lazy(bytes: &[u8]) -> Result<FineRelief, ReliefError> {
         let mut r = Reader { bytes, at: 0 };
         if r.take(8)? != MAGIC {
             return Err(ReliefError("not a fine relief file (bad magic)".into()));
@@ -175,20 +216,6 @@ impl FineRelief {
             if step_as == 0 || rows < 2 || cols < 2 || feather_m.is_nan() || feather_m < 0.0 {
                 return Err(bad("bad lattice"));
             }
-            let mut raw = Vec::new();
-            ruzstd::decoding::StreamingDecoder::new(frame)
-                .map_err(|e| bad(&format!("zstd: {e}")))?
-                .read_to_end(&mut raw)
-                .map_err(|e| bad(&format!("zstd: {e}")))?;
-            if raw.len() != rows * cols * 2 {
-                return Err(bad("the samples don't fill the lattice"));
-            }
-            let resid = raw
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|&c| i16::from_le_bytes(c))
-                .collect();
             let as_deg = |x: f64| x / 3600.0;
             let mut b = ReliefBox {
                 id: id.clone(),
@@ -198,7 +225,8 @@ impl FineRelief {
                 rows,
                 cols,
                 feather_m,
-                resid,
+                frame: frame.to_vec(),
+                decoded: OnceLock::new(),
                 centre: DVec3::ZERO,
                 reach_cos: 1.0,
             };
@@ -246,6 +274,37 @@ impl FineRelief {
         let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d.normalize())));
         self.residual_m(lat, lon)
     }
+
+    /// The boxes within `reach_m` of `centre` (a present-day direction), by index: the only
+    /// ones a region there can read. Reads no samples.
+    pub fn near(&self, centre: RenderDir, reach_m: f64) -> Vec<usize> {
+        let c = centre.0.normalize();
+        let reach = reach_m / crate::region::frame::EARTH_RADIUS_M;
+        (0..self.boxes.len())
+            .filter(|&i| {
+                let b = &self.boxes[i];
+                let apart = b.centre.dot(c).clamp(-1.0, 1.0).acos();
+                apart <= b.reach_cos.clamp(-1.0, 1.0).acos() + reach
+            })
+            .collect()
+    }
+
+    /// [`residual_at`](Self::residual_at) over the boxes `only` (indices, from
+    /// [`near`](Self::near)).
+    pub fn residual_at_in(&self, only: &[usize], dir: RenderDir) -> f64 {
+        let d = dir.0;
+        if !only
+            .iter()
+            .any(|&i| self.boxes[i].centre.dot(d) >= self.boxes[i].reach_cos)
+        {
+            return 0.0;
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(d.normalize())));
+        only.iter()
+            .map(|&i| &self.boxes[i])
+            .find(|b| b.holds(lat, lon))
+            .map_or(0.0, |b| b.residual_m(lat, lon))
+    }
 }
 
 fn bytes() -> &'static [u8] {
@@ -255,7 +314,7 @@ fn bytes() -> &'static [u8] {
 /// The shipped boxes, decoded on first use.
 pub fn shipped() -> &'static FineRelief {
     static SHIPPED: LazyLock<FineRelief> =
-        LazyLock::new(|| FineRelief::parse(bytes()).expect("the shipped fine relief decodes"));
+        LazyLock::new(|| FineRelief::parse_lazy(bytes()).expect("the shipped fine relief parses"));
     &SHIPPED
 }
 

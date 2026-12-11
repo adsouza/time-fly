@@ -490,15 +490,24 @@ pub fn grid_mesh(quads: u32) -> Mesh {
     .with_inserted_indices(Indices::U32(indices))
 }
 
-/// `[lowest, highest]` height over both fields of a grid.
+/// `[lowest, highest]` height over both fields of a grid, widened by the most its rock-layer
+/// zones move the drawn ground ([`StrataZone::max_offset_m`](timefly_core::region::strata::StrataZone::max_offset_m)).
 pub fn height_range_m(grid: &RegionGrid) -> [f32; 2] {
-    grid.inner
+    let strata = grid
+        .inner
+        .strata()
+        .iter()
+        .map(|z| z.max_offset_m())
+        .fold(0.0, f32::max);
+    let [lo, hi] = grid
+        .inner
         .elevation_m()
         .iter()
         .chain(grid.apron.elevation_m())
         .fold([f32::INFINITY, f32::NEG_INFINITY], |[lo, hi], &h| {
             [lo.min(h), hi.max(h)]
-        })
+        });
+    [lo - strata, hi + strata]
 }
 
 pub struct TerrainCdlodPlugin;
@@ -833,13 +842,14 @@ fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBu
     buffer
 }
 
-/// `grid`'s ground-feature records as a storage buffer ([`material::volcanic_rows`]).
+/// `grid`'s ground-feature records as a storage buffer ([`material::feature_rows`]: its
+/// craters, then its rock-layer zones).
 pub(crate) fn volcanic_buffer(
     grid: &RegionGrid,
     buffers: &mut Assets<ShaderBuffer>,
 ) -> Handle<ShaderBuffer> {
     buffers.add(ShaderBuffer::new(
-        material::volcanic_rows(grid.craters()),
+        material::feature_rows(grid),
         RenderAssetUsages::RENDER_WORLD,
     ))
 }

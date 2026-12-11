@@ -1,0 +1,69 @@
+{
+  "comment": "Rock layers on canyon walls (timefly_core::region::strata). Each zone's walls step down from its datum, the rim plateau (the 95th percentile of the drawn ground within 12 km), in units of a cliff over a slope: thickness_m, the cliff's share of the unit's height (cliff) and of its run across the wall (run), and the colours (linear RGB) of the cliff's rock and of the slope's. A zone with repeat_to_m repeats its units down to that depth (whole repeats); without, its units run once. Below them the wall is left as it is drawn. Boxes [west, south, east, north] are degrees, faded in over feather_m. warp_m: how far (m) the cliff lines wander across the wall. Stratigraphy: the Grand Canyon from the USGS Bright Angel Trail section (Kaibab Limestone down to the Tapeats Sandstone and the Vishnu basement); Canyonlands from the NPS Island in the Sky section (Kayenta, Wingate, Chinle and Moenkopi, White Rim, Organ Rock, Cedar Mesa); the others are their dominant layered rock at a typical bed thickness.",
+  "zones": [
+    {
+      "id": "grand-canyon", "box": [-113.98, 35.70, -111.55, 36.95], "feather_m": 3000, "warp_m": 50,
+      "basement": [0.07, 0.05, 0.045],
+      "units": [
+        {"rock": "Kaibab Limestone over the Toroweap", "thickness_m": 160, "cliff": 0.56, "run": 0.12, "cliff_rgb": [0.55, 0.47, 0.33], "slope_rgb": [0.43, 0.30, 0.19]},
+        {"rock": "Coconino Sandstone over the Hermit Shale", "thickness_m": 190, "cliff": 0.53, "run": 0.12, "cliff_rgb": [0.73, 0.62, 0.41], "slope_rgb": [0.30, 0.08, 0.04]},
+        {"rock": "Supai Group ledges", "thickness_m": 75, "cliff": 0.8, "run": 0.25, "cliff_rgb": [0.35, 0.09, 0.045], "slope_rgb": [0.28, 0.10, 0.06]},
+        {"rock": "Supai Group ledges", "thickness_m": 75, "cliff": 0.8, "run": 0.25, "cliff_rgb": [0.35, 0.09, 0.045], "slope_rgb": [0.28, 0.10, 0.06]},
+        {"rock": "Supai Group ledges", "thickness_m": 75, "cliff": 0.8, "run": 0.25, "cliff_rgb": [0.35, 0.09, 0.045], "slope_rgb": [0.28, 0.10, 0.06]},
+        {"rock": "Supai Group ledges", "thickness_m": 75, "cliff": 0.8, "run": 0.25, "cliff_rgb": [0.35, 0.09, 0.045], "slope_rgb": [0.28, 0.10, 0.06]},
+        {"rock": "Redwall Limestone over the Muav and Bright Angel Shale (the Tonto Platform)", "thickness_m": 410, "cliff": 0.41, "run": 0.10, "cliff_rgb": [0.38, 0.13, 0.08], "slope_rgb": [0.22, 0.24, 0.16]},
+        {"rock": "Tapeats Sandstone over the Vishnu Schist", "thickness_m": 110, "cliff": 0.64, "run": 0.15, "cliff_rgb": [0.19, 0.09, 0.045], "slope_rgb": [0.07, 0.05, 0.045]}
+      ]
+    },
+    {
+      "id": "canyonlands", "box": [-110.25, 37.90, -109.50, 38.70], "feather_m": 3000, "warp_m": 50,
+      "basement": [0.40, 0.28, 0.18],
+      "units": [
+        {"rock": "Kayenta ledges", "thickness_m": 70, "cliff": 0.6, "run": 0.25, "cliff_rgb": [0.32, 0.17, 0.12], "slope_rgb": [0.30, 0.15, 0.11]},
+        {"rock": "Wingate Sandstone over the Chinle and Moenkopi", "thickness_m": 330, "cliff": 0.33, "run": 0.06, "cliff_rgb": [0.45, 0.17, 0.07], "slope_rgb": [0.28, 0.13, 0.08]},
+        {"rock": "White Rim Sandstone over the Organ Rock Shale", "thickness_m": 150, "cliff": 0.33, "run": 0.10, "cliff_rgb": [0.62, 0.55, 0.42], "slope_rgb": [0.32, 0.12, 0.07]},
+        {"rock": "Cedar Mesa Sandstone", "thickness_m": 200, "cliff": 0.8, "run": 0.35, "cliff_rgb": [0.55, 0.42, 0.30], "slope_rgb": [0.40, 0.28, 0.18]}
+      ]
+    },
+    {
+      "id": "hells-canyon", "box": [-116.95, 45.10, -116.45, 45.95], "feather_m": 8000, "warp_m": 40,
+      "repeat_to_m": 900, "basement": [0.12, 0.10, 0.08],
+      "units": [{"rock": "Columbia River Basalt flows", "thickness_m": 45, "cliff": 0.55, "run": 0.15, "cliff_rgb": [0.09, 0.08, 0.07], "slope_rgb": [0.16, 0.12, 0.08]}]
+    },
+    {
+      "id": "copper-canyon", "box": [-108.10, 27.00, -107.45, 27.85], "feather_m": 8000, "warp_m": 50,
+      "repeat_to_m": 1520, "basement": [0.25, 0.20, 0.14],
+      "units": [{"rock": "Sierra Madre rhyolite tuffs", "thickness_m": 80, "cliff": 0.5, "run": 0.15, "cliff_rgb": [0.40, 0.30, 0.22], "slope_rgb": [0.25, 0.20, 0.12]}]
+    },
+    {
+      "id": "fish-river", "box": [17.40, -28.00, 17.80, -27.30], "feather_m": 5000, "warp_m": 40,
+      "repeat_to_m": 240, "basement": [0.22, 0.17, 0.13],
+      "units": [{"rock": "Nama Group sandstone and shale", "thickness_m": 40, "cliff": 0.45, "run": 0.15, "cliff_rgb": [0.35, 0.25, 0.17], "slope_rgb": [0.30, 0.22, 0.15]}]
+    },
+    {
+      "id": "blyde-river", "box": [30.70, -24.80, 30.95, -24.45], "feather_m": 4000, "warp_m": 40,
+      "repeat_to_m": 780, "basement": [0.30, 0.24, 0.16],
+      "units": [{"rock": "Transvaal quartzite and dolomite", "thickness_m": 60, "cliff": 0.6, "run": 0.15, "cliff_rgb": [0.45, 0.33, 0.22], "slope_rgb": [0.25, 0.20, 0.13]}]
+    },
+    {
+      "id": "verdon", "box": [6.15, 43.68, 6.58, 43.88], "feather_m": 4000, "warp_m": 30,
+      "repeat_to_m": 700, "basement": [0.45, 0.42, 0.36],
+      "units": [{"rock": "Jurassic limestone", "thickness_m": 100, "cliff": 0.75, "run": 0.2, "cliff_rgb": [0.62, 0.58, 0.50], "slope_rgb": [0.45, 0.42, 0.36]}]
+    },
+    {
+      "id": "tara", "box": [18.85, 42.90, 19.65, 43.40], "feather_m": 8000, "warp_m": 50,
+      "repeat_to_m": 1320, "basement": [0.38, 0.36, 0.30],
+      "units": [{"rock": "Mesozoic limestone", "thickness_m": 120, "cliff": 0.6, "run": 0.18, "cliff_rgb": [0.55, 0.52, 0.45], "slope_rgb": [0.38, 0.36, 0.30]}]
+    },
+    {
+      "id": "colca", "box": [-72.40, -15.95, -71.50, -15.40], "feather_m": 8000, "warp_m": 50,
+      "repeat_to_m": 1470, "basement": [0.25, 0.20, 0.14],
+      "units": [{"rock": "andesite flows and volcanic sediments", "thickness_m": 70, "cliff": 0.5, "run": 0.15, "cliff_rgb": [0.30, 0.22, 0.17], "slope_rgb": [0.25, 0.20, 0.14]}]
+    },
+    {
+      "id": "cotahuasi", "box": [-73.20, -15.55, -72.75, -15.05], "feather_m": 8000, "warp_m": 50,
+      "repeat_to_m": 1530, "basement": [0.25, 0.20, 0.14],
+      "units": [{"rock": "ignimbrite sheets", "thickness_m": 90, "cliff": 0.55, "run": 0.15, "cliff_rgb": [0.36, 0.27, 0.20], "slope_rgb": [0.25, 0.20, 0.14]}]
+    }
+  ]
+}

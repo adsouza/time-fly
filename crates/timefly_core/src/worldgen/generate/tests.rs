@@ -2497,6 +2497,7 @@ mod water {
             ];
             let field = Field {
                 crater: Default::default(),
+                strata: Vec::new(),
                 volcanic: vec![Default::default(); 4],
                 res: 2,
                 size_m: t,

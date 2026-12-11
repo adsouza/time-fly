@@ -16,6 +16,7 @@ pub mod detail;
 pub mod drawn;
 pub mod drawn_ground;
 pub mod river_floor;
+pub mod strata;
 pub mod swash;
 
 pub use cdlod::{
@@ -35,8 +36,7 @@ pub const PATCH_QUADS: u32 = 16;
 pub const MORPH_START: f32 = 0.70;
 /// Where a ring's morph ends, as a fraction of the ring.
 pub const MORPH_END: f32 = 0.98;
-/// Apron texels inside the inner field's edge over which the inner field fades into the apron.
-pub const BLEND_APRON_TEXELS: f64 = 4.0;
+pub use crate::region::BLEND_APRON_TEXELS;
 /// The most one river's signed centreline offset changes across a bilinear cell, in texels: the
 /// cell's diagonal (√2, since a distance changes no faster than the point moves) plus slack for
 /// the offsets' f16 rounding. Taps whose offsets differ in sign by more belong to different
@@ -418,6 +418,20 @@ pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64
     ];
     let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
     n.map(|c| c / len)
+}
+
+/// The drawn ground's gradient (rise over run, `[d/dx, d/dz]`) at local `(x, z)` metres, for the
+/// rock layers ([`strata`]): central differences of [`lit_height_m`] one inner texel either
+/// side, in f32. Mirrored by `terrain_gradient` in `terrain_cdlod.wesl`. The rock-layer zones
+/// lie inside the inner field's blend, so the inner spacing is the texel there.
+pub fn terrain_gradient(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
+    let e = grid.inner.spacing_m();
+    let west = lit_height_m(grid, x_m - e, z_m);
+    let east = lit_height_m(grid, x_m + e, z_m);
+    let north = lit_height_m(grid, x_m, z_m - e);
+    let south = lit_height_m(grid, x_m, z_m + e);
+    let e2 = 2.0 * e as f32;
+    [(east - west) / e2, (south - north) / e2]
 }
 
 /// `t = clamp((x − e0) / (e1 − e0), 0, 1)`, then `t² (3 − 2t)`: WGSL's `smoothstep`.

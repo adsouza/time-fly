@@ -110,7 +110,7 @@ struct CdlodVertex {
     anchor: vec2<i32>,
     // The ecology field's roughness and water fade at the vertex (`blend_ecology`).
     ecology: vec2<f32>,
-    // The detail relief in `height`.
+    // The detail relief and the rock layers' offset (`strata_offset`) in `height`.
     relief: f32,
     // The quad the relief's octaves were weighted by: quad × 2^lod × (1 + k).
     lod_quad: f32,
@@ -655,6 +655,205 @@ fn detail_coarse_weight(lod_quad: f32, quad: f32) -> f32 {
 }
 
 
+// Rock layers on canyon walls (`timefly_core::terrain::strata`, mirrored operation for
+// operation): each zone's wall steps down from its datum in units of a cliff over a slope. The
+// zones follow the craters in the ground-feature rows (`strata_rows` in terrain/material.rs);
+// row 0's y names their first row, 0 when there are none.
+const STRATA_SLOPE = vec2<f32>(0.14, 0.58);
+const STRATA_FADE_EDGE = vec2<f32>(0.5, 1.0);
+const STRATA_WARP_SHIFTS = array<u32, 2>(10u, 8u);
+const STRATA_WARP_WEIGHTS = array<f32, 2>(0.7, 0.3);
+const STRATA_SEED: u32 = 0x5742a7a1u;
+const STRATA_WARP_EDGE_M: f32 = 30.0;
+
+// One zone as read from its header rows: `first`, the zones' first row; `rect` [x0, z0, x1, z1];
+// `shape` [feather, warp, depth, period]; `datum` [origin x, origin z, cell, columns]; `rows`
+// [rows, first datum row, first unit row, unit count] (from `first`); `weight` its edge weight,
+// 0 where no zone holds the point.
+struct StrataZone {
+    first: u32,
+    rect: vec4<f32>,
+    shape: vec4<f32>,
+    datum: vec4<f32>,
+    rows: vec4<f32>,
+    weight: f32,
+}
+
+// `strata::zone_at`: the first zone with weight at region-local xz.
+fn strata_zone(xz: vec2<f32>) -> StrataZone {
+    var zone: StrataZone;
+    zone.weight = 0.0;
+    let first = u32(volcanic_features[0].y);
+    if first == 0u { return zone; }
+    let count = u32(volcanic_features[first].x);
+    for (var k = 0u; k < count; k = k + 1u) {
+        let h = first + 1u + 4u * k;
+        let rect = volcanic_features[h];
+        let shape = volcanic_features[h + 1u];
+        let e = min(min(min(xz.x - rect.x, rect.z - xz.x), xz.y - rect.y), rect.w - xz.y);
+        let w = detail_smoothstep(0.0, shape.x, e);
+        if w > 0.0 {
+            zone.first = first;
+            zone.rect = rect;
+            zone.shape = shape;
+            zone.datum = volcanic_features[h + 2u];
+            zone.rows = volcanic_features[h + 3u];
+            zone.weight = w;
+            return zone;
+        }
+    }
+    return zone;
+}
+
+fn strata_datum_value(zone: StrataZone, i: u32) -> f32 {
+    return volcanic_features[zone.first + u32(zone.rows.y) + i / 4u][i % 4u];
+}
+
+// `StrataZone::datum_at`: the datum lattice read bilinearly, the coordinate clamped.
+fn strata_datum(zone: StrataZone, xz: vec2<f32>) -> f32 {
+    let lc = zone.datum.w - 1.0;
+    let lr = zone.rows.x - 1.0;
+    let u = clamp((xz.x - zone.datum.x) / zone.datum.z, 0.0, lc);
+    let v = clamp((xz.y - zone.datum.y) / zone.datum.z, 0.0, lr);
+    let c0 = min(floor(u), lc - 1.0);
+    let r0 = min(floor(v), lr - 1.0);
+    let fu = u - c0;
+    let fv = v - r0;
+    let n = u32(zone.datum.w);
+    let i = u32(r0) * n + u32(c0);
+    let a = strata_datum_value(zone, i);
+    let b = strata_datum_value(zone, i + 1u);
+    let c = strata_datum_value(zone, i + n);
+    let d = strata_datum_value(zone, i + n + 1u);
+    let top = a + (b - a) * fu;
+    let bottom = c + (d - c) * fu;
+    return top + (bottom - top) * fv;
+}
+
+// `strata::terrace`: the terraced depth F(d) and its slope F'(d), band-limited for quads (or
+// pixels) `q` wide on ground of `slope`.
+fn strata_terrace(zone: StrataZone, d: f32, q: f32, slope: f32) -> vec2<f32> {
+    if d <= 0.0 || d >= zone.shape.z {
+        return vec2<f32>(d, 1.0);
+    }
+    let repeats = floor(d / zone.shape.w);
+    var a = repeats * zone.shape.w;
+    let units = zone.first + u32(zone.rows.z) + 1u;
+    for (var k = 0u; k < u32(zone.rows.w); k = k + 1u) {
+        let unit = volcanic_features[units + 3u * k];
+        let t = unit.x;
+        if d < a + t {
+            let c = unit.y;
+            let r = min(max(2.0 * q * slope / t, unit.z), c);
+            let p = (d - a) / t;
+            if p < r {
+                return vec2<f32>(a + t * (p / r * c), c / r);
+            }
+            return vec2<f32>(
+                a + t * (c + (p - r) / (1.0 - r) * (1.0 - c)), (1.0 - c) / (1.0 - r),
+            );
+        }
+        a = a + t;
+    }
+    return vec2<f32>(d, 1.0);
+}
+
+// `strata::wander_m`: the cliff lines' wander (m of depth) at `cell + offset`, on ground of
+// `slope`, at depth `d`.
+fn strata_wander(zone: StrataZone, cell: vec2<u32>, offset: vec2<f32>, slope: f32, d: f32) -> f32 {
+    var n = 0.0;
+    for (var k = 0u; k < 2u; k = k + 1u) {
+        n = n + STRATA_WARP_WEIGHTS[k]
+            * cell_octave_noise(cell, offset, STRATA_WARP_SHIFTS[k], STRATA_SEED + k);
+    }
+    let edge = detail_smoothstep(0.0, STRATA_WARP_EDGE_M, d)
+        * detail_smoothstep(0.0, STRATA_WARP_EDGE_M, zone.shape.z - d);
+    return slope * zone.shape.y * n * edge;
+}
+
+// The wander's gradient (m of depth per m, +x and +z), for the shading: each octave's analytic
+// noise gradient; the slope's and the edge fade's own gradients are left out.
+fn strata_wander_gradient(
+    zone: StrataZone, cell: vec2<u32>, offset: vec2<f32>, slope: f32, d: f32, quad: f32,
+) -> vec2<f32> {
+    var g = vec2<f32>(0.0);
+    for (var k = 0u; k < 2u; k = k + 1u) {
+        let shift = STRATA_WARP_SHIFTS[k];
+        let mask = (1u << shift) - 1u;
+        let inv = ldexp(1.0, -i32(shift));
+        let index = vec2<i32>(cell >> vec2<u32>(shift));
+        let fraction = (vec2<f32>(cell & vec2<u32>(mask)) + offset) * inv;
+        g = g + STRATA_WARP_WEIGHTS[k] * inv * gradient_noise2_grad(index, fraction, STRATA_SEED + k).yz;
+    }
+    let edge = detail_smoothstep(0.0, STRATA_WARP_EDGE_M, d)
+        * detail_smoothstep(0.0, STRATA_WARP_EDGE_M, zone.shape.z - d);
+    return slope * zone.shape.y * edge * g / quad;
+}
+
+// `strata::strata_weight`.
+fn strata_weight(edge: f32, slope: f32, water_fade: f32) -> f32 {
+    return edge * detail_smoothstep(STRATA_SLOPE.x, STRATA_SLOPE.y, slope)
+        * detail_smoothstep(STRATA_FADE_EDGE.x, STRATA_FADE_EDGE.y, water_fade);
+}
+
+// `strata::strata_offset_m`: how far the rock layers move the ground at region-local xz (the
+// finest-cell point `cell + offset`) over ground `h` high with `gradient` (rise over run).
+fn strata_offset(
+    zone: StrataZone,
+    xz: vec2<f32>,
+    h: f32,
+    gradient: vec2<f32>,
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    water_fade: f32,
+    q: f32,
+) -> f32 {
+    if zone.weight <= 0.0 { return 0.0; }
+    let slope = sqrt(gradient.x * gradient.x + gradient.y * gradient.y);
+    let w = strata_weight(zone.weight, slope, water_fade);
+    if w <= 0.0 { return 0.0; }
+    let d = strata_datum(zone, xz) - h;
+    let wander = strata_wander(zone, cell, offset, slope, d);
+    let f = strata_terrace(zone, d + wander, q, slope).x;
+    return w * (d - f);
+}
+
+// `strata::rock_rgb`: the rock's colour at terraced depth `d`; alpha 0 above the datum.
+fn strata_rock(zone: StrataZone, d: f32) -> vec4<f32> {
+    if d < 0.0 { return vec4<f32>(0.0); }
+    let units = zone.first + u32(zone.rows.z);
+    let basement = vec4<f32>(volcanic_features[units].xyz, 1.0);
+    if d >= zone.shape.z { return basement; }
+    var a = floor(d / zone.shape.w) * zone.shape.w;
+    for (var k = 0u; k < u32(zone.rows.w); k = k + 1u) {
+        let unit = volcanic_features[units + 1u + 3u * k];
+        if d < a + unit.x {
+            // The unit's cliff colour row follows its own, the slope's the cliff's.
+            let row = units + 2u + 3u * k + select(1u, 0u, d - a < unit.y * unit.x);
+            return vec4<f32>(volcanic_features[row].xyz, 1.0);
+        }
+        a = a + unit.x;
+    }
+    return basement;
+}
+
+// `terrain::terrain_gradient`: the ground's gradient (rise over run) by central differences of
+// `lit_height` one inner texel either side.
+fn terrain_gradient(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    xz: vec2<f32>,
+) -> vec2<f32> {
+    let e = params.inner.y;
+    let west = lit_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
+    let east = lit_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
+    let north = lit_height(inner, apron, params, xz - vec2<f32>(0.0, e));
+    let south = lit_height(inner, apron, params, xz + vec2<f32>(0.0, e));
+    let e2 = 2.0 * e;
+    return vec2<f32>((east - west) / e2, (south - north) / e2);
+}
+
 // `WaterSample` in timefly_core::terrain: the water at a point, as drawn.
 struct WaterSample {
     // The water surface (m).
@@ -919,6 +1118,24 @@ fn cdlod_vertex(
     }
     let blended = vertex_height(inner, apron, params, m.cell, m.slide);
     let ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
+    // The rock layers in a canyon's zone, at every LOD and in every pass (they move the ground
+    // by tens of metres, which every shadow cascade must see).
+    let local = cell_local(params, m.cell, m.slide);
+    let zone = strata_zone(local);
+    if zone.weight > 0.0 {
+        if !(with_relief && detail_coarse_weight(lod_quad, quad) > 0.0) {
+            ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
+        }
+        let gradient = terrain_gradient(inner, apron, params, local);
+        // The wander's noise reads the morphed point as a whole cell and a fraction in [0, 1):
+        // a morphed vertex slides up to 2^lod cells, and the noise extrapolates wildly from a
+        // fraction that far outside its cell. Unmorphed, this is `m.cell` at offset 0.
+        let back = ceil(m.slide);
+        relief = relief + strata_offset(
+            zone, local, blended, gradient, m.cell - vec2<u32>(back), back - m.slide, ecology.y,
+            lod_quad,
+        );
+    }
     let h = ground + relief;
     let d = m.xz - params.camera.xz;
     let drop = dot(d, d) / (2.0 * params.lattice.z);
