@@ -176,6 +176,18 @@ fn stage_follows_the_stops() {
 }
 
 #[test]
+fn the_petersburg_spire_follows_fire_and_reconstruction() {
+    let cathedral = entry("peter-and-paul-cathedral");
+    let top = |year| stage_at(cathedral, YearsBp::of_year(year)).and_then(|stage| stage.top_m);
+    assert_eq!(top(1526), None);
+    assert_eq!(top(1733), Some(112.0));
+    assert_eq!(top(1756), Some(45.0));
+    assert_eq!(top(1776), Some(112.0));
+    assert_eq!(top(1858), Some(122.5));
+    assert_eq!(top(2026), Some(122.5));
+}
+
+#[test]
 fn the_sphinx_sand_follows_the_record() {
     let sphinx = entry("giza-sphinx");
     let at = |year: i32| {

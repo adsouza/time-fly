@@ -45490,6 +45490,94 @@
           ]
         }
       ]
+    },
+    {
+      "id": "peter-and-paul-cathedral",
+      "rank": 142,
+      "group": "peter-and-paul-cathedral",
+      "name": "Peter and Paul Cathedral",
+      "category": "Historic churches",
+      "anchor": [
+        59.950207,
+        30.316464
+      ],
+      "yaw_deg": 65.5,
+      "footprint": {
+        "rect": [
+          62,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1733,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "peter-and-paul-cathedral",
+            "year": 1733
+          },
+          "top_m": 112,
+          "caption": "Trezzini’s cathedral on Hare Island with its gilded wooden spire",
+          "sources": [
+            "https://spbmuseum.ru/exhibits_and_exhibitions/permanent_displays/1316/?lang_ui=en",
+            "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/peter-and-paul-fortress",
+            "https://explore.overturemaps.org/?query=6988f50a-c68b-4518-b98f-f9b1b8df1cbf"
+          ]
+        },
+        {
+          "from": 1756,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "peter-and-paul-cathedral",
+            "year": 1756
+          },
+          "top_m": 45,
+          "caption": "lightning and fire destroy the upper bell tower",
+          "sources": [
+            "https://pravenc.ru/text/2580504.html",
+            "https://explore.overturemaps.org/?query=6988f50a-c68b-4518-b98f-f9b1b8df1cbf"
+          ]
+        },
+        {
+          "from": 1773,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "peter-and-paul-cathedral",
+            "year": 1773
+          },
+          "top_m": 112,
+          "caption": "the rebuilt wooden spire above the Neva",
+          "sources": [
+            "https://pravenc.ru/text/2580504.html",
+            "https://explore.overturemaps.org/?query=6988f50a-c68b-4518-b98f-f9b1b8df1cbf"
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "peter-and-paul-cathedral",
+            "year": 1858
+          },
+          "top_m": 122.5,
+          "caption": "Zhuravsky’s metal spire above the western entrance",
+          "sources": [
+            "https://spbmuseum.ru/themuseum/news/53731/?lang_ui=en",
+            "https://spbmuseum.ru/exhibits_and_exhibitions/permanent_displays/1316/?lang_ui=en",
+            "https://explore.overturemaps.org/?query=6988f50a-c68b-4518-b98f-f9b1b8df1cbf"
+          ]
+        }
+      ]
     }
   ]
 }

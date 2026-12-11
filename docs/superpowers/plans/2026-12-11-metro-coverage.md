@@ -2,7 +2,7 @@
 
 ## Outcome
 
-A player flying into any of the 101 listed metros outside London should see the inhabited places and urban form supported for that date. From the air, a modern approach should reveal where the centre or centres are, what separates them, and at least one feature that identifies the place. A historical approach can correctly show open ground, villages, a port, a predecessor elsewhere in the basin, or a large city. The work is complete when each metro has a dated evidence review and a verified flight through its distinguishing features.
+A player flying into any of the 101 original metros outside London, or Moscow and St. Petersburg added to the review, should see the inhabited places and urban form supported for that date. From the air, a modern approach should reveal where the centre or centres are, what separates them, and at least one feature that identifies the place. A historical approach can correctly show open ground, villages, a port, a predecessor elsewhere in the basin, or a large city. The work is complete when each metro has a dated evidence review and a verified flight through its distinguishing features.
 
 The starting audit at `3728b2b9` found built cells in both modern epochs for all 101. Only New York, San Francisco and Barcelona had districts with locally surveyed street patterns and building heights. Chicago and Shenzhen showed repetitive low blocks on approach. An actual 1929 flight found Brasília already built. Use these as reproducible cases. The original audit measured centres, with extra samples for the Bay Area and Keihanshin. A centre hit alone says little about the suburbs or the intervening water and countryside.
 
@@ -69,7 +69,7 @@ The first release can ship the three chronology corrections while research conti
 | Southeast Asia | Jakarta, Surabaya, Bandung, Semarang, Medan, Manila, Ho Chi Minh, Ha Noi, Bangkok, Kuala Lumpur, Singapore |
 | North Africa and Southwest Asia | Cairo, Alexandria, Baghdad, Algiers, Casablanca, Riyadh, Jeddah, Tehran, Istanbul, Ankara, Izmir |
 | Sub-Saharan Africa | Lagos, Kano, Abuja, Ibadan, Johannesburg, Cape Town, Durban, Addis Ababa |
-| Europe | Berlin, Munich, Frankfurt, Paris, Milan, Rome, Naples, Madrid, Barcelona, Manchester, Birmingham |
+| Europe | Berlin, Munich, Frankfurt, Paris, Milan, Rome, Naples, Madrid, Barcelona, Manchester, Birmingham, Moscow, St. Petersburg |
 | United States and Canada | Washington DC, Los Angeles, SF Bay area, Dallas, Houston, Miami, NYC, Philly, Chicago, Atlanta, Seattle, Boston, Toronto, Montreal |
 | Latin America | Sao Paulo, Rio de Janeiro, Belo Horizonte, Brasilia, Recife, Fortaleza, Porto Alegre, Salvador, Buenos Aires, Bogota, Medellin, Lima, Santiago, CDMX, Guadalajara, Monterrey |
 | Australia | Sydney, Melbourne |
