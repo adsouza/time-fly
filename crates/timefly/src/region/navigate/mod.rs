@@ -230,13 +230,19 @@ pub fn caption_shown(generating_for_s: Option<f64>, hop_hold_s: Option<f32>) -> 
 /// The line for a long hold: "Reconstructing the world as it was {age}…", the slider's own label
 /// for the snapshot being built, or "…as it is today…" for the present.
 pub fn reconstruct_text(age: YearsBp) -> String {
+    let (lead, date) = reconstruct_phrases(age);
+    format!("{lead} {date}")
+}
+
+/// The reconstruction caption's two phrases, which the UI can lay out on separate lines.
+pub(crate) fn reconstruct_phrases(age: YearsBp) -> (&'static str, String) {
     if age.0 < 0.5 {
         // The slider's label reads "Present" below this.
-        return "Reconstructing the world as it is today\u{2026}".to_string();
+        return ("Reconstructing the world as it is", "today…".into());
     }
-    format!(
-        "Reconstructing the world as it was {}\u{2026}",
-        timefly_core::deep_time::format_years_bp(age)
+    (
+        "Reconstructing the world as it was",
+        format!("{}…", timefly_core::deep_time::format_years_bp(age)),
     )
 }
 
@@ -850,12 +856,33 @@ fn navigate(
             phase.hop_hold_s(),
         );
     let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
+    // Keep the original region's age through the swap. A queued slider pick belongs
+    // to the next trip, and a dive remains a descent even if it snaps the slider.
+    let motion = match (before, phase) {
+        (_, NavPhase::Diving { .. }) => ReconstructionMotion::Dive,
+        (NavPhase::Flying, NavPhase::ChangingSnapshot { .. }) => inputs.region_snapshot.map_or(
+            ReconstructionMotion::SameEra,
+            ReconstructionMotion::TimeTravelFrom,
+        ),
+        (_, NavPhase::ChangingSnapshot { .. }) => notices.motion,
+        _ => ReconstructionMotion::SameEra,
+    };
     notices.set_if_neq(NavigationNotices {
         caption: show_caption,
         notice: show_notice,
         age: building.filter(|_| show_reconstruct),
+        motion,
         clouded: nav.density > 0.0,
     });
+}
+
+/// Which journey brought the player into the reconstruction cloud.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum ReconstructionMotion {
+    Dive,
+    TimeTravelFrom(YearsBp),
+    #[default]
+    SameEra,
 }
 
 /// The notice model navigation publishes each frame: which overlay lines show. Presentation
@@ -868,6 +895,7 @@ pub struct NavigationNotices {
     pub notice: bool,
     /// The age the reconstruction line names ([`reconstruct_text`]), while it shows.
     pub age: Option<YearsBp>,
+    pub motion: ReconstructionMotion,
     /// Whether navigation's cloud covers any of the view (its density is above zero).
     pub clouded: bool,
 }

@@ -2,14 +2,20 @@
 //! centred reconstruction line and the fallback notice. Navigation decides which show and
 //! publishes [`NavigationNotices`]; this module only draws them, so navigation imports no UI.
 
+use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
+use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
 use bevy::prelude::*;
 
 use super::TEXT_COLOR;
 use super::fonts::FontRole;
 use crate::region::navigate::{
-    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, reconstruct_text,
+    CAPTION_TEXT, FALLBACK_NOTICE_TEXT, NavigationNotices, NavigationSystems, ReconstructionMotion,
+    reconstruct_phrases,
 };
+
+mod clock;
+mod hourglass;
 
 /// Spawns the overlay nodes and keeps them in step with [`NavigationNotices`].
 pub struct NavNoticeUiPlugin;
@@ -18,7 +24,10 @@ impl Plugin for NavNoticeUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<NavigationNotices>()
             .add_systems(Startup, spawn_notices)
-            .add_systems(Update, present_notices.after(NavigationSystems));
+            .add_systems(
+                Update,
+                (present_notices, clock::animate, hourglass::animate).after(NavigationSystems),
+            );
     }
 }
 
@@ -31,7 +40,10 @@ pub struct DescendingCaption;
 pub struct ReconstructLine;
 
 #[derive(Component)]
-pub struct ReconstructLineText;
+pub enum ReconstructLineText {
+    Lead,
+    Date,
+}
 
 /// The "terrain detail unavailable here" notice.
 #[derive(Component)]
@@ -48,7 +60,7 @@ const LINE_SHADOW: Color = Color::srgba(0.0, 0.0, 0.0, 0.6);
 
 /// The style of a centred line ("Descending…" and "Reconstructing the world as it was …"):
 /// narrative text on a rounded, translucent dark backing.
-fn centred_line() -> impl Bundle {
+fn narrative_style() -> impl Bundle {
     (
         FontRole::Narrative.text_font(24.0),
         TextColor(LINE_TEXT),
@@ -56,17 +68,61 @@ fn centred_line() -> impl Bundle {
             offset: Vec2::splat(1.0),
             color: LINE_SHADOW,
         },
-        Node {
-            padding: UiRect::axes(px(16), px(6)),
-            border_radius: BorderRadius::all(px(10)),
-            ..default()
-        },
-        BackgroundColor(LINE_BACKING),
         Pickable::IGNORE,
     )
 }
 
-fn spawn_notices(mut commands: Commands) {
+fn caption_panel() -> Node {
+    Node {
+        padding: UiRect::axes(px(16), px(6)),
+        border_radius: BorderRadius::all(px(10)),
+        ..default()
+    }
+}
+
+fn notice_image(images: &mut Assets<Image>, bytes: &[u8]) -> Handle<Image> {
+    let image = Image::from_buffer(
+        bytes,
+        ImageType::Extension("png"),
+        CompressedImageFormats::NONE,
+        true,
+        ImageSampler::linear(),
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .expect("embedded navigation artwork");
+    images.add(image)
+}
+
+/// Nine-slicing preserves the soft corners and feathered edge depth at either line count.
+fn cloud_backing(images: Option<&mut Assets<Image>>) -> impl Bundle {
+    let sprite = images.map_or_else(ImageNode::default, |images| {
+        ImageNode::new(notice_image(
+            images,
+            include_bytes!("../../images/caption-cloud.png"),
+        ))
+    });
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(-12),
+            right: px(-12),
+            top: px(-12),
+            bottom: px(-12),
+            ..default()
+        },
+        ImageNode {
+            color: LINE_BACKING,
+            image_mode: NodeImageMode::Sliced(TextureSlicer {
+                border: BorderRect::all(24.0),
+                ..default()
+            }),
+            ..sprite
+        },
+        Pickable::IGNORE,
+    )
+}
+
+fn spawn_notices(mut commands: Commands, mut images: Option<ResMut<Assets<Image>>>) {
     commands
         .spawn((
             Name::new("Descending caption"),
@@ -82,7 +138,12 @@ fn spawn_notices(mut commands: Commands) {
                 ..default()
             },
         ))
-        .with_child((Text::new(CAPTION_TEXT), centred_line()));
+        .with_child((
+            Text::new(CAPTION_TEXT),
+            narrative_style(),
+            caption_panel(),
+            BackgroundColor(LINE_BACKING),
+        ));
     // The long-hold line: where the caption is, in its style (one line at a time).
     commands
         .spawn((
@@ -93,13 +154,57 @@ fn spawn_notices(mut commands: Commands) {
                 position_type: PositionType::Absolute,
                 left: px(0),
                 right: px(0),
-                top: percent(40),
-                justify_content: JustifyContent::Center,
+                top: px(0),
+                bottom: px(0),
                 display: Display::None,
                 ..default()
             },
         ))
-        .with_child((ReconstructLineText, Text::new(""), centred_line()));
+        .with_children(|overlay| {
+            clock::spawn(overlay);
+            overlay
+                .spawn((
+                    hourglass::DiveColumn,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: px(0),
+                        right: px(0),
+                        top: percent(40),
+                        flex_direction: FlexDirection::Column,
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        row_gap: px(8),
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                ))
+                .with_children(|column| {
+                    column
+                        .spawn((
+                            Node {
+                                max_width: percent(100),
+                                flex_wrap: FlexWrap::Wrap,
+                                justify_content: JustifyContent::Center,
+                                // Source Serif 4's space at 24 px, rounded to a layout pixel.
+                                column_gap: px(6),
+                                ..caption_panel()
+                            },
+                            Pickable::IGNORE,
+                        ))
+                        .with_children(|line| {
+                            line.spawn(cloud_backing(images.as_deref_mut()));
+                            for part in [ReconstructLineText::Lead, ReconstructLineText::Date] {
+                                line.spawn((
+                                    part,
+                                    Text::default(),
+                                    narrative_style(),
+                                    TextLayout::justify(Justify::Center),
+                                ));
+                            }
+                        });
+                    column.spawn(hourglass::node(images));
+                });
+        });
     // Short and out of the way: near the top, smaller and fainter than the caption.
     commands
         .spawn((
@@ -147,7 +252,7 @@ struct NavUi<'w, 's> {
     caption: Query<'w, 's, &'static mut Node, CaptionNode>,
     notice: Query<'w, 's, &'static mut Node, NoticeNode>,
     reconstruct: Query<'w, 's, &'static mut Node, ReconstructNode>,
-    reconstruct_text: Query<'w, 's, &'static mut Text, With<ReconstructLineText>>,
+    reconstruct_text: Query<'w, 's, (&'static ReconstructLineText, &'static mut Text)>,
 }
 
 /// Shows or hides a UI node.
@@ -160,10 +265,14 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 
 fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
     if let Some(age) = notices.age {
-        let line = reconstruct_text(age);
-        for mut text in &mut ui.reconstruct_text {
-            if text.0 != line {
-                text.0 = line.clone();
+        let (lead, date) = reconstruct_phrases(age);
+        for (part, mut text) in &mut ui.reconstruct_text {
+            let phrase = match part {
+                ReconstructLineText::Lead => lead,
+                ReconstructLineText::Date => &date,
+            };
+            if text.0 != phrase {
+                text.0 = phrase.to_owned();
             }
         }
     }
@@ -181,6 +290,74 @@ fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_date_wraps_as_a_phrase_and_rejoins_when_the_view_widens() {
+        use bevy::camera::RenderTargetInfo;
+        use bevy::text::ComputedTextBlock;
+        use timefly_core::deep_time::YearsBp;
+
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            TransformPlugin,
+            AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+            bevy::text::TextPlugin,
+            bevy::input::InputPlugin,
+            WindowPlugin::default(),
+            bevy::ui::UiPlugin,
+            bevy::picking::DefaultPickingPlugins,
+            crate::ui::UiFontsPlugin,
+            NavNoticeUiPlugin,
+        ))
+        .init_asset::<bevy::image::TextureAtlasLayout>()
+        .insert_resource(NavigationNotices {
+            age: Some(YearsBp(21_000.)),
+            ..default()
+        });
+        let camera = app.world_mut().spawn((Camera2d, IsDefaultUiCamera)).id();
+        for (width, wrapped) in [(960, false), (640, true), (960, false)] {
+            app.world_mut()
+                .get_mut::<Camera>(camera)
+                .unwrap()
+                .computed
+                .target_info = Some(RenderTargetInfo {
+                physical_size: UVec2::new(width, 540),
+                scale_factor: 1.0,
+            });
+            for _ in 0..3 {
+                app.update();
+            }
+            let world = app.world_mut();
+            let mut lead_y = None;
+            let mut date_y = None;
+            for (part, text, transform, block) in world
+                .query::<(
+                    &ReconstructLineText,
+                    &Text,
+                    &UiGlobalTransform,
+                    &ComputedTextBlock,
+                )>()
+                .iter(world)
+            {
+                assert_eq!(block.buffer().len(), 1, "{width}: {}", text.0);
+                match part {
+                    ReconstructLineText::Lead => {
+                        assert!(text.0.ends_with("was"));
+                        lead_y = Some(transform.translation.y);
+                    }
+                    ReconstructLineText::Date => date_y = Some(transform.translation.y),
+                }
+            }
+            let (lead, date) = (lead_y.unwrap(), date_y.unwrap());
+            if wrapped {
+                assert!(lead < date);
+            } else {
+                assert_eq!(lead, date);
+            }
+        }
+    }
 
     /// WCAG relative luminance of a linear-RGB colour.
     fn luminance(c: LinearRgba) -> f32 {
