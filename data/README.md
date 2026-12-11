@@ -15,6 +15,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py) |
+| Gorges cut at dams (Black Canyon at the Hoover Dam) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 DEM; Bureau of Reclamation river levels; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA | Hand-run survey (see the section) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -1306,3 +1307,24 @@ raises the chance of bergs, with additional retreat near the end of the
 Permian icehouse and the Hirnantian event. These probabilities and the
 temperature-to-latitude conversion are artistic estimates. PhanDA supplies
 global temperature, with no local sea ice, calving or drift data in this input.
+
+## Gorges at dams
+
+[`hydrology/gorges.json`](hydrology/gorges.json) (read by
+`crates/timefly_core/src/works/gorges.rs`) holds the canyons cut into the drawn ground at dams,
+where the 1′ terrain smooths a canyon a few hundred metres wide away: per gorge a line, upstream
+first, of `[lat, lon, floor_m, floor_half_m]` points, and its waters, each a run of the line's
+points dated `from` (inclusive) `until` (exclusive) calendar years, a lake's `level_m` or a
+river's `depth_m` over the floor. The database is distributed under the
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) as a separate database from the
+OpenStreetMap water it was traced from.
+
+`black-canyon` (2026-12-11): the line is the centre of the water of OpenStreetMap's Lake Mead,
+Lake Mohave and Colorado River (Overture 2026-11-18.0, theme base, type water), a least-cost
+path through a 30 m raster of the water weighted to its middle, from Boulder Basin past the
+Hoover Dam down Lake Mohave to Davis Dam, simplified to 25 m and cut into pieces of at most
+300 m. Floors: the river's surface at the dam's site before it (196 m, 640 ft, Bureau of
+Reclamation), falling 0.51 m per km downstream, less 4 m of river, rising over the last 1.2 km
+upstream to 330 m to meet Boulder Basin, which the terrain draws at Lake Mead's level. Lake
+Mohave's level is Copernicus GLO-30's water surface (194.5 m). The line was traced by a
+hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's scratch).

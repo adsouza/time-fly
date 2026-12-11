@@ -211,9 +211,75 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 // its radius.
 fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
     if shape.w == -4.0 { return vent.z; }
+    // A gorge segment (kind -5) reaches its walls' top, GORGE_RELIEF_M above its floor; its
+    // water (kind -6) its band.
+    if shape.w == -5.0 { return vent.z + shape.y + GORGE_RELIEF_M / GORGE_WALL_SLOPE; }
+    if shape.w == -6.0 { return vent.z + shape.y; }
     if shape.w == -3.0 { return length(vec2<f32>(vent.z, shape.z)) + shape.y; }
     if shape.w == -1.0 { return max(vent.z + 400.0, shape.z + 260.0); }
     return vent.z + 400.0;
+}
+
+// `GORGE_RELIEF_M`, `GORGE_WALL_SLOPE` in timefly_core's volcano.rs.
+const GORGE_RELIEF_M: f32 = 600.0;
+const GORGE_WALL_SLOPE: f32 = 1.25;
+// `GORGE_RUNNING_GRADE`, `GORGE_RIBBON_M` in timefly_core.
+const GORGE_RUNNING_GRADE: f32 = 1e-5;
+const GORGE_RIBBON_M: f32 = 500.0;
+
+// Crater::along_segment: (out, value) of a gorge segment or its water at xz: how far out from
+// the segment (half length vent.z, turned shape.x) xz lies, and the floor or level at the
+// segment's nearest point (vent.w at the middle, shape.z per metre along).
+fn gorge_along(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
+    let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+    let delta = xz - vent.xy;
+    let along = clamp(dot(delta, cs), -vent.z, vent.z);
+    return vec2<f32>(length(delta - cs * along), vent.w + shape.z * along);
+}
+
+// A gorge segment (Crater::gorge): h lowered to the floor within shape.y of the segment, the
+// walls rising GORGE_WALL_SLOPE per metre out from there; never raised.
+fn gorge_cut(vent: vec4<f32>, shape: vec4<f32>, xz: vec2<f32>, h: f32) -> f32 {
+    let a = gorge_along(vent, shape, xz);
+    return min(h, a.y + GORGE_WALL_SLOPE * max(a.x - shape.y, 0.0));
+}
+
+// The ground h at xz with the gorges cut into it (only theirs of the records): the ground the
+// gorges' water stands over (`gorge_water`).
+fn gorge_ground(xz: vec2<f32>, h: f32) -> f32 {
+    var height = h;
+    let span = volcanic_range(xz);
+    for (var i = span.x; i < span.z; i += 2u) {
+        let shape = volcanic_features[i + 1u];
+        if shape.w == -5.0 {
+            height = gorge_cut(volcanic_features[i], shape, xz, height);
+        }
+    }
+    return height;
+}
+
+// Crater::gorge_water_at: x > 0.5 where a gorge's water (kind -6) holds xz, then its level (y)
+// and flow (zw, m/s, region +x and +z): the water record whose segment lies nearest within its
+// band. Running down the segment where its level falls (`gorge_flow_mps`), still where level.
+fn gorge_water(xz: vec2<f32>) -> vec4<f32> {
+    var best = 1e30;
+    var found = vec4<f32>(0.0);
+    let span = volcanic_range(xz);
+    for (var i = span.x; i < span.z; i += 2u) {
+        let shape = volcanic_features[i + 1u];
+        if shape.w != -6.0 { continue; }
+        let vent = volcanic_features[i];
+        let a = gorge_along(vent, shape, xz);
+        if a.x < shape.y && a.x < best {
+            best = a.x;
+            let g = abs(shape.z);
+            var speed = 0.0;
+            if g > GORGE_RUNNING_GRADE { speed = min(0.8 + 60.0 * sqrt(g), 7.0); }
+            speed = -speed * sign(shape.z);
+            found = vec4<f32>(1.0, a.y, vec2<f32>(cos(shape.x), sin(shape.x)) * speed);
+        }
+    }
+    return found;
 }
 
 // Mirror Crater::height so the collision surface and the mesh agree between texels. Without
@@ -236,6 +302,11 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
             height = height + max(vent.w - height, 0.0) * w;
             continue;
         }
+        if shape.w == -5.0 {
+            height = gorge_cut(vent, shape, xz, height);
+            continue;
+        }
+        if shape.w == -6.0 { continue; }
         if shape.w == -3.0 {
             // A landmark's pad (Crater::pad): flat at vent.w over the rectangle, blending
             // into the land over the shoulder (shape.y). shape.x is the yaw, shape.z the half
@@ -794,6 +865,7 @@ fn terrain_normal(
     let span = volcanic_range(xz);
     for (var i = span.x; i < span.z; i += 2u) {
         let shape = volcanic_features[i + 1u];
+        if shape.w == -6.0 { continue; }
         let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= crater_reach(vent, shape) {

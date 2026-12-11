@@ -48,8 +48,8 @@
 //   its own height and the ground and plants in front of it keep it out by the depth test.
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local, fog_position,
-    grid_index_of, river_surface, texel_step, to_local,
+    GORGE_RIBBON_M, TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local,
+    fog_position, gorge_ground, gorge_water, grid_index_of, river_surface, texel_step, to_local,
 };
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
@@ -173,9 +173,19 @@ const CREST_WAVE_FLOOR: f32 = 0.4;
 // it is unresolved (the noise at its mean, 0) the rapid is as white as before.
 const STREAK_CONTRAST: f32 = 1.6;
 
-// The water at xz (`blended_water` over this material's water textures).
+// The water at xz (`blended_water` over this material's water textures), or a gorge's
+// (`gorge_water`, timefly_core::terrain's `gorge_water`): its level over the ground with the
+// gorges cut into it, in place of the fields' water, which the texels drew over the land before
+// the gorge was cut. Running gorge water is a river's channel, still gorge water standing water.
 fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
-    return blended_water(inner_water, apron_water, params, xz);
+    let w = blended_water(inner_water, apron_water, params, xz);
+    let g = gorge_water(xz);
+    if g.x < 0.5 {
+        return w;
+    }
+    let ground = gorge_ground(xz, w.level - w.thickness);
+    let running = g.z != 0.0 || g.w != 0.0;
+    return WaterSample(g.y, g.y - ground, select(RIBBON_NONE_M, GORGE_RIBBON_M, running), g.zw, 0.0);
 }
 
 // The ground under the water at xz: the level less the thickness, which is the blended height
@@ -284,7 +294,12 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let w = water_at(params, local);
     let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
     var bounded = level;
-    if w.thickness <= 0.0 {
+    let gorge = gorge_water(local);
+    if gorge.x > 0.5 {
+        // Dry in a gorge: at the gorge's level, under the walls that hide it, so the surface
+        // between a wet vertex and this one stays level.
+        bounded = min(level, gorge.y);
+    } else if w.thickness <= 0.0 {
         bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);
         if m.k > 0.0 {
             let slid = m.cell - (grid_index & vec2<u32>(1u)) * inst.cells.w;

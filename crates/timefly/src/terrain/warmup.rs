@@ -319,15 +319,13 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     // Every mesh of the region has positions only, as triangle lists: one quad stands in.
     let mesh = meshes.add(grid_mesh(1));
     let layer = RenderLayers::layer(WARMUP_LAYER);
+    let volcanic_features = super::volcanic_buffer(&grid, buffers);
     let terrain = terrain_m.add(terrain_material(
         &fields,
         &palette,
         &buffer,
         buffers.add(crate::railways::empty_cuts()),
-        buffers.add(ShaderBuffer::new(
-            super::material::volcanic_rows(grid.craters()),
-            RenderAssetUsages::RENDER_WORLD,
-        )),
+        volcanic_features.clone(),
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
     ));
@@ -335,6 +333,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
     // region's water binds its own.
     let water = water_m.add(water_material(
         &buffer,
+        &volcanic_features,
         &fields.inner_water,
         &fields.apron_water,
         water_look(&grid),

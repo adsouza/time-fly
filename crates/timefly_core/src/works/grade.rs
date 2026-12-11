@@ -32,13 +32,17 @@ const WET_LATTICE_M: [f64; 2] = [10.0, 40.0];
 /// The widest (m) a shoulder grows to meet the land at [`SHOULDER_GRADE`].
 pub const MAX_SHOULDER_M: f64 = 160.0;
 
-/// Grade the region's works into its inner field, and lay the analytic pads of the landmarks
-/// too small for the grid among its ground features.
+/// Grade the region's works into its inner field, and lay the gorges cut at dams
+/// ([`super::gorges`]), the relief knobs and the analytic pads of the landmarks too small for
+/// the grid among its ground features.
 pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works, wet);
     let knobs = relief_knobs(&grid.inner, &works, wet);
+    if step_m(&grid.inner) <= MAX_GRADED_STEP_M {
+        grid.inner.crater.extend(super::gorges::records(&grid.spec));
+    }
     grid.inner.crater.extend(knobs);
     let hills = hill_knobs(&grid.inner, &grid.spec, wet);
     grid.inner.crater.extend(hills);
