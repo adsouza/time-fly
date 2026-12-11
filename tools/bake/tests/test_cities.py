@@ -216,7 +216,7 @@ def test_a_point_move_into_another_row_joins_them():
 
 def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
     moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
-    assert len(moves) == 20
+    assert len(moves) == 21
     rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
     cordoba = next(
         c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"

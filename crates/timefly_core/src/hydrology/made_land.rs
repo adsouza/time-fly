@@ -30,7 +30,8 @@
 //!
 //! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
 //! harbour fill, `packaging/trace_polders.py` for the polders, `packaging/trace_canals.py` for
-//! dug water).
+//! dug water, `packaging/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
+//! its dug canals).
 
 use std::sync::OnceLock;
 
@@ -245,5 +246,41 @@ mod tests {
     #[test]
     fn the_shipped_made_land_parses() {
         assert!(!shipped().is_empty());
+    }
+
+    /// Amsterdam's shore by date (2026-12-11, the owner: the IJ was today's at every stop):
+    /// the IJ came to the city's waterfront and spread to Velsen until the North Sea Canal, its
+    /// islands were made in the 1610s and 1650s, the lakes round it drained from 1612 to 1852.
+    #[test]
+    fn amsterdams_shore_stands_by_its_dates() {
+        let p = shipped();
+        let water = |lat, lon, year| unmade_m(p, lat, lon, year).is_some();
+        let ground = |lat, lon, year| undug_m(p, lat, lon, year).is_some();
+        // The IJ polders at Westpoort and the station islands: water in 1776, made by 1929.
+        for (lat, lon) in [(52.405, 4.80), (52.379, 4.900)] {
+            assert!(
+                water(lat, lon, 1776.0) && !water(lat, lon, 1929.0),
+                "{lat} {lon}"
+            );
+        }
+        // Prinseneiland and Wittenburg: water in 1526, made by 1776; the Dam never.
+        for (lat, lon) in [(52.3875, 4.8865), (52.372, 4.925)] {
+            assert!(
+                water(lat, lon, 1526.0) && !water(lat, lon, 1776.0),
+                "{lat} {lon}"
+            );
+        }
+        assert!(!water(52.373, 4.893, 1526.0));
+        // The Beemster a lake in 1526, the Haarlemmermeer until 1852, IJburg until the 2000s.
+        assert!(water(52.55, 4.91, 1526.0) && !water(52.55, 4.91, 1776.0));
+        assert!(water(52.30, 4.69, 1776.0) && !water(52.30, 4.69, 1929.0));
+        assert!(water(52.356, 5.00, 1991.0) && !water(52.356, 5.00, 2026.0));
+        // The North Sea Canal's cut through the dunes and the Merwede Canal: ground in 1776.
+        for (lat, lon) in [(52.4645, 4.61), (52.33, 5.0164)] {
+            assert!(
+                ground(lat, lon, 1776.0) && !ground(lat, lon, 1929.0),
+                "{lat} {lon}"
+            );
+        }
     }
 }

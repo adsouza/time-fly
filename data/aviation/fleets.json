@@ -956,6 +956,603 @@
     "A380": 1
    },
    "basis": "estimated Chek Lap Kok 2025 mix: Cathay Pacific A350, 777, A330 and A321neo, HK Express A320neo/A321neo, Cathay Cargo 747-8F"
+  },
+  {
+   "year": 1950,
+   "tier": "Water",
+   "weights": {
+    "Beaver": 100
+   },
+   "unsupported": {
+    "Consolidated PBY Catalina": 60,
+    "Short Sandringham": 20
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "tier": "Small",
+   "weights": {
+    "Dc3": 85,
+    "FordTrimotor": 5,
+    "JunkersF13": 10
+   },
+   "unsupported": {
+    "Beechcraft Model 18": 40,
+    "Lockheed Lodestar": 10
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "tier": "Regional",
+   "weights": {
+    "Dc3": 85,
+    "Dc6": 15
+   },
+   "unsupported": {
+    "Convair 240": 15,
+    "Martin 2-0-2": 5,
+    "Douglas DC-4": 10
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "tier": "Trunk",
+   "weights": {
+    "Dc3": 55,
+    "Dc6": 45
+   },
+   "unsupported": {
+    "Douglas DC-4": 25,
+    "Lockheed Constellation": 15,
+    "Convair 240": 10
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "tier": "Hub",
+   "weights": {
+    "Dc3": 40,
+    "Dc6": 60
+   },
+   "unsupported": {
+    "Douglas DC-4": 20,
+    "Lockheed Constellation": 30,
+    "Boeing 377 Stratocruiser": 5
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "region": "Eastern",
+   "tier": "Small",
+   "weights": {
+    "Dc3": 100
+   },
+   "unsupported": {
+    "Polikarpov Po-2": 20
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "region": "Eastern",
+   "tier": "Regional",
+   "weights": {
+    "Dc3": 100
+   },
+   "unsupported": {
+    "Ilyushin Il-12": 30
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "region": "Eastern",
+   "tier": "Trunk",
+   "weights": {
+    "Dc3": 100
+   },
+   "unsupported": {
+    "Ilyushin Il-12": 40
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1950,
+   "region": "Eastern",
+   "tier": "Hub",
+   "weights": {
+    "Dc3": 100
+   },
+   "unsupported": {
+    "Ilyushin Il-12": 50
+   },
+   "basis": "estimated: post-war fleets of DC-3s (with the Soviet Li-2 and Japanese L2D as licence-built DC-3s), DC-4s, DC-6s and Constellations"
+  },
+  {
+   "year": 1965,
+   "tier": "Water",
+   "weights": {
+    "Beaver": 100
+   },
+   "unsupported": {
+    "Grumman Mallard": 10
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "tier": "Small",
+   "weights": {
+    "Dc3": 55,
+    "Cessna172": 45
+   },
+   "unsupported": {
+    "Beechcraft Model 18": 15,
+    "de Havilland Heron": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "tier": "Regional",
+   "weights": {
+    "Dc3": 40,
+    "Viscount": 25,
+    "Dc6": 15,
+    "Caravelle": 10,
+    "Cessna172": 10
+   },
+   "unsupported": {
+    "Fokker F27": 15,
+    "Convair 440": 10
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "tier": "Trunk",
+   "weights": {
+    "Viscount": 20,
+    "Dc6": 20,
+    "Caravelle": 15,
+    "Dc3": 15,
+    "B727": 15,
+    "B707": 15
+   },
+   "unsupported": {
+    "Lockheed Electra": 10,
+    "Convair 880": 4,
+    "BAC One-Eleven": 3,
+    "Douglas DC-9": 3
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "tier": "Hub",
+   "weights": {
+    "B707": 35,
+    "B727": 15,
+    "Dc6": 15,
+    "Caravelle": 10,
+    "Viscount": 10,
+    "Dc3": 5
+   },
+   "unsupported": {
+    "Douglas DC-8": 20,
+    "Lockheed Electra": 8,
+    "Convair 880": 4
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "NorthAmerica",
+   "tier": "Trunk",
+   "weights": {
+    "B727": 25,
+    "Dc6": 25,
+    "Viscount": 15,
+    "Dc3": 15,
+    "B707": 20
+   },
+   "unsupported": {
+    "Lockheed Electra": 15,
+    "Convair 880": 5,
+    "Douglas DC-8": 5,
+    "Douglas DC-9": 3
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "NorthAmerica",
+   "tier": "Hub",
+   "weights": {
+    "B707": 35,
+    "B727": 30,
+    "Dc6": 20,
+    "Viscount": 5,
+    "Dc3": 10
+   },
+   "unsupported": {
+    "Douglas DC-8": 15,
+    "Lockheed Electra": 10,
+    "Convair 880": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Europe",
+   "tier": "Trunk",
+   "weights": {
+    "Caravelle": 30,
+    "Viscount": 30,
+    "Dc6": 15,
+    "Dc3": 15,
+    "B707": 10
+   },
+   "unsupported": {
+    "de Havilland Comet 4": 5,
+    "Hawker Siddeley Trident": 4,
+    "Vickers Vanguard": 5,
+    "Fokker F27": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Europe",
+   "tier": "Hub",
+   "weights": {
+    "Caravelle": 30,
+    "Viscount": 20,
+    "B707": 30,
+    "Dc6": 15,
+    "Dc3": 5
+   },
+   "unsupported": {
+    "de Havilland Comet 4": 6,
+    "Douglas DC-8": 10,
+    "Vickers Vanguard": 5,
+    "Hawker Siddeley Trident": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Eastern",
+   "tier": "Small",
+   "weights": {
+    "Il14": 60,
+    "An24": 40
+   },
+   "unsupported": {
+    "Antonov An-2": 60
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Eastern",
+   "tier": "Regional",
+   "weights": {
+    "Il14": 50,
+    "An24": 30,
+    "Il18": 20
+   },
+   "unsupported": {
+    "Antonov An-2": 20,
+    "Tupolev Tu-124": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Eastern",
+   "tier": "Trunk",
+   "weights": {
+    "Il18": 55,
+    "Il14": 20,
+    "An24": 25
+   },
+   "unsupported": {
+    "Tupolev Tu-104": 25,
+    "Tupolev Tu-124": 10
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "Eastern",
+   "tier": "Hub",
+   "weights": {
+    "Il18": 70,
+    "An24": 10,
+    "Il14": 20
+   },
+   "unsupported": {
+    "Tupolev Tu-104": 35,
+    "Tupolev Tu-114": 5
+   },
+   "basis": "estimated: fleets in the first years of jets, with piston and turboprop types still flying most short routes"
+  },
+  {
+   "year": 1965,
+   "region": "China",
+   "tier": "Regional",
+   "weights": {
+    "Il14": 60,
+    "Dc3": 40
+   },
+   "unsupported": {
+    "Lisunov Li-2": 20
+   },
+   "basis": "estimated: CAAC's Il-14s and Li-2s (drawn as DC-3s)"
+  },
+  {
+   "year": 1965,
+   "region": "China",
+   "tier": "Trunk",
+   "weights": {
+    "Il18": 30,
+    "Il14": 45,
+    "Viscount": 25
+   },
+   "unsupported": {
+    "Lisunov Li-2": 10
+   },
+   "basis": "estimated: CAAC's Il-18s, Il-14s and Viscounts (bought 1963)"
+  },
+  {
+   "year": 1975,
+   "tier": "Water",
+   "weights": {
+    "Beaver": 70,
+    "TwinOtter": 30
+   },
+   "unsupported": {
+    "Grumman Mallard": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "tier": "Small",
+   "weights": {
+    "Cessna172": 55,
+    "Dc3": 30,
+    "Citation": 15
+   },
+   "unsupported": {
+    "de Havilland Canada Twin Otter (wheels)": 15,
+    "Fokker F27": 10,
+    "Beechcraft 99": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "tier": "Regional",
+   "weights": {
+    "B737Original": 20,
+    "Viscount": 20,
+    "Dc3": 25,
+    "Caravelle": 10,
+    "Cessna172": 10,
+    "B727": 5
+   },
+   "unsupported": {
+    "Fokker F27": 20,
+    "Douglas DC-9": 10,
+    "BAC One-Eleven": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "tier": "Trunk",
+   "weights": {
+    "B727": 30,
+    "B737Original": 25,
+    "Caravelle": 10,
+    "B707": 10,
+    "Viscount": 10,
+    "Dc10": 3,
+    "A300": 2
+   },
+   "unsupported": {
+    "Douglas DC-9": 20,
+    "BAC One-Eleven": 5,
+    "Hawker Siddeley Trident": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "tier": "Hub",
+   "weights": {
+    "B727": 30,
+    "B707": 20,
+    "B737Original": 15,
+    "B747": 8,
+    "Dc10": 8,
+    "Caravelle": 5,
+    "A300": 2
+   },
+   "unsupported": {
+    "Douglas DC-9": 15,
+    "Douglas DC-8": 10,
+    "Lockheed L-1011": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "NorthAmerica",
+   "tier": "Trunk",
+   "weights": {
+    "B727": 45,
+    "B737Original": 30,
+    "B707": 10,
+    "Dc10": 5
+   },
+   "unsupported": {
+    "Douglas DC-9": 30,
+    "Convair 580": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "NorthAmerica",
+   "tier": "Hub",
+   "weights": {
+    "B727": 45,
+    "B707": 15,
+    "B737Original": 12,
+    "B747": 8,
+    "Dc10": 10
+   },
+   "unsupported": {
+    "Douglas DC-9": 25,
+    "Douglas DC-8": 10,
+    "Lockheed L-1011": 6
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Europe",
+   "tier": "Trunk",
+   "weights": {
+    "Caravelle": 25,
+    "B737Original": 25,
+    "B727": 20,
+    "Viscount": 15,
+    "B707": 5
+   },
+   "unsupported": {
+    "Douglas DC-9": 15,
+    "BAC One-Eleven": 10,
+    "Hawker Siddeley Trident": 10
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Europe",
+   "tier": "Hub",
+   "weights": {
+    "B727": 20,
+    "B737Original": 20,
+    "Caravelle": 15,
+    "B707": 20,
+    "B747": 8,
+    "Dc10": 5,
+    "Viscount": 5,
+    "A300": 2
+   },
+   "unsupported": {
+    "Douglas DC-9": 15,
+    "Hawker Siddeley Trident": 10,
+    "Douglas DC-8": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Eastern",
+   "tier": "Small",
+   "weights": {
+    "An24": 70,
+    "Il14": 30
+   },
+   "unsupported": {
+    "Antonov An-2": 50,
+    "Yakovlev Yak-40": 20
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Eastern",
+   "tier": "Regional",
+   "weights": {
+    "An24": 50,
+    "Tu134": 25,
+    "Il18": 25
+   },
+   "unsupported": {
+    "Yakovlev Yak-40": 20
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Eastern",
+   "tier": "Trunk",
+   "weights": {
+    "Tu154": 25,
+    "Tu134": 30,
+    "Il18": 25,
+    "An24": 20
+   },
+   "unsupported": {
+    "Tupolev Tu-104": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "Eastern",
+   "tier": "Hub",
+   "weights": {
+    "Tu154": 35,
+    "Tu134": 25,
+    "Il18": 20,
+    "Il62": 15,
+    "An24": 5
+   },
+   "unsupported": {
+    "Tupolev Tu-104": 5
+   },
+   "basis": "estimated: 1970s fleets, jets on trunk routes and turboprops, Viscounts and DC-3s on local ones"
+  },
+  {
+   "year": 1975,
+   "region": "China",
+   "tier": "Regional",
+   "weights": {
+    "Il14": 40,
+    "An24": 30,
+    "Dc3": 20,
+    "Il18": 10
+   },
+   "unsupported": {},
+   "basis": "estimated: CAAC's Il-14s, An-24s, Li-2s (drawn as DC-3s) and Il-18s"
+  },
+  {
+   "year": 1975,
+   "region": "China",
+   "tier": "Trunk",
+   "weights": {
+    "Il18": 35,
+    "An24": 20,
+    "Viscount": 15,
+    "Il14": 15,
+    "B707": 15
+   },
+   "unsupported": {
+    "Hawker Siddeley Trident": 20
+   },
+   "basis": "estimated: CAAC's Il-18s, Viscounts, Tridents and the 707s bought in 1973"
   }
  ]
 }

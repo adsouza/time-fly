@@ -556,7 +556,7 @@ impl Airport {
             y = d * 0.055 * (d / 160.).min(1.);
             pitch = 0.07 * ((now - t.land) / 4. + 1.).clamp(0., 1.);
             // Kai Tak's runway 13 approach curved in over Kowloon.
-            if self.key == "KAI" && self.year == 1991 && !t.reversed {
+            if self.key == "KAI" && self.strips[t.strip].layout == 1991 && !t.reversed {
                 let bend = ((d - 1100.) / 1800.).clamp(0., 1.);
                 z = 0.8 * bend * ((d - 1100.).max(0.) - 900. * bend) * stand.side;
                 heading = -(0.8 * bend).atan() * stand.side;

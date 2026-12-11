@@ -761,6 +761,1674 @@
           ]
         }
       ]
+    },
+    {
+      "id": "amsterdam-canals",
+      "name": "Canals of Amsterdam",
+      "reaches": [
+        {
+          "id": "amsterdam-amstel-1",
+          "name": "Amstel",
+          "width_m": 78.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 78 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-amstel-2",
+          "name": "Amstel",
+          "width_m": 53.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 53 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-amstel-3",
+          "name": "Amstel",
+          "width_m": 68.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 68 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-amstel-4",
+          "name": "Amstel",
+          "width_m": 62.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 62 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-amstel-5",
+          "name": "Amstel",
+          "width_m": 39.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 39 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-damrak-1",
+          "name": "Damrak",
+          "width_m": 50.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 50 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-rokin-1",
+          "name": "Rokin",
+          "width_m": 29.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 29 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oudezijds-voorburgwal-1",
+          "name": "Oudezijds Voorburgwal",
+          "width_m": 19.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1350,
+              "state": "water",
+              "caption": "a burgwal of the medieval town",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ (the Voorburgwallen before the Achterburgwallen of about 1380; builder's estimate, to cite: by 1350)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 19 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oudezijds-achterburgwal-1",
+          "name": "Oudezijds Achterburgwal",
+          "width_m": 10.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1380,
+              "state": "water",
+              "caption": "a burgwal of the medieval town, about 1380",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 10 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oudezijds-kolk-1",
+          "name": "Oudezijds Kolk",
+          "width_m": 17.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1380,
+              "state": "water",
+              "caption": "a burgwal of the medieval town, about 1380",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 17 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-grimburgwal-1",
+          "name": "Grimburgwal",
+          "width_m": 17.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1380,
+              "state": "water",
+              "caption": "a burgwal of the medieval town, about 1380",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 17 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-singel-1",
+          "name": "Singel",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1420,
+              "state": "water",
+              "caption": "the town's moat, about 1420",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-singel-2",
+          "name": "Singel",
+          "width_m": 24.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1420,
+              "state": "water",
+              "caption": "the town's moat, about 1420",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 24 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-kloveniersburgwal-1",
+          "name": "Kloveniersburgwal",
+          "width_m": 29.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1420,
+              "state": "water",
+              "caption": "the town's moat, about 1420",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 29 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-geldersekade-1",
+          "name": "Geldersekade",
+          "width_m": 30.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1420,
+              "state": "water",
+              "caption": "the town's moat, about 1420",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 30 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oudeschans-1",
+          "name": "Oudeschans",
+          "width_m": 51.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1516,
+              "state": "water",
+              "caption": "dug 1515 to 1518 to defend the Lastage",
+              "sources": [
+                "Wikipedia, Oudeschans, Amsterdam: between 1515 and 1518 an arm of the Amstel was dug out, the Zwanenburgwal, leading to the Nieuwe Gracht, as the Oudeschans was then called",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 51 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-zwanenburgwal-1",
+          "name": "Zwanenburgwal",
+          "width_m": 39.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1516,
+              "state": "water",
+              "caption": "dug 1515 to 1518 to defend the Lastage",
+              "sources": [
+                "Wikipedia, Oudeschans, Amsterdam: between 1515 and 1518 an arm of the Amstel was dug out, the Zwanenburgwal, leading to the Nieuwe Gracht, as the Oudeschans was then called",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 39 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-waalseilandgracht-1",
+          "name": "Waalseilandgracht",
+          "width_m": 54.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 54 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-krom-boomssloot-1",
+          "name": "Krom Boomssloot",
+          "width_m": 11.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 11 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-recht-boomssloot-1",
+          "name": "Recht Boomssloot",
+          "width_m": 16.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-uilenburgergracht-1",
+          "name": "Uilenburgergracht",
+          "width_m": 35.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 35 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-snoekjesgracht-1",
+          "name": "Snoekjesgracht",
+          "width_m": 25.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-rapenburgwal-1",
+          "name": "Rapenburgwal",
+          "width_m": 43.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 43 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-raamgracht-1",
+          "name": "Raamgracht",
+          "width_m": 25.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-groenburgwal-1",
+          "name": "Groenburgwal",
+          "width_m": 21.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1593,
+              "state": "water",
+              "caption": "the Lastage, walled in 1593",
+              "sources": [
+                "Wikipedia, Walls of Amsterdam: the Second Expansion of 1593 took the Lastage and its islands (Uilenburg, Marken, Rapenburg) into the city; builder's estimate, to cite, for the islands' canals",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 21 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-brouwersgracht-1",
+          "name": "Brouwersgracht",
+          "width_m": 27.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 27 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-leliegracht-1",
+          "name": "Leliegracht",
+          "width_m": 23.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 23 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-blauwburgwal-1",
+          "name": "Blauwburgwal",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-korte-prinsengracht-1",
+          "name": "Korte Prinsengracht",
+          "width_m": 39.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 39 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-korte-prinsengracht-2",
+          "name": "Korte Prinsengracht",
+          "width_m": 24.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 24 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-bloemgracht-1",
+          "name": "Bloemgracht",
+          "width_m": 15.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-egelantiersgracht-1",
+          "name": "Egelantiersgracht",
+          "width_m": 15.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 15 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-lauriergracht-1",
+          "name": "Lauriergracht",
+          "width_m": 16.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-looiersgracht-1",
+          "name": "Looiersgracht",
+          "width_m": 18.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 18 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-passeerdersgracht-1",
+          "name": "Passeerdersgracht",
+          "width_m": 13.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 13 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-bickersgracht-1",
+          "name": "Bickersgracht",
+          "width_m": 30.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 30 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-eilandsgracht-1",
+          "name": "Eilandsgracht",
+          "width_m": 35.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 35 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-leidsegracht-1",
+          "name": "Leidsegracht",
+          "width_m": 25.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1615,
+              "state": "water",
+              "caption": "the city's southern edge from 1615",
+              "sources": [
+                "Wikipedia, Leidsegracht: from 1615 to 1658 the Leidsegracht was the southern boundary of the city",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-herengracht-1",
+          "name": "Herengracht",
+          "width_m": 24.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 24 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-herengracht-2",
+          "name": "Herengracht",
+          "width_m": 25.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-keizersgracht-1",
+          "name": "Keizersgracht",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-keizersgracht-2",
+          "name": "Keizersgracht",
+          "width_m": 27.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 27 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-keizersgracht-3",
+          "name": "Keizersgracht",
+          "width_m": 28.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 28 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-prinsengracht-1",
+          "name": "Prinsengracht",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-prinsengracht-2",
+          "name": "Prinsengracht",
+          "width_m": 25.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 25 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-singelgracht-1",
+          "name": "Singelgracht",
+          "width_m": 36.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 36 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-singelgracht-2",
+          "name": "Singelgracht",
+          "width_m": 31.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 31 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-lijnbaansgracht-1",
+          "name": "Lijnbaansgracht",
+          "width_m": 16.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 16 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-lijnbaansgracht-2",
+          "name": "Lijnbaansgracht",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 20 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-reguliersgracht-1",
+          "name": "Reguliersgracht",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 20 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-spiegelgracht-1",
+          "name": "Spiegelgracht",
+          "width_m": 21.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 21 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-herengracht-1",
+          "name": "Nieuwe Herengracht",
+          "width_m": 31.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 31 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-keizersgracht-1",
+          "name": "Nieuwe Keizersgracht",
+          "width_m": 32.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 32 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-prinsengracht-1",
+          "name": "Nieuwe Prinsengracht",
+          "width_m": 32.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 32 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-onbekendegracht-1",
+          "name": "Onbekendegracht",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-achtergracht-1",
+          "name": "Achtergracht",
+          "width_m": 40.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 40 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-achtergracht-1",
+          "name": "Nieuwe Achtergracht",
+          "width_m": 21.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 21 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-plantage-muidergracht-1",
+          "name": "Plantage Muidergracht",
+          "width_m": 28.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 28 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-schippersgracht-1",
+          "name": "Schippersgracht",
+          "width_m": 35.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 35 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-entrepotdok-1",
+          "name": "Entrepotdok",
+          "width_m": 38.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 38 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-vaart-1",
+          "name": "Nieuwe Vaart",
+          "width_m": 64.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 64 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-vaart-2",
+          "name": "Nieuwe Vaart",
+          "width_m": 35.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 35 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-vaart-3",
+          "name": "Nieuwe Vaart",
+          "width_m": 50.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 50 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-vaart-4",
+          "name": "Nieuwe Vaart",
+          "width_m": 36.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 36 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwe-vaart-5",
+          "name": "Nieuwe Vaart",
+          "width_m": 33.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 33 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-kattenburgervaart-1",
+          "name": "Kattenburgervaart",
+          "width_m": 34.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 34 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-wittenburgervaart-1",
+          "name": "Wittenburgervaart",
+          "width_m": 57.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 57 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oostenburgervaart-1",
+          "name": "Oostenburgervaart",
+          "width_m": 33.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 33 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-oostenburgerdwarsvaart-1",
+          "name": "Oostenburgerdwarsvaart",
+          "width_m": 26.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py)",
+                "its width the mean of OpenStreetMap's water along it: 26 m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwezijds-voorburgwal",
+          "name": "Nieuwezijds Voorburgwal",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1350,
+              "state": "water",
+              "caption": "a burgwal of the medieval town",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ (the Voorburgwallen before the Achterburgwallen of about 1380; builder's estimate, to cite: by 1350)",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Nieuwezijds Voorburgwal",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 20 m"
+              ]
+            },
+            {
+              "from": 1884,
+              "state": "gone",
+              "caption": "filled in 1884",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-nieuwezijds-achterburgwal",
+          "name": "Nieuwezijds Achterburgwal",
+          "width_m": 14.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1380,
+              "state": "water",
+              "caption": "a burgwal of the medieval town, about 1380",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Spuistraat",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 14 m"
+              ]
+            },
+            {
+              "from": 1866,
+              "state": "gone",
+              "caption": "filled in 1866",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-spui",
+          "name": "Spui",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1420,
+              "state": "water",
+              "caption": "the town's moat, about 1420",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Spui",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 20 m"
+              ]
+            },
+            {
+              "from": 1882,
+              "state": "gone",
+              "caption": "filled in 1882",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-martelaarsgracht",
+          "name": "Martelaarsgracht",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1380,
+              "state": "water",
+              "caption": "a burgwal of the medieval town, about 1380",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Martelaarsgracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 20 m"
+              ]
+            },
+            {
+              "from": 1884,
+              "state": "gone",
+              "caption": "filled in 1884",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-goudsbloemgracht",
+          "name": "Goudsbloemgracht",
+          "width_m": 12.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Willemsstraat",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 12 m"
+              ]
+            },
+            {
+              "from": 1857,
+              "state": "gone",
+              "caption": "filled in 1857",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-anjeliersgracht",
+          "name": "Anjeliersgracht",
+          "width_m": 15.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Westerstraat",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 15 m"
+              ]
+            },
+            {
+              "from": 1861,
+              "state": "gone",
+              "caption": "filled in 1861",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-rozengracht",
+          "name": "Rozengracht",
+          "width_m": 16.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Rozengracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 16 m"
+              ]
+            },
+            {
+              "from": 1889,
+              "state": "gone",
+              "caption": "filled in 1889",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-elandsgracht",
+          "name": "Elandsgracht",
+          "width_m": 14.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Elandsgracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 14 m"
+              ]
+            },
+            {
+              "from": 1891,
+              "state": "gone",
+              "caption": "filled in 1891",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-lindengracht",
+          "name": "Lindengracht",
+          "width_m": 14.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Lindengracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 14 m"
+              ]
+            },
+            {
+              "from": 1895,
+              "state": "gone",
+              "caption": "filled in 1895",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-palmgracht",
+          "name": "Palmgracht",
+          "width_m": 10.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1613,
+              "state": "water",
+              "caption": "dug from 1613",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Palmgracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 10 m"
+              ]
+            },
+            {
+              "from": 1895,
+              "state": "gone",
+              "caption": "filled in 1895",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-vijzelgracht",
+          "name": "Vijzelgracht",
+          "width_m": 20.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1662,
+              "state": "water",
+              "caption": "dug from 1662",
+              "sources": [
+                "Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Vijzelgracht",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 20 m"
+              ]
+            },
+            {
+              "from": 1933,
+              "state": "gone",
+              "caption": "filled in 1933",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-damrak-filled",
+          "name": "Damrak",
+          "width_m": 45.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Damrak",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 45 m"
+              ]
+            },
+            {
+              "from": 1883,
+              "state": "gone",
+              "caption": "filled in 1883",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "amsterdam-rokin-filled",
+          "name": "Rokin",
+          "width_m": 35.0,
+          "depth_m": 2.5,
+          "painted": true,
+          "stages": [
+            {
+              "from": 1270,
+              "state": "water",
+              "caption": "the Amstel, dammed at the Dam about 1270",
+              "sources": [
+                "Wikipedia, Amsterdam (history): a dam across the Amstel about 1270 gave the town its name; Het Grachtenmuseum Amsterdam, 'The canals' (grachten.museum/en/history): the Oudezijds Achterburgwal dug about 1380 as the Old Side's second canal; about 1420 a moat dug on the west (the Singel) and a fortification along today's Geldersekade and Kloveniersburgwal on the east; the Third Expansion, decided 1613, dug the Herengracht, Keizersgracht and Prinsengracht from the Brouwersgracht to the Leidsegracht; the Fourth Expansion, from 1662, carried them from the Leidsegracht to the Amstel and on almost to the IJ",
+                "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_amsterdam.py), along Rokin",
+                "builder's estimate (to cite): its width before it was filled, from the street's: 35 m"
+              ]
+            },
+            {
+              "from": 1936,
+              "state": "gone",
+              "caption": "filled in 1936",
+              "sources": [
+                "Bakker, T. 'De drooglegging van Amsterdam: een onderzoek naar gedempt stadswater' (theobakker.net/pdf/drooglegging.pdf): the years each canal was filled"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

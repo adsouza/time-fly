@@ -561,9 +561,30 @@ fn vessels_sail_in_their_eras() {
         assert!(matches!(kit.masts[0].rig, kits::Rig::Sloop { .. }));
         assert_eq!(meshes::kit_geometry(&kit, &v.hull).sails.len(), 1);
     }
-    let cadiz = by_id("med-west-1776");
-    assert!(sails(cadiz, YearsBp(250.)));
-    assert!(!sails(cadiz, YearsBp(266.)));
+    // Before glass fibre, the same waters carry wooden gaff yachts and dinghies.
+    for (id, modern) in [
+        ("solent-wooden-dinghy", "solent-dinghy"),
+        ("solent-gaff-yacht", "solent-yacht"),
+    ] {
+        let (old, new) = (by_id(id), by_id(modern));
+        assert!(
+            sails(old, YearsBp(97.0)) && !sails(new, YearsBp(97.0)),
+            "{id}"
+        );
+        assert!(
+            !sails(old, YearsBp(35.0)) && sails(new, YearsBp(35.0)),
+            "{id}"
+        );
+        let kit = kits::kit(&old.type_id).unwrap();
+        assert!(matches!(kit.masts[0].rig, kits::Rig::Gaff { .. }), "{id}");
+        assert_eq!(meshes::kit_geometry(&kit, &old.hull).sails.len(), 1);
+    }
+    assert!(sails(by_id("solent-gaff-yacht"), YearsBp(169.0)));
+    assert!(!sails(by_id("solent-wooden-dinghy"), YearsBp(169.0)));
+    // The Mediterranean's sailing ships, from 1526 to the end of sail (none at 1929).
+    let cadiz = by_id("med-west-ship");
+    assert!(sails(cadiz, YearsBp(500.)) && sails(cadiz, YearsBp(250.)));
+    assert!(!sails(cadiz, YearsBp(97.)));
     // A sea lane's.
     assert!(sails(by_id("aegean-galley"), bce_age(1340.0)));
     assert!(!sails(by_id("aegean-galley"), bce_age(2975.0)));

@@ -231,6 +231,18 @@ const RING_BLOCK_M: f32 = 120.0;
 const RING_CROSS_LANE_M: f32 = 5.0;
 // The temple court's paving and sand.
 const RING_COURT: vec3<f32> = vec3<f32>(0.44, 0.40, 0.33);
+// A bazaar street's colonnades (`temple_town::colonnades`, which lays them): each pavilion's
+// length and depth, the gap between neighbours, the first one's distance from the gateway, and
+// the clear ground the houses leave beside them. Kept equal to the Rust constants (a test
+// checks), so the painted roofs lie under the pavilions.
+const BAZAAR_BAY_M: f32 = 24.0;
+const BAZAAR_DEPTH_M: f32 = 8.0;
+const BAZAAR_GAP_M: f32 = 3.0;
+const BAZAAR_START_M: f32 = 12.0;
+const BAZAAR_CLEAR_M: f32 = 3.0;
+// The bazaar street's beaten granite dust and the pavilions' flat granite roofs.
+const BAZAAR_STREET: vec3<f32> = vec3<f32>(0.52, 0.47, 0.39);
+const BAZAAR_ROOF: vec3<f32> = vec3<f32>(0.64, 0.60, 0.53);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
 // macadam, lime plaster, canal water; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
@@ -289,6 +301,10 @@ const MARK_REF_SLOTS: u32 = 8192u;
 const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
+// A painted canal's water (`timefly_core::landmarks::canals::water_marks`): the dark, faintly
+// green water of Amsterdam's grachten; and its quays' stone edges.
+const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
+const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
 // FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
@@ -656,6 +672,10 @@ struct SettlementLand {
     // (centre x, z) with the city's axes (cos, sin of its turn).
     ringed: f32,
     ring: vec4<f32>,
+    // A bazaar street's rect (cells.w 5) over xz: 1 inside it, and xz in its axes (along it
+    // from its middle, across it) with its half length and half width.
+    bazaar: f32,
+    bazaar_at: vec4<f32>,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -705,7 +725,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     * (0.5 + 0.5 * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
                         + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu)));
             }
-            if rect.cells.w == 4u {
+            if rect.cells.w == 5u {
+                if dist <= 0.0 {
+                    land.bazaar = 1.0;
+                    land.bazaar_at = vec4<f32>(uv, rect.morph.zw);
+                }
+            } else if rect.cells.w == 4u {
                 if dist <= 0.0 {
                     land.ringed = 1.0;
                     land.ring = vec4<f32>(rect.morph.xy, c, s);
@@ -787,20 +812,21 @@ struct Fields {
 }
 
 // How much of a pixel `footprint` metres across at region-local `xz` the ground marks cover
-// (0..1): a stroke's line (its half-width going from cells.x at its start to cells.y at its
-// end) or a fill's triangle, softened over the pixel and scaled by the mark's strength
-// (cells.z); a line thinner than the pixel shows as
-// its share of it, so a figure fades rather than shimmers with range
-// (`crate::terrain::marks::marked_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
+// (0..1 each): x the paler ground of a stroke's line (its half-width going from cells.x at its
+// start to cells.y at its end) or a fill's triangle, softened over the pixel and scaled by the
+// mark's strength (cells.z); y a painted canal's water (cells.w 2, its half-width cells.x) and
+// z its quays' stone edges (cells.y wide past the water). A line thinner than the pixel shows
+// as its share of it, so a figure or a canal fades rather than shimmers with range
+// (`crate::terrain::marks::covers_at` mirrors it).
+fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let bucket = u32(b.y * n + b.x);
     var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
@@ -814,24 +840,33 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
     }
     let count = packed & 0xffffu;
     if count == 0u {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let start = packed >> 16u;
     let refs = subs + MARK_SUB_SLOTS;
     let marks = refs + MARK_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.05);
-    var cover = 0.0;
+    var cover = vec3<f32>(0.0);
     for (var k = 0u; k < count; k++) {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let m = terrain.patches[marks + i];
         let a = m.morph.xy;
         let e = m.morph.zw - a;
-        if m.cells.w == 0u {
+        if m.cells.w == 2u {
+            let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+            let d = length(xz - (a + e * t));
+            let half = bitcast<f32>(m.cells.x);
+            let outer = half + bitcast<f32>(m.cells.y);
+            let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
+            let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);
+            cover.y = max(cover.y, water);
+            cover.z = max(cover.z, max(edge - water, 0.0));
+        } else if m.cells.w == 0u {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
             let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y), t);
             let d = length(xz - (a + e * t));
-            cover = max(cover, bitcast<f32>(m.cells.z)
+            cover.x = max(cover.x, bitcast<f32>(m.cells.z)
                 * clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0));
         } else {
             let c = vec2<f32>(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y));
@@ -845,9 +880,11 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
                 ),
                 dot(xz - c, vec2<f32>(e2.y, -e2.x)) / max(length(e2), 1e-6),
             );
-            cover = max(cover, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+            cover.x = max(cover.x, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
         }
     }
+    // A quay edge never paints over another canal's water.
+    cover.z = min(cover.z, 1.0 - cover.y);
     return cover;
 }
 
@@ -910,7 +947,43 @@ fn ring_cell(uv: vec2<f32>, footprint: f32) -> RingCell {
     return out;
 }
 
-fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, ringed: f32, ring: vec4<f32>) -> vec4<f32> {
+// Where a pixel lies on a bazaar street (`bazaar_cell`): how much open street and how much
+// pavilion roof covers it, and which pavilion (its side, and its index from the gateway).
+struct BazaarCell {
+    street: f32,
+    roof: f32,
+    bay: vec2<i32>,
+}
+
+// `at` (a bazaar street's rect's `bazaar_at`) on the street as `temple_town::colonnades` lays
+// it: the open street down the middle, the pavilions in a row along each side from
+// BAZAAR_START_M, BAZAAR_GAP_M apart, as many as fit, and the clear ground beyond them.
+fn bazaar_cell(at: vec4<f32>, footprint: f32) -> BazaarCell {
+    var out: BazaarCell;
+    let length = 2.0 * at.z;
+    let half_open = at.w - BAZAAR_DEPTH_M - BAZAAR_CLEAR_M;
+    let across = abs(at.y);
+    out.street = 1.0 - smoothstep(half_open - 0.5 * footprint, half_open + 0.5 * footprint, across);
+    let run = length - BAZAAR_START_M;
+    let n = floor((run + BAZAAR_GAP_M) / (BAZAAR_BAY_M + BAZAAR_GAP_M));
+    if n < 1.0 {
+        return out;
+    }
+    let step_m = (run + BAZAAR_GAP_M) / n;
+    let t = at.x + at.z - BAZAAR_START_M;
+    let i = floor(t / step_m);
+    let f = t - i * step_m;
+    let bay = step_m - BAZAAR_GAP_M;
+    let along = aa_line(abs(f - 0.5 * bay), bay, footprint) * step(0.0, i) * step(i, n - 1.0);
+    let deep = aa_line(abs(across - half_open - 0.5 * BAZAAR_DEPTH_M), BAZAAR_DEPTH_M, footprint);
+    out.roof = along * deep;
+    out.bay = vec2<i32>(select(0, 1, at.y < 0.0), i32(i));
+    return out;
+}
+
+fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand) -> vec4<f32> {
+    let ringed = land.ringed;
+    let ring = land.ring;
     let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
     let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
     if weight <= 0.0 {
@@ -930,6 +1003,16 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, ringe
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
     let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
     let mean = mix(mix(mean_roof, yard_tone, yard_share), street_tone, street_share) * quarter;
+    if land.bazaar > 0.0 {
+        // A bazaar street: its open street, its colonnades' flat roofs, and the bare ground the
+        // houses leave beside them (`fabric::bazaars`).
+        let bc = bazaar_cell(land.bazaar_at, footprint);
+        let roof = BAZAAR_ROOF * (0.9 + 0.18 * unit_hash(bc.bay, 0x70d1u)) * quarter;
+        var colour = mix(BAZAAR_STREET * quarter, roof, bc.roof);
+        colour = mix(colour, BAZAAR_STREET * quarter, bc.street);
+        colour = mix(mean, colour, octave_weight(footprint, BAZAAR_DEPTH_M));
+        return vec4<f32>(colour, weight);
+    }
     if ringed > 0.0 {
         // A ringed temple city: the roofs in its rings' blocks, its streets where its houses
         // leave them, and the temple's court open (`fabric::rings`).
@@ -1766,7 +1849,7 @@ fn paint(
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
     if lu.z > TOWN_BUILT.x - 0.12 {
-        let town = town_at(xz, wander, lu.z, footprint, district.ringed, district.ring);
+        let town = town_at(xz, wander, lu.z, footprint, district);
         // Near the camera a city district's houses stand on its streets.
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
         var town_colour = town.rgb;
@@ -1813,11 +1896,19 @@ fn paint(
         max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     c = c * close.factor * (1.0 - close.shade);
-    // The ground marks: paler subsoil where the pebbles were cleared, under any snow.
-    let mark = ground_marks(xz, footprint) * MARK_STRENGTH * (1.0 - snow);
+    // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
+    // canal's still water between its quays' stone edges, over the town's roofs and streets.
+    let marks = ground_marks(xz, footprint);
+    let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
+    }
+    if marks.y + marks.z > 0.0 {
+        // The water's sheen drifts on the scale of a few metres, darker under the far bank.
+        let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
+        c = mix(c, CANAL_QUAY, marks.z);
+        c = mix(c, CANAL_WATER * sheen, marks.y);
     }
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));

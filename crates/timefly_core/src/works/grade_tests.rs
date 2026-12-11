@@ -603,3 +603,62 @@ fn pads_and_knobs_read_the_water_they_are_given() {
     assert!(!relief_knobs(&f, &w, &|_: &Field, _: DVec2| false).is_empty());
     assert!(relief_knobs(&f, &w, &|_: &Field, _: DVec2| true).is_empty());
 }
+
+/// A flat 40 m inner field round Mount Royal at `years`, its texels of `biome`.
+fn flat_round_mount_royal(
+    years: f64,
+    biome: crate::region::biome::BiomeClass,
+) -> (Field, RegionSpec) {
+    let spec = RegionSpec {
+        inner_res: 129,
+        apron_res: 65,
+        ..RegionSpec::new(
+            geo_to_render(latlon_to_geo(45.50, -73.58)),
+            YearsBp(years),
+            1,
+        )
+    };
+    let n = 129usize;
+    let mut f = Field::dry(
+        129,
+        32_768.0,
+        vec![40.0; n * n],
+        vec![[biome as u8, 0, 0, 0]; n * n],
+    );
+    f.water_level_m_mut().fill(0.0);
+    (f, spec)
+}
+
+fn nowhere_wet(_: &Field, _: DVec2) -> bool {
+    false
+}
+
+#[test]
+fn mount_royal_rises_to_its_summit_in_todays_terrain_only() {
+    use crate::region::biome::BiomeClass;
+    let (f, spec) = flat_round_mount_royal(0.0, BiomeClass::TemperateBroadleaf);
+    let knobs = crate::works::hill_knobs(&f, &spec, &nowhere_wet);
+    let royal = crate::landmarks::hills::shipped()
+        .hills
+        .iter()
+        .find(|h| h.id == "mount-royal")
+        .unwrap();
+    assert_eq!(knobs.len(), royal.knobs_m.len());
+    // The summit: the ground the knobs raise at the anchor's own point.
+    let basis = spec.frame().basis();
+    let (x, z) = basis
+        .dir_to_local(geo_to_render(latlon_to_geo(45.5065, -73.5877)))
+        .unwrap();
+    let h = knobs
+        .iter()
+        .fold(40.0_f32, |h, k| k.height(x as f32, z as f32, h));
+    assert!(h > 215.0 && h <= 233.5, "{h}");
+    // An ice-age region (past today's terrain) or one under the ice draws no hill.
+    let (f, spec) = flat_round_mount_royal(
+        crate::landmarks::hills::HILLS_MAX_YEARS + 1.0,
+        BiomeClass::TemperateBroadleaf,
+    );
+    assert!(crate::works::hill_knobs(&f, &spec, &nowhere_wet).is_empty());
+    let (f, spec) = flat_round_mount_royal(20_000.0, BiomeClass::IceCap);
+    assert!(crate::works::hill_knobs(&f, &spec, &nowhere_wet).is_empty());
+}

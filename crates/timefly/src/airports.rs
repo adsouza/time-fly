@@ -501,7 +501,7 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
 fn buildings(r: &Strip) -> (f32, f32, f32) {
     let l = r.length as f32;
     let w = r.width as f32;
-    let old = r.year == 1929;
+    let old = r.year < 1950;
     let len = if old { 38. } else { (l * 0.08).min(210.) };
     let height = if old { 7. } else { 15. };
     let z = if old { (w / 2. + 26.).max(94.) } else { 143. };
@@ -521,9 +521,13 @@ fn heathrow_blocks(year: i32) -> impl Iterator<Item = (f32, f32, f32, f32)> {
     ];
     central
         .into_iter()
-        // Terminal 4 opened in 1986. Terminal 5 and its satellites came later.
-        .chain([(2760., 1760., 285., 90.)])
-        .chain(later.into_iter().filter(move |_| year == 2026))
+        // Terminal 4 opened in 1986; Terminal 5 and its satellites from 2008.
+        .chain(
+            [(2760., 1760., 285., 90.)]
+                .into_iter()
+                .filter(move |_| year >= 1986),
+        )
+        .chain(later.into_iter().filter(move |_| year >= 2008))
 }
 fn pavement(r: &Strip) -> Mesh {
     let mut grass = Builder::default();
@@ -610,7 +614,7 @@ fn pavement(r: &Strip) -> Mesh {
         }
     }
     if r.primary {
-        let old = r.year == 1929;
+        let old = r.year < 1950;
         let (len, height, z) = buildings(r);
         rect(&mut base, l / 2., 0., z - 30., len * 2., 90.);
         for i in -1..=1 {
@@ -723,7 +727,7 @@ fn stands(airport: &Airport, r: &Strip) -> Vec<Flight> {
                 );
             }
         }
-    } else if r.year == 1929 {
+    } else if r.year < 1950 {
         park(r.length as f32 / 2. - 33., buildings(r).2 - 29., 1., false);
     } else if airport.daily > 12. {
         for side in [-1., 1.] {
@@ -837,7 +841,7 @@ fn sync(
                             28.,
                         );
                     }
-                    if r.year != 1929 {
+                    if r.year >= 1950 {
                         block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
                     }
                 }

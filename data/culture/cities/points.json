@@ -11,6 +11,7 @@
   {"name": "London", "country": "United Kingdom", "from": [51.51121, -0.11983], "to": [51.5133, -0.089], "why": "At Charing Cross, by Westminster; the walled City of London, where the city grew from Roman Londinium, centres on Bank, 2 km east."},
   {"name": "Minneapolis", "country": "United States of America", "from": [39.12194, -93.26501], "to": [44.9778, -93.265], "why": "650 km south in Missouri; Minneapolis stands at St Anthony Falls on the Mississippi."},
   {"name": "Mirzapur", "country": "India", "from": [24.10287, 82.56443], "to": [25.146, 82.569], "why": "116 km south in the Kaimur hills; Mirzapur is the river port on the Ganges."},
+  {"name": "Montreal", "country": "Canada", "from": [45.50884, -73.58781], "to": [45.5046, -73.5566], "why": "On Mount Royal's summit, whose slopes have been a park since 1876; the city grew from Ville-Marie, the walled town at Place d'Armes on the St Lawrence, 2.5 km south-east."},
   {"name": "Montevideo", "country": "Uraguay", "from": [-34.81731, -56.15887], "to": [-34.906, -56.199], "why": "10 km inland; the city grew from the Ciudad Vieja on its bay."},
   {"name": "Raipur", "country": "India", "from": [21.14, 81.38], "to": [21.2514, 81.6296], "why": "28 km south-west of the town."},
   {"name": "Richmond", "country": "United States of America", "from": [37.53333, 77.46667], "to": [37.5407, -77.436], "why": "Longitude lost its minus sign (the point fell in China)."},

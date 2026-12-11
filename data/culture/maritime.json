@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). The 1776 entries represent a single snapshot. Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -514,22 +514,42 @@
     {
       "id": "sailing-dinghy",
       "name": "Recreational sailing dinghy",
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "hull": { "length_m": 4.3, "beam_m": 1.7, "draft_m": 0.9 },
       "speed_mps": 2.2,
       "look": "A blue open hull with a bright orange mainsail and jib.",
-      "calls": ["Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
+      "calls": ["era: glass-fibre production boats from 1965; wooden gaff yachts and dinghies before", "Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
       "citations": ["RS Sailing, RS Quest mainsail and jib. https://www.rssailing.com/rs-pricing-eu/"]
     },
     {
       "id": "sailing-yacht",
       "name": "Cruising sailing yacht",
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "hull": { "length_m": 12.9, "beam_m": 4.2, "draft_m": 2.1 },
       "speed_mps": 3.4,
       "look": "A navy hull, low white cabin with dark glazing, tall white mainsail and jib.",
-      "calls": ["Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
+      "calls": ["era: glass-fibre production boats from 1965; wooden gaff yachts and dinghies before", "Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
       "citations": ["Beneteau, Oceanis 40.1. https://www.beneteau.com/en-us/oceanis/oceanis-401"]
+    },
+    {
+      "id": "gaff-yacht",
+      "name": "Gaff-rigged yacht",
+      "era": ["1815 CE", "1964 CE"],
+      "hull": { "length_m": 12.2, "beam_m": 3.0, "draft_m": 2.0 },
+      "speed_mps": 3.0,
+      "look": "A narrow white wooden hull with a varnished sheer strake, a low skylight, a gaff mainsail on a long boom and a jib, in cream cotton.",
+      "calls": ["era: from the founding of The Yacht Club at Cowes (1815) until glass-fibre yachts (1965); Bermudan rigs spread through the racing classes from the 1920s, but most cruising yachts kept the gaff into mid-century", "size: a 40-foot Victorian cutter, narrow and deep; colours and speed are calls"],
+      "citations": ["Royal Yacht Squadron, History (The Yacht Club, founded at Cowes in 1815). https://rys.org.uk/the-rys/history", "Auckland Anniversary Regatta (first sailed in 1840). https://en.wikipedia.org/wiki/Auckland_Anniversary_Regatta"]
+    },
+    {
+      "id": "wooden-dinghy",
+      "name": "Wooden sailing dinghy",
+      "era": ["1890 CE", "1964 CE"],
+      "hull": { "length_m": 4.3, "beam_m": 1.5, "draft_m": 0.8 },
+      "speed_mps": 2.0,
+      "look": "A varnished clinker hull with a gaff mainsail and a small jib in cream cotton.",
+      "calls": ["era: dinghy racing spread through harbour clubs from the 1890s (a call); wooden and plywood dinghies until glass-fibre ones (1965)", "size: a 14-foot racing dinghy with its centreboard down; colours and speed are calls"],
+      "citations": ["Boating NZ, P Class centenary celebrations (the Tauranga P class, a 1920s design that spread round New Zealand's harbours). https://www.boatingnz.co.nz/2024/03/p-class-centenary-celebrations"]
     }
   ],
   "vessels": [
@@ -4456,173 +4476,192 @@
       ]
     },
     {
-      "id": "med-west-1776",
+      "id": "med-west-ship",
       "type": "european-sailing-ship",
-      "culture": "Mediterranean",
+      "culture": "Spanish, French and Italian",
       "water": {"kind": "coast", "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia", "points": [[36.45, -6.4], [36.1, -6.15], [35.95, -5.75], [36.35, -4.3], [36.6, -2.05], [37.55, -0.5], [38.7, 0.45], [41.3, 2.3], [41.5, 2.7], [41.9, 3.4], [42.35, 3.45], [43.2, 5.3], [43.0, 6.6], [44.3, 8.95], [43.05, 9.6], [42.55, 10.55], [42.15, 11.3], [41.7, 12.15]], "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: carracks and then brigs, polacres and tartanes sailed the western Mediterranean from 1500 alongside the last galleys (to 1600) until steam took the trade (steamers from 1850, sail gone by 1900), as on the other European lanes"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "med-south-1776",
+      "id": "med-south-ship",
       "type": "european-sailing-ship",
-      "culture": "Mediterranean",
+      "culture": "Italian, Maltese and North African",
       "water": {"kind": "coast", "name": "Ostia to Naples, Syracuse and Carthage", "points": [[41.7, 12.15], [41.1, 13.05], [40.75, 14.1], [40.55, 14.1], [38.6, 15.6], [37.9, 15.45], [37.05, 15.35], [36.55, 15.2], [36.45, 14.0], [37.15, 11.2], [36.9, 10.45]], "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: round ships from 1500 alongside the last galleys (to 1600) until steam took the trade, as on the other European lanes"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "med-east-1776",
+      "id": "med-east-ship",
       "type": "european-sailing-ship",
-      "culture": "Mediterranean",
+      "culture": "Ottoman, Venetian and Greek",
       "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: Venetian, Ottoman and later Greek sailing ships from 1500 alongside the last galleys (to 1600) until steam took the trade"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "marmara-1776",
+      "id": "marmara-ship",
       "type": "european-sailing-ship",
-      "culture": "Mediterranean",
+      "culture": "Ottoman and Greek",
       "water": {"kind": "coast", "name": "Constantinople to Gallipoli", "points": [[40.95, 28.98], [40.75, 28.0], [40.8, 27.6], [40.45, 26.8]], "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: Ottoman round ships on the Marmara from 1500, after the conquest of 1453, until steam took the trade"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "adriatic-1776",
+      "id": "adriatic-ship",
       "type": "european-sailing-ship",
-      "culture": "Mediterranean",
+      "culture": "Venetian, Ragusan and Austrian",
       "water": {"kind": "sea_lane", "name": "Venice to Crete and Alexandria", "points": [[45.35, 12.5], [44.5, 13.0], [43.3, 14.3], [42.2, 16.0], [41.2, 17.0], [40.85, 17.85], [40.2, 18.8], [39.3, 19.5], [37.4, 20.6], [36.6, 21.5], [36.2, 22.6], [35.7, 24.0], [35.45, 25.15], [35.45, 26.5], [31.3, 29.85]], "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: Venetian and Ragusan round ships from 1500 alongside the merchant galleys (to 1600), then Austrian sail from Trieste until steam took the trade"],
       "traffic_per_100km": 0.2,
       "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "atlantic-europe-1776",
+      "id": "atlantic-europe-ship",
       "type": "european-sailing-ship",
       "culture": "British and Portuguese",
       "water": {"kind": "sea_lane", "name": "Liverpool to Lisbon and Gibraltar", "points": [[53.47, -3.08], [53.6, -3.5], [52.0, -5.8], [50.0, -6.0], [48.5, -5.6], [43.0, -10.0], [40.0, -9.5], [39.0, -9.6], [38.6, -9.6], [38.675, -9.27], [38.55, -9.5], [36.9, -9.3], [36.45, -6.4], [36.1, -6.15], [35.95, -5.75]], "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: English and Portuguese wine and salt traders from 1500 until steam took the trade, as on the Hanse and Carreira lanes"],
       "traffic_per_100km": 0.2,
       "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
     },
     {
-      "id": "us-east-north-1776",
+      "id": "us-east-north-ship",
       "type": "european-sailing-ship",
-      "culture": "British American",
+      "culture": "British American, then American",
       "water": {"kind": "coast", "name": "Boston to New York", "points": [[42.35, -70.85], [42.2, -70.15], [41.7, -69.8], [41.2, -69.8], [40.7, -72.0], [40.45, -73.85], [40.55, -74.02]], "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1630 CE", "1900 CE"],
+      "calls": ["era: from Boston's founding (1630; New Amsterdam 1624) to the end of coasting sail (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
     },
     {
-      "id": "us-east-south-1776",
+      "id": "us-east-south-ship",
       "type": "european-sailing-ship",
-      "culture": "British American",
+      "culture": "British American, then American",
       "water": {"kind": "coast", "name": "New York to Charleston and Havana", "points": [[40.55, -74.02], [40.4, -73.9], [38.8, -74.6], [36.9, -75.6], [35.15, -75.3], [33.75, -77.8], [32.7, -79.8], [30.4, -80.9], [27.0, -79.9], [25.3, -80.0], [24.35, -81.5], [23.3, -82.4]], "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1670 CE", "1900 CE"],
+      "calls": ["era: from Charles Town's founding (1670) to the end of coasting sail (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
     },
     {
-      "id": "south-atlantic-1776",
+      "id": "south-atlantic-ship",
       "type": "european-sailing-ship",
       "culture": "Portuguese and Spanish",
       "water": {"kind": "sea_lane", "name": "Lisbon to Salvador, Rio de Janeiro and Buenos Aires", "points": [[38.675, -9.27], [38.6, -9.6], [30.0, -15.0], [13.5, -23.0], [0.0, -30.0], [-8.0, -34.6], [-9.7, -35.45], [-11.2, -36.9], [-12.8, -37.95], [-13.1, -38.45], [-18.0, -38.2], [-22.1, -40.8], [-23.1, -42.0], [-23.0, -43.15], [-25.5, -47.0], [-30.0, -49.8], [-34.0, -52.5], [-35.1, -55.0], [-35.05, -56.5], [-34.55, -58.25]], "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1549 CE", "1900 CE"],
+      "calls": ["era: from Salvador's founding as Brazil's capital (1549; Rio 1565, Buenos Aires 1580) to the end of deep-sea sail (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
     },
     {
-      "id": "caribbean-1776",
+      "id": "caribbean-ship",
       "type": "european-sailing-ship",
-      "culture": "Spanish",
+      "culture": "Spanish, then Cuban and Colombian",
       "water": {"kind": "sea_lane", "name": "Havana to Cartagena via the Isthmus", "points": [[23.3, -82.4], [23.5, -84.5], [22.0, -85.3], [17.0, -82.0], [12.0, -80.5], [9.45, -79.9], [10.45, -75.6]], "note": "Representative sailing corridor for Havana to Cartagena via the Isthmus."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1533 CE", "1900 CE"],
+      "calls": ["era: from Cartagena's founding (1533) and the Tierra Firme fleets to the end of sail (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
     },
     {
-      "id": "pacific-north-1776",
+      "id": "pacific-north-ship",
       "type": "european-sailing-ship",
-      "culture": "Spanish",
+      "culture": "Spanish, then Mexican and Central American",
       "water": {"kind": "sea_lane", "name": "Panama to Acapulco", "points": [[8.85, -79.5], [7.2, -80.0], [6.9, -80.5], [7.0, -82.0], [11.0, -88.0], [16.75, -99.92]], "note": "Representative sailing corridor for Panama to Acapulco."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1774 CE", "1900 CE"],
+      "calls": ["era: from the 1774 decree reopening trade between Peru, Guatemala and New Spain (the Charles III cédula of January 1774; the trade of the 1530s to its 1634 ban holds no stop) to the end of sail (1900)"],
       "traffic_per_100km": 0.2,
-      "citations": ["Spanish Pacific trade and ports. https://repositorio.colmex.mx/downloads/7d278v543?locale=es#page=39"]
+      "citations": ["de la Serna Nasser, B. (2020). La prohibición del comercio entre Nueva España y Perú de 1634: génesis de una real cédula. Histórica 44(1), 41–81. (Peru–New Spain trade from the first half of the sixteenth century, limited from 1593 and banned in 1634.) https://doi.org/10.18800/historica.202001.002", "Spanish Pacific trade and ports. https://repositorio.colmex.mx/downloads/7d278v543?locale=es#page=39"]
     },
     {
-      "id": "pacific-south-1776",
+      "id": "pacific-south-ship",
       "type": "european-sailing-ship",
-      "culture": "Spanish",
+      "culture": "Spanish, then Peruvian and Chilean",
       "water": {"kind": "sea_lane", "name": "Panama to Callao", "points": [[8.85, -79.5], [7.2, -80.0], [1.0, -81.0], [-2.0, -81.3], [-5.0, -81.6], [-9.0, -79.0], [-12.0, -77.22]], "note": "Representative sailing corridor for Panama to Callao."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1537 CE", "1900 CE"],
+      "calls": ["era: from Callao's founding as Lima's port (1537) to the end of sail (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["Spanish Pacific trade and ports. https://repositorio.colmex.mx/downloads/7d278v543?locale=es#page=39"]
     },
     {
-      "id": "singapore-batavia-1776",
+      "id": "singapore-batavia-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
       "water": {"kind": "sea_lane", "name": "Strait of Singapore to Batavia", "points": [[1.2, 103.85], [1.25, 104.1], [1.35, 104.6], [0.0, 105.3], [-2.45, 107.15], [-5.95, 106.85]], "note": "Representative sailing corridor for Strait of Singapore to Batavia."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1567 CE", "1900 CE"],
+      "calls": ["era: from the Ming lifting of the sea ban (1567), when licensed junks sailed for Sunda and Banten (Batavia from 1619), until steamers took the trade (1900, as on the other junk lanes)"],
       "traffic_per_100km": 0.2,
       "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
     },
     {
-      "id": "hong-kong-manila-1776",
+      "id": "hong-kong-manila-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
       "water": {"kind": "sea_lane", "name": "Pearl River approaches to Manila", "points": [[22.15, 114.25], [20.0, 117.0], [16.0, 119.5], [14.45, 120.3], [14.55, 120.85]], "note": "Representative sailing corridor for Pearl River approaches to Manila."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1571 CE", "1900 CE"],
+      "calls": ["era: from Spanish Manila's founding (1571), when the junk trade with China took off, until steamers took the trade (1900)"],
       "traffic_per_100km": 0.2,
       "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
     },
     {
-      "id": "nagasaki-1776",
+      "id": "nagasaki-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
       "water": {"kind": "sea_lane", "name": "Yangtze estuary to Nagasaki", "points": [[31.0, 122.5], [31.2, 122.1], [31.0, 123.0], [32.72, 129.7]], "note": "Representative sailing corridor for Yangtze estuary to Nagasaki."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1571 CE", "1868 CE"],
+      "calls": ["era: from Nagasaki's opening as a port (1571; the only Chinese port of call from 1635) to the end of the Tōjin trade with the Meiji restoration (1868)"],
       "traffic_per_100km": 0.2,
       "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
     },
     {
-      "id": "edo-1776",
+      "id": "edo-junk",
       "type": "chinese-junk",
       "culture": "Japanese",
       "water": {"kind": "sea_lane", "name": "Kii Channel to Edo Bay", "points": [[33.9, 134.9], [33.35, 135.8], [34.1, 137.0], [34.4, 138.6], [34.6, 139.6], [35.1, 139.75], [35.55, 139.85]], "note": "Representative sailing corridor for Kii Channel to Edo Bay."},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1619 CE", "1890 CE"],
+      "calls": ["era: from the first higaki kaisen between Osaka and Edo (1619) until steamers and the Tōkaidō railway (1889) took the trade"],
       "traffic_per_100km": 0.2,
       "citations": ["Japan Search, Higaki and Taru Cargo Ships. https://jpsearch.go.jp/en/gallery/ndl-pE1m3p8lllcEYP"]
     },
     {
-      "id": "neva-1776",
+      "id": "neva-barge",
       "type": "european-river-barge",
       "culture": "Russian",
       "water": {"kind": "river", "river": "Neva", "from": [59.95, 31.03], "from_note": "Shlisselburg, where the Neva leaves Lake Ladoga", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1703 CE", "1900 CE"],
+      "calls": ["era: from St Petersburg's founding (1703) until motor barges (1900)"],
       "traffic_per_100km": 0.5,
       "citations": ["Robert E. Jones, Bread upon the Waters: The St. Petersburg Grain Trade and the Russian Economy, 1703–1811."]
     },
     {
-      "id": "delaware-1776",
+      "id": "delaware-barge",
       "type": "european-river-barge",
-      "culture": "British American",
+      "culture": "British American, then American",
       "water": {"kind": "river", "river": "Delaware", "from": [40.22, -74.76], "from_note": "Trenton, above Philadelphia", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1682 CE", "1900 CE"],
+      "calls": ["era: from Philadelphia's founding (1682) until motor barges (1900)"],
       "traffic_per_100km": 0.5,
       "citations": ["Arthur L. Jensen, The Maritime Commerce of Colonial Philadelphia."]
     },
     {
-      "id": "ganges-1776",
+      "id": "ganges-barge",
       "type": "european-river-barge",
       "culture": "Bengali",
       "water": {"kind": "river", "river": "Ganges", "from": [22.57, 88.36], "from_note": "Calcutta", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["era: Bengal's river boats on the Hooghly below Satgaon and Hooghly town from 1500 (Calcutta from 1690) until motor barges (1900)"],
       "traffic_per_100km": 0.5,
       "citations": ["Contract, Work, and Resistance: Boatmen in Early Colonial Eastern India, 1760s–1850s. https://www.cambridge.org/core/journals/international-review-of-social-history/article/contract-work-and-resistance-boatmen-in-early-colonial-eastern-india-1760s1850s/F839EA9C4FFBB04A9DC2F6A9145CD0E8"]
     },
@@ -4685,11 +4724,12 @@
       ]
     },
     {
-      "id": "louisiana-pirogue-1776",
+      "id": "louisiana-pirogue",
       "type": "dugout-canoe",
-      "culture": "Louisiana",
+      "culture": "French, then Spanish, Louisiana",
       "water": {"kind": "river", "river": "Mississippi", "from": [38.63, -90.18], "from_note": "Mississippi near the Missouri confluence", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
-      "era": ["1776 CE", "1776 CE"],
+      "era": ["1700 CE", "1850 CE"],
+      "calls": ["era: from French Louisiana (1699; the Mississippian dugouts end 1700) until the steamboats took the river (1850)"],
       "traffic_per_100km": 0.5,
       "citations": ["N. M. Miller Surrey, The Commerce of Louisiana During the French Régime, 1699–1763, p. 63."]
     },
@@ -4815,7 +4855,17 @@
       "type": "sailing-dinghy",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.783, -1.27], [50.775, -1.215]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["RYA, Lee on the Solent sailing. https://www.rya.org.uk/wheres-my-nearest/mckennas-seabreezes-water-skills/"]
+    },
+    {
+      "id": "solent-wooden-dinghy",
+      "type": "wooden-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.783, -1.27], [50.775, -1.215]]},
+      "era": ["1900 CE", "1964 CE"],
+      "calls": ["era: dinghy racing in the Solent's harbours from about 1900 (a call)"],
       "traffic_per_100km": 12.5,
       "citations": ["RYA, Lee on the Solent sailing. https://www.rya.org.uk/wheres-my-nearest/mckennas-seabreezes-water-skills/"]
     },
@@ -4824,16 +4874,26 @@
       "type": "sailing-yacht",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.776, -1.285], [50.764, -1.17]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["RYA, Lee on the Solent sailing. https://www.rya.org.uk/wheres-my-nearest/mckennas-seabreezes-water-skills/"]
+    },
+    {
+      "id": "solent-gaff-yacht",
+      "type": "gaff-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.776, -1.285], [50.764, -1.17]]},
+      "era": ["1815 CE", "1964 CE"],
+      "calls": ["era: yachts on the Solent from The Yacht Club's founding at Cowes (1815)"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Royal Yacht Squadron, History (The Yacht Club, founded at Cowes in 1815; yachting on the Solent since). https://rys.org.uk/the-rys/history"]
     },
     {
       "id": "palma-dinghy",
       "type": "sailing-dinghy",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Bay of Palma", "points": [[39.535, 2.65], [39.526, 2.705]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["Palma Bay sailing. https://solaradmc.com/en/spain-activities/palma-sailing-team-regatta/"]
     },
@@ -4842,16 +4902,36 @@
       "type": "sailing-yacht",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Bay of Palma", "points": [[39.51, 2.59], [39.47, 2.7]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["Palma Bay sailing. https://solaradmc.com/en/spain-activities/palma-sailing-team-regatta/"]
+    },
+    {
+      "id": "palma-gaff-yacht",
+      "type": "gaff-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Bay of Palma", "points": [[39.51, 2.59], [39.47, 2.7]]},
+      "era": ["1891 CE", "1964 CE"],
+      "calls": ["era: yachts in the Bay of Palma from the Real Club de Regatas (1891); dinghies only from the Club Náutico's Snipe championship (1948), which holds no stop before glass fibre"],
+      "traffic_per_100km": 12.5,
+      "citations": ["mallorcadiario, El Real Club Náutico de Palma: 134 años al servicio del deporte y del mar (the Real Club de Regatas, 1891; the club of 1948). https://www.mallorcadiario.com/el-real-club-nautico-de-palma-134-anos-al-servicio-del-deporte-y-del-mar"]
     },
     {
       "id": "port-phillip-dinghy",
       "type": "sailing-dinghy",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.875, 144.92], [-37.902, 144.96]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Port Melbourne Yacht Club. https://www.pmyc.asn.au/sailing"]
+    },
+    {
+      "id": "port-phillip-wooden-dinghy",
+      "type": "wooden-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.875, 144.92], [-37.902, 144.96]]},
+      "era": ["1900 CE", "1964 CE"],
+      "calls": ["era: dinghy racing on Port Phillip from about 1900 (a call)"],
       "traffic_per_100km": 12.5,
       "citations": ["Port Melbourne Yacht Club. https://www.pmyc.asn.au/sailing"]
     },
@@ -4860,16 +4940,26 @@
       "type": "sailing-yacht",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.91, 144.89], [-38.015, 144.97]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["Port Melbourne Yacht Club. https://www.pmyc.asn.au/sailing"]
+    },
+    {
+      "id": "port-phillip-gaff-yacht",
+      "type": "gaff-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.91, 144.89], [-38.015, 144.97]]},
+      "era": ["1853 CE", "1964 CE"],
+      "calls": ["era: yachts on Port Phillip from the Royal Yacht Club of Victoria's founding (1853)"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Royal Yacht Club of Victoria, History (founded in May 1853 as the Port Phillip Yacht Club). https://rycv.com.au/our-club/history/"]
     },
     {
       "id": "annapolis-dinghy",
       "type": "sailing-dinghy",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Chesapeake Bay off Annapolis", "points": [[38.953, -76.421], [38.927, -76.432]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["SailTime Annapolis. https://sailtime.com/location/annapolis/"]
     },
@@ -4878,27 +4968,57 @@
       "type": "sailing-yacht",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Chesapeake Bay off Annapolis", "points": [[38.975, -76.395], [38.875, -76.412]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["SailTime Annapolis. https://sailtime.com/location/annapolis/"]
+    },
+    {
+      "id": "annapolis-gaff-yacht",
+      "type": "gaff-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Chesapeake Bay off Annapolis", "points": [[38.975, -76.395], [38.875, -76.412]]},
+      "era": ["1886 CE", "1964 CE"],
+      "calls": ["era: yachts off Annapolis from the club that became the Annapolis Yacht Club (1886); club dinghy racing only from the Severn Sailing Association (1954), which holds no stop before glass fibre"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Annapolis Yacht Club, About (founded in 1886 as an informal canoe club). https://www.annapolisyc.com/about"]
     },
     {
       "id": "hauraki-dinghy",
       "type": "sailing-dinghy",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.662, 174.81], [-36.675, 174.848]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["Yachting New Zealand, Weiti Boating Club. https://www.yachtingnz.org.nz/clubs/yacht-club/weiti-boating-club"]
+    },
+    {
+      "id": "hauraki-wooden-dinghy",
+      "type": "wooden-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.662, 174.81], [-36.675, 174.848]]},
+      "era": ["1920 CE", "1964 CE"],
+      "calls": ["era: dinghies on the Gulf from the interwar centreboard boom (the P class, a 1920s design)"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Boating NZ, P Class centenary celebrations (the Tauranga P class, a 1920s design that spread round New Zealand's harbours). https://www.boatingnz.co.nz/2024/03/p-class-centenary-celebrations"]
     },
     {
       "id": "hauraki-yacht",
       "type": "sailing-yacht",
       "culture": "Global",
       "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.67, 174.88], [-36.735, 174.935]]},
-      "era": ["present", "present"],
+      "era": ["1965 CE", "present"],
       "traffic_per_100km": 12.5,
       "citations": ["Yachting New Zealand, Weiti Boating Club. https://www.yachtingnz.org.nz/clubs/yacht-club/weiti-boating-club"]
+    },
+    {
+      "id": "hauraki-gaff-yacht",
+      "type": "gaff-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.67, 174.88], [-36.735, 174.935]]},
+      "era": ["1840 CE", "1964 CE"],
+      "calls": ["era: yachts on the Gulf from Auckland's first anniversary regatta (1840)"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Auckland Anniversary Regatta (first sailed in 1840). https://en.wikipedia.org/wiki/Auckland_Anniversary_Regatta"]
     }
   ]
 }

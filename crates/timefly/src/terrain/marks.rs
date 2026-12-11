@@ -1,5 +1,7 @@
 //! Ground marks in the terrain's paint (landmark plan Task 12): the Nazca lines' figures and
-//! cleared fields ([`timefly_core::landmarks::marks`]) drawn as paler ground.
+//! cleared fields ([`timefly_core::landmarks::marks`]) drawn as paler ground, and the painted
+//! canals' water with its quay edges (Amsterdam's;
+//! [`timefly_core::landmarks::canals::water_marks`]).
 //!
 //! The marks ride in the patch buffer after the clearings' section ([`super::clearings`]), in a
 //! section of [`MARK_SLOTS`] slots of the patch stride, read by `ground_marks` in
@@ -11,7 +13,7 @@
 //! | [`MARK_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot: `first ref << 16 \| ref count`, or `sub-table << 16 \| 0xffff` for a busy bucket split into [`MARK_SUB`]² sub-buckets |
 //! | [`MARK_SUB_SLOTS`] | the sub-tables, [`MARK_SUB`]² entries each (`first ref << 16 \| ref count`), rows from the bucket's minimum corner |
 //! | [`MARK_REF_SLOTS`] | the references, four mark indices a slot |
-//! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]` |
+//! | [`MAX_MARKS`] | the marks: a stroke `cells = [half-width at a, half-width at b, strength, 0]` (`f32` bits but the last), `morph = [a x, a z, b x, b z]`; a fill `cells = [c x, c z, strength, 1]`, `morph = [a x, a z, b x, b z]`; a canal's water `cells = [half-width, quay edge width, 1, 2]`, `morph = [a x, a z, b x, b z]` |
 //!
 //! The window is [`MARK_BUCKETS`]² buckets of [`MARK_BUCKET_M`] round the marks' middle (they are
 //! fixed for a region and a date, so the section is written only when the region changes). A
@@ -20,7 +22,7 @@
 //! walks tens of strokes, not hundreds (the first renders: +12 ms a frame over the Spiral).
 
 use bevy::math::DVec2;
-use timefly_core::landmarks::marks::Mark;
+use timefly_core::landmarks::marks::{Mark, QUAY_EDGE_M};
 
 use super::material::PatchInstance;
 
@@ -204,24 +206,47 @@ pub fn mark_slots(marks: &[Mark]) -> Vec<PatchInstance> {
                 ],
                 morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
             },
+            Mark::Water { a, b, half } => PatchInstance {
+                cells: [
+                    (half as f32).to_bits(),
+                    (QUAY_EDGE_M as f32).to_bits(),
+                    1.0f32.to_bits(),
+                    2,
+                ],
+                morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
+            },
         };
     }
     slots
 }
 
 /// How much `(x, z)` is marked, as the shader reads `slots` for a pixel `footprint` metres
-/// across (the tests' mirror of `ground_marks`).
+/// across (the tests' mirror of `ground_marks`'s paler ground).
 #[cfg(test)]
 pub fn marked_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> f32 {
+    covers_at(slots, x, z, footprint)[0]
+}
+
+/// How much of `(x, z)` a painted canal's water and its quay edges cover, as `ground_marks`
+/// reads them.
+#[cfg(test)]
+pub fn water_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 2] {
+    let [_, water, quay] = covers_at(slots, x, z, footprint);
+    [water, quay]
+}
+
+/// `ground_marks`'s three covers at `(x, z)`: paler ground, canal water, quay edge.
+#[cfg(test)]
+fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3] {
     let head = slots[0];
     if head.cells[0] == 0 {
-        return 0.0;
+        return [0.0; 3];
     }
     let n = head.morph[3] as i64;
     let bx = ((x - head.morph[0]) / head.morph[2]).floor() as i64;
     let bz = ((z - head.morph[1]) / head.morph[2]).floor() as i64;
     if bx < 0 || bz < 0 || bx >= n || bz >= n {
-        return 0.0;
+        return [0.0; 3];
     }
     let b = (bz * n + bx) as usize;
     let sub0 = 1 + MARK_BUCKET_SLOTS;
@@ -242,13 +267,24 @@ pub fn marked_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> f32
     let (start, count) = ((packed >> 16) as usize, (packed & 0xffff) as usize);
     let aa = (0.5 * footprint).max(0.05);
     let p = Vec2::new(x, z);
-    let mut cover = 0.0f32;
+    let mut cover = [0.0f32; 3];
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let m = slots[mark0 + k];
         let a = Vec2::new(m.morph[0], m.morph[1]);
         let b = Vec2::new(m.morph[2], m.morph[3]);
         let strength = f32::from_bits(m.cells[2]);
+        if m.cells[3] == 2 {
+            let ab = b - a;
+            let t = ((p - a).dot(ab) / ab.length_squared().max(1e-6)).clamp(0.0, 1.0);
+            let d = (p - (a + ab * t)).length();
+            let (half, edge) = (f32::from_bits(m.cells[0]), f32::from_bits(m.cells[1]));
+            let band = |h: f32| ((h + aa - d) / (2.0 * aa)).clamp(0.0, 1.0) * (h / aa).min(1.0);
+            let water = band(half);
+            cover[1] = cover[1].max(water);
+            cover[2] = cover[2].max((band(half + edge) - water).max(0.0));
+            continue;
+        }
         let c = strength
             * if m.cells[3] == 0 {
                 let ab = b - a;
@@ -268,8 +304,10 @@ pub fn marked_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> f32
                     .fold(f32::MIN, f32::max);
                 ((aa - out) / (2.0 * aa)).clamp(0.0, 1.0)
             };
-        cover = cover.max(c);
+        cover[0] = cover[0].max(c);
     }
+    // A quay edge never paints over another canal's water.
+    cover[2] = cover[2].min(1.0 - cover[1]);
     cover
 }
 
@@ -286,6 +324,28 @@ mod tests {
         assert_eq!(slots.len(), MARK_SLOTS);
         assert_eq!(slots[0].cells[0], 0);
         assert_eq!(marked_at(&slots, 0.0, 0.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn canal_water_paints_its_width_and_quays() {
+        // A canal 25 m wide running east along z = 100.
+        let marks = [Mark::Water {
+            a: DVec2::new(-500.0, 100.0),
+            b: DVec2::new(500.0, 100.0),
+            half: 12.5,
+        }];
+        let slots = mark_slots(&marks);
+        assert_eq!(slots[0].cells[0], 1);
+        // Mid-channel, close up: water, no quay, and no paler ground.
+        assert_eq!(water_at(&slots, 0.0, 100.0, 0.5), [1.0, 0.0]);
+        assert_eq!(marked_at(&slots, 0.0, 100.0, 0.5), 0.0);
+        // On the quay's stone edge, just past the water; past the edge, nothing.
+        let [water, quay] = water_at(&slots, 0.0, 100.0 + 12.5 + 0.75, 0.2);
+        assert!(water < 0.01 && quay > 0.99, "{water} {quay}");
+        assert_eq!(water_at(&slots, 0.0, 100.0 + 12.5 + 3.0, 0.2), [0.0, 0.0]);
+        // From afar (a pixel 100 m across) the canal is a quarter of a pixel's colour.
+        let [far, _] = water_at(&slots, 0.0, 100.0, 100.0);
+        assert!((0.15..0.35).contains(&far), "{far}");
     }
 
     #[test]
@@ -316,6 +376,55 @@ mod tests {
         // The long line touches only the buckets along it, not its whole bounds.
         let refs = slots[0].cells[1] as usize;
         assert!(refs < 6_000 / 250 * 3, "{refs}");
+    }
+
+    #[test]
+    fn amsterdams_canals_fit_the_section() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::geo::{geo_to_render, latlon_to_geo};
+        use timefly_core::landmarks::canals::{for_region, water_marks};
+        use timefly_core::region::grid::RegionSpec;
+        // The canal ring at Present, from a region centred on the Dam.
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(52.3731, 4.8932)),
+            YearsBp::of_year(2026),
+            7,
+        );
+        let marks = water_marks(&for_region(crate::region::canals::courses(), &spec));
+        assert!(marks.len() > 200, "{}", marks.len());
+        let slots = mark_slots(&marks);
+        assert_eq!(slots[0].cells[0] as usize, marks.len());
+        assert!((slots[0].cells[1] as usize) < MAX_MARK_REFS / 2);
+        // Water mid-channel on the Herengracht at the Golden Bend (its course crosses 4.8932 E
+        // at 52.36512 N), and none on the houses' side of the quay street 50 m north of it.
+        let basis = spec.frame().basis();
+        let local = |lat, lon| {
+            let (x, z) = basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .unwrap();
+            (x as f32, z as f32)
+        };
+        let on_canal = (0..16)
+            .map(|k| local(52.36505 + 0.00001 * f64::from(k), 4.8932))
+            .map(|(x, z)| water_at(&slots, x, z, 0.5)[0])
+            .fold(0.0, f32::max);
+        assert!(on_canal > 0.99, "{on_canal}");
+        let (x, z) = local(52.36557, 4.8932);
+        assert_eq!(water_at(&slots, x, z, 0.5), [0.0, 0.0]);
+        // In 1526 the ring wasn't dug: no water there.
+        let old = RegionSpec {
+            snapshot: YearsBp::of_year(1526),
+            ..spec
+        };
+        let old_slots = mark_slots(&water_marks(&for_region(
+            crate::region::canals::courses(),
+            &old,
+        )));
+        let dry = (0..16)
+            .map(|k| local(52.36505 + 0.00001 * f64::from(k), 4.8932))
+            .map(|(x, z)| water_at(&old_slots, x, z, 0.5)[0])
+            .fold(0.0, f32::max);
+        assert_eq!(dry, 0.0);
     }
 
     #[test]
