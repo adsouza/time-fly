@@ -6,6 +6,7 @@ hydrology/rivers_hybrid.json
 hydrology/rivers_today.json
 hydrology/made_land.json
 hydrology/harbours.bin
+hydrology/islands.bin
 hydrology/coast_mask.bin
 hydrology/ridged_steps.bin
 hydrology/course_floors.bin

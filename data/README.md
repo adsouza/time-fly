@@ -13,6 +13,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
+| Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
@@ -477,6 +478,37 @@ north to 1.34 along the East Coast, so their shores no longer fall within the bo
 the coast mask's 1.85 km rows; the other fifteen are unchanged).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
+
+## Island shores
+
+The [island database](hydrology/islands.bin) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds
+the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) inside the
+boxes of [`hydrology/islands.json`](hydrology/islands.json), read from the
+[Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=land`: the
+coastline's land and OSM's island and islet areas). Natural Earth's 1:10m land merges an
+archipelago of islets into a few lumps, and the coast mask's rows 1.85 km apart break up keys a
+few hundred metres wide: the Ten Thousand Islands' 1,200 mangrove islands were six smooth
+blobs, and the Florida Keys from Long Key to Marathon were mostly gone, with Key West in
+specks. The boxes hold the Ten Thousand Islands, the Keys with Florida Bay and the Biscayne Bay
+keys, and the Dry Tortugas.
+
+Water is everything outside that land (a lake on an island stays land, as in Natural Earth);
+no river or canal is joined to the sea. Water narrower than 60 m and land narrower than 100 m
+(a box's `min_land_m`) are left out; nothing is widened, so the water between the islets of a
+maze stays open. Each box stores the signed distance to that shore (positive on land, in 8 m
+steps, clamped to ±1,016 m) on a grid 4 arcseconds apart (a box's `cell_arcsec`),
+zstd-compressed, in the harbour shores' layout under the magic `TFI1`; the game takes it in place
+of the coast mask inside the box, blended across the box's outer 1.5 km. Unlike a harbour box,
+an island box floods no higher ground and ends no rivers. Run from the repository root:
+
+```sh
+uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin
+```
+
+The bake reads only the Parquet row groups whose bounding boxes meet each box (about 2 minutes
+over HTTPS). The 194,951-byte output had SHA-256
+`70db7671fbdb3d208c4559742d7dcd1c28514f8fc8cee712f9877ceb3bb4c49b` (2026-12-11). The shore is today's at every stop, as Natural Earth's coastline is.
 
 ## Made land
 

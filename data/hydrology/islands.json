@@ -1,0 +1,22 @@
+{
+  "comment": "Small-island coasts the coast mask loses (Natural Earth merges the islets, and its rows 1.85 km apart miss keys a few hundred metres wide): each box gets a signed distance to OpenStreetMap's shore, baked into islands.bin by packaging/bake_islands.py. bbox is [west, south, east, north]; cell_arcsec is the grid (the file's unless a box gives its own); min_land_m leaves out land narrower than that (m) in place of the bake's 100 m.",
+  "release": "2026-11-18.0",
+  "cell_arcsec": 4,
+  "boxes": [
+    {
+      "id": "ten-thousand-islands",
+      "name": "The Ten Thousand Islands, from Marco Island to Lostmans River",
+      "bbox": [-81.86, 25.52, -81.06, 26.02]
+    },
+    {
+      "id": "florida-keys",
+      "name": "The Florida Keys from Key West to Key Largo, Florida Bay and the Biscayne Bay keys",
+      "bbox": [-82.22, 24.48, -80.08, 25.52]
+    },
+    {
+      "id": "dry-tortugas",
+      "name": "The Dry Tortugas",
+      "bbox": [-82.99, 24.57, -82.77, 24.73]
+    }
+  ]
+}

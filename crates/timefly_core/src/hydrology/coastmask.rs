@@ -2,7 +2,9 @@
 //!
 //! Harbours and straits narrower than its rows (1.85 km apart) take OpenStreetMap's shore
 //! instead ([`harbours`]): Port Jackson under the Sydney Harbour Bridge, the East River, the
-//! Golden Horn and the Bosporus, the tidal Thames, the Venetian Lagoon. Both are today's shore;
+//! Golden Horn and the Bosporus, the tidal Thames, the Venetian Lagoon. Small-island coasts it
+//! loses take OpenStreetMap's shore too ([`islands`]): the Ten Thousand Islands, the Florida
+//! Keys. All of them are today's shore;
 //! ground filled out of a harbour is water before the year it was made ([`super::made_land`]),
 //! so the survey's functions that a region reads take the year (CE) it stands in.
 use bevy_math::{DVec2, DVec3};
@@ -94,11 +96,12 @@ pub(crate) const TODAY_CE: f64 = crate::deep_time::PRESENT_YEAR_CE as f64;
 
 /// The survey's land function in metres, positive on land: the coast mask's east-west
 /// distance ([`land_units`]), and a harbour's distance to OpenStreetMap's shore where a harbour
-/// box holds the point ([`harbours::shore_m`]), blended across the box's edge; in `year_ce`,
+/// box holds the point ([`harbours::shore_m`]), or else an island box ([`islands::shore_m`]),
+/// blended across the box's edge; in `year_ce`,
 /// no more than minus the distance into made land not yet made ([`super::made_land`]).
 fn land_metres(lat: f64, lon: f64, year_ce: f64) -> f64 {
     let coarse = land_units(lat, lon) * (1852.0 / LON_UNITS) * lat.to_radians().cos().max(0.01);
-    let today = match harbours::shore_m(lat, lon) {
+    let today = match harbours::shore_m(lat, lon).or_else(|| islands::shore_m(lat, lon)) {
         Some((fine, weight)) => coarse + (fine - coarse) * weight,
         None => coarse,
     };
@@ -265,6 +268,46 @@ pub(crate) mod harbours {
         all()
             .iter()
             .find_map(|h| h.holds(lat, lon).then(|| h.at(lat, lon)).flatten())
+    }
+}
+
+/// Fine shores for small-island coasts (`data/hydrology/islands.bin`, baked from OpenStreetMap
+/// by `packaging/bake_islands.py`; ODbL 1.0, a separate database, see data/README.md "Island
+/// shores"), in the harbours' layout. Natural Earth merges an archipelago of islets into a few
+/// lumps and the coast mask's rows lie 1.85 km apart, so the Ten Thousand Islands' 1,200
+/// mangrove islands were six smooth blobs and the Florida Keys broke up between Long Key and
+/// Marathon, with Key West in specks (2026-12-11). Each box holds the signed distance (m) to the
+/// shore, positive on land, on its own grid; islands narrower than about 100 m are left out.
+///
+/// Unlike a harbour box, an island box only redraws the shore: it floods no higher ground
+/// ([`channel_ground_m`]), ends no rivers and joins no water across a texel's corner
+/// ([`harbour_bridge`]), which would cut a chain of keys running aslant at every step.
+pub(crate) mod islands {
+    use super::harbours::{Harbour, parse_boxes};
+    use std::sync::OnceLock;
+
+    /// The file's magic: "Time Fly islands", version 1.
+    const MAGIC: &[u8; 4] = b"TFI1";
+    fn bytes() -> &'static [u8] {
+        crate::packed::packed_bytes!("hydrology/islands.bin")
+    }
+
+    /// The baked boxes with their ids, decoded on first use.
+    pub(crate) fn all() -> &'static [(String, Harbour)] {
+        static ALL: OnceLock<Vec<(String, Harbour)>> = OnceLock::new();
+        ALL.get_or_init(|| parse_boxes(bytes(), MAGIC))
+    }
+
+    /// The distance (m, positive on land) to OpenStreetMap's shore at a point an island box
+    /// holds, with the box's weight: 0 on its edge, 1 from [`super::harbours::BLEND_M`] inside
+    /// it on. Where boxes overlap, the one the point lies deepest inside.
+    pub(crate) fn shore_m(lat: f64, lon: f64) -> Option<(f64, f64)> {
+        let lon = (lon + 180.0).rem_euclid(360.0) - 180.0;
+        all()
+            .iter()
+            .filter(|(_, h)| h.holds(lat, lon))
+            .filter_map(|(_, h)| h.at(lat, lon))
+            .max_by(|a, b| a.1.total_cmp(&b.1))
     }
 }
 
@@ -1285,7 +1328,10 @@ mod harbour_tests {
     /// where the coast mask's shore meets OpenStreetMap's.
     #[test]
     fn harbour_boxes_meet_the_coast_mask_without_a_step() {
-        for (b, h) in harbours::all().iter().enumerate() {
+        let boxes = harbours::all()
+            .iter()
+            .chain(islands::all().iter().map(|(_, h)| h));
+        for (b, h) in boxes.enumerate() {
             let (w, s) = (h.west(), h.south());
             // Walk west to east across the box's west edge and south to north across its south
             // edge, every 20 m, along a few lines through the box.
@@ -1312,5 +1358,111 @@ mod harbour_tests {
                 }
             }
         }
+    }
+
+    /// The small islands the coast mask lost stand as land, and the channels between them stay
+    /// water (Florida, 2026-12-11).
+    #[test]
+    fn small_islands_stand_where_the_coast_mask_lost_them() {
+        let land = [
+            ("Key West's Old Town", 24.5560, -81.8000),
+            ("Key West's airport", 24.5536, -81.7570),
+            ("Stock Island", 24.5680, -81.7380),
+            ("Vaca Key, Marathon", 24.7136, -81.0900),
+            ("Duck Key", 24.7740, -80.9130),
+            ("Long Key", 24.8170, -80.8200),
+            ("Upper Matecumbe Key", 24.9200, -80.6300),
+            ("Key Largo", 25.0900, -80.4400),
+            ("Chokoloskee Island", 25.8126, -81.3612),
+            ("Kice Island", 25.9050, -81.6750),
+            ("Loggerhead Key, Dry Tortugas", 24.6333, -82.9200),
+        ];
+        for (name, lat, lon) in land {
+            assert!(
+                land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as water: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+        let water = [
+            (
+                "Moser Channel under the Seven Mile Bridge",
+                24.6980,
+                -81.1690,
+            ),
+            ("Channel Five", 24.8420, -80.7550),
+            ("Key West's Northwest Channel", 24.5800, -81.8300),
+            ("Hawk Channel off Marathon", 24.6900, -81.0600),
+            ("Chokoloskee Bay", 25.8300, -81.3800),
+            ("the Gulf off Pavilion Key", 25.6800, -81.4000),
+        ];
+        for (name, lat, lon) in water {
+            assert!(
+                !land_at(lat, lon),
+                "{name} ({lat}, {lon}) reads as land: {}",
+                land_metres(lat, lon, TODAY_CE)
+            );
+        }
+    }
+
+    /// On a region's grid of texels 293 m apart, the Ten Thousand Islands are many islands,
+    /// not the coast mask's five lumps, and the Keys more than its 25 pieces.
+    #[test]
+    fn island_boxes_draw_many_islands_on_a_regions_grid() {
+        let islands_on_grid = |south: f64, west: f64, north: f64, east: f64| {
+            let texel = 300_000.0 / 1024.0;
+            let d_lat = texel / 111_200.0;
+            let d_lon = d_lat / ((south + north) / 2.0).to_radians().cos();
+            let (rows, cols) = (
+                ((north - south) / d_lat) as usize,
+                ((east - west) / d_lon) as usize,
+            );
+            let dry: Vec<bool> = (0..rows * cols)
+                .map(|n| {
+                    let (i, j) = (n % cols, n / cols);
+                    land_at(south + j as f64 * d_lat, west + i as f64 * d_lon)
+                })
+                .collect();
+            let mut seen = vec![false; dry.len()];
+            let mut count = 0;
+            for start in 0..dry.len() {
+                if !dry[start] || seen[start] {
+                    continue;
+                }
+                count += 1;
+                seen[start] = true;
+                let mut stack = vec![start];
+                while let Some(n) = stack.pop() {
+                    let (i, j) = (n % cols, n / cols);
+                    let mut next = Vec::with_capacity(4);
+                    if i > 0 {
+                        next.push(n - 1);
+                    }
+                    if i + 1 < cols {
+                        next.push(n + 1);
+                    }
+                    if j > 0 {
+                        next.push(n - cols);
+                    }
+                    if j + 1 < rows {
+                        next.push(n + cols);
+                    }
+                    for m in next {
+                        if dry[m] && !seen[m] {
+                            seen[m] = true;
+                            stack.push(m);
+                        }
+                    }
+                }
+            }
+            count
+        };
+        let ten_thousand = islands_on_grid(25.60, -81.75, 25.95, -81.25);
+        assert!(
+            ten_thousand >= 80,
+            "{ten_thousand} pieces of land in the Ten Thousand Islands"
+        );
+        let keys = islands_on_grid(24.52, -81.85, 25.10, -80.40);
+        assert!(keys >= 150, "{keys} pieces of land along the Keys");
     }
 }
