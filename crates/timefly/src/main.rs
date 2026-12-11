@@ -83,14 +83,17 @@ fn main() -> AppExit {
                 let gpu = timefly::gpu::probe_browser().await;
                 if gpu.can_start() {
                     advance_startup("data tables", "Loading the world’s data…");
-                    if let Err(error) = tables.await {
-                        stop_startup();
-                        timefly::tables::stop_without_tables(session, &error);
-                        return;
-                    }
+                    let ready = match tables.await {
+                        Ok(ready) => ready,
+                        Err(error) => {
+                            stop_startup();
+                            timefly::tables::stop_without_tables(session, &error);
+                            return;
+                        }
+                    };
                     advance_startup("renderer startup", "Starting the renderer…");
                     let _ = wasm_bindgen_futures::JsFuture::from(wait_for_startup_paint()).await;
-                    let exit = timefly::app(&session)
+                    let exit = timefly::app(&session, ready)
                         .add_systems(bevy::prelude::PreStartup, handoff_startup)
                         .run();
                     session.finish(&exit);

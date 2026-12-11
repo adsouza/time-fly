@@ -380,7 +380,15 @@ fn main() -> AppExit {
         background: !timing && flags.is_empty(),
         ..default()
     });
-    let mut app = timefly::app(&session);
+    #[cfg(target_arch = "wasm32")]
+    let Some(tables) = timefly_core::packed::installed_tables() else {
+        return AppExit::error();
+    };
+    let mut app = timefly::app(
+        &session,
+        #[cfg(target_arch = "wasm32")]
+        tables,
+    );
     app.insert_resource(Tour {
         out,
         size,

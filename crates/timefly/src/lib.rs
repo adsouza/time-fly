@@ -216,7 +216,10 @@ fn shot_to_restore(args: &LaunchArgs) -> Option<Result<ShotPose, String>> {
 }
 
 /// Builds the Time Fly app. Plugins are added here as milestones land.
-pub fn app(session: &Session) -> App {
+pub fn app(
+    session: &Session,
+    #[cfg(target_arch = "wasm32")] _tables: &'static timefly_core::packed::InstalledTables,
+) -> App {
     let mut args = session.args().clone();
     // A repro opens a window of its shot's (logical) size unless `--window` chooses another.
     let shot = shot_to_restore(&args);

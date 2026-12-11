@@ -11,6 +11,8 @@
 //!   updated while loading) is fetched again past the browser's cache. Either way, after the
 //!   last try the game stops with a message ([`TablesError::message`]).
 
+use timefly_core::packed::{InstallError, InstalledTables, TableBatch};
+
 /// Where the tables are served, relative to the page.
 pub const TABLES_URL: &str = "assets/tables/";
 /// Tries per table before the game gives up.
@@ -20,15 +22,25 @@ pub const TABLE_TRIES: u32 = 3;
 #[derive(Debug, PartialEq, Eq)]
 pub enum TablesError {
     /// A table couldn't be fetched (network or HTTP error).
-    Fetch { path: String, detail: String },
+    Fetch {
+        path: String,
+        detail: String,
+    },
     /// The server holds a different deploy's table than this build expects.
-    Stale { path: String },
+    Stale {
+        path: String,
+    },
+    Incomplete(InstallError),
+    Interrupted,
 }
 
 impl TablesError {
     /// The message the player sees.
     pub fn message(&self) -> String {
         match self {
+            Self::Incomplete(_) | Self::Interrupted => {
+                "Time Fly could not finish loading its data. Reload the page.".to_owned()
+            }
             Self::Fetch { .. } => "Time Fly couldn't download its data. Check your connection \
                                    and reload the page."
                 .to_owned(),
@@ -41,6 +53,8 @@ impl TablesError {
     /// The detail for the log.
     pub fn detail(&self) -> String {
         match self {
+            Self::Incomplete(error) => error.to_string(),
+            Self::Interrupted => "table loading ended without a result".into(),
             Self::Fetch { path, detail } => format!("{path}: {detail}"),
             Self::Stale { path } => format!("{path}: size or hash differs from this build's"),
         }
@@ -55,15 +69,16 @@ pub enum TableTry {
 }
 
 /// Loads every table through `fetch` (a table's path and whether to bypass the browser's
-/// cache, to its bytes or an error), installing each into the core. Tries each table up to
+/// cache, to its bytes or an error), publishing the verified set together. Tries each table up to
 /// [`TABLE_TRIES`] times; a stale table is fetched again past the cache.
-pub async fn load_tables<F, Fut>(mut fetch: F) -> Result<(), TablesError>
+pub async fn load_tables<F, Fut>(mut fetch: F) -> Result<&'static InstalledTables, TablesError>
 where
     F: FnMut(&'static str, bool) -> Fut,
     Fut: std::future::Future<Output = TableTry>,
 {
     // Every first try starts before any is awaited, so the downloads overlap (`fetch_table`
     // sends its request when called).
+    let mut batch = TableBatch::default();
     let tables = timefly_core::packed::fetched_tables();
     let mut first: Vec<Option<Fut>> = tables.iter().map(|t| Some(fetch(t.path, false))).collect();
     for (table, first) in tables.iter().zip(&mut first) {
@@ -75,17 +90,18 @@ where
                 None => fetch(table.path, bypass_cache).await,
             };
             match attempt {
-                TableTry::Bytes(bytes) => match timefly_core::packed::install(table.path, bytes) {
+                TableTry::Bytes(bytes) => match batch.insert(table.path, bytes) {
                     Ok(()) => {
                         last = None;
                         break;
                     }
-                    Err(_) => {
+                    Err(InstallError::Mismatch { .. }) => {
                         bypass_cache = true;
                         last = Some(TablesError::Stale {
                             path: table.path.to_owned(),
                         });
                     }
+                    Err(error) => return Err(TablesError::Incomplete(error)),
                 },
                 TableTry::Failed(detail) => {
                     last = Some(TablesError::Fetch {
@@ -99,7 +115,7 @@ where
             return Err(error);
         }
     }
-    Ok(())
+    batch.publish().map_err(TablesError::Incomplete)
 }
 
 /// Fetches one table with the browser's `fetch`. The request goes out when this is called,
@@ -147,18 +163,13 @@ pub fn fetch_table(
 /// Starts loading every table now, so the downloads overlap the rest of startup; the returned
 /// future gives the outcome.
 #[cfg(target_arch = "wasm32")]
-pub fn start_loading() -> impl std::future::Future<Output = Result<(), TablesError>> {
-    use std::{cell::RefCell, rc::Rc};
-    let outcome = Rc::new(RefCell::new(None));
-    let slot = outcome.clone();
-    let done = wasm_bindgen_futures::future_to_promise(async move {
-        *slot.borrow_mut() = Some(load_tables(fetch_table).await);
-        Ok(wasm_bindgen::JsValue::UNDEFINED)
+pub fn start_loading()
+-> impl std::future::Future<Output = Result<&'static InstalledTables, TablesError>> {
+    let (sender, receiver) = futures_channel::oneshot::channel();
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = sender.send(load_tables(fetch_table).await);
     });
-    async move {
-        let _ = wasm_bindgen_futures::JsFuture::from(done).await;
-        outcome.borrow_mut().take().unwrap_or(Ok(()))
-    }
+    async move { receiver.await.map_err(|_| TablesError::Interrupted)? }
 }
 
 /// The game can't start without its tables: logs why and shows the player
@@ -202,15 +213,12 @@ mod tests {
             asked.borrow_mut().push((path, bypass));
             std::future::ready(TableTry::Bytes(source(path)))
         }));
-        assert_eq!(result, Ok(()));
+        let installed = result.unwrap();
         let asked = asked.into_inner();
         assert_eq!(asked.len(), timefly_core::packed::fetched_tables().len());
         assert!(asked.iter().all(|(_, bypass)| !bypass));
         for t in timefly_core::packed::fetched_tables() {
-            assert_eq!(
-                timefly_core::packed::installed(t.path).len() as u64,
-                t.bytes
-            );
+            assert_eq!(installed.get(t.path).unwrap().len() as u64, t.bytes);
         }
     }
 
@@ -225,7 +233,7 @@ mod tests {
             }
             std::future::ready(TableTry::Bytes(bytes))
         }));
-        assert_eq!(result, Ok(()));
+        assert!(result.is_ok());
         assert_eq!(tries.borrow()["culture/regions.json"], [false, true]);
     }
 
