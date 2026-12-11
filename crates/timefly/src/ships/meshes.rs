@@ -244,6 +244,35 @@ pub fn sail(b: &mut Builder, rig: &Rig) {
                 );
             }
         }
+        Rig::Gaff {
+            height_m: h,
+            boom_m,
+            jib_m,
+        } => {
+            // The boom sheeted out a little, the gaff peaked up aft and twisted further out;
+            // each sail with a shallow belly.
+            let tack = Vec3::new(0., 0.1 * h, 0.);
+            let clew = Vec3::new(-boom_m, 0.12 * h, 0.22 * boom_m);
+            let throat = Vec3::new(0., 0.7 * h, 0.);
+            let peak = Vec3::new(-0.85 * boom_m, 0.97 * h, 0.3 * boom_m);
+            b.prism(tack, clew, 0.005 * h);
+            b.prism(throat, peak, 0.004 * h);
+            let belly = (tack + clew + throat + peak) / 4. + Vec3::Z * (0.03 * h);
+            b.add(
+                &[tack, throat, peak, clew, belly],
+                &[[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+            );
+            if jib_m > 0. {
+                let foot = Vec3::new(jib_m, 0.04 * h, 0.);
+                let head = Vec3::new(0.02 * h, 0.78 * h, 0.);
+                let corner = Vec3::new(0.15 * jib_m, 0.1 * h, 0.12 * jib_m);
+                let belly = (foot + head + corner) / 3. + Vec3::Z * (0.02 * h);
+                b.add(
+                    &[foot, head, corner, belly],
+                    &[[0, 1, 3], [1, 2, 3], [2, 0, 3]],
+                );
+            }
+        }
         Rig::Lateen {
             yard_m,
             foot_m,
