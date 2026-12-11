@@ -326,7 +326,7 @@ landmarks on.
 
 ## Progress
 
-Updated 2026-12-11. Phases 0, A and B are done; Phase C (Task 28) starts when the owner says.
+Updated 2026-12-11. Phases 0, A and B are done (every P1 rank is built); Phase C (Task 28) starts when the owner says.
 The Built column of the owner's ranked catalog doc ticks each rank as it reaches main.
 
 | Task | Ranks | Merged |
@@ -345,7 +345,8 @@ The Built column of the owner's ranked catalog doc ticks each rank as it reaches
 | 18 | 14, 15 | #305, #308 |
 | 19, 19b | 16, 17, 19 | Eiffel and Mont-Saint-Michel #314, #319; Central Park #312, #316, #344, #349, #381 |
 | 20–21 | 18 | Aswan #332, #337; reservoirs #352 |
-| 22 | 21, 22, 25 | #359. **Hoover Dam (24) waits** for gorge carving with the dam walls (owner, 2026-12-10) |
+| 22 | 21, 22, 25 | #359 |
+| 22b | 24 | Hoover Dam with gorge carving at dams (Black Canyon, Lake Mead, Lake Mohave) #422; the other dams' gorges follow |
 | 23 | 26, 28, 31 | #370, #372, #376, #380 |
 | 24 | 29, 30, 32 | #384, #386, #387 |
 | 25 | 33, 34, 35 | Bagan #392, Forbidden City #389, Sigiriya #388, pad seats #390 |
