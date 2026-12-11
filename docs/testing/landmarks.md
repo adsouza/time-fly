@@ -20,6 +20,11 @@ For every landmark, at every stop in its life and in both directions:
 | Rank | Landmark | Stops checked | Renders | Notes |
 |---:|---|---|---|---|
 | 45 | Pyramids of Meroë | 26 CE through Present | East approach over the north cemetery | Look for the steep pyramid rows, east-facing offering chapels, the low remains of N6 after 1834 and selected restored crowns. The outlying south and west groups are schematic. |
+| 70 | Palm Jumeirah | 1991, Present | Trunk to crescent | Check open water in 1991, separate sand fronds, breakwater openings and the occupied crescent at Present. |
+| 71 | Palmanova | 1776, 1929, Present | Piazza and outer lunettes | Follow the radial streets through the gates. The outermost Napoleonic works follow the Venetian bastions and ravelins. |
+| 72 | Afsluitdijk and IJsselmeer | 1929, 1991 | Along the A7 | Fly across open water before closure and along the continuous grassed dike after 1932. |
+| 73 | Flevoland polders | 1929, 1991 | Pumping stations | The Noordoostpolder, eastern and southern Flevoland fall dry at different dates. Buma, Wortman and De Blocq van Kuffeler stand beside their drainage channels. |
+| 84 | Delta Works | 1929, 1991, Present | Roompot, Hollandse IJssel and Maeslant | In 1991 check the six closure dams, Volkerak locks, Bath discharge, Haringvliet outlets and Eastern Scheldt bays. The Maeslant and Hartel gates follow in 1997. Fly through the navigable openings. |
 | 46 | Potala Palace | 1526, 1776, Present | South front and stepped approach | The eastern White Palace precedes the central Red Palace. The west wing follows the higher ridge. |
 | 47 | Göbekli Tepe | Neolithic cultural stops, 1991, Present | Main excavation | Fly between the paired T-pillars, over the earth covering them at later stops, and under the modern shelter. |
 | 48 | Parthenon | 26 CE, 1026, 1526, 1776, 1929, 1991, Present | West porch and side colonnade | The roof and naos survive the church and first mosque stages. The small mosque stands in the open ruins in 1776. |

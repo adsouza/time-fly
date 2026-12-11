@@ -2,55 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "id": "afsluitdijk",
-      "rank": 0,
-      "group": "narrow-land",
-      "name": "Afsluitdijk",
-      "category": "dam",
-      "anchor": [53.01567, 5.20354],
-      "yaw_deg": 51.74,
-      "footprint": {
-        "rect": [28629.0, 1406.0],
-        "clear_m": [400.0, 200.0]
-      },
-      "ground": {
-        "kind": "fixed",
-        "shoulder_m": 0.0,
-        "height_m": 0.0
-      },
-      "tier": 2,
-      "kind": "surveyed",
-      "stages": [
-        {
-          "from": 1932,
-          "state": "built",
-          "model": "causeway",
-          "params": {
-            "course_m": [
-              [-14304.6, 411.7, 7.0],
-              [-12103.7, 343.9, 7.0],
-              [-8301.8, 117.1, 7.0],
-              [502.2, -293.8, 7.0],
-              [1102.4, -285.8, 7.0],
-              [1502.7, -339.2, 7.0],
-              [8305.8, -661.8, 7.0],
-              [8905.6, -550.6, 7.0],
-              [9504.8, -245.7, 7.0],
-              [11502.6, 610.1, 7.0],
-              [12102.6, 663.0, 7.0],
-              [14304.1, 412.2, 7.0]
-            ],
-            "width_m": 40.0,
-            "road": "asphalt",
-            "facing": "grass"
-          },
-          "caption": "closed 1932",
-          "top_m": 7.0,
-          "sources": ["https://en.wikipedia.org/wiki/Afsluitdijk (closed 28 May 1932, opened to traffic in 1933; 32 km from Den Oever to Zurich, 90 m wide, its crest 7.25 m above NAP; the A7 motorway along it)", "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the A7 'Afsluitdijk' carriageways, averaged across, within the dike's made land (data/hydrology/made_land.json)", "Builder's estimates (to cite): the crest drawn at 7 m and 40 m wide, its grassed slopes falling 1.2 m out per metre down"]
-        }
-      ]
-    },
-    {
       "id": "houtribdijk",
       "rank": 0,
       "group": "narrow-land",

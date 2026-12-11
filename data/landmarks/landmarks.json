@@ -29381,6 +29381,1907 @@
       ]
     },
     {
+      "id": "palm-jumeirah",
+      "rank": 70,
+      "group": "palm-jumeirah",
+      "name": "Palm Jumeirah",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        25.114,
+        55.138
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          6060,
+          6190
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palm-jumeirah",
+            "phase": 2006
+          },
+          "caption": "first residents · 2006",
+          "top_m": 4.55,
+          "sources": [
+            "https://www.britannica.com/place/Palm-Jumeirah (reclamation and first residents in 2006). The surveyed coast preserves the fronds, three breakwater sections and openings. Roof elevations and shore heights are estimates where unmapped.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palm-jumeirah",
+            "phase": 2026
+          },
+          "caption": "occupied fronds and crescent",
+          "top_m": 99,
+          "sources": [
+            "https://www.britannica.com/place/Palm-Jumeirah (reclamation and first residents in 2006). The surveyed coast preserves the fronds, three breakwater sections and openings. Roof elevations and shore heights are estimates where unmapped.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "palmanova",
+      "rank": 71,
+      "group": "palmanova",
+      "name": "Palmanova",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        45.9057,
+        13.3104
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [2300, 2300],
+        "clear_m": [1000, 1000],
+        "spots_m": [
+          [-35, 38, 496],
+          [-2, -601, 259],
+          [391, -418, 242],
+          [600, -40, 257],
+          [498, 384, 252],
+          [151, 646, 252],
+          [-285, 627, 258],
+          [-602, 327, 255],
+          [-655, -105, 252],
+          [-420, -473, 251]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1593,
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palmanova",
+            "phase": 1593
+          },
+          "caption": "star fortress founded · 1593",
+          "top_m": 2.5,
+          "sources": [
+            "https://palmanova.it/en/palmanova_fortezza.php (Venetian founding in 1593, first circuit 1593–1620, second 1665–1683, third under Napoleon in 1806–1809). The staged rampart heights and allocation of surviving earthworks to circuits are approximate. Later buildings stand for the occupied streets within the first circuit.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1620,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palmanova",
+            "phase": 1620
+          },
+          "caption": "nine Venetian bastions",
+          "top_m": 16.2,
+          "sources": [
+            "https://palmanova.it/en/palmanova_fortezza.php (Venetian founding in 1593, first circuit 1593–1620, second 1665–1683, third under Napoleon in 1806–1809). The staged rampart heights and allocation of surviving earthworks to circuits are approximate. Later buildings stand for the occupied streets within the first circuit.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1683,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palmanova",
+            "phase": 1683
+          },
+          "caption": "outer ravelins",
+          "top_m": 16.2,
+          "sources": [
+            "https://palmanova.it/en/palmanova_fortezza.php (Venetian founding in 1593, first circuit 1593–1620, second 1665–1683, third under Napoleon in 1806–1809). The staged rampart heights and allocation of surviving earthworks to circuits are approximate. Later buildings stand for the occupied streets within the first circuit.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1809,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "palmanova",
+            "phase": 1809
+          },
+          "caption": "Napoleonic lunettes",
+          "top_m": 16.2,
+          "sources": [
+            "https://palmanova.it/en/palmanova_fortezza.php (Venetian founding in 1593, first circuit 1593–1620, second 1665–1683, third under Napoleon in 1806–1809). The staged rampart heights and allocation of surviving earthworks to circuits are approximate. Later buildings stand for the occupied streets within the first circuit.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "afsluitdijk",
+      "rank": 72,
+      "group": "zuiderzee",
+      "name": "Afsluitdijk and the IJsselmeer",
+      "category": "dam",
+      "anchor": [
+        53.01567,
+        5.20354
+      ],
+      "yaw_deg": 51.74,
+      "footprint": {
+        "rect": [
+          28629.0,
+          1406.0
+        ],
+        "clear_m": [
+          400.0,
+          200.0
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 0.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "causeway",
+          "params": {
+            "course_m": [
+              [
+                -14304.6,
+                411.7,
+                7.0
+              ],
+              [
+                -12103.7,
+                343.9,
+                7.0
+              ],
+              [
+                -8301.8,
+                117.1,
+                7.0
+              ],
+              [
+                502.2,
+                -293.8,
+                7.0
+              ],
+              [
+                1102.4,
+                -285.8,
+                7.0
+              ],
+              [
+                1502.7,
+                -339.2,
+                7.0
+              ],
+              [
+                8305.8,
+                -661.8,
+                7.0
+              ],
+              [
+                8905.6,
+                -550.6,
+                7.0
+              ],
+              [
+                9504.8,
+                -245.7,
+                7.0
+              ],
+              [
+                11502.6,
+                610.1,
+                7.0
+              ],
+              [
+                12102.6,
+                663.0,
+                7.0
+              ],
+              [
+                14304.1,
+                412.2,
+                7.0
+              ]
+            ],
+            "width_m": 40.0,
+            "road": "asphalt",
+            "facing": "grass"
+          },
+          "caption": "closed 1932",
+          "top_m": 7.0,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Afsluitdijk (closed 28 May 1932, opened to traffic in 1933; 32 km from Den Oever to Zurich, 90 m wide, its crest 7.25 m above NAP; the A7 motorway along it)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-10: the A7 'Afsluitdijk' carriageways, averaged across, within the dike's made land (data/hydrology/made_land.json)",
+            "Builder's estimates (to cite): the crest drawn at 7 m and 40 m wide, its grassed slopes falling 1.2 m out per metre down",
+            "https://www.rijkswaterstaat.nl/en/projects/iconic-structures/afsluitdijk (closure of the Zuiderzee)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flevoland",
+      "rank": 73,
+      "group": "flevoland",
+      "name": "Flevoland polders · Noordoostpolder",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        52.837389,
+        5.713381
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [670, 670],
+        "clear_m": [300, 300]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1942,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "buma",
+            "phase": 1942
+          },
+          "caption": "Buma pumping station · polder dry 1942",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.visitflevoland.nl/nl/wat-te-doen/zie/erfgoed/gemalen-en-sluizen (the polder drainage system and its pumping stations); data/hydrology/made_land.json (Noordoostpolder fell dry 1942, eastern Flevoland 1957, southern Flevoland 1968). Building and yard heights are estimated. Local banks, yards and drainage channels follow the modern Dutch BGT topographic survey (Kadaster, https://api.pdok.nl/lv/bgt/ogc/v1).",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flevoland-wortman",
+      "rank": 73,
+      "group": "flevoland",
+      "name": "Flevoland polders · Eastern Flevoland",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        52.502953,
+        5.42055
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [670, 670],
+        "clear_m": [300, 300]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1957,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "wortman",
+            "phase": 1957
+          },
+          "caption": "Wortman pumping station · polder dry 1957",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.visitflevoland.nl/nl/wat-te-doen/zie/erfgoed/gemalen-en-sluizen (the polder drainage system and its pumping stations); data/hydrology/made_land.json (Noordoostpolder fell dry 1942, eastern Flevoland 1957, southern Flevoland 1968). Building and yard heights are estimated. Local banks, yards and drainage channels follow the modern Dutch BGT topographic survey (Kadaster, https://api.pdok.nl/lv/bgt/ogc/v1).",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flevoland-kuffeler",
+      "rank": 73,
+      "group": "flevoland",
+      "name": "Flevoland polders · Southern Flevoland",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        52.417394,
+        5.2246
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [670, 670],
+        "clear_m": [300, 300]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 1
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "kuffeler",
+            "phase": 1968
+          },
+          "caption": "De Blocq van Kuffeler pumping station · polder dry 1968",
+          "top_m": 13.4,
+          "sources": [
+            "https://www.visitflevoland.nl/nl/wat-te-doen/zie/erfgoed/gemalen-en-sluizen (the polder drainage system and its pumping stations); data/hydrology/made_land.json (Noordoostpolder fell dry 1942, eastern Flevoland 1957, southern Flevoland 1968). Building and yard heights are estimated. Local banks, yards and drainage channels follow the modern Dutch BGT topographic survey (Kadaster, https://api.pdok.nl/lv/bgt/ogc/v1).",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-works",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Eastern Scheldt barrier",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.628,
+        3.699
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          3400,
+          8040
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-works",
+            "phase": 1986
+          },
+          "caption": "62 gates across three tidal channels · 1986",
+          "top_m": 28,
+          "sources": [
+            "https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (work islands and 15, 16 and 31 gates in the Hammen, Schaar and Roompot). Road elevations and pier sections are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ijssel",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Hollandse IJssel barrier",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.916,
+        4.578
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          400,
+          470
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "ijssel",
+            "phase": 1958
+          },
+          "caption": "first lift gate · 1958",
+          "top_m": 46,
+          "sources": [
+            "https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (opened on 22 October 1958; reserve gate installed on 4 November 1977; 80 m span and 12 m lifting gates). The gate towers and road deck are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "ijssel",
+            "phase": 1977
+          },
+          "caption": "second lift gate installed · 1977",
+          "top_m": 46,
+          "sources": [
+            "https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (opened on 22 October 1958; reserve gate installed on 4 November 1977; 80 m span and 12 m lifting gates). The gate towers and road deck are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maeslant",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Maeslant barrier",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.955,
+        4.162
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          730,
+          710
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "maeslant",
+            "phase": 1997
+          },
+          "caption": "sector gates open for shipping · 1997",
+          "top_m": 22,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/en/projects/iconic-structures/maeslant-barrier (two 210 m gates, each 22 m high and 15 m thick). The mapped open frames are drawn at estimated chord elevations.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-zandkreekdam",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Zandkreekdam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.5413,
+        3.8666667
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          289,
+          841
+        ],
+        "spots_m": [
+          [
+            66,
+            412,
+            100
+          ],
+          [
+            22,
+            242,
+            100
+          ],
+          [
+            -22,
+            73,
+            100
+          ],
+          [
+            -65,
+            -97,
+            100
+          ],
+          [
+            -103,
+            -267,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-zandkreekdam",
+            "phase": 1960
+          },
+          "caption": "completed · 1960",
+          "top_m": 6.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/zandkreekdam (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-veerse-gatdam",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Veerse Gatdam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.5877778,
+        3.6355556
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          2755,
+          1983
+        ],
+        "spots_m": [
+          [
+            1373,
+            -213,
+            100
+          ],
+          [
+            1198,
+            -211,
+            100
+          ],
+          [
+            1023,
+            -209,
+            100
+          ],
+          [
+            848,
+            -205,
+            100
+          ],
+          [
+            674,
+            -189,
+            100
+          ],
+          [
+            502,
+            -157,
+            100
+          ],
+          [
+            334,
+            -110,
+            100
+          ],
+          [
+            170,
+            -48,
+            100
+          ],
+          [
+            10,
+            24,
+            100
+          ],
+          [
+            -149,
+            96,
+            100
+          ],
+          [
+            -308,
+            168,
+            100
+          ],
+          [
+            -457,
+            259,
+            100
+          ],
+          [
+            -593,
+            370,
+            100
+          ],
+          [
+            -711,
+            498,
+            100
+          ],
+          [
+            -791,
+            652,
+            100
+          ],
+          [
+            -851,
+            817,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-veerse-gatdam",
+            "phase": 1961
+          },
+          "caption": "completed · 1961",
+          "top_m": 8.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/veerse-gatdam (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-grevelingendam",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Grevelingendam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.6777778,
+        4.1116667
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          5515,
+          3994
+        ],
+        "spots_m": [
+          [
+            2743,
+            -191,
+            100
+          ],
+          [
+            2589,
+            -107,
+            100
+          ],
+          [
+            2427,
+            -43,
+            100
+          ],
+          [
+            2257,
+            0,
+            100
+          ],
+          [
+            2085,
+            29,
+            100
+          ],
+          [
+            1912,
+            57,
+            100
+          ],
+          [
+            1739,
+            85,
+            100
+          ],
+          [
+            1566,
+            113,
+            100
+          ],
+          [
+            1394,
+            141,
+            100
+          ],
+          [
+            1221,
+            169,
+            100
+          ],
+          [
+            1048,
+            197,
+            100
+          ],
+          [
+            875,
+            224,
+            100
+          ],
+          [
+            703,
+            252,
+            100
+          ],
+          [
+            530,
+            280,
+            100
+          ],
+          [
+            357,
+            308,
+            100
+          ],
+          [
+            184,
+            336,
+            100
+          ],
+          [
+            12,
+            364,
+            100
+          ],
+          [
+            -161,
+            394,
+            100
+          ],
+          [
+            -330,
+            439,
+            100
+          ],
+          [
+            -489,
+            510,
+            100
+          ],
+          [
+            -639,
+            600,
+            100
+          ],
+          [
+            -784,
+            698,
+            100
+          ],
+          [
+            -914,
+            815,
+            100
+          ],
+          [
+            -1032,
+            944,
+            100
+          ],
+          [
+            -1148,
+            1075,
+            100
+          ],
+          [
+            -1264,
+            1206,
+            100
+          ],
+          [
+            -1381,
+            1336,
+            100
+          ],
+          [
+            -1497,
+            1467,
+            100
+          ],
+          [
+            -1621,
+            1591,
+            100
+          ],
+          [
+            -1755,
+            1703,
+            100
+          ],
+          [
+            -1898,
+            1804,
+            100
+          ],
+          [
+            -2049,
+            1891,
+            100
+          ],
+          [
+            -2209,
+            1963,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1965,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-grevelingendam",
+            "phase": 1965
+          },
+          "caption": "completed · 1965",
+          "top_m": 7.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/grevelingendam (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-brouwersdam",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Brouwersdam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.7666667,
+        3.86
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          4674,
+          5567
+        ],
+        "spots_m": [
+          [
+            1530,
+            -2761,
+            100
+          ],
+          [
+            1386,
+            -2660,
+            100
+          ],
+          [
+            1239,
+            -2566,
+            100
+          ],
+          [
+            1095,
+            -2466,
+            100
+          ],
+          [
+            966,
+            -2348,
+            100
+          ],
+          [
+            859,
+            -2210,
+            100
+          ],
+          [
+            772,
+            -2059,
+            100
+          ],
+          [
+            700,
+            -1899,
+            100
+          ],
+          [
+            633,
+            -1737,
+            100
+          ],
+          [
+            570,
+            -1574,
+            100
+          ],
+          [
+            507,
+            -1411,
+            100
+          ],
+          [
+            444,
+            -1248,
+            100
+          ],
+          [
+            380,
+            -1085,
+            100
+          ],
+          [
+            317,
+            -922,
+            100
+          ],
+          [
+            254,
+            -758,
+            100
+          ],
+          [
+            191,
+            -595,
+            100
+          ],
+          [
+            128,
+            -432,
+            100
+          ],
+          [
+            64,
+            -269,
+            100
+          ],
+          [
+            1,
+            -106,
+            100
+          ],
+          [
+            -65,
+            57,
+            100
+          ],
+          [
+            -142,
+            214,
+            100
+          ],
+          [
+            -236,
+            361,
+            100
+          ],
+          [
+            -348,
+            494,
+            100
+          ],
+          [
+            -474,
+            616,
+            100
+          ],
+          [
+            -608,
+            725,
+            100
+          ],
+          [
+            -758,
+            815,
+            100
+          ],
+          [
+            -916,
+            891,
+            100
+          ],
+          [
+            -1077,
+            960,
+            100
+          ],
+          [
+            -1238,
+            1028,
+            100
+          ],
+          [
+            -1399,
+            1096,
+            100
+          ],
+          [
+            -1560,
+            1165,
+            100
+          ],
+          [
+            -1720,
+            1237,
+            100
+          ],
+          [
+            -1867,
+            1331,
+            100
+          ],
+          [
+            -1998,
+            1447,
+            100
+          ],
+          [
+            -2109,
+            1581,
+            100
+          ],
+          [
+            -2199,
+            1731,
+            100
+          ],
+          [
+            -2265,
+            1893,
+            100
+          ],
+          [
+            -2305,
+            2063,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-brouwersdam",
+            "phase": 1971
+          },
+          "caption": "completed · 1971",
+          "top_m": 10.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/brouwersdam (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-oesterdam",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Oesterdam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.4725,
+        4.2211111
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          4991,
+          9890
+        ],
+        "spots_m": [
+          [
+            191,
+            4939,
+            100
+          ],
+          [
+            171,
+            4765,
+            100
+          ],
+          [
+            184,
+            4591,
+            100
+          ],
+          [
+            204,
+            4417,
+            100
+          ],
+          [
+            224,
+            4243,
+            100
+          ],
+          [
+            228,
+            4069,
+            100
+          ],
+          [
+            207,
+            3895,
+            100
+          ],
+          [
+            185,
+            3721,
+            100
+          ],
+          [
+            163,
+            3548,
+            100
+          ],
+          [
+            141,
+            3374,
+            100
+          ],
+          [
+            119,
+            3200,
+            100
+          ],
+          [
+            97,
+            3027,
+            100
+          ],
+          [
+            75,
+            2853,
+            100
+          ],
+          [
+            53,
+            2679,
+            100
+          ],
+          [
+            31,
+            2506,
+            100
+          ],
+          [
+            9,
+            2332,
+            100
+          ],
+          [
+            -14,
+            2159,
+            100
+          ],
+          [
+            -39,
+            1986,
+            100
+          ],
+          [
+            -61,
+            1812,
+            100
+          ],
+          [
+            -53,
+            1638,
+            100
+          ],
+          [
+            -4,
+            1471,
+            100
+          ],
+          [
+            52,
+            1305,
+            100
+          ],
+          [
+            107,
+            1139,
+            100
+          ],
+          [
+            126,
+            966,
+            100
+          ],
+          [
+            107,
+            792,
+            100
+          ],
+          [
+            84,
+            618,
+            100
+          ],
+          [
+            62,
+            445,
+            100
+          ],
+          [
+            40,
+            271,
+            100
+          ],
+          [
+            18,
+            97,
+            100
+          ],
+          [
+            -4,
+            -76,
+            100
+          ],
+          [
+            -26,
+            -250,
+            100
+          ],
+          [
+            -48,
+            -423,
+            100
+          ],
+          [
+            -70,
+            -597,
+            100
+          ],
+          [
+            -92,
+            -771,
+            100
+          ],
+          [
+            -114,
+            -944,
+            100
+          ],
+          [
+            -137,
+            -1118,
+            100
+          ],
+          [
+            -159,
+            -1291,
+            100
+          ],
+          [
+            -181,
+            -1465,
+            100
+          ],
+          [
+            -203,
+            -1639,
+            100
+          ],
+          [
+            -228,
+            -1812,
+            100
+          ],
+          [
+            -287,
+            -1976,
+            100
+          ],
+          [
+            -392,
+            -2115,
+            100
+          ],
+          [
+            -532,
+            -2219,
+            100
+          ],
+          [
+            -691,
+            -2291,
+            100
+          ],
+          [
+            -851,
+            -2362,
+            100
+          ],
+          [
+            -1011,
+            -2432,
+            100
+          ],
+          [
+            -1172,
+            -2502,
+            100
+          ],
+          [
+            -1332,
+            -2572,
+            100
+          ],
+          [
+            -1493,
+            -2641,
+            100
+          ],
+          [
+            -1654,
+            -2710,
+            100
+          ],
+          [
+            -1814,
+            -2780,
+            100
+          ],
+          [
+            -1975,
+            -2849,
+            100
+          ],
+          [
+            -2136,
+            -2919,
+            100
+          ],
+          [
+            -2296,
+            -2988,
+            100
+          ],
+          [
+            -2455,
+            -3062,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-oesterdam",
+            "phase": 1986
+          },
+          "caption": "completed · 1986",
+          "top_m": 7.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/oesterdam (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-philipsdam-krammersluizen",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Philipsdam",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.6613889,
+        4.1616667
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          4473,
+          7771
+        ],
+        "spots_m": [
+          [
+            2076,
+            3878,
+            100
+          ],
+          [
+            2108,
+            3706,
+            100
+          ],
+          [
+            2130,
+            3532,
+            100
+          ],
+          [
+            2148,
+            3358,
+            100
+          ],
+          [
+            2166,
+            3184,
+            100
+          ],
+          [
+            2184,
+            3010,
+            100
+          ],
+          [
+            2202,
+            2836,
+            100
+          ],
+          [
+            2213,
+            2661,
+            100
+          ],
+          [
+            2203,
+            2487,
+            100
+          ],
+          [
+            2170,
+            2315,
+            100
+          ],
+          [
+            2116,
+            2149,
+            100
+          ],
+          [
+            2038,
+            1992,
+            100
+          ],
+          [
+            1941,
+            1847,
+            100
+          ],
+          [
+            1825,
+            1716,
+            100
+          ],
+          [
+            1692,
+            1602,
+            100
+          ],
+          [
+            1546,
+            1507,
+            100
+          ],
+          [
+            1392,
+            1423,
+            100
+          ],
+          [
+            1238,
+            1340,
+            100
+          ],
+          [
+            1082,
+            1261,
+            100
+          ],
+          [
+            929,
+            1184,
+            100
+          ],
+          [
+            770,
+            1110,
+            100
+          ],
+          [
+            615,
+            1030,
+            100
+          ],
+          [
+            460,
+            949,
+            100
+          ],
+          [
+            320,
+            843,
+            100
+          ],
+          [
+            204,
+            713,
+            100
+          ],
+          [
+            116,
+            562,
+            100
+          ],
+          [
+            57,
+            398,
+            100
+          ],
+          [
+            30,
+            225,
+            100
+          ],
+          [
+            22,
+            50,
+            100
+          ],
+          [
+            13,
+            -124,
+            100
+          ],
+          [
+            4,
+            -299,
+            100
+          ],
+          [
+            -4,
+            -474,
+            100
+          ],
+          [
+            -13,
+            -649,
+            100
+          ],
+          [
+            -42,
+            -821,
+            100
+          ],
+          [
+            -100,
+            -986,
+            100
+          ],
+          [
+            -187,
+            -1137,
+            100
+          ],
+          [
+            -281,
+            -1285,
+            100
+          ],
+          [
+            -374,
+            -1433,
+            100
+          ],
+          [
+            -467,
+            -1581,
+            100
+          ],
+          [
+            -560,
+            -1730,
+            100
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-philipsdam-krammersluizen",
+            "phase": 1987
+          },
+          "caption": "completed · 1987",
+          "top_m": 7.32,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/philipsdam-krammersluizen (closure dam). https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken (Dutch National Road Database, measured road centreline; PDOK). Crest widths, embankment profiles and abutments are approximate. https://www.zeeuwsarchief.nl/zeeuwse-verhalen/de-ramp-van-1953-en-de-deltawerken-2/de-deltawerken-afzonderlijk/ (construction and closure histories)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-hartel",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Hartel barrier",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.866111,
+        4.309444
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          381,
+          281
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-hartel",
+            "phase": 1997
+          },
+          "caption": "completed · 1997",
+          "top_m": 30,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/hartelkering (two lifted gates with navigable spans of 49 and 98 m). Concrete abutments, pier sections and control-building heights are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-bathse-spuisluis",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Bathse discharge sluice",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.39323,
+        4.23477
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          111,
+          84
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-bathse-spuisluis",
+            "phase": 1987
+          },
+          "caption": "completed · 1987",
+          "top_m": 10,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/bathse-spuisluis (discharge complex and the 8.4 km Bath canal, built 1980–1987). Concrete abutments, pier sections and control-building heights are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-volkerak",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Volkerak locks",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.68975,
+        4.4095
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1310,
+          1081
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-volkerak",
+            "phase": 1967
+          },
+          "caption": "first two commercial chambers · 1967",
+          "top_m": 3.3,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/volkeraksluizen (two commercial chambers in 1967; third commercial and recreational lock in 1977). Concrete abutments, pier sections and control-building heights are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-volkerak",
+            "phase": 1977
+          },
+          "caption": "commercial and recreational locks extended · 1977",
+          "top_m": 3.3,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/volkeraksluizen (two commercial chambers in 1967; third commercial and recreational lock in 1977). Concrete abutments, pier sections and control-building heights are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delta-haringvliet",
+      "rank": 84,
+      "group": "delta-works",
+      "name": "Delta Works · Haringvliet sluices",
+      "category": "Canals, dams and reclaimed land",
+      "anchor": [
+        51.832778,
+        4.049722
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          737,
+          885
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "delta-haringvliet",
+            "phase": 1970
+          },
+          "caption": "completed · 1970",
+          "top_m": 16,
+          "sources": [
+            "https://www.rijkswaterstaat.nl/water/waterbeheer/bescherming-tegen-het-water/waterkeringen/deltawerken/haringvlietsluizen (17 outlets and 34 radial gates; commissioned in 1970). Concrete abutments, pier sections and control-building heights are approximate.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
       "id": "potala",
       "rank": 46,
       "group": "lhasa",

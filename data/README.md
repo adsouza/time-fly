@@ -464,7 +464,13 @@ round Flevoland; from 4.5° E it also holds the IJ, the North Sea Canal to IJmui
 (2026-12-11), whose shores moved by date too. The New Orleans box holds Lake Pontchartrain's
 south shore, Lakes Maurepas, Salvador and Cataouatche, Lac des Allemands and the city's canals
 (2026-12-11): Natural Earth's lakes on the lake map's three-arc-minute cells drew Maurepas and
-Salvador as square lumps twice their size, and lost them before the present day.
+Salvador as square lumps twice their size, and lost them before the present day. The Rotterdam
+box follows the tidal water beneath the Hollandse IJssel, Maeslant and Hartel barriers. The
+lower-resolution regional river misses the gates by several hundred metres. Zeeland's shores
+trace the Delta Works through the Veerse Meer, Grevelingenmeer and Oosterschelde. The
+Rotterdam box's man-made channels at Hoek van Holland and on Rozenburg follow the dated
+[TOP10NL water outlines](https://api.pdok.nl/brt/top10nl/ogc/v1/collections/waterdeel_vlak)
+in the made-land table.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as

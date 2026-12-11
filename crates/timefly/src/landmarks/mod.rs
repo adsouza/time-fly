@@ -40,6 +40,7 @@ pub mod imperial;
 pub mod inca;
 pub mod khmer;
 pub mod kofun;
+pub mod landscapes;
 pub mod lattice;
 pub mod locks;
 pub mod mesoamerica;

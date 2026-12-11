@@ -29,6 +29,11 @@ pub fn historic_precincts_json() -> &'static str {
     crate::packed::packed_text!("landmarks/sites/historic-precincts.json")
 }
 
+/// Mapped shorelines, fortifications and street plans drawn by the landscape generator.
+pub fn landscape_sites_json() -> &'static str {
+    crate::packed::packed_text!("landmarks/sites/landscapes.json")
+}
+
 /// The stage `entry` is in at game age `age`: the last stage that started by then, or `None`
 /// before the first. A `destroyed` stage is returned like any other; the shell decides what it
 /// draws (Bamiyan's empty niches).

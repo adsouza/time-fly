@@ -255,6 +255,24 @@ mod tests {
         assert!(!shipped().is_empty());
     }
 
+    #[test]
+    fn delta_work_islands_and_flevoland_polders_appear_in_order() {
+        for (lat, lon, year) in [
+            (51.6526, 3.7201, 1969.),
+            (51.6290, 3.6920, 1970.),
+            (51.6172, 3.6810, 1971.),
+            (52.740, 5.780, 1942.),
+            (52.517, 5.594, 1957.),
+            (52.380, 5.318, 1968.),
+        ] {
+            assert!(
+                unmade_m(shipped(), lat, lon, year - 1.).is_some(),
+                "{lat} {lon}"
+            );
+            assert!(unmade_m(shipped(), lat, lon, year).is_none(), "{lat} {lon}");
+        }
+    }
+
     /// Amsterdam's shore by date (2026-12-11, the owner: the IJ was today's at every stop):
     /// the IJ came to the city's waterfront and spread to Velsen until the North Sea Canal, its
     /// islands were made in the 1610s and 1650s, the lakes round it drained from 1612 to 1852.
