@@ -709,6 +709,9 @@ pub struct SettlementTiles {
     longest_step: Duration,
     awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
     source: Option<SettlementSource>,
+    /// [`SettlementTiles::field_for`]'s fields by the settlement tiles they read and whether
+    /// they carry the works ([`FieldKey`]), until one of those tiles changes.
+    fields: std::sync::Mutex<HashMap<FieldKey, Arc<SettlementField>>>,
     /// Whether the needed tiles have all been placed since the last change.
     settled: bool,
     pub(super) dirty: bool,
@@ -740,6 +743,13 @@ impl SettlementTiles {
     /// or while the settlements are not yet placed from `grid` itself (after a snapshot change
     /// they wait for the new grid, and plants placed meanwhile would keep off nothing: the Fiji
     /// render's trees stood among the houses).
+    ///
+    /// The field depends only on the settlement tiles that reach `rect` and on whether the works
+    /// touch it, and thousands of plant tiles share those (a 4 km settlement tile holds 62,500
+    /// ground tiles), so it is built once per [`FieldKey`] and kept until one of its tiles
+    /// changes. Building it for each plant tile cloned every site of a city's tiles each time and
+    /// stalled the frame for hundreds of milliseconds while a city loaded (checkpoint B,
+    /// 2026-12-10: 372 ms at Paris in 1929).
     pub fn field_for(
         &self,
         rect: timefly_core::vegetation::lattice::TileRect,
@@ -749,23 +759,46 @@ impl SettlementTiles {
             .source
             .as_ref()
             .filter(|s| Arc::ptr_eq(&s.grid, grid))?;
-        let mut sites = Vec::new();
-        for key in reaching_tiles(rect) {
-            let tile = self.shown.get(&key)?;
-            sites.extend(tile.layout.sites.iter().cloned());
+        let (k0, k1) = reaching_range(rect);
+        let mut any_sites = false;
+        for key in tiles_in(k0, k1) {
+            any_sites |= !self.shown.get(&key)?.layout.sites.is_empty();
         }
         let lo = DVec2::from(rect.min_m);
         let works = source.works.touches(lo - 20.0, lo + rect.size_m + 20.0);
-        if sites.is_empty() && !works {
+        if !any_sites && !works {
             return Some(None);
+        }
+        let key = FieldKey { k0, k1, works };
+        let mut fields = self
+            .fields
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(field) = fields.get(&key) {
+            return Some(Some(field.clone()));
+        }
+        let mut sites = Vec::new();
+        for k in tiles_in(k0, k1) {
+            sites.extend(self.shown.get(&k)?.layout.sites.iter().cloned());
         }
         let basis = source.grid.spec.frame().basis();
         let field = SettlementField::new(&basis, &sites);
-        Some(Some(Arc::new(if works {
+        let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {
             field
-        })))
+        });
+        fields.insert(key, field.clone());
+        Some(Some(field))
+    }
+
+    /// Forgets the kept fields ([`SettlementTiles::field_for`]) that read tile `key`: it was
+    /// shown or taken away.
+    pub(super) fn forget_fields_reading(&mut self, key: SettlementTileKey) {
+        self.fields
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .retain(|k, _| !k.reads(key));
     }
 
     /// Whether [`SettlementTiles::field_for`] would answer for `rect` (every settlement tile that
@@ -792,23 +825,68 @@ impl SettlementTiles {
         self.generation += 1;
         self.grid = None;
         self.source = None;
+        self.fields
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clear();
         self.settled = false;
         self.dirty = true;
     }
 }
 
-/// The settlement tiles whose sites can reach `rect` (within [`SITE_REACH_M`] of it).
-fn reaching_tiles(
+/// A kept reservation field's key ([`SettlementTiles::field_for`]): the corner tiles of the
+/// settlement tiles it reads, and whether it carries the works.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+struct FieldKey {
+    k0: SettlementTileKey,
+    k1: SettlementTileKey,
+    works: bool,
+}
+
+impl FieldKey {
+    /// Whether the field reads tile `key`.
+    fn reads(&self, key: SettlementTileKey) -> bool {
+        (self.k0.ix..=self.k1.ix).contains(&key.ix) && (self.k0.iz..=self.k1.iz).contains(&key.iz)
+    }
+}
+
+/// The corner tiles of the settlement tiles whose sites can reach `rect` (within
+/// [`SITE_REACH_M`] of it).
+fn reaching_range(
     rect: timefly_core::vegetation::lattice::TileRect,
-) -> impl Iterator<Item = SettlementTileKey> {
+) -> (SettlementTileKey, SettlementTileKey) {
     let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
     let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
     let (k0, k1) = (
         (lo / SETTLEMENT_TILE_M).floor(),
         (hi / SETTLEMENT_TILE_M).floor(),
     );
-    (k0.y as i64..=k1.y as i64)
-        .flat_map(move |iz| (k0.x as i64..=k1.x as i64).map(move |ix| SettlementTileKey { ix, iz }))
+    (
+        SettlementTileKey {
+            ix: k0.x as i64,
+            iz: k0.y as i64,
+        },
+        SettlementTileKey {
+            ix: k1.x as i64,
+            iz: k1.y as i64,
+        },
+    )
+}
+
+/// The tiles from corner `k0` to corner `k1`, inclusive.
+fn tiles_in(
+    k0: SettlementTileKey,
+    k1: SettlementTileKey,
+) -> impl Iterator<Item = SettlementTileKey> {
+    (k0.iz..=k1.iz).flat_map(move |iz| (k0.ix..=k1.ix).map(move |ix| SettlementTileKey { ix, iz }))
+}
+
+/// The settlement tiles whose sites can reach `rect` (within [`SITE_REACH_M`] of it).
+fn reaching_tiles(
+    rect: timefly_core::vegetation::lattice::TileRect,
+) -> impl Iterator<Item = SettlementTileKey> {
+    let (k0, k1) = reaching_range(rect);
+    tiles_in(k0, k1)
 }
 
 /// How far (m) from the paint's window centre the Great Wall's verge is cleared of fields
@@ -1081,6 +1159,7 @@ pub(super) fn stream_settlement_tiles(
         .collect();
     for k in evicted {
         if let Some(t) = tiles.shown.remove(&k) {
+            tiles.forget_fields_reading(k);
             commands.entity(t.entity).despawn();
             tiles.dirty = true;
         }
