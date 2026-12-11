@@ -1371,6 +1371,7 @@ fn headless_runs_judge_holds_by_their_own_limit_and_the_bench_keeps_3_s() {
     // that never ends fails as a hold.
     let headless = bench_config.clone().headless();
     assert_eq!(headless.hold_limit_ms, HOLD_LIMIT_HEADLESS_MS);
+    assert!(headless.wall_holds && !bench_config.wall_holds);
     const {
         assert!(HOLD_LIMIT_HEADLESS_MS >= 10.0 * HOLD_LIMIT_NATIVE_MS);
         assert!(HOLD_LIMIT_HEADLESS_MS < STAGE_TIMEOUT_SECS * 1_000.0);
@@ -1378,14 +1379,15 @@ fn headless_runs_judge_holds_by_their_own_limit_and_the_bench_keeps_3_s() {
     assert_eq!(
         JourneyBenchConfig {
             hold_limit_ms: HOLD_LIMIT_NATIVE_MS,
+            wall_holds: false,
             memory_cycle_floor_bytes: 0,
             ..headless.clone()
         },
         bench_config,
-        "headless() changes the hold limit and the memory cycles' floor only"
+        "headless() changes the hold limit and clock and the memory cycles' floor only"
     );
 
-    // A dive held 9 s in fixed steps while a slow region job ran in wall time.
+    // A dive held 9 s while a slow region job ran.
     let held = |config: JourneyBenchConfig, secs: f64| {
         let mut b = JourneyBench::new(config);
         b.start_hold(Transition::Dive, 0);

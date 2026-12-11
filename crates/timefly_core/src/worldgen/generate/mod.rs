@@ -54,7 +54,7 @@ use std::ops::{Not, Range};
 
 use tracing::instrument;
 
-use crate::geo::RenderDir;
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::hydrology::climate::RegionClimate;
 use crate::hydrology::params::{
     APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, RIVER_MIN_DISCHARGE_M3S,
@@ -1665,7 +1665,15 @@ impl<F: CoarseField> Sampler<'_, F> {
         if let Some(hydro) = self.hydro {
             let year_ce = self.snapshot.calendar_year();
             let level = |l: u16| self.lake_level(hydro, l);
-            carved.lake = hydro.lake_tap_at_levels(dir, level);
+            // A harbour box that draws its lakes holds all the standing water here: the
+            // hydrology's lakes, three arc-minute lumps, are not drawn.
+            let harbour_lakes = hydro.data_lakes && {
+                let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+                crate::hydrology::coastmask::harbours::draws_lakes(lat, lon)
+            };
+            carved.lake = hydro
+                .lake_tap_at_levels(dir, level)
+                .filter(|_| !harbour_lakes);
             // A harbour's water joined across this texel, where it would meet only at a corner.
             let bridged = hydro.data_lakes
                 && !below_sea
@@ -1699,7 +1707,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
-            if carved.lake.is_none() {
+            if carved.lake.is_none() && !harbour_lakes {
                 match water::lake_spread(hydro, dir, h1, layer.texel_m, level) {
                     water::Spread::Dry => {}
                     water::Spread::Lake(tap) => carved.lake = Some(tap),
@@ -1711,6 +1719,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Toronto's): its water where the survey holds it, even past the lake's reach.
             // It wins over a lower lake's tap there (a pool in the old river's valley).
             if hydro.data_lakes
+                && !harbour_lakes
                 && let Some(tap) = water::reservoir_water(hydro, dir, level, year_ce)
                 && carved.lake.is_none_or(|t| t.level_m < tap.level_m)
             {

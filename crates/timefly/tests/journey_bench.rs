@@ -2,10 +2,11 @@
 //! globe flight and the fly camera, with the keyboard's own input plugin, and no window or
 //! renderer. Time advances by a fixed step per update; one cycle (dive, two hops, climb).
 //!
-//! Holds are judged at [`HOLD_LIMIT_HEADLESS_MS`], not the native 3 s
-//! ([`JourneyBenchConfig::headless`]): at a fixed step a hold counts updates while the region
-//! job and the continental pass run in wall time, so its length here follows the machine's load,
-//! not the game. The real bench (`--journey-bench`) keeps the native gate.
+//! Holds are timed in wall time and judged at [`HOLD_LIMIT_HEADLESS_MS`], not the native 3 s
+//! ([`JourneyBenchConfig::headless`]): at a fixed step `Time<Real>` counts updates while the
+//! region job and the continental pass run in wall time, and the job itself runs at `ci-test`'s
+//! unoptimized dependencies and the machine's load. The real bench (`--journey-bench`) keeps the
+//! native gate.
 //!
 //! The Alps sit outside the fixture tiles, so every region falls back to the overview (a `warn`
 //! each).
@@ -170,7 +171,7 @@ fn a_journey_run_reaches_the_summary() {
     for line in [
         "bake: manifest v2, sha256 ",
         "region: Alps (46.5, 10 at 0 years), 1 cycle of a dive, 2 hops and a climb",
-        "hold (from the first frame drawn at cloud density exactly 1 to the first frame after it drawn below 1): headless gate <= 60000 ms each (fixed-step test; the native gate is 3000 ms)\n",
+        "hold (from the first frame drawn at cloud density exactly 1 to the first frame after it drawn below 1): headless gate <= 30000 ms each (wall time in a fixed-step test; the native gate is 3000 ms)\n",
         "\nhold: dive ",
         "\nhold: hop 1 ",
         "\nhold: hop 2 ",
@@ -192,7 +193,7 @@ fn a_journey_run_reaches_the_summary() {
     assert_eq!(holds.len(), 4, "{summary}");
     // At a fixed step, every gate passes: a FAIL here is a bench or game fault. Holds are judged
     // at the headless limit, which the machine's load cannot reach.
-    assert_eq!(HOLD_LIMIT_HEADLESS_MS, 60_000.0);
+    assert_eq!(HOLD_LIMIT_HEADLESS_MS, 30_000.0);
     for (line, name) in holds.iter().zip(["dive", "hop 1", "hop 2", "climb"]) {
         assert!(line.starts_with(&format!("hold: {name} ")), "{line}");
         assert!(line.ends_with(" ms (cycle 1) -> PASS"), "{line}");
