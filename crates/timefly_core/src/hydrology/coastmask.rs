@@ -1442,7 +1442,7 @@ mod harbour_tests {
         }
         let land = [
             ("Observatory Hill, Sydney", -33.8590, 151.2040),
-            ("the Iga quarter, Lagos Island", 6.4654, 3.3900),
+            ("the Iga quarter, Lagos Island", 6.46512, 3.39038),
             ("Lower Manhattan", 40.7100, -74.0060),
             ("the Tower of London", 51.5081, -0.0759),
             ("Sultanahmet, Istanbul", 41.0055, 28.9770),
