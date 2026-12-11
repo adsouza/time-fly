@@ -1,0 +1,105 @@
+{
+  "canal": {
+    "id": "kronverksky-strait",
+    "name": "Kronverksky Strait",
+    "reaches": [
+      {
+        "id": "kronverksky-strait",
+        "name": "Kronverksky Strait",
+        "width_m": 50,
+        "depth_m": 2,
+        "painted": true,
+        "stages": [
+          {
+            "from": 1703,
+            "state": "water",
+            "caption": "the northern channel around Hare Island",
+            "sources": [
+              "https://www.openstreetmap.org/way/218557162/history/27 (OpenStreetMap contributors, mapped centreline and 50 m width; nominal depth approximate)",
+              "https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/ppk.php?lang_ui=en (Hare Island at the foundation in 1703; earlier banks uncertain)"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "courses": [
+    [
+      "kronverksky-strait",
+      [
+        [
+          59948199,
+          30326076
+        ],
+        [
+          59951997,
+          30323308
+        ],
+        [
+          59952191,
+          30323116
+        ],
+        [
+          59952325,
+          30322886
+        ],
+        [
+          59952494,
+          30322222
+        ],
+        [
+          59952609,
+          30321595
+        ],
+        [
+          59952684,
+          30320015
+        ],
+        [
+          59952676,
+          30318572
+        ],
+        [
+          59952653,
+          30317088
+        ],
+        [
+          59952522,
+          30315615
+        ],
+        [
+          59952289,
+          30314267
+        ],
+        [
+          59951986,
+          30313141
+        ],
+        [
+          59951539,
+          30312030
+        ],
+        [
+          59950745,
+          30310685
+        ],
+        [
+          59949888,
+          30309447
+        ],
+        [
+          59949712,
+          30309274
+        ],
+        [
+          59948032,
+          30307626
+        ],
+        [
+          59946079,
+          30307299
+        ]
+      ]
+    ]
+  ]
+}

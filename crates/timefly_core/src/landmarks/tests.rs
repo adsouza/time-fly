@@ -176,6 +176,17 @@ fn stage_follows_the_stops() {
 }
 
 #[test]
+fn hare_island_dates_its_masonry_fort_and_internal_buildings() {
+    let fortress = entry("hare-island-fortress");
+    let stage = |year| stage_at(fortress, YearsBp::of_year(year)).map(|stage| stage.from);
+    assert_eq!(stage(1526), None);
+    assert_eq!(stage(1739), None);
+    assert_eq!(stage(1740), Some(1740));
+    assert_eq!(stage(1746), Some(1746));
+    assert_eq!(stage(1776), Some(1749));
+}
+
+#[test]
 fn the_petersburg_spire_follows_fire_and_reconstruction() {
     let cathedral = entry("peter-and-paul-cathedral");
     let top = |year| stage_at(cathedral, YearsBp::of_year(year)).and_then(|stage| stage.top_m);

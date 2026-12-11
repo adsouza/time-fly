@@ -45578,6 +45578,154 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hare-island-fortress",
+      "rank": 143,
+      "group": "hare-island-fortress",
+      "name": "Peter and Paul Fortress",
+      "category": "Historic fortresses",
+      "anchor": [
+        59.950207,
+        30.316464
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          605,
+          495
+        ],
+        "spots_m": [
+          [
+            22,
+            -6,
+            141.6
+          ],
+          [
+            -98,
+            66,
+            111.0
+          ],
+          [
+            118,
+            -42,
+            100.5
+          ],
+          [
+            46,
+            162,
+            50.2
+          ],
+          [
+            226,
+            6,
+            38.3
+          ],
+          [
+            -38,
+            -150,
+            40.1
+          ],
+          [
+            -170,
+            186,
+            35.4
+          ],
+          [
+            -230,
+            30,
+            35.5
+          ],
+          [
+            178,
+            -162,
+            32.1
+          ],
+          [
+            -242,
+            18,
+            33.2
+          ],
+          [
+            -74,
+            66,
+            114.7
+          ],
+          [
+            190,
+            -162,
+            33.3
+          ],
+          [
+            -182,
+            198,
+            29.7
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 3,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1740,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "hare-island-fortress",
+            "year": 1740
+          },
+          "caption": "six masonry bastions linked by curtains on Hare Island",
+          "sources": [
+            "https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/ppk.php?lang_ui=en",
+            "https://eng.petersway.org/monuments/russia/saint-petersburg/peter_and_paul_fortress/",
+            "https://www.openstreetmap.org/relation/227969/history/44",
+            "https://www.openstreetmap.org/relation/227970/history/21 (Commandant’s House footprint)",
+            "https://www.openstreetmap.org/relation/227971/history/20 (Engineers’ House footprint)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 1746,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "hare-island-fortress",
+            "year": 1746
+          },
+          "caption": "the Commandant’s House within the fortress",
+          "sources": [
+            "https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/ppk.php?lang_ui=en",
+            "https://eng.petersway.org/monuments/russia/saint-petersburg/peter_and_paul_fortress/",
+            "https://www.openstreetmap.org/relation/227969/history/44",
+            "https://www.openstreetmap.org/relation/227970/history/21 (Commandant’s House footprint)",
+            "https://www.openstreetmap.org/relation/227971/history/20 (Engineers’ House footprint)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL)"
+          ]
+        },
+        {
+          "from": 1749,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "hare-island-fortress",
+            "year": 1749
+          },
+          "caption": "the Engineers’ and Commandant’s houses inside the bastions",
+          "sources": [
+            "https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/ppk.php?lang_ui=en",
+            "https://eng.petersway.org/monuments/russia/saint-petersburg/peter_and_paul_fortress/",
+            "https://www.openstreetmap.org/relation/227969/history/44",
+            "https://www.openstreetmap.org/relation/227970/history/21 (Commandant’s House footprint)",
+            "https://www.openstreetmap.org/relation/227971/history/20 (Engineers’ House footprint)",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL)"
+          ]
+        }
+      ]
     }
   ]
 }
