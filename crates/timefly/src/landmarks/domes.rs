@@ -31,6 +31,14 @@ const SITES: &[(&str, &str)] = &[
         include_str!("../../../../data/landmarks/sites/hagia-sophia.json"),
     ),
     (
+        "luetzerath",
+        include_str!("../../../../data/landmarks/sites/luetzerath.json"),
+    ),
+    (
+        "westminster",
+        include_str!("../../../../data/landmarks/sites/westminster.json"),
+    ),
+    (
         "st-pauls",
         include_str!("../../../../data/landmarks/sites/st-pauls.json"),
     ),

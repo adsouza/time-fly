@@ -280,15 +280,20 @@ pub fn airports(spec: &RegionSpec) -> Vec<Airport> {
                 .dir_to_local(geo_to_render(latlon_to_geo(x, y)))
                 .map(|(x, z)| DVec2::new(x, z))
         };
-        let active = rows
+        // Kansai's northwestern strip opened with its second reclaimed island in 2007.
+        // Filter before assigning the primary strip and scheduling or grading either runway.
+        let rows_in_era = rows
             .iter()
+            .filter(|r| key != "RJBB" || year >= 2007 || r[1].min(r[3]) > 135.215);
+        let active = rows_in_era
+            .clone()
             .take_while(|r| {
                 (r[0] - r[2]).hypot((r[1] - r[3]) * r[0].to_radians().cos()) * 111195. > 1800.
             })
             .count()
             .max(1);
         let mut strips = vec![];
-        for (i, &[lat, lon, endlat, endlon, width, height, surface]) in rows.iter().enumerate() {
+        for (i, &[lat, lon, endlat, endlon, width, height, surface]) in rows_in_era.enumerate() {
             let (Some(a), Some(b)) = (point(lat, lon), point(endlat, endlon)) else {
                 continue;
             };
@@ -448,6 +453,19 @@ mod tests {
             .find(|a| a.key == key)
             .unwrap_or_else(|| panic!("{key}"))
     }
+    #[test]
+    fn kansai_uses_its_first_runway_until_the_second_island_opens() {
+        for (year, count) in [(1994, 1), (2006, 1), (2007, 2), (2026, 2)] {
+            let a = field(year, 34.435, 135.238, "RJBB");
+            assert_eq!(a.strips.len(), count, "{year}");
+            assert!(a.strips[0].primary);
+            assert!(a.strips.iter().all(|s| s.active));
+            if count == 1 {
+                assert!((a.strips[0].length - 3500.).abs() < 100.);
+            }
+        }
+    }
+
     #[test]
     fn eras() {
         assert!(local(1776, 51., 0.).is_empty());

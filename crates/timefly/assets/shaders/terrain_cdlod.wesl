@@ -210,6 +210,7 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 // its extent; a pad (kind -3) reaches its corners and its shoulder; a relief knob (kind -4)
 // its radius.
 fn crater_reach(vent: vec4<f32>, shape: vec4<f32>) -> f32 {
+    if shape.w == -7.0 { return max(vent.z, shape.z); }
     if shape.w == -4.0 { return vent.z; }
     // A gorge segment (kind -5) reaches its walls' top, GORGE_RELIEF_M above its floor; its
     // water (kind -6) its band.
@@ -294,6 +295,17 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32, pads: bool) -> f3
         let r = vent.z;
         let d = length(xz - vent.xy);
         if d >= crater_reach(vent, shape) { continue; }
+        if shape.w == -7.0 {
+            let cs = vec2<f32>(cos(shape.x), sin(shape.x));
+            let delta = xz - vent.xy;
+            let u = length(vec2<f32>(dot(delta,cs)/r, dot(delta,vec2<f32>(-cs.y,cs.x))/shape.z));
+            let count = max(round(shape.y/15.0), 1.0);
+            let t = clamp((u-0.12)/0.84,0.0,1.0)*count;
+            let level = floor(t) + clamp((fract(t)-0.52)/0.48,0.0,1.0);
+            let y = vent.w + (level/count-1.0)*shape.y;
+            height = mix(y,height,smoothstep(0.96,1.0,u));
+            continue;
+        }
         if shape.w == -4.0 {
             // A relief knob (Crater::knob): the ground rises toward the top vent.w by the
             // weight (1 - (d/r)^2)^2, and is never lowered.

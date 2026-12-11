@@ -123,6 +123,25 @@ impl Placed {
     pub fn in_clearing(&self, p: DVec2, margin: f64) -> bool {
         let d = p - self.centre;
         let local = DVec2::new(d.dot(self.axis), d.dot(self.axis.perp()));
+        if let Some([a, b, _]) = self.stage.pit_m() {
+            let uv = local / DVec2::new(a + margin, b + margin);
+            // Garzweiler's outer stripping front is surveyed as radii on the same ellipse.
+            let mut edge = 1.0;
+            if let Some(rays) = self
+                .stage
+                .params
+                .get("work_radii")
+                .and_then(|v| v.as_array())
+                && !rays.is_empty()
+            {
+                let t = uv.y.atan2(uv.x).rem_euclid(std::f64::consts::TAU) / std::f64::consts::TAU
+                    * rays.len() as f64;
+                let i = t.floor() as usize;
+                let at = |i: usize| rays[i % rays.len()].as_f64().unwrap_or(1.);
+                edge = at(i) + (at(i + 1) - at(i)) * t.fract();
+            }
+            return uv.length_squared() <= edge * edge;
+        }
         if let Some(spots) = self.cleared_spots() {
             return local.x.abs() <= self.half.x + margin
                 && local.y.abs() <= self.half.y + margin

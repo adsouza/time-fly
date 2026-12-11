@@ -421,8 +421,8 @@ def bake(root, fitted):
 @traced
 def finish(root, fitted, gen_all):
     ROOT = root
-    # Named landmarks with their own (Hoover, Three Gorges); Dry Falls' line crosses Grand Coulee's.
-    DROP = {153, 316, 106}
+    # Named landmarks with their own gorge (Itaipu, Akosombo, Glen Canyon, Hoover, Three Gorges); Dry Falls' line crosses Grand Coulee's.
+    DROP = {30, 61, 146, 153, 316, 106}
     gen = [e for e in gen_all if int(e['id'][4:]) not in DROP]
     # A floor that disagrees with the published height (crest over floor more than 1.5 times it
     # plus 30 m, or under half of it) read the DSM wrongly (Glen Canyon's noise, Finchaa's escarpment).
