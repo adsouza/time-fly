@@ -1,7 +1,7 @@
 //! Stationary hazards sampled from the same cells as the flight renderer.
 //! The lane planner can look beyond the camera and rejoin the original track.
 use super::*;
-use std::{cell::RefCell, collections::HashMap};
+use std::{collections::HashMap, sync::Mutex};
 use timefly_core::geo::geo_to_latlon;
 use timefly_core::maritime::Hull;
 use timefly_core::maritime::sea_ice::{STEP, historical_cell};
@@ -16,7 +16,7 @@ struct Hazard {
 pub(super) struct Chart<'a> {
     grid: &'a RegionGrid,
     active: bool,
-    cells: RefCell<HashMap<IVec2, Option<Hazard>>>,
+    cells: Mutex<HashMap<IVec2, Option<Hazard>>>,
 }
 
 impl<'a> Chart<'a> {
@@ -24,7 +24,7 @@ impl<'a> Chart<'a> {
         Self {
             grid,
             active: geo_to_latlon(render_to_geo(grid.spec.center)).0.abs() > 55.,
-            cells: RefCell::default(),
+            cells: Mutex::default(),
         }
     }
 
@@ -57,7 +57,7 @@ impl<'a> Chart<'a> {
         let span = DVec2::splat(reach + STEP * (std::f64::consts::FRAC_1_SQRT_2 - 0.5));
         let lo = ((p - span) / STEP).floor().as_ivec2();
         let hi = ((p + span) / STEP).floor().as_ivec2();
-        let mut cells = self.cells.borrow_mut();
+        let mut cells = self.cells.lock().unwrap();
         for x in lo.x..=hi.x {
             for y in lo.y..=hi.y {
                 let key = IVec2::new(x, y);

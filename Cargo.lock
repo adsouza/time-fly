@@ -5406,6 +5406,7 @@ name = "timefly_core"
 version = "0.1.0"
 dependencies = [
  "bevy_math",
+ "futures-lite",
  "half",
  "miniz_oxide 0.8.9",
  "proptest",

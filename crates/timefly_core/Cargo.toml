@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 bevy_math = "0.20"
 ruzstd = "0.9"
+futures-lite = "2"
 # Inflates the tables build.rs packs (`packed`); already in the tree under Bevy's png.
 miniz_oxide = "0.8"
 half = "2"

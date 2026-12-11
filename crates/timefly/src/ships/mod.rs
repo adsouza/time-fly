@@ -5,10 +5,10 @@
 //!   ([`vessel_route`]): its river's, its coast's or sea lane's, or its lake's. A route that
 //!   fails validation draws no traffic and logs one `info`.
 //! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
-//!   river traced along the region's drawn river, every stretch of it ([`trace_all`]), keeping
+//!   river traced along the region's drawn river, every stretch of it ([`trace_all_sliced`]), keeping
 //!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
-//!   offshore round the shallows, every deep stretch of it ([`lane_paths`]); a lake as a loop about its point
-//!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
+//!   offshore round the shallows, every deep stretch of it ([`lane_paths_sliced`]); a lake as a loop about its point
+//!   ([`lake_path_sliced`]). Each gets [`Vessel::count_on`] boats for the drawn length.
 //! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
 //!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
 //!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Boat and wake
@@ -35,7 +35,14 @@ pub mod wake;
 #[cfg(test)]
 mod tests;
 
-use std::sync::Arc;
+use crate::work::{SharedBudget, Slice};
+use std::{
+    pin::Pin,
+    sync::{Arc, Mutex},
+    task::{Context, Poll, Waker},
+    time::Duration,
+};
+use timefly_core::work::Checkpoint;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
@@ -49,10 +56,10 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::hydrology::EraHydrology;
 use timefly_core::landuse::{self, LandUseSteps};
 use timefly_core::maritime::drawn::{
-    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_all,
+    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_all_sliced,
 };
 use timefly_core::maritime::lanes::{
-    SHOAL_MARGIN_M, lake_path, lake_route, lane_paths, lane_route, standing_depth_at,
+    SHOAL_MARGIN_M, lake_path_sliced, lake_route, lane_paths_sliced, lane_route, standing_depth_at,
 };
 use timefly_core::maritime::motion::{slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
@@ -187,10 +194,16 @@ pub struct Ship {
 pub struct Ships {
     grid: Option<Arc<RegionGrid>>,
     awaiting: Option<RegionSpec>,
-    built: bool,
+    pub(crate) built: bool,
+    tracing: Option<Mutex<ShipTrace>>,
     shown: Vec<ShownRoute>,
     entities: Vec<Entity>,
 }
+
+type ShipTrace = Pin<Box<dyn Future<Output = Vec<ShownRoute>> + Send>>;
+
+/// CPU time for tracing ships in each displayed frame.
+const TRACE_BUDGET: Duration = Duration::from_millis(3);
 
 impl Ships {
     /// The region grid the boats are on.
@@ -211,6 +224,7 @@ impl Ships {
         self.shown.clear();
         self.grid = None;
         self.built = false;
+        self.tracing = None;
     }
 }
 
@@ -485,79 +499,87 @@ pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Vec<Vec<DVec2>> {
 /// The traced paths of the valid `routes` of vessels in their era at `grid`'s age that enter
 /// it.
 pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute> {
+    bevy::tasks::block_on(trace_routes_sliced(grid, routes, &mut ()))
+}
+
+async fn trace_routes_sliced(
+    grid: &RegionGrid,
+    routes: &VesselRoutes,
+    checkpoint: &mut impl Checkpoint,
+) -> Vec<ShownRoute> {
     let vessels = shipped_vessels();
-    let age = grid.spec.snapshot;
     let chart = ice::Chart::new(grid);
-    routes
-        .routes
-        .iter()
-        .filter_map(|(k, r)| {
-            let v: &Vessel = vessels.get(*k)?;
-            if !v.in_era(age) {
-                return None;
+    let mut shown = Vec::new();
+    for (k, result) in &routes.routes {
+        checkpoint.checkpoint().await;
+        let (Some(v), Ok(route)) = (vessels.get(*k), result) else {
+            continue;
+        };
+        if !v.in_era(grid.spec.snapshot) {
+            continue;
+        }
+        let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
+        let side = if matches!(v.water, Water::SeaLane { .. }) {
+            ice::PASS_M
+        } else {
+            0.
+        };
+        let depth = |p| {
+            let d = standing_depth_at(grid, p)?;
+            chart
+                .clear(p, v.hull, side + timefly_core::maritime::drawn::RESAMPLE_M)
+                .then_some(d)
+        };
+        let mut paths = Vec::new();
+        match &v.water {
+            Water::Lake { .. } => {
+                if let Some((x, z)) = grid
+                    .spec
+                    .frame()
+                    .basis()
+                    .dir_to_local(RenderDir(route.points()[0]))
+                {
+                    paths.extend(
+                        lake_path_sliced(depth, DVec2::new(x, z), inside, need_m, checkpoint).await,
+                    );
+                }
             }
-            let route = r.as_ref().ok()?;
-            let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
-            let side = if matches!(v.water, Water::SeaLane { .. }) {
-                ice::PASS_M
-            } else {
-                0.
-            };
-            let chart = &chart;
-            let depth = |p| {
-                let d = standing_depth_at(grid, p)?;
-                // Reserve half a resampled segment plus smoothing tolerance.
-                chart
-                    .clear(p, v.hull, side + timefly_core::maritime::drawn::RESAMPLE_M)
-                    .then_some(d)
-            };
-            let paths = match &v.water {
-                Water::River { .. } => {
-                    // The drawn river's channel, then, where the hull fits it somewhere, the
-                    // stretches of its course over the drawn sea or a lake, as a lane's: an
-                    // estuary (the Thames below London). A channel too narrow for the hull
-                    // anywhere draws none.
-                    let runs = route_in_region(grid, route);
-                    let mut paths: Vec<_> = runs
-                        .iter()
-                        .flat_map(|local| {
-                            trace_all(|p| drawn_water_at(grid, p), local, inside, v.hull.beam_m)
-                        })
-                        .collect();
-                    if !paths.is_empty() {
+            water => {
+                let runs = route_in_region(grid, route);
+                if matches!(water, Water::River { .. }) {
+                    for run in &runs {
                         paths.extend(
-                            runs.iter()
-                                .flat_map(|local| lane_paths(depth, local, inside, need_m)),
+                            trace_all_sliced(
+                                |p| drawn_water_at(grid, p),
+                                run,
+                                inside,
+                                v.hull.beam_m,
+                                checkpoint,
+                            )
+                            .await,
                         );
                     }
-                    paths
+                    // An estuary continues over standing water only if the hull fits its river.
+                    if paths.is_empty() {
+                        continue;
+                    }
                 }
-                // Every deep stretch, so a port beside a short one still sees the lane.
-                Water::Coast { .. } | Water::SeaLane { .. } => route_in_region(grid, route)
-                    .iter()
-                    .flat_map(|local| lane_paths(depth, local, inside, need_m))
-                    .collect(),
-                Water::Lake { .. } => {
-                    let (x, z) = grid
-                        .spec
-                        .frame()
-                        .basis()
-                        .dir_to_local(RenderDir(route.points()[0]))?;
-                    vec![lake_path(depth, DVec2::new(x, z), inside, need_m)?]
+                for run in &runs {
+                    paths.extend(lane_paths_sliced(depth, run, inside, need_m, checkpoint).await);
                 }
-            };
-            Some(
-                paths
-                    .into_iter()
-                    .filter(move |path| chart.safe(path, v.hull, side))
-                    .map(move |path| ShownRoute {
-                        vessel: *k,
-                        path: Arc::new(path),
-                    }),
-            )
-        })
-        .flatten()
-        .collect()
+            }
+        }
+        shown.extend(
+            paths
+                .into_iter()
+                .filter(|path| chart.safe(path, v.hull, side))
+                .map(|path| ShownRoute {
+                    vessel: *k,
+                    path: Arc::new(path),
+                }),
+        );
+    }
+    shown
 }
 
 /// Despawns the boats on a change and builds the shown region's (module docs).
@@ -608,14 +630,37 @@ fn stream_ships(
         moving.0.clear();
         ships.grid = Some(view.grid.clone());
     }
+    if routes.is_changed() {
+        ships.tracing = None;
+    }
     if ships.built || routes.age != Some(view.grid.spec.snapshot) {
         return;
     }
     let Some(assets) = assets else {
         return;
     };
+    let trace = ships.tracing.get_or_insert_with(|| {
+        let grid = view.grid.clone();
+        let routes = routes.clone();
+        Mutex::new(Box::pin(async move {
+            let mut slice = Slice::new(SharedBudget::new(TRACE_BUDGET));
+            let shown = trace_routes_sliced(&grid, &routes, &mut slice).await;
+            slice.record();
+            info!(
+                slices = slice.count,
+                longest_ms = slice.longest.as_secs_f64() * 1e3,
+                "ship routes traced"
+            );
+            shown
+        }))
+    });
+    let mut cx = Context::from_waker(Waker::noop());
+    let Poll::Ready(shown) = trace.get_mut().unwrap().as_mut().poll(&mut cx) else {
+        return;
+    };
+    ships.tracing = None;
+    ships.shown = shown;
     ships.built = true;
-    ships.shown = trace_routes(&view.grid, &routes);
     let vessels = shipped_vessels();
     let age = view.grid.spec.snapshot;
     // The region waited for the land-use steps its age reads; without them (deep time, a failed

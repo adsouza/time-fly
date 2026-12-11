@@ -50,6 +50,7 @@
 //! paint, the ecology pass and the plants all read. The snowline, ice and cap rules follow
 //! unchanged, and the shoreline and ice still come from the coarse field (ICE-6G).
 
+use crate::work::Checkpoint;
 use std::ops::{Not, Range};
 
 use tracing::instrument;
@@ -1985,11 +1986,24 @@ pub fn finalize_grid(
     grid: &mut RegionGrid,
     canal_courses: Option<&crate::landmarks::canals::Courses>,
 ) {
+    futures_lite::future::block_on(finalize_grid_sliced(grid, canal_courses, &mut ()));
+}
+
+/// Applies the same final passes, returning to the frame scheduler between them.
+pub async fn finalize_grid_sliced(
+    grid: &mut RegionGrid,
+    canal_courses: Option<&crate::landmarks::canals::Courses>,
+    checkpoint: &mut impl Checkpoint,
+) {
+    checkpoint.checkpoint().await;
     crate::works::grade(grid, &crate::terrain::drawn::field_wet);
+    checkpoint.checkpoint().await;
     if let Some(courses) = canal_courses {
         crate::landmarks::canals::grade(grid, courses);
     }
+    checkpoint.checkpoint().await;
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    checkpoint.checkpoint().await;
     crate::region::strata::lay(grid);
 }
 

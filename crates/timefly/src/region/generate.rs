@@ -545,11 +545,26 @@ async fn run_budgeted(
             slice.yield_if_spent().await;
         }
     }
-    slice.record();
-    timefly_core::worldgen::generate::finalize_grid(
+    let first_slice = slice.count;
+    if let Some(year) = timefly_core::settlement::ghsl::prepare_epoch(
+        grid.spec.snapshot.calendar_year(),
+        &mut slice,
+    )
+    .await
+    {
+        info!(
+            year,
+            slices = slice.count - first_slice + 1,
+            "city footprints decoded"
+        );
+    }
+    timefly_core::worldgen::generate::finalize_grid_sliced(
         &mut grid,
         Some(crate::region::canals::courses()),
-    );
+        &mut slice,
+    )
+    .await;
+    slice.record();
     stages.grid_bytes = grid.bytes();
     stages.slice_overruns = slice.overruns;
     *times

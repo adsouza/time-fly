@@ -337,7 +337,10 @@ fn settle(app: &mut App, routes_after: usize, frames: usize) -> Shown {
             app.insert_resource(routes);
         }
         app.update();
-        if f > routes_after && app.world().resource::<SettlementTiles>().settled() {
+        if f > routes_after
+            && app.world().resource::<SettlementTiles>().settled()
+            && app.world().resource::<Ships>().built
+        {
             app.update();
             return shown(app);
         }

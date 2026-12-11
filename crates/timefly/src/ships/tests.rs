@@ -118,6 +118,16 @@ fn look_at(app: &mut App, grid: &Arc<RegionGrid>) {
     });
 }
 
+fn finish_tracing(app: &mut App) {
+    for _ in 0..10_000 {
+        app.update();
+        if app.world().resource::<Ships>().built {
+            return;
+        }
+    }
+    panic!("ship routes did not finish");
+}
+
 fn boats(app: &mut App) -> Vec<Ship> {
     let world = app.world_mut();
     world.query::<&Ship>().iter(world).cloned().collect()
@@ -135,7 +145,7 @@ fn boats_sail_their_drawn_river_in_their_era() {
         age: Some(grid.spec.snapshot),
         routes: vec![(indus(), Ok(route(&grid)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     let ships = boats(&mut app);
     let shown = app.world().resource::<Ships>().shown().to_vec();
     // The river, and its course on past the mouth over the sea (an estuary's stretch).
@@ -195,7 +205,7 @@ fn a_hull_near_the_fly_is_an_obstacle_that_moves_with_it() {
         age: Some(grid.spec.snapshot),
         routes: vec![(indus(), Ok(route(&grid)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     assert!(app.world().resource::<MovingObstacles>().0.is_empty());
     // Put the fly beside the first boat as it is now.
     let ship = boats(&mut app)[0].clone();
@@ -226,7 +236,7 @@ fn a_date_change_to_the_1340_bce_stop_removes_the_boat_before_the_new_world_show
         age: Some(old.spec.snapshot),
         routes: vec![(indus(), Ok(route(&old)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     assert!(!boats(&mut app).is_empty());
     // The date changes to 1340 BCE: the old world still shows while the new one generates, but
     // its boats go at once.
@@ -249,7 +259,7 @@ fn a_date_change_to_the_1340_bce_stop_removes_the_boat_before_the_new_world_show
         age: Some(new.spec.snapshot),
         routes: vec![(indus(), Ok(route(&new)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     app.update();
     assert!(boats(&mut app).is_empty());
     // Back to 2260 BCE: the boats return where the clock says.
@@ -258,7 +268,7 @@ fn a_date_change_to_the_1340_bce_stop_removes_the_boat_before_the_new_world_show
         age: Some(old.spec.snapshot),
         routes: vec![(indus(), Ok(route(&old)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     assert!(!boats(&mut app).is_empty());
 }
 
@@ -271,7 +281,7 @@ fn leaving_the_region_removes_the_boats() {
         age: Some(grid.spec.snapshot),
         routes: vec![(indus(), Ok(route(&grid)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     assert!(!boats(&mut app).is_empty());
     app.world_mut().remove_resource::<PlantView>();
     app.update();
@@ -289,7 +299,7 @@ fn a_boat_is_where_the_clock_says_however_it_got_there() {
         age: Some(grid.spec.snapshot),
         routes: vec![(indus(), Ok(route(&grid)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     let ship = boats(&mut app)[1].clone();
     let shown = app.world().resource::<Ships>().shown()[0].clone();
     let v = &shipped_vessels()[indus()];
@@ -313,7 +323,7 @@ fn app_with(grid: &Arc<RegionGrid>) -> App {
         age: Some(grid.spec.snapshot),
         routes: vec![(indus(), Ok(route(grid)))],
     });
-    app.update();
+    finish_tracing(&mut app);
     app
 }
 

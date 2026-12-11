@@ -407,6 +407,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `render_scale` | the region view's dynamic render scale controller | – |
 | `sha256` | naming a bake revision | – |
 | `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
+| `work` | cooperative checkpoints for budgeted computation | – |
 | `cube` | the cube-map convention | geo |
 | `packed` | the large data tables: compiled in natively, fetched by the web build | sha256 |
 | `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time |
@@ -422,13 +423,13 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `works` | the ground built works take in a region: airport strips and landmarks | shared, aviation, landmarks, region |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
 | `spatial` | the shared settlement and plant lattice | shared, region, terrain |
-| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain |
-| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, ranges, region, spatial, terrain, works |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain, work |
+| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landmarks, landuse, maritime, ranges, region, spatial, terrain, work, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
 | `fauna` | which land animal turns up at a place and date | shared, ranges, region, terrain, vegetation |
-| `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landmarks, landuse, region, settlement, spatial, surface, terrain, vegetation, works |
+| `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landmarks, landuse, region, settlement, spatial, surface, terrain, vegetation, work, works |
 <!-- /contexts -->
 
 Outside the core:
