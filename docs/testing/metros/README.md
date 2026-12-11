@@ -1,0 +1,40 @@
+# Metro flight and settlement baseline
+
+The fixture covers the 101 requested metros outside London. It includes separate approaches to Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe. Each approach looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
+
+## Reproduce a flight or audit
+
+From the repository root, with the native game assets installed, run:
+
+```sh
+mkdir -p /tmp/metro-shots
+python3 tools/dev/metro-flights.py /tmp/metro-shots --metros chicago shenzhen --years 1929 1991 2026 > /tmp/metro.batch
+cargo run --locked -p timefly --example region_tour -- --batch /tmp/metro.batch
+cargo run --locked -p timefly_core --example metro_audit > /tmp/metro.jsonl
+gzip -dc docs/testing/metros/baseline-064a55c0.jsonl.gz | diff - /tmp/metro.jsonl
+```
+
+Omit the metro selector for all 106 routes. Compare images at matching coordinates, heading, viewport and year. Water-sensitive comparisons require a matching region generation event with `fallback: false` and `hydrology: true` in the session log.
+
+## What the integration build shows
+
+The [compressed baseline](baseline-064a55c0.jsonl.gz) records the shipped data at `064a55c0`, after the skyline pilot and the merger of PRs #453, #455 and #456. OpenHistoricalMap settlement import #187 remained open. The 5,618 JSON lines include deep-time stops with empty catalogues. Each centre uses the radius in the fixture. Neighbours can appear in more than one search. Check the record location before assigning it to a particular city.
+
+| Playable year | Centres with eligible historical population fabric | Centres with active documented sites |
+| --- | ---: | ---: |
+| 26 | 8 | 25 |
+| 1026 | 12 | 5 |
+| 1526 | 29 | 6 |
+| 1776 | 57 | 6 |
+| 1929 | 99 | 3 |
+
+Historical fabric eligibility uses the game's population threshold, occupational exceptions and suppression of duplicate documented sites. Terrain and collision fitting can reduce what is drawn. City entries label an observation, interpolation, held observation or modeled lead-in. Documented hectares may be estimates, especially the one-hectare Pleiades default. Traced walls, standing landmark stages and catalogued ports have separate fields.
+
+| Playable year | GHSL source epoch | Built core probes | Built open-space probes |
+| --- | --- | ---: | ---: |
+| 1991 | 1990 | 97/106 | 36/106 |
+| Present (2026) | 2020 | 103/106 | 43/106 |
+
+A positive probe lists every overlapping source grid with built surface in the exact cell. The record also distinguishes an empty cell from a point outside every grid. These counts differ from the original nearby-built-cell search. The present-day cores of Dongguan, Bengaluru and Tokyo fall on empty or uncovered cells. Midpoints test the separation of component centres and of metros within 65 km. Squares, playing fields and waterfront parks can share coarse cells with buildings. Use the matched flight to assess the visible result.
+
+At the Brasília 1929 approach (−15.794°, −47.930°), a cold entry waited 3,372 ms for hydrology. A nearby entry and the return both waited 0 ms. All three had terrain tiles and historical hydrology. The earlier 20-second timeout did not recur in this run.
