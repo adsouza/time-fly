@@ -24,6 +24,7 @@ import csv
 import io
 import json
 import logging
+import subprocess
 import sys
 from pathlib import Path
 
@@ -135,7 +136,10 @@ def bake_sites(csv_path: Path, out: Path) -> list[dict]:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="timefly-bake sites", description=__doc__.splitlines()[0])
-    parser.add_argument("--csv", type=Path, required=True, help="the cited site table")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--csv", type=Path, help="the cited site table")
+    source.add_argument("--pleiades", type=Path, help="checkout of the pinned Pleiades release")
+    parser.add_argument("--audit", type=Path, help="Pleiades counts and exclusions by ID")
     parser.add_argument("--out", type=Path, required=True, help="the compiled JSON to write")
     parser.add_argument("--log-level", default="INFO")
     return parser
@@ -147,8 +151,16 @@ def main(argv=None) -> int:
     args = _parser().parse_args(sys.argv[1:] if argv is None else argv)
     log.configure(None, args.log_level)
     try:
-        bake_sites(args.csv, args.out)
-    except SitesError as exc:
+        if args.pleiades:
+            from timefly_bake import pleiades
+
+            if not args.audit:
+                raise SitesError("--pleiades requires --audit")
+            report = pleiades.bake(args.pleiades, args.out, args.audit)
+            _log.info("Pleiades: %s", {k: v for k, v in report.items() if k != "reasons"})
+        else:
+            bake_sites(args.csv, args.out)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         _log.error("sites: %s", exc)
         return 1
     return 0

@@ -5,6 +5,14 @@ Earth through deep time, from 540 million years ago to the present.
 
 DATA
 
+Documented settlements
+  Pleiades gazetteer v4.1, copyright Pleiades creators and contributors, CC BY 3.0.
+  https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1
+  https://pleiades.stoa.org/credits
+  https://creativecommons.org/licenses/by/3.0/
+  Time Fly selects settlement locations, dates and names and reconciles duplicates.
+  Location links and individual credits are traceable from data/culture/sites/pleiades.json.
+
 Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
 A 485-million-year history of Earth's surface temperature.
 https://github.com/EJJudd/PhanDA (CC BY 4.0)

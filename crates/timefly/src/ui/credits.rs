@@ -180,6 +180,8 @@ mod tests {
     #[test]
     fn credits_cite_every_dataset() {
         for needle in [
+            "Pleiades creators and contributors",
+            "https://creativecommons.org/licenses/by/3.0/",
             "Scotese",
             "Wright",
             "10.5281/zenodo.5460860",

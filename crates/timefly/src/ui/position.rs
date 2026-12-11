@@ -210,6 +210,7 @@ fn update_readout(
     place: Res<FlyPlace>,
     time: Res<Time<Real>>,
     globe: Option<Res<crate::data::GlobeData>>,
+    settlements: Option<Res<crate::settlement::SettlementTiles>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
     mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
@@ -230,6 +231,14 @@ fn update_readout(
         |g| YearsBp(place.era_years).myr() > g.timeline.bridge_myr().0,
     );
     write_frame_readout(&mut scratch, &place, past);
+    if place.world == ShotWorld::Region
+        && let Some(name) = settlements
+            .as_ref()
+            .and_then(|s| s.documented_name_near(&place))
+    {
+        scratch.push_str(" · ");
+        scratch.push_str(name);
+    }
     set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
 }

@@ -2,7 +2,7 @@
 
 The tables here place real settlements where the record puts them (M5 plan D7, ruling O15).
 `timefly-bake sites --csv indus.csv --out indus.json` checks a table and compiles it; the core
-compiles `indus.json` and `americas.json` in (`settlement::shipped_sites`). The columns are described in
+loads these curated sites alongside the Pleiades catalogue (`settlement::shipped_sites`). The columns are described in
 `tools/bake/timefly_bake/sites.py`.
 
 ## `indus.csv`: the Harappan sites
@@ -76,3 +76,81 @@ calls: a hamlet of a few longhouses (Kraft 2001). The Haudenosaunee villages sta
 | `wp-oneida-castle` | [Oneida Castle, New York](https://en.wikipedia.org/wiki/Oneida_Castle,_New_York) |
 | `wp-kanadaseaga` | [Kanadaseaga](https://en.wikipedia.org/wiki/Kanadaseaga) |
 | `dAltroy2015` | D'Altroy, T. N. (2015). *The Incas* (2nd ed.). Wiley-Blackwell. |
+
+## Pleiades settlements
+
+The gazetteer table derives from Pleiades v4.1, commit
+`b6a6790f71c45e4a4ef60fce296c506f28f458bf`. Pleiades creators and contributors
+provide the data under CC BY 3.0. Each row links to the location record, which credits
+its individual contributors. The bake selects geometry, translates dated attestations
+and reconciles place identities for use in Time Fly.
+[Pleiades release](https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1) ·
+[Credits](https://pleiades.stoa.org/credits) · [Licence](https://creativecommons.org/licenses/by/3.0/)
+
+From the Time Fly root, the following reproduces both committed files. The bake checks
+every input against the release's Git blob ID.
+
+```sh
+git clone --depth 1 --branch v4.1 --filter=blob:none --sparse \
+  https://github.com/isawnyu/pleiades.datasets.git /tmp/pleiades-v4.1
+git -C /tmp/pleiades-v4.1 sparse-checkout set data/json data/gis
+uv run --project tools/bake --frozen timefly-bake sites --pleiades /tmp/pleiades-v4.1 \
+  --out data/culture/sites/pleiades.json --audit data/culture/sites/pleiades-audit.json
+```
+
+| Release audit | Place records |
+|---|---:|
+| Examined | 41,480 |
+| Outside settlement classification | 27,805 |
+| Candidates | 13,675 |
+| Imported identities | 11,347 |
+| Merged into a curated site or another Pleiades identity | 13 |
+| Skipped candidates | 2,315 |
+
+There are 11,457 placement rows because some sites have different locations in
+different periods. The audit lists the IDs of every merged or skipped candidate by
+reason. Of the skips, 793 have rough or absent geometry, 540 have only a modern proxy,
+425 have unmatched features, 342 lack matched date evidence, and 169 lack a direct
+location. One Sembel point conflicts with the described location near Asmara. The
+remaining 45 have multiple exclusion reasons.
+[Machine-readable audit](pleiades-audit.json)
+
+**What qualifies.** The importer reads settlement, fortified settlement, modern
+settlement, vicus, polis, tell and urban types on places and individual locations.
+The reviewed list also accepts places such as settlement mounds and villages
+identified in the description under another type. Source descriptions can provide
+calendar ranges or named periods where structured location attestations are missing.
+The transcriptions identify the individual location they describe. Prose
+classification and dating require review when the release changes.
+Must Farm uses the Late Bronze Age range in the excavation report cited by Pleiades.
+[Knight et al. (2019)](https://doi.org/10.15184/aqy.2019.38) · [Reviewed places](pleiades-reviewed.json) · [Transcribed attestations](pleiades-description-periods.csv)
+
+**Where a site stands.** The chosen point comes from a precise location of the
+settlement. A closed outline supplies an interior point, and an open line supplies a
+point on that line. For concurrent alternatives the bake prefers the more certain
+association, then the smaller accuracy radius. The row retains the source geometry
+type, association certainty, reported horizontal accuracy in metres and an ambiguity
+flag. A kilometre-scale accuracy radius, an explicitly approximate location or
+disagreement with other coordinates can set the flag. Modern proxies, coarse map
+squares and centroids derived solely from connected places do not establish usable
+settlement coordinates. [Pleiades representative points](https://pleiades.stoa.org/help/representative-points)
+
+**When it appears.** Each location contributes its individual attested periods. A generic
+location can inherit a settlement-only classification. On mixed records its dates need
+corroboration by a geographic name from the same period or reviewed description evidence.
+A historic geographic name can supply a period for a settlement-only record when its
+usable locations agree within 1 km. Modern names of archaeological sites do not extend
+ancient occupation. The first and last years of a period are inclusive. Bounds describe
+the resolution of the evidence, and gaps stay empty. The HUD uses a name attested in
+the displayed year when available, falling back to the catalogue label. Unnamed records
+use the place ID.
+
+**Size and precedence.** A site without a reported extent gets a one-hectare village
+layout for rendering. Its source area stays absent. At Mashkan-Shapir the description
+reports 56 ha, so it receives a town layout. Pleiades sites use the existing regional
+culture and architecture rules for the displayed era. Five Indus matches defer to the
+curated locations, phases, extents and layouts. Eight additional duplicate identities
+share placements through the periods in which their evidence overlaps. Recorded city
+fabric and skyline plans retain their footprints. Procedural villages use the existing
+clearance around documented sites. The shipped OpenHistoricalMap layers describe
+railways and aviation facilities and contain no settlement catalogue to reconcile.

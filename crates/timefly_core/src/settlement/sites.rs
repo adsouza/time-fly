@@ -100,15 +100,22 @@ pub fn climate_at(grid: &RegionGrid, age: YearsBp, x: f64, z: f64, seed: u32) ->
     Climate::of(biome)
 }
 
-/// The ground at region-local `(x, z)` (direction `dir`) and whether the point itself is wet.
-pub fn ground_at(inputs: &SiteInputs, dir: RenderDir, x: f64, z: f64) -> (Ground, bool) {
-    let grid = inputs.grid;
-    let height_m = blended_height_m(grid, x, z);
+// Documented sites only need these local samples and drawn water at the point.
+// Bankfull depth and the surrounding 96 water probes are for procedural placement.
+fn slope_and_ice(grid: &RegionGrid, x: f64, z: f64) -> (f32, u8) {
     let e = SLOPE_BASELINE_M;
     let dx = blended_height_m(grid, x + e, z) - blended_height_m(grid, x - e, z);
     let dz = blended_height_m(grid, x, z + e) - blended_height_m(grid, x, z - e);
     let slope = dx.hypot(dz) / (2.0 * e as f32);
     let ice = (blended_byte(grid, x, z, |f, i| f.surface()[i][2]) * 255.0).round() as u8;
+    (slope, ice)
+}
+
+/// The ground at region-local `(x, z)` (direction `dir`) and whether the point itself is wet.
+pub fn ground_at(inputs: &SiteInputs, dir: RenderDir, x: f64, z: f64) -> (Ground, bool) {
+    let grid = inputs.grid;
+    let height_m = blended_height_m(grid, x, z);
+    let (slope, ice) = slope_and_ice(grid, x, z);
     let (mut fresh_water, mut coast, mut fresh_level) = (false, false, None::<f32>);
     for r in PROBE_RINGS_M {
         for k in 0..PROBE_DIRECTIONS {
@@ -436,18 +443,28 @@ pub fn place_documented(
             return None;
         }
         let d = basis.local_to_dir(px, pz);
-        let (g, wet) = ground_at(inputs, d, px, pz);
-        g.refusal(wet, false).is_none().then_some(d)
+        let (slope, ice) = slope_and_ice(inputs.grid, px, pz);
+        (slope <= MAX_SITE_SLOPE
+            && ice <= MAX_SITE_ICE
+            && drawn_water(inputs.grid, px, pz).is_none())
+        .then_some(d)
     };
     if let Some(d) = ok(x, z) {
-        return Some(d);
+        return Some(if site.pleiades_id.is_some() { dir } else { d });
     }
+    let local = RegionFrame { center: dir }.basis();
     let rings = (DOCUMENTED_SHIFT_M / SHIFT_RING_M) as usize;
     (1..=rings).find_map(|ring| {
         let r = SHIFT_RING_M * ring as f64;
         (0..SHIFT_PROBES).find_map(|k| {
             let a = std::f64::consts::TAU * k as f64 / SHIFT_PROBES as f64;
-            ok(x + r * a.cos(), z + r * a.sin())
+            if site.pleiades_id.is_some() {
+                let probe = local.local_to_dir(r * a.cos(), r * a.sin());
+                let (px, pz) = basis.dir_to_local(probe)?;
+                ok(px, pz).map(|_| probe)
+            } else {
+                ok(x + r * a.cos(), z + r * a.sin())
+            }
         })
     })
 }
@@ -458,25 +475,46 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
     let tier = s.tier();
     // A site whose people's area still builds their own way (the contact table: the Lenape
     // villages' longhouses) takes the area's style, else its culture's.
-    let style = super::contact::native_area(s.centre, inputs.age())
-        .and_then(|a| a.style)
-        .unwrap_or_else(|| style_for_culture(&s.culture));
+    let age = inputs.age();
+    let (style, kit) = if s.pleiades_id.is_some() {
+        let style = style_at(s.centre, age, tier);
+        (
+            style,
+            inputs
+                .kits
+                .for_family(family_at(s.centre, age, tier, style)),
+        )
+    } else {
+        let style = super::contact::native_area(s.centre, age)
+            .and_then(|a| a.style)
+            .unwrap_or_else(|| style_for_culture(&s.culture));
+        (style, inputs.kits.for_culture(Some(&s.culture)))
+    };
     // Longhouses hold many families each: a few to the hectare, not a village's thirty houses
     // (Garoga's nine or more in 1.8 ha).
     let (per_ha, least) = match style {
         Style::Longhouses | Style::Stockade => (DOCUMENTED_LONGHOUSES_PER_HA, 6),
         _ => (DOCUMENTED_BUILDINGS_PER_HA, 20),
     };
-    let buildings = ((s.area_ha * per_ha).round() as u32).max(least);
+    let buildings = ((s.layout_area_ha() * per_ha).round() as u32).max(least);
     Site {
         origin: SiteOrigin::Documented(index),
         tier,
-        kit: inputs.kits.for_culture(Some(&s.culture)),
+        kit,
         centre: RenderDir(centre.0.normalize()),
-        seed: name_seed(&s.name),
+        seed: s.pleiades_id.unwrap_or_else(|| name_seed(&s.name)),
         buildings,
         city: s.city(),
-        farming: true,
+        farming: s.pleiades_id.is_none()
+            || farming(
+                &(inputs.landuse)(s.centre),
+                age,
+                super::first_farming(
+                    crate::culture::Chronology::shipped(),
+                    crate::culture::Regions::shipped(),
+                    s.centre,
+                ),
+            ),
         // The record places it; generated villages alone raise platforms (owner ruling).
         platform_top_m: None,
         // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
@@ -496,10 +534,13 @@ fn documented_near(
 ) -> Vec<(usize, Option<RenderDir>)> {
     let age = inputs.age();
     let [x0, z0] = tile.min_m;
-    inputs
-        .documented
-        .iter()
-        .enumerate()
+    let mid = tile.size_m / 2.;
+    let centre = basis.local_to_dir(x0 + mid, z0 + mid);
+    // The projection preserves radial distance and contracts transverse distances
+    // on the sphere. The latitude query also includes the largest layout radius.
+    let reach = (mid + reach_m + DOCUMENTED_SHIFT_M) * std::f64::consts::SQRT_2;
+    super::documented::nearby_indices(inputs.documented, centre.0.y.clamp(-1., 1.).asin(), reach)
+        .map(|i| (i, &inputs.documented[i]))
         .filter(|(_, s)| s.occupied(age))
         .filter(|(_, s)| {
             basis
@@ -512,7 +553,22 @@ fn documented_near(
                         && z < z0 + tile.size_m + r
                 })
         })
-        .map(|(i, s)| (i, place_documented(inputs, basis, s)))
+        .filter_map(|(i, s)| {
+            let placed = place_documented(inputs, basis, s);
+            if s.pleiades_id.is_some() {
+                let centre = placed.unwrap_or_else(|| geo_to_render(s.centre));
+                if super::skyline::claims(centre, age)
+                    || super::footprint::covers(
+                        &super::footprint::region_footprints(inputs.grid),
+                        centre,
+                        super::footprint::CITY_CLEARANCE_M,
+                    )
+                {
+                    return None;
+                }
+            }
+            Some((i, placed))
+        })
         .collect()
 }
 
@@ -1071,7 +1127,7 @@ pub fn covered_documented(inputs: &SiteInputs) -> Vec<String> {
                 .is_some_and(|(x, z)| x.abs() < half && z.abs() < half)
         })
         .filter(|s| place_documented(inputs, &basis, s).is_none())
-        .map(|s| s.name.clone())
+        .map(|s| s.name_at(age).to_owned())
         .collect()
 }
 

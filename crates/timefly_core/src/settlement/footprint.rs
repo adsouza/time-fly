@@ -650,7 +650,7 @@ pub const DOCUMENTED_SAME_M: f64 = 3_000.0;
 /// estimate, so the city keeps its documented layout and lays no footprint (Mohenjo-daro).
 fn documented_holds(city: &RecordedCity, age: YearsBp) -> bool {
     let here = geo_to_render(city.centre).0.normalize();
-    super::documented::shipped_sites().iter().any(|s| {
+    super::documented::curated_sites().iter().any(|s| {
         s.occupied(age)
             && super::sites::angle_m(here, geo_to_render(s.centre).0.normalize())
                 < s.radius_m() + DOCUMENTED_SAME_M
