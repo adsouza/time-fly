@@ -28820,6 +28820,114 @@
           ]
         }
       ]
+    },
+    {
+      "id": "hoover-dam",
+      "rank": 24,
+      "group": "hoover",
+      "name": "Hoover Dam",
+      "category": "dam",
+      "anchor": [36.01631, -114.737373],
+      "yaw_deg": 311.0,
+      "footprint": {
+        "rect": [304.6, 654.8]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0.0,
+        "height_m": 192.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "style": "masonry",
+            "finish": "concrete",
+            "crest_m": [
+              [-142.3, -105.3],
+              [-136.9, -90.5],
+              [-129.9, -76.3],
+              [-121.5, -62.9],
+              [-111.7, -50.5],
+              [-100.7, -39.2],
+              [-88.5, -29.2],
+              [-75.3, -20.5],
+              [-61.3, -13.2],
+              [-46.6, -7.5],
+              [-31.4, -3.3],
+              [-15.8, -0.8],
+              [0.0, 0.0],
+              [15.8, -0.8],
+              [31.4, -3.3],
+              [46.6, -7.5],
+              [61.3, -13.2],
+              [75.3, -20.5],
+              [88.5, -29.2],
+              [100.7, -39.2],
+              [111.7, -50.5],
+              [121.5, -62.9],
+              [129.9, -76.3],
+              [136.9, -90.5],
+              [142.3, -105.3]
+            ],
+            "height_m": 183.5,
+            "crest_width_m": 14.0,
+            "base_width_m": 130.0,
+            "sluices": [0, 0.0, 0.0, 0.0],
+            "footing_m": 41.0,
+            "towers_m": [
+              [-132.3, 55.5, 7.1, 100.0, 195.5],
+              [-122.3, 0.3, 7.3, 100.0, 195.5],
+              [76.7, 35.1, 7.5, 100.0, 195.5],
+              [67.6, 89.9, 7.4, 100.0, 195.5]
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [66.4, -136.0],
+                  [78.6, -177.3],
+                  [80.2, -199.8],
+                  [86.2, -212.7],
+                  [88.1, -234.1],
+                  [93.1, -239.4],
+                  [94.7, -306.0],
+                  [58.7, -311.6],
+                  [25.2, -152.4],
+                  [32.4, -150.6],
+                  [29.8, -138.8]
+                ],
+                "top_m": 45.0
+              },
+              {
+                "outline_m": [
+                  [-31.7, -147.2],
+                  [-28.6, -321.6],
+                  [-57.3, -322.4],
+                  [-62.7, -293.7],
+                  [-55.9, -261.6],
+                  [-57.1, -230.3],
+                  [-66.6, -228.4],
+                  [-69.8, -220.2],
+                  [-59.2, -205.7],
+                  [-57.3, -149.2]
+                ],
+                "top_m": 45.0
+              }
+            ]
+          },
+          "caption": "dedicated 1935",
+          "top_m": 195.5,
+          "sources": [
+            "https://www.usbr.gov/lc/hooverdam/faqs/damfaqs.html and https://en.wikipedia.org/wiki/Hoover_Dam (a concrete arch-gravity dam, 726 ft (221 m) from foundation rock to crest, its crest at 1,232 ft (375.5 m), 1,244 ft (379 m) long and 45 ft (14 m) thick, 660 ft (200 m) thick at its base; the upstream face's radius 500 ft at the crest; four intake towers 395 ft tall; the powerhouse's two wings along the canyon walls at the toe; concrete poured 1933-1935, the reservoir filling from 1 February 1935, dedicated 30 September 1935, completed 1 March 1936)",
+            "OpenStreetMap contributors (ODbL) via Overture Maps 2026-11-18.0, surveyed 2026-12-11: the crest road over the dam (an arc of radius 149 m fitted within 3.7 m, 146 degrees of it the crest's 379 m), the four intake towers' outlines and the Nevada and Arizona powerhouse wings",
+            "Builder's estimates (to cite): the riverbed under the dam at 192 m, the floor of the gorge cut for it (data/hydrology/gorges.json, 'black-canyon'), so the crest stands 183.5 m over it and the faces reach 41 m below to foundation rock; the base 130 m thick at the riverbed (the published 200 m at foundation rock; kept inside the crest's 149 m radius so the downstream face of the arch does not fold over itself); the towers' feet 100 m over the riverbed (under the lake) and their tops 12 m over the crest; the powerhouse's roofs 45 m over the riverbed; Copernicus GLO-30 smooths the crest into the lake's 339 m surface, so it gives no crest height"
+          ]
+        }
+      ]
     }
   ]
 }

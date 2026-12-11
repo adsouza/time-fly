@@ -1,18 +1,24 @@
 //! Dams (landmark plan D5 "dam walls", Task 20): a rockfill embankment (the Aswan High Dam) or
-//! a granite masonry wall pierced by sluices (the Aswan Low Dam), along a surveyed crest.
+//! a masonry wall pierced by sluices (the Aswan Low Dam's granite, the Hoover Dam's concrete
+//! arch), along a surveyed crest, with its intake towers and its halls at the toe.
 //!
 //! Model space as [`super::models`]: `+x` along the footprint, `+z` across it toward the
 //! reservoir (upstream), `+y` up from the entry's fixed ground height, the riverbed at the dam.
 //! The crest is a line of `[x, z]` points at `height_m`. The body falls from the crest's edges
 //! to the riverbed on both sides; where the valley's walls rise above it the drawn ground hides
 //! it, so a dam needs no outline of the hills it closes.
+//!
+//! A masonry dam's `finish` is `granite` (red ashlar, the default) or `concrete`. Optional
+//! `towers_m` (`[x, z, radius, foot, top]`, m) stand round shafts with a cornice and a flat cap
+//! (the Hoover Dam's intake towers), and `halls` (`{ "outline_m": [[x, z], ...], "top_m" }`)
+//! raise flat-roofed buildings from the riverbed (its powerhouse's wings).
 
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 
 use super::bridges::{list, pair};
 use super::models::{Lod, Model, num, text};
-use super::parts::face;
+use super::parts::{face, lathe, prism};
 use crate::geometry::Builder;
 
 /// The crest road and its kerbs.
@@ -25,6 +31,11 @@ const ROCKFILL: [u8; 3] = [168, 142, 108];
 const BERM: [u8; 3] = [186, 164, 128];
 /// Red Aswan granite ashlar, and the dark steel of the sluice gates.
 const ASHLAR: [u8; 3] = [156, 106, 90];
+/// Pale aggregate concrete (the Hoover Dam), and its halls' walls.
+const CONCRETE: [u8; 3] = [204, 194, 176];
+const HALL: [u8; 3] = [214, 206, 190];
+/// An intake tower's cornice: how far it stands out (share of the radius) and how tall (m).
+const CORNICE: [f32; 2] = [1.18, 3.0];
 const GATE: [u8; 3] = [54, 52, 50];
 
 /// The parapets' height and thickness (m).
@@ -52,6 +63,12 @@ struct Dam {
     style: Style,
     /// How far (m) the faces reach plumb below the riverbed.
     footing: f32,
+    /// A masonry dam's stone.
+    stone: [u8; 3],
+    /// Round towers `[x, z, radius, foot, top]` (m).
+    towers: Vec<[f32; 5]>,
+    /// Flat-roofed halls: an outline and a roof height (m), from the riverbed.
+    halls: Vec<(Vec<Vec2>, f32)>,
 }
 
 impl Dam {
@@ -79,6 +96,50 @@ impl Dam {
             },
             _ => return None,
         };
+        let stone = match params.get("finish").map(|v| v.as_str()) {
+            None => ASHLAR,
+            Some(Some("granite")) => ASHLAR,
+            Some(Some("concrete")) => CONCRETE,
+            _ => return None,
+        };
+        let towers: Vec<[f32; 5]> = match params.get("towers_m") {
+            None => Vec::new(),
+            Some(v) => v
+                .as_array()?
+                .iter()
+                .map(|t| {
+                    let t: Vec<f32> = t
+                        .as_array()?
+                        .iter()
+                        .map(|x| x.as_f64().map(|x| x as f32))
+                        .collect::<Option<_>>()?;
+                    let t: [f32; 5] = t.try_into().ok()?;
+                    (t.iter().all(|v| v.is_finite()) && t[2] > 0.0 && t[4] > t[3]).then_some(t)
+                })
+                .collect::<Option<_>>()?,
+        };
+        let halls: Vec<(Vec<Vec2>, f32)> = match params.get("halls") {
+            None => Vec::new(),
+            Some(v) => v
+                .as_array()?
+                .iter()
+                .map(|h| {
+                    let h = h.as_object()?;
+                    let outline: Vec<Vec2> = h
+                        .get("outline_m")?
+                        .as_array()?
+                        .iter()
+                        .map(|p| match p.as_array()?.as_slice() {
+                            [x, z] => Some(Vec2::new(x.as_f64()? as f32, z.as_f64()? as f32)),
+                            _ => None,
+                        })
+                        .collect::<Option<_>>()?;
+                    let top = num(h, "top_m")?;
+                    (outline.len() >= 3 && outline.iter().all(|p| p.is_finite()) && top > 0.0)
+                        .then_some((outline, top))
+                })
+                .collect::<Option<_>>()?,
+        };
         let ok = crest.len() >= 2
             && crest.iter().all(|p| p.is_finite())
             && crest.windows(2).all(|w| (w[1] - w[0]).length() > 1.0)
@@ -100,6 +161,9 @@ impl Dam {
             width,
             style,
             footing,
+            stone,
+            towers,
+            halls,
         })
     }
 
@@ -205,7 +269,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             }
         }
         Style::Masonry { sluices, .. } => {
-            let stone = m.part(ASHLAR);
+            let stone = m.part(d.stone);
             // The plumb upstream face and the battered downstream one.
             strip(stone, &frames, (half, h), (half, 0.0), 1.0);
             strip(stone, &frames, (-half, h), (-down0, 0.0), -1.0);
@@ -219,7 +283,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     if d.footing > 0.0 {
         let (upstream, downstream) = match d.style {
             Style::Embankment { .. } => (RIP_RAP, ROCKFILL),
-            Style::Masonry { .. } => (ASHLAR, ASHLAR),
+            Style::Masonry { .. } => (d.stone, d.stone),
         };
         strip(
             m.part(upstream),
@@ -243,7 +307,7 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     ];
     let stone = m.part(match d.style {
         Style::Embankment { .. } => ROCKFILL,
-        Style::Masonry { .. } => ASHLAR,
+        Style::Masonry { .. } => d.stone,
     });
     for ((p, across), sign) in ends {
         let along = Vec2::new(across.y, -across.x).normalize() * sign;
@@ -268,8 +332,46 @@ pub fn dam(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             strip(kerb, &frames, (s + pt, h), (s + pt, h + ph), 1.0);
         }
     }
+    towers(&mut m, &d, lod);
+    for (outline, top) in &d.halls {
+        prism(m.part(HALL), outline, 0.0, *top, false);
+        let (lo, hi) = outline.iter().fold(
+            (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN)),
+            |(lo, hi), p| (lo.min(*p), hi.max(*p)),
+        );
+        let c = (lo + hi) / 2.0;
+        m.collide(
+            Vec3::new(c.x, top / 2.0, c.y),
+            Vec3::new(hi.x - lo.x, *top, hi.y - lo.y),
+        );
+    }
     colliders(&mut m, &d);
     Some(m)
+}
+
+/// The round towers: a shaft, a cornice standing out [`CORNICE`] at its top, and a flat cap, in
+/// the dam's stone; fewer sides further off.
+fn towers(m: &mut Model, d: &Dam, lod: Lod) {
+    let sides = match lod {
+        Lod::Full => 20,
+        Lod::Mid => 12,
+        Lod::Far => 6,
+    };
+    let [out, tall] = CORNICE;
+    for &[x, z, r, foot, top] in &d.towers {
+        let profile = [
+            (r, foot),
+            (r, top - tall),
+            (r * out, top - tall),
+            (r * out, top),
+            (0.0, top),
+        ];
+        lathe(m.part(d.stone), Vec2::new(x, z), &profile, sides, 0.0);
+        m.collide(
+            Vec3::new(x, (foot + top) / 2.0, z),
+            Vec3::new(2.0 * r, top - foot, 2.0 * r),
+        );
+    }
 }
 
 /// The sluice gates: dark panels on the downstream face, `count` spread evenly along the crest
