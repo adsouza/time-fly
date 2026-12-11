@@ -22,4 +22,4 @@ for metro in metros:
         lat, lon = centre["eye"]
         for year in args.years:
             prefix = f"{metro['id']}-{i}-{year}"
-            print(f"{args.out.resolve()} 960x600 {lat},{lon},{2026-year} {prefix} high 800 --heading={centre['heading']}")
+            print(f"{args.out.resolve()} 960x600 {lat},{lon},{2026-year} {prefix} high 800 --require-water --heading={centre['heading']}")
