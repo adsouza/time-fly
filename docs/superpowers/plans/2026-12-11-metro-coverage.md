@@ -32,12 +32,12 @@ For each case, compare a stop before the change, a stop during the occupation an
 
 ## 3. Review historical representation across the full list
 
-- [ ] Run three searches across every metro. Flag cities extrapolated across a known foundation or abandonment, ports and excavated sites whose surrounding settlement is missing, and records whose names or coordinates collapse distinct towns. Prioritise flags that change an actual playable stop. A low count of cities in antiquity is an observation to explain, never a quota.
-- [ ] Start the port comparison with Guangzhou, Lagos, Fukuoka and Chittagong. Review the sparse series for Riyadh and Dongguan and the absence of a recorded-city series at Shenzhen and Abuja. For each, establish the date and location of earlier towns or villages and the modern expansion independently. Preserve a sparsely settled 1929 scene wherever the sources support it.
-- [ ] Use Cairo/Memphis, Tehran/Rayy, Delhi’s successive centres, Mexico City/Tenochtitlan/Tenayuca and Keihanshin as checks on relocation and coexistence. In the Americas and Australia include precolonial and Indigenous occupation in the search even where a modern city was founded recently. A correctly placed small site counts as historical coverage in its own right.
+- [x] Run three searches across every metro. Flag cities extrapolated across a known foundation or abandonment, ports and excavated sites whose surrounding settlement is missing, and records whose names or coordinates collapse distinct towns. Prioritise flags that change an actual playable stop. A low count of cities in antiquity is an observation to explain, never a quota.
+- [x] Start the port comparison with Guangzhou, Lagos, Fukuoka and Chittagong. Review the sparse series for Riyadh and Dongguan and the absence of a recorded-city series at Shenzhen and Abuja. For each, establish the date and location of earlier towns or villages and the modern expansion independently. Preserve a sparsely settled 1929 scene wherever the sources support it.
+- [x] Use Cairo/Memphis, Tehran/Rayy, Delhi’s successive centres, Mexico City/Tenochtitlan/Tenayuca and Keihanshin as checks on relocation and coexistence. In the Americas and Australia include precolonial and Indigenous occupation in the search even where a modern city was founded recently. A correctly placed small site counts as historical coverage in its own right.
 - [ ] Record each reviewed interval as supported, corrected or evidence-limited, with a citation, location uncertainty and a reason. Where attested extent exists, use it. Where only presence is known, show a suitably scaled site and identify the estimate. Review time-sensitive water, shorelines, port traffic and captions together with the settlement.
 
-The [historical review](../../testing/metros/history.md) records the dated comparison and location uncertainties for all 106 centres. Entries marked for correction refer to the post-pilot baseline.
+The [historical review](../../testing/metros/history.md) records the dated comparison and location uncertainties for all 108 centres. The [follow-up audit](../../testing/metros/historical-changes.md) identifies changed rows and unresolved historical ports. Entries marked for correction refer to the post-pilot baseline.
 
 ## 4. Make modern approaches recognizable
 
