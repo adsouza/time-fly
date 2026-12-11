@@ -45393,6 +45393,103 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jericho-tower",
+      "rank": 141,
+      "group": "jericho",
+      "name": "Tower of Jericho",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.87081,
+        35.44389
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          9,
+          9
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -8300,
+          "state": "built",
+          "model": "historic_precinct",
+          "params": {
+            "site": "jericho-tower",
+            "year": -8300
+          },
+          "caption": "stone tower beside the Neolithic village",
+          "sources": [
+            "https://www.antiquity.ac.uk/projgall/barkai327 (tower at the western edge of the settlement)",
+            "https://whc.unesco.org/document/195230 (Trench I and tower)",
+            "https://tsukuba.repo.nii.ac.jp/record/51056/files/DA08898_%E8%A1%A8%E7%B4%99%E3%80%81%E6%9C%AC%E6%96%87.pdf (8.2 m high, tapering from 9 m to 7 m)",
+            "https://www.wikidata.org/wiki/Q60305 (coordinates)"
+          ]
+        },
+        {
+          "from": -7500,
+          "state": "gone",
+          "model": "historic_precinct",
+          "params": {
+            "site": "jericho-tower",
+            "year": -7500
+          },
+          "caption": "buried beneath later occupation",
+          "sources": [
+            "https://www.antiquity.ac.uk/projgall/barkai327 (later settlement deposits; burial year approximate)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jericho-tower-excavation",
+      "rank": 141,
+      "group": "jericho",
+      "name": "Tower of Jericho",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        31.87081,
+        35.44389
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          13,
+          12
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "cut_m": 8,
+        "shoulder_m": 1,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "ruined",
+          "model": "historic_precinct",
+          "params": {
+            "site": "jericho-tower",
+            "year": 1958
+          },
+          "caption": "Neolithic tower exposed in Kenyon’s excavation",
+          "sources": [
+            "https://whc.unesco.org/document/195230 (Trench I; modern trench dimensions schematic)",
+            "https://www.antiquity.ac.uk/projgall/barkai327 (Kenyon excavation)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1268,6 +1268,28 @@ fn first_farming_reads_the_oldest_farming_entry_over_the_place() {
     assert_eq!(at(-40.0, -20.0), None);
 }
 
+#[test]
+fn jericho_has_one_documented_location_in_each_occupied_phase() {
+    let at = |year| {
+        let mut sites = shipped_sites()
+            .iter()
+            .filter(|s| s.name == "Jericho" && s.occupied(YearsBp::of_year(year)));
+        let centre = sites.next().map(|s| geo_to_latlon(s.centre));
+        assert!(
+            sites.next().is_none(),
+            "overlapping Jericho sites in {year}"
+        );
+        centre
+    };
+    assert!(at(-17999).is_none());
+    assert!(at(-8999).is_some());
+    assert!(at(-3999).is_none());
+    for (year, lon) in [(-7999, 35.4441), (26, 35.43528), (1200, 35.46)] {
+        let (_, actual) = at(year).unwrap();
+        assert!((actual - lon).abs() < 0.0001, "{year}: {actual}");
+    }
+}
+
 /// The shipped table parses, and its cities are the ones D7 names.
 #[test]
 fn the_shipped_site_table_parses() {

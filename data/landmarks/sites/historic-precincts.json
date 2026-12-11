@@ -1,4 +1,7 @@
 {
+  "jericho-tower": [
+    {"form":"turned","colour":[169,146,118],"profile":[[4.5,0],[3.5,8.2],[0,8.2]],"sides":20}
+  ],
   "baghdad": [
     {"form":"block","colour":[185,149,109],"at":[696.51,824.84],"size":[60.58,9],"levels":[0,12],"yaw":139.82,"until":941},
     {"form":"block","colour":[185,149,109],"at":[649.17,862.59],"size":[60.58,9],"levels":[0,12],"yaw":143.04,"until":941},

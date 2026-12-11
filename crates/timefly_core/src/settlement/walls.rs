@@ -184,9 +184,11 @@ pub fn walls(grid: &RegionGrid) -> Vec<CityWall> {
 /// The recorded city `fp` was laid for.
 fn city_of(fp: &CityFootprint, year: f64) -> Option<&'static RecordedCity> {
     let here = fp.frame.center;
-    shipped_cities()
-        .iter()
-        .find(|c| c.name_in(year) == fp.name && geo_to_render(c.centre).0.distance(here) < 1e-6)
+    shipped_cities().iter().find(|c| {
+        c.years.contains(&year)
+            && c.name_in(year) == fp.name
+            && geo_to_render(c.centre).0.distance(here) < 1e-6
+    })
 }
 
 /// `city`'s wall under `rule`, its footprint now `fp` (module docs).

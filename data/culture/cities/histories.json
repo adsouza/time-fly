@@ -33,6 +33,47 @@
         {"years":[330,null], "other":["Constantinople"], "former_name":{"name":"Constantinople","until":1930}, "source":["chandler1987","modelski2003","kaldellis2022","collegium2015"]}
       ]
     },
+    {
+      "city": "Aleppo", "country": "Syria",
+      "why": "Urban occupation around the citadel is documented across the Bronze Age, Iron Age, Hellenistic, Roman and Byzantine periods. Interpolate within these occupied phases. Use Halab for the early city and Beroia for the Seleucid and Roman city until the Arab conquest. 300 BCE is a rounded Seleucid transition. The two 20,000 boundary values model a common footprint on both sides of the name change. https://whc.unesco.org/en/list/21/ https://pleiades.stoa.org/places/658409",
+      "sack": "The Mongol sack of 1260 left a partly deserted city and the Mamluks occupied it the following year. Replace the zero assigned to 1300 with a contraction at the sack. Carry the last pre-sack estimate to 1259 and use 10,000 as a schematic reduced footprint, with recovery interpolated to the 1350 observation. https://whc.unesco.org/document/222832/",
+      "drop_years":[1300], "add_pop":[[-300,20000],[-299,20000],[1259,55000],[1260,10000]],
+      "phases": [
+        {"years":[-1999,-299], "source":["modelski2003","unesco-aleppo"], "grow_from_start":true, "name":"Halab", "other":["Aleppo"], "historical_at":[36.19942,37.16284], "occupation":{"from":-1999,"until":-299,"interpolate_gaps":true}},
+        {"years":[-299,null], "source":["chandler1987","unesco-aleppo"], "historical_at":[36.19942,37.16284], "former_name":{"name":"Beroia","until":637}, "occupation":{"from":-299,"interpolate_gaps":true}}
+      ]
+    },
+    {
+      "city":"Damascus", "country":"Syria",
+      "why":"Place the districts within the Old City at the Pleiades point. Model the growth of the Aramaean capital from about 1000 BCE to the first recorded population in 430 BCE, then join the historical observations through Hellenistic, Roman and Islamic occupation. Earlier Bronze Age attestations remain in the gazetteer. https://whc.unesco.org/en/list/20/ https://pleiades.stoa.org/places/678106",
+      "phases":[{"years":[-999,null],"grow_from_start":true,"historical_at":[33.511612,36.309102],"occupation":{"from":-999,"interpolate_gaps":true}}]
+    },
+    {
+      "city":"Jerusalem", "country":"Israel",
+      "why":"Use the City of David ridge for the earlier city and the Old City for the later city. Follow Geva’s archaeological reconstruction for the late Iron Age (8,000 near 700 BCE and 6,000 on the eve of the Babylonian destruction), early Hellenistic (2,500), late Hasmonean (8,000), and late Herodian (20,000) city. Model 500 survivors in 586 BCE and recovery to 1,250 in the Persian period. The latter is within the range discussed by Lipschits. Bounds and counts around each destruction are annual rendering approximations. https://doi.org/10.1179/0334435514Z.00000000041 https://humanities.tau.ac.il/sites/personal.tau.ac.il/files/media_server/1304/untitled%20folder/ppo.pdf",
+      "roman":"After the Roman destruction model a garrison-scale population of 3,000. Use 5,000 in 300 as an approximate colony-scale rendering estimate before the fourth-century expansion. Use the Hadrianic refoundation around 130 and the Constantinian period around 325 as bounds for the Aelia Capitolina label. The Old City continued to be occupied at the smaller medieval and Ottoman observations. https://pleiades.stoa.org/places/687928 https://whc.unesco.org/en/list/148/",
+      "drop_years":[-799,-649,-429,-299,-199,-99,1],
+      "add_pop":[[-799,5000],[-699,8000],[-586,6000],[-585,500],[-429,1250],[-199,2500],[-149,3000],[-49,8000],[69,20000],[70,3000],[129,3000],[130,3000],[300,5000]],
+      "phases":[
+        {"years":[-899,-149],"source":["geva2014","lipschits"],"historical_at":[31.7732,35.2352],"occupation":{"from":-899,"until":-149,"interpolate_gaps":true}},
+        {"years":[-149,130],"source":["geva2014"],"historical_at":[31.77668,35.23416],"occupation":{"from":-149,"until":130}},
+        {"years":[130,null],"source":["geva2014","chandler1987","modelski2003"],"historical_at":[31.77668,35.23416],"former_name":{"name":"Aelia Capitolina","until":325},"occupation":{"from":130,"interpolate_gaps":true}}
+      ]
+    },
+    {
+      "city":"Tombouctou", "country":"Mali",
+      "why":"The Tuareg settlement dates to about 1100. The great mosque and Ibn Battuta’s visit in 1353 precede the population series reaching 20,000. Model a small settlement of 500 at foundation and retain the documented town through its later decline. The foundation population is a layout assumption. https://tombouctoumanuscripts.uct.ac.za/articles/2013-02-13-key-dates-history-timbuktu https://whc.unesco.org/en/list/119/",
+      "add_pop":[[1100,500]], "phases":[{"years":[1100,null],"name":"Timbuktu","other":["Tombouctou"],"source":["chandler1987","tombouctou-manuscripts"],"occupation":{"from":1100}}]
+    },
+    {
+      "city":"Samarkand", "country":"Uzbekistan",
+      "why":"Anchor the pre-Mongol city at the UNESCO Afrosiab archaeological area. The excavated Sogdian city and early Islamic city occupied that site through the conquest in 1220. Assign the source’s first reduced post-conquest figure (1221) and subsequent recovery to the city to its south, centered by the Registan. Preserve the original point for the modern satellite grids. Marakanda is the classical name for the city at Afrasiab. The modeled footprint uses the two surrounding source observations of 100,000 to carry its size across the 330 BCE start of that name in the gazetteer. https://whc.unesco.org/en/list/603/ https://whc.unesco.org/en/list/603/maps/ https://pleiades.stoa.org/places/59915",
+      "add_pop":[[-329,100000]], "phases":[
+        {"years":[-711,-329],"name":"Afrasiab","other":["Samarkand"],"lat":39.66667,"lon":66.98333,"occupation":{"from":-711,"until":-329,"interpolate_gaps":true}},
+        {"years":[-329,1221],"name":"Samarkand","other":["Afrasiab","Marakanda"],"former_name":{"name":"Marakanda","until":301},"lat":39.66667,"lon":66.98333,"occupation":{"from":-329,"until":1221,"interpolate_gaps":true}},
+        {"years":[1221,null],"historical_at":[39.6547,66.9758],"occupation":{"from":1221}}
+      ]
+    },
     {"city": "Caracol", "country": "Mexico", "why": "The coordinate identifies the observatory at Chichén Itzá. The Maya city is in Belize. The BCE six-figure entries duplicate Classic-period estimates. Chase et al. (2023), Ancient Mesoamerican Cities, table 1. https://caracol.org/wp-content/uploads/2023/11/Chase-et-al-2023-combined.pdf", "drop_years": [-899,-799,-699,-599,-499], "phases": [{"years":[null,950], "country":"Belize", "other":[], "lat":16.7639, "lon":-89.1175}]},
     {"city": "Teotihuacan", "country": "Mexico", "why": "Omit the BCE six-figure observations and the 700 CE return to peak population. Keep Chandler's lower 622 CE estimate as the final observation, with the end of metropolitan occupation around 650 as the limit of that series. https://www.cambridge.org/core/journals/latin-american-antiquity/article/chronology-of-the-postteotihuacan-occupations-in-the-teotihuacan-valley/58FE49864EF999428FE68175D4F57A99", "drop_years":[-899,-799,-699,-599,700], "phases":[{"years":[null,650]}]},
     {"city": "Tikal", "country": "Guatemala", "why": "The three BCE six-figure estimates duplicate the Classic-period estimates (Chase et al. 2023, table 1).", "drop_years":[-899,-799,-599], "phases":[{"years":[null,null]}]},
