@@ -136,12 +136,7 @@ fn unit(seed: u32, k: u32) -> f32 {
 
 /// The mound: the grid's cells, every `every`th sample, each in its finish's colour for a slope
 /// or a terrace. Cells wholly under the water are left out.
-fn mound(m: &mut Model, g: &Grid, st: &Stage, every: usize) {
-    let (slope, level) = match st.finish {
-        Finish::Stone => (STONE, EARTH),
-        Finish::Grass => (GRASS, SCRUB),
-        Finish::Forest => (FOREST_FLOOR, FOREST_FLOOR),
-    };
+fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], every: usize) {
     let mut slopes = Builder::default();
     let mut levels = Builder::default();
     let mut j = 0;
@@ -249,16 +244,15 @@ fn crown(b: &mut Builder, c: Vec3, r: f32) {
 }
 
 /// Colliders over the mound: a box per block of cells, as high as its highest corner.
-fn colliders(m: &mut Model, g: &Grid) {
-    const BLOCK: usize = 10;
-    for j in (0..g.rows - 1).step_by(BLOCK) {
-        for i in (0..g.cols - 1).step_by(BLOCK) {
-            let (i1, j1) = ((i + BLOCK).min(g.cols - 1), (j + BLOCK).min(g.rows - 1));
+fn colliders(m: &mut Model, g: &Grid, block: usize, min_height: f32) {
+    for j in (0..g.rows - 1).step_by(block) {
+        for i in (0..g.cols - 1).step_by(block) {
+            let (i1, j1) = ((i + block).min(g.cols - 1), (j + block).min(g.rows - 1));
             let top = (j..=j1)
                 .flat_map(|jj| (i..=i1).map(move |ii| (ii, jj)))
                 .map(|(ii, jj)| g.at(ii, jj))
                 .fold(f32::MIN, f32::max);
-            if top < 3.0 {
+            if top < min_height {
                 continue;
             }
             let (a, b) = (g.point(i, j), g.point(i1, j1));
@@ -281,7 +275,12 @@ pub fn kofun(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         Lod::Mid => 2,
         Lod::Far => 4,
     };
-    mound(&mut m, g, &st, every);
+    let (slope, level) = match st.finish {
+        Finish::Stone => (STONE, EARTH),
+        Finish::Grass => (GRASS, SCRUB),
+        Finish::Forest => (FOREST_FLOOR, FOREST_FLOOR),
+    };
+    mound(&mut m, g, slope, level, every);
     if st.finish == Finish::Forest {
         forest(&mut m, g, &st, lod);
     }
@@ -293,7 +292,79 @@ pub fn kofun(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             prism(water, &outline(ring), WATER_TOP_M - 0.3, WATER_TOP_M, false);
         }
     }
-    colliders(&mut m, g);
+    colliders(&mut m, g, 10, 3.0);
+    Some(m)
+}
+
+/// Cahokia's four terraces, sampled from USGS 3DEP. The smaller first platform
+/// is schematic. The summit building disappears when the town is abandoned.
+pub fn monks_mound(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    use super::parts::{slab, solid};
+    let phase = super::models::text(params, "phase")?;
+    let mut grid: Grid = serde_json::from_str(include_str!(
+        "../../../../data/landmarks/sites/monks-mound.json"
+    ))
+    .ok()?;
+    // At the foot the elevation survey captures decimetres of floodplain relief.
+    // Let the terrain draw that ground where the mesh would overlap the pad.
+    for height in &mut grid.heights_dm {
+        if (*height as f32) < GROUND_TOP_M * 10. {
+            *height = 0;
+        }
+    }
+    let (slope, level) = match phase {
+        "early" => {
+            grid.step_m *= 0.56;
+            grid.origin_m = grid.origin_m.map(|v| v * 0.56);
+            for height in &mut grid.heights_dm {
+                *height = (*height).min(125);
+            }
+            ([152, 122, 82], [166, 136, 92])
+        }
+        "occupied" => ([135, 128, 78], [168, 140, 95]),
+        "grass" => (GRASS, SCRUB),
+        _ => return None,
+    };
+    let mut m = Model::default();
+    let stride = match lod {
+        Lod::Full => 1,
+        Lod::Mid => 2,
+        Lod::Far => 4,
+    };
+    mound(&mut m, &grid, slope, level, stride);
+    colliders(&mut m, &grid, 1, 0.6);
+    if phase == "occupied" {
+        let y = 30.;
+        solid(
+            &mut m,
+            [143, 101, 65],
+            Vec3::new(17., y + 1., 0.),
+            Vec3::new(31., 6., 15.),
+        );
+        slab(
+            m.part([118, 93, 62]),
+            1.,
+            33.,
+            &[
+                Vec2::new(-8., y + 4.),
+                Vec2::new(8., y + 4.),
+                Vec2::new(0., y + 9.),
+            ],
+        );
+        m.collide(Vec3::new(17., y + 6., 0.), Vec3::new(32., 4., 10.));
+        if lod == Lod::Full {
+            let b = m.part([98, 74, 51]);
+            for x in (2..33).step_by(2) {
+                for z in [-7.5, 7.5] {
+                    b.cuboid(
+                        Vec3::new(x as f32, y + 1., z),
+                        Vec3::new(0.22, 6., 0.28),
+                        Quat::IDENTITY,
+                    );
+                }
+            }
+        }
+    }
     Some(m)
 }
 

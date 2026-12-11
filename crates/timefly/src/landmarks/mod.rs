@@ -31,7 +31,9 @@ pub mod causeways;
 pub mod colosseum;
 pub mod dams;
 pub mod domes;
+pub mod doric;
 mod earthworks;
+pub mod enclosures;
 pub mod gaudi;
 pub mod gorges;
 pub mod imperial;
@@ -44,6 +46,7 @@ pub mod mesoamerica;
 pub mod moai;
 pub mod models;
 pub mod mughal;
+pub mod nubian;
 pub mod pagan;
 pub mod park;
 pub mod parts;
@@ -54,6 +57,7 @@ pub mod stadium;
 pub mod statues;
 pub mod stones;
 pub mod temples;
+pub mod tibetan;
 pub mod towers;
 pub mod wall_scene;
 pub mod walls;
@@ -489,3 +493,6 @@ mod tests {
         assert_eq!(casing(-3000), None);
     }
 }
+
+#[cfg(test)]
+mod task28_tests;

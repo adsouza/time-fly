@@ -460,6 +460,45 @@ fn abu_simbel_stands_at_one_site_at_a_time() {
 }
 
 #[test]
+fn task_28_stages_at_shipped_stops() {
+    let stages = |id: &str, years: &[u32]| {
+        let entry = entry(id);
+        years
+            .iter()
+            .map(|&bp| stage_at(entry, YearsBp(f64::from(bp))).map(|s| s.from))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        stages("meroe-north", &[5000, 2000, 97, 0]),
+        [None, Some(-200), Some(1834), Some(1976)]
+    );
+    assert_eq!(
+        stages("potala", &[500, 250, 0]),
+        [None, Some(1694), Some(1694)]
+    );
+    assert_eq!(
+        stages("gobekli-tepe", &[12000, 11000, 5000, 35, 0]),
+        [None, Some(-9500), Some(-8000), Some(-8000), Some(2018)]
+    );
+    assert_eq!(
+        stages("parthenon", &[5000, 2000, 1000, 500, 250, 97, 0]),
+        [
+            None,
+            Some(-432),
+            Some(500),
+            Some(1468),
+            Some(1708),
+            Some(1843),
+            Some(2010)
+        ]
+    );
+    assert_eq!(
+        stages("monks-mound", &[2000, 1000, 500, 0]),
+        [None, Some(900), Some(1350), Some(1350)]
+    );
+}
+
+#[test]
 fn american_landmarks_follow_the_flight_dates() {
     for (id, earlier, later, stage) in [
         ("cliff-palace", 1026, 1526, 1280),
