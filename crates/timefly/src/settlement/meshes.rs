@@ -94,7 +94,7 @@ pub const FORMS: [FormId; 7] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 20] = [
+const BASE_MESHES: [&str; 23] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -115,6 +115,9 @@ const BASE_MESHES: [&str; 20] = [
     "porch_house",
     "bark_longhouse",
     "earth_lodge",
+    "plank_house",
+    "pueblo_block",
+    "pueblo_court",
 ];
 
 pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
@@ -1361,6 +1364,81 @@ pub fn sphere() -> Mesh {
     b.mesh()
 }
 
+/// Low cedar-plank roof and a house post with relief bands alongside the door.
+fn plank_house() -> Mesh {
+    let mut b = Builder::default();
+    gabled_into(
+        &mut b,
+        0.0,
+        0.82,
+        TILE_THICK,
+        Openings::Door,
+        Openings::None,
+        0.0,
+    );
+    for (lo, hi, width) in [(0.0, 0.79, 0.039), (0.34, 0.42, 0.05), (0.65, 0.75, 0.048)] {
+        b.cuboid(
+            Vec3::new(0.24 - width, lo, 0.454 - width * 0.7),
+            Vec3::new(0.24 + width, hi, 0.454 + width * 0.7),
+            Part::Wall,
+            Part::Wall,
+            false,
+        );
+    }
+    b.mesh()
+}
+
+/// Terraced masonry rooms with a roof-access ladder on the lower terrace.
+fn pueblo_block() -> Mesh {
+    let mut b = Builder::default();
+    let mut room = |lo, hi| b.cuboid(lo, hi, Part::Wall, Part::Roof, false);
+    room(Vec3::new(-0.5, 0.0, -0.5), Vec3::new(0.5, 0.48, 0.5));
+    room(Vec3::new(-0.5, 0.48, -0.5), Vec3::new(0.30, 0.92, 0.03));
+    for x in [-0.12, 0.02] {
+        room(Vec3::new(x, 0.48, 0.055), Vec3::new(x + 0.018, 1.0, 0.073));
+    }
+    for y in [0.55, 0.65, 0.75, 0.85] {
+        room(
+            Vec3::new(-0.12, y, 0.056),
+            Vec3::new(0.038, y + 0.016, 0.072),
+        );
+    }
+    b.mesh()
+}
+
+/// A plaza kiva with a central roof opening in front of a row of rooms.
+fn pueblo_court() -> Mesh {
+    let mut b = Builder::default();
+    b.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, -0.12),
+        Part::Wall,
+        Part::Roof,
+        false,
+    );
+    let ring = |y, scale| octagon(y, scale).map(|p| p + Vec3::Z * 0.19);
+    let foot = ring(0.0, 0.55);
+    let roof = ring(0.18, 0.55);
+    let opening = ring(0.18, 0.13);
+    let floor = ring(0.03, 0.13);
+    // Follow the exterior up, across the roof and down the open hatch.
+    for (low, high, part) in [
+        (&foot, &roof, Part::Wall),
+        (&roof, &opening, Part::Roof),
+        (&opening, &floor, Part::Wall),
+    ] {
+        for i in 0..ROUND_SIDES {
+            let j = (i + 1) % ROUND_SIDES;
+            b.polygon(&[low[i], low[j], high[j], high[i]], part, false);
+        }
+    }
+    let mut bottom = foot;
+    bottom.reverse();
+    b.polygon(&bottom, Part::Wall, false);
+    b.polygon(&floor, Part::Roof, false);
+    b.mesh()
+}
+
 /// Every mesh, in [`MESHES`] order (the roles' own first, in [`FORMS`] order).
 pub fn form_meshes() -> Vec<Mesh> {
     let mut shapes = vec![
@@ -1384,6 +1462,9 @@ pub fn form_meshes() -> Vec<Mesh> {
         porch_house(),
         bark_longhouse(),
         earth_lodge(),
+        plank_house(),
+        pueblo_block(),
+        pueblo_court(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
     shapes

@@ -1,10 +1,234 @@
 {
  "version": 1,
  "notes": [
-  "Where and until when the Americas and Australia kept their own settlements after 1500 CE: from 1500 until native_until (calendar year, CE), a site whose first matching area (boxes [south, west, north, east] in degrees, first area in the list wins) is native builds with the area's family (in place of a colonial row's: european-timber or mediterranean-stone) and lays out in its style (or its culture's), not its region's colonial style.",
+  "Each box is [south, west, north, east] in degrees. The first matching area whose native_from year has arrived controls the site. Its tradition applies up to native_until (exclusive). The default native_from is 1500 CE.",
   "Dates are the founding of the first lasting colonial town in the area, or the settlers' arrival in its interior; the game's stops are 1526, 1776, 1929, 1991 and the present."
  ],
  "areas": [
+  {
+   "id": "santiago-panchoy",
+   "name": "Santiago in the Panchoy valley",
+   "boxes": [
+    [
+     14.527,
+     -90.764,
+     14.587,
+     -90.704
+    ]
+   ],
+   "native_until": 1543,
+   "family": "american-adobe-stone",
+   "style": "plaza",
+   "note": "Spanish capital at this location from 1543.",
+   "source": "University of San Carlos de Guatemala, Historia de los traslados. https://biblioteca.usac.edu.gt/tesis/02/02_1744.pdf"
+  },
+  {
+   "id": "santiago-almolonga",
+   "name": "Santiago de Almolonga",
+   "boxes": [
+    [
+     14.495,
+     -90.79,
+     14.555,
+     -90.73
+    ]
+   ],
+   "native_until": 1527,
+   "family": "american-adobe-stone",
+   "style": "plaza",
+   "note": "Spanish capital at this location from 1527.",
+   "source": "University of San Carlos de Guatemala, Historia de los traslados. https://biblioteca.usac.edu.gt/tesis/02/02_1744.pdf"
+  },
+  {
+   "id": "santiago-iximche",
+   "name": "First Santiago at Iximché",
+   "boxes": [
+    [
+     14.709,
+     -91.026,
+     14.769,
+     -90.966
+    ]
+   ],
+   "native_until": 1524,
+   "family": "american-adobe-stone",
+   "style": "plaza",
+   "note": "Spanish capital at this location from 1524.",
+   "source": "University of San Carlos de Guatemala, Historia de los traslados. https://biblioteca.usac.edu.gt/tesis/02/02_1744.pdf"
+  },
+  {
+   "id": "caddo-country",
+   "name": "Caddo river valleys",
+   "boxes": [
+    [
+     31,
+     -95.8,
+     34.5,
+     -93
+    ]
+   ],
+   "native_until": 1716,
+   "family": "north-american",
+   "native_from": 1500,
+   "style": "plaza",
+   "note": "Caddo river valleys. Dates bound the represented settlement tradition.",
+   "source": "Perttula, T. K. (1992). The Caddo Nation. University of Texas Press."
+  },
+  {
+   "id": "cape-flattery",
+   "name": "Makah villages",
+   "boxes": [
+    [
+     48.1,
+     -124.85,
+     48.43,
+     -124.35
+    ]
+   ],
+   "native_until": 1850,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Makah villages. Dates bound the represented settlement tradition.",
+   "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+  },
+  {
+   "id": "haida-gwaii",
+   "name": "Haida villages",
+   "boxes": [
+    [
+     51.8,
+     -133.2,
+     54.3,
+     -130.8
+    ]
+   ],
+   "native_until": 1850,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Haida villages. Dates bound the represented settlement tradition.",
+   "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+  },
+  {
+   "id": "salish-sea",
+   "name": "Salish Sea villages",
+   "boxes": [
+    [
+     47,
+     -123.85,
+     50,
+     -122
+    ]
+   ],
+   "native_until": 1850,
+   "family": "northwest-plank",
+   "native_from": 1,
+   "style": "longhouses",
+   "note": "Salish Sea villages. Dates bound the represented settlement tradition.",
+   "source": "Ames & Maschner (1999). Peoples of the Northwest Coast."
+  },
+  {
+   "id": "colorado-plateau",
+   "name": "Pueblo villages",
+   "boxes": [
+    [
+     35,
+     -112.7,
+     38.4,
+     -107
+    ],
+    [
+     34.4,
+     -107.8,
+     37,
+     -105.3
+    ]
+   ],
+   "native_until": 1598,
+   "family": "pueblo",
+   "native_from": 750,
+   "note": "Pueblo villages. Dates bound the represented settlement tradition.",
+   "source": "Cordell & McBrinn (2012). Archaeology of the Southwest."
+  },
+  {
+   "id": "muisca-highlands",
+   "name": "Muisca highlands",
+   "boxes": [
+    [
+     4.2,
+     -74.5,
+     6.15,
+     -72.7
+    ]
+   ],
+   "native_until": 1538,
+   "family": "chibchan",
+   "native_from": 1500,
+   "style": "ring",
+   "note": "Muisca highlands. Dates bound the represented settlement tradition.",
+   "source": "Langebaek, C. (1995). Regional Archaeology in the Muisca Territory. University of Pittsburgh."
+  },
+  {
+   "id": "maya-highlands",
+   "name": "Western highland Maya towns",
+   "boxes": [
+    [
+     14.63,
+     -91.8,
+     15.62,
+     -90.75
+    ]
+   ],
+   "native_until": 1550,
+   "family": "american-adobe-stone",
+   "native_from": 1500,
+   "style": "plaza",
+   "note": "Western highland Maya towns. Dates bound the represented settlement tradition.",
+   "source": "Lovell, W. G. (2005). Conquest and Survival in Colonial Guatemala. McGill-Queen’s University Press."
+  },
+  {
+   "id": "totonac-coast",
+   "name": "Cempoala",
+   "boxes": [
+    [
+     19.41,
+     -96.53,
+     19.6,
+     -96.31
+    ]
+   ],
+   "native_until": 1550,
+   "family": "american-adobe-stone",
+   "native_from": 1500,
+   "style": "plaza",
+   "note": "Cempoala. Dates bound the represented settlement tradition.",
+   "source": "INAH, Zona Arqueológica de Cempoala. https://inah.gob.mx/zonas/144-zona-arqueologica-de-cempoala-con-museo"
+  },
+  {
+   "id": "nahua-towns",
+   "name": "Texcoco, Tlaxcala and Cholula",
+   "boxes": [
+    [
+     19.4,
+     -98.99,
+     19.59,
+     -98.8
+    ],
+    [
+     18.98,
+     -98.48,
+     19.43,
+     -98.14
+    ]
+   ],
+   "native_until": 1550,
+   "family": "american-adobe-stone",
+   "native_from": 1500,
+   "style": "plaza",
+   "note": "Texcoco, Tlaxcala and Cholula. Dates bound the represented settlement tradition.",
+   "source": "Lockhart, J. (1992). The Nahuas After the Conquest. Stanford University Press."
+  },
   {
    "id": "st-augustine",
    "name": "St Augustine",
@@ -68,7 +292,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Lenape (Munsee) villages of bark longhouses until New Amsterdam (1624).",
-   "source": "Grumet, R. S. (1981). Native American Place Names in New York City. Museum of the City of New York."
+   "source": "Grumet, R. S. (1981). Native American Place Names in New York City. Museum of the City of New York.",
+   "native_from": 1000
   },
   {
    "id": "upper-hudson",
@@ -85,7 +310,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Mahican and Mohawk longhouse villages until Fort Orange (1624).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "long-island-east",
@@ -102,7 +328,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Montaukett and Shinnecock villages until Southampton and Southold (1640).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "connecticut",
@@ -119,7 +346,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Pequot, Mohegan and river villages until Windsor, Hartford and Saybrook (1633–1636).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "massachusetts",
@@ -136,7 +364,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Wampanoag and Massachusett villages until Plymouth (1620) and Boston (1630).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "maine-coast",
@@ -153,7 +382,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Abenaki villages until Dover and Portsmouth (1623).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "acadia",
@@ -170,7 +400,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Mi'kmaq camps and villages until Port-Royal (1605).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "st-lawrence",
@@ -187,7 +418,8 @@
    "family": "eastern-woodlands",
    "style": "stockade",
    "note": "St Lawrence Iroquoian towns (Stadacona, Hochelaga) and Montagnais camps until Quebec (1608).",
-   "source": "Snow, D. R. (1994). The Iroquois. Blackwell."
+   "source": "Snow, D. R. (1994). The Iroquois. Blackwell.",
+   "native_from": 1000
   },
   {
    "id": "northern-new-england",
@@ -204,7 +436,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Abenaki villages until the frontier towns after the French wars (1760).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "iroquoia",
@@ -221,7 +454,8 @@
    "family": "eastern-woodlands",
    "style": "stockade",
    "note": "Haudenosaunee and Wendat towns of bark longhouses in palisades, until the land sales after the Revolution (1784–1790).",
-   "source": "Snow, D. R. (1994). The Iroquois. Blackwell."
+   "source": "Snow, D. R. (1994). The Iroquois. Blackwell.",
+   "native_from": 1000
   },
   {
    "id": "delaware-valley",
@@ -238,7 +472,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Lenape villages until New Sweden (1638) and Philadelphia (1682).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "north-jersey",
@@ -255,7 +490,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Munsee villages until Elizabethtown and Newark (1664–1666).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "chesapeake",
@@ -272,7 +508,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Powhatan towns of bark and mat longhouses (yehakins) until Jamestown (1607).",
-   "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press."
+   "source": "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+   "native_from": 1000
   },
   {
    "id": "carolina-coast",
@@ -305,7 +542,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Lenape, Shawnee and Seneca towns until the settlers after Fort Pitt (1758–1770).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "valley-of-virginia",
@@ -322,7 +560,8 @@
    "family": "eastern-woodlands",
    "style": "longhouses",
    "note": "Susquehannock and Monacan towns until the settlers' farms of the 1720s–1730s.",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "carolina-piedmont",
@@ -365,6 +604,12 @@
      -92.5,
      37.0,
      -80.0
+    ],
+    [
+     30,
+     -95,
+     36.5,
+     -92.5
     ]
    ],
    "native_until": 1815,
@@ -386,7 +631,8 @@
    "native_until": 1790,
    "family": "eastern-woodlands",
    "note": "Shawnee, Miami, Lenape and Illinois towns of bark houses until Marietta and Cincinnati (1788).",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "great-lakes",
@@ -402,7 +648,8 @@
    "native_until": 1815,
    "family": "eastern-woodlands",
    "note": "Ojibwe, Odawa, Potawatomi and Menominee villages of bark wigwams until the settlers after 1815.",
-   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution."
+   "source": "Trigger, B. G. (ed.) (1978). Handbook of North American Indians, vol. 15: Northeast. Smithsonian Institution.",
+   "native_from": 1000
   },
   {
    "id": "texas",
@@ -434,7 +681,9 @@
    "native_until": 1870,
    "family": "plains",
    "note": "Earth-lodge villages along the Missouri and Platte (Mandan, Hidatsa, Arikara, Pawnee), tipi camps elsewhere, until the reservations and homesteads (1860s–1870s).",
-   "source": "Wood, W. R. (ed.) (1998). Archaeology on the Great Plains. University Press of Kansas."
+   "source": "Wood, W. R. (ed.) (1998). Archaeology on the Great Plains. University Press of Kansas.",
+   "native_from": 1000,
+   "style": "ring"
   },
   {
    "id": "california",
@@ -565,10 +814,27 @@
     ]
    ],
    "native_until": 1625,
-   "family": "african-round-house",
+   "family": "tropical-lowlands",
    "style": "ring",
    "note": "Kalinago villages of round houses until St Kitts (1624) and Barbados (1627).",
    "source": "Rouse, I. (1992). The Tainos: Rise and Decline of the People Who Greeted Columbus. Yale University Press."
+  },
+  {
+   "id": "upper-amazon",
+   "name": "Upper Amazon lowlands",
+   "boxes": [
+    [
+     -7,
+     -77.2,
+     1,
+     -72
+    ]
+   ],
+   "native_until": 1760,
+   "family": "lowland-longhouse",
+   "style": "ring",
+   "note": "The upper Amazon lowlands and tributaries east of the Andean foothills.",
+   "source": "Fausto, C. (2000). Os Índios antes do Brasil."
   },
   {
    "id": "andes",
@@ -651,7 +917,7 @@
     ]
    ],
    "native_until": 1535,
-   "family": "african-round-house",
+   "family": "lowland-longhouse",
    "style": "ring",
    "note": "Tupi villages of longhouses round a plaza until Olinda (1535).",
    "source": "Hemming, J. (1978). Red Gold: The Conquest of the Brazilian Indians. Macmillan."
@@ -668,7 +934,7 @@
     ]
    ],
    "native_until": 1532,
-   "family": "african-round-house",
+   "family": "lowland-longhouse",
    "style": "ring",
    "note": "Tupinambá villages round a plaza until São Vicente (1532).",
    "source": "Hemming, J. (1978). Red Gold: The Conquest of the Brazilian Indians. Macmillan."
@@ -682,10 +948,22 @@
      -53.0,
      -13.5,
      -41.0
+    ],
+    [
+     -13.5,
+     -48,
+     -3,
+     -41
+    ],
+    [
+     -8,
+     -46,
+     -2,
+     -42
     ]
    ],
    "native_until": 1700,
-   "family": "african-round-house",
+   "family": "lowland-longhouse",
    "style": "ring",
    "note": "Gê ring villages until the gold rush to Minas Gerais (1690s).",
    "source": "Fausto, C. (2000). Os Índios antes do Brasil. Jorge Zahar."
@@ -702,7 +980,7 @@
     ]
    ],
    "native_until": 1537,
-   "family": "north-american",
+   "family": "lowland-longhouse",
    "style": "longhouses",
    "note": "Guaraní longhouse villages until Asunción (1537).",
    "source": "Hemming, J. (1978). Red Gold: The Conquest of the Brazilian Indians. Macmillan."
@@ -716,10 +994,16 @@
      -58.0,
      -25.5,
      -48.0
+    ],
+    [
+     -27.5,
+     -55,
+     -23,
+     -49
     ]
    ],
    "native_until": 1700,
-   "family": "north-american",
+   "family": "lowland-longhouse",
    "style": "longhouses",
    "note": "Guaraní longhouses and Charrúa camps until the Portuguese and Spanish towns (Colonia 1680, Curitiba 1693).",
    "source": "Hemming, J. (1978). Red Gold: The Conquest of the Brazilian Indians. Macmillan."
@@ -757,6 +1041,22 @@
    "source": "Hemming, J. (1978). Red Gold: The Conquest of the Brazilian Indians. Macmillan."
   },
   {
+   "id": "argentine-interior",
+   "name": "Córdoba and the Argentine interior",
+   "boxes": [
+    [
+     -35.5,
+     -68.5,
+     -26,
+     -61.5
+    ]
+   ],
+   "native_until": 1573,
+   "family": "plains",
+   "note": "Inland communities before Córdoba (1573).",
+   "source": "Rex González & Pérez (1972). Argentina indígena."
+  },
+  {
    "id": "amazonia",
    "name": "Amazonia",
    "boxes": [
@@ -768,7 +1068,7 @@
     ]
    ],
    "native_until": 1850,
-   "family": "african-round-house",
+   "family": "lowland-longhouse",
    "style": "ring",
    "note": "Villages of round and long houses round a plaza; mission towns along the rivers stayed few until the rubber boom (1850s).",
    "source": "Fausto, C. (2000). Os Índios antes do Brasil. Jorge Zahar."
@@ -788,6 +1088,23 @@
    "family": "camps",
    "note": "The First Australians' camps until Sydney (1788); the colonies spread from there.",
    "source": "Mulvaney, D. J. & Kamminga, J. (1999). Prehistory of Australia. Allen & Unwin."
+  },
+  {
+   "id": "araucania",
+   "name": "Araucanía",
+   "boxes": [
+    [
+     -43,
+     -74.3,
+     -37.2,
+     -71.6
+    ]
+   ],
+   "native_until": 1883,
+   "family": "mapuche-ruka",
+   "note": "Mapuche timber and thatch ruka in south-central Chile.",
+   "source": "Dillehay, T. (2007). Monuments, Empires, and Resistance. Cambridge University Press.",
+   "native_from": 1100
   }
  ]
 }

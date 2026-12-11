@@ -265,6 +265,8 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "st_peters" => super::basilica::st_peters(params, lod),
         "terraces" => super::inca::terraces(params, lod),
         "sagrada_familia" => super::gaudi::sagrada_familia(params, lod),
+        "pueblo_great_house" => super::earthworks::pueblo(params, lod),
+        "poverty_point" => super::earthworks::poverty_point(params, lod),
         "talud_tablero" => super::mesoamerica::talud_tablero(params, lod),
         "gravity_dam" => super::gorges::gravity_dam(params, lod),
         "ship_lift" => super::gorges::ship_lift(params, lod),

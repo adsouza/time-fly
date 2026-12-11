@@ -746,6 +746,75 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.88, 0.88, 0.85, 0.7),
             )
         },
+        "cedar-canoe" => bare(
+            HullForm {
+                deck_m: 0.45,
+                deck_drop_m: 0.22,
+                prow_rise_m: 0.85,
+                stern_rise_m: 0.45,
+                ..BASE_FORM
+            },
+            DARK_WOOD,
+        ),
+        "taino-canoe" => bare(
+            HullForm {
+                deck_m: 0.35,
+                deck_drop_m: 0.18,
+                prow_rise_m: 0.32,
+                stern_rise_m: 0.25,
+                ..BASE_FORM
+            },
+            paint(0.42, 0.29, 0.16, 0.9),
+        ),
+        "umiak" => bare(
+            HullForm {
+                deck_m: 0.55,
+                deck_drop_m: 0.35,
+                prow_rise_m: 0.22,
+                stern_rise_m: 0.22,
+                chine: 0.65,
+                ..BASE_FORM
+            },
+            paint(0.70, 0.58, 0.42, 0.9),
+        ),
+        "kayak" => bare(
+            HullForm {
+                deck_m: 0.14,
+                prow_rise_m: 0.12,
+                stern_rise_m: 0.10,
+                fineness: 2.0,
+                end_share: 0.025,
+                ..BASE_FORM
+            },
+            paint(0.50, 0.39, 0.28, 0.9),
+        ),
+        "balsa-raft" => VesselKit {
+            colours: vec![paint(0.62, 0.48, 0.30, 0.9), COTTON],
+            sail_colour: 1,
+            masts: vec![Mast {
+                at: 0.1,
+                height_m: 6.0,
+                radius_m: 0.09,
+                rig: Rig::Square {
+                    width_m: 4.8,
+                    height_m: 3.6,
+                    foot_m: 1.4,
+                },
+            }],
+            ..bare(
+                HullForm {
+                    ends: Ends::Square,
+                    deck_m: 0.26,
+                    prow_rise_m: 0.05,
+                    stern_rise_m: 0.0,
+                    end_share: 0.90,
+                    flat_to: 0.9,
+                    chine: 0.95,
+                    ..BASE_FORM
+                },
+                DARK_WOOD,
+            )
+        },
         // A hollowed log, low and blunt.
         "dugout-canoe" => bare(
             HullForm {

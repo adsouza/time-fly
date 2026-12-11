@@ -29835,6 +29835,709 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cliff-palace",
+      "rank": 135,
+      "group": "cliff-palace",
+      "name": "Cliff Palace",
+      "category": "ancient",
+      "anchor": [37.1671, -108.4734],
+      "yaw_deg": 328,
+      "footprint": {
+        "rect": [94, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "begun",
+          "caption": "Ancestral Pueblo rooms and kivas beneath the sandstone overhang",
+          "params": {
+            "site": "cliff-palace",
+            "ruined": false
+          },
+          "model": "pueblo_great_house",
+          "sources": [
+            "https://www.nps.gov/articles/mesaverde.htm",
+            "https://www.nps.gov/meve/learn/historyculture/cliff_dwellings_home.htm",
+            "Approximate 1200 and 1280 CE horizons. The stepped rooms, kivas and alcove are representative and their dimensions are estimated."
+          ]
+        },
+        {
+          "from": 1280,
+          "state": "ruined",
+          "caption": "roofless masonry beneath the alcove",
+          "params": {
+            "site": "cliff-palace",
+            "ruined": true
+          },
+          "model": "pueblo_great_house",
+          "sources": [
+            "https://www.nps.gov/articles/mesaverde.htm",
+            "https://www.nps.gov/meve/learn/historyculture/cliff_dwellings_home.htm",
+            "Approximate 1200 and 1280 CE horizons. The stepped rooms, kivas and alcove are representative and their dimensions are estimated."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pueblo-bonito",
+      "rank": 136,
+      "group": "pueblo-bonito",
+      "name": "Pueblo Bonito",
+      "category": "ancient",
+      "anchor": [36.0608, -107.9615],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [140, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 850,
+          "state": "begun",
+          "caption": "early rooms in the curved north wing",
+          "params": {
+            "site": "pueblo-bonito",
+            "ruined": false,
+            "early": true
+          },
+          "model": "pueblo_great_house",
+          "sources": [
+            "https://www.nps.gov/places/pueblo-bonito.htm",
+            "Construction spans about 850–1150 CE. The 1000 expansion and 1200 roof loss are schematic horizons. The arc, stepped wings and kiva courts summarize the plan."
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "caption": "a stepped great house around two plaza courts",
+          "params": {
+            "site": "pueblo-bonito",
+            "ruined": false
+          },
+          "model": "pueblo_great_house",
+          "sources": [
+            "https://www.nps.gov/places/pueblo-bonito.htm",
+            "Construction spans about 850–1150 CE. The 1000 expansion and 1200 roof loss are schematic horizons. The arc, stepped wings and kiva courts summarize the plan."
+          ]
+        },
+        {
+          "from": 1200,
+          "state": "ruined",
+          "caption": "open rooms and kivas at Chaco Canyon",
+          "params": {
+            "site": "pueblo-bonito",
+            "ruined": true
+          },
+          "model": "pueblo_great_house",
+          "sources": [
+            "https://www.nps.gov/places/pueblo-bonito.htm",
+            "Construction spans about 850–1150 CE. The 1000 expansion and 1200 roof loss are schematic horizons. The arc, stepped wings and kiva courts summarize the plan."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chan-chan",
+      "rank": 137,
+      "group": "chan-chan",
+      "name": "Chan Chan · Nik An",
+      "category": "ancient",
+      "anchor": [-8.1038, -79.0757],
+      "yaw_deg": 356,
+      "footprint": {
+        "rect": [432, 290]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1400,
+          "state": "built",
+          "caption": "walled adobe palace courts of the Chimú capital",
+          "params": {
+            "finish": "stone",
+            "palette": "adobe",
+            "walls": [
+              {
+                "from_m": [-210, -137],
+                "to_m": [210, -137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [210, -137],
+                "to_m": [210, -5],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [210, 5],
+                "to_m": [210, 137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [210, 137],
+                "to_m": [-210, 137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [-210, 137],
+                "to_m": [-210, -137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [70, -135],
+                "to_m": [70, 80],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [-55, -70],
+                "to_m": [-55, 135],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [-205, -65],
+                "to_m": [-55, -65],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              },
+              {
+                "from_m": [-50, 75],
+                "to_m": [65, 75],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 7
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
+            "https://whc.unesco.org/en/list/366/",
+            "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
+          ]
+        },
+        {
+          "from": 1470,
+          "state": "altered",
+          "caption": "the palace enclosure after the Inca conquest",
+          "params": {
+            "finish": "stone",
+            "palette": "adobe",
+            "walls": [
+              {
+                "from_m": [-210, -137],
+                "to_m": [210, -137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [210, -137],
+                "to_m": [210, -5],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [210, 5],
+                "to_m": [210, 137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [210, 137],
+                "to_m": [-210, 137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [-210, 137],
+                "to_m": [-210, -137],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [70, -135],
+                "to_m": [70, 80],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [-55, -70],
+                "to_m": [-55, 135],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [-205, -65],
+                "to_m": [-55, -65],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              },
+              {
+                "from_m": [-50, 75],
+                "to_m": [65, 75],
+                "thick_m": 3,
+                "bottom_m": -0.5,
+                "top_m": 3.8500000000000005
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://chanchan.gob.pe/chan-chan-ejecutan-plan-de-mantenimiento-en-tres-conjuntos-amurallados/",
+            "https://whc.unesco.org/en/list/366/",
+            "Representative late Chimú enclosure of about 12 hectares. Wall heights, internal courts, 1400 construction and 1470 transition are approximate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monte-alban",
+      "rank": 138,
+      "group": "monte-alban",
+      "name": "Monte Albán",
+      "category": "ancient",
+      "anchor": [17.0438, -96.7679],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [372, 170]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "caption": "Zapotec platforms around the hilltop plaza",
+          "params": {
+            "finish": "plaster",
+            "pyramids": [
+              {
+                "rect_m": [-180, -65, -115, 65],
+                "bodies": [
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 27
+                  }
+                ]
+              },
+              {
+                "rect_m": [110, -65, 180, 65],
+                "bodies": [
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 30
+                  }
+                ]
+              },
+              {
+                "rect_m": [-28, -16, 4, 16],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [15, -17, 48, 17],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [-25, 49, 30, 81],
+                "bodies": [
+                  [4, 2, 1, 2],
+                  [4, 2, 1, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9
+                  }
+                ]
+              }
+            ],
+            "floors": [
+              {
+                "rect_m": [-115, -55, 110, 55]
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://whc.unesco.org/en/list/415/",
+            "https://lugares.inah.gob.mx/en/node/4351",
+            "The 300 m plaza and its end platforms represent the mature ceremonial centre. The stages, platform sizes and heights are approximate."
+          ]
+        },
+        {
+          "from": 850,
+          "state": "ruined",
+          "caption": "the hilltop platforms after the capital declined",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-180, -65, -115, 65],
+                "bodies": [
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 27
+                  }
+                ]
+              },
+              {
+                "rect_m": [110, -65, 180, 65],
+                "bodies": [
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 30
+                  }
+                ]
+              },
+              {
+                "rect_m": [-28, -16, 4, 16],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [15, -17, 48, 17],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [-25, 49, 30, 81],
+                "bodies": [
+                  [4, 2, 1, 2],
+                  [4, 2, 1, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://whc.unesco.org/en/list/415/",
+            "https://lugares.inah.gob.mx/en/node/4351",
+            "The 300 m plaza and its end platforms represent the mature ceremonial centre. The stages, platform sizes and heights are approximate."
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "restored",
+          "caption": "the excavated plaza and its platforms",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-180, -65, -115, 65],
+                "bodies": [
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3],
+                  [7, 4, 2, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "+x",
+                    "width_m": 27
+                  }
+                ]
+              },
+              {
+                "rect_m": [110, -65, 180, 65],
+                "bodies": [
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3],
+                  [5, 3, 1, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "-x",
+                    "width_m": 30
+                  }
+                ]
+              },
+              {
+                "rect_m": [-28, -16, 4, 16],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [15, -17, 48, 17],
+                "bodies": [
+                  [3, 1, 0, 2],
+                  [3, 1, 0, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "+z",
+                    "width_m": 8
+                  }
+                ]
+              },
+              {
+                "rect_m": [-25, 49, 30, 81],
+                "bodies": [
+                  [4, 2, 1, 2],
+                  [4, 2, 1, 2]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://whc.unesco.org/en/list/415/",
+            "https://lugares.inah.gob.mx/en/node/4351",
+            "The 300 m plaza and its end platforms represent the mature ceremonial centre. The stages, platform sizes and heights are approximate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "akapana",
+      "rank": 139,
+      "group": "akapana",
+      "name": "Akapana",
+      "category": "ancient",
+      "anchor": [-16.5553, -68.6735],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [210, 220]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 500,
+          "state": "built",
+          "caption": "stepped terraces rise above Tiwanaku",
+          "params": {
+            "finish": "stone",
+            "pyramids": [
+              {
+                "rect_m": [-98, -103, 98, 103],
+                "bodies": [
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18
+                  }
+                ]
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://whc.unesco.org/en/list/567/",
+            "https://www.tiwanaku.gob.bo/wp-content/uploads/2019/08/plan_manejo_ciaaat.pdf",
+            "Seven stepped platforms represented by rectangular terraces. The footprint, terrace heights and 500 and 1000 CE stage boundaries are approximate."
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "ruined",
+          "caption": "the eroded platform mound at Tiwanaku",
+          "params": {
+            "finish": "ruin",
+            "pyramids": [
+              {
+                "rect_m": [-98, -103, 98, 103],
+                "bodies": [
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3],
+                  [2.4, 1.5, 1, 3]
+                ],
+                "stairs": [
+                  {
+                    "face": "-z",
+                    "width_m": 18
+                  }
+                ]
+              }
+            ]
+          },
+          "model": "talud_tablero",
+          "sources": [
+            "https://whc.unesco.org/en/list/567/",
+            "https://www.tiwanaku.gob.bo/wp-content/uploads/2019/08/plan_manejo_ciaaat.pdf",
+            "Seven stepped platforms represented by rectangular terraces. The footprint, terrace heights and 500 and 1000 CE stage boundaries are approximate."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poverty-point",
+      "rank": 140,
+      "group": "poverty-point",
+      "name": "Poverty Point",
+      "category": "ancient",
+      "anchor": [32.6365, -91.4073],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [1150, 940]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1600,
+          "state": "begun",
+          "caption": "earthen ridges open toward Bayou Maçon",
+          "params": {
+            "mound_a": false
+          },
+          "model": "poverty_point",
+          "sources": [
+            "https://whc.unesco.org/en/list/1435/",
+            "https://www.povertypoint.us/sites/default/files/2025-07/povertypoint.pdf",
+            "Six semi-elliptical ridges span about 1.14 km. Individual ridge sections and slopes and the profile of 22 m Mound A are schematic."
+          ]
+        },
+        {
+          "from": -1350,
+          "state": "altered",
+          "caption": "Mound A rises west of the six ridges",
+          "params": {
+            "mound_a": true
+          },
+          "model": "poverty_point",
+          "sources": [
+            "https://whc.unesco.org/en/list/1435/",
+            "https://www.povertypoint.us/sites/default/files/2025-07/povertypoint.pdf",
+            "Six semi-elliptical ridges span about 1.14 km. Individual ridge sections and slopes and the profile of 22 m Mound A are schematic."
+          ]
+        }
+      ]
     }
   ]
 }

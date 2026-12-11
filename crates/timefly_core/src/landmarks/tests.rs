@@ -34,7 +34,7 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 135,", "rank out of 1..=134"),
+        ("\"rank\": 1,", "\"rank\": 141,", "rank outside the catalog"),
         ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",
@@ -496,4 +496,24 @@ fn task_28_stages_at_shipped_stops() {
         stages("monks-mound", &[2000, 1000, 500, 0]),
         [None, Some(900), Some(1350), Some(1350)]
     );
+}
+
+#[test]
+fn american_landmarks_follow_the_flight_dates() {
+    for (id, earlier, later, stage) in [
+        ("cliff-palace", 1026, 1526, 1280),
+        ("pueblo-bonito", 750, 1026, 1000),
+        ("chan-chan", 1026, 1526, 1470),
+        ("monte-alban", 26, 520, 200),
+        ("akapana", 390, 520, 500),
+        ("poverty-point", -1929, -1089, -1350),
+    ] {
+        let site = entry(id);
+        assert!(stage_at(site, YearsBp::of_year(earlier)).is_none(), "{id}");
+        assert_eq!(
+            stage_at(site, YearsBp::of_year(later)).unwrap().from,
+            stage,
+            "{id}"
+        );
+    }
 }

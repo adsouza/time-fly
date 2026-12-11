@@ -870,7 +870,7 @@
         "Haudenosaunee"
       ],
       "era_bce": [-1000, -1850],
-      "region": "The Eastern Woodlands from the Chesapeake to the St Lawrence and the Great Lakes, from 1500 CE until each area's settlers (contact table)",
+      "region": "The Eastern Woodlands from the Chesapeake to the St Lawrence and the Great Lakes, from 1000 CE until each area's settlers (contact table)",
       "climate": "temperate and cool forest",
       "materials": {
         "baked_brick": {
@@ -920,7 +920,7 @@
       "name": "Plains earth lodges and tipis",
       "cultures": [],
       "era_bce": [-1000, -1880],
-      "region": "The Great Plains, and the Pampas and Patagonia's camps of hide toldos, from 1500 CE until each area's settlers (contact table)",
+      "region": "The Great Plains, and the Pampas and Patagonia's camps of hide toldos, from 1000 CE until each area's settlers (contact table)",
       "climate": "steppe and prairie, cold winters",
       "materials": {
         "baked_brick": {
@@ -962,6 +962,229 @@
         "Wood, W. R. (ed.) (1998). Archaeology on the Great Plains. University Press of Kansas.",
         "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
         "Laubin, R. & Laubin, G. (1957). The Indian Tipi: Its History, Construction, and Use. University of Oklahoma Press."
+      ]
+    },
+    {
+      "id": "northwest-plank",
+      "name": "Northwest Coast cedar plank houses",
+      "cultures": [
+        "Haida",
+        "Makah",
+        "Coast Salish"
+      ],
+      "era_bce": [-1, -1850],
+      "region": "Northwest Coast villages along the beach",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "timber",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        }
+      },
+      "forms": {
+        "house": "plank house",
+        "shelter": "plank house",
+        "courtyard_house": "plank house"
+      },
+      "meshes": {
+        "house": "plank_house",
+        "shelter": "plank_house",
+        "courtyard_house": "plank_house"
+      },
+      "streets": "Wide plank houses in rows facing the landing beach.",
+      "references": [
+        "Ames, K. & Maschner, H. (1999). Peoples of the Northwest Coast. Thames & Hudson."
+      ]
+    },
+    {
+      "id": "pueblo",
+      "name": "Pueblo masonry room blocks",
+      "cultures": [
+        "Ancestral Puebloans",
+        "Pueblo peoples"
+      ],
+      "era_bce": [-750, -1598],
+      "region": "Colorado Plateau and upper Rio Grande",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        }
+      },
+      "forms": {
+        "house": "pueblo block",
+        "shelter": "house",
+        "courtyard_house": "room block and plaza kiva"
+      },
+      "meshes": {
+        "house": "pueblo_block",
+        "shelter": "house",
+        "courtyard_house": "pueblo_court"
+      },
+      "streets": "Joined flat-roofed rooms step back from an open court. Ladders lead to the roofs.",
+      "references": [
+        "Cordell, L. & McBrinn, M. (2012). Archaeology of the Southwest. Left Coast Press."
+      ]
+    },
+    {
+      "id": "tropical-lowlands",
+      "name": "Caribbean palm and thatch houses",
+      "cultures": [
+        "Saladoid",
+        "Taíno",
+        "Kalinago"
+      ],
+      "era_bce": [500, -1625],
+      "region": "Caribbean islands",
+      "materials": {
+        "baked_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        }
+      },
+      "forms": {
+        "house": "round house",
+        "shelter": "round house",
+        "courtyard_house": "thatched house"
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "round_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Round bohíos and a larger rectangular house around an open batey.",
+      "references": [
+        "Rouse, I. (1992). The Tainos. Yale University Press."
+      ]
+    },
+    {
+      "id": "lowland-longhouse",
+      "name": "Lowland South American communal houses",
+      "cultures": [
+        "Marajoara",
+        "Tupinambá",
+        "Guaraní",
+        "Upper Xingu villages"
+      ],
+      "era_bce": [500, -1850],
+      "region": "Amazonia, the Brazilian coast and the Paraná basin",
+      "materials": {
+        "baked_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        }
+      },
+      "forms": {
+        "house": "thatched house",
+        "shelter": "thatched house",
+        "courtyard_house": "thatched house"
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Large timber and palm-thatch houses around communal open ground.",
+      "references": [
+        "Fausto, C. (2000). Os Índios antes do Brasil. Jorge Zahar."
+      ]
+    },
+    {
+      "id": "mapuche-ruka",
+      "name": "Mapuche ruka",
+      "cultures": [
+        "Mapuche"
+      ],
+      "era_bce": [-1100, -1883],
+      "region": "South-central Chile",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "mud_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.9, 0.84, 0.76],
+          "roof_tint": [0.87, 0.84, 0.75]
+        }
+      },
+      "forms": {
+        "house": "thatched house",
+        "shelter": "thatched house",
+        "courtyard_house": "thatched house"
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house",
+        "courtyard_house": "thatched_house"
+      },
+      "streets": "Dispersed timber-framed houses under steep thatch.",
+      "references": [
+        "Dillehay, T. (2007). Monuments, Empires, and Resistance. Cambridge University Press."
       ]
     },
     {

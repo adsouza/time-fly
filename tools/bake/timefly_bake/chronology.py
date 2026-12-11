@@ -241,6 +241,10 @@ def build(csv_text: str, mapping: dict) -> dict:
         by_id[key]["polygon"] = polygon
     for key in mapping.get("uncertain", []):
         by_id[key]["uncertain"] = True
+    for key in mapping.get("attested_by", []):
+        if key not in by_id or by_id[key]["kind"] != "Civilization":
+            raise ChronologyError(f"mapping attested_by: expected a civilization: {key}")
+        by_id[key]["attested_by"] = True
     for key, label in mapping.get("labels", {}).items():
         if not label.strip():
             raise ChronologyError(f"mapping labels: {key} has an empty label")
@@ -356,6 +360,8 @@ def review_table(chronology: dict) -> str:
     ]
     for e in chronology["entries"]:
         flags = []
+        if e.get("attested_by"):
+            flags.append("present by this date")
         if e["uncertain"]:
             flags.append("uncertain")
         if e["polygon"] == e["region"] and e["region"] in LARGE_REGIONS:

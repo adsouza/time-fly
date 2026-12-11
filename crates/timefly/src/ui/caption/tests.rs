@@ -95,7 +95,7 @@ fn entering_a_region_at_850_ce_on_the_ecuador_coast_shows_the_mantenos_once() {
     let mantenos: Vec<&String> = seen.iter().filter(|t| t.contains("Manteños")).collect();
     assert_eq!(
         mantenos,
-        vec!["Manteños Guancavilcas · Andes · began 850 CE"],
+        vec!["Manteños Guancavilcas · Ecuadorian Coast · began 850 CE"],
         "{seen:?}"
     );
 

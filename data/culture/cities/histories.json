@@ -1,0 +1,18 @@
+{
+  "notes": "Each phase selects the original population observations within its half-open calendar range and limits extrapolation to those years. A null bound is open. drop_years removes individual observations. No population estimates are added.",
+  "histories": [
+    {"city": "Caracol", "country": "Mexico", "why": "The coordinate identifies the observatory at Chichén Itzá. The Maya city is in Belize. The BCE six-figure entries duplicate Classic-period estimates. Chase et al. (2023), Ancient Mesoamerican Cities, table 1. https://caracol.org/wp-content/uploads/2023/11/Chase-et-al-2023-combined.pdf", "drop_years": [-899,-799,-699,-599,-499], "phases": [{"years":[null,950], "country":"Belize", "other":[], "lat":16.7639, "lon":-89.1175}]},
+    {"city": "Teotihuacan", "country": "Mexico", "why": "Omit the BCE six-figure observations and the 700 CE return to peak population. Keep Chandler's lower 622 CE estimate as the final observation, with the end of metropolitan occupation around 650 as the limit of that series. https://www.cambridge.org/core/journals/latin-american-antiquity/article/chronology-of-the-postteotihuacan-occupations-in-the-teotihuacan-valley/58FE49864EF999428FE68175D4F57A99", "drop_years":[-899,-799,-699,-599,700], "phases":[{"years":[null,650]}]},
+    {"city": "Tikal", "country": "Guatemala", "why": "The three BCE six-figure estimates duplicate the Classic-period estimates (Chase et al. 2023, table 1).", "drop_years":[-899,-799,-599], "phases":[{"years":[null,null]}]},
+    {"city": "Tollan", "country": "Mexico", "why": "Tollan's Early Postclassic urban peak is represented in the surviving 900 and 1000 CE records (Healan 2012, The Archaeology of Tula, Hidalgo, Mexico).", "drop_years":[-299], "phases":[{"years":[null,null]}]},
+    {"city": "Tiahuanaco", "country": "Bolivia", "why": "The BCE metropolis predates the Middle Horizon centre at Tiwanaku (Janusek 2008, Ancient Tiwanaku).", "drop_years":[-499], "phases":[{"years":[null,null]}]},
+    {"city": "Cajamarquilla", "country": "Peru", "why": "The Ishma occupation ends around 1450. https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=12676", "phases":[{"years":[null,1450]}]},
+    {"city": "Gumarcaj", "country": "Guatemala", "why": "The K’iche’ capital Q’umarkaj, west of Santa Cruz del Quiché, was burned in 1524 (Carmack 1981, The Quiché Mayas of Utatlán). The 1524 observation represents the town immediately before its destruction.", "phases":[{"years":[null,1525], "lat":15.0244, "lon":-91.1725}]},
+    {"city": "Guatemala City", "country": "Guatemala", "why": "The source joins successive capitals. Iximché was founded around 1470, the Spanish established Santiago there in 1524 and it burned in 1526. Santiago moved to Almolonga in 1527, Panchoy in 1543, and the new capital opened in 1776. https://biblioteca.usac.edu.gt/tesis/02/02_1744.pdf", "phases":[
+      {"years":[1470,1526], "name":"Iximché", "source":["chandler1987"], "other":[], "lat":14.739, "lon":-90.996},
+      {"years":[1527,1542], "name":"Santiago de Almolonga", "source":["chandler1987"], "other":["Ciudad Vieja"], "lat":14.525, "lon":-90.76},
+      {"years":[1543,1776], "name":"Santiago de Guatemala", "source":["chandler1987"], "other":["Antigua Guatemala"], "lat":14.557, "lon":-90.734},
+      {"years":[1776,null], "other":[]}
+    ]}
+  ]
+}
