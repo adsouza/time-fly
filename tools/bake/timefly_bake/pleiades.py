@@ -33,6 +33,10 @@ CURATED = {
     590230980: "Dholavira",
     717754049: "Shortugai",
     520985: "Byzantion",
+    658409: "Halab / Beroia / Aleppo",
+    687917: "Jericho",
+    687928: "Jerusalem",
+    59915: "Samarkand",
 }
 
 

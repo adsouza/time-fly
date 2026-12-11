@@ -41,6 +41,23 @@ fn bourtanges_dismantled_outer_defences_return_to_fields() {
 }
 
 #[test]
+fn jerichos_tower_is_visible_in_the_neolithic_and_again_in_the_excavation() {
+    let visible = |year| {
+        table::shipped()
+            .entries
+            .iter()
+            .filter(|e| e.group == "jericho")
+            .filter(|e| standing_at(e, YearsBp::of_year(year)).is_some())
+            .map(|e| e.id.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert!(visible(-8999).is_empty());
+    assert_eq!(visible(-7999), ["jericho-tower"]);
+    assert!(visible(26).is_empty());
+    assert_eq!(visible(2026), ["jericho-tower-excavation"]);
+}
+
+#[test]
 fn landmark_table_validates() {
     let t = table::shipped();
     assert!(t.entries.len() >= 4);
@@ -52,7 +69,7 @@ fn landmark_table_validates() {
 fn the_validator_refuses_bad_tables() {
     let good = include_str!("../../../../data/landmarks/landmarks.json");
     let cases = [
-        ("\"rank\": 1,", "\"rank\": 141,", "rank outside the catalog"),
+        ("\"rank\": 1,", "\"rank\": 999,", "rank outside the catalog"),
         ("\"from\": -2560", "\"from\": 0", "there is no year zero"),
         (
             "\"from\": -2560",

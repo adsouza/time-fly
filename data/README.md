@@ -933,7 +933,7 @@ its own Yekaterinburg row. They were found by checking every city of 20,000 or m
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,777 records contain 10,312 population figures. The game draws districts
+exclusive end year. The 1,783 records contain 10,328 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
@@ -942,7 +942,8 @@ capital at Golconda and the founding settlement of Byzantion.
 With `grow_from_start` the usual town-size floor is reached at the sourced start of the phase,
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
-the old town. Both modern GHSL epochs use their original baked frames.
+the old town. An occupation with `interpolate_gaps` joins observations across longer intervals
+within that phase. The two modern GHSL epochs use their own satellite frames.
 
 Byzantion occupies the First Hill from 657 BCE. The imperial capital dates to 330 CE.
 The city and port use Constantinople until the international postal name changes to Istanbul in 1930.

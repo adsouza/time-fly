@@ -1,0 +1,11 @@
+{
+  "notes": "The first traces at Tell es-Sultan date to about 10,500 BCE. The named village begins at the project's permanent-settlement date of 9000 BCE. Phase limits are approximate. The Bronze Age city and later smaller occupations share the mound. The Wadi Qelt palatial town and the Byzantine/medieval core near modern Jericho are separate places. Areas are schematic occupied areas for the settlement generator. Between the Wadi Qelt and Tell Hassan phases the location of the Roman urban core is uncertain (Jennings, chapter 3, https://oi.uchicago.edu/sites/default/files/uploads/shared/docs/Research_Archives/Dissertations/MJ_dissertation_reduced%20size-1.pdf).",
+  "sites": [
+    {"name":"Jericho","lat":31.871,"lon":35.4441,"area_ha":2.5,"years_ce":[[-8999,-4498]],"culture":"Jericho","source":"https://whc.unesco.org/en/list/1687/"},
+    {"name":"Jericho","lat":31.871,"lon":35.4441,"area_ha":4,"years_ce":[[-3299,-1548]],"culture":"Canaanites","source":"https://whc.unesco.org/en/list/1687/"},
+    {"name":"Jericho","lat":31.871,"lon":35.4441,"area_ha":1,"years_ce":[[-1499,-331]],"culture":"Canaanites","source":"https://virtualmuseum.tourism.ps/en (smaller Late Bronze and Iron Age settlement); https://www.lasapienzatojericho.it/files/biblioteca/jericho/jericho_entry_in_oxford_encyclopedia_of.pdf (reduced Persian occupation through 332 BCE)"},
+    {"name":"Jericho","lat":31.85336,"lon":35.43528,"area_ha":4,"years_ce":[[-149,101]],"source":"https://whc.unesco.org/en/tentativelists/6947/ (Hasmonean and Herodian town at Tulul Abu el-Alayiq, second century BCE through first century CE)"},
+    {"name":"Jericho","lat":31.856,"lon":35.46,"area_ha":3,"years_ce":[[300,637]],"source":"https://whc.unesco.org/document/199674 (Tell Hassan, approximate historic core)"},
+    {"name":"Jericho","lat":31.856,"lon":35.46,"area_ha":1,"years_ce":[[637,941],[1099,1336],[1453,1918]],"source":"https://doi.org/10.1080/00758914.2021.2015891 (Tell el-Hassan medieval village); https://pleiades.stoa.org/places/687917 (attested periods)"}
+  ]
+}

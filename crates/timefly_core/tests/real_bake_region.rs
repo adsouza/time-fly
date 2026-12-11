@@ -1550,6 +1550,20 @@ fn climate_region_grid(
     RegionFrame,
     std::time::Duration,
 ) {
+    region_grid_with_water(lat, lon, years, None, climate)
+}
+
+fn region_grid_with_water(
+    lat: f64,
+    lon: f64,
+    years: f64,
+    hydro: Option<&timefly_core::hydrology::EraHydrology>,
+    climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
+) -> (
+    timefly_core::region::grid::RegionGrid,
+    RegionFrame,
+    std::time::Duration,
+) {
     use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
     let globe = data().join("globe");
@@ -1566,7 +1580,17 @@ fn climate_region_grid(
         grids[i].as_ref().unwrap()
     })
     .unwrap();
-    let tiles = probe_tiles().load(&probe.tiles_needed(&frame));
+    let needed = if let Some(h) = hydro {
+        use timefly_core::worldgen::generate::{lakefit::lake_fit_tiles, river_tile_margin_m};
+        let mut tiles = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        tiles.extend(lake_fit_tiles(&probe, h, &frame));
+        tiles.sort_unstable();
+        tiles.dedup();
+        tiles
+    } else {
+        probe.tiles_needed(&frame)
+    };
+    let tiles = probe_tiles().load(&needed);
     let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
         grids[i].as_ref().unwrap()
     })
@@ -1577,7 +1601,7 @@ fn climate_region_grid(
         ..RegionSpec::new(centre, YearsBp(years), 0)
     };
     let t0 = std::time::Instant::now();
-    let grid = RegionPrep::new(spec, &field, None, climate)
+    let grid = RegionPrep::new(spec, &field, hydro, climate)
         .finish()
         .finish();
     let took = t0.elapsed();
@@ -1644,6 +1668,68 @@ fn ancient_towns_build_at_their_archaeological_sites() {
     }
 }
 
+/// The Jordan Valley lies below sea level. Jericho’s sites and the modern satellite
+/// footprint must stand on the dry oasis with the game's hydrology pass in place.
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/"]
+fn jericho_moves_between_the_tell_wadi_qelt_and_the_modern_oasis() {
+    use timefly_core::culture::{Chronology, Regions};
+    use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::{
+        Kits, SiteInputs, SiteOrigin, SiteTile, first_farming, footprint, shipped_sites, sites_in,
+    };
+    for (ka, lat, lon) in [
+        (10., 31.871, 35.4441),
+        (2., 31.85336, 35.43528),
+        (0., 31.856, 35.46),
+    ] {
+        let age = YearsBp(ka * 1000.);
+        let h = past_pass(ka, true);
+        let climate = baked_region_climate(ka);
+        let (grid, frame, _) = region_grid_with_water(lat, lon, age.0, Some(&h), Some(&climate));
+        if ka == 0. {
+            let fps = footprint::region_footprints(&grid);
+            let city = fps
+                .iter()
+                .find(|fp| fp.name == "Jericho")
+                .expect("modern Jericho");
+            let centre = geo_to_render(latlon_to_geo(lat, lon));
+            assert!(footprint::covers(std::slice::from_ref(city), centre, 0.));
+            continue;
+        }
+        let steps = LandUseSteps::new(&[], 1.);
+        let landuse = |g| sample(&steps, Arrival::shipped(), g, age);
+        let kits = Kits::single();
+        let documented = shipped_sites();
+        let inputs = SiteInputs {
+            grid: &grid,
+            hydro: Some(&h),
+            landuse: &landuse,
+            kits: &kits,
+            documented,
+            first_farming: first_farming(
+                Chronology::shipped(),
+                Regions::shipped(),
+                latlon_to_geo(lat, lon),
+            ),
+        };
+        let sites = sites_in(
+            &inputs,
+            SiteTile {
+                min_m: [-5000., -5000.],
+                size_m: 10000.,
+            },
+        );
+        let mut towns = sites.iter().filter(
+            |s| matches!(s.origin, SiteOrigin::Documented(i) if documented[i].name == "Jericho"),
+        );
+        let town = towns.next().expect("historical Jericho");
+        let (x, z) = frame.basis().dir_to_local(town.centre).unwrap();
+        assert!(x.hypot(z) < 1100., "Jericho at {ka} ka: {x}, {z}");
+        assert!(towns.next().is_none(), "two Jerichos at {ka} ka");
+    }
+}
+
 /// Recorded districts follow the occupied historical centre and the modern satellite frame.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
@@ -1660,6 +1746,20 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
         ("Hyderabad", 17.3614, 78.4744, 1526, false),
         ("Golkonda", 17.38299, 78.402, 1526, true),
         ("Hyderabad", 17.3614, 78.4744, 1776, true),
+        ("Halab", 36.19942, 37.16284, -999, true),
+        ("Beroia", 36.19942, 37.16284, 26, true),
+        ("Aleppo", 36.19942, 37.16284, 1300, true),
+        ("Damascus", 33.511612, 36.309102, -799, true),
+        ("Damascus", 33.511612, 36.309102, 26, true),
+        ("Jerusalem", 31.7732, 35.2352, -585, true),
+        ("Jerusalem", 31.77668, 35.23416, 70, true),
+        ("Aelia Capitolina", 31.77668, 35.23416, 150, true),
+        ("Jerusalem", 31.77668, 35.23416, 1538, true),
+        ("Timbuktu", 16.77348, -3.00742, 1353, true),
+        ("Timbuktu", 16.77348, -3.00742, 1850, true),
+        ("Marakanda", 39.66667, 66.98333, 26, true),
+        ("Samarkand", 39.66667, 66.98333, 1220, true),
+        ("Samarkand", 39.6547, 66.9758, 1221, true),
         ("Chittagong", 22.3355, 91.843, 1526, false),
         ("Chittagong", 22.3384, 91.83168, 1869, true),
         ("Chittagong", 22.3384, 91.83168, 1991, true),
@@ -1670,7 +1770,9 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
     ] {
         let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
         let footprints = footprint::region_footprints(&grid);
-        let city = footprints.iter().find(|fp| fp.name == name);
+        let mut matches = footprints.iter().filter(|fp| fp.name == name);
+        let city = matches.next();
+        assert!(matches.next().is_none(), "duplicate {name} in {year}");
         assert_eq!(city.is_some(), expected, "{name} in {year}");
         if let Some(fp) = city {
             let (x, z) = frame

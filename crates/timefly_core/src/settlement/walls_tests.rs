@@ -424,6 +424,8 @@ fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
     assert!(xian_in > 0.9, "{xian_in}");
     let (rome_in, _) = walled_shares("Rome", 41.9, 12.48, 1500);
     assert!(rome_in > 0.9, "{rome_in}");
+    let (jerusalem_in, _) = walled_shares("Jerusalem", 31.77668, 35.23416, 1538);
+    assert!(jerusalem_in > 0.9, "{jerusalem_in}");
     // Fez in 1500 outgrows Fes el-Bali: it fills the walls before the suburbs.
     let (_, fez_filled) = walled_shares("Fez", 34.0646, -4.9735, 1500);
     assert!(fez_filled > 0.8, "{fez_filled}");

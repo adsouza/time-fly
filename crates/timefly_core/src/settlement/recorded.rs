@@ -6,7 +6,8 @@
 //! - **Between two records** the population runs on a log scale from one figure to the next, or
 //!   straight where one of them is 0 (the city stood empty). Records farther apart than
 //!   [`MAX_GAP_YEARS`] are not joined: each holds for [`HOLD_YEARS`] toward the other, and
-//!   between those the record is silent.
+//!   between those the record is silent. A documented occupation can opt into interpolation
+//!   across a longer gap within its own historical bounds.
 //! - **Before the first record** the city grows in: over [`LEAD_YEARS`] back from it the
 //!   population falls on a log scale to [`LEAD_FLOOR_PEOPLE`], and before that the record is
 //!   silent. A sourced growth phase uses its own span from the documented start to the first
@@ -45,6 +46,9 @@ pub struct Occupation {
     /// occupation records explicitly reconstruct a town even during its smaller phases.
     #[serde(default)]
     pub apply_population_threshold: bool,
+    /// Independent historical evidence places the town here between sparse observations.
+    #[serde(default)]
+    pub interpolate_gaps: bool,
 }
 
 /// A historical display name and the first year of the current name.
@@ -112,7 +116,8 @@ impl RecordedCity {
         if year == y0 {
             return Some(p0);
         }
-        if y1 - y0 > MAX_GAP_YEARS {
+        if y1 - y0 > MAX_GAP_YEARS && !self.occupation.as_ref().is_some_and(|o| o.interpolate_gaps)
+        {
             return if year - y0 <= HOLD_YEARS {
                 Some(p0)
             } else if y1 - year <= HOLD_YEARS {
@@ -319,6 +324,24 @@ mod tests {
         assert_eq!(capital.name_in(330.0), "Constantinople");
         assert_eq!(capital.name_in(1929.99), "Constantinople");
         assert_eq!(capital.name_in(1930.0), "Istanbul");
+    }
+
+    #[test]
+    fn jerusalem_contracts_in_the_year_of_each_destruction() {
+        let people = |year: i32| {
+            let mut cities = shipped_cities()
+                .iter()
+                .filter(|c| c.name == "Jerusalem")
+                .filter_map(|c| c.people_in(f64::from(year)));
+            let p = cities.next().unwrap();
+            assert!(
+                cities.next().is_none(),
+                "overlapping Jerusalem records in {year}"
+            );
+            p
+        };
+        assert_eq!((people(-586), people(-585)), (6000., 500.));
+        assert_eq!((people(69), people(70)), (20000., 3000.));
     }
 
     #[test]

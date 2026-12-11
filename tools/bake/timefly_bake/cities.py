@@ -10,8 +10,7 @@ table the core compiles in (``data/culture/cities/cities.json``). The raw files 
 - ``modelskiModernV2.csv``: 293 cities in 2000 CE.
 
 Each row is ``City, OtherName, Country, Latitude, Longitude, Certainty`` then one column per
-recorded year, ``BC_n`` or ``AD_n``, holding the population where the source gives one (0 where
-the city stood empty, as Aleppo after the Mongol sack). Files are Latin-1.
+recorded year, ``BC_n`` or ``AD_n``, holding the population where the source gives one (including explicit zero estimates). Files are Latin-1.
 
 Rows of different tables are one city when their names match (either name, compared without
 case, accents, spaces or hyphens) within ``SAME_CITY_KM``, or when they lie within
