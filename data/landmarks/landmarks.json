@@ -43076,6 +43076,1049 @@
       ]
     },
     {
+      "id": "glen-canyon",
+      "rank": 88,
+      "group": "glen-canyon",
+      "name": "Glen Canyon Dam and Lake Powell",
+      "category": "Engineering",
+      "anchor": [
+        36.93777,
+        -111.48417
+      ],
+      "yaw_deg": 249,
+      "footprint": {
+        "rect": [
+          690,
+          400
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 950,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -214.1,
+                -97.4
+              ],
+              [
+                -172.4,
+                -77.0
+              ],
+              [
+                -163.4,
+                -72.6
+              ],
+              [
+                -120.1,
+                -35.9
+              ],
+              [
+                -98.1,
+                -23.2
+              ],
+              [
+                -62.6,
+                -9.2
+              ],
+              [
+                -17.6,
+                0.2
+              ],
+              [
+                30.2,
+                1.2
+              ],
+              [
+                82.0,
+                -7.4
+              ],
+              [
+                149.0,
+                -29.3
+              ],
+              [
+                175.8,
+                -51.8
+              ],
+              [
+                211.4,
+                -81.7
+              ]
+            ],
+            "height_m": 45,
+            "crest_width_m": 7.6,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 91,
+            "footing_m": 32,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "concrete blocks rise from the Colorado riverbed",
+          "sources": [
+            "https://www.usbr.gov/uc/rm/crsp/gc/gcFacts.html (475 m crest, foundation height 216 m, Lake Powell impoundment March 1963).",
+            "https://www.openstreetmap.org/way/16804519 (curved crest road) and way 419361405 (powerhouse), © OpenStreetMap contributors, ODbL 1.0. The waterward crown follows the road at 1.5 m tolerance. Both abutments extend the crest tangent to the surveyed 475 m arc length."
+          ],
+          "from": 1960
+        },
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -214.1,
+                -97.4
+              ],
+              [
+                -172.4,
+                -77.0
+              ],
+              [
+                -163.4,
+                -72.6
+              ],
+              [
+                -120.1,
+                -35.9
+              ],
+              [
+                -98.1,
+                -23.2
+              ],
+              [
+                -62.6,
+                -9.2
+              ],
+              [
+                -17.6,
+                0.2
+              ],
+              [
+                30.2,
+                1.2
+              ],
+              [
+                82.0,
+                -7.4
+              ],
+              [
+                149.0,
+                -29.3
+              ],
+              [
+                175.8,
+                -51.8
+              ],
+              [
+                211.4,
+                -81.7
+              ]
+            ],
+            "height_m": 182.3,
+            "crest_width_m": 7.6,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 91,
+            "footing_m": 32,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "arched dam impounds Lake Powell",
+          "sources": [
+            "https://www.usbr.gov/uc/rm/crsp/gc/gcFacts.html (475 m crest, foundation height 216 m, Lake Powell impoundment March 1963).",
+            "https://www.openstreetmap.org/way/16804519 (curved crest road) and way 419361405 (powerhouse), © OpenStreetMap contributors, ODbL 1.0. The waterward crown follows the road at 1.5 m tolerance."
+          ],
+          "from": 1963
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -214.1,
+                -97.4
+              ],
+              [
+                -172.4,
+                -77.0
+              ],
+              [
+                -163.4,
+                -72.6
+              ],
+              [
+                -120.1,
+                -35.9
+              ],
+              [
+                -98.1,
+                -23.2
+              ],
+              [
+                -62.6,
+                -9.2
+              ],
+              [
+                -17.6,
+                0.2
+              ],
+              [
+                30.2,
+                1.2
+              ],
+              [
+                82.0,
+                -7.4
+              ],
+              [
+                149.0,
+                -29.3
+              ],
+              [
+                175.8,
+                -51.8
+              ],
+              [
+                211.4,
+                -81.7
+              ]
+            ],
+            "height_m": 182.3,
+            "crest_width_m": 7.6,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 91,
+            "footing_m": 32,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    117.6,
+                    -141.8
+                  ],
+                  [
+                    118.8,
+                    -114.8
+                  ],
+                  [
+                    -70.4,
+                    -117.2
+                  ],
+                  [
+                    -73.0,
+                    -141.7
+                  ],
+                  [
+                    -82.5,
+                    -142.3
+                  ],
+                  [
+                    -86.1,
+                    -187.6
+                  ],
+                  [
+                    -61.9,
+                    -186.9
+                  ],
+                  [
+                    -55.7,
+                    -142.4
+                  ]
+                ],
+                "top_m": 36
+              }
+            ]
+          },
+          "caption": "generating hall at the foot of the arch",
+          "sources": [
+            "https://www.usbr.gov/uc/rm/crsp/gc/gcFacts.html (475 m crest, foundation height 216 m, Lake Powell impoundment March 1963).",
+            "https://www.openstreetmap.org/way/16804519 (curved crest road) and way 419361405 (powerhouse), © OpenStreetMap contributors, ODbL 1.0. The waterward crown follows the road at 1.5 m tolerance."
+          ],
+          "from": 1964
+        }
+      ]
+    },
+    {
+      "id": "forth-bridge",
+      "rank": 89,
+      "group": "forth-bridge",
+      "name": "Forth Bridge",
+      "category": "Engineering",
+      "anchor": [
+        55.99836,
+        -3.38762
+      ],
+      "yaw_deg": 345,
+      "footprint": {
+        "rect": [
+          2504,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "forth_bridge",
+          "params": {},
+          "caption": "red double cantilevers carry the railway over the Forth",
+          "sources": [
+            "https://whc.unesco.org/en/list/1485 (three double cantilevers, principal spans and pierced granite foundations).",
+            "https://www.theforthbridges.org/about-the-forth-bridges/forth-bridge/forth-bridge-facts-figures/ (1890 opening, railway and approach viaducts). OpenStreetMap piers 1459916659–70 and rail way 4074164 fix the tower stations."
+          ],
+          "from": 1890
+        }
+      ]
+    },
+    {
+      "id": "millau-viaduct",
+      "rank": 90,
+      "group": "millau-viaduct",
+      "name": "Millau Viaduct",
+      "category": "Engineering",
+      "anchor": [
+        44.07999,
+        3.02285
+      ],
+      "yaw_deg": 173.4,
+      "footprint": {
+        "rect": [
+          2470,
+          124
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 350,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "millau_viaduct",
+          "params": {},
+          "caption": "seven cable-stayed pylons across the Tarn valley",
+          "sources": [
+            "https://www.explore-millau.com/en/the-must-haves/millau-viaduct/understanding-the-millau-viaduct/construction-and-key-figures-for-the-millau-viaduct/ (seven 87 m pylons and P2 pier).",
+            "https://www.ice.org.uk/what-is-civil-engineering/infrastructure-projects/millau-viaduct (2004 opening and cable-stayed deck). OpenStreetMap ways 4296812 and 4296813 locate the curved carriageways; ends checked against Mapzen Terrarium elevation."
+          ],
+          "from": 2004
+        }
+      ]
+    },
+    {
+      "id": "statue-of-unity",
+      "rank": 91,
+      "group": "statue-of-unity",
+      "name": "Statue of Unity",
+      "category": "Colossal statues",
+      "anchor": [
+        21.83796,
+        73.71914
+      ],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [
+          94,
+          101
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 55,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "unity_statue",
+          "params": {},
+          "caption": "bronze figure of Sardar Patel above the Narmada",
+          "sources": [
+            "https://narmada.nic.in/tourist-place/statue-of-unity-kevadia/ (182 m bronze figure on Sadhu Bet).",
+            "https://gujarattourism.com/central-zone/narmada/statue-of-unity.html (2018 inauguration). The 58 m base, shawl, tunic, dhoti and sandals are schematic."
+          ],
+          "from": 2018
+        }
+      ]
+    },
+    {
+      "id": "fast",
+      "rank": 92,
+      "group": "fast",
+      "name": "Five-hundred-meter Aperture Spherical Telescope",
+      "category": "Engineering",
+      "anchor": [
+        25.65286,
+        106.85655
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          546,
+          546
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "reflector",
+          "params": {
+            "radius_m": 250,
+            "sag_m": 134.17,
+            "focus_m": 140,
+            "towers": 6
+          },
+          "caption": "500 m active reflector and six-cable focus cabin",
+          "sources": [
+            "https://english.nao.cas.cn/research/telescopesprojects/telescopes/202103/t20210321_265699.html (active reflector, six cable drives and 2016 completion).",
+            "https://www.cambridge.org/core/journals/publications-of-the-astronomical-society-of-australia/article/beam-patterns-of-the-fivehundredmetre-aperture-spherical-telescope/18452F792F22B9093015FEC4319D71ED (300 m radius of curvature and cabin 140 m above reflector)."
+          ],
+          "from": 2016
+        }
+      ]
+    },
+    {
+      "id": "akosombo",
+      "rank": 93,
+      "group": "akosombo",
+      "name": "Akosombo Dam and Lake Volta",
+      "category": "Engineering",
+      "anchor": [
+        6.3007,
+        0.05852
+      ],
+      "yaw_deg": 268,
+      "footprint": {
+        "rect": [
+          960,
+          740
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 12,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -295.6,
+                -2.5
+              ],
+              [
+                -268.0,
+                -6.1
+              ],
+              [
+                -221.5,
+                -5.7
+              ],
+              [
+                213.3,
+                5.9
+              ],
+              [
+                321.1,
+                6.5
+              ]
+            ],
+            "height_m": 76.4,
+            "crest_width_m": 12.2,
+            "style": "embankment",
+            "slopes": [
+              1.9,
+              1.65
+            ],
+            "footing_m": 14
+          },
+          "caption": "rockfill embankment closes the Volta",
+          "sources": [
+            "https://www.vra.com/our_mandate/akosombo_hydro_plant.php (rockfill main dam, generating station and gated spillways).",
+            "https://www.amacad.org/publication/daedalus/ghanas-akosombo-dam-volta-lake-fisheries-climate-change (closure May 1964). OpenStreetMap crest road 106467847 and powerhouse 826311727, © contributors, ODbL 1.0."
+          ],
+          "from": 1964
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -295.6,
+                -2.5
+              ],
+              [
+                -268.0,
+                -6.1
+              ],
+              [
+                -221.5,
+                -5.7
+              ],
+              [
+                213.3,
+                5.9
+              ],
+              [
+                321.1,
+                6.5
+              ]
+            ],
+            "height_m": 76.4,
+            "crest_width_m": 12.2,
+            "style": "embankment",
+            "slopes": [
+              1.9,
+              1.65
+            ],
+            "footing_m": 14,
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    228.9,
+                    -162.3
+                  ],
+                  [
+                    207.9,
+                    -137.1
+                  ],
+                  [
+                    225.9,
+                    -120.7
+                  ],
+                  [
+                    276.5,
+                    -124.5
+                  ],
+                  [
+                    366.4,
+                    -216.2
+                  ],
+                  [
+                    410.1,
+                    -253.5
+                  ],
+                  [
+                    371.8,
+                    -292.5
+                  ],
+                  [
+                    241.3,
+                    -161.5
+                  ],
+                  [
+                    235.4,
+                    -167.6
+                  ]
+                ],
+                "top_m": 28
+              }
+            ]
+          },
+          "caption": "generating station below Lake Volta",
+          "sources": [
+            "https://www.vra.com/our_mandate/akosombo_hydro_plant.php (rockfill main dam, generating station and gated spillways).",
+            "https://www.amacad.org/publication/daedalus/ghanas-akosombo-dam-volta-lake-fisheries-climate-change (closure May 1964). OpenStreetMap crest road 106467847 and powerhouse 826311727, © contributors, ODbL 1.0."
+          ],
+          "from": 1965
+        }
+      ]
+    },
+    {
+      "id": "akosombo-spillway",
+      "rank": 93,
+      "group": "akosombo",
+      "name": "Akosombo spillway",
+      "category": "Engineering",
+      "anchor": [
+        6.30102,
+        0.0622
+      ],
+      "yaw_deg": 269,
+      "footprint": {
+        "rect": [
+          187,
+          146
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 12,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -83,
+                0
+              ],
+              [
+                83,
+                0
+              ]
+            ],
+            "height_m": 76,
+            "crest_width_m": 12,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 64,
+            "footing_m": 6,
+            "sluices": [
+              6,
+              11.73,
+              12.19,
+              57
+            ]
+          },
+          "caption": "gated flood spillway",
+          "sources": [
+            "https://www.vra.com/our_mandate/akosombo_hydro_plant.php (rockfill main dam, generating station and gated spillways).",
+            "https://www.amacad.org/publication/daedalus/ghanas-akosombo-dam-volta-lake-fisheries-climate-change (closure May 1964). OpenStreetMap crest road 106467847 and powerhouse 826311727, © contributors, ODbL 1.0."
+          ],
+          "from": 1964
+        }
+      ],
+      "part_of": "akosombo"
+    },
+    {
+      "id": "itaipu",
+      "rank": 94,
+      "group": "itaipu",
+      "name": "Itaipu Dam",
+      "category": "Engineering",
+      "anchor": [
+        -25.40744,
+        -54.58902
+      ],
+      "yaw_deg": 282,
+      "footprint": {
+        "rect": [
+          1220,
+          390
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 101.5,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -484.4,
+                2.0
+              ],
+              [
+                -10.9,
+                -0.5
+              ],
+              [
+                389.0,
+                -6.8
+              ]
+            ],
+            "height_m": 123.5,
+            "crest_width_m": 14,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 113,
+            "footing_m": 30,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "main concrete dam and Itaipu Lake",
+          "sources": [
+            "https://www.itaipu.gov.br/institucional/sobre-itaipu/nossa-historia (Itaipu Lake filled 1982, first turbine 1984).",
+            "https://www.itaipu.gov.br/sites/default/files/af_df/ITAIPU_MAGAZINE_ENGLISH_LR.pdf (main concrete dam, generating house and 14 spillway gates). OpenStreetMap crest and works ways 1395860535, 32236291, 32303023 and 262637862, © contributors, ODbL 1.0."
+          ],
+          "from": 1982
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -484.4,
+                2.0
+              ],
+              [
+                -10.9,
+                -0.5
+              ],
+              [
+                389.0,
+                -6.8
+              ]
+            ],
+            "height_m": 123.5,
+            "crest_width_m": 14,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 113,
+            "footing_m": 30,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -410,
+                    -126
+                  ],
+                  [
+                    -140,
+                    -126
+                  ],
+                  [
+                    -140,
+                    -158
+                  ],
+                  [
+                    -410,
+                    -158
+                  ]
+                ],
+                "top_m": 39
+              }
+            ]
+          },
+          "caption": "first generating units beside the Paraná",
+          "sources": [
+            "https://www.itaipu.gov.br/institucional/sobre-itaipu/nossa-historia (Itaipu Lake filled 1982, first turbine 1984).",
+            "https://www.itaipu.gov.br/sites/default/files/af_df/ITAIPU_MAGAZINE_ENGLISH_LR.pdf (main concrete dam, generating house and 14 spillway gates). OpenStreetMap crest and works ways 1395860535, 32236291, 32303023 and 262637862, © contributors, ODbL 1.0."
+          ],
+          "from": 1984
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -484.4,
+                2.0
+              ],
+              [
+                -10.9,
+                -0.5
+              ],
+              [
+                389.0,
+                -6.8
+              ]
+            ],
+            "height_m": 123.5,
+            "crest_width_m": 14,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 113,
+            "footing_m": 30,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -410,
+                    -126
+                  ],
+                  [
+                    380,
+                    -126
+                  ],
+                  [
+                    380,
+                    -158
+                  ],
+                  [
+                    -410,
+                    -158
+                  ]
+                ],
+                "top_m": 39
+              }
+            ]
+          },
+          "caption": "generating hall spans the river channel",
+          "sources": [
+            "https://www.itaipu.gov.br/institucional/sobre-itaipu/nossa-historia (Itaipu Lake filled 1982, first turbine 1984).",
+            "https://www.itaipu.gov.br/sites/default/files/af_df/ITAIPU_MAGAZINE_ENGLISH_LR.pdf (main concrete dam, generating house and 14 spillway gates). OpenStreetMap crest and works ways 1395860535, 32236291, 32303023 and 262637862, © contributors, ODbL 1.0."
+          ],
+          "from": 1991
+        }
+      ]
+    },
+    {
+      "id": "itaipu-wing",
+      "rank": 94,
+      "group": "itaipu",
+      "name": "Itaipu right wing dam",
+      "category": "Engineering",
+      "anchor": [
+        -25.4102,
+        -54.59666
+      ],
+      "yaw_deg": 210,
+      "footprint": {
+        "rect": [
+          1700,
+          850
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 101.5,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -535.4,
+                -133.8
+              ],
+              [
+                -501.9,
+                -53.2
+              ],
+              [
+                -478.8,
+                -16.3
+              ],
+              [
+                -443.0,
+                21.4
+              ],
+              [
+                -408.3,
+                45.5
+              ],
+              [
+                -331.8,
+                74.6
+              ],
+              [
+                -243.8,
+                82.9
+              ],
+              [
+                -169.5,
+                82.1
+              ],
+              [
+                -51.4,
+                67.0
+              ],
+              [
+                103.0,
+                18.2
+              ],
+              [
+                173.3,
+                -18.7
+              ],
+              [
+                265.7,
+                -79.1
+              ],
+              [
+                348.5,
+                -149.3
+              ],
+              [
+                366.3,
+                -144.8
+              ],
+              [
+                413.2,
+                -96.4
+              ],
+              [
+                625.6,
+                78.6
+              ],
+              [
+                619.1,
+                106.3
+              ],
+              [
+                640.6,
+                137.0
+              ],
+              [
+                640.7,
+                145.7
+              ],
+              [
+                581.3,
+                223.6
+              ]
+            ],
+            "height_m": 123.5,
+            "crest_width_m": 13,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 79,
+            "footing_m": 12,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "curving right-bank wing closes the diversion channel",
+          "sources": [
+            "https://www.itaipu.gov.br/institucional/sobre-itaipu/nossa-historia (Itaipu Lake filled 1982, first turbine 1984).",
+            "https://www.itaipu.gov.br/sites/default/files/af_df/ITAIPU_MAGAZINE_ENGLISH_LR.pdf (main concrete dam, generating house and 14 spillway gates). OpenStreetMap crest and works ways 1395860535, 32236291, 32303023 and 262637862, © contributors, ODbL 1.0."
+          ],
+          "from": 1982
+        }
+      ],
+      "part_of": "itaipu"
+    },
+    {
+      "id": "itaipu-spillway",
+      "rank": 94,
+      "group": "itaipu",
+      "name": "Itaipu spillway",
+      "category": "Engineering",
+      "anchor": [
+        -25.4141,
+        -54.599
+      ],
+      "yaw_deg": 258,
+      "footprint": {
+        "rect": [
+          520,
+          455
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 112,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -242,
+                0
+              ],
+              [
+                242,
+                0
+              ]
+            ],
+            "height_m": 112,
+            "crest_width_m": 15,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 211,
+            "footing_m": 10,
+            "sluices": [
+              14,
+              20,
+              21,
+              86
+            ]
+          },
+          "caption": "fourteen spillway gates over the western chutes",
+          "sources": [
+            "https://www.itaipu.gov.br/institucional/sobre-itaipu/nossa-historia (Itaipu Lake filled 1982, first turbine 1984).",
+            "https://www.itaipu.gov.br/sites/default/files/af_df/ITAIPU_MAGAZINE_ENGLISH_LR.pdf (main concrete dam, generating house and 14 spillway gates). OpenStreetMap crest and works ways 1395860535, 32236291, 32303023 and 262637862, © contributors, ODbL 1.0."
+          ],
+          "from": 1982
+        }
+      ],
+      "part_of": "itaipu"
+    },
+    {
       "id": "luetzerath",
       "rank": 87,
       "group": "garzweiler",

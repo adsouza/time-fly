@@ -728,6 +728,11 @@ mod tests {
     }
 
     #[test]
+    fn task_37_stages_fit_all_lods() {
+        check_stages(&[88, 89, 90, 91, 92, 93, 94]);
+    }
+
+    #[test]
     fn task_36_stages_fit_all_lods() {
         check_stages(&[85, 86, 87, 95]);
     }

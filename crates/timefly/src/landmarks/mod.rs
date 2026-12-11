@@ -50,6 +50,7 @@ pub mod mesoamerica;
 mod milecastle;
 pub mod moai;
 pub mod models;
+pub mod modern_spans;
 mod monuments;
 pub mod mughal;
 pub mod nubian;

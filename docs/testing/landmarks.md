@@ -83,3 +83,10 @@ For every landmark, at every stop in its life and in both directions:
 | 86 | Palace of Westminster | 1026, 1526, 1776, 1929, Present | West across the Thames | Westminster Hall predates the Gothic river front. Check Victoria Tower, the central spire and the four clock faces on Elizabeth Tower. |
 | 87 | Garzweiler | 1929, 1991, Present | East over the working face | Compare the eastern 1991 workings with the modern working platforms spreading around the western pit. Lützerath’s farm courtyards disappear after clearance. Look for the wheel and boom on the pit floor. |
 | 95 | The World | 1991, Present | North over the breakwaters | The sand islands follow their mapped outlines. Fly through a channel where continental groups meet. |
+| 88 | Glen Canyon | 1929, 1991, Present | Northeast up the Colorado | In 1929 follow the open canyon through the future crest. From 1963 the concrete arch divides the river from Lake Powell. |
+| 89 | Forth Bridge | 1776, 1929, Present | East across the railway | Look for three red double cantilevers seated on granite cylinders and follow a ship passage beneath the track. |
+| 90 | Millau Viaduct | 1991, Present | Southeast across the Tarn | Seven steel pylons carry paired fans of stays above the gently rising and curving roadway. The concrete piers extend to the valley floor. |
+| 91 | Statue of Unity | 1991, Present | West from the dam toward Sadhu Bet | Check Patel's sandals, shawl and standing silhouette above the high pedestal. |
+| 92 | FAST | 1991, Present | Northeast over the reflector rim | The 500 m concave dish has six suspension towers and a small focus cabin. |
+| 93 | Akosombo | 1929, 1991, Present | Northwest up the Volta | Lake Volta meets the rockfill crest. Find the generating hall and the spillway to its east. |
+| 94 | Itaipu | 1929, 1991, Present | Northwest across the Paraná | The stepped generating hall sits below the concrete main section. Follow the angled right wing toward the separate spillway. |

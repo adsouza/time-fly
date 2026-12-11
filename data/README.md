@@ -1495,6 +1495,13 @@ breakwater use the polygonized coastlines of [relation
 2693943](https://www.openstreetmap.org/relation/2693943), simplified to 9 m.
 Both datasets are © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
+### Glen Canyon, Akosombo and Itaipu
+
+Their crest roads, plant outlines and river traces derive from OpenStreetMap. The
+corresponding stages and gorge entries list the source ways, © OpenStreetMap contributors,
+[ODbL 1.0](https://www.openstreetmap.org/copyright). The river courses are sampled at 125 m
+and meet raised reservoir water at the crest when the dam closes.
+
 The 1991 Garzweiler scene uses 33 farm wings at Lützerath traced from Geobasis NRW's
 1990 orthophotography. The site's stage identifies the WMS layer and bounding box.
 [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0).

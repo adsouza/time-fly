@@ -1163,12 +1163,12 @@ mod tests {
             );
             assert!(lake.fill_year <= 2026, "{}", lake.name);
         }
-        // Lake Volta's water at its heart, from 1965.
+        // Lake Volta began filling at closure in May 1964.
         assert_eq!(
-            lakes.filled_at(7.375, 0.225, 1991.0).map(|l| l.0),
+            lakes.filled_at(7.375, 0.225, 1964.0).map(|l| l.0),
             Some(volta)
         );
-        assert_eq!(lakes.filled_at(7.375, 0.225, 1929.0), None);
+        assert_eq!(lakes.filled_at(7.375, 0.225, 1963.0), None);
         let mut ids: Vec<u32> = lakes.lakes().iter().map(|l| l.gdw_id).collect();
         ids.sort_unstable();
         ids.dedup();
