@@ -442,7 +442,10 @@ mod tests {
         }
         // Every street surface has its own look (the green street the last).
         let last = timefly_core::settlement::fabric::Surface::Greenway as u32;
-        assert!(src.contains(&format!("case {last}u: {{")), "terrain.wesl lacks surface {last}");
+        assert!(
+            src.contains(&format!("case {last}u: {{")),
+            "terrain.wesl lacks surface {last}"
+        );
         // Gradient noise stays within about ±1, so the wobbled edge stays within the allowance.
         const { assert!(CLEARING_WOBBLE_M * 1.5 <= CLEARING_EDGE_M) };
         // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.
