@@ -30049,6 +30049,12 @@
           28
         ]
       },
+      "precinct": {
+        "anchor": [55.0036, -2.37576],
+        "rect": [150, 100],
+        "yaw_deg": 90,
+        "sources": ["https://historicengland.org.uk/listing/the-list/list-entry/1010966/ (Castle Nick occupies the open gap between the crags, with views north and south). The local clearance around the gate and adjoining curtain is schematic."]
+      },
       "ground": {
         "kind": "pad",
         "shoulder_m": 15
