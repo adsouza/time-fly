@@ -20,6 +20,13 @@ inherits = "dev"
 opt-level = 0
 debug = false
 
+# The core real-data tests generate terrain and hydrology for hundreds of locations.
+# Optimize the simulation and its dependencies while keeping dev's runtime checks.
+[profile.real-data]
+inherits = "dev"
+opt-level = 3
+incremental = false
+
 # Everyday optimized builds: `cargo run --release`, the benchmarks, CI test packages. No
 # cross-crate LTO and the default 16 codegen units, so a rebuild after an edit relinks in about
 # 12 s instead of about 110 s (M4, 2026-11-23); thin LTO re-optimizes all of Bevy at every link.
