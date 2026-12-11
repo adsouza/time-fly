@@ -121,5 +121,6 @@ fn decode_v1(text: &str) -> Result<ShotPose, SnapshotError> {
     if pose.world == ShotWorld::Region && pose.region.is_none() {
         return Err(SnapshotError::MissingRegion);
     }
+    super::plausible(&pose)?;
     Ok(pose)
 }

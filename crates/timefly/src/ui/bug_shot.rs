@@ -671,6 +671,15 @@ mod tests {
             parse_shot(r#"{"version":42,"different_schema":true}"#),
             Err(SnapshotError::Version(42))
         ));
+        let mut broken = pose.clone();
+        broken.camera.rotation = [0.; 4];
+        std::fs::write(&path, serde_json::to_vec(&broken).unwrap()).unwrap();
+        assert!(matches!(
+            load_shot(&path),
+            Err(SnapshotError::InvalidPose(
+                crate::application::snapshot::PoseError::Rotation
+            ))
+        ));
         let mut versioned = pose.clone();
         versioned.generation = Some(crate::region::GenerationContract {
             generator: crate::region::GENERATOR_VERSION,

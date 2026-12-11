@@ -208,7 +208,7 @@ fn implausible_poses_are_refused() {
         ("NaN camera", |p| p.camera.eye[1] = f64::NAN),
         ("zero rotation", |p| p.camera.rotation = [0.0; 4]),
         ("fly far outside its region", |p| {
-            p.region.as_mut().unwrap().fly_pos_m[0] = 10.0 * REGION_SIZE_M
+            p.region.as_mut().unwrap().fly_pos_m[0] = 10.0 * timefly_core::region::REGION_SIZE_M
         }),
         ("NaN fly", |p| {
             p.region.as_mut().unwrap().fly_pos_m[1] = f64::NAN
