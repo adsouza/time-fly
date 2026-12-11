@@ -34,7 +34,24 @@
     #startup-status { white-space: pre-line; }
     #startup > div { width: min(100%, 20rem); }
     #startup p { margin: 0 0 0.5rem; }
-    #startup progress { width: 100%; accent-color: #87c8f5; }
+    .startup-meter { position: relative; overflow: hidden; border-radius: 0.25rem; }
+    .startup-meter progress { display: block; width: 100%; height: 0.5rem; accent-color: #87c8f5; }
+    .startup-meter:has(progress:indeterminate) { background: #30485a; }
+    .startup-meter progress:indeterminate { opacity: 0; }
+    /* Keep movement on the compositor while the game thread prepares graphics. */
+    .startup-meter:has(progress:indeterminate)::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 25%;
+      border-radius: inherit;
+      background: #87c8f5;
+      animation: startup-sweep 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes startup-sweep { to { transform: translateX(300%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .startup-meter:has(progress:indeterminate)::after { animation: none; transform: translateX(150%); }
+    }
   </style>
 </head>
 <body>
@@ -42,7 +59,9 @@
     <img src="./social-preview.jpg" alt="Time Fly" fetchpriority="high">
     <div>
       <p id="startup-status" role="status">Loading Time Fly…</p>
-      <progress aria-labelledby="startup-status"></progress>
+      <div class="startup-meter">
+        <progress aria-labelledby="startup-status"></progress>
+      </div>
     </div>
   </div>
   <script>
@@ -139,7 +158,7 @@
       fail() {
         failed = true;
         advance(undefined, "Time Fly could not start. Reload the page to try again.");
-        overlay.querySelector("progress")?.remove();
+        progress.parentElement?.remove();
       },
     };
 
