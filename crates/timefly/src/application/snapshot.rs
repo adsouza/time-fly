@@ -26,6 +26,8 @@ use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use timefly_flow::replay::Event as ReplayEvent;
+mod validation;
+pub use validation::{PoseError, plausible};
 mod wire;
 use crate::region::{RegionOutcome, RegionResult};
 use std::path::Path;
@@ -346,6 +348,8 @@ pub enum SnapshotError {
     Version(u32),
     #[error("a region shot without its region")]
     MissingRegion,
+    #[error("invalid saved flight: {0}")]
+    InvalidPose(#[from] PoseError),
 }
 
 pub fn load_shot(path: &Path) -> Result<ShotPose, SnapshotError> {
