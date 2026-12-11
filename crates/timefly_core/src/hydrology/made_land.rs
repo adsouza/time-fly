@@ -31,7 +31,8 @@
 //! The outlines are traced from the sources each names (`packaging/trace_made_land.py` for
 //! harbour fill, `packaging/trace_polders.py` for the polders, `packaging/trace_canals.py` for
 //! dug water, `packaging/trace_amsterdam.py` for Amsterdam's IJ, the lakes drained round it and
-//! its dug canals).
+//! its dug canals, `packaging/trace_new_orleans.py` for New Orleans' lakefront and the canals
+//! dug east and south of it).
 
 use std::sync::OnceLock;
 
@@ -288,5 +289,36 @@ mod tests {
                 "{lat} {lon}"
             );
         }
+    }
+
+    #[test]
+    fn new_orleans_lakefront_and_canals_stand_by_their_dates() {
+        let p = shipped();
+        let water = |lat, lon, year| unmade_m(p, lat, lon, year).is_some();
+        let ground = |lat, lon, year| undug_m(p, lat, lon, year).is_some();
+        // The lakefront fill and Shushan Airport: Lake Pontchartrain in 1929, ground by 1991.
+        for (lat, lon) in [(30.048, -90.0802), (30.0532, -90.0222)] {
+            assert!(
+                water(lat, lon, 1929.0) && !water(lat, lon, 1991.0),
+                "{lat} {lon}"
+            );
+        }
+        // The Industrial Canal, dug by 1923.
+        assert!(ground(30.0088, -90.027, 1776.0) && !ground(30.0088, -90.027, 1929.0));
+        // The Harvey Canal, begun in 1839: ground in 1776, dug by 1929.
+        assert!(ground(29.8655, -90.068, 1776.0) && !ground(29.8655, -90.068, 1929.0));
+        // The Intracoastal's swamp cut, the Gulf Outlet and the Algiers Canal: ground in 1929.
+        for (lat, lon) in [
+            (30.0452, -89.8259),
+            (29.8932, -89.7625),
+            (29.8495, -90.0237),
+        ] {
+            assert!(
+                ground(lat, lon, 1929.0) && !ground(lat, lon, 1991.0),
+                "{lat} {lon}"
+            );
+        }
+        // The French Quarter was never lake or canal.
+        assert!(!water(29.9584, -90.0644, 1526.0) && !ground(29.9584, -90.0644, 1526.0));
     }
 }

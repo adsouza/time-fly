@@ -15,7 +15,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
-| Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py) |
+| Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
 | Gorges cut at dams (Black Canyon at the Hoover Dam) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 DEM; Bureau of Reclamation river levels; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA | Hand-run survey (see the section) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
@@ -458,7 +458,10 @@ River basin, Victoria Harbour and Chek Lap Kok, the head of Tokyo Bay, Mumbai's 
 harbour, and Dubai's coast with the Palms. The IJsselmeer's box holds the Zuiderzee closed off in
 1932, which Natural Earth's land fills in: the IJsselmeer, the Markermeer and the border lakes
 round Flevoland; from 4.5° E it also holds the IJ, the North Sea Canal to IJmuiden and Amsterdam
-(2026-12-11), whose shores moved by date too.
+(2026-12-11), whose shores moved by date too. The New Orleans box holds Lake Pontchartrain's
+south shore, Lakes Maurepas, Salvador and Cataouatche, Lac des Allemands and the city's canals
+(2026-12-11): Natural Earth's lakes on the lake map's three-arc-minute cells drew Maurepas and
+Salvador as square lumps twice their size, and lost them before the present day.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
@@ -470,7 +473,13 @@ narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width 
 leaves out its water within 40 m of those canal reaches' banks where it is narrower than 150 m:
 the terrain paints Amsterdam's canals and the Amstel at their true width
 ([Canal courses](#canal-courses)), and the grid drew the Amstel as a chain of pools three times
-too wide. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+too wide. A box's `exclude` points name water areas left out of its shore, and
+`exclude_clear_m` clears the box's water that far round them: the New Orleans box leaves out the
+Mississippi (drawn as a river) and the Bonnet Carré Spillway, and clears the canals within 1.5 km
+of the river, so the river is not ended where it meets them. A box's `river_mouth_m` lets a
+river cross that much of its water before it ends there (150 m in New Orleans, for its locks),
+and a box with `draws_lakes` draws its standing water from its shore alone: the region leaves
+out the hydrology's lakes, lake spread and reservoirs inside it. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
 
@@ -645,6 +654,18 @@ Amsterdam-Rhine Canal) are dug pieces, the harbour grid's water inside their out
 
 ```sh
 uv run --script packaging/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
+```
+
+New Orleans' lakefront, filled out into Lake Pontchartrain from 1926 to 1934 (seawall 1930), is a
+piece made in 1930, its old shore along Allen Toussaint Boulevard (once Robert E. Lee Boulevard)
+and Leon C. Simon Drive; Shushan Airport (1933) is drawn by hand. The canals dug east and south of
+the city are dug pieces, the harbour grid's water along each canal's OSM line: the Industrial
+Canal (1923), the Intracoastal Waterway's cut to the Rigolets (1944), the Mississippi River-Gulf
+Outlet (1965), the Harvey Canal (1839) and the Algiers Canal (1956). The city's drainage outfall
+canals are narrower than the harbour grid draws and are left out:
+
+```sh
+uv run --script packaging/trace_new_orleans.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 City districts on filled land are pieces too: Boston's South End (1870, either side of the Neck,

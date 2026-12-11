@@ -291,6 +291,11 @@ pub fn canal_lake_year(id: u16) -> Option<i32> {
         .map(|(_, y)| *y)
 }
 
+/// The harbour boxes (`data/hydrology/harbours.json`, baked into the harbour shores by
+/// `packaging/bake_harbours.py`): the game reads each box's `river_mouth_m` and `draws_lakes`
+/// ([`super::coastmask`]).
+pub const HARBOURS_JSON: &str = include_str!("../../../../data/hydrology/harbours.json");
+
 /// The shipped reservoir map's bytes (water-fit Task 8, `timefly-bake reservoirs`,
 /// `tools/bake/timefly_bake/reservoirmap.py`): Natural Earth 1:10m reservoirs that are not
 /// regulated natural lakes, grown by one cell, in the lake map's format with each reservoir's
