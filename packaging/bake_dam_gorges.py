@@ -62,28 +62,38 @@ def mosaic(lat, lon):
     return a, tr
 
 @traced
-def priority_flood_parents(h):
-    """Parent (flat index of the cell that flooded it) for every cell; edges and NaN drain out."""
+def priority_flood_parents(h, floor_first=False, outlet=None):
+    """Parent (flat index of the cell that flooded it) for every cell, and the cells in the order
+    they were flooded (every cell after its parent); edges and NaN drain out. With floor_first,
+    cells under the same spill level flood lowest first, so a filled hollow (a valley behind a
+    dam on the DEM) drains along its floor rather than outward from the spill point. With an
+    outlet (a flat index), everything drains to that one cell instead, so a river entering
+    across the edge of the box carries its whole reach rather than leaving by the edge."""
     R, C = h.shape
     parent = np.full(R * C, -1, dtype=np.int64)
     seen = np.zeros(R * C, dtype=bool)
     hf = np.where(np.isnan(h), -1e9, h).ravel()
     pq = []
-    for r in range(R):
-        for c in (0, C - 1):
-            i = r * C + c; seen[i] = True; heapq.heappush(pq, (hf[i], 0, i))
-    for c in range(C):
-        for r in (0, R - 1):
-            i = r * C + c
+    if outlet is not None:
+        seen[outlet] = True; heapq.heappush(pq, (hf[outlet], 0, 0, outlet))
+    else:
+        for r in range(R):
+            for c in (0, C - 1):
+                i = r * C + c; seen[i] = True; heapq.heappush(pq, (hf[i], 0, 0, i))
+        for c in range(C):
+            for r in (0, R - 1):
+                i = r * C + c
+                if not seen[i]:
+                    seen[i] = True; heapq.heappush(pq, (hf[i], 0, 0, i))
+        nan = np.isnan(h).ravel()
+        for i in np.flatnonzero(nan):
             if not seen[i]:
-                seen[i] = True; heapq.heappush(pq, (hf[i], 0, i))
-    nan = np.isnan(h).ravel()
-    for i in np.flatnonzero(nan):
-        if not seen[i]:
-            seen[i] = True; heapq.heappush(pq, (-1e9, 0, i))
+                seen[i] = True; heapq.heappush(pq, (-1e9, 0, 0, i))
     k = 0
+    order = []
     while pq:
-        z, _, i = heapq.heappop(pq)
+        z, _, _, i = heapq.heappop(pq)
+        order.append(i)
         r, c = divmod(i, C)
         for dr in (-1, 0, 1):
             for dc in (-1, 0, 1):
@@ -93,8 +103,19 @@ def priority_flood_parents(h):
                     j = rr * C + cc
                     if not seen[j]:
                         seen[j] = True; parent[j] = i; k += 1
-                        heapq.heappush(pq, (max(hf[j], z), k, j))
-    return parent
+                        heapq.heappush(pq, (max(hf[j], z), hf[j] if floor_first else 0, k, j))
+    return parent, np.array(order, dtype=np.int64)
+
+
+@traced
+def accumulation(parent, order):
+    """Cells draining through each cell (itself included), from the flood order run backwards."""
+    acc = np.ones(len(parent), dtype=np.int64)
+    for i in order[::-1]:
+        p = parent[i]
+        if p >= 0:
+            acc[p] += acc[i]
+    return acc
 
 @traced
 def one(w, r, walls):
@@ -145,7 +166,7 @@ def one(w, r, walls):
             if 0 <= rr < R and 0 <= c < C and np.isfinite(a[rr, c]) and (best is None or a[rr, c] < best[0]):
                 best = (a[rr, c], rr, c)
     if best is None: return 'no tailwater'
-    parent = priority_flood_parents(a)
+    parent, order = priority_flood_parents(a)
     i = best[1] * C + best[2]
     down = []
     length = 0.0
@@ -191,6 +212,49 @@ def one(w, r, walls):
             if L > MAX_UP_M: break
             keep.append(p)
         up = keep[::-1]
+    elif r.get('fill_year'):
+        # No lake surface on the DEM above the wall (it predates the filling, or its surface is off
+        # the table's level): follow the drainage upstream instead, from the busiest cell 150-900 m above
+        # the wall along the busiest inflow, so the reservoir's water still reaches the wall.
+        parent, order = priority_flood_parents(a, floor_first=True, outlet=best[1] * C + best[2])
+        acc = accumulation(parent, order)
+        start = None
+        # at least 600 m either side: a fitted wall's yaw can be off enough to miss the river
+        span = max(int(w['length_m'] / 2), 600)
+        for z in range(150, 901, 60):
+            for x in range(-span, span + 1, 60):
+                rr, c = rc(*off(x, z))
+                if 0 <= rr < R and 0 <= c < C and np.isfinite(a[rr, c]):
+                    i = rr * C + c
+                    if start is None or acc[i] > acc[start]:
+                        start = i
+        # Only as far as the reservoir would drown: stop once the drainage climbs out of the water
+        # (three cells running at or above a metre under the level), never up a dry side valley.
+        trace = []
+        L = 0.0
+        above = 0
+        i = start
+        while i is not None and L <= MAX_UP_M:
+            rr, c = divmod(i, C)
+            above = above + 1 if not (a[rr, c] < level - 1.0) else 0
+            if above >= 3:
+                trace = trace[:len(trace) - 2]
+                break
+            if trace:
+                pr, pc = trace[-1]
+                L += math.hypot((rr - pr) * ky, (c - pc) * kx)
+            trace.append((rr, c))
+            nxt = None
+            for dr_ in (-1, 0, 1):
+                for dc_ in (-1, 0, 1):
+                    q_r, q_c = rr + dr_, c + dc_
+                    if (dr_ or dc_) and 0 <= q_r < R and 0 <= q_c < C:
+                        j = q_r * C + q_c
+                        if parent[j] == i and (nxt is None or acc[j] > acc[nxt]):
+                            nxt = j
+            i = nxt
+        if len(trace) >= 10:
+            up = trace[::-1]
     # Path: up (lake) -> anchor -> down (tailwater drainage), simplified to 20 m and cut into pieces
     # of at most STEP_M, so the line keeps to the river's bends.
     from shapely.geometry import LineString
