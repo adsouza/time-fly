@@ -91,6 +91,8 @@ TO_CITE = "Summit {top} m: builder's figure (to cite), the hill's commonly given
 
 # id, name, city, anchor lat, lon, cited summit (m), fit radius (m), summit source (None: to cite)
 HILLS = [
+    ("cerro-unita", "Cerro Unita", "Huara", -19.94916, -69.63372, 1263, 800,
+     "https://patrimonio.bienes.cl/patrimonio/cerro-unita/ (isolated hill rising above the pampa; summit height from the local maximum of the cited Copernicus tile)."),
     ("mount-royal", "Mount Royal", "Montreal", 45.5065, -73.5877, 233, 2600,
      "https://en.wikipedia.org/wiki/Mount_Royal (summit 233 m at the Colline de la Croix; Outremont 211 m, Westmount 201 m)"),
     ("arthurs-seat", "Arthur's Seat", "Edinburgh", 55.9441, -3.1618, 251, 1800,

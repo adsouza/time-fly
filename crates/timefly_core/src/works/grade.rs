@@ -214,7 +214,7 @@ pub fn analytic_pads(f: &Field, works: &Works, wet: Wet) -> Vec<GroundFeature> {
             let height = match pad.height_m {
                 _ if wet => None,
                 Some(h) => Some(h as f32),
-                None => pad.mean_ground(f),
+                None => pad.mean_ground(f).map(|h| h - pad.cut_m as f32),
             }?;
             Some(GroundFeature::pad(
                 [pad.centre.x as f32, pad.centre.y as f32],
@@ -324,6 +324,8 @@ pub struct Pad {
     pub shoulder_m: f64,
     /// The surveyed height (m), if any; otherwise the ground under the footprint decides.
     pub height_m: Option<f64>,
+    /// Depth excavated below the local grade in an unsurveyed pad.
+    pub cut_m: f64,
     /// Held by retaining walls: the shoulder never widens ([`Pad::shoulder_for`]).
     pub walled: bool,
 }
@@ -334,9 +336,16 @@ impl Pad {
         (l.entry.ground.kind == GroundKind::Pad).then_some(Pad {
             centre: l.centre,
             axis: l.axis,
-            half: l.half,
+            // An excavation's cleared floor may stop inside the model's rock rim.
+            // Its shoulder meets the original hillside behind the carved face.
+            half: if l.entry.ground.cut_m > 0.0 {
+                l.clear_half()
+            } else {
+                l.half
+            },
             shoulder_m: l.entry.ground.shoulder_m,
             height_m: l.entry.ground.height_m,
+            cut_m: l.entry.ground.cut_m,
             walled: l.entry.ground.walled,
         })
     }
@@ -456,7 +465,7 @@ pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
             if count == 0 {
                 return;
             }
-            (sum / f64::from(count)) as f32
+            (sum / f64::from(count) - pad.cut_m) as f32
         }
     };
     let feather = pad.shoulder_for(f, f64::from(height)) + step;

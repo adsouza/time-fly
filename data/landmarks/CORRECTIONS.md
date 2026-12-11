@@ -19,3 +19,25 @@ stages whose year is a stand-in for an undated change. Every row cites its sourc
 | Göbekli Tepe | About 9500 BCE | About 8500 and 8000 BCE represent the later enclosure and the burial of the monumental group. The dates of individual fills are uncertain. | [DAI excavation reports](https://www.dainst.blog/the-tepe-telegrams/tag/excavation/) |
 | Parthenon | 432 BCE and 1687 | Around 500 and 1468 represent conversion to a church and a mosque. Around 1708 a separate small mosque stood inside the ruins until 1843. | [Acropolis Restoration Service](https://www.ysma.gr/en/monuments/parthenon/), [YSMA education guide](https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf) |
 | Monks Mound | About 900–1200 CE | The first platform's size and the placement of the summit hall at 1150 are schematic. The grassed mound represents the period after abandonment around 1350. | [Cahokia Mounds State Historic Site](https://cahokiamounds.org/mound/mound-38-monks-mound/), [UNESCO](https://whc.unesco.org/en/list/198/) |
+
+### Ranks 54–58
+
+- Lalibela’s churches sit at the floors of excavated courtyards. The dates distinguish the medieval church group and four modern shelter roofs. The individual medieval construction sequence is uncertain. The structures adjoining the southeastern cave churches are schematic.
+- The Kremlin brick circuit and Cathedral Square predate St Basil’s Cathedral. The medieval gates have lower rooflines and St Basil’s later domes use several colours. The Kremlin wall sections follow the named tower centres, with schematic straight curtains between them. The major towers share approximate upper-storey forms.
+- The Temple of Heaven begins with the rectangular Ming hall. The circular hall has three roof colours before the Qing blue tiles, then bare terraces between the 1889 fire and reconstruction. The Circular Mound Altar and Imperial Vault occupy their own sites to the south.
+- At the Alhambra the Nasrid courts predate the square Renaissance palace and its round courtyard. Himeji’s early fort and Hideyoshi’s three-tier keep precede the present group. Early structures and interior details are schematic.
+
+### Ranks 59–63
+
+- The Tikal temples face their plazas at separate sites. Temple IV, west of the Great Plaza, is taller than the facing pair. The North Acropolis’s early platforms predate the major Late Classic temples. Painted and overgrown surfaces and the excavated state approximate the changing finishes.
+- Cholula’s enclosing adobe phases precede the overgrown hill and Spanish shrine. The 1594 chapel is smaller than the church rebuilt after the nineteenth-century earthquake. At Saqqara the progression from mastaba to six limestone steps predates the later exposed core.
+- Great Zimbabwe’s occupied enclosure has dwellings, a separate conical tower and a passage behind the granite circuit. The outer wall footprint follows OpenStreetMap. Wall heights, internal passage and hill enclosure are schematic.
+- The Atacama Giant is a terrain mark on Cerro Unita. The mapped outline and its internal openings survive triangulation. A separate nine-knob fit to Copernicus GLO-30 raises the low Cerro Unita ridge under the ground mark. The start at 1000 CE approximates a disputed pre-Hispanic date.
+
+### Ranks 64–69
+
+- Delhi’s Mughal palace fort dates to 1639–48. The gate barbican and British occupation buildings appear later. The partly mapped rampart follows local terrain and leaves space between the gate piers. The location of the lost gardens and later barrack blocks is schematic.
+- Shwedagon uses the documented medieval sequence. Its smaller fourteenth-century profile, gilded enlargement and earthquake-damaged crown precede the great bell and hti of the late eighteenth century. Petra’s columned facade and split upper pediment are cut against a modelled section of the rock face. Its first-century date is approximate.
+- Serpent Mound’s original date remains disputed. The scene uses the Fort Ancient interpretation around 1100 CE. An earlier Adena origin around 300 BCE is also proposed. The bank follows the mapped outline on the existing terrain and becomes lower before its nineteenth-century conservation.
+- At Ur the upper sanctuary is conjectural. The ancient stages use three tiers, the ruin loses its stairs and the modern restored lower remains have the three converging stair flights.
+- The Pont du Gard over the Gardon has six lower arches and eleven middle arches. The model shortens the upper tier from 47 to 35 openings to represent the lost end section. The later adjacent road occupies the first tier. At the bridge the Gardon runs at about 19 m NGF between its mapped gravel and limestone banks. A local channel and two dry-bank profiles replace the coarse terrain here.

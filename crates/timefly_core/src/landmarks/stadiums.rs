@@ -218,6 +218,7 @@ pub fn entry(r: &Row) -> Entry {
             shoulder_m: SHOULDER_M,
             height_m: None,
             walled: false,
+            cut_m: 0.0,
         },
         tier: 2,
         kind: r.kind,

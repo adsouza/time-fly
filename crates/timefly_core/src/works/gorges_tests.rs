@@ -150,3 +150,19 @@ fn crag_lough_has_standing_water_beneath_the_sill() {
     let crag = local(&spec, [55.0050, -2.3669]);
     assert!(GroundFeature::gorge_water_at(&records, crag[0], crag[1]).is_none());
 }
+
+#[test]
+fn the_gardon_flows_below_the_aqueduct_at_roman_and_modern_stops() {
+    // Local centre of the largest lower arch. The one-minute terrain draws this
+    // point higher than the channel that carried water across the bridge (59 m).
+    let arch = [43.9473493, 4.5351468];
+    for year in [250, 1526, 2026] {
+        let s = spec(arch[0], arch[1], year);
+        let cuts = records(&s);
+        let [x, z] = local(&s, arch);
+        let bed = ground(&cuts, [x, z], 72.);
+        let (water, _) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+        assert!((18.0..20.0).contains(&water), "{year} water {water}");
+        assert!(bed < water && bed > 15., "{year} floor {bed}");
+    }
+}

@@ -551,3 +551,15 @@ fn american_landmarks_follow_the_flight_dates() {
         );
     }
 }
+
+#[test]
+fn the_castles_and_imperial_halls_change_at_their_construction_dates() {
+    let from = |id, year| standing_at(entry(id), YearsBp::of_year(year)).map(|s| s.from);
+    assert_eq!(from("lalibela-giyorgis", 1026), None);
+    assert_eq!(from("st-basil", 1526), None);
+    assert_eq!(from("temple-of-heaven", 1526), Some(1420));
+    assert_eq!(from("temple-of-heaven", 1776), Some(1751));
+    assert_eq!(from("alhambra-charles-v", 1526), None);
+    assert_eq!(from("himeji", 1526), Some(1346));
+    assert_eq!(from("himeji", 1929), Some(1609));
+}

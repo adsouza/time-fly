@@ -18,6 +18,7 @@
 //! (`approach_end_m`), so its approaches run down to the streets.
 
 pub mod abbey;
+pub mod ancient_monuments;
 pub mod arches;
 pub mod baroque;
 pub mod bascules;
@@ -27,6 +28,7 @@ pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
 pub mod carvings;
+pub mod castles;
 pub mod causeways;
 pub mod colosseum;
 pub mod dams;
@@ -55,6 +57,7 @@ pub mod park;
 pub mod parts;
 pub mod precincts;
 pub mod redeemer;
+pub mod river_temples;
 pub mod shells;
 pub mod sinhala;
 pub mod stadium;
@@ -506,3 +509,12 @@ mod tests {
 
 #[cfg(test)]
 mod task28_tests;
+
+#[cfg(test)]
+mod castles_tests;
+
+#[cfg(test)]
+mod ancient_monuments_tests;
+
+#[cfg(test)]
+mod river_temples_tests;
