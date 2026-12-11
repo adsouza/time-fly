@@ -450,6 +450,7 @@ fn the_walls_verge_is_cleared_of_fields_near_the_camera() {
         era: Era::Ming,
         build: Build::Masonry,
         look: Look {
+            era: Era::Ming,
             condition: Condition::Standing,
             towers: true,
             caption: String::new(),

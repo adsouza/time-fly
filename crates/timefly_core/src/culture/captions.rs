@@ -398,7 +398,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
             near.push((
                 d,
                 Caption {
-                    subject: Subject::Landmark(lines::GREAT_WALL_ID, look.code()),
+                    subject: Subject::Landmark(look.landmark_id(), look.code()),
                     wording: Wording::Entry,
                     text: lines::caption_text(&look),
                 },

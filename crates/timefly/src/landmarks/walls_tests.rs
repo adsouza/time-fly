@@ -7,6 +7,7 @@ fn piece(build: Build, condition: Condition, towers: bool) -> Piece {
         era: Era::Ming,
         build,
         look: Look {
+            era: Era::Ming,
             condition,
             towers,
             caption: "Ming wall, built from 1474".into(),

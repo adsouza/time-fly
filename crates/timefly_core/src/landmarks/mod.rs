@@ -24,6 +24,11 @@ use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
 
+/// Dated architectural plans used by the shell's precinct generator.
+pub fn historic_precincts_json() -> &'static str {
+    crate::packed::packed_text!("landmarks/sites/historic-precincts.json")
+}
+
 /// The stage `entry` is in at game age `age`: the last stage that started by then, or `None`
 /// before the first. A `destroyed` stage is returned like any other; the shell decides what it
 /// draws (Bamiyan's empty niches).
@@ -36,11 +41,9 @@ pub fn stage_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
         .last()
 }
 
-/// The stage `entry` stands in at its own footprint at `age`: [`stage_at`], unless that stage is
-/// [`State::Moved`], when the structure stands at its new site's entry instead (Abu Simbel's
-/// temples, raised onto their new hill in 1968) and nothing is left here to draw or caption.
+/// The stage with a visible structure or remains at this footprint and age.
 pub fn standing_at(entry: &Entry, age: YearsBp) -> Option<&Stage> {
-    stage_at(entry, age).filter(|s| s.state != State::Moved)
+    stage_at(entry, age).filter(|s| s.state.has_footprint())
 }
 
 /// One landmark resolved for a region and age.

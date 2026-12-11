@@ -24,3 +24,7 @@ For every landmark, at every stop in its life and in both directions:
 | 47 | Göbekli Tepe | Neolithic cultural stops, 1991, Present | Main excavation | Fly between the paired T-pillars, over the earth covering them at later stops, and under the modern shelter. |
 | 48 | Parthenon | 26 CE, 1026, 1526, 1776, 1929, 1991, Present | West porch and side colonnade | The roof and naos survive the church and first mosque stages. The small mosque stands in the open ruins in 1776. |
 | 49 | Monks Mound | 1026, 1526, Present | South ramp and summit | Compare the lower early platform with the surviving terraces. The summit hall falls between shipped stops. |
+| 50 | Round City of Baghdad | 850, 940, 1026, 1526 | Central palace and four avenues | The green dome falls in 941. Medieval disappearance releases the footprint. |
+| 51 | Hadrian’s Wall | 26, 250, 520, 1526, Present | Castle Nick and central curtain | Fly the gate and courtyard. Modern buried sections release their ground. The path interpolates between numbered milecastles. |
+| 52 | Burj Khalifa | 1991, Present | Base, Y-shaped setbacks and spire | Check the three wings and the 828 m summit above the surrounding Dubai buildings. |
+| 53 | Great Mosque of Mecca and the Kaaba | 640, 850, 1776, 1991, Present | Courtyard, Kaaba and prayer galleries | The early Kaaba clears its own small plot. The porticoes surround an open courtyard in later stages. |

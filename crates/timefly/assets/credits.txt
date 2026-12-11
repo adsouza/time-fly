@@ -363,3 +363,6 @@ Monks Mound elevations: USGS 3D Elevation Program, public domain.
 Marpo Ri ridge elevations: Copernicus DEM GLO-30, WorldDEM-30 (c) DLR e.V.
 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under
 COPERNICUS by the European Union and ESA. All rights reserved.
+
+Hadrian’s Wall course: numbered milecastle coordinates from Wikidata (CC0).
+Castle Nick plan and remains: Historic England, National Heritage List entry 1010966.

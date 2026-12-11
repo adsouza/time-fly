@@ -49,6 +49,7 @@ pub mod nubian;
 pub mod pagan;
 pub mod park;
 pub mod parts;
+pub mod precincts;
 pub mod redeemer;
 pub mod shells;
 pub mod sinhala;

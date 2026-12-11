@@ -104,6 +104,22 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
         top: body,
     };
     match (build, condition) {
+        (Build::RomanCurtain | Build::RomanBuried, state) => {
+            let ruined = state == Condition::Ruin;
+            Profile {
+                base_half: 1.55,
+                top_half: 1.25,
+                ..masonry(
+                    if ruined { 1.65 } else { 4.4 },
+                    if ruined { 0. } else { 0.9 },
+                    false,
+                    0.,
+                    1.,
+                    ruined,
+                    [157, 151, 130],
+                )
+            }
+        }
         (Build::Masonry, Condition::Standing) => masonry(7.0, 1.8, true, 1.0, 1.0, false, BRICK),
         (Build::Masonry, Condition::Restored) => masonry(7.0, 1.8, true, 1.0, 1.0, false, RESTORED),
         (Build::Masonry, Condition::Worn) => masonry(6.4, 1.2, false, 0.8, 0.6, false, WEATHERED),
@@ -602,12 +618,12 @@ fn tower(
 
 /// The towers of a masonry piece: `(along, position, direction)` at every multiple of
 /// [`TOWER_SPACING_M`] along its section that falls in the piece.
-fn tower_sites(s: &[Sample]) -> Vec<(f64, DVec2, DVec2, f64, f64)> {
+fn tower_sites(s: &[Sample], spacing: f64) -> Vec<(f64, DVec2, DVec2, f64, f64)> {
     let mut out = Vec::new();
     for w in s.windows(2) {
         let (a, b) = (w[0], w[1]);
-        let k0 = (a.along / TOWER_SPACING_M).ceil();
-        let at_m = k0 * TOWER_SPACING_M;
+        let k0 = (a.along / spacing).ceil();
+        let at_m = k0 * spacing;
         if at_m >= a.along && at_m < b.along {
             let f = (at_m - a.along) / (b.along - a.along).max(1e-9);
             let p = a.p.lerp(b.p, f);
@@ -688,7 +704,10 @@ pub fn piece_model(
     *model.part(prof.body) = body_b;
     if lod != Lod::Far {
         *model.part(prof.top) = top_b;
-        if matches!(piece.build, Build::Masonry | Build::Rampart) {
+        if matches!(
+            piece.build,
+            Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+        ) {
             let full = lod == Lod::Full;
             let mut par = crate::geometry::Builder::default();
             parapet(
@@ -720,9 +739,16 @@ pub fn piece_model(
         ditch(&s, &prof, side, lod, origin, ground, model.part(DITCH));
     }
     let mut boxes = Vec::new();
-    if matches!(piece.build, Build::Masonry | Build::Rampart) {
-        for (along, p, t, g, base) in tower_sites(&s) {
+    if matches!(
+        piece.build,
+        Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
+    ) {
+        let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
+        let spacing = if roman { 493. } else { TOWER_SPACING_M };
+        for (along, p, t, g, base) in tower_sites(&s, spacing) {
             let (hollow, half, height) = match piece.look.condition {
+                Condition::Ruin if roman => (false, 2.5, 1.25),
+                _ if roman => (false, 2.7, 7.),
                 _ if piece.build == Build::Rampart => (false, BASTION_HALF_M, prof.height + 1.0),
                 _ if !piece.look.towers => (false, 4.0, prof.height + 2.0),
                 Condition::Standing | Condition::Restored => (true, 5.0, prof.height + 5.0),
