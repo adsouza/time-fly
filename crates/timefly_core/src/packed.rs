@@ -1,6 +1,6 @@
 //! The large data tables listed in `data/fetched_tables.txt`. Native builds compile them in
 //! (`build.rs` deflates the JSON). The web build fetches them before the game starts and hands
-//! them in through [`install`], which keeps them out of the wasm: GitHub Pages serves at most
+//! them in through [`TableBatch::publish`], which keeps them out of the wasm: GitHub Pages serves at most
 //! 100 MB per file, and a table can change without the wasm changing, so returning players
 //! download only what changed. Read a table with [`packed_text!`] or [`packed_bytes!`].
 
@@ -25,6 +25,8 @@ pub fn fetched_tables() -> &'static [Table] {
 pub enum InstallError {
     /// Not in `data/fetched_tables.txt`.
     Unknown(String),
+    /// Publishing an incomplete batch names its first missing table.
+    Missing(&'static str),
     /// Its size or hash isn't the one this build was made with: a different deploy's table.
     Mismatch { path: String },
 }
@@ -32,40 +34,70 @@ pub enum InstallError {
 impl std::fmt::Display for InstallError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Missing(path) => write!(f, "missing table {path}"),
             Self::Unknown(path) => write!(f, "{path} is not a fetched table"),
             Self::Mismatch { path } => write!(f, "{path} is not the version this build expects"),
         }
     }
 }
 
-/// The installed tables, by index in [`TABLES`]. Set once each, never changed.
-static INSTALLED: [std::sync::OnceLock<Vec<u8>>; TABLES.len()] =
-    [const { std::sync::OnceLock::new() }; TABLES.len()];
+impl std::error::Error for InstallError {}
+
+/// Published once for this build, indexed in manifest order.
+static INSTALLED: std::sync::OnceLock<InstalledTables> = std::sync::OnceLock::new();
+
+/// Proof that every table in this build's manifest has been verified and published.
+#[derive(Debug)]
+pub struct InstalledTables(Vec<Vec<u8>>);
+
+impl InstalledTables {
+    pub fn get(&self, path: &str) -> Option<&[u8]> {
+        index_of(path).map(|k| self.0[k].as_slice())
+    }
+}
+
+/// One loader's unpublished tables. Failed and concurrent attempts are isolated.
+pub struct TableBatch(Vec<Option<Vec<u8>>>);
+
+impl Default for TableBatch {
+    fn default() -> Self {
+        Self((0..TABLES.len()).map(|_| None).collect())
+    }
+}
 
 fn index_of(path: &str) -> Option<usize> {
     TABLES.iter().position(|t| t.path == path)
 }
 
-/// Hands in a fetched table, checked against the size and hash this build was made with.
-/// Installing the same table twice keeps the first.
-pub fn install(path: &str, bytes: Vec<u8>) -> Result<(), InstallError> {
-    let k = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
-    let table = TABLES[k];
-    if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
-        return Err(InstallError::Mismatch {
-            path: path.to_owned(),
-        });
+impl TableBatch {
+    /// Accept only the bytes pinned for this path by the build.
+    pub fn insert(&mut self, path: &str, bytes: Vec<u8>) -> Result<(), InstallError> {
+        let k = index_of(path).ok_or_else(|| InstallError::Unknown(path.to_owned()))?;
+        let table = TABLES[k];
+        if bytes.len() as u64 != table.bytes || crate::sha256::sha256_hex(&bytes) != table.sha256 {
+            return Err(InstallError::Mismatch {
+                path: path.to_owned(),
+            });
+        }
+        self.0[k] = Some(bytes);
+        Ok(())
     }
-    let _ = INSTALLED[k].set(bytes);
-    Ok(())
+
+    /// A repeated successful load reuses the identical set already published.
+    pub fn publish(self) -> Result<&'static InstalledTables, InstallError> {
+        let tables = self
+            .0
+            .into_iter()
+            .zip(TABLES)
+            .map(|(slot, table)| slot.ok_or(InstallError::Missing(table.path)))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(INSTALLED.get_or_init(|| InstalledTables(tables)))
+    }
 }
 
-/// A table [`install`] handed in. The web shell installs every table before the game starts.
-pub fn installed(path: &str) -> &'static [u8] {
-    let k = index_of(path).unwrap_or_else(|| panic!("{path} is not in data/fetched_tables.txt"));
-    INSTALLED[k]
-        .get()
-        .unwrap_or_else(|| panic!("{path} was read before the web shell installed it"))
+/// A complete set is available only after successful publication.
+pub fn installed_tables() -> Option<&'static InstalledTables> {
+    INSTALLED.get()
 }
 
 /// Inflates a table that `build.rs` deflated.
@@ -86,7 +118,11 @@ macro_rules! packed_bytes {
     ($table:literal) => {{
         // Found once per call site: some callers, like the coast mask, read in a hot loop.
         static AT: std::sync::OnceLock<&'static [u8]> = std::sync::OnceLock::new();
-        *AT.get_or_init(|| $crate::packed::installed($table))
+        *AT.get_or_init(|| {
+            $crate::packed::installed_tables()
+                .and_then(|tables| tables.get($table))
+                .expect("the web app starts with a complete table set")
+        })
     }};
 }
 pub(crate) use packed_bytes;
@@ -113,8 +149,12 @@ macro_rules! packed_text {
     ($table:literal) => {{
         static AT: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
         *AT.get_or_init(|| {
-            std::str::from_utf8($crate::packed::installed($table))
-                .expect("a fetched table is UTF-8")
+            std::str::from_utf8(
+                $crate::packed::installed_tables()
+                    .and_then(|tables| tables.get($table))
+                    .expect("the web app starts with a complete table set"),
+            )
+            .expect("a fetched table is UTF-8")
         })
     }};
 }
@@ -167,27 +207,28 @@ mod tests {
 
     #[test]
     fn install_takes_only_this_builds_tables() {
+        let mut batch = TableBatch::default();
         let path = "culture/chronology.json";
         let good = include_bytes!("../../../data/culture/chronology.json").to_vec();
         let mut stale = good.clone();
         stale[0] ^= 1;
         assert_eq!(
-            install(path, stale),
+            batch.insert(path, stale),
             Err(InstallError::Mismatch {
                 path: path.to_owned()
             })
         );
         assert_eq!(
-            install(path, good[1..].to_vec()),
+            batch.insert(path, good[1..].to_vec()),
             Err(InstallError::Mismatch {
                 path: path.to_owned()
             })
         );
         assert_eq!(
-            install("culture/nowhere.json", good.clone()),
+            batch.insert("culture/nowhere.json", good.clone()),
             Err(InstallError::Unknown("culture/nowhere.json".to_owned()))
         );
-        assert_eq!(install(path, good.clone()), Ok(()));
-        assert_eq!(installed(path), &good[..]);
+        assert_eq!(batch.insert(path, good.clone()), Ok(()));
+        assert!(matches!(batch.publish(), Err(InstallError::Missing(_))));
     }
 }

@@ -5378,6 +5378,7 @@ dependencies = [
  "console_error_panic_hook",
  "directories",
  "fd-lock",
+ "futures-channel",
  "half",
  "js-sys",
  "libc",
