@@ -1,7 +1,7 @@
 //! Dated, dimensioned parts for compounds with a mixture of building forms.
 //! Each site describes its layout once. A stage selects the parts that stood
 //! in its year. All dimensions are metres in the landmark's own frame.
-use super::models::{Lod, Model, text};
+use super::models::{Collider, Lod, Model, text};
 use super::parts::{battered, face, lathe, slab, solid};
 use bevy::prelude::*;
 use serde::Deserialize;
@@ -203,6 +203,38 @@ fn draw(part: &Part, lod: Lod) -> Model {
     m
 }
 
+/// A long box turned diagonally has a much wider axis-aligned bounding box. Split
+/// it along its length first so roads, curtain walls and wings keep their open sides.
+fn split_diagonal_boxes(model: &mut Model) {
+    let mut boxes = Vec::with_capacity(model.colliders.len());
+    for collider in model.colliders.drain(..) {
+        let along_x = collider.half.x >= collider.half.z;
+        let (long, short) = if along_x {
+            (collider.half.x, collider.half.z)
+        } else {
+            (collider.half.z, collider.half.x)
+        };
+        let n = (long / short.clamp(1., 6.)).ceil().max(1.) as usize;
+        let half_length = long / n as f32;
+        let mut half = collider.half;
+        let axis = if along_x {
+            half.x = half_length;
+            Vec3::X
+        } else {
+            half.z = half_length;
+            Vec3::Z
+        };
+        for i in 0..n {
+            let offset = (2. * i as f32 + 1.) * half_length - long;
+            boxes.push(Collider {
+                centre: collider.centre + axis * offset,
+                half,
+            });
+        }
+    }
+    model.colliders = boxes;
+}
+
 pub fn precinct(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let name = text(params, "site")?;
     let year = params.get("year")?.as_i64()? as i32;
@@ -216,10 +248,13 @@ pub fn precinct(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     for p in parts.iter().filter(|p| {
         p.from.is_none_or(|a| year >= a) && p.until.is_none_or(|b| year < b) && p.detail <= detail
     }) {
-        let model = draw(p, lod);
+        let mut model = draw(p, lod);
         if p.yaw == 0. {
             m.extend(model);
         } else {
+            if p.yaw.rem_euclid(90.) > 0.01 {
+                split_diagonal_boxes(&mut model);
+            }
             m.extend_turned(model, Vec2::from_array(p.at), p.yaw.to_radians());
         }
     }
@@ -241,6 +276,13 @@ mod tests {
             .iter()
             .any(|c| ((point - c.centre).abs() - c.half).max_element() <= 0.)
     }
+    #[test]
+    fn task29_baghdad_avenues_leave_the_inner_fields_open() {
+        let city = site("baghdad", 766);
+        assert!(hits(&city, Vec3::new(230., 0.5, 230.)));
+        assert!(!hits(&city, Vec3::new(230., 0.5, 350.)));
+    }
+
     #[test]
     fn task29_stages_fit_their_footprints_and_keep_their_openings() {
         for entry in shipped()
