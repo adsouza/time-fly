@@ -1,0 +1,4 @@
+{"version": 1, "sites": [
+  {"name": "Bacatá (El Cacique)", "lat": 4.75962, "lon": -74.21197, "area_ha": 1, "years_ce": [[1200, 1537]], "source": "boada2025;kruschek2003", "extent": "Estimated residential nucleus in the El Cacique district of Funza; approximate position within the dispersed late Muisca settlement"},
+  {"name": "Seat of Taulichusco", "lat": -12.0453, "lon": -77.0296, "area_ha": 1, "years_ce": [[1500, 1535]], "source": "peru-presidencia-palacio", "extent": "Estimated late Inca residence on the later government palace grounds; 1500 is a rounded opening bound"}
+]}
