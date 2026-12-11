@@ -293,6 +293,16 @@ fn verges_cover_the_course_in_few_straight_runs() {
 fn hadrians_wall_streams_between_the_tyne_and_solway_by_era() {
     let sections = Sections::new(vec![]).with_hadrians_wall();
     assert_eq!(sections.sections().len(), 80);
+    // The measured curtain bends over both crags and meets opposite ends of the
+    // enclosure. Closing the gap with a straight segment would block its north gate.
+    let east = &sections.sections()[38].points;
+    let west = &sections.sections()[39].points;
+    assert!(east.len() > 25 && west.len() > 20);
+    let gap = surface_m(*east.last().unwrap(), west[0]);
+    assert!(
+        (17.0..20.0).contains(&gap),
+        "surveyor's north wall: {gap} m"
+    );
     let center = sections.sections()[38].points[0];
     let at = |year| near(&sections, center, YearsBp::of_year(year), 50.);
     assert!(at(26).is_none());
