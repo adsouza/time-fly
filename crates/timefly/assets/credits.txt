@@ -158,7 +158,7 @@ Great Wall course
 
 Grand Canal course
   (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
-  The separate assets/landmarks/canals.tfc database is available under ODbL 1.0.
+  The separate assets/landmarks/canals.tfc2 database is available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
   Changes include joining the canal's ways into reaches, simplification to 10 m and an
   added hand-traced course for the vanished Sui Tongji canal.

@@ -381,11 +381,9 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
     }
     assert_eq!(f.elevation_m()[47 * n + 10], 5.0);
     // A table entry may give a level only within reason.
-    let bad = include_str!("../../../../data/landmarks/canals.json").replacen(
-        "\"level_m\": 26.0",
-        "\"level_m\": 9000.0",
-        1,
-    );
+    let bad = super::shipped_parts()
+        .0
+        .replacen("\"level_m\": 26.0", "\"level_m\": 9000.0", 1);
     assert!(matches!(Table::parse(&bad), Err(TableError::BadLevel(_))));
 }
 

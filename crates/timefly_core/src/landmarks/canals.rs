@@ -1,6 +1,6 @@
 //! Canals (landmark plan Task 11, D8; scope doc §2.5): navigation canals drawn as still water at
-//! a fixed level per pound, from their dated table (`data/landmarks/canals.json`) and their
-//! courses, baked from OpenStreetMap into a separate ODbL asset (`canals.tfc`, read by
+//! a fixed level per pound, from their dated table (`data/landmarks/canal_sources`) and their
+//! courses, baked from OpenStreetMap into a separate ODbL asset (`canals.tfc2`, read by
 //! [`Courses::parse`]).
 //!
 //! - **Decide:** [`look_at`] gives a reach's state at a year (water, dry, or gone) and its width.
@@ -191,7 +191,7 @@ pub struct Canal {
     pub reaches: Vec<Reach>,
 }
 
-/// The canal table (`data/landmarks/canals.json`).
+/// The canal table (`data/landmarks/canal_sources`).
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct Table {
     pub version: u32,
@@ -262,13 +262,22 @@ impl Table {
     }
 }
 
+/// The dated table and binary courses are published together after all surveys validate.
+pub fn shipped_parts() -> (&'static str, &'static [u8]) {
+    let bytes = include_bytes!("../../../timefly/assets/landmarks/canals.tfc2");
+    assert_eq!(&bytes[..4], b"TFC2");
+    let length = u32::from_le_bytes(bytes[4..8].try_into().unwrap()) as usize;
+    let (table, courses) = bytes[8..].split_at(length);
+    (
+        std::str::from_utf8(table).expect("shipped canal metadata is UTF-8"),
+        courses,
+    )
+}
+
 /// The shipped canal table.
 pub fn table() -> &'static Table {
     static TABLE: OnceLock<Table> = OnceLock::new();
-    TABLE.get_or_init(|| {
-        Table::parse(include_str!("../../../../data/landmarks/canals.json"))
-            .expect("the shipped canal table")
-    })
+    TABLE.get_or_init(|| Table::parse(shipped_parts().0).expect("the shipped canal table"))
 }
 
 /// A reach as it stands at a year.

@@ -3,8 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy", "shapely>=2", "pyarrow", "fsspec", "aiohttp", "requests", "zstandard", "pyproj"]
 # ///
-"""Bake Venice's rii (its small canals) into `canals.tfc` and their dated reaches into
-`data/landmarks/canals.json` (the canal `venice-canals`), replacing any `venice-rii-` reaches.
+"""Refresh the venice-rii survey source for the assembled canal catalogue.
 
 The rii are 5 to 60 m wide and the region's texels 293 m apart, so the harbour bake leaves them
 out of the shore (`min_water_m` in `data/hydrology/harbours.json`) and every reach is `painted`:
@@ -32,7 +31,7 @@ dug out again in 1998. A filled rio (a rio terà) is traced from the street laid
 filled (FILLED, Conoscere Venezia's list of the rii terà, SOURCES); rii filled before 1526 are
 left out.
 
-    TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json data/hydrology/made_land.json
+    TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py data/hydrology/made_land.json
 """
 
 import json
@@ -54,6 +53,7 @@ if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 import bake_venice as venice
 import trace_made_land as made
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 
 RELEASE = made.RELEASE
@@ -307,18 +307,14 @@ def reaches(made_path):
 
 
 @traced
-def main(tfc_path, json_path, made_path):
+def main(made_path):
     venice.SIMPLIFY_M = SIMPLIFY_M
     new = reaches(made_path)
-    kept = [(rid, pts) for rid, pts in venice.read_tfc(tfc_path) if not rid.startswith("venice-rii-")]
-    venice.write_tfc(tfc_path, kept + [(rid, pts) for rid, _, _, _, pts in new])
-    table = json.loads(Path(json_path).read_text())
-    canal = next(c for c in table["canals"] if c["id"] == "venice-canals")
-    canal["reaches"] = [r for r in canal["reaches"] if not r["id"].startswith("venice-rii-")] + [
+    metadata = [
         {"id": rid, "name": name, "width_m": float(w), "depth_m": DEPTH_M, "painted": True, "stages": stages}
         for rid, name, w, stages, _ in new
     ]
-    Path(json_path).write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n")
+    canal_sources.update("venice-rii", [(rid, pts) for rid, _, _, _, pts in new], metadata)
     points = sum(len(pts) for *_, pts in new)
     km = sum(sum(venice._dist(a, b) for a, b in zip(pts, pts[1:])) for *_, pts in new) / 1000
     print(f"{len(new)} reaches, {points} points, {km:.1f} km", file=sys.stderr)
@@ -326,4 +322,4 @@ def main(tfc_path, json_path, made_path):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])

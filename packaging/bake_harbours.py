@@ -32,7 +32,7 @@ WIDEN_M: narrower, the texels fall on it only here and there and draw it as a st
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
 90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
 string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
-the water along those canal reaches (`data/landmarks/canals.json`, courses in `canals.tfc`), out
+the water along those canal reaches in `data/landmarks/canal_sources`, out
 to PAINTED_CLEAR_M past their banks, where it is narrower than PAINTED_WIDE_M: the terrain paints
 them at their true width (Amsterdam's canals and the Amstel, `packaging/bake_amsterdam.py`), and
 the grid drew the Amstel three times too wide. CACHE_DIR, if given, keeps each box's Overture
@@ -236,20 +236,22 @@ def widen_narrow(wet, dx, dy):
 def painted_corridor(prefix, frame):
     """The canal reaches whose ids start with `prefix`, each buffered to its width's half plus
     PAINTED_CLEAR_M, inside `frame` (degrees)."""
-    import bake_venice
+    from timefly_bake import canal_sources
+
+    surveys = [canal_sources.source(name) for name in canal_sources.SURVEYS]
 
     widths = {
         r["id"]: r["width_m"]
-        for c in json.loads((REPO / "data/landmarks/canals.json").read_text())["canals"]
-        for r in c["reaches"]
+        for survey in surveys
+        for r in survey["canal"]["reaches"]
         if r["id"].startswith(prefix)
     }
     lat0 = frame.centroid.y
     k = (math.cos(math.radians(lat0)) * math.pi / 180 * EARTH_RADIUS_M, math.pi / 180 * EARTH_RADIUS_M)
     parts = []
-    for rid, pts in bake_venice.read_tfc(REPO / "crates/timefly/assets/landmarks/canals.tfc"):
+    for rid, pts in (course for survey in surveys for course in survey["courses"]):
         if rid in widths:
-            line = shapely.LineString([(lon * k[0], lat * k[1]) for lat, lon in pts])
+            line = shapely.LineString([(lon * 1e-6 * k[0], lat * 1e-6 * k[1]) for lat, lon in pts])
             parts.append(line.buffer(widths[rid] / 2 + PAINTED_CLEAR_M))
     assert parts, f"no canal reaches named {prefix}*"
     corridor = shapely.transform(shapely.unary_union(parts), lambda c: c / k)

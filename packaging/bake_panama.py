@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Bake the Panama Canal's reaches (landmark plan Task 15) into `canals.tfc`, beside the reaches
-already there (the Grand Canal's, from `bake_canals.py`), replacing any `panama-` reaches.
+"""Refresh the panama survey source for the assembled canal catalogue.
 
 The courses are OpenStreetMap's: the canal's centrelines (`waterway=canal`, one lane of each
 lock flight), chained from the Atlantic to the Pacific, and the 2016 access channels. Each is cut
@@ -9,7 +8,7 @@ from its lower gate to its forebay's end, grown by half the reach's width, so th
 end stops at the lower gate and at the forebay; the lower guide walls stand in the water), and the summit pound is cut at Gamboa, where the Culebra Cut leaves
 the lake.
 
-    python3 -I packaging/bake_panama.py osm.json crates/timefly/assets/landmarks/canals.tfc
+    python3 -I packaging/bake_panama.py osm.json
 
 `osm.json` is the Overpass answer `panama_survey.py` writes (see data/README.md, "Canal
 courses"). The layout is `bake_canals.py`'s.
@@ -17,7 +16,6 @@ courses"). The layout is `bake_canals.py`'s.
 
 import json
 import math
-import struct
 import sys
 from pathlib import Path
 
@@ -25,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _BAKE = str(ROOT / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 SIMPLIFY_M = 5.0
 RESAMPLE_M = 10.0
@@ -160,42 +159,12 @@ def split_at(pts, at):
 
 
 @traced
-def read_tfc(path):
-    data = Path(path).read_bytes()
-    assert data[:4] == b"TFC1", "not a canal file"
-    (count,) = struct.unpack_from("<I", data, 4)
-    at, out = 8, []
-    for _ in range(count):
-        n = data[at]
-        rid = data[at + 1: at + 1 + n].decode()
-        at += 1 + n
-        (m,) = struct.unpack_from("<I", data, at)
-        at += 4
-        pts = [(la * 1e-6, lo * 1e-6) for la, lo in struct.iter_unpack("<ii", data[at: at + 8 * m])]
-        at += 8 * m
-        out.append((rid, pts))
-    assert at == len(data), "trailing bytes"
-    return out
-
-
-@traced
-def write_tfc(path, reaches):
-    out = bytearray(b"TFC1") + struct.pack("<I", len(reaches))
-    for rid, pts in reaches:
-        b = rid.encode()
-        out += struct.pack("<B", len(b)) + b + struct.pack("<I", len(pts))
-        for lat, lon in pts:
-            out += struct.pack("<ii", round(lat * 1e6), round(lon * 1e6))
-    Path(path).write_bytes(bytes(out))
-
-
-@traced
-def main(osm_path, tfc_path):
+def main(osm_path):
     ways = {e["id"]: e for e in json.loads(Path(osm_path).read_text())["elements"]
             if e["type"] == "way"}
     entries = json.loads((ROOT / "data/landmarks/landmarks.json").read_text())["entries"]
     locks = {e["id"]: Lock(e) for e in entries if e["group"] == "panama-canal"}
-    table = json.loads((ROOT / "data/landmarks/canals.json").read_text())
+    table = {"canals": [canal_sources.source("panama")["canal"]]}
     widths = {}
     for canal in table["canals"]:
         for r in canal["reaches"]:
@@ -228,9 +197,8 @@ def main(osm_path, tfc_path):
     wanted = {r["id"] for c in table["canals"] if c["id"] == "panama-canal" for r in c["reaches"]}
     if set(baked) != wanted:
         sys.exit(f"baked {sorted(baked)} but the table has {sorted(wanted)}")
-    kept = [(rid, pts) for rid, pts in read_tfc(tfc_path) if not rid.startswith("panama-")]
     new = [(rid, simplify(baked[rid])) for rid in sorted(baked)]
-    write_tfc(tfc_path, kept + new)
+    canal_sources.update("panama", new)
     for rid, pts in new:
         km = sum(_dist(a, b) for a, b in zip(pts, pts[1:])) / 1000
         print(f"{rid}: {len(pts)} points, {km:.1f} km")
@@ -238,4 +206,4 @@ def main(osm_path, tfc_path):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

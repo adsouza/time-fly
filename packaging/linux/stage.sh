@@ -108,7 +108,7 @@ python3 "$root/packaging/check_railways.py" "$lib/assets/railways"
 mkdir -p "$lib/assets/landmarks"
 install -m 0644 "$assets/landmarks/great_wall.tfl" "$lib/assets/landmarks/"
 # The canal courses are compiled in; the separate ODbL database ships beside them.
-install -m 0644 "$assets/landmarks/canals.tfc" "$lib/assets/landmarks/"
+install -m 0644 "$assets/landmarks/canals.tfc2" "$lib/assets/landmarks/"
 
 cat >"$out/bin/time-fly" <<'WRAPPER'
 #!/bin/sh

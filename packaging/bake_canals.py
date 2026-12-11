@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Bake the navigation canals' courses (landmark plan Task 11) into `canals.tfc`.
+"""Refresh the grand survey source for the assembled canal catalogue.
 
 The Grand Canal's reaches come from OpenStreetMap: relation 1112801 (京杭大运河, the World
-Heritage canal), its `main_stream` members, cut into the reaches `data/landmarks/canals.json`
+Heritage canal), its `main_stream` members, cut into the reaches `data/landmarks/canal_sources/grand.json`
 dates; relation 19773466 (通惠河) and relations 8144665/8144666 (浙东运河). The Sui dynasty's
 Tongji Canal is gone from the ground and from OpenStreetMap, so its course is traced by hand
 through the cities it is recorded to have passed (TONGJI), to within a few kilometres.
 
-    python3 packaging/bake_canals.py osm.json relations.json crates/timefly/assets/landmarks/canals.tfc
+    python3 packaging/bake_canals.py osm.json relations.json
 
 `osm.json` is an Overpass answer with `out tags geom` (see data/README.md, "Canal courses");
 `relations.json` the same relations with their members (`out body`).
@@ -19,7 +19,6 @@ that many i32 pairs of latitude and longitude in millionths of a degree.
 
 import json
 import math
-import struct
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +26,7 @@ from pathlib import Path
 _BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
+from timefly_bake import canal_sources
 from timefly_bake.log import configure, traced
 
 SIMPLIFY_M = 10.0
@@ -140,7 +140,7 @@ def _nearest(line, p):
 
 
 @traced
-def main(osm_path, rel_path, out_path):
+def main(osm_path, rel_path):
     elements = json.load(open(osm_path))["elements"]
     ways = {e["id"]: [(g["lat"], g["lon"]) for g in e["geometry"]]
             for e in elements if e["type"] == "way" and e.get("geometry")}
@@ -171,20 +171,9 @@ def main(osm_path, rel_path, out_path):
     reaches.append(("zhedong", west + east[1:] if _metres(west[-1], east[0]) < 50 else west + east))
     reaches.append(("tongji", TONGJI))
 
-    out = bytearray(b"TFC1")
-    out += struct.pack("<I", len(reaches))
-    for rid, line in reaches:
-        line = simplify(line, SIMPLIFY_M)
-        print(f"{rid:10s} {len(line):5d} points {_length(line) / 1000:7.1f} km  "
-              f"{line[0][0]:.4f},{line[0][1]:.4f} -> {line[-1][0]:.4f},{line[-1][1]:.4f}")
-        name = rid.encode()
-        out += struct.pack("<B", len(name)) + name + struct.pack("<I", len(line))
-        for lat, lon in line:
-            out += struct.pack("<ii", round(lat * 1e6), round(lon * 1e6))
-    open(out_path, "wb").write(out)
-    print(f"{out_path}: {len(out)} bytes")
+    canal_sources.update("grand", [(rid, simplify(line, SIMPLIFY_M)) for rid, line in reaches])
 
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])

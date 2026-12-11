@@ -1,0 +1,1017 @@
+{
+"canal": {
+  "id": "rideau-canal",
+  "name": "Rideau Canal",
+  "reaches": [
+    {
+      "id": "rideau-rideau-canal-1",
+      "name": "Rideau Canal",
+      "width_m": 44.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 44 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-2",
+      "name": "Rideau Canal",
+      "width_m": 44.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 44 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-3",
+      "name": "Rideau Canal",
+      "width_m": 63.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 63 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-4",
+      "name": "Rideau Canal",
+      "width_m": 26.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 26 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-5",
+      "name": "Rideau Canal",
+      "width_m": 31.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 31 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-6",
+      "name": "Rideau Canal",
+      "width_m": 26.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 26 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-7",
+      "name": "Rideau Canal",
+      "width_m": 23.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 23 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-8",
+      "name": "Rideau Canal",
+      "width_m": 39.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 39 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-9",
+      "name": "Rideau Canal",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-10",
+      "name": "Rideau Canal",
+      "width_m": 20.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 20 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-11",
+      "name": "Rideau Canal",
+      "width_m": 39.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 39 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-12",
+      "name": "Rideau Canal",
+      "width_m": 19.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 19 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-13",
+      "name": "Rideau Canal",
+      "width_m": 19.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 19 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-14",
+      "name": "Rideau Canal",
+      "width_m": 19.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 19 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-15",
+      "name": "Rideau Canal",
+      "width_m": 18.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 18 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-16",
+      "name": "Rideau Canal",
+      "width_m": 43.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 43 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-17",
+      "name": "Rideau Canal",
+      "width_m": 43.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 43 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-canal-18",
+      "name": "Rideau Canal",
+      "width_m": 25.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007",
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 25 m"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-1",
+      "name": "Rideau River",
+      "width_m": 178.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 178 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-2",
+      "name": "Rideau River",
+      "width_m": 271.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 271 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-3",
+      "name": "Rideau River",
+      "width_m": 284.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 284 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-4",
+      "name": "Rideau River",
+      "width_m": 297.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 297 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-5",
+      "name": "Rideau River",
+      "width_m": 328.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 328 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-6",
+      "name": "Rideau River",
+      "width_m": 148.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 148 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-7",
+      "name": "Rideau River",
+      "width_m": 267.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 267 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-8",
+      "name": "Rideau River",
+      "width_m": 358.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 358 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-9",
+      "name": "Rideau River",
+      "width_m": 352.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 352 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-10",
+      "name": "Rideau River",
+      "width_m": 198.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 198 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-11",
+      "name": "Rideau River",
+      "width_m": 149.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 149 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-12",
+      "name": "Rideau River",
+      "width_m": 134.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 134 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-13",
+      "name": "Rideau River",
+      "width_m": 101.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 101 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-14",
+      "name": "Rideau River",
+      "width_m": 162.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 162 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-15",
+      "name": "Rideau River",
+      "width_m": 267.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 267 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-16",
+      "name": "Rideau River",
+      "width_m": 122.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 122 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-17",
+      "name": "Rideau River",
+      "width_m": 101.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 101 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-18",
+      "name": "Rideau River",
+      "width_m": 51.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 51 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-19",
+      "name": "Rideau River",
+      "width_m": 115.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 115 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-rideau-river-20",
+      "name": "Rideau River",
+      "width_m": 123.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Rideau River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 123 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-cataraqui-river-1",
+      "name": "Cataraqui River",
+      "width_m": 46.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Cataraqui River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 46 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-cataraqui-river-2",
+      "name": "Cataraqui River",
+      "width_m": 112.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Cataraqui River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 112 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-cataraqui-river-3",
+      "name": "Cataraqui River",
+      "width_m": 148.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Cataraqui River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 148 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rideau-cataraqui-river-4",
+      "name": "Cataraqui River",
+      "width_m": 367.0,
+      "depth_m": 2.0,
+      "painted": true,
+      "stages": [
+        {
+          "from": -4000,
+          "state": "water",
+          "caption": "the Cataraqui River",
+          "sources": [
+            "OpenStreetMap contributors (ODbL), surveyed through Overture Maps release 2026-11-18.0: the course (packaging/bake_rideau.py)",
+            "its width the median of OpenStreetMap's water across it: 367 m"
+          ]
+        },
+        {
+          "from": 1832,
+          "state": "water",
+          "caption": "the Rideau Canal, opened 1832",
+          "sources": [
+            "Parks Canada, Rideau Canal National Historic Site (parks.canada.ca/lhn-nhs/on/rideau): built 1826 to 1832 under Lieutenant-Colonel John By, opened in 1832, 202 km from Ottawa to Kingston through the Rideau and Cataraqui rivers and lakes; UNESCO World Heritage, 2007"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["rideau-rideau-canal-1",[[45384711,-75699901],[45385472,-75699860],[45389000,-75700777],[45390253,-75700915],[45391434,-75700724],[45391968,-75699972]]],
+["rideau-rideau-canal-2",[[45393215,-75698148],[45393921,-75696618],[45394066,-75695856],[45394011,-75691728],[45394138,-75691143],[45394329,-75690578],[45395563,-75688779],[45396025,-75687635],[45396246,-75686372],[45396532,-75682439],[45396963,-75681130],[45397932,-75680400],[45400167,-75679093],[45400998,-75679082],[45404294,-75680900],[45406379,-75681476],[45408790,-75681541],[45409478,-75681821],[45412051,-75683429],[45413785,-75683167],[45418164,-75680351],[45418889,-75680710],[45422771,-75689695],[45424428,-75694529]]],
+["rideau-rideau-canal-3",[[44975454,-75809912],[44975545,-75809136],[44976969,-75806882],[44977792,-75805106],[44978869,-75803890],[44979277,-75802951],[44979623,-75796815],[44981203,-75794435],[44981749,-75788802],[44982050,-75787602],[44982383,-75786835]]],
+["rideau-rideau-canal-4",[[45370423,-75699387],[45374349,-75702045],[45375047,-75702266],[45375576,-75702223],[45376426,-75701738],[45381086,-75701875],[45383982,-75700056]]],
+["rideau-rideau-canal-5",[[44655694,-76326908],[44654409,-76326705],[44653513,-76326908],[44652650,-76326823],[44651795,-76326517],[44651305,-76326050],[44650847,-76323956],[44650555,-76323341],[44650038,-76323116],[44649384,-76323136],[44647651,-76323572],[44646518,-76323684],[44646210,-76323556],[44645955,-76323279],[44645831,-76321562]]],
+["rideau-rideau-canal-6",[[44891908,-76067028],[44891205,-76065716],[44890565,-76063986],[44890238,-76062022],[44890256,-76061095],[44890475,-76059548],[44890787,-76058847],[44892846,-76055846]]],
+["rideau-rideau-canal-7",[[44893112,-76055507],[44894296,-76054195],[44895056,-76053663],[44895825,-76053352],[44899486,-76053188]]],
+["rideau-rideau-canal-8",[[44582877,-76319183],[44582500,-76318313],[44581919,-76318098],[44581246,-76318442],[44581002,-76319000],[44579927,-76319242],[44579252,-76319664]]],
+["rideau-rideau-canal-9",[[44917106,-75843315],[44916662,-75837659]]],
+["rideau-rideau-canal-10",[[44892997,-76003810],[44892652,-76002735],[44890796,-75999193]]],
+["rideau-rideau-canal-11",[[44416030,-76310550],[44415795,-76311517],[44415304,-76312564],[44414983,-76312830],[44413259,-76313082]]],
+["rideau-rideau-canal-12",[[44951372,-75817401],[44954685,-75816001]]],
+["rideau-rideau-canal-13",[[44948156,-75819626],[44951028,-75817608]]],
+["rideau-rideau-canal-14",[[44895966,-76027106],[44896596,-76022959]]],
+["rideau-rideau-canal-15",[[44885874,-75933416],[44885527,-75931649],[44885213,-75931058],[44884725,-75930545]]],
+["rideau-rideau-canal-16",[[44548843,-76238781],[44548290,-76238826],[44547280,-76239210],[44546581,-76239132]]],
+["rideau-rideau-canal-17",[[44896138,-76030353],[44895715,-76029553],[44895886,-76027636]]],
+["rideau-rideau-canal-18",[[44879430,-75985195],[44878544,-75984298],[44877689,-75983699]]],
+["rideau-rideau-river-1",[[44893048,-76007988],[44892288,-76006422],[44891727,-76003926],[44891632,-76002852],[44890765,-75999550],[44890752,-75998808],[44891047,-75997053],[44888917,-75996460],[44887419,-75996902],[44886477,-75996963],[44885589,-75996635],[44884538,-75996925],[44883883,-75996140],[44883637,-75995409],[44883572,-75994403],[44883728,-75993648],[44884510,-75992536],[44884279,-75991489],[44882629,-75990196],[44881596,-75987915],[44880209,-75985998],[44879422,-75983673],[44877821,-75982559],[44875627,-75982370],[44872888,-75980503],[44872208,-75978874],[44871519,-75974663],[44870765,-75968575],[44870480,-75964668]]],
+["rideau-rideau-river-2",[[44886751,-75937253],[44887425,-75927682],[44887180,-75926793],[44885485,-75926378],[44883138,-75926561],[44881135,-75927460],[44878049,-75926163],[44874274,-75923729]]],
+["rideau-rideau-river-3",[[44872986,-75922826],[44870336,-75920898],[44868372,-75917171]]],
+["rideau-rideau-river-4",[[44882875,-75880186],[44886458,-75877533],[44889770,-75878204],[44892034,-75877492]]],
+["rideau-rideau-river-5",[[44909911,-75865542],[44910588,-75864655],[44912393,-75861557],[44914838,-75859726],[44915462,-75858093],[44915565,-75852174]]],
+["rideau-rideau-river-6",[[44915646,-75850407],[44916927,-75846428],[44917456,-75843988],[44918306,-75842550],[44917095,-75838162],[44917608,-75834734],[44919043,-75831810],[44920320,-75830729],[44923054,-75830925],[44926039,-75831986],[44929146,-75831871],[44934642,-75828682],[44937728,-75827080],[44940000,-75826653],[44947192,-75820511],[44948883,-75819992],[44950409,-75820015],[44951082,-75819672],[44951608,-75818550],[44952352,-75817880],[44952951,-75817589],[44954695,-75817344],[44957072,-75815971],[44958170,-75816612],[44958948,-75817986],[44960087,-75819176],[44961507,-75819504],[44962996,-75819061],[44964439,-75819351],[44966137,-75821014],[44967519,-75820961],[44968077,-75819756],[44968404,-75816833],[44969061,-75814347],[44969648,-75813378],[44974828,-75811814],[44977887,-75807977],[44978277,-75807252],[44978668,-75807258],[44979212,-75806610],[44979853,-75805054],[44980115,-75803619],[44980146,-75801666],[44980543,-75800270],[44981762,-75799744],[44982016,-75798889],[44982179,-75797476],[44982809,-75796128],[44982492,-75793274],[44982661,-75788948],[44983320,-75785439],[44984148,-75784050],[44986345,-75779396],[44989722,-75769997],[44990316,-75768639],[44991601,-75767059],[44993720,-75765213],[44994997,-75764686],[44996030,-75764969],[44997202,-75765027],[44998208,-75764336],[44999322,-75762787],[44999549,-75761002],[45000174,-75759132],[45001016,-75758438],[45002387,-75758698],[45003339,-75758181],[45004073,-75757209],[45004574,-75753850],[45005137,-75751182],[45008163,-75748854],[45009076,-75747392],[45009608,-75745676],[45009485,-75743270],[45009803,-75741809],[45010772,-75739851],[45012373,-75738042],[45012805,-75736498],[45013240,-75735826],[45018564,-75729124],[45019383,-75727734],[45020110,-75724921],[45019862,-75722322],[45019948,-75719759],[45020269,-75717529],[45021052,-75715328],[45023367,-75712749],[45023821,-75711228],[45023948,-75708687],[45025155,-75704976],[45027762,-75701866],[45029982,-75700172],[45032218,-75697388],[45032361,-75697407]]],
+["rideau-rideau-river-7",[[45033077,-75697506],[45034584,-75697715],[45036924,-75697761],[45040661,-75693115],[45043553,-75691200],[45045777,-75690369],[45047282,-75689445],[45047788,-75688362],[45047298,-75686714],[45047220,-75680229],[45048180,-75679222],[45049481,-75678383],[45052235,-75676058]]],
+["rideau-rideau-river-8",[[45077598,-75639446],[45079999,-75639191],[45085209,-75637840],[45087305,-75636956]]],
+["rideau-rideau-river-9",[[45090804,-75632096],[45093246,-75626831],[45096820,-75621864],[45102876,-75618797],[45106200,-75618523],[45108953,-75620430],[45114384,-75623776]]],
+["rideau-rideau-river-10",[[45117050,-75625306],[45118116,-75625922],[45120286,-75627663],[45122296,-75628627],[45124074,-75628773]]],
+["rideau-rideau-river-11",[[45124968,-75628628],[45125816,-75628489],[45126346,-75629165],[45129537,-75635625],[45130872,-75636298],[45132685,-75635876],[45134781,-75635648],[45136825,-75638379],[45139780,-75641690],[45142731,-75643521],[45147621,-75643645],[45151322,-75643393],[45154034,-75641871],[45156665,-75638771],[45158740,-75635976],[45160543,-75634270],[45161901,-75633763],[45163326,-75632846],[45168089,-75625368],[45169132,-75624759],[45170878,-75624831],[45173544,-75625975],[45174807,-75627044],[45177285,-75631348],[45179396,-75633490],[45181362,-75635140],[45182902,-75635215],[45184432,-75634303],[45186599,-75634566],[45189475,-75635806],[45193616,-75638807],[45194659,-75638100],[45196402,-75637678],[45197663,-75637855],[45199413,-75639116],[45200680,-75639588],[45201729,-75640368],[45202312,-75643119],[45204636,-75645853],[45206747,-75647997],[45208446,-75650934],[45209079,-75651618],[45209856,-75652892],[45209999,-75653480],[45209475,-75657639],[45209909,-75659704],[45210607,-75660291],[45211518,-75660277],[45213348,-75661152],[45214888,-75662203],[45216993,-75663953],[45218332,-75665514],[45220166,-75668351],[45221291,-75669028]]],
+["rideau-rideau-river-12",[[45256621,-75705362],[45257096,-75705178],[45258621,-75705671],[45261709,-75706319],[45265677,-75705014],[45267759,-75705714],[45269352,-75704958],[45269428,-75703202],[45270494,-75702144],[45274313,-75701079],[45277967,-75701337],[45279935,-75700520],[45282587,-75697947],[45286754,-75696960],[45287450,-75696997],[45288934,-75697889],[45290679,-75698633],[45294211,-75699320],[45299460,-75698303],[45303390,-75697884],[45307435,-75694880],[45313018,-75697498],[45315974,-75698340],[45317274,-75698142],[45319824,-75695580],[45321459,-75695623],[45327686,-75699762],[45329227,-75699928],[45330116,-75699670],[45333386,-75696339],[45334635,-75695927],[45335107,-75696432],[45336327,-75698253],[45336928,-75698871],[45340916,-75697996],[45343051,-75696065],[45346589,-75698447],[45348785,-75700391],[45349746,-75700851],[45352515,-75701514],[45354077,-75702240],[45354724,-75702088],[45355402,-75701616],[45356548,-75699256],[45357227,-75696917],[45357151,-75695243],[45357332,-75693398],[45358011,-75691574],[45358870,-75690501],[45360408,-75689964],[45362097,-75691016],[45364674,-75693278]]],
+["rideau-rideau-river-13",[[45365590,-75694082],[45368276,-75696482],[45370377,-75696380],[45371216,-75696896],[45371553,-75697581],[45371685,-75698397],[45371987,-75699256],[45372982,-75699915],[45374158,-75700132],[45375808,-75699810],[45377744,-75700302],[45378934,-75699838],[45379662,-75699163],[45381370,-75696334],[45381765,-75695310],[45382488,-75692942],[45382814,-75691389],[45383080,-75688799],[45383291,-75687840],[45384150,-75685909],[45384828,-75685072],[45386018,-75685072],[45387390,-75685372],[45387978,-75684257],[45388241,-75682840],[45388136,-75681574],[45388505,-75679257],[45389544,-75677477],[45390739,-75677282],[45392884,-75675350],[45395013,-75673761],[45397075,-75673150],[45401124,-75669526],[45402247,-75668818],[45403068,-75668592],[45404597,-75668882],[45405870,-75669783],[45407828,-75671747],[45409704,-75672981],[45410932,-75672981],[45412016,-75672187],[45413553,-75670341],[45414554,-75667444],[45414954,-75664365],[45415556,-75663303],[45416185,-75662858],[45416991,-75662757],[45418027,-75663122],[45419176,-75664220],[45420123,-75665773],[45421219,-75667191],[45422451,-75668036],[45424119,-75668357],[45425510,-75669160],[45426511,-75670446],[45428618,-75671351],[45431392,-75671478],[45433839,-75671382],[45436798,-75676542],[45438084,-75680250],[45438414,-75681919],[45438610,-75683475],[45438542,-75684352],[45437763,-75685347],[45437100,-75686897],[45436870,-75688760],[45437162,-75690349],[45437751,-75691616],[45438802,-75692026],[45439739,-75692145],[45440626,-75693275],[45441024,-75693986],[45441781,-75696701]]],
+["rideau-rideau-river-14",[[44872607,-76093125],[44874324,-76090248],[44874794,-76089782]]],
+["rideau-rideau-river-15",[[44883380,-76080200],[44884575,-76079404],[44887830,-76078303],[44888225,-76077827],[44888495,-76077164],[44889120,-76076180],[44889934,-76075378],[44891626,-76074285]]],
+["rideau-rideau-river-16",[[44892398,-76068541],[44892113,-76066208],[44891502,-76064038],[44891040,-76063119],[44891372,-76061787],[44891560,-76060168],[44891824,-76059232],[44891984,-76058986],[44892524,-76058723],[44894587,-76059983],[44895423,-76060310],[44896058,-76060194],[44896640,-76059821],[44896898,-76059187],[44896650,-76058352],[44895913,-76057312],[44894682,-76056114],[44894611,-76055631],[44895082,-76055174],[44895897,-76054742],[44897314,-76054629],[44898419,-76054290],[44899032,-76053886],[44899489,-76053189],[44899774,-76052378],[44900078,-76051359],[44900266,-76050118],[44900338,-76048763],[44900094,-76047486],[44899492,-76046672],[44896741,-76044215],[44895641,-76044057],[44894226,-76044214],[44893911,-76043794],[44893701,-76043134],[44893371,-76041409],[44893326,-76040419],[44893269,-76038833],[44893461,-76037658],[44893931,-76037552],[44895643,-76037795],[44896242,-76037296],[44896660,-76036480]]],
+["rideau-rideau-river-17",[[44896555,-76034739],[44896344,-76033888],[44896141,-76030359],[44896734,-76029454],[44896897,-76029004],[44896953,-76028241],[44897016,-76026888],[44896772,-76025523],[44896597,-76022953],[44896693,-76021774],[44898055,-76021604],[44898411,-76021703],[44898581,-76021270],[44898500,-76020780],[44898179,-76020192],[44897144,-76019055],[44896726,-76016645],[44896166,-76015200],[44893990,-76010540],[44893756,-76008612]]],
+["rideau-rideau-river-18",[[45221200,-75669520],[45220811,-75672423],[45220750,-75673892],[45221687,-75675877],[45222337,-75678613],[45224910,-75680233],[45225658,-75680373],[45226312,-75680952],[45226784,-75682025],[45228764,-75684149],[45228938,-75684600],[45228915,-75685249],[45228685,-75685571],[45228126,-75685791],[45227906,-75686434],[45228114,-75688403],[45228836,-75688891],[45230944,-75691574],[45232077,-75694363],[45233618,-75696530],[45234465,-75697496],[45235719,-75699856],[45239058,-75701866],[45240705,-75702308],[45241899,-75703161],[45244014,-75702796],[45244996,-75703247],[45245811,-75702968],[45247383,-75702858],[45248605,-75703183],[45248632,-75705364],[45249483,-75705779],[45252222,-75706305],[45254303,-75705875],[45255832,-75706083],[45256621,-75705362]]],
+["rideau-rideau-river-19",[[45221291,-75669028],[45222973,-75669400],[45224235,-75670862],[45227451,-75670915],[45228782,-75671390],[45229908,-75672066],[45230891,-75673239],[45231456,-75674318],[45231675,-75675500],[45231755,-75676882],[45231627,-75678269],[45231704,-75679156],[45232907,-75681609],[45233821,-75682390],[45235301,-75684346],[45235654,-75685033],[45236096,-75687791],[45237081,-75688965],[45238908,-75690622],[45240036,-75692382],[45241795,-75693446],[45245022,-75695875],[45247932,-75700442],[45249382,-75702029],[45250219,-75702439]]],
+["rideau-rideau-river-20",[[45250442,-75702538],[45252043,-75703242],[45256185,-75704650],[45256620,-75705360]]],
+["rideau-cataraqui-river-1",[[44426084,-76307370],[44423814,-76308409],[44421180,-76308743],[44417848,-76309556],[44414387,-76311491],[44413145,-76311700],[44412120,-76312797],[44411999,-76313268],[44410515,-76313697],[44408903,-76315491],[44407358,-76316787],[44406352,-76317937],[44404273,-76318898],[44402918,-76319353],[44401373,-76317654],[44400944,-76317482],[44400030,-76317988],[44397015,-76321898],[44393903,-76323138],[44393032,-76323713],[44391025,-76324388],[44390352,-76325739],[44389751,-76326061],[44388559,-76325223],[44388011,-76325481],[44387574,-76326086],[44386543,-76326982],[44386097,-76327627],[44385748,-76328768],[44384803,-76329942],[44383843,-76330897],[44382791,-76331601],[44381570,-76333144],[44380462,-76333806],[44379354,-76334056],[44378944,-76334353],[44377448,-76336262],[44376594,-76338450],[44375968,-76339631],[44375685,-76341049],[44374712,-76342155],[44373804,-76343634],[44372366,-76347421]]],
+["rideau-cataraqui-river-2",[[44324777,-76428045],[44324135,-76428253],[44323034,-76428274],[44321581,-76426178],[44321010,-76426324],[44320332,-76427037],[44319401,-76427062],[44318285,-76425903],[44317411,-76425826]]],
+["rideau-cataraqui-river-3",[[44293831,-76440830],[44293943,-76440535],[44293898,-76440088],[44293547,-76440164],[44293270,-76439908],[44291983,-76441691],[44291215,-76442431],[44290928,-76443154],[44290361,-76443845],[44289782,-76444298],[44288722,-76444713],[44287726,-76445760],[44287548,-76446438],[44286504,-76447237],[44285785,-76447314],[44284114,-76447855],[44283333,-76447734],[44281367,-76448267],[44279751,-76449588],[44276893,-76453966],[44274386,-76457279],[44271467,-76459914],[44267015,-76463178]]],
+["rideau-cataraqui-river-4",[[44251709,-76468112],[44250961,-76466171],[44249742,-76465486]]]
+]}

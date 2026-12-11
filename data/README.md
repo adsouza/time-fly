@@ -30,7 +30,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py), [Rideau bake](../packaging/bake_rideau.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canal_sources`](landmarks/canal_sources); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py), [Rideau bake](../packaging/bake_rideau.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
 | Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
@@ -1254,7 +1254,7 @@ python3 packaging/bake_great_wall.py wall.opl
 
 ## Canal courses
 
-The [canal database](../crates/timefly/assets/landmarks/canals.tfc) is distributed under
+The [canal database](../crates/timefly/assets/landmarks/canals.tfc2) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game, and also
 compiled into it. It holds the Grand Canal's reaches from
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), queried live on
@@ -1268,14 +1268,19 @@ the published route maps. The Sui Yongji canal's southern reach follows the Wei 
 left out. Courses are simplified to 10 m and stored as millionths of a degree.
 
 Each reach's dated stages (dug, rebuilt, dry, gone), widths and depths are in
-[`landmarks/canals.json`](landmarks/canals.json), each stage with its sources; figures not yet
+[`landmarks/canal_sources`](landmarks/canal_sources), each stage with its sources; figures not yet
 cited are marked "builder's estimate (to cite)". The 2026-12-08 bake: 11 reaches, 2,360 km.
 
-Rebuild from the repository root, with the Overpass answers for the relations and their ways
+Each survey updates its own file in `data/landmarks/canal_sources`. After rebuilding any surveys, run
+`PYTHONPATH=tools/bake python3 -m timefly_bake.canal_sources` from the repository root. The assembler
+checks reach IDs and publishes the metadata and TFC1 geometry together in a single TFC2 file.
+Use `--check` to verify the committed bundle.
+
+Rebuild the Grand Canal with the Overpass answers for the relations and their ways
 saved as JSON (the survey script is `grand_canal_survey.py` in the project files):
 
 ```sh
-python3 -I packaging/bake_canals.py osm.json relations.json crates/timefly/assets/landmarks/canals.tfc
+python3 -I packaging/bake_canals.py osm.json relations.json
 ```
 
 It also holds the Panama Canal's nine reaches (landmark plan Task 15), from OpenStreetMap
@@ -1291,11 +1296,10 @@ landmarks) stand between the reaches. Courses are resampled every 10 m, then sim
 Each reach carries its surveyed pound level (`level_m`: the sea, Gatun Lake's 26 m, Miraflores
 Lake's 16.5 m) in `canals.json`. The 2026-12-09 bake: 9 reaches, 88 km.
 
-`bake_panama.py` replaces the `panama-` reaches in the file and keeps the rest, so run it after
-`bake_canals.py`, with the Overpass answer `panama_survey.py` (project files) writes:
+`bake_panama.py` replaces the `panama-` reaches in its own source, using the Overpass answer `panama_survey.py` (project files) writes:
 
 ```sh
-python3 -I packaging/bake_panama.py osm.json crates/timefly/assets/landmarks/canals.tfc
+python3 -I packaging/bake_panama.py osm.json
 ```
 
 It also holds Venice's Grand Canal (`venice-canal-grande`): OpenStreetMap contributors' centreline
@@ -1308,7 +1312,7 @@ bake leaves Venice's narrow canals out of the shore. `bake_venice.py` replaces
 `venice-canal-grande` and keeps the rest:
 
 ```sh
-uv run --script packaging/bake_venice.py crates/timefly/assets/landmarks/canals.tfc
+uv run --script packaging/bake_venice.py
 ```
 
 It also holds the Suez Canal's five reaches (landmark plan Task 22): OpenStreetMap contributors'
@@ -1322,7 +1326,7 @@ is dated in [`hydrology/canal_lakes.json`](hydrology/canal_lakes.json): earlier 
 basin dry. `bake_suez.py` replaces the `suez-` reaches and keeps the rest:
 
 ```sh
-uv run --script packaging/bake_suez.py crates/timefly/assets/landmarks/canals.tfc
+uv run --script packaging/bake_suez.py
 ```
 
 It also holds Amsterdam's canals (`amsterdam-`, 2026-12-11): OpenStreetMap contributors' canal
@@ -1338,7 +1342,7 @@ drooglegging van Amsterdam*). `bake_amsterdam.py` replaces the `amsterdam-` reac
 and keeps the rest; re-bake the harbour grid after it ([Harbour shores](#harbour-shores)):
 
 ```sh
-uv run --script packaging/bake_amsterdam.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+uv run --script packaging/bake_amsterdam.py
 ```
 
 It also holds Venice's rii (`venice-rii-`, 2026-12-11): OpenStreetMap contributors' canal
@@ -1356,7 +1360,7 @@ city's districts no longer lay generic canal strips between their blocks.
 `bake_venice_rii.py` replaces the `venice-rii-` reaches in both files and keeps the rest:
 
 ```sh
-TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json data/hydrology/made_land.json
+TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py data/hydrology/made_land.json
 ```
 
 The Rideau Canal (opened 1832) runs from Ottawa to Kingston through the Rideau River, the Rideau
@@ -1371,7 +1375,7 @@ stop, captioned as the canal's from 1832. `bake_rideau.py` replaces the `rideau-
 files and keeps the rest:
 
 ```sh
-TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py
 ```
 
 ## Nazca lines
