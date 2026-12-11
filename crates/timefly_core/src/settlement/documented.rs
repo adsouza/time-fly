@@ -175,6 +175,7 @@ fn catalogue() -> &'static Catalogue {
         let mut sites: Vec<_> = [
             include_str!("../../../../data/culture/sites/indus.json"),
             include_str!("../../../../data/culture/sites/precolonial_capitals.json"),
+            include_str!("../../../../data/culture/sites/royal_precincts.json"),
             include_str!("../../../../data/culture/sites/americas.json"),
             include_str!("../../../../data/culture/sites/asian_trade_centres.json"),
             include_str!("../../../../data/culture/sites/jericho.json"),
