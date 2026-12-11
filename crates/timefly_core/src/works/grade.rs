@@ -10,8 +10,9 @@
 
 use super::{Work, Works};
 use crate::aviation;
+use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::landmarks::{GroundKind, Placed};
-use crate::region::grid::{Field, RegionGrid};
+use crate::region::grid::{Field, RegionGrid, RegionSpec};
 use crate::region::volcano::Crater;
 use bevy_math::DVec2;
 
@@ -39,6 +40,8 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     let pads = analytic_pads(&grid.inner, &works, wet);
     let knobs = relief_knobs(&grid.inner, &works, wet);
     grid.inner.crater.extend(knobs);
+    let hills = hill_knobs(&grid.inner, &grid.spec, wet);
+    grid.inner.crater.extend(hills);
     grid.inner.crater.extend(pads);
 }
 
@@ -69,6 +72,56 @@ pub fn relief_knobs(f: &Field, works: &Works, wet: Wet) -> Vec<Crater> {
             ))
         })
         .collect()
+}
+
+/// The surveyed hills' knobs ([`crate::landmarks::hills`]) in the region frame: in regions drawn
+/// from today's terrain ([`crate::landmarks::hills::HILLS_MAX_YEARS`]), for each hill not under
+/// an ice cap, each knob kept off the water as a landmark's relief is ([`dry_radius`]). Knobs
+/// off the inner field are left out.
+pub fn hill_knobs(f: &Field, spec: &RegionSpec, wet: Wet) -> Vec<Crater> {
+    use crate::landmarks::hills::{self, HILLS_MAX_YEARS};
+    use crate::landmarks::table::RELIEF_REACH_M;
+    use crate::region::biome::BiomeClass;
+    if step_m(f) > MAX_GRADED_STEP_M || spec.snapshot.0 > HILLS_MAX_YEARS {
+        return Vec::new();
+    }
+    let basis = spec.frame().basis();
+    let local = |lat: f64, lon: f64| {
+        basis
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    let mut out = Vec::new();
+    for h in &hills::shipped().hills {
+        let [lat, lon] = h.anchor;
+        let Some(centre) = local(lat, lon) else {
+            continue;
+        };
+        if centre.abs().max_element() > f.size_m / 2.0 + RELIEF_REACH_M {
+            continue;
+        }
+        let iced = texel(f, centre)
+            .is_some_and(|i| BiomeClass::from_u8(f.surface()[i][0]) == Some(BiomeClass::IceCap));
+        // North at the anchor, in the region frame: a point 100 m north of it.
+        let Some(north) = local(lat + 100.0 / 111_195.0, lon).map(|n| (n - centre).normalize())
+        else {
+            continue;
+        };
+        if iced {
+            continue;
+        }
+        let east = north.perp();
+        out.extend(h.knobs_m.iter().filter_map(|&[e, n, top, radius]| {
+            let at = centre + east * e + north * n;
+            let radius = dry_radius(f, at, radius, wet)?;
+            Some(Crater::knob(
+                [at.x as f32, at.y as f32],
+                radius as f32,
+                top as f32,
+            ))
+        }));
+    }
+    out
 }
 
 /// The widest radius (m), up to `radius`, at which a knob at `p` keeps its inner half off the
