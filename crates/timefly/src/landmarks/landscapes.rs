@@ -1,17 +1,23 @@
 //! Surveyed coastlines, earthworks and street plans. Each layer has its own construction
 //! phase and level of detail. Concave shores and ramparts retain their open waterways.
-use bevy::prelude::*;
+use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::{collections::HashMap, sync::LazyLock};
 
 use super::models::{Collider, Lod, Model, text};
+use super::pagan::GroundGrid;
 use super::parts::prism;
+use crate::geometry::Builder;
 
 #[derive(Deserialize)]
 struct Layer {
     colour: [u8; 3],
     from: i32,
+    #[serde(default)]
+    until: Option<i32>,
+    #[serde(default)]
+    paddy: bool,
     detail: u8,
     floor: f32,
     top: f32,
@@ -22,6 +28,14 @@ struct Layer {
 static SITES: LazyLock<HashMap<String, Vec<Layer>>> = LazyLock::new(|| {
     serde_json::from_str(timefly_core::landmarks::landscape_sites_json())
         .expect("valid surveyed landscapes")
+});
+
+/// Height in metres above the Batad site datum, sampled from Copernicus GLO-30.
+static BATAD_GROUND: LazyLock<GroundGrid> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/landmarks/sites/batad-ground.json"
+    ))
+    .expect("valid Batad ground grid")
 });
 
 /// Approximate a concave solid with horizontal strips. At each strip's midpoint the
@@ -44,11 +58,11 @@ fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<Collider>) 
             }
         }
         xs.sort_by(f32::total_cmp);
-        for span in xs.chunks_exact(2) {
-            let width = span[1] - span[0];
+        for &[left, right] in xs.as_chunks::<2>().0 {
+            let width = right - left;
             if width > 0.0 {
                 out.push(Collider {
-                    centre: Vec3::new((span[0] + span[1]) * 0.5, (top + floor) * 0.5, z),
+                    centre: Vec3::new((left + right) * 0.5, (top + floor) * 0.5, z),
                     half: Vec3::new(width, top - floor, depth) * 0.5,
                 });
             }
@@ -57,7 +71,21 @@ fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<Collider>) 
 }
 
 pub(super) fn landscape(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
-    let layers = SITES.get(text(params, "site")?)?;
+    let name = text(params, "site")?;
+    let layers = SITES.get(name)?;
+    let terrain: Option<GroundGrid> = params
+        .get("ground_grid_m")
+        .and_then(|v| serde_json::from_value(v.clone()).ok());
+    let shift = |x: f32, z: f32| {
+        terrain.as_ref().map_or(0., |grid| {
+            let reference = if name == "batad" {
+                BATAD_GROUND.at(x, z)
+            } else {
+                0.
+            };
+            grid.at(x, z) - reference
+        })
+    };
     let year = params.get("phase")?.as_i64()? as i32;
     let detail = match lod {
         Lod::Far => 0,
@@ -68,19 +96,113 @@ pub(super) fn landscape(params: &Map<String, Value>, lod: Lod) -> Option<Model> 
     let mut colliders = Vec::new();
     for layer in layers
         .iter()
-        .filter(|l| l.from <= year && l.detail <= detail)
+        .filter(|l| l.from <= year && l.until.is_none_or(|end| year < end) && l.detail <= detail)
     {
         let b = m.part(layer.colour);
         for points in &layer.outlines {
             let outline: Vec<_> = points.iter().copied().map(Vec2::from_array).collect();
-            prism(b, &outline, layer.floor, layer.top, true);
+            if terrain.is_some() {
+                // Carry the sampled survey onto the ground actually drawn at this stop.
+                let mut local = Builder::default();
+                prism(&mut local, &outline, layer.floor, layer.top, true);
+                b.append_with(&local, |p| p + Vec3::Y * shift(p.x, p.z));
+            } else {
+                prism(b, &outline, layer.floor, layer.top, true);
+            }
             if layer.solid {
                 solid_spans(&outline, layer.floor, layer.top, &mut colliders);
             }
         }
     }
+    for c in &mut colliders {
+        c.centre.y += shift(c.centre.x, c.centre.z);
+    }
     m.colliders = colliders;
+    super::monuments::details(&mut m, name, year, lod, shift);
     Some(m)
+}
+
+/// The same planted tops the landmark draws, indexed for the M5 crop tiles visiting the fly.
+/// The coarse ground can run under several steps within a single plant tile.
+#[derive(Component)]
+pub(crate) struct PaddySurface {
+    pub(crate) origin: DVec2,
+    pub(crate) axis: DVec2,
+    bins: HashMap<IVec2, Vec<[Vec3; 3]>>,
+}
+
+impl PaddySurface {
+    const CELL: f32 = 25.;
+    fn bin(xz: Vec2) -> IVec2 {
+        (xz / Self::CELL).floor().as_ivec2()
+    }
+
+    pub(super) fn at_site(
+        placed: &timefly_core::landmarks::Placed,
+        params: &Map<String, Value>,
+        base: f64,
+    ) -> Option<Self> {
+        if placed.entry.id != "banaue" {
+            return None;
+        }
+        let grid: GroundGrid = serde_json::from_value(params.get("ground_grid_m")?.clone()).ok()?;
+        let mut result = Self {
+            origin: placed.centre,
+            axis: placed.axis,
+            bins: HashMap::new(),
+        };
+        for layer in SITES.get("batad")?.iter().filter(|l| l.paddy) {
+            for ring in &layer.outlines {
+                let points: Vec<_> = ring.iter().copied().map(Vec2::from_array).collect();
+                for triangle in super::parts::triangulate(&points) {
+                    let t = triangle.map(|i| {
+                        let q = points[i];
+                        let h =
+                            base as f32 + layer.top + grid.at(q.x, q.y) - BATAD_GROUND.at(q.x, q.y);
+                        Vec3::new(q.x, h, q.y)
+                    });
+                    let lo = Self::bin(t[0].xz().min(t[1].xz()).min(t[2].xz()));
+                    let hi = Self::bin(t[0].xz().max(t[1].xz()).max(t[2].xz()));
+                    for x in lo.x..=hi.x {
+                        for y in lo.y..=hi.y {
+                            result.bins.entry(IVec2::new(x, y)).or_default().push(t);
+                        }
+                    }
+                }
+            }
+        }
+        Some(result)
+    }
+
+    fn local(&self, region: DVec2) -> Vec2 {
+        let d = region - self.origin;
+        Vec2::new(d.dot(self.axis) as f32, d.dot(self.axis.perp()) as f32)
+    }
+
+    /// A nearby plant tile may straddle a bin boundary.
+    pub(crate) fn near(&self, region: DVec2, half: f32) -> bool {
+        let q = self.local(region);
+        let d = Vec2::splat(half * 1.42);
+        let lo = Self::bin(q - d);
+        let hi = Self::bin(q + d);
+        (lo.x..=hi.x).any(|x| (lo.y..=hi.y).any(|y| self.bins.contains_key(&IVec2::new(x, y))))
+    }
+
+    pub(crate) fn height(&self, region: DVec2) -> Option<f32> {
+        let q = self.local(region);
+        self.bins.get(&Self::bin(q))?.iter().find_map(|&[a, b, c]| {
+            let u = b.xz() - a.xz();
+            let v = c.xz() - a.xz();
+            let d = q - a.xz();
+            let det = u.perp_dot(v);
+            if det.abs() < 1e-6 {
+                return None;
+            }
+            let s = d.perp_dot(v) / det;
+            let t = u.perp_dot(d) / det;
+            (s >= 0. && t >= 0. && s + t <= 1.).then_some(a.y + (b.y - a.y) * s + (c.y - a.y) * t)
+        })
+    }
 }
 
 #[cfg(test)]
@@ -111,6 +233,53 @@ mod tests {
         };
         assert!(touches(5.) && touches(45.));
         assert!(!touches(25.));
+    }
+
+    #[test]
+    fn a_crop_row_sits_on_the_same_graded_paddy_triangle_as_the_landmark() {
+        let mut surface = PaddySurface {
+            origin: DVec2::new(50., 100.),
+            axis: DVec2::Y,
+            bins: HashMap::new(),
+        };
+        surface.bins.insert(
+            IVec2::ZERO,
+            vec![[
+                Vec3::new(0., 10., 0.),
+                Vec3::new(10., 11., 0.),
+                Vec3::new(0., 12., 10.),
+            ]],
+        );
+        let at = |x, z| surface.origin + surface.axis * x + surface.axis.perp() * z;
+        assert!((surface.height(at(2., 3.)).unwrap() - 10.8).abs() < 0.001);
+        assert!(surface.height(at(8., 8.)).is_none());
+        assert!(surface.near(at(2., 3.), 8.));
+    }
+
+    #[test]
+    fn the_temple_and_city_stages_keep_open_spaces_and_positive_geometry() {
+        for (site, years) in [
+            ("karnak", &[-1971, -1450, -1270, 400][..]),
+            ("borobudur", &[825, 1000, 1911]),
+            ("brasilia", &[1960, 1991]),
+            ("bourtange", &[1593, 1742, 1851, 1967, 1992]),
+            ("batad", &[1650]),
+        ] {
+            for &phase in years {
+                let p = json!({"site":site,"phase":phase});
+                for lod in [Lod::Far, Lod::Mid, Lod::Full] {
+                    let model = landscape(p.as_object().unwrap(), lod).expect(site);
+                    assert!(!model.colliders.is_empty(), "{site} {phase}");
+                    assert!(
+                        model
+                            .colliders
+                            .iter()
+                            .all(|b| b.half.is_finite() && b.half.cmpgt(Vec3::ZERO).all())
+                    );
+                    assert!(model.triangles().all(|t| t.iter().all(|v| v.is_finite())));
+                }
+            }
+        }
     }
 
     #[test]

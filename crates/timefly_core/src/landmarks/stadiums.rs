@@ -181,6 +181,7 @@ pub fn entry(r: &Row) -> Entry {
         state,
         model: "stadium".into(),
         params: params(label),
+        spots_m: None,
         caption: caption.into(),
         top_m: None,
         sources: r.sources.clone(),

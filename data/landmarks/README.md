@@ -53,7 +53,16 @@ local banks fitted to the Dutch [BGT topographic survey](https://api.pdok.nl/lv/
 ground, roads and water limits. Yard heights are approximate. The six Delta closure dams take
 their crest lines from Rijkswaterstaat's [National Road Database](https://api.pdok.nl/rws/nationaal-wegenbestand-wegen/ogc/v1/collections/wegvakken).
 All thirteen Delta Works appear at their own sites. The land masks date newly enclosed
-crossings and the excavated Bath canal independently of their concrete gates.
+crossings and the excavated Bath canal independently of their concrete gates. The same database holds the Karnak
+pylons, Borobudur terraces, Batad rice field limits, central Brasília and Fort Bourtange.
+`borobudur-stupas.json` gives the OSM centres of the 72 openwork stupas.
+
+`batad-ground.json` samples the Batad fields at 20 m spacing from Copernicus DEM GLO-30.
+The drawn terraces follow 3.5 m survey contours. At runtime the mesh and the rice row
+placements use the difference between this survey and the local terrain grid. Produced using
+Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018,
+provided under COPERNICUS by the European Union and ESA. All rights reserved.
+[Copernicus DEM](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model)
 
 ## Narrow land
 

@@ -23,6 +23,24 @@ fn param<'a>(s: &'a Stage, key: &str) -> &'a serde_json::Value {
 }
 
 #[test]
+fn bourtanges_dismantled_outer_defences_return_to_fields() {
+    let e = entry("bourtange");
+    let at = |year| Placed {
+        entry: e,
+        stage: stage_at(e, YearsBp::of_year(year)).unwrap(),
+        centre: DVec2::ZERO,
+        axis: DVec2::X,
+        half: DVec2::from(e.footprint.rect) / 2.,
+        precinct: None,
+    };
+    let outer = DVec2::new(242., 143.);
+    assert!(at(1776).in_clearing(outer, 0.));
+    assert!(!at(1929).in_clearing(outer, 0.));
+    assert!(at(1929).in_clearing(DVec2::ZERO, 0.));
+    assert!(at(2026).in_clearing(outer, 0.));
+}
+
+#[test]
 fn landmark_table_validates() {
     let t = table::shipped();
     assert!(t.entries.len() >= 4);

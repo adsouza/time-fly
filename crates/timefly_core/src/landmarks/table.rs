@@ -119,6 +119,11 @@ pub struct Stage {
     pub model: String,
     /// The generator's parameters, cited in `sources`.
     pub params: serde_json::Map<String, serde_json::Value>,
+    /// Surveyed cleared spots for this stage, replacing the footprint's clearing where the
+    /// occupied ground changes (Bourtange's village after the fort was dismantled).
+    #[serde(default)]
+    pub spots_m: Option<Vec<[f64; 3]>>,
+
     /// The caption's stage phrase (ruling L3), after the name.
     pub caption: String,
     /// The structure's highest point above its ground (m), given where it stands much taller
@@ -305,11 +310,16 @@ impl Table {
             {
                 return bad("cleared ground must be positive and within the footprint");
             }
-            if let Some(spots) = &e.footprint.spots_m
-                && (spots.is_empty()
-                    || spots
-                        .iter()
-                        .any(|&[a, c, r]| !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0)))
+            if e.footprint
+                .spots_m
+                .iter()
+                .chain(e.stages.iter().filter_map(|s| s.spots_m.as_ref()))
+                .any(|spots| {
+                    spots.is_empty()
+                        || spots.iter().any(|&[a, c, r]| {
+                            !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0)
+                        })
+                })
             {
                 return bad("cleared spots must have a radius and lie within the footprint");
             }

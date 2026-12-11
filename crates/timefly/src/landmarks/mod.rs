@@ -47,6 +47,7 @@ pub mod mesoamerica;
 mod milecastle;
 pub mod moai;
 pub mod models;
+mod monuments;
 pub mod mughal;
 pub mod nubian;
 pub mod pagan;
@@ -384,6 +385,12 @@ fn sync(
                         Name::new(format!("landmark {}", p.entry.id)),
                     ))
                     .id();
+                if lod == Lod::Full
+                    && let Some(surface) =
+                        landscapes::PaddySurface::at_site(p, &shown.extra, shown.base_m)
+                {
+                    commands.entity(e).insert(surface);
+                }
                 for (colour, mesh) in parts.iter() {
                     let look = s
                         .materials

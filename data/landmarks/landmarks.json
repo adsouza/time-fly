@@ -31282,6 +31282,1257 @@
       ]
     },
     {
+      "id": "karnak",
+      "rank": 74,
+      "group": "karnak",
+      "name": "Karnak",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        25.7188,
+        32.6581
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          650,
+          780
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -2000,
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -2000
+          },
+          "caption": "early shrine of Amun · about 2000 BCE",
+          "top_m": 3.8,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/middle-kingdom-court/ (the smaller predecessor to the 38 m limestone temple of Senusret I). The early sandstone sanctuary is schematic.",
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -1971,
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1971
+          },
+          "caption": "Middle Kingdom sanctuary · about 1970 BCE",
+          "top_m": 5,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/middle-kingdom-court/ (Senusret I, 1971–1926 BCE).",
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -1500,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1500
+          },
+          "caption": "Thutmose I pylons and obelisk",
+          "top_m": 21.8,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -1450,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1450
+          },
+          "caption": "Akhmenu and the Sacred Lake",
+          "top_m": 29.5,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -1270,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1270
+          },
+          "caption": "Great Hypostyle Hall · Ramesside period",
+          "top_m": 29.5,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -1160,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -1160
+          },
+          "caption": "temples of Khonsu and Ramesses III",
+          "top_m": 29.5,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Ramesses-III-Temple/ (the walled bark shrine behind the later first court).",
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": -360,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": -360
+          },
+          "caption": "unfinished first pylon",
+          "top_m": 32,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 400,
+          "state": "ruined",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "karnak",
+            "phase": 400
+          },
+          "caption": "open Hypostyle Hall and standing obelisks",
+          "top_m": 32,
+          "sources": [
+            "https://digitalkarnak.ucsc.edu/Hypostyle-Hall/ (Sety I and Ramesses II; 134 sandstone columns and twelve tall columns along the axis); https://www.memphis.edu/hypostyle/about-architecture/ (sequence of pylons and hall). Gate heights and masonry losses are approximate. Late antiquity represents the loss of the main roof over time.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "borobudur",
+      "rank": 75,
+      "group": "borobudur",
+      "name": "Borobudur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        -7.60787,
+        110.20378
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          150,
+          150
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 825,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "borobudur",
+            "phase": 825
+          },
+          "caption": "Buddhist monument · about 825",
+          "top_m": 39,
+          "sources": [
+            "https://whc.unesco.org/en/list/592/ (five square galleries above the foot, three circular platforms, seventy-two openwork stupas and a central dome); https://whc.unesco.org/archive/advisory_body_evaluation/592.pdf (abandonment around 1000, rediscovery in 1814, Van Erp restoration and later UNESCO conservation). The surviving surveyed plan represents the completed temple. Cover and damage are schematic.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1000,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "borobudur",
+            "phase": 1000
+          },
+          "caption": "overgrown galleries",
+          "top_m": 39,
+          "sources": [
+            "https://whc.unesco.org/en/list/592/ (five square galleries above the foot, three circular platforms, seventy-two openwork stupas and a central dome); https://whc.unesco.org/archive/advisory_body_evaluation/592.pdf (abandonment around 1000, rediscovery in 1814, Van Erp restoration and later UNESCO conservation). The surviving surveyed plan represents the completed temple. Cover and damage are schematic.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1814,
+          "state": "ruined",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "borobudur",
+            "phase": 1814
+          },
+          "caption": "clearance begins · 1814",
+          "top_m": 39,
+          "sources": [
+            "https://whc.unesco.org/en/list/592/ (five square galleries above the foot, three circular platforms, seventy-two openwork stupas and a central dome); https://whc.unesco.org/archive/advisory_body_evaluation/592.pdf (abandonment around 1000, rediscovery in 1814, Van Erp restoration and later UNESCO conservation). The surviving surveyed plan represents the completed temple. Cover and damage are schematic.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1911,
+          "state": "restored",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "borobudur",
+            "phase": 1911
+          },
+          "caption": "upper terraces restored · 1911",
+          "top_m": 39,
+          "sources": [
+            "https://whc.unesco.org/en/list/592/ (five square galleries above the foot, three circular platforms, seventy-two openwork stupas and a central dome); https://whc.unesco.org/archive/advisory_body_evaluation/592.pdf (abandonment around 1000, rediscovery in 1814, Van Erp restoration and later UNESCO conservation). The surviving surveyed plan represents the completed temple. Cover and damage are schematic.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banaue",
+      "rank": 76,
+      "group": "banaue",
+      "name": "Banaue rice terraces · Batad",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        16.932,
+        121.135
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1780,
+          1660
+        ],
+        "spots_m": [
+          [
+            -545,
+            480,
+            60
+          ],
+          [
+            -545,
+            555,
+            60
+          ],
+          [
+            -470,
+            405,
+            60
+          ],
+          [
+            -470,
+            480,
+            60
+          ],
+          [
+            -470,
+            555,
+            60
+          ],
+          [
+            -395,
+            480,
+            60
+          ],
+          [
+            -245,
+            405,
+            60
+          ],
+          [
+            -170,
+            -495,
+            60
+          ],
+          [
+            -170,
+            -420,
+            60
+          ],
+          [
+            -170,
+            -345,
+            60
+          ],
+          [
+            -170,
+            -270,
+            60
+          ],
+          [
+            -170,
+            330,
+            60
+          ],
+          [
+            -170,
+            405,
+            60
+          ],
+          [
+            -170,
+            555,
+            60
+          ],
+          [
+            -170,
+            630,
+            60
+          ],
+          [
+            -170,
+            705,
+            60
+          ],
+          [
+            -95,
+            -645,
+            60
+          ],
+          [
+            -95,
+            -495,
+            60
+          ],
+          [
+            -95,
+            -420,
+            60
+          ],
+          [
+            -95,
+            -345,
+            60
+          ],
+          [
+            -95,
+            -270,
+            60
+          ],
+          [
+            -95,
+            -195,
+            60
+          ],
+          [
+            -95,
+            330,
+            60
+          ],
+          [
+            -95,
+            405,
+            60
+          ],
+          [
+            -95,
+            480,
+            60
+          ],
+          [
+            -20,
+            -645,
+            60
+          ],
+          [
+            -20,
+            -570,
+            60
+          ],
+          [
+            -20,
+            -495,
+            60
+          ],
+          [
+            -20,
+            -420,
+            60
+          ],
+          [
+            -20,
+            -345,
+            60
+          ],
+          [
+            -20,
+            -270,
+            60
+          ],
+          [
+            -20,
+            -195,
+            60
+          ],
+          [
+            -20,
+            -120,
+            60
+          ],
+          [
+            -20,
+            255,
+            60
+          ],
+          [
+            -20,
+            330,
+            60
+          ],
+          [
+            55,
+            -645,
+            60
+          ],
+          [
+            55,
+            -570,
+            60
+          ],
+          [
+            55,
+            -495,
+            60
+          ],
+          [
+            55,
+            -420,
+            60
+          ],
+          [
+            55,
+            -345,
+            60
+          ],
+          [
+            55,
+            -270,
+            60
+          ],
+          [
+            55,
+            -195,
+            60
+          ],
+          [
+            55,
+            -120,
+            60
+          ],
+          [
+            55,
+            -45,
+            60
+          ],
+          [
+            55,
+            330,
+            60
+          ],
+          [
+            130,
+            -495,
+            60
+          ],
+          [
+            130,
+            -420,
+            60
+          ],
+          [
+            130,
+            -345,
+            60
+          ],
+          [
+            130,
+            -195,
+            60
+          ],
+          [
+            130,
+            -120,
+            60
+          ],
+          [
+            130,
+            -45,
+            60
+          ],
+          [
+            130,
+            30,
+            60
+          ],
+          [
+            130,
+            255,
+            60
+          ],
+          [
+            130,
+            330,
+            60
+          ],
+          [
+            205,
+            -420,
+            60
+          ],
+          [
+            205,
+            -345,
+            60
+          ],
+          [
+            205,
+            -270,
+            60
+          ],
+          [
+            205,
+            -195,
+            60
+          ],
+          [
+            205,
+            -120,
+            60
+          ],
+          [
+            205,
+            -45,
+            60
+          ],
+          [
+            205,
+            30,
+            60
+          ],
+          [
+            205,
+            255,
+            60
+          ],
+          [
+            280,
+            -420,
+            60
+          ],
+          [
+            280,
+            -345,
+            60
+          ],
+          [
+            280,
+            -195,
+            60
+          ],
+          [
+            280,
+            -120,
+            60
+          ],
+          [
+            280,
+            -45,
+            60
+          ],
+          [
+            280,
+            30,
+            60
+          ],
+          [
+            280,
+            180,
+            60
+          ],
+          [
+            280,
+            255,
+            60
+          ],
+          [
+            280,
+            330,
+            60
+          ],
+          [
+            355,
+            -420,
+            60
+          ],
+          [
+            355,
+            -345,
+            60
+          ],
+          [
+            355,
+            -195,
+            60
+          ],
+          [
+            355,
+            -120,
+            60
+          ],
+          [
+            355,
+            -45,
+            60
+          ],
+          [
+            355,
+            30,
+            60
+          ],
+          [
+            355,
+            105,
+            60
+          ],
+          [
+            355,
+            180,
+            60
+          ],
+          [
+            430,
+            -270,
+            60
+          ],
+          [
+            430,
+            -195,
+            60
+          ],
+          [
+            430,
+            -120,
+            60
+          ],
+          [
+            430,
+            -45,
+            60
+          ],
+          [
+            430,
+            30,
+            60
+          ],
+          [
+            430,
+            105,
+            60
+          ],
+          [
+            505,
+            -195,
+            60
+          ],
+          [
+            505,
+            -120,
+            60
+          ],
+          [
+            580,
+            -195,
+            60
+          ],
+          [
+            655,
+            -45,
+            60
+          ],
+          [
+            655,
+            30,
+            60
+          ],
+          [
+            730,
+            -120,
+            60
+          ],
+          [
+            730,
+            -45,
+            60
+          ],
+          [
+            730,
+            30,
+            60
+          ],
+          [
+            805,
+            -195,
+            60
+          ],
+          [
+            805,
+            -120,
+            60
+          ],
+          [
+            805,
+            -45,
+            60
+          ],
+          [
+            805,
+            30,
+            60
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 800,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "batad",
+            "phase": 1650,
+            "ground_step_m": 45
+          },
+          "caption": "Ifugao wet-rice terraces · about 1650",
+          "top_m": 4,
+          "sources": [
+            "https://whc.unesco.org/en/list/722/ (Batad, Banaue municipality; irrigated pond terraces around a village in an amphitheatre). https://escholarship.org/uc/item/1m57m24s (evidence for wet-rice intensification around 1650; this is a regional stand-in, individual fields are undated). The mapped rice fields follow estimated 3.5 m contours from Copernicus GLO-30. Terrace interiors and the planting colours are schematic.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brasilia",
+      "rank": 77,
+      "group": "brasilia",
+      "name": "Brasília",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        -15.7937,
+        -47.8869
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          9380,
+          6000
+        ],
+        "spots_m": [
+          [
+            -4030,
+            -1300,
+            475
+          ],
+          [
+            -3809,
+            -1233,
+            475
+          ],
+          [
+            -3588,
+            -1167,
+            475
+          ],
+          [
+            -3367,
+            -1100,
+            475
+          ],
+          [
+            -3146,
+            -1033,
+            475
+          ],
+          [
+            -2925,
+            -966,
+            475
+          ],
+          [
+            -2704,
+            -900,
+            475
+          ],
+          [
+            -2483,
+            -833,
+            475
+          ],
+          [
+            -2262,
+            -766,
+            475
+          ],
+          [
+            -2042,
+            -700,
+            475
+          ],
+          [
+            -1821,
+            -633,
+            475
+          ],
+          [
+            -1600,
+            -566,
+            475
+          ],
+          [
+            -1379,
+            -499,
+            475
+          ],
+          [
+            -1158,
+            -433,
+            475
+          ],
+          [
+            -937,
+            -366,
+            475
+          ],
+          [
+            -716,
+            -299,
+            475
+          ],
+          [
+            -495,
+            -232,
+            475
+          ],
+          [
+            -274,
+            -166,
+            475
+          ],
+          [
+            -53,
+            -99,
+            475
+          ],
+          [
+            168,
+            -32,
+            475
+          ],
+          [
+            389,
+            34,
+            475
+          ],
+          [
+            610,
+            101,
+            475
+          ],
+          [
+            831,
+            168,
+            475
+          ],
+          [
+            1052,
+            235,
+            475
+          ],
+          [
+            1272,
+            301,
+            475
+          ],
+          [
+            1493,
+            368,
+            475
+          ],
+          [
+            1714,
+            435,
+            475
+          ],
+          [
+            1935,
+            501,
+            475
+          ],
+          [
+            2156,
+            568,
+            475
+          ],
+          [
+            2377,
+            635,
+            475
+          ],
+          [
+            2598,
+            702,
+            475
+          ],
+          [
+            2819,
+            768,
+            475
+          ],
+          [
+            3040,
+            835,
+            475
+          ],
+          [
+            -710,
+            -2360,
+            490
+          ],
+          [
+            -648,
+            -2110,
+            490
+          ],
+          [
+            -585,
+            -1860,
+            490
+          ],
+          [
+            -522,
+            -1610,
+            490
+          ],
+          [
+            -460,
+            -1360,
+            490
+          ],
+          [
+            -398,
+            -1110,
+            490
+          ],
+          [
+            -335,
+            -860,
+            490
+          ],
+          [
+            -272,
+            -610,
+            490
+          ],
+          [
+            -210,
+            -360,
+            490
+          ],
+          [
+            -148,
+            -110,
+            490
+          ],
+          [
+            -175,
+            140,
+            490
+          ],
+          [
+            -272,
+            390,
+            490
+          ],
+          [
+            -370,
+            640,
+            490
+          ],
+          [
+            -467,
+            890,
+            490
+          ],
+          [
+            -565,
+            1140,
+            490
+          ],
+          [
+            -662,
+            1390,
+            490
+          ],
+          [
+            -760,
+            1640,
+            490
+          ],
+          [
+            -857,
+            1890,
+            490
+          ],
+          [
+            -955,
+            2140,
+            490
+          ],
+          [
+            -1052,
+            2390,
+            490
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1050,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1960,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "brasilia",
+            "phase": 1960,
+            "ground_step_m": 150
+          },
+          "caption": "capital inaugurated · 1960",
+          "top_m": 92,
+          "sources": [
+            "https://whc.unesco.org/en/list/445/ (Costa and Niemeyer, 1956–1960, intersecting monumental and residential axes, superquadras); https://whc.unesco.org/archive/2014/whc14-38com-8E-fr.pdf (Congress, opposing cupolas, cathedral with sixteen curved ribs). The mapped central street network and ministries represent the plan. The 1991 stop includes representative six-storey apartment blocks.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1970,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "brasilia",
+            "phase": 1970,
+            "ground_step_m": 150
+          },
+          "caption": "metropolitan cathedral dedicated · 1970",
+          "top_m": 92,
+          "sources": [
+            "https://whc.unesco.org/en/list/445/ (Costa and Niemeyer, 1956–1960, intersecting monumental and residential axes, superquadras); https://whc.unesco.org/archive/2014/whc14-38com-8E-fr.pdf (Congress, opposing cupolas, cathedral with sixteen curved ribs). The mapped central street network and ministries represent the plan. The 1991 stop includes representative six-storey apartment blocks.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "brasilia",
+            "phase": 1991,
+            "ground_step_m": 150
+          },
+          "caption": "residential superquadras",
+          "top_m": 92,
+          "sources": [
+            "https://whc.unesco.org/en/list/445/ (Costa and Niemeyer, 1956–1960, intersecting monumental and residential axes, superquadras); https://whc.unesco.org/archive/2014/whc14-38com-8E-fr.pdf (Congress, opposing cupolas, cathedral with sixteen curved ribs). The mapped central street network and ministries represent the plan. The 1991 stop includes representative six-storey apartment blocks.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bourtange",
+      "rank": 78,
+      "group": "bourtange",
+      "name": "Fort Bourtange",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        53.00655,
+        7.1924
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          840,
+          840
+        ],
+        "spots_m": [
+          [-12, 5, 174],
+          [-227, -166, 70],
+          [242, 143, 70],
+          [263, -47, 70],
+          [71, -255, 70],
+          [-247, -16, 70],
+          [-80, -231, 70],
+          [200, -136, 70],
+          [230, 59, 70],
+          [-14, 231, 70],
+          [-151, -170, 70],
+          [89, 208, 70],
+          [-106, 200, 70],
+          [161, 156, 70],
+          [6, -213, 70],
+          [-195, -81, 70],
+          [187, -3, 70],
+          [122, -141, 70],
+          [-180, 30, 70],
+          [169, -61, 70],
+          [62, -162, 70],
+          [-119, 122, 70],
+          [148, 78, 70],
+          [-66, -143, 70],
+          [24, 153, 70],
+          [76, 123, 70]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1593,
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "bourtange",
+            "phase": 1593
+          },
+          "caption": "Dutch frontier fortress · 1593",
+          "top_m": 5.8,
+          "sources": [
+            "https://en.bourtange.nl/geschiedenis-van-bourtange/ (fortification ordered 1580; operational 1593–1851; reconstruction 1967–1992 reflects the 1742 plan). The inner works stand for the early fortress and for the partial modern reconstruction. The central village persists through demilitarisation.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1742,
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "bourtange",
+            "phase": 1742
+          },
+          "caption": "outer works and moats · 1742",
+          "top_m": 5.8,
+          "sources": [
+            "https://en.bourtange.nl/geschiedenis-van-bourtange/ (fortification ordered 1580; operational 1593–1851; reconstruction 1967–1992 reflects the 1742 plan). The inner works stand for the early fortress and for the partial modern reconstruction. The central village persists through demilitarisation.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1851,
+          "spots_m": [
+            [-12, 5, 79],
+            [74, 114, 40],
+            [20, -125, 40],
+            [-45, -110, 40],
+            [7, 114, 40],
+            [-112, -19, 40],
+            [-56, 72, 40],
+            [56, -67, 40],
+            [-73, -40, 40],
+            [-55, -60, 40],
+            [3, -75, 40],
+            [0, 61, 40],
+            [44, 23, 40]
+          ],
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "bourtange",
+            "phase": 1851
+          },
+          "caption": "fortress closed · farming village",
+          "top_m": 5.8,
+          "sources": [
+            "https://en.bourtange.nl/geschiedenis-van-bourtange/ (fortification ordered 1580; operational 1593–1851; reconstruction 1967–1992 reflects the 1742 plan). The inner works stand for the early fortress and for the partial modern reconstruction. The central village persists through demilitarisation.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "bourtange",
+            "phase": 1967
+          },
+          "caption": "star fort under reconstruction",
+          "top_m": 5.8,
+          "sources": [
+            "https://en.bourtange.nl/geschiedenis-van-bourtange/ (fortification ordered 1580; operational 1593–1851; reconstruction 1967–1992 reflects the 1742 plan). The inner works stand for the early fortress and for the partial modern reconstruction. The central village persists through demilitarisation.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "restored",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "bourtange",
+            "phase": 1992
+          },
+          "caption": "1742 plan reconstructed · 1992",
+          "top_m": 5.8,
+          "sources": [
+            "https://en.bourtange.nl/geschiedenis-van-bourtange/ (fortification ordered 1580; operational 1593–1851; reconstruction 1967–1992 reflects the 1742 plan). The inner works stand for the early fortress and for the partial modern reconstruction. The central village persists through demilitarisation.",
+            "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), local site outlines simplified from the public map, retrieved 2026-12-11."
+          ]
+        }
+      ]
+    },
+    {
       "id": "potala",
       "rank": 46,
       "group": "lhasa",
