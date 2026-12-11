@@ -37,22 +37,16 @@ import shapely
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "bake"))
+from timefly_bake.cities import modern_footprint_anchor
 from timefly_bake.log import configure, traced
 
 MIN_PEOPLE = 500_000
 COVER_M = 20_000.0
 GAP_M = 10_000.0
 SAMPLE_M = 2_000.0
-RECORDED_FROM = 1800
 M_PER_DEG = 111_195.0
 LAYER = "GHSL_UCDB_THEME_GENERAL_CHARACTERISTICS_GLOBE_R2024A"
 COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-
-
-@traced
-def recorded(c):
-    years = [y for y, p in c["pop"] if p > 0]
-    return bool(years) and max(years) >= RECORDED_FROM
 
 
 @traced
@@ -171,7 +165,7 @@ def place(centres, points, taken):
 def main(gpkg, cities_path, out_path):
     with open(cities_path, encoding="utf-8") as f:
         cities = json.load(f)["cities"]
-    points = [[c["lat"], c["lon"]] for c in cities if recorded(c)]
+    points = [[c["lat"], c["lon"]] for c in cities if modern_footprint_anchor(c)]
     anchors = place(centres(gpkg), points, {c["name"] for c in cities})
     doc = {
         "version": 1,

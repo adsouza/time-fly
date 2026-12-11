@@ -149,7 +149,7 @@ def test_ancient_town_revisions_preserve_later_observations_and_move_the_early_o
         ),
         city("Monte Alban", 17.04399, -96.76747, [(800, 30000)], country="Mexico"),
     ]
-    cities._ancient_towns(rows, history)
+    cities._dated_towns(rows, history)
     places = {c["name"]: c for c in rows}
     assert places["Djenné"]["pop"] == [[1500, 20000]]
     assert places["Djenné-Djeno"]["pop"] == [[800, 10000]]
@@ -247,3 +247,10 @@ def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
         c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"
     )
     assert cities.distance_km((cordoba["lat"], cordoba["lon"]), (37.879, -4.779)) < 1.0
+
+
+def test_historical_municipal_series_leave_satellite_anchors_to_the_modern_city():
+    rows = [{"pop": [[1930, 10000]], "years": [1852, 1950]},
+            {"pop": [[1975, 20000]], "years": [1950, None]},
+            {"pop": [[1200, 7000]]}]
+    assert [cities.modern_footprint_anchor(row) for row in rows] == [False, True, False]

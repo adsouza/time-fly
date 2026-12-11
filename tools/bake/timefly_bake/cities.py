@@ -251,6 +251,14 @@ def merge(tables: list[list[dict]]) -> list[dict]:
     return merged
 
 
+def modern_footprint_anchor(city: dict) -> bool:
+    """A dated series ending before satellite footprints start belongs to the historical view."""
+    end = city.get("years", [None, None])[1]
+    return (end is None or end > 1950) and any(
+        year >= 1800 and people > 0 for year, people in city["pop"]
+    )
+
+
 def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
     """Apply sourced population revisions and split each city into dated locations."""
     by_city = {(h["city"], h["country"]): h for h in histories}
@@ -320,7 +328,7 @@ def _early_london(cities: list[dict], history: dict) -> None:
         )
 
 
-def _ancient_towns(cities: list[dict], history: dict) -> None:
+def _dated_towns(cities: list[dict], history: dict) -> None:
     """Apply dated archaeological estimates after the source tables have been joined.
 
     A historic centre can stand close to a later namesake. Keep its independent dates
@@ -377,9 +385,10 @@ def bake_cities(raw: Path, out: Path, points: Path | None = None) -> list[dict]:
     history = points.with_name("early_london.json")
     if history.exists():
         _early_london(cities, json.loads(history.read_text(encoding="utf-8")))
-    towns = points.with_name("ancient_towns.json")
-    if towns.exists():
-        _ancient_towns(cities, json.loads(towns.read_text(encoding="utf-8")))
+    for name in ("ancient_towns.json", "historical_towns.json"):
+        towns = points.with_name(name)
+        if towns.exists():
+            _dated_towns(cities, json.loads(towns.read_text(encoding="utf-8")))
     cities.sort(key=lambda c: (c["name"], c["lat"], c["lon"]))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(cities_json(cities), encoding="utf-8")

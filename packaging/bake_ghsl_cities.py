@@ -59,6 +59,7 @@ _BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 
+from timefly_bake.cities import modern_footprint_anchor
 from timefly_bake.log import configure, traced
 
 REACH_M = 25_000.0
@@ -69,7 +70,6 @@ MIN_PIECE_HA = 25
 PIECE_REACH_M = 8_000.0
 BIG_PIECE_HA = 300
 CORE_SHARE = 0.4
-RECORDED_FROM = 1800
 ANCHORS = "modern_anchors.json"
 M_PER_DEG = 111_195.0
 PIXEL_DEG = 3.0 / 3600.0
@@ -253,18 +253,12 @@ def read_records(path, epoch):
 
 
 @traced
-def recorded(c):
-    years = [y for y, p in c["pop"] if p > 0]
-    return bool(years) and max(years) >= RECORDED_FROM
-
-
-@traced
 def main(cities_path, epoch, out_path, cache=None):
     epoch = int(epoch)
     cities = [
         City(c)
         for c in json.load(open(cities_path, encoding="utf-8"))["cities"]
-        if recorded(c)
+        if modern_footprint_anchor(c)
     ]
     # The modern metro anchors beside it (packaging/bake_modern_anchors.py), if there are any.
     anchors = Path(cities_path).with_name(ANCHORS)
