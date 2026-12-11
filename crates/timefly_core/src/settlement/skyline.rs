@@ -81,6 +81,12 @@ const PEAK_CHANCE: f64 = 0.1;
 /// Lattice sites keep this far (m) off a plan's built cells and open ground.
 pub const CLAIM_M: f64 = 200.0;
 
+/// How far (m) a perimeter plan's building reaches from the centre of the built cell it
+/// stands for: a lot's half-diagonal, or a courtyard's (the Eixample's 113 m blocks less two
+/// 26 m rings leave a 61 m yard, 43 m from its centre to a corner), with the cell's own
+/// half-diagonal added by [`Skyline::claims_cell`].
+pub const PERIMETER_REACH_M: f64 = 50.0;
+
 const SEED: u32 = 0x5C71_14E5;
 const STREAM_WIDTH: u32 = 1;
 const STREAM_HEIGHT: u32 = 2;
@@ -280,6 +286,38 @@ impl Skyline {
                     v + f64::from(dj) * self.cell_m,
                 )
                 .is_some_and(|c| c.cover >= MIN_COVER)
+            })
+        })
+    }
+
+    /// Whether a city's fabric cell `cell_m` across, centred at `(u, v)`, could reach one of
+    /// the plan's buildings. A perimeter plan's buildings stand within [`PERIMETER_REACH_M`] of
+    /// a built cell's centre, and the cell's houses within its half-diagonal of its centre, so
+    /// it claims a cell only where the two reaches meet: the city's houses run on up to the
+    /// plan's edge, not [`CLAIM_M`] short of it (a grey band round the Eixample of 1929,
+    /// renders 2026-12-11). Other plans, whose lots can be whole blocks, claim as
+    /// [`Self::claims`].
+    pub fn claims_cell(&self, u: f64, v: f64, cell_m: f64) -> bool {
+        if self.perimeter.is_none() {
+            return self.claims(u, v);
+        }
+        let half_diagonal = std::f64::consts::FRAC_1_SQRT_2;
+        let reach = (cell_m + self.cell_m) * half_diagonal + PERIMETER_REACH_M;
+        if self.in_open(u, v, reach) {
+            return true;
+        }
+        let [gu, gv] = self.grid_origin_m;
+        let (i0, j0) = (
+            ((u - gu) / self.cell_m).floor(),
+            ((v - gv) / self.cell_m).floor(),
+        );
+        let k = (reach / self.cell_m).ceil() as i32 + 1;
+        (-k..=k).any(|dj| {
+            (-k..=k).any(|di| {
+                let cu = gu + (i0 + f64::from(di) + 0.5) * self.cell_m;
+                let cv = gv + (j0 + f64::from(dj) + 0.5) * self.cell_m;
+                (cu - u).hypot(cv - v) <= reach
+                    && self.cell(cu, cv).is_some_and(|c| c.cover >= MIN_COVER)
             })
         })
     }
@@ -983,6 +1021,15 @@ pub fn claims(d: RenderDir, age: YearsBp) -> bool {
     shipped()
         .iter()
         .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims(u, v)))
+}
+
+/// Whether a city's fabric cell `cell_m` across centred at `d` would reach a plan's buildings
+/// standing at `age` ([`Skyline::claims_cell`]): the city's footprint leaves its houses out of
+/// such a cell ([`super::footprint`]), the plan's own buildings stand there.
+pub fn claims_fabric(d: RenderDir, age: YearsBp, cell_m: f64) -> bool {
+    shipped()
+        .iter()
+        .any(|s| s.standing(age) && s.uv(d).is_some_and(|[u, v]| s.claims_cell(u, v, cell_m)))
 }
 
 /// Open ground farther than this (m) from a region's centre is none of its business.
@@ -1726,6 +1773,51 @@ mod tests {
         // Poblenou's factories, not yet blocks of flats.
         assert_eq!(count_in(then, 41.4015546, 2.2006321, 150.0), 0);
         assert!(count_in(then, 41.4000479, 2.1685814, 100.0) >= 8);
+    }
+
+    /// The city's own houses run up to the Eixample's edge: no 100 m fabric cell the plan
+    /// leaves unclaimed reaches one of its buildings, yet the city keeps cells the old
+    /// [`CLAIM_M`] window took (the grey band round 1929's Eixample).
+    #[test]
+    fn the_citys_fabric_meets_the_eixample_without_overlapping_it() {
+        for id in ["barcelona-eixample-1929", "barcelona-eixample"] {
+            let s = plan(id);
+            let mut kept = 0;
+            for (n, b) in buildings(s).iter().enumerate() {
+                for [u, v] in b.corners().into_iter().filter(|_| n % 7 == 0) {
+                    // Any 100 m cell holding this corner has its centre within 70.7 m of it.
+                    for (du, dv) in [
+                        (0.0, 0.0),
+                        (70.0, 0.0),
+                        (-70.0, 0.0),
+                        (0.0, 70.0),
+                        (0.0, -70.0),
+                        (49.0, 49.0),
+                        (-49.0, 49.0),
+                        (49.0, -49.0),
+                        (-49.0, -49.0),
+                    ] {
+                        assert!(
+                            s.claims_cell(u + du, v + dv, 100.0),
+                            "{id}: a fabric cell at {:?} reaches {:?}",
+                            [u + du, v + dv],
+                            [u, v]
+                        );
+                    }
+                }
+                // 170 m out across the nearest street from a ring's outer face.
+                let [u, v] = b.centre;
+                for (du, dv) in [(170.0, 0.0), (-170.0, 0.0), (0.0, 170.0), (0.0, -170.0)] {
+                    if s.claims(u + du, v + dv) && !s.claims_cell(u + du, v + dv, 100.0) {
+                        kept += 1;
+                    }
+                }
+            }
+            assert!(
+                kept > 50,
+                "{id}: the fabric kept only {kept} cells by the plan's edge"
+            );
+        }
     }
 
     #[test]

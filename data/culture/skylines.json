@@ -170,9 +170,14 @@
           "name": "Carrer de Pere IV",
           "width_m": 22.0,
           "line_m": [[1374.9, 1591.3], [550.5, 4737.2]]
+        },
+        {
+          "name": "Avinguda de Roma",
+          "width_m": 49.0,
+          "line_m": [[-47.7, -853.5], [-410.4, -2210.0]]
         }
       ],
-      "cuts_note": "The old roads the grid was laid across, each fitted to its centre line (Overture's road segments) and as wide as the gap between the buildings' fronts on either side.",
+      "cuts_note": "The old roads the grid was laid across, and Avinguda de Roma over the old railway's trench to the Tarragona line, each fitted to its centre line (Overture's road segments) and as wide as the gap between the buildings' fronts on either side.",
       "mask": { "reach_m": 100.0, "tolerance_m": 12.0, "angle_deg": 3.0, "join_cells": 3, "min_cells": 400, "outside": [{ "name": "la Vila de Gràcia", "subtype": "microhood" }, { "name": "Ciutat Vella", "subtype": "macrohood" }, { "name": "el Poble-sec", "subtype": "microhood" }, { "name": "Hostafrancs", "subtype": "microhood" }] },
       "mask_note": "Only where Overture's roads run along the plan's lines in both directions (Sants, the old town, Poble-sec and La Mina keep their own streets; the Vila de Gràcia, whose streets happen to run near the grid's lines, and the old town, Poble-sec and Hostafrancs below the grid's edge are left out by name), and only the grid's own pieces of 400 cells or more (1 km²), not the odd crossing elsewhere whose streets happen to line up.",
       "district_m": [800.0, 800.0],
