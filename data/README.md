@@ -1478,3 +1478,11 @@ commit 45d89b6), at least as long as the gorge is wide at the crest; concrete wh
 The Atacama Giant terrain fill in `landmarks/atacama.json` follows OpenStreetMap relation 4298320. The Great Enclosure wall in `crates/timefly/assets/landmarks/zimbabwe-outline.json` follows way 335665013. These geometry databases are © OpenStreetMap contributors, licensed under the [ODbL](https://www.openstreetmap.org/copyright). The local mesh coordinates are metres north and east of each landmark’s anchor.
 
 The Delhi fort wall runs in `crates/timefly/assets/landmarks/red-fort-walls.json` combine OpenStreetMap ways 320351009, 320353005, 490516122, 973086029 and 973086030 with three short schematic connections. The Serpent Mound outline and its two interior openings in `crates/timefly/assets/landmarks/serpent-outline.json` come from [OpenStreetMap relation 18046217](https://www.openstreetmap.org/relation/18046217). Both geometry databases are © OpenStreetMap contributors under the [ODbL](https://www.openstreetmap.org/copyright).
+
+### Kansai Airport island shores
+
+The two phases in landmarks/sites/kansai.json use the coastline from OpenStreetMap way
+[131098515](https://www.openstreetmap.org/way/131098515), © OpenStreetMap contributors,
+[ODbL 1.0](https://www.openstreetmap.org/copyright). The two metre-coordinate rings split
+at the connecting seawall. The corresponding geographic rings in the made-land table include
+a 90 m margin to clear the modern shore before reclamation.

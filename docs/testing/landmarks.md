@@ -69,3 +69,13 @@ For every landmark, at every stop in its life and in both directions:
 | Serpent Mound, 39.02582, -83.43066 | 1026, 1526, present | Look down the bluff at the coiled tail, sinuous body and hollow oval. Compare the bank at low altitude against the surrounding ground. |
 | Ur, 30.96280, 46.10310 | 2000 BCE, 526, present | Identify the three converging stairs and their landing. The original sanctuary disappears in the ruin and stays absent after the lower stage is restored. |
 | Pont du Gard, 43.94725, 4.53530 | 526, 1526, 1776 | Fly through the large central water opening and the smaller upper arcade. The later road bridge follows one flank at the height of the first deck. |
+
+### Modern engineering and landscapes
+
+| Rank | Landmark | Stops checked | Renders | Notes |
+|---:|---|---|---|---|
+| 79 | Arecibo Observatory | 1929, 1991, Present | South approach into the dish | Cross the concave surface in 1991, then repeat after the 2020 platform collapse. The fallen cabin rests in the damaged panels. |
+| 80 | National Mall | 1776, 1929, Present | East from the Lincoln Memorial, then the Capitol's west front | The Capitol wings and dome, obelisk, columned Lincoln Memorial, reflecting pool and lawn have separate construction dates. |
+| 81 | Kansai International Airport | 1929, 1991, Present | Southwest across Osaka Bay | Water gives way to the first reclaimed island, then the terminal and the second island. Check the channel and runways. |
+| 82 | Mir mine | 1929, 1991, Present | North across the rim | Descend to the terraced floor inside the earlier and final excavations. The final cut reaches 525 m below the rim. |
+| 83 | Arc de Triomphe | 1776, 1929, Present | Northwest along the Champs-Élysées | Fly through both crossing vaults. The four piers, attic and twelve radiating avenues frame the modern approach. |

@@ -26,6 +26,11 @@ pub enum GroundShape {
         half_width_m: f32,
     },
     Knob,
+    Pit {
+        yaw_rad: f32,
+        depth_m: f32,
+        half_width_m: f32,
+    },
     Pad {
         yaw_rad: f32,
         shoulder_m: f32,
@@ -53,6 +58,15 @@ impl Segment {
         )
     }
 }
+/// Relative elevation of a terraced pit at a fraction of its radius. The short risers and
+/// broad haul benches match the earth-coloured surface mesh and terrain_cdlod.wesl.
+pub fn pit_level(radius: f32, depth: f32) -> f32 {
+    let count = (depth / 15.).round().max(1.);
+    let t = ((radius - 0.12) / 0.84).clamp(0., 1.) * count;
+    let level = t.floor() + ((t.fract() - 0.52) / 0.48).clamp(0., 1.);
+    (level / count - 1.) * depth
+}
+
 /// How far (m) above its floor a gorge segment's walls reach before it lets the ground be:
 /// deeper than the canyons the game cuts are drawn over the land round them.
 pub const GORGE_RELIEF_M: f32 = 600.;
@@ -159,6 +173,7 @@ impl GroundFeature {
                 shoulder_m,
                 ..
             } => r.hypot(half_width_m) + shoulder_m,
+            GroundShape::Pit { half_width_m, .. } => r.max(half_width_m),
             GroundShape::Knob => r,
             GroundShape::Gorge(s) => r + s.half_width_m + GORGE_RELIEF_M / GORGE_WALL_SLOPE,
             GroundShape::GorgeWater(s) => r + s.half_width_m,
@@ -184,6 +199,18 @@ impl GroundFeature {
             return h;
         }
         match self.shape {
+            GroundShape::Pit {
+                yaw_rad,
+                depth_m,
+                half_width_m,
+            } => {
+                let (sin, cos) = yaw_rad.sin_cos();
+                let (dx, dz) = (x - cx, z - cz);
+                let u = ((dx * cos + dz * sin) / r).hypot((dz * cos - dx * sin) / half_width_m);
+                let y = rim + pit_level(u, depth_m);
+                let t = ((u - 0.96) / 0.04).clamp(0., 1.);
+                y + (h - y) * t * t * (3. - 2. * t)
+            }
             GroundShape::Knob => {
                 let u = d / r;
                 let w = (1. - u * u) * (1. - u * u);

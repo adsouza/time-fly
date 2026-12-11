@@ -36,6 +36,7 @@ pub mod domes;
 pub mod doric;
 mod earthworks;
 pub mod enclosures;
+pub mod engineering;
 pub mod gaudi;
 pub mod gorges;
 pub mod imperial;

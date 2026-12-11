@@ -308,6 +308,11 @@ fn ground_rows(feature: &timefly_core::region::ground_feature::GroundFeature) ->
             shoulder_m,
             half_width_m,
         } => [yaw_rad, shoulder_m, half_width_m, -3.],
+        GroundShape::Pit {
+            yaw_rad,
+            depth_m,
+            half_width_m,
+        } => [yaw_rad, depth_m, half_width_m, -7.],
         GroundShape::Knob => [0., 0., 0., -4.],
         GroundShape::Gorge(s) => [s.yaw_rad, s.half_width_m, s.grade, -5.],
         GroundShape::GorgeWater(s) => [s.yaw_rad, s.half_width_m, s.grade, -6.],

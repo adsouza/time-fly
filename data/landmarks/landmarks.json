@@ -42040,6 +42040,581 @@
       ]
     },
     {
+      "id": "arecibo",
+      "rank": 79,
+      "group": "arecibo",
+      "name": "Arecibo Observatory",
+      "category": "Engineering",
+      "anchor": [
+        18.34417,
+        -66.7528
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          342,
+          342
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "reflector",
+          "params": {
+            "radius_m": 152.5,
+            "sag_m": 50,
+            "focus_m": 137,
+            "towers": 3,
+            "collapsed": false,
+            "gregorian": false
+          },
+          "caption": "305 m reflector and suspended line feed",
+          "sources": [
+            "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+          ],
+          "from": 1963
+        },
+        {
+          "state": "altered",
+          "model": "reflector",
+          "params": {
+            "radius_m": 152.5,
+            "sag_m": 50,
+            "focus_m": 137,
+            "towers": 3,
+            "collapsed": false,
+            "gregorian": true
+          },
+          "caption": "Gregorian receiver dome above the dish",
+          "sources": [
+            "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+          ],
+          "from": 1997
+        },
+        {
+          "state": "ruined",
+          "model": "reflector",
+          "params": {
+            "radius_m": 152.5,
+            "sag_m": 50,
+            "focus_m": 137,
+            "towers": 3,
+            "collapsed": true,
+            "gregorian": true
+          },
+          "caption": "fallen receiver and torn reflector panels",
+          "sources": [
+            "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+          ],
+          "from": 2020
+        }
+      ]
+    },
+    {
+      "id": "national-mall",
+      "rank": 80,
+      "group": "national-mall",
+      "name": "National Mall and U.S. Capitol",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        38.8898,
+        -77.00905
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          234,
+          120
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "national_mall",
+          "params": {
+            "feature": "capitol",
+            "year": 1800
+          },
+          "caption": "the north wing houses Congress",
+          "sources": [
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building (north wing, extensions and Capitol dimensions).",
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building/capitol-dome (wooden dome and 1863 cast-iron dome)."
+          ],
+          "from": 1800
+        },
+        {
+          "state": "built",
+          "model": "national_mall",
+          "params": {
+            "feature": "capitol",
+            "year": 1826
+          },
+          "caption": "two wings and the first central dome",
+          "sources": [
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building (north wing, extensions and Capitol dimensions).",
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building/capitol-dome (wooden dome and 1863 cast-iron dome)."
+          ],
+          "from": 1826
+        },
+        {
+          "state": "altered",
+          "model": "national_mall",
+          "params": {
+            "feature": "capitol",
+            "year": 1857
+          },
+          "caption": "the new House wing opens",
+          "sources": [
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building (north wing, extensions and Capitol dimensions).",
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building/capitol-dome (wooden dome and 1863 cast-iron dome)."
+          ],
+          "from": 1857
+        },
+        {
+          "state": "altered",
+          "model": "national_mall",
+          "params": {
+            "feature": "capitol",
+            "year": 1863
+          },
+          "caption": "the cast-iron dome crowns the Capitol",
+          "sources": [
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building (north wing, extensions and Capitol dimensions).",
+            "https://www.aoc.gov/explore-capitol-campus/buildings-grounds/capitol-building/capitol-dome (wooden dome and 1863 cast-iron dome)."
+          ],
+          "from": 1863
+        }
+      ]
+    },
+    {
+      "id": "mall-lawn",
+      "rank": 80,
+      "group": "national-mall",
+      "name": "National Mall greensward",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        38.88944,
+        -77.02455
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          1304,
+          114
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "national_mall",
+          "params": {
+            "feature": "lawn",
+            "year": 1936
+          },
+          "caption": "elm-lined lawn along the McMillan axis",
+          "sources": [
+            "https://www.nps.gov/nama/learn/historyculture/index.htm (McMillan Plan and formal greensward). Paths and panels simplified."
+          ],
+          "from": 1936
+        }
+      ],
+      "part_of": "national-mall"
+    },
+    {
+      "id": "washington-monument",
+      "rank": 80,
+      "group": "national-mall",
+      "name": "Washington Monument",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        38.88948,
+        -77.03528
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          26,
+          26
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "national_mall",
+          "params": {
+            "feature": "obelisk",
+            "year": 1854
+          },
+          "caption": "the unfinished obelisk stands 46 m high",
+          "sources": [
+            "https://www.nps.gov/wamo/learn/historyculture/index.htm (construction halt and 1884 completion)."
+          ],
+          "from": 1854
+        },
+        {
+          "state": "built",
+          "model": "national_mall",
+          "params": {
+            "feature": "obelisk",
+            "year": 1884
+          },
+          "caption": "marble pyramidion completes the obelisk",
+          "sources": [
+            "https://www.nps.gov/wamo/learn/historyculture/index.htm (construction halt and 1884 completion)."
+          ],
+          "from": 1884
+        }
+      ],
+      "part_of": "national-mall"
+    },
+    {
+      "id": "lincoln-memorial",
+      "rank": 80,
+      "group": "national-mall",
+      "name": "Lincoln Memorial",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        38.88927,
+        -77.05017
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          62,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "national_mall",
+          "params": {
+            "feature": "lincoln",
+            "year": 1922
+          },
+          "caption": "thirty-six columns surround the memorial chamber",
+          "sources": [
+            "https://www.nps.gov/linc/learn/historyculture/lincoln-memorial-building-statistics.htm (dimensions, chamber, 36 columns)."
+          ],
+          "from": 1922
+        }
+      ],
+      "part_of": "national-mall"
+    },
+    {
+      "id": "lincoln-reflecting-pool",
+      "rank": 80,
+      "group": "national-mall",
+      "name": "Lincoln Memorial Reflecting Pool",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        38.88926,
+        -77.04452
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          626,
+          56
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "national_mall",
+          "params": {
+            "feature": "pool",
+            "year": 1923
+          },
+          "caption": "the reflecting pool links the monuments",
+          "sources": [
+            "https://irma.nps.gov/DataStore/FileSource/Get/2294572?filename=NAMA_Lincoln_Memorial_CLI_09262022_508.pdf (pool dimensions and chronology)."
+          ],
+          "from": 1923
+        }
+      ],
+      "part_of": "national-mall"
+    },
+    {
+      "id": "kansai",
+      "rank": 81,
+      "group": "kansai",
+      "name": "Kansai International Airport",
+      "category": "Engineering",
+      "anchor": [
+        34.4308,
+        135.2395
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          6500,
+          7200
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "reclaimed_shores",
+          "params": {
+            "site": "kansai",
+            "count": 1
+          },
+          "caption": "first reclaimed island in Osaka Bay",
+          "sources": [
+            "https://www.kansai-airports.co.jp/en/business/airports-kix/ (first island opened 1994 and second runway 2007).",
+            "https://www.jstage.jst.go.jp/article/sandf/50/6/50_6_805/_pdf/-char/ja (reclamation phases). Island coast © OpenStreetMap contributors, way 131098515, ODbL 1.0."
+          ],
+          "from": 1991
+        },
+        {
+          "state": "altered",
+          "model": "reclaimed_shores",
+          "params": {
+            "site": "kansai",
+            "count": 2
+          },
+          "caption": "second island and offshore runway",
+          "sources": [
+            "https://www.kansai-airports.co.jp/en/business/airports-kix/ (first island opened 1994 and second runway 2007).",
+            "https://www.jstage.jst.go.jp/article/sandf/50/6/50_6_805/_pdf/-char/ja (reclamation phases). Island coast © OpenStreetMap contributors, way 131098515, ODbL 1.0."
+          ],
+          "from": 2007
+        }
+      ]
+    },
+    {
+      "id": "kansai-terminal",
+      "rank": 81,
+      "group": "kansai",
+      "name": "Kansai Terminal 1",
+      "category": "Engineering",
+      "anchor": [
+        34.43445,
+        135.2449
+      ],
+      "yaw_deg": 231,
+      "footprint": {
+        "rect": [
+          1664,
+          305
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "kansai_terminal",
+          "params": {},
+          "caption": "sweeping stainless-steel roof and airside wing",
+          "sources": [
+            "https://www.kansai-airports.co.jp/en/business/airports-kix/ (first island opened 1994 and second runway 2007).",
+            "https://www.jstage.jst.go.jp/article/sandf/50/6/50_6_805/_pdf/-char/ja (reclamation phases). Island coast © OpenStreetMap contributors, way 131098515, ODbL 1.0.",
+            "https://www.rpbw.com/project/kansai-international-airport-terminal (1.7 km curving wing and asymmetric roof)."
+          ],
+          "from": 1994
+        }
+      ],
+      "part_of": "kansai"
+    },
+    {
+      "id": "mir-mine",
+      "rank": 82,
+      "group": "mir-mine",
+      "name": "Mir diamond mine",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        62.5295,
+        113.9934
+      ],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [
+          1230,
+          1160
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 335,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [
+              110,
+              95,
+              30
+            ]
+          },
+          "caption": "first open cut into the kimberlite pipe",
+          "sources": [
+            "https://static.ngu.no/upload/Aktuelt/CircumArtic/Mineral_Resources_Arctic_Shortver_Eng.pdf (open pit from 1957 to 2001, 1.2 km across and 525 m deep).",
+            "https://mining-media.ru/images/2025/01_2025/49-56.pdf (final bottom elevation). Intermediate footprint and depth schematic."
+          ],
+          "from": 1957
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [
+              465,
+              410,
+              340
+            ]
+          },
+          "caption": "haul benches spiral into the kimberlite",
+          "sources": [
+            "https://static.ngu.no/upload/Aktuelt/CircumArtic/Mineral_Resources_Arctic_Shortver_Eng.pdf (open pit from 1957 to 2001, 1.2 km across and 525 m deep).",
+            "https://mining-media.ru/images/2025/01_2025/49-56.pdf (final bottom elevation). Intermediate footprint and depth schematic."
+          ],
+          "from": 1980
+        },
+        {
+          "state": "built",
+          "model": "open_pit",
+          "params": {
+            "pit_m": [
+              600,
+              560,
+              525
+            ]
+          },
+          "caption": "open-pit working ends 525 m below the rim",
+          "sources": [
+            "https://static.ngu.no/upload/Aktuelt/CircumArtic/Mineral_Resources_Arctic_Shortver_Eng.pdf (open pit from 1957 to 2001, 1.2 km across and 525 m deep).",
+            "https://mining-media.ru/images/2025/01_2025/49-56.pdf (final bottom elevation). Intermediate footprint and depth schematic."
+          ],
+          "from": 2001
+        }
+      ]
+    },
+    {
+      "id": "arc-de-triomphe",
+      "rank": 83,
+      "group": "arc-de-triomphe",
+      "name": "Arc de Triomphe",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        48.87379,
+        2.29503
+      ],
+      "yaw_deg": 27,
+      "footprint": {
+        "rect": [
+          222,
+          222
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "etoile",
+          "params": {
+            "avenues": false,
+            "tomb": false
+          },
+          "caption": "the double arch rises over the Étoile",
+          "sources": [
+            "https://www.cheminsdememoire.gouv.fr/fr/arc-de-triomphe (dimensions, openings, sculptural groups, 1836 inauguration).",
+            "https://www.paris-arc-de-triomphe.fr/en/discover/history-of-the-arc-de-triomphe (Place de l’Étoile and Tomb of the Unknown Soldier)."
+          ],
+          "from": 1836
+        },
+        {
+          "state": "altered",
+          "model": "etoile",
+          "params": {
+            "avenues": true,
+            "tomb": false
+          },
+          "caption": "twelve avenues radiate from the arch",
+          "sources": [
+            "https://www.cheminsdememoire.gouv.fr/fr/arc-de-triomphe (dimensions, openings, sculptural groups, 1836 inauguration).",
+            "https://www.paris-arc-de-triomphe.fr/en/discover/history-of-the-arc-de-triomphe (Place de l’Étoile and Tomb of the Unknown Soldier)."
+          ],
+          "from": 1854
+        },
+        {
+          "state": "altered",
+          "model": "etoile",
+          "params": {
+            "avenues": true,
+            "tomb": true
+          },
+          "caption": "the Unknown Soldier rests beneath the vault",
+          "sources": [
+            "https://www.cheminsdememoire.gouv.fr/fr/arc-de-triomphe (dimensions, openings, sculptural groups, 1836 inauguration).",
+            "https://www.paris-arc-de-triomphe.fr/en/discover/history-of-the-arc-de-triomphe (Place de l’Étoile and Tomb of the Unknown Soldier)."
+          ],
+          "from": 1921
+        }
+      ]
+    },
+    {
       "id": "monks-mound",
       "rank": 49,
       "group": "cahokia",

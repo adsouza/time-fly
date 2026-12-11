@@ -50,8 +50,72 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
         grid.inner
             .ground_features
             .extend(super::gorges::records(&grid.spec));
+        grid.inner.ground_features.extend(pit_records(&grid.spec));
     }
     grid.inner.ground_features.extend(pads);
+}
+
+/// Restore the envelope of a present-day excavation before cutting the benches of the
+/// selected stage: a modern elevation tile can already have a large pit in a pre-mining year.
+fn pit_records(spec: &RegionSpec) -> Vec<GroundFeature> {
+    if spec.snapshot.0 > crate::region::fine_relief::FINE_RELIEF_MAX_YEARS {
+        return vec![];
+    }
+    static MINES: std::sync::OnceLock<Vec<&'static crate::landmarks::Entry>> =
+        std::sync::OnceLock::new();
+    let mines = MINES.get_or_init(|| {
+        crate::landmarks::table::shipped()
+            .entries
+            .iter()
+            .filter(|e| e.stages.iter().any(|s| s.model == "open_pit"))
+            .collect()
+    });
+    let basis = spec.frame().basis();
+    let mut records = Vec::new();
+    for e in mines {
+        let [lat, lon] = e.anchor;
+        let local = |lat| {
+            basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .map(|(x, z)| DVec2::new(x, z))
+        };
+        let Some(c) = local(lat) else { continue };
+        if c.abs().max_element() > crate::region::REGION_SIZE_M / 2. + e.reach_m() {
+            continue;
+        }
+        let Some(n) = local(lat + 0.001) else {
+            continue;
+        };
+        let north = (n - c).normalize();
+        let yaw = north.y.atan2(north.x) + e.yaw_deg.to_radians();
+        let Some(rim) = e.ground.height_m else {
+            continue;
+        };
+        let record = |stage: &crate::landmarks::Stage, fill: bool| {
+            let dims = stage.params.get("pit_m")?.as_array()?;
+            let dim = |i: usize| dims.get(i)?.as_f64().map(|v| v as f32);
+            Some(GroundFeature {
+                centre: [c.x as f32, c.y as f32],
+                half_span_m: dim(0)?,
+                elevation_m: rim as f32,
+                shape: crate::region::ground_feature::GroundShape::Pit {
+                    yaw_rad: yaw as f32,
+                    depth_m: if fill { 0. } else { dim(2)? },
+                    half_width_m: dim(1)?,
+                },
+            })
+        };
+        let current = crate::landmarks::stage_at(e, spec.snapshot);
+        if let Some(last) = e.stages.last()
+            && Some(last) != current
+        {
+            records.extend(record(last, true));
+        }
+        if let Some(stage) = current {
+            records.extend(record(stage, false));
+        }
+    }
+    records
 }
 
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
@@ -483,5 +547,27 @@ pub fn grade_pad(f: &mut Field, pad: &Pad, step: f64) {
         if d == 0.0 {
             f.ecology_mut()[i][3] = 0;
         }
+    }
+}
+
+#[cfg(test)]
+mod excavation_tests {
+    use super::*;
+    use crate::deep_time::YearsBp;
+
+    #[test]
+    fn mirs_modern_cut_is_backfilled_before_mining_and_deepens_with_its_benches() {
+        let floor = |year| {
+            let spec = RegionSpec::new(
+                geo_to_render(latlon_to_geo(62.5295, 113.9934)),
+                YearsBp::of_year(year),
+                7,
+            );
+            let records = pit_records(&spec);
+            records.iter().fold(-190., |h, r| r.height(0., 0., h))
+        };
+        assert!((floor(1929) - 335.).abs() < 0.01);
+        assert!((floor(1991) + 5.).abs() < 0.01);
+        assert!((floor(2026) + 190.).abs() < 0.01);
     }
 }
