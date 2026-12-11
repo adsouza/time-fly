@@ -50,29 +50,36 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
         grid.inner
             .ground_features
             .extend(super::gorges::records(&grid.spec));
-        grid.inner.ground_features.extend(pit_records(&grid.spec));
+        grid.inner
+            .ground_features
+            .extend(excavation_records(&grid.spec));
     }
     grid.inner.ground_features.extend(pads);
 }
 
 /// Restore the envelope of a present-day excavation before cutting the benches of the
 /// selected stage: a modern elevation tile can already have a large pit in a pre-mining year.
-fn pit_records(spec: &RegionSpec) -> Vec<GroundFeature> {
+/// At a reflector site the natural karst depression predates construction.
+fn excavation_records(spec: &RegionSpec) -> Vec<GroundFeature> {
     if spec.snapshot.0 > crate::region::fine_relief::FINE_RELIEF_MAX_YEARS {
         return vec![];
     }
-    static MINES: std::sync::OnceLock<Vec<&'static crate::landmarks::Entry>> =
+    static SITES: std::sync::OnceLock<Vec<&'static crate::landmarks::Entry>> =
         std::sync::OnceLock::new();
-    let mines = MINES.get_or_init(|| {
+    let sites = SITES.get_or_init(|| {
         crate::landmarks::table::shipped()
             .entries
             .iter()
-            .filter(|e| e.stages.iter().any(|s| s.model == "open_pit"))
+            .filter(|e| {
+                e.stages
+                    .iter()
+                    .any(|s| s.model == "open_pit" || s.params.contains_key("karst_basin_m"))
+            })
             .collect()
     });
     let basis = spec.frame().basis();
     let mut records = Vec::new();
-    for e in mines {
+    for e in sites {
         let [lat, lon] = e.anchor;
         let local = |lat| {
             basis
@@ -83,6 +90,13 @@ fn pit_records(spec: &RegionSpec) -> Vec<GroundFeature> {
         if c.abs().max_element() > crate::region::REGION_SIZE_M / 2. + e.reach_m() {
             continue;
         }
+        let current = crate::landmarks::standing_at(e, spec.snapshot);
+        if let Some(basin) = e.stages.first().and_then(|s| s.params.get("karst_basin_m")) {
+            if let Some(record) = reflector_basin(c, basin, current.is_some()) {
+                records.push(record);
+            }
+            continue;
+        }
         let Some(n) = local(lat + 0.001) else {
             continue;
         };
@@ -91,33 +105,64 @@ fn pit_records(spec: &RegionSpec) -> Vec<GroundFeature> {
         let Some(rim) = e.ground.height_m else {
             continue;
         };
-        let record = |stage: &crate::landmarks::Stage, fill: bool| {
-            let dims = stage.params.get("pit_m")?.as_array()?;
-            let dim = |i: usize| dims.get(i)?.as_f64().map(|v| v as f32);
-            Some(GroundFeature {
-                centre: [c.x as f32, c.y as f32],
-                half_span_m: dim(0)?,
-                elevation_m: rim as f32,
+        let at = [c.x as f32, c.y as f32];
+        let rim = rim as f32;
+        // A modern tile can contain a later excavation. Restore the mountain smoothly over
+        // the widest worked area; levelling that entire area creates an artificial plateau
+        // around the small early Bingham pit, with a cliff at the modern rim.
+        let widest = e
+            .stages
+            .iter()
+            .filter_map(|s| s.pit_m())
+            .map(|[a, b, _]| a.max(b) as f32)
+            .fold(0.0_f32, f32::max);
+        records.push(GroundFeature::knob(at, widest, rim));
+        if let Some([a, b, depth]) = current.and_then(|s| s.pit_m()) {
+            // Seat the active pit's lip on a narrow, feathered shoulder where the coarse
+            // tile misses the local ridge. Outside it the original hills remain.
+            let radius = a.max(b) as f32;
+            records.push(GroundFeature {
+                centre: at,
+                half_span_m: radius,
+                elevation_m: rim,
+                shape: crate::region::ground_feature::GroundShape::Cone {
+                    depth_m: 0.,
+                    slope: 0.,
+                    extent_m: radius + (radius * 0.4).clamp(60., 390.),
+                },
+            });
+            records.push(GroundFeature {
+                centre: at,
+                half_span_m: a as f32,
+                elevation_m: rim,
                 shape: crate::region::ground_feature::GroundShape::Pit {
                     yaw_rad: yaw as f32,
-                    depth_m: if fill { 0. } else { dim(2)? },
-                    half_width_m: dim(1)?,
+                    depth_m: depth as f32,
+                    half_width_m: b as f32,
                 },
-            })
-        };
-        let current = crate::landmarks::standing_at(e, spec.snapshot);
-        // Backfill the widest historic cut as well: workings can recede as spoil from the
-        // next cut is dumped into the exhausted one (Garzweiler I).
-        for stage in &e.stages {
-            if Some(stage) != current {
-                records.extend(record(stage, true));
-            }
-        }
-        if let Some(stage) = current {
-            records.extend(record(stage, false));
+            });
         }
     }
     records
+}
+
+/// A natural karst depression, with the extra excavation for the reflector only after
+/// construction. [Rim radius, lowest saddle, natural floor, excavated floor], in metres.
+/// The existing smooth, circular crater profile carries both the drawn and sampled ground.
+fn reflector_basin(c: DVec2, basin: &serde_json::Value, built: bool) -> Option<GroundFeature> {
+    let values = basin.as_array()?;
+    let at = |i: usize| values.get(i)?.as_f64().map(|v| v as f32);
+    let (radius, rim, floor) = (at(0)?, at(1)?, at(if built { 3 } else { 2 })?);
+    Some(GroundFeature {
+        centre: [c.x as f32, c.y as f32],
+        half_span_m: radius,
+        elevation_m: rim,
+        shape: crate::region::ground_feature::GroundShape::Cone {
+            depth_m: rim - floor,
+            slope: 0.,
+            extent_m: radius + 240.,
+        },
+    })
 }
 
 /// The landmarks' relief ([`crate::landmarks::table::Relief`]) as knob records
@@ -558,6 +603,57 @@ mod excavation_tests {
     use crate::deep_time::YearsBp;
 
     #[test]
+    fn radio_reflectors_clear_their_surveyed_karst_depressions() {
+        let table = crate::landmarks::table::shipped();
+        for (id, natural_floor) in [("arecibo", 235.0), ("fast", 841.2)] {
+            let entry = table.entries.iter().find(|e| e.id == id).unwrap();
+            let [lat, lon] = entry.anchor;
+            let at = |year| {
+                let spec = RegionSpec::new(
+                    geo_to_render(latlon_to_geo(lat, lon)),
+                    YearsBp::of_year(year),
+                    7,
+                );
+                excavation_records(&spec)[0]
+            };
+            assert!((at(1929).height(0., 0., 500.) - natural_floor).abs() < 0.2);
+            let basin = at(2026);
+            let p = &entry.stages[0].params;
+            let r = p["radius_m"].as_f64().unwrap() as f32;
+            let sag = p["sag_m"].as_f64().unwrap() as f32;
+            let sphere = (r * r + sag * sag) / (2. * sag);
+            let vertex = entry.ground.height_m.unwrap() as f32 + 1.;
+            for i in 0..=100 {
+                let x = r * i as f32 / 100.;
+                let dish = vertex + sphere - (sphere * sphere - x * x).sqrt();
+                let floor = basin.height(x, 0., 500.);
+                assert!(floor < dish - 1., "{id} at {x}: floor {floor}, dish {dish}");
+            }
+            assert!(basin.height(r, 0., 500.) > vertex + 0.8 * sag, "{id}");
+        }
+    }
+
+    #[test]
+    fn early_bingham_workings_leave_sloping_ground_outside_the_pit() {
+        let entry = crate::landmarks::table::shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "bingham-canyon")
+            .unwrap();
+        let [lat, lon] = entry.anchor;
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon)),
+            YearsBp::of_year(1929),
+            7,
+        );
+        let records = excavation_records(&spec);
+        let at = |x| records.iter().fold(2000., |h, r| r.height(x, 0., h));
+        assert!(at(1200.) > at(1650.) + 100.);
+        assert!(at(1650.) < 2200.);
+        assert_eq!(at(2500.), 2000.);
+    }
+
+    #[test]
     fn mirs_modern_cut_is_backfilled_before_mining_and_deepens_with_its_benches() {
         let floor = |year| {
             let spec = RegionSpec::new(
@@ -565,7 +661,7 @@ mod excavation_tests {
                 YearsBp::of_year(year),
                 7,
             );
-            let records = pit_records(&spec);
+            let records = excavation_records(&spec);
             records.iter().fold(-190., |h, r| r.height(0., 0., h))
         };
         assert!((floor(1929) - 335.).abs() < 0.01);

@@ -311,6 +311,85 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
     Some(m)
 }
 
+/// The east front opens onto the central chamber; the solid side bays carry
+/// the entrances to the two inscription chambers. Lincoln faces the Mall.
+fn lincoln_chamber(m: &mut Model) {
+    use crate::geometry::{oval, taper};
+    let limestone = [187, 177, 155];
+    let recess = [118, 109, 95];
+    let statue = [244, 240, 228];
+    for x in [-15., 15.] {
+        cuboid(m, limestone, x, 0., 3.5, 21., 11.8, 23.);
+    }
+    cuboid(m, recess, 0., -11., 3.5, 21., 19., 1.);
+    cuboid(m, limestone, 0., 10.5, 18.5, 21., 19., 2.);
+    // Eight Ionic columns flank a 60 ft wide central chamber.
+    for side in [-1., 1.] {
+        for z in [-8.1, -2.7, 2.7, 8.1] {
+            let c = Vec2::new(9.15 * side, z);
+            lathe(
+                m.part(TRIM),
+                c,
+                &[(0.87, 4.), (0.72, 19.), (1., 19.4)],
+                12,
+                0.,
+            );
+            m.collide(Vec3::new(c.x, 11.5, c.y), Vec3::new(1.5, 15., 1.5));
+        }
+    }
+    // The 19 ft seated figure on its 10 ft pedestal and marble plinth.
+    cuboid(m, [189, 167, 147], 0., -4., 4., 7.05, 4.88, 5.18);
+    cuboid(m, statue, 0., -4., 7.05, 7.54, 5.2, 5.25);
+    cuboid(m, MARBLE, 0., -5.4, 7.54, 11.8, 3.6, 0.9);
+    cuboid(m, MARBLE, 0., -4., 8.6, 9.3, 3.7, 3.4);
+    for side in [-1., 1.] {
+        let x = side * 0.95;
+        cuboid(m, MARBLE, side * 2., -4., 7.54, 10.15, 0.7, 3.6);
+        let body = m.part(statue);
+        taper(
+            body,
+            Vec3::new(x, 9.6, -4.7),
+            Vec3::new(x, 9.4, -2.3),
+            0.85,
+            0.65,
+        );
+        taper(
+            body,
+            Vec3::new(x, 9.4, -2.3),
+            Vec3::new(x, 7.8, -1.95),
+            0.65,
+            0.48,
+        );
+        oval(body, Vec3::new(x, 7.87, -1.65), Vec3::new(0.52, 0.30, 0.75));
+        taper(
+            body,
+            Vec3::new(side * 1.25, 11.65, -4.6),
+            Vec3::new(side * 1.95, 10.45, -4.1),
+            0.51,
+            0.42,
+        );
+        taper(
+            body,
+            Vec3::new(side * 1.95, 10.45, -4.1),
+            Vec3::new(side * 1.95, 10.35, -2.75),
+            0.42,
+            0.34,
+        );
+    }
+    let body = m.part(statue);
+    oval(
+        body,
+        Vec3::new(0., 10.85, -4.67),
+        Vec3::new(1.55, 1.65, 0.88),
+    );
+    oval(
+        body,
+        Vec3::new(0., 12.78, -4.4),
+        Vec3::new(0.45, 0.57, 0.45),
+    );
+    m.collide(Vec3::new(0., 10.4, -4.1), Vec3::new(4.5, 5.8, 4.2));
+}
+
 pub fn mall(p: &Params, lod: Lod) -> Option<Model> {
     let mut m = Model::default();
     let year = num(p, "year")? as i32;
@@ -412,7 +491,7 @@ pub fn mall(p: &Params, lod: Lod) -> Option<Model> {
                     38. - 2. * k,
                 );
             }
-            cuboid(&mut m, MARBLE, 0., 0., 3.5, 21., 40., 19.);
+            lincoln_chamber(&mut m);
             for i in 0..12 {
                 for j in 0..8 {
                     if i != 0 && i != 11 && j != 0 && j != 7 {
@@ -754,6 +833,8 @@ mod tests {
         };
         assert!(check("arecibo", 1991, Vec3::new(0., 137., 0.)));
         assert!(!check("arecibo", 2026, Vec3::new(0., 137., 0.)));
+        assert!(!check("lincoln-memorial", 2026, Vec3::new(0., 12., 8.)));
+        assert!(check("lincoln-memorial", 2026, Vec3::new(0., 12., -4.)));
         for p in [Vec3::new(18., 10., 0.), Vec3::new(0., 10., 8.)] {
             assert!(!check("arc-de-triomphe", 2026, p));
         }

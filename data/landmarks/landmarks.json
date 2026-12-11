@@ -42054,11 +42054,19 @@
         "rect": [
           342,
           342
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            171.0
+          ]
         ]
       },
       "ground": {
-        "kind": "pad",
-        "shoulder_m": 16
+        "kind": "fixed",
+        "height_m": 240.72,
+        "shoulder_m": 0
       },
       "tier": 1,
       "kind": "schematic",
@@ -42068,16 +42076,23 @@
           "model": "reflector",
           "params": {
             "radius_m": 152.5,
-            "sag_m": 50,
+            "sag_m": 48.28,
             "focus_m": 137,
             "towers": 3,
             "collapsed": false,
-            "gregorian": false
+            "gregorian": false,
+            "karst_basin_m": [
+              196.0,
+              305.0,
+              235.0,
+              235.0
+            ]
           },
           "caption": "305 m reflector and suspended line feed",
           "sources": [
             "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
-            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic.",
+            "https://doi.org/10.6046/zrzyyg.2022319 (Zhu et al., Table 1: surveyed aperture altitude, spherical cap depth, natural depression floor and lowest saddle. The local karst bank and ground clearance under the reflector are schematic)."
           ],
           "from": 1963
         },
@@ -42086,7 +42101,7 @@
           "model": "reflector",
           "params": {
             "radius_m": 152.5,
-            "sag_m": 50,
+            "sag_m": 48.28,
             "focus_m": 137,
             "towers": 3,
             "collapsed": false,
@@ -42095,7 +42110,8 @@
           "caption": "Gregorian receiver dome above the dish",
           "sources": [
             "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
-            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic.",
+            "https://doi.org/10.6046/zrzyyg.2022319 (Zhu et al., Table 1: surveyed aperture altitude, spherical cap depth, natural depression floor and lowest saddle. The local karst bank and ground clearance under the reflector are schematic)."
           ],
           "from": 1997
         },
@@ -42104,7 +42120,7 @@
           "model": "reflector",
           "params": {
             "radius_m": 152.5,
-            "sag_m": 50,
+            "sag_m": 48.28,
             "focus_m": 137,
             "towers": 3,
             "collapsed": true,
@@ -42113,7 +42129,8 @@
           "caption": "fallen receiver and torn reflector panels",
           "sources": [
             "https://www.nsf.gov/news/media-toolkits/arecibo (1963 telescope and 2020 platform collapse).",
-            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic."
+            "https://www.nationalacademies.org/read/26982/chapter/3 (305 m spherical reflector and suspended platform, 1997 Gregorian upgrade). Remaining panel damage and tower stumps are schematic.",
+            "https://doi.org/10.6046/zrzyyg.2022319 (Zhu et al., Table 1: surveyed aperture altitude, spherical cap depth, natural depression floor and lowest saddle. The local karst bank and ground clearance under the reflector are schematic)."
           ],
           "from": 2020
         }
@@ -42693,7 +42710,7 @@
           "caption": "first steam shovels open the copper pit",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
           ],
           "from": 1906
         },
@@ -42711,7 +42728,7 @@
           "caption": "rail benches spread across the mountain",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
           ],
           "from": 1920
         },
@@ -42729,7 +42746,7 @@
           "caption": "deep copper workings across Bingham Canyon",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
           ],
           "from": 1980
         },
@@ -42747,7 +42764,7 @@
           "caption": "deep open pit after the Manefay slide",
           "sources": [
             "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
-            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and the rounded pre-mining envelope are approximate."
           ],
           "from": 2013
         }
@@ -43492,11 +43509,19 @@
         "rect": [
           546,
           546
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            273.0
+          ]
         ]
       },
       "ground": {
-        "kind": "pad",
-        "shoulder_m": 16
+        "kind": "fixed",
+        "height_m": 835.03,
+        "shoulder_m": 0
       },
       "tier": 2,
       "kind": "schematic",
@@ -43508,12 +43533,19 @@
             "radius_m": 250,
             "sag_m": 134.17,
             "focus_m": 140,
-            "towers": 6
+            "towers": 6,
+            "karst_basin_m": [
+              301.0,
+              981.2,
+              841.2,
+              823.0
+            ]
           },
           "caption": "500 m active reflector and six-cable focus cabin",
           "sources": [
             "https://english.nao.cas.cn/research/telescopesprojects/telescopes/202103/t20210321_265699.html (active reflector, six cable drives and 2016 completion).",
-            "https://www.cambridge.org/core/journals/publications-of-the-astronomical-society-of-australia/article/beam-patterns-of-the-fivehundredmetre-aperture-spherical-telescope/18452F792F22B9093015FEC4319D71ED (300 m radius of curvature and cabin 140 m above reflector)."
+            "https://www.cambridge.org/core/journals/publications-of-the-astronomical-society-of-australia/article/beam-patterns-of-the-fivehundredmetre-aperture-spherical-telescope/18452F792F22B9093015FEC4319D71ED (300 m radius of curvature and cabin 140 m above reflector).",
+            "https://doi.org/10.6046/zrzyyg.2022319 (Zhu et al., Table 1: surveyed aperture altitude, spherical cap depth, natural depression floor and lowest saddle. The local karst bank and ground clearance under the reflector are schematic)."
           ],
           "from": 2016
         }

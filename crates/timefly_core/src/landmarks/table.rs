@@ -138,6 +138,16 @@ pub struct Stage {
 }
 
 impl Stage {
+    /// Half-length, half-width and surveyed depth of an open-pit stage, in metres.
+    pub fn pit_m(&self) -> Option<[f64; 3]> {
+        let p = self.params.get("pit_m")?.as_array()?;
+        Some([
+            p.first()?.as_f64()?,
+            p.get(1)?.as_f64()?,
+            p.get(2)?.as_f64()?,
+        ])
+    }
+
     /// The astronomical year it starts (1 BCE is 0), comparable with
     /// [`crate::deep_time::YearsBp::calendar_year`].
     pub fn start_year(&self) -> f64 {

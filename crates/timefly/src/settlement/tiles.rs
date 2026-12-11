@@ -1084,6 +1084,11 @@ const PAINTED_SPOT_M: f64 = 20.0;
 pub(super) fn landmark_clearings(
     l: &timefly_core::landmarks::Placed,
 ) -> Vec<timefly_core::settlement::OrientedRect> {
+    // The reflector or the mine's bench mesh covers its own clearing. A surrounding
+    // rectangular patch of grass would expose the footprint's corners beyond the rim.
+    if matches!(l.stage.model.as_str(), "reflector" | "open_pit") {
+        return Vec::new();
+    }
     let Some(spots) = l.cleared_spots() else {
         return vec![landmark_clearing(l)];
     };
