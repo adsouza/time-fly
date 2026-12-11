@@ -93,6 +93,9 @@
 //! a `LATER_S`, it then saves [`DOWN_BURST`] more down shots `LATER_S` seconds apart,
 //! `<prefix>-down-1.png` …, for a clip of the animated water (Task 11c fix round 5).
 //!
+//! `--require-water` waits for complete terrain tiles and the requested era’s hydrology on
+//! a shaded, high or timing flight. Failed or incomplete input is reported before capture.
+//!
 //! `--heading=DEG`, anywhere among the arguments, starts the fly (and the chase camera behind
 //! it) facing `DEG` degrees clockwise from north instead of north, for views of a landmark's
 //! other faces (`bugshot` keeps its own heading).
@@ -525,6 +528,7 @@ struct Tour {
     drifted: bool,
     /// `--heading=DEG`: the fly starts facing this many degrees clockwise from north.
     heading_deg: Option<f32>,
+    require_water: bool,
     /// `--pitch=DEG`: the fly starts with this view pitch (degrees, negative looks down).
     pitch_deg: Option<f32>,
     /// When the shaded shot was requested.
@@ -815,6 +819,7 @@ fn tour(
         ResMut<FlyState>,
         Option<Res<ActiveRegion>>,
         Res<GlobeTime>,
+        Option<Res<timefly::region::RegionProvenance>>,
     ),
     origin: Option<Res<RenderOrigin>>,
     pose: Res<FlyPose>,
@@ -825,7 +830,7 @@ fn tour(
     gpu: Option<Res<GpuFrameTime>>,
     skim: Skim<'_, '_>,
 ) {
-    let (nav, mut fly, region, time) = flight;
+    let (nav, mut fly, region, time, provenance) = flight;
     let ((near, tops), mut bumped, plants, settlements) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
@@ -890,7 +895,7 @@ fn tour(
         Step::WaitRegion => {
             let failed = tour.left_generating && *state.get() == RegionState::Globe;
             if failed || now - tour.started > GIVE_UP_SECS {
-                error!(failed, "region tour: the region never appeared");
+                error!(failed, inputs = ?provenance.as_deref(), "region tour: required region inputs never arrived");
                 fail(&mut tour, &mut exit);
                 return;
             }
@@ -901,6 +906,22 @@ fn tour(
             } else {
                 entered.read().last().is_some() || scene.is_some() && tour.target.is_some()
             };
+            if ready && tour.require_water {
+                let Some(p) = provenance.as_deref().filter(|p| {
+                    on_course && region.as_ref().is_some_and(|r| r.grid.spec == p.spec)
+                }) else {
+                    return;
+                };
+                if !p.missing_tiles.is_empty() {
+                    error!(missing = ?p.missing_tiles, "region tour: required terrain tiles missing");
+                    fail(&mut tour, &mut exit);
+                    return;
+                }
+                if !matches!(p.hydrology, timefly_flow::Input::Used(age) if age == p.spec.snapshot.0)
+                {
+                    return;
+                }
+            }
             if ready {
                 tour.step = Step::Settle;
                 tour.since = now;
@@ -2361,6 +2382,7 @@ struct ShotSpec {
     eye_agl: Option<EyeAgl>,
     drift_m: Option<f32>,
     heading_deg: Option<f32>,
+    require_water: bool,
     pitch_deg: Option<f32>,
     boat_follow: Option<BoatFollow>,
     macro_view: Option<Macro>,
@@ -2370,14 +2392,15 @@ struct ShotSpec {
 }
 
 /// The usage line.
-const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--show-window] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+const USAGE: &str = "usage: region_tour [--night] [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--require-water] [--show-window] [--eye-agl=M] [--heading=DEG] [--pitch=DEG] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
      [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
      [--from-shot <json>]\n   or: region_tour --batch <shots.txt> [--show-window]";
 
 /// Reads one shot's arguments (a command line's, or a batch line's).
 fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
     // The flags and `--from-shot <json>` may come anywhere; the rest are positional.
-    const FLAGS: [&str; 7] = [
+    const FLAGS: [&str; 8] = [
+        "--require-water",
         "--night",
         "--no-dunes",
         "--offscreen",
@@ -2608,6 +2631,16 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
     if args.len() > 7 {
         return Err(format!("too many arguments: {:?}\n{USAGE}", &args[7..]));
     }
+    if flag("--require-water")
+        && (!matches!(mode, Mode::High | Mode::Shaded | Mode::Time)
+            || flag("--no-water")
+            || flag("--no-rivers")
+            || from_shot.is_some())
+    {
+        return Err(
+            "--require-water needs a high, shaded or timing flight with water enabled".into(),
+        );
+    }
     Ok(ShotSpec {
         settings: RunSettings {
             size,
@@ -2633,6 +2666,7 @@ fn parse_shot(mut argv: Vec<String>) -> Result<ShotSpec, String> {
         eye_agl,
         drift_m,
         heading_deg,
+        require_water: flag("--require-water"),
         pitch_deg,
         boat_follow,
         macro_view,
@@ -2734,6 +2768,7 @@ fn tour_for(shot: &ShotSpec, batch: bool, started: f32) -> Tour {
         burst: 0,
         drift_m: shot.drift_m,
         heading_deg: shot.heading_deg,
+        require_water: shot.require_water,
         pitch_deg: shot.pitch_deg,
         drifted: false,
         shot_at: 0.0,
@@ -3249,6 +3284,7 @@ mod tests {
                 burst: 0,
                 drift_m: None,
                 heading_deg: None,
+                require_water: false,
                 pitch_deg: None,
                 drifted: false,
                 shot_at: 0.0,
@@ -3313,7 +3349,7 @@ mod tests {
     fn a_batch_reads_each_line_as_a_command_line() {
         let text = "\
 # the Taj from two heights
-out 800x600 27.175,78.042,0 taj-high high 1500 --heading=200
+out 800x600 27.175,78.042,0 taj-high high 1500 --heading=200 --require-water
 
 out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
 ";
@@ -3324,6 +3360,7 @@ out 800x600 27.175,78.042,0 taj-low shaded 200 --eye-agl=40 --pitch=-10
         assert_eq!(high.prefix, "taj-high");
         assert_eq!(high.agl_m, 1500.0);
         assert_eq!(high.heading_deg, Some(200.0));
+        assert!(high.require_water);
         assert_eq!(high.settings.size, (800, 600));
         let (_, low) = &shots[1];
         assert_eq!(low.mode, Mode::Shaded);

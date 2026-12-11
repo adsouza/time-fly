@@ -495,6 +495,7 @@ fn gather_time_change(
     fly: &FlyState,
     globe: Option<&GlobeData>,
     frames: Option<&FrameCache>,
+    water_recovered: bool,
 ) -> Option<TimeChange> {
     let region = region?;
     let snapshot = region.grid.spec.snapshot;
@@ -510,12 +511,22 @@ fn gather_time_change(
         } if !same_region(region.frame.center, snapshot, requested, to) => to,
         _ => return None,
     };
-    if time == expected {
+    let refresh = water_recovered && time == snapshot && matches!(phase, NavPhase::Flying);
+    if time == expected && !refresh {
         return None;
     }
     let (x, z) = (fly.pos_m.x, fly.pos_m.z);
     let ground = surface_m(&region.grid, x, z);
     let camera_dir = region.frame.local_to_dir(x, z);
+    // A late continental pass refreshes the same era around the fly. Reuse the
+    // snapshot transition so the camera keeps its heading and height above the new surface.
+    if refresh {
+        return Some(TimeChange {
+            to: snapshot,
+            carried: Some(camera_dir),
+            agl_m: fly.pos_m.y as f32 - ground,
+        });
+    }
     let carried = globe.and_then(|g| {
         let ranker = SurfaceRanker::new(&g.timeline, &g.crust, snapshot, |slot| {
             frames.and_then(|f| f.peek(slot))
@@ -581,6 +592,9 @@ struct NavWriters<'w> {
 /// What navigation reads of the region and the globe.
 #[derive(SystemParam)]
 struct NavWorld<'w> {
+    hydro: Option<Res<'w, crate::hydro::HydroCache>>,
+    hydro_settings: Option<Res<'w, crate::hydro::HydroSettings>>,
+    provenance: Option<Res<'w, super::RegionProvenance>>,
     held_camera: Option<Res<'w, crate::application::snapshot::HeldCamera>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,
@@ -667,6 +681,21 @@ fn navigate(
     );
     let velocity = velocity_at_edges(xz, measured, wish);
     let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
+    let water_recovered = world.provenance.as_deref().is_some_and(|p| {
+        matches!(
+            p.hydrology,
+            timefly_flow::Input::Fallback(
+                timefly_flow::Fallback::Deadline | timefly_flow::Fallback::PassFailed
+            )
+        ) && region.is_some_and(|r| r.grid.spec == p.spec)
+            && world.hydro_settings.as_deref().is_some_and(|s| s.enabled)
+            && world.hydro.as_deref().is_some_and(|c| {
+                matches!(
+                    c.status(p.spec.snapshot),
+                    crate::hydro::HydroStatus::Ready(_)
+                )
+            })
+    });
     let inputs = NavInputs {
         now_s,
         load_s: clock.elapsed_s,
@@ -685,6 +714,7 @@ fn navigate(
             flies.placer.fly(),
             world.globe.as_deref(),
             world.frames.as_deref(),
+            water_recovered,
         ),
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
