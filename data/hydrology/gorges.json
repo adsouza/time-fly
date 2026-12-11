@@ -2,6 +2,28 @@
  "comment": "Gorges cut at dams, where the 1' terrain cannot hold the canyon (crates/timefly_core/src/works/gorges.rs). Per gorge: a surveyed line upstream first, each point [lat, lon, floor_m, floor_half_m]; its waters, each a run of points (first..=last) dated from (inclusive) until (exclusive) calendar years, a lake's level_m or a river's depth_m over the floor.",
  "gorges": [
   {
+   "id": "crag-lough",
+   "name": "Crag Lough under the Whin Sill",
+   "source": "OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/way/273121408. The centreline and widths fit the mapped shoreline. Surface 240.53 m ODN from three open-water samples of the Environment Agency 1 m LiDAR Composite DTM, survey P_10668, 8 January 2018 (Open Government Licence v3.0). The floor represents a maximum 1.8 m depth (UKCEH, https://uklakes.ceh.ac.uk/detail.html?wbid=28220).",
+   "from": -9974,
+   "points": [
+    [55.0050574, -2.3711163, 238.8, 2.1],
+    [55.0054199, -2.3702874, 238.8, 25.5],
+    [55.0055727, -2.3694585, 238.8, 36.4],
+    [55.0058128, -2.3686296, 238.8, 41.6],
+    [55.0060285, -2.3678007, 238.8, 73.1],
+    [55.0061162, -2.3669718, 238.8, 59.9],
+    [55.006014, -2.3661429, 238.8, 50.0],
+    [55.0060983, -2.365314, 238.8, 54.2],
+    [55.0061988, -2.364485, 238.8, 59.9],
+    [55.0062749, -2.3636561, 238.8, 65.1],
+    [55.0065151, -2.3628272, 238.8, 70.6],
+    [55.0064247, -2.3619983, 238.8, 36.6],
+    [55.0064977, -2.3611694, 238.8, 2.1]
+   ],
+   "waters": [{"first": 0, "last": 12, "level_m": 240.53, "mapped_banks": true, "note": "The shallow postglacial lake. The bed and water follow the surveyed line and widths."}]
+  },
+  {
    "id": "black-canyon",
    "name": "The Colorado's Black Canyon at the Hoover Dam, from Boulder Basin down Lake Mohave to Davis Dam",
    "source": "OpenStreetMap contributors (ODbL), via Overture Maps Foundation release 2026-11-18.0, theme base, type water: the polygons 'Lake Mead' and 'Lake Mohave' of class reservoir and the lines 'Colorado River' of class river, read 2026-12-11; the line is the water's centre (a least-cost path through the water on a 30 m raster, weighted to its middle), simplified to 25 m and cut into pieces of at most 300 m, points rounded to 0.00001 degrees. Floors: the river's surface at the dam's site before it, 196 m (640 ft, Bureau of Reclamation), falling 0.51 m per km to about 148 m at Davis Dam, less 4 m of river; over the last 1.2 km upstream the floor rises to 330 m, where the 1' terrain draws Boulder Basin as a plain at Lake Mead's level, so the river before the dam runs down a chute into the canyon rather than over a cliff. Floor 110 m wide; the walls' slope fits the canyon at the dam (Copernicus GLO-30, 2026-12-11). Lake Mohave's level from GLO-30's water surface (194.5 m).",

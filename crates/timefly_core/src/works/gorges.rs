@@ -75,6 +75,10 @@ pub struct Water {
     /// A lake's level (m), the same over the run.
     #[serde(default)]
     pub level_m: Option<f64>,
+    /// The measured widths bound the water itself as well as the bed (a shallow,
+    /// sub-texel lake). Else the gorge's walls contain a wider water surface.
+    #[serde(default)]
+    pub mapped_banks: bool,
     /// A river's depth (m) over each point's floor, where no `level_m` is given.
     #[serde(default)]
     pub depth_m: Option<f64>,
@@ -219,7 +223,11 @@ pub fn records_in(gorges: &[Gorge], spec: &RegionSpec) -> Vec<GroundFeature> {
                     pa,
                     pb,
                     [level(&w[0]), level(&w[1])],
-                    (half + band) as f32,
+                    if water.mapped_banks {
+                        half
+                    } else {
+                        half + band
+                    } as f32,
                 ));
             }
         }

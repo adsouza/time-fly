@@ -42,14 +42,15 @@ pub fn grade(grid: &mut RegionGrid, wet: Wet) {
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works, wet);
     let knobs = relief_knobs(&grid.inner, &works, wet);
+    grid.inner.ground_features.extend(knobs);
+    let hills = hill_knobs(&grid.inner, &grid.spec, wet);
+    grid.inner.ground_features.extend(hills);
+    // Cut surveyed channels after restoring narrow ridges, so their shores meet the ridge.
     if step_m(&grid.inner) <= MAX_GRADED_STEP_M {
         grid.inner
             .ground_features
             .extend(super::gorges::records(&grid.spec));
     }
-    grid.inner.ground_features.extend(knobs);
-    let hills = hill_knobs(&grid.inner, &grid.spec, wet);
-    grid.inner.ground_features.extend(hills);
     grid.inner.ground_features.extend(pads);
 }
 
