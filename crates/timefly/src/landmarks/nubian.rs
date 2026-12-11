@@ -1,0 +1,87 @@
+//! Steep sandstone funerary pyramids with offering chapels on their east faces.
+//! The northern cemetery's mapped bases are distributed with the ODbL assets.
+use super::models::{Lod, Model, jitter, text};
+use super::parts::{battered, solid};
+use bevy::prelude::*;
+use serde_json::{Map, Value};
+
+/// Local north, east, base width, relative height surviving before restoration.
+type Tomb = [f32; 4];
+const SANDSTONE: [u8; 3] = [174, 115, 69];
+
+pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
+    let phase = text(params, "phase")?;
+    let group = text(params, "cemetery")?;
+    let tombs: Vec<Tomb> = match group {
+        "north" => {
+            serde_json::from_str(include_str!("../../assets/landmarks/meroe-north.json")).ok()?
+        }
+        "south" | "west" => serde_json::from_value(params.get("tombs_m")?.clone()).ok()?,
+        _ => return None,
+    };
+    let mut m = Model::default();
+    for (index, &[x, z, side, ruin]) in tombs.iter().enumerate() {
+        if phase == "early" && index >= 7 {
+            continue;
+        }
+        let share = match phase {
+            "early" | "built" => 1.,
+            "weathered" => ruin.max(if group == "north" && index == 0 {
+                0.9
+            } else {
+                0.12
+            }),
+            "damaged" => ruin,
+            "restored" if group == "north" && (0.44..0.69).contains(&ruin) => 0.97,
+            "restored" => ruin,
+            _ => return None,
+        };
+        let centre = Vec2::new(x, z);
+        let height = side * 1.1;
+        // A lost crown lowers the top but leaves the original inclination intact.
+        let courses = if lod == Lod::Full {
+            (height * share / 1.1).ceil() as usize
+        } else {
+            1
+        };
+        for course in 0..courses {
+            let a = share * course as f32 / courses as f32;
+            let b = share * (course + 1) as f32 / courses as f32;
+            let width = |f: f32| Vec2::splat(side * (1. - 0.96 * f));
+            let colour = jitter(
+                SANDSTONE,
+                index as u32 + course as u32,
+                if lod == Lod::Full { 7 } else { 3 },
+            );
+            battered(
+                &mut m,
+                colour,
+                centre,
+                (height * a, width(a)),
+                (height * b, width(b)),
+            );
+        }
+        let chapel = Vec3::new(side * 0.40, (side * 0.24).min(3.4), side * 0.34);
+        let east = z + (side + chapel.z) * 0.5;
+        solid(
+            &mut m,
+            [196, 149, 96],
+            Vec3::new(x, chapel.y / 2., east),
+            chapel,
+        );
+        if lod != Lod::Far {
+            for sign in [-1., 1.] {
+                let c = Vec2::new(x + sign * chapel.x * 0.36, east + chapel.z * 0.52);
+                let size = Vec2::new(chapel.x * 0.38, chapel.z * 0.3);
+                battered(
+                    &mut m,
+                    [192, 136, 81],
+                    c,
+                    (0., size),
+                    (chapel.y * 1.45, size * 0.82),
+                );
+            }
+        }
+    }
+    Some(m)
+}

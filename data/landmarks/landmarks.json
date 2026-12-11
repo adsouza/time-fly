@@ -28928,6 +28928,907 @@
           ]
         }
       ]
+    },
+    {
+      "id": "meroe-north",
+      "rank": 45,
+      "group": "meroe",
+      "name": "Pyramids of Meroë",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.93824,
+        33.7492
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          290,
+          460
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -200,
+          "state": "begun",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "early",
+            "cemetery": "north"
+          },
+          "caption": "northern royal tombs from around 200 BCE",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "OpenStreetMap contributors, ODbL. Northern cemetery base centres and square-equivalent widths are in the separate meroe-north.json asset. Heights, relative erosion, and the subset restored represent the cluster schematically.",
+            "https://static1.squarespace.com/static/5bd0e66f8d97400eb0099556/t/5bd7c480f4e1fc81e8d752e2/1540867224755/Nyame%2BAkuma%2BIssue%2B011.pdf (Hinkel on the conservation programme begun in 1976)."
+          ]
+        },
+        {
+          "from": 300,
+          "state": "built",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "built",
+            "cemetery": "north"
+          },
+          "caption": "royal cemetery by the fourth century CE",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "OpenStreetMap contributors, ODbL. Northern cemetery base centres and square-equivalent widths are in the separate meroe-north.json asset. Heights, relative erosion, and the subset restored represent the cluster schematically.",
+            "https://static1.squarespace.com/static/5bd0e66f8d97400eb0099556/t/5bd7c480f4e1fc81e8d752e2/1540867224755/Nyame%2BAkuma%2BIssue%2B011.pdf (Hinkel on the conservation programme begun in 1976)."
+          ]
+        },
+        {
+          "from": 350,
+          "state": "altered",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "weathered",
+            "cemetery": "north"
+          },
+          "caption": "weathered after the Kushite kingdom",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "OpenStreetMap contributors, ODbL. Northern cemetery base centres and square-equivalent widths are in the separate meroe-north.json asset. Heights, relative erosion, and the subset restored represent the cluster schematically.",
+            "https://static1.squarespace.com/static/5bd0e66f8d97400eb0099556/t/5bd7c480f4e1fc81e8d752e2/1540867224755/Nyame%2BAkuma%2BIssue%2B011.pdf (Hinkel on the conservation programme begun in 1976)."
+          ]
+        },
+        {
+          "from": 1834,
+          "state": "ruined",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "damaged",
+            "cemetery": "north"
+          },
+          "caption": "Amanishakheto’s pyramid dismantled in 1834",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "OpenStreetMap contributors, ODbL. Northern cemetery base centres and square-equivalent widths are in the separate meroe-north.json asset. Heights, relative erosion, and the subset restored represent the cluster schematically.",
+            "https://static1.squarespace.com/static/5bd0e66f8d97400eb0099556/t/5bd7c480f4e1fc81e8d752e2/1540867224755/Nyame%2BAkuma%2BIssue%2B011.pdf (Hinkel on the conservation programme begun in 1976)."
+          ]
+        },
+        {
+          "from": 1976,
+          "state": "restored",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "restored",
+            "cemetery": "north"
+          },
+          "caption": "pyramids and chapels under conservation since 1976",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "OpenStreetMap contributors, ODbL. Northern cemetery base centres and square-equivalent widths are in the separate meroe-north.json asset. Heights, relative erosion, and the subset restored represent the cluster schematically.",
+            "https://static1.squarespace.com/static/5bd0e66f8d97400eb0099556/t/5bd7c480f4e1fc81e8d752e2/1540867224755/Nyame%2BAkuma%2BIssue%2B011.pdf (Hinkel on the conservation programme begun in 1976)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meroe-south",
+      "rank": 45,
+      "group": "meroe",
+      "name": "Pyramids of Meroë · south cemetery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.93445,
+        33.7524
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          120,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -270,
+          "state": "built",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "built",
+            "cemetery": "south",
+            "tombs_m": [
+              [
+                -33,
+                -14,
+                12,
+                0.22
+              ],
+              [
+                -12,
+                -22,
+                15,
+                0.28
+              ],
+              [
+                14,
+                -32,
+                13,
+                0.18
+              ],
+              [
+                38,
+                -18,
+                11,
+                0.24
+              ],
+              [
+                19,
+                5,
+                10,
+                0.15
+              ],
+              [
+                -1,
+                14,
+                8,
+                0.26
+              ],
+              [
+                -23,
+                4,
+                7,
+                0.12
+              ]
+            ]
+          },
+          "caption": "south cemetery in the third century BCE",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "The outlying tombs are representative groups. Their individual positions, sizes and survival are schematic."
+          ]
+        },
+        {
+          "from": 350,
+          "state": "ruined",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "weathered",
+            "cemetery": "south",
+            "tombs_m": [
+              [
+                -33,
+                -14,
+                12,
+                0.22
+              ],
+              [
+                -12,
+                -22,
+                15,
+                0.28
+              ],
+              [
+                14,
+                -32,
+                13,
+                0.18
+              ],
+              [
+                38,
+                -18,
+                11,
+                0.24
+              ],
+              [
+                19,
+                5,
+                10,
+                0.15
+              ],
+              [
+                -1,
+                14,
+                8,
+                0.26
+              ],
+              [
+                -23,
+                4,
+                7,
+                0.12
+              ]
+            ]
+          },
+          "caption": "weathered pyramid bases",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "The outlying tombs are representative groups. Their individual positions, sizes and survival are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meroe-west",
+      "rank": 45,
+      "group": "meroe",
+      "name": "Pyramids of Meroë · west cemetery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.93285,
+        33.72868
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          120,
+          100
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -250,
+          "state": "built",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "built",
+            "cemetery": "west",
+            "tombs_m": [
+              [
+                -48,
+                -26,
+                9,
+                0.2
+              ],
+              [
+                -37,
+                -10,
+                8,
+                0.13
+              ],
+              [
+                -24,
+                -21,
+                8,
+                0.3
+              ],
+              [
+                -8,
+                -10,
+                10,
+                0.15
+              ],
+              [
+                5,
+                4,
+                6,
+                0.22
+              ],
+              [
+                19,
+                -2,
+                8,
+                0.1
+              ],
+              [
+                34,
+                14,
+                9,
+                0.15
+              ],
+              [
+                17,
+                26,
+                6,
+                0.2
+              ],
+              [
+                -1,
+                20,
+                7,
+                0.3
+              ],
+              [
+                -21,
+                12,
+                5,
+                0.1
+              ],
+              [
+                -39,
+                8,
+                6,
+                0.2
+              ]
+            ]
+          },
+          "caption": "west cemetery in the third century BCE",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "The outlying tombs are representative groups. Their individual positions, sizes and survival are schematic."
+          ]
+        },
+        {
+          "from": 350,
+          "state": "ruined",
+          "model": "nubian_cemetery",
+          "params": {
+            "phase": "weathered",
+            "cemetery": "west",
+            "tombs_m": [
+              [
+                -48,
+                -26,
+                9,
+                0.2
+              ],
+              [
+                -37,
+                -10,
+                8,
+                0.13
+              ],
+              [
+                -24,
+                -21,
+                8,
+                0.3
+              ],
+              [
+                -8,
+                -10,
+                10,
+                0.15
+              ],
+              [
+                5,
+                4,
+                6,
+                0.22
+              ],
+              [
+                19,
+                -2,
+                8,
+                0.1
+              ],
+              [
+                34,
+                14,
+                9,
+                0.15
+              ],
+              [
+                17,
+                26,
+                6,
+                0.2
+              ],
+              [
+                -1,
+                20,
+                7,
+                0.3
+              ],
+              [
+                -21,
+                12,
+                5,
+                0.1
+              ],
+              [
+                -39,
+                8,
+                6,
+                0.2
+              ]
+            ]
+          },
+          "caption": "weathered pyramid bases",
+          "sources": [
+            "https://www.sudarchrs.org.uk/wp-content/uploads/2019/03/SARS_SN04_Hinkel_opt.pdf (Hinkel, The Ancient Sudanese Pyramids: the necropoleis, steep faces and offering chapels).",
+            "https://en.wikipedia.org/wiki/Pyramids_of_Mero%C3%AB (Dunham numbering and base dimensions, N6 dismantled in 1834).",
+            "https://publications.dainst.org/journals/index.php/efb/article/download/2196/6616 (royal cemeteries and chapel architecture).",
+            "The outlying tombs are representative groups. Their individual positions, sizes and survival are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "potala",
+      "rank": 46,
+      "group": "lhasa",
+      "name": "Potala Palace",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        29.65795,
+        91.11738
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          382,
+          183
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 3650
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "relief": {
+        "knobs_m": [
+          [
+            -244,
+            -116,
+            3684,
+            125
+          ],
+          [
+            -200,
+            -62,
+            3716,
+            146
+          ],
+          [
+            -150,
+            -32,
+            3720,
+            150
+          ],
+          [
+            -88,
+            -3,
+            3710,
+            144
+          ],
+          [
+            -33,
+            15,
+            3693,
+            135
+          ],
+          [
+            39,
+            18,
+            3683,
+            125
+          ],
+          [
+            108,
+            14,
+            3677,
+            114
+          ],
+          [
+            148,
+            7,
+            3666,
+            97
+          ],
+          [
+            -63,
+            103,
+            3692,
+            105
+          ]
+        ],
+        "sources": [
+          "https://en.wikipedia.org/wiki/Potala_Palace (White Palace occupied 1649, 13 storeys, battered walls, gilt roofs). The ridge follows Copernicus DEM GLO-30 tile N29 E091, using exposed slopes and lowering the palace roofs to estimate the bedrock. Wing widths and floor levels are schematic."
+        ]
+      },
+      "stages": [
+        {
+          "from": 1649,
+          "state": "built",
+          "model": "potala_palace",
+          "params": {
+            "phase": "white"
+          },
+          "caption": "White Palace occupied in 1649",
+          "sources": [
+            "https://whc.unesco.org/document/154063 (Marpo Ri, White Palace and its sun court, Red Palace completed 1694).",
+            "https://en.wikipedia.org/wiki/Potala_Palace (White Palace occupied 1649, 13 storeys, battered walls, gilt roofs). The ridge follows Copernicus DEM GLO-30 tile N29 E091, using exposed slopes and lowering the palace roofs to estimate the bedrock. Wing widths and floor levels are schematic."
+          ]
+        },
+        {
+          "from": 1694,
+          "state": "altered",
+          "model": "potala_palace",
+          "params": {
+            "phase": "red"
+          },
+          "caption": "Red Palace completed in 1694",
+          "sources": [
+            "https://whc.unesco.org/document/154063 (Marpo Ri, White Palace and its sun court, Red Palace completed 1694).",
+            "https://en.wikipedia.org/wiki/Potala_Palace (White Palace occupied 1649, 13 storeys, battered walls, gilt roofs). The ridge follows Copernicus DEM GLO-30 tile N29 E091, using exposed slopes and lowering the palace roofs to estimate the bedrock. Wing widths and floor levels are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gobekli-tepe",
+      "rank": 47,
+      "group": "gobekli-tepe",
+      "name": "Göbekli Tepe",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.22308,
+        38.92255
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          124,
+          96
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9500,
+          "state": "built",
+          "model": "pillar_enclosures",
+          "params": {
+            "phase": "early"
+          },
+          "caption": "pillar enclosures from around 9500 BCE",
+          "sources": [
+            "https://whc.unesco.org/en/list/1572/ (10th–9th millennium BCE monumental round and oval buildings).",
+            "https://doi.org/10.1017/S0959774319000660 (layout of the B–C–D group, dimensions and later enclosure A).",
+            "https://www.dainst.blog/the-tepe-telegrams/tag/excavation/ (excavations from 1995 and the protective roof). Pillar arrangements, unexcavated tell surface and shelter section are schematic."
+          ]
+        },
+        {
+          "from": -8500,
+          "state": "altered",
+          "model": "pillar_enclosures",
+          "params": {
+            "phase": "late"
+          },
+          "caption": "later enclosure in the ninth millennium BCE",
+          "sources": [
+            "https://whc.unesco.org/en/list/1572/ (10th–9th millennium BCE monumental round and oval buildings).",
+            "https://doi.org/10.1017/S0959774319000660 (layout of the B–C–D group, dimensions and later enclosure A).",
+            "https://www.dainst.blog/the-tepe-telegrams/tag/excavation/ (excavations from 1995 and the protective roof). Pillar arrangements, unexcavated tell surface and shelter section are schematic."
+          ]
+        },
+        {
+          "from": -8000,
+          "state": "altered",
+          "model": "pillar_enclosures",
+          "params": {
+            "phase": "buried"
+          },
+          "caption": "enclosures buried by about 8000 BCE",
+          "sources": [
+            "https://whc.unesco.org/en/list/1572/ (10th–9th millennium BCE monumental round and oval buildings).",
+            "https://doi.org/10.1017/S0959774319000660 (layout of the B–C–D group, dimensions and later enclosure A).",
+            "https://www.dainst.blog/the-tepe-telegrams/tag/excavation/ (excavations from 1995 and the protective roof). Pillar arrangements, unexcavated tell surface and shelter section are schematic."
+          ]
+        },
+        {
+          "from": 1995,
+          "state": "altered",
+          "model": "pillar_enclosures",
+          "params": {
+            "phase": "dig"
+          },
+          "caption": "excavations begun in 1995",
+          "sources": [
+            "https://whc.unesco.org/en/list/1572/ (10th–9th millennium BCE monumental round and oval buildings).",
+            "https://doi.org/10.1017/S0959774319000660 (layout of the B–C–D group, dimensions and later enclosure A).",
+            "https://www.dainst.blog/the-tepe-telegrams/tag/excavation/ (excavations from 1995 and the protective roof). Pillar arrangements, unexcavated tell surface and shelter section are schematic."
+          ]
+        },
+        {
+          "from": 2018,
+          "state": "altered",
+          "model": "pillar_enclosures",
+          "params": {
+            "phase": "shelter"
+          },
+          "caption": "excavated enclosures under their protective roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/1572/ (10th–9th millennium BCE monumental round and oval buildings).",
+            "https://doi.org/10.1017/S0959774319000660 (layout of the B–C–D group, dimensions and later enclosure A).",
+            "https://www.dainst.blog/the-tepe-telegrams/tag/excavation/ (excavations from 1995 and the protective roof). Pillar arrangements, unexcavated tell surface and shelter section are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parthenon",
+      "rank": 48,
+      "group": "acropolis",
+      "name": "Parthenon",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.97152,
+        23.72668
+      ],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [
+          74,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 156,
+        "shoulder_m": 12
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "relief": {
+        "knobs_m": [
+          [
+            -94,
+            19,
+            154,
+            109
+          ],
+          [
+            -32,
+            6,
+            156,
+            98
+          ],
+          [
+            45,
+            -9,
+            152,
+            99
+          ]
+        ],
+        "sources": [
+          "https://whc.unesco.org/en/list/404/ (the Acropolis plateau). Schematic summit supporting the temple at 156 m."
+        ]
+      },
+      "stages": [
+        {
+          "from": -432,
+          "state": "built",
+          "model": "doric_temple",
+          "params": {
+            "phase": "temple"
+          },
+          "caption": "completed in 432 BCE",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 500,
+          "state": "altered",
+          "model": "doric_temple",
+          "params": {
+            "phase": "church"
+          },
+          "caption": "converted to a church in late antiquity",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 1468,
+          "state": "altered",
+          "model": "doric_temple",
+          "params": {
+            "phase": "mosque"
+          },
+          "caption": "converted to a mosque in the fifteenth century",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 1687,
+          "state": "ruined",
+          "model": "doric_temple",
+          "params": {
+            "phase": "blast"
+          },
+          "caption": "ruined by the explosion of 1687",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 1708,
+          "state": "altered",
+          "model": "doric_temple",
+          "params": {
+            "phase": "little_mosque"
+          },
+          "caption": "small mosque built in the ruins around 1708",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 1843,
+          "state": "altered",
+          "model": "doric_temple",
+          "params": {
+            "phase": "cleared"
+          },
+          "caption": "small mosque removed in 1843",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 1933,
+          "state": "restored",
+          "model": "doric_temple",
+          "params": {
+            "phase": "balanos"
+          },
+          "caption": "north colonnade re-erected by 1933",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "restored",
+          "model": "doric_temple",
+          "params": {
+            "phase": "modern"
+          },
+          "caption": "north colonnade restoration completed in 2010",
+          "sources": [
+            "https://www.ysma.gr/en/monuments/parthenon/ (construction, ancient cult, conversion to church and mosque, explosion in 1687).",
+            "https://en.wikipedia.org/wiki/Parthenon (69.5 by 30.9 m stylobate, 8 by 17 Doric columns around the cella).",
+            "https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf (small mosque around 1708, gone in 1843).",
+            "https://www.ysma.gr/en/monuments/parthenon/completed-interventions/ (north colonnade restoration). Individual drum losses, church roof, and late mosque dimensions are schematic."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "monks-mound",
+      "rank": 49,
+      "group": "cahokia",
+      "name": "Monks Mound",
+      "category": "Earthworks and geoglyphs",
+      "anchor": [
+        38.6605,
+        -90.06212
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          402,
+          322
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 900,
+          "state": "begun",
+          "model": "monks_mound",
+          "params": {
+            "phase": "early"
+          },
+          "caption": "first earth platform around 900 CE",
+          "sources": [
+            "https://cahokiamounds.org/mound/mound-38-monks-mound/ (dimensions, terraces, southern ramp and summit structures).",
+            "https://whc.unesco.org/en/list/198/ (construction stages, four terraces and abandonment).",
+            "USGS 3D Elevation Program, https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer : 5 m samples at 38.66050 N, 90.06212 W, decimetres over a 127.7 m apron. Early footprint, summit hall and intermediate dates are schematic."
+          ]
+        },
+        {
+          "from": 1150,
+          "state": "built",
+          "model": "monks_mound",
+          "params": {
+            "phase": "occupied"
+          },
+          "caption": "summit hall above the terraces around 1150 CE",
+          "sources": [
+            "https://cahokiamounds.org/mound/mound-38-monks-mound/ (dimensions, terraces, southern ramp and summit structures).",
+            "https://whc.unesco.org/en/list/198/ (construction stages, four terraces and abandonment).",
+            "USGS 3D Elevation Program, https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer : 5 m samples at 38.66050 N, 90.06212 W, decimetres over a 127.7 m apron. Early footprint, summit hall and intermediate dates are schematic."
+          ]
+        },
+        {
+          "from": 1350,
+          "state": "altered",
+          "model": "monks_mound",
+          "params": {
+            "phase": "grass"
+          },
+          "caption": "earthen terraces after Cahokia’s abandonment",
+          "sources": [
+            "https://cahokiamounds.org/mound/mound-38-monks-mound/ (dimensions, terraces, southern ramp and summit structures).",
+            "https://whc.unesco.org/en/list/198/ (construction stages, four terraces and abandonment).",
+            "USGS 3D Elevation Program, https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer : 5 m samples at 38.66050 N, 90.06212 W, decimetres over a 127.7 m apron. Early footprint, summit hall and intermediate dates are schematic."
+          ]
+        }
+      ]
     }
   ]
 }

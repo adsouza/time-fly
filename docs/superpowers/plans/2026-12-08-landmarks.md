@@ -326,7 +326,7 @@ landmarks on.
 
 ## Progress
 
-Updated 2026-12-11. Phases 0, A and B are done (every P1 rank is built); Phase C (Task 28) starts when the owner says.
+Updated 2026-12-11. Phases 0, A and B are done (every P1 rank is built); the owner started Phase C on 2026-12-11.
 The Built column of the owner's ranked catalog doc ticks each rank as it reaches main.
 
 | Task | Ranks | Merged |
@@ -352,6 +352,7 @@ The Built column of the owner's ranked catalog doc ticks each rank as it reaches
 | 25 | 33, 34, 35 | Bagan #392, Forbidden City #389, Sigiriya #388, pad seats #390 |
 | 26 | 37–40 | Daisen #393, Agra #394, Versailles #395, Chichén Itzá #397 |
 | 27 | 41–44 | Christ #400, Hagia Sophia #401, Leshan #404, #406, St Paul's #403 |
+| 28 | 45–49 | Meroë, Potala Palace, Göbekli Tepe, Parthenon, Monks Mound |
 
 **Checkpoint B (2026-12-10):** 38 shots, forward and back through 1526, 1776, 1929, 1991 and
 the present. Every landmark showed its stage, and nothing jumped between passes. Findings and
