@@ -1,0 +1,107 @@
+component,feature,buildings,reported,floors,ghsl_2018,default
+shanghai-1,The Bund,187,0,135,52,0
+beijing-1,Forbidden City,578,96,3,479,0
+hong-kong-1,Victoria Harbour,3,0,0,3,0
+shenzhen-1,Ping An Finance Centre,112,14,32,66,0
+shenzhen-2,Shun Hing Square,217,3,21,193,0
+guangzhou-1,Canton Tower,53,0,6,47,0
+dongguan-1,Minying International Trade Center T2,208,5,1,202,0
+tokyo-1,Tokyo Skytree,1430,82,52,1296,0
+keihanshin-1,Osaka Castle,59,21,5,33,0
+keihanshin-2,Kyoto Imperial Palace,307,2,4,301,0
+keihanshin-3,Kobe Port Tower,156,2,57,97,0
+nagoya-1,Nagoya Castle,289,3,6,280,0
+fukuoka-1,Fukuoka Tower,179,71,0,108,0
+seoul-1,Namsan Seoul Tower,16,1,0,13,2
+delhi-1,Red Fort,136,4,15,117,0
+kanpur-1,Green Park Stadium,507,0,0,507,0
+lucknow-1,Bara Imambara,311,0,2,309,0
+mumbai-1,"Marine Drive, Mumbai",231,0,3,227,1
+pune-1,Shaniwar Wada,1238,29,7,1202,0
+kolkata-1,Howrah Bridge,133,0,0,133,0
+chennai-1,Marina Beach,45,0,1,44,0
+bengaluru-1,Vidhana Soudha,87,7,2,78,0
+ahmedabad-1,Ellis Bridge,181,1,5,175,0
+surat-1,Surat Castle,457,0,271,186,0
+jaipur-1,Hawa Mahal,1134,1,1,1132,0
+hyderabad-1,Charminar,1206,2,0,1204,0
+karachi-1,Mazar-e-Quaid,182,2,1,179,0
+lahore-1,Badshahi Mosque,550,0,0,550,0
+dhaka-1,Lalbagh Fort,1475,1,7,1467,0
+chittagong-1,Port of Chittagong,583,0,0,583,0
+tashkent-1,Chorsu Bazaar,413,6,16,391,0
+jakarta-1,National Monument (Indonesia),40,0,0,40,0
+surabaya-1,Heroes Monument,980,0,23,957,0
+bandung-1,Gedung Sate,491,0,22,469,0
+semarang-1,Lawang Sewu,737,5,48,684,0
+medan-1,Maimun Palace,1529,0,0,1529,0
+manila-1,Intramuros,388,337,4,47,0
+ho-chi-minh-1,Bitexco Financial Tower,442,18,37,387,0
+ha-noi-1,Hoàn Kiếm Lake,651,2,25,624,0
+bangkok-1,Wat Arun,771,0,1,770,0
+kuala-lumpur-1,Petronas Towers,91,18,19,54,0
+singapore-1,Marina Bay Sands,56,16,0,40,0
+cairo-1,Cairo Tower,198,1,1,196,0
+alexandria-1,Citadel of Qaitbay,90,0,1,88,1
+baghdad-1,Mustansiriyya Madrasa,577,3,0,574,0
+algiers-1,Casbah of Algiers,890,1,33,856,0
+casablanca-1,Hassan II Mosque,38,0,8,30,0
+riyadh-1,Kingdom Centre,171,5,3,163,0
+jeddah-1,King Fahd's Fountain,9,0,0,9,0
+tehran-1,Azadi Tower,67,0,2,65,0
+istanbul-1,Hagia Sophia,492,22,7,463,0
+ankara-1,Anıtkabir,131,4,0,127,0
+izmir-1,İzmir Clock Tower,479,4,12,463,0
+lagos-1,"Cathedral Church of Christ, Lagos",418,11,111,296,0
+kano-1,Gidan Rumfa,1409,0,0,1409,0
+abuja-1,Abuja National Mosque,128,8,1,119,0
+ibadan-1,Cocoa House,652,1,0,651,0
+johannesburg-1,Hillbrow Tower,424,226,22,176,0
+cape-town-1,Table Mountain,0,0,0,0,0
+durban-1,Moses Mabhida Stadium,61,0,0,61,0
+addis-ababa-1,Meskel Square,400,1,2,397,0
+berlin-1,Reichstag building,77,29,30,18,0
+munich-1,"Frauenkirche, Munich",522,36,317,169,0
+frankfurt-1,Commerzbank Tower,439,41,195,203,0
+paris-1,Eiffel Tower,158,26,104,28,0
+milan-1,Milan Cathedral,317,31,126,160,0
+rome-1,Colosseum,246,28,48,170,0
+naples-1,Castel dell'Ovo,73,0,13,60,0
+madrid-1,Royal Palace of Madrid,271,11,50,210,0
+barcelona-1,Plaça de Catalunya,660,49,521,90,0
+manchester-1,"Beetham Tower, Manchester",284,73,90,121,0
+birmingham-1,Library of Birmingham,187,70,44,73,0
+washington-dc-1,National Mall,44,38,0,6,0
+los-angeles-1,U.S. Bank Tower (Los Angeles),110,102,1,7,0
+sf-bay-area-1,Salesforce Tower,236,221,8,7,0
+sf-bay-area-2,Oakland City Hall,246,93,97,56,0
+sf-bay-area-3,San Jose City Hall,343,342,0,1,0
+dallas-1,Reunion Tower,28,21,7,0,0
+houston-1,JPMorgan Chase Tower (Houston),141,116,2,23,0
+miami-1,Freedom Tower (Miami),77,54,2,21,0
+nyc-1,Empire State Building,503,496,2,5,0
+philly-1,Philadelphia City Hall,263,256,1,6,0
+chicago-1,Willis Tower,128,89,9,30,0
+atlanta-1,Bank of America Plaza (Atlanta),124,97,20,7,0
+seattle-1,Space Needle,130,117,2,11,0
+boston-1,Custom House Tower,224,219,4,1,0
+toronto-1,CN Tower,85,26,43,16,0
+montreal-1,Mount Royal,7,6,0,1,0
+sao-paulo-1,Paulista Avenue,535,490,4,41,0
+rio-de-janeiro-1,Sugarloaf Mountain,32,0,0,32,0
+belo-horizonte-1,Praça da Liberdade,501,32,2,467,0
+brasilia-1,Brazilian National Congress,39,11,1,27,0
+recife-1,Kahal Zur Israel Synagogue,346,85,2,259,0
+fortaleza-1,Fortaleza de Nossa Senhora da Assunção,564,534,2,28,0
+porto-alegre-1,Usina do Gasômetro,422,14,203,205,0
+salvador-1,Elevador Lacerda,661,118,68,475,0
+buenos-aires-1,Obelisco de Buenos Aires,640,112,25,503,0
+bogota-1,Plaza de Bolívar,603,0,16,587,0
+medellin-1,Museum of Antioquia,646,4,8,634,0
+lima-1,"Plaza Mayor, Lima",488,234,14,240,0
+santiago-1,Gran Torre Costanera,330,21,66,243,0
+cdmx-1,Zócalo,460,3,85,372,0
+guadalajara-1,Guadalajara Cathedral,747,27,10,710,0
+monterrey-1,Cerro del Obispado,311,0,28,283,0
+sydney-1,Sydney Opera House,17,6,7,4,0
+melbourne-1,Flinders Street railway station,247,33,92,122,0

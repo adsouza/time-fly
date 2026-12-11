@@ -41,3 +41,5 @@ A positive probe lists every overlapping source grid with built surface in the e
 At the Brasília 1929 approach (−15.794°, −47.930°), a cold entry waited 3,372 ms for hydrology. A nearby entry and the return both waited 0 ms. All three had terrain tiles and historical hydrology. The earlier 20-second timeout did not recur in this run.
 
 A later matched flight at Nantou reproduced the deadline. The continental pass finished in 21.16 s, after generation had already accepted a dry grid. Normal flight now requests a replacement around the player when that pass becomes available. A focused navigation test covers the same-year request and retained height. With strict capture enabled, Brasília’s 1929 cold/nearby/return series completed with hydrology on all three entries (4,728 ms, 0 ms, 0 ms).
+
+The [modern approach atlas](atlas/README.md) pairs a native flight with a measured footprint and height map at all 106 component centres.
