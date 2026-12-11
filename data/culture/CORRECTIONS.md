@@ -724,3 +724,33 @@ towns (1950) or where the island changed hands.
 | `amazonia-and-caribbean-dominican-republic-ce1844` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
 | `amazonia-and-caribbean-us-puerto-rico-ce1898` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
 | `amazonia-and-caribbean-republic-of-cuba-ce1902` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
+
+## Indigenous settlement and caption geography
+
+The outlines approximate settlement heartlands. The northern and central Andean coast, highlands and altiplano follow the regional chronology in Quilter (2014), *The Ancient Central Andes*. For Mesoamerica see Evans (2013), *Ancient Mexico and Central America*. The Four Corners and Gila drainage follow Cordell & McBrinn (2012), the Northwest Coast follows Ames & Maschner (1999), and the eastern Dorset distribution follows McGhee (1996). Saladoid horticultural villages spread through the Antilles during the first millennium BCE (Rouse 1992).
+
+For peoples whose documentary or archaeological horizon is easier to date than their emergence, the caption says “present by.” The 1500 CE horizon describes the approximate distribution on the eve of sustained contact. Closing dates bound the settlement depiction at that location. Communities and their descendants continued beyond those dates.
+
+| Entry | Ends | Why |
+|---|---|---|
+| `amazonia-and-caribbean-aonikenk-ce1520` | 1879 CE | Martinic (1995), Los Aónikenk. Pigafetta recorded the people of southern Patagonia in 1520. The contact table uses 1879 for the military campaigns. |
+| `amazonia-and-caribbean-guarani-ce1000` | 1537 CE | Hemming (1978), Red Gold. Asunción founded in 1537. |
+| `north-america-calusa-ce1500` | 1763 CE | Marquardt (2004), Calusa, in Handbook of North American Indians vol. 14. Spanish Florida ceded to Britain in 1763. |
+| `north-america-timucua-ce1500` | 1565 CE | Milanich (1996), The Timucua. St. Augustine founded in 1565. |
+| `north-america-anishinaabe-ce1500` | 1800 CE | Trigger (ed., 1978), Handbook of North American Indians, vol. 15. Approximate end of the contact-era display window in the upper lakes. |
+| `north-america-wampanoag-ce1500` | 1620 CE | Bragdon (1996), Native People of Southern New England, 1500–1650. Plymouth founded in 1620. |
+| `north-america-virginia-algonquians-ce1500` | 1607 CE | Rountree (1989), The Powhatan Indians of Virginia. Tidewater communities predate the later Powhatan paramount chiefdom. Jamestown founded in 1607. |
+| `north-america-chumash-ce1500` | 1782 CE | Gamble (2008), The Chumash World at European Contact. Santa Barbara presidio founded in 1782. |
+| `north-america-coast-salish-ce1500` | 1850 CE | Ames & Maschner (1999), Peoples of the Northwest Coast. Mid-nineteenth-century settlement cutoff as in the contact table. |
+| `north-america-wendat-ce1450` | 1650 CE | Trigger (1976), The Children of Aataentsic. The caption covers the villages in Huronia up to their dispersal in 1649–50. |
+| `north-america-caddo-ce900` | 1800 CE | Perttula (1992), The Caddo Nation. The caption covers the Caddoan archaeological tradition through the late eighteenth century. |
+| `amazonia-and-caribbean-upper-xingu-villages-ce1250` | 1650 CE | Heckenberger et al. (2008), Pre-Columbian Urbanism, Anthropogenic Landscapes, and the Future of the Amazon, Science 321. Late precolonial plaza settlements, c. 1250–1650. |
+| `amazonia-and-caribbean-kalinago-ce1400` | 1625 CE | Hofman et al. (2019), Island Carib settlements, Antiquity 93. The island arc uses the early English and French settlements on St Kitts as its display boundary. |
+| `mesoamerica-highland-maya-ce1200` | 1550 CE | Lovell (2005), Conquest and Survival in Colonial Guatemala. Western highland settlements through the early colonial period of congregación. |
+| `mesoamerica-totonacs-ce900` | 1550 CE | INAH, Zona Arqueológica de Cempoala. The Totonac town persists into the early colonial period. |
+| `mesoamerica-nahua-towns-ce1521` | 1550 CE | Lockhart (1992), The Nahuas After the Conquest. The eastern altepetl retain local layouts during the first postconquest generation. |
+| `mesoamerica-mixtec-lordships-ce900` | 1550 CE | Spores & Balkansky (2013), The Mixtecs of Oaxaca. Postclassic lordships and early colonial town continuity. |
+| `mesoamerica-purepecha-kingdom-ce1350` | 1530 CE | Pollard (1993), Tariacuri’s Legacy. Formation of the Late Postclassic kingdom, then the execution of its last ruler in 1530. |
+| `andes-muisca-ce800` | 1538 CE | Langebaek (1995), Regional Archaeology in the Muisca Territory. Early Muisca from c. 800 CE. Bogotá founded in 1538. |
+| `north-america-timbisha-shoshone-ce1500` | 1849 CE | Death Valley National Park, The Timbisha Shoshone. The 1849 gold rush marks the contact-era display boundary. |
+| `north-america-massachusett-ce1500` | 1630 CE | Bragdon (1996), Native People of Southern New England. Boston founded in 1630. |

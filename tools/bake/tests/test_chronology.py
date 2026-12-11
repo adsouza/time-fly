@@ -52,9 +52,9 @@ def simple_mapping(last_bce_row, last_row, **extra):
 # --- Reading the sheet -------------------------------------------------------------------------
 
 
-def test_reads_276_rows_and_26_regions(shipped):
+def test_reads_292_rows_and_26_regions(shipped):
     columns, data = chron.read_sheet(CSV_TEXT)
-    assert len(data) == 276
+    assert len(data) == 292
     assert len(columns) == 26
     assert shipped["regions"][0] == "nilo-saharan"
     assert "frangistan" in shipped["regions"] and "japan-and-korea" in shipped["regions"]
@@ -130,7 +130,7 @@ def test_mantenos_starts_in_850_ce(shipped):
 def test_makah_is_north_american(shipped):
     assert named(shipped, "north-america", "Makah")
     assert not named(shipped, "mesoamerica", "Makah")
-    assert entry(shipped, "north-america-makah-bce2000")["polygon"] == "pacific-northwest"
+    assert entry(shipped, "north-america-makah-bce2000")["polygon"] == "cape-flattery"
 
 
 # --- The corrections log -----------------------------------------------------------------------
@@ -404,7 +404,7 @@ def test_overrides_apply(shipped):
 
 def test_ids_are_unique_and_stable(shipped):
     ids = [e["id"] for e in shipped["entries"]]
-    assert len(ids) == len(set(ids)) == 413
+    assert len(ids) == len(set(ids)) == 434
     for e in shipped["entries"]:
         assert e["id"] == f"{e['region']}-{chron.slug(e['name'])}-{e['convention']}{e['year']}"
     assert chron.slug("Çatalhöyük") == "catalhoyuk"

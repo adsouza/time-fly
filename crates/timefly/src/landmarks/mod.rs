@@ -32,6 +32,7 @@ pub mod colosseum;
 pub mod dams;
 pub mod domes;
 pub mod doric;
+mod earthworks;
 pub mod enclosures;
 pub mod gaudi;
 pub mod gorges;

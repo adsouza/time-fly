@@ -1,5 +1,5 @@
 {"version": 1, "sites": [
-  {"name": "Cahokia", "lat": 38.65725, "lon": -90.0622, "area_ha": 49.0, "phases": [[-1049.0, -1349.0]], "culture": "Mississippian", "source": "pauketat2004;wp-cahokia"},
+  {"name": "Cahokia", "lat": 38.65725, "lon": -90.0622, "area_ha": 49.0, "phases": [[-999.0, -1349.0]], "culture": "Mississippian", "source": "pauketat2004;wp-cahokia"},
   {"name": "Sapohanikan", "lat": 40.7395, "lon": -74.009, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;bolton1922"},
   {"name": "Werpoes", "lat": 40.715, "lon": -73.999, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981;sanderson2009"},
   {"name": "Nechtanc", "lat": 40.711, "lon": -73.979, "area_ha": 0.5, "phases": [[-1299.0, -1639.0]], "culture": "Lenape", "source": "grumet1981"},

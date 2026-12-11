@@ -17,7 +17,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
 
-/// The rank every generic stadium carries: below the catalog's 1..=134.
+/// The rank every generic stadium carries: below the catalog's ranked entries.
 pub use table::GENERIC_RANK;
 /// The landmark group they draw in.
 pub const GROUP: &str = "stadiums";

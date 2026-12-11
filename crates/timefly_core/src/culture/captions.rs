@@ -218,7 +218,10 @@ pub fn caption_line(
     age: YearsBp,
 ) -> String {
     let since = entry.game_age.0 - age.0;
-    if matches!(wording, Wording::Entry | Wording::Epoch) || since < SAME_AGE_YEARS {
+    if entry.attested_by
+        || matches!(wording, Wording::Entry | Wording::Epoch)
+        || since < SAME_AGE_YEARS
+    {
         return caption_text(chron, regions, entry);
     }
     let place = place_name(regions, entry);

@@ -42,14 +42,14 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 24 | 8500 | 8,500 BCE | 10,525 | north-america | Dalton | Civilization | north-america | until 7,900 BCE | large region |
 | 25 | 8000 | 8,000 BCE | 10,025 | west-africa | Kiffians | Civilization | west-africa | until 6,200 BCE | large region |
 | 25 | 8000 | 8,000 BCE | 10,025 | china | rice | Technology | china |  | large region |
-| 25 | 8000 | 8,000 BCE | 10,025 | north-america | Haida | Civilization | pacific-northwest | until 1,785 CE |  |
-| 25 | 8000 | 8,000 BCE | 10,025 | andes | Las Vegas | Civilization | andes |  |  |
+| 25 | 8000 | 8,000 BCE | 10,025 | north-america | Haida | Civilization | haida-gwaii | until 1,785 CE |  |
+| 25 | 8000 | 8,000 BCE | 10,025 | andes | Las Vegas | Civilization | ecuador-coast |  |  |
 | 26 | 7570 | 7,570 BCE | 9,595 | anatolia | copper | Technology | anatolia |  |  |
 | 27 | 7000 | 7,000 BCE | 9,025 | nilo-saharan | cattle farming | Technology | nilo-saharan |  | large region |
 | 27 | 7000 | 7,000 BCE | 9,025 | india | farming | Technology | india |  |  |
 | 27 | 7000 | 7,000 BCE | 9,025 | china | farming | Technology | china |  | large region |
 | 27 | 7000 | 7,000 BCE | 9,025 | anatolia | Çatalhöyük | Civilization | anatolia | until 5,950 BCE |  |
-| 27 | 7000 | 7,000 BCE | 9,025 | north-america | Cochise | Civilization | southwest-us | until 500 BCE |  |
+| 27 | 7000 | 7,000 BCE | 9,025 | north-america | Cochise | Civilization | sonoran-desert | until 500 BCE |  |
 | 27 | 7000 | 7,000 BCE | 9,025 | mesoamerica | corn | Technology | mesoamerica |  |  |
 | 28 | 6800 | 6,800 BCE | 8,825 | persia | cattle | Technology | persia |  |  |
 | 29 | 6500 | 6,500 BCE | 8,525 | mesopotamia | Ubaid | Civilization | mesopotamia | until 3,800 BCE |  |
@@ -59,7 +59,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 31 | 6000 | 6,000 BCE | 8,025 | egypt | polytheism | Event | egypt |  |  |
 | 31 | 6000 | 6,000 BCE | 8,025 | china | millet | Technology | china |  | large region |
 | 31 | 6000 | 6,000 BCE | 8,025 | mesoamerica | squash | Technology | mesoamerica |  |  |
-| 32 | 5500 | 5,500 BCE | 7,525 | north-america | Oshara | Civilization | southwest-us | until 600 CE |  |
+| 32 | 5500 | 5,500 BCE | 7,525 | north-america | Oshara | Civilization | colorado-plateau | until 600 CE |  |
 | 32 | 5500 | 5,500 BCE | 7,525 | frangistan | Linear Pottery | Civilization | frangistan | until 4,500 BCE | large region |
 | 33 | 5000 | 5,000 BCE | 7,025 | nilo-saharan | spindles & donkeys | Technology | nilo-saharan |  | large region |
 | 33 | 5000 | 5,000 BCE | 7,025 | west-africa | Tenerians | Civilization | west-africa | until 2,500 BCE | large region |
@@ -68,7 +68,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 33 | 5000 | 5,000 BCE | 7,025 | china | Yangshao | Civilization | china | until 3,000 BCE | large region |
 | 33 | 5000 | 5,000 BCE | 7,025 | oceania | farming (Kuk Swamp) | Technology | oceania |  |  |
 | 34 | 4800 | 4,800 BCE | 6,825 | frangistan | Cucuteni–Trypillia | Civilization | frangistan | until 3,000 BCE | large region |
-| 35 | 4600 | 4,600 BCE | 6,625 | andes | collapse | End | andes | ends Las Vegas (8,000 BCE) | odd pairing |
+| 35 | 4600 | 4,600 BCE | 6,625 | andes | collapse | End | ecuador-coast | ends Las Vegas (8,000 BCE) | odd pairing |
 | 35 | 4600 | 4,600 BCE | 6,625 | australia | Budj Bim eel traps | Technology | australia |  | large region |
 | 36 | 4500 | 4,500 BCE | 6,525 | mesopotamia | Uruk | Civilization | mesopotamia | until 3,100 BCE |  |
 | 36 | 4500 | 4,500 BCE | 6,525 | frangistan | Varna gold | Event | frangistan |  | large region |
@@ -85,12 +85,12 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 42 | 3500 | 3,500 BCE | 5,525 | maghreb | desertification | Event | maghreb |  |  |
 | 42 | 3500 | 3,500 BCE | 5,525 | india | writing | Technology | india |  |  |
 | 42 | 3500 | 3,500 BCE | 5,525 | north-america | Watson Brake mounds | Event | north-america |  | large region |
-| 42 | 3500 | 3,500 BCE | 5,525 | andes | Valdivia | Civilization | andes | until 1,800 BCE |  |
+| 42 | 3500 | 3,500 BCE | 5,525 | andes | Valdivia | Civilization | ecuador-coast | until 1,800 BCE |  |
 | 42 | 3500 | 3,500 BCE | 5,525 | steppes | horses (Botai) | Technology | steppes |  | large region |
 | 43 | 3400 | 3,400 BCE | 5,425 | persia | Kura–Araxes | Civilization | persia | until 2,000 BCE |  |
 | 44 | 3300 | 3,300 BCE | 5,325 | china | Liangzhu | Civilization | china | until 2,300 BCE | large region |
 | 44 | 3300 | 3,300 BCE | 5,325 | mesopotamia | Sumer | Civilization | sumer | until 2,004 BCE |  |
-| 44 | 3300 | 3,300 BCE | 5,325 | andes | Caral | Civilization | andes |  |  |
+| 44 | 3300 | 3,300 BCE | 5,325 | andes | Caral | Civilization | norte-chico |  |  |
 | 44 | 3300 | 3,300 BCE | 5,325 | steppes | Yamnaya | Civilization | steppes | until 2,600 BCE | large region |
 | 45 | 3250 | 3,250 BCE | 5,275 | egypt | writing | Technology | egypt |  |  |
 | 46 | 3100 | 3,100 BCE | 5,125 | egypt | Unification | Event | egypt |  |  |
@@ -126,14 +126,14 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 62 | 2052 | 2,052 BCE | 4,077 | egypt | Middle Kingdom | Civilization | egypt | until 1,650 BCE |  |
 | 63 | 2000 | 2,000 BCE | 4,025 | nilo-saharan | millet farming | Technology | nilo-saharan |  | large region |
 | 63 | 2000 | 2,000 BCE | 4,025 | mesopotamia | Elamites | Civilization | mesopotamia |  |  |
-| 63 | 2000 | 2,000 BCE | 4,025 | north-america | Makah | Civilization | pacific-northwest | until 1,785 CE |  |
+| 63 | 2000 | 2,000 BCE | 4,025 | north-america | Makah | Civilization | cape-flattery | until 1,785 CE |  |
 | 64 | 1900 | 1,900 BCE | 3,925 | china | Erlitou | Civilization | china | until 1,500 BCE | large region |
 | 65 | 1800 | 1,800 BCE | 3,825 | egypt | alphabet | Technology | egypt |  |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | india | collapse | End | indus-valley | ends Harappa (2,610 BCE) |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | mesopotamia | collapse | End | mesopotamia | ends Elamites (2,000 BCE) |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | anatolia | iron | Technology | anatolia |  |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | north-america | farming | Technology | north-america |  | large region |
-| 65 | 1800 | 1,800 BCE | 3,825 | andes | collapse | End | andes | ends Caral (3,300 BCE) |  |
+| 65 | 1800 | 1,800 BCE | 3,825 | andes | collapse | End | norte-chico | ends Caral (3,300 BCE) |  |
 | 66 | 1792 | 1,792 BCE | 3,817 | mesopotamia | Babylonians | Civilization | mesopotamia | until 1,595 BCE |  |
 | 67 | 1750 | 1,750 BCE | 3,775 | india | Aryans | Admixture | india |  |  |
 | 67 | 1750 | 1,750 BCE | 3,775 | anatolia | Hittites | Civilization | anatolia |  |  |
@@ -156,7 +156,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 79 | 1200 | 1,200 BCE | 3,225 | levant | collapse | End | levant | ends Canaanites (3,800 BCE) |  |
 | 79 | 1200 | 1,200 BCE | 3,225 | mesopotamia | decline | Event | mesopotamia |  |  |
 | 79 | 1200 | 1,200 BCE | 3,225 | anatolia | collapse | End | anatolia | ends Hittites (1,750 BCE) |  |
-| 79 | 1200 | 1,200 BCE | 3,225 | mesoamerica | Olmecs | Civilization | mesoamerica | until 400 BCE |  |
+| 79 | 1200 | 1,200 BCE | 3,225 | mesoamerica | Olmecs | Civilization | olmec-heartland | until 400 BCE |  |
 | 79 | 1200 | 1,200 BCE | 3,225 | frangistan | collapse | End | frangistan | ends Mycenaeans (1,600 BCE) | large region |
 | 80 | 1188 | 1,188 BCE | 3,213 | egypt | civil war | Event | egypt |  |  |
 | 81 | 1150 | 1,150 BCE | 3,175 | levant | Phoenicians | Civilization | levant | until 332 BCE |  |
@@ -170,12 +170,12 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 87 | 1000 | 1,000 BCE | 3,025 | west-africa | Nok | Civilization | west-africa | until 1 CE | large region |
 | 87 | 1000 | 1,000 BCE | 3,025 | maghreb | Garamantes | Civilization | maghreb | until 700 CE |  |
 | 87 | 1000 | 1,000 BCE | 3,025 | north-america | Adena | Civilization | ohio-valley | until 100 CE |  |
-| 87 | 1000 | 1,000 BCE | 3,025 | mesoamerica | Mayans | Civilization | mesoamerica |  |  |
+| 87 | 1000 | 1,000 BCE | 3,025 | mesoamerica | Mayans | Civilization | maya-area |  |  |
 | 87 | 1000 | 1,000 BCE | 3,025 | southeast-asia | bronze (Ban Chiang) | Technology | southeast-asia |  | large region |
 | 88 | 945 | 945 BCE | 2,970 | egypt | Libyans | Admixture | egypt |  |  |
 | 89 | 911 | 911 BCE | 2,936 | mesopotamia | Assyrians | Phase | mesopotamia |  |  |
 | 90 | 900 | 900 BCE | 2,925 | mesoamerica | writing | Technology | mesoamerica |  |  |
-| 90 | 900 | 900 BCE | 2,925 | andes | Chavín | Civilization | andes | until 200 BCE |  |
+| 90 | 900 | 900 BCE | 2,925 | andes | Chavín | Civilization | ancash-highlands | until 200 BCE |  |
 | 90 | 900 | 900 BCE | 2,925 | frangistan | Etruscans | Civilization | italy | until 264 BCE |  |
 | 90 | 900 | 900 BCE | 2,925 | japan-and-korea | Yayoi | Civilization | japan-and-korea | until 250 CE |  |
 | 90 | 900 | 900 BCE | 2,925 | oceania | Tonga settled | Event | oceania |  |  |
@@ -185,7 +185,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 93 | 800 | 800 BCE | 2,825 | west-africa | iron | Technology | west-africa |  | large region |
 | 93 | 800 | 800 BCE | 2,825 | china | iron | Technology | china |  | large region |
 | 93 | 800 | 800 BCE | 2,825 | anatolia | Phrygians | Civilization | anatolia | until 675 BCE |  |
-| 93 | 800 | 800 BCE | 2,825 | andes | Paracas | Civilization | andes | until 100 BCE |  |
+| 93 | 800 | 800 BCE | 2,825 | andes | Paracas | Civilization | south-peru-coast | until 100 BCE |  |
 | 93 | 800 | 800 BCE | 2,825 | frangistan | Celts (Hallstatt) | Civilization | frangistan | until 450 BCE | large region |
 | 93 | 800 | 800 BCE | 2,825 | steppes | Scythians | Civilization | steppes | until 200 CE | large region |
 | 93 | 800 | 800 BCE | 2,825 | arabia | Saba | Civilization | arabia | until 275 CE |  |
@@ -196,7 +196,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 97 | 722 | 722 BCE | 2,747 | levant | Assyrians | Admixture | levant |  |  |
 | 98 | 678 | 678 BCE | 2,703 | persia | Medes | Civilization | persia | until 550 BCE |  |
 | 99 | 671 | 671 BCE | 2,696 | egypt | Assyrians | Admixture | egypt |  |  |
-| 99 | 671 | 671 BCE | 2,696 | mesoamerica | Zapotecs | Civilization | mesoamerica | until 1,521 CE |  |
+| 99 | 671 | 671 BCE | 2,696 | mesoamerica | Zapotecs | Civilization | oaxaca-valleys | until 1,521 CE |  |
 | 100 | 650 | 650 BCE | 2,675 | mesoamerica | writing | Technology | mesoamerica |  |  |
 | 101 | 630 | 630 BCE | 2,655 | anatolia | coins (Lydia) | Technology | anatolia |  |  |
 | 102 | 626 | 626 BCE | 2,651 | mesopotamia | Neo-Babylonians | Civilization | mesopotamia | until 539 BCE |  |
@@ -213,8 +213,8 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 111 | 500 | 500 BCE | 2,525 | mesoamerica | Isthmian script | Technology | mesoamerica |  |  |
 | 111 | 500 | 500 BCE | 2,525 | southeast-asia | Dong Son | Civilization | southeast-asia | until 43 CE | large region |
 | 111 | 500 | 500 BCE | 2,525 | east-africa | Haya ironworkers | Civilization | great-lakes | until 1,950 CE |  |
-| 111 | 500 | 500 BCE | 2,525 | arctic | Dorset | Civilization | arctic | until 1,300 CE | large region |
-| 111 | 500 | 500 BCE | 2,525 | amazonia-and-caribbean | Saladoid | Civilization | amazonia-and-caribbean | until 600 CE | large region |
+| 111 | 500 | 500 BCE | 2,525 | arctic | Dorset | Civilization | eastern-arctic | until 1,300 CE |  |
+| 111 | 500 | 500 BCE | 2,525 | amazonia-and-caribbean | Saladoid | Civilization | saladoid-islands | until 600 CE |  |
 | 112 | 492 | 492 BCE | 2,517 | frangistan | Persian war | Event | frangistan |  | large region |
 | 113 | 480 | 480 BCE | 2,505 | india | Buddhism | Event | india |  |  |
 | 113 | 480 | 480 BCE | 2,505 | frangistan | Greek classical | Civilization | aegean | replaces Greek dark age (1,100 BCE); until 27 BCE |  |
@@ -237,34 +237,34 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 129 | 57 | 57 BCE | 2,082 | japan-and-korea | Three Kingdoms of Korea | Civilization | korea | until 668 CE |  |
 | 130 | 27 | 27 BCE | 2,052 | frangistan | Roman Empire | Civilization | frangistan | replaces Roman Republic (509 BCE) | large region |
 | 131 | 1 | 1 BCE | 2,026 | west-africa | money | Technology | west-africa |  | large region |
-| 131 | 1 | 1 BCE | 2,026 | andes | Nazca | Civilization | andes | until 700 CE |  |
+| 131 | 1 | 1 BCE | 2,026 | andes | Nazca | Civilization | south-peru-coast | until 700 CE |  |
 | 132 | 30 | 30 CE | 1,996 | levant | Christianity | Event | levant |  |  |
 | 132 | 30 | 30 CE | 1,996 | india | Kushans | Admixture | india |  |  |
 | 132 | 30 | 30 CE | 1,996 | central-asia | Kushans | Civilization | central-asia | until 375 CE | large region |
-| 133 | 100 | 100 CE | 1,926 | north-america | Ancestral Puebloans | Civilization | southwest-us | until 1,300 CE |  |
-| 133 | 100 | 100 CE | 1,926 | andes | Moche | Civilization | andes | until 800 CE |  |
+| 133 | 100 | 100 CE | 1,926 | north-america | Ancestral Puebloans | Civilization | colorado-plateau | until 1,300 CE |  |
+| 133 | 100 | 100 CE | 1,926 | andes | Moche | Civilization | north-peru-coast | until 800 CE |  |
 | 133 | 100 | 100 CE | 1,926 | southeast-asia | Funan | Civilization | southeast-asia | until 550 CE | large region |
 | 133 | 100 | 100 CE | 1,926 | east-africa | Aksum | Civilization | ethiopian-highlands | until 940 CE |  |
 | 134 | 105 | 105 CE | 1,921 | china | paper | Technology | china |  | large region |
 | 135 | 150 | 150 CE | 1,876 | mesoamerica | Teotihuacáns | Civilization | central-mexico | until 550 CE |  |
 | 136 | 220 | 220 CE | 1,806 | china | civil war | Event | china |  | large region |
 | 137 | 224 | 224 CE | 1,802 | persia | Sassanids | Civilization | persia | until 651 CE |  |
-| 138 | 250 | 250 CE | 1,776 | mesoamerica | Mayans | Phase | mesoamerica |  |  |
+| 138 | 250 | 250 CE | 1,776 | mesoamerica | Mayans | Phase | maya-area |  |  |
 | 138 | 250 | 250 CE | 1,776 | andes | Gran Coclé | Civilization | central-panama | until 1,519 CE |  |
 | 138 | 250 | 250 CE | 1,776 | japan-and-korea | Kofun | Civilization | japan-and-korea | until 538 CE |  |
 | 139 | 300 | 300 CE | 1,726 | southern-africa | Bantu farmers | Civilization | southern-africa | until 1,950 CE |  |
-| 139 | 300 | 300 CE | 1,726 | north-america | Hohokam | Civilization | southwest-us | until 1,450 CE |  |
+| 139 | 300 | 300 CE | 1,726 | north-america | Hohokam | Civilization | sonoran-desert | until 1,450 CE |  |
 | 140 | 320 | 320 CE | 1,706 | india | Gupta | Civilization | india | until 550 CE |  |
 | 141 | 330 | 330 CE | 1,696 | east-africa | Christianity | Event | east-africa |  |  |
 | 142 | 370 | 370 CE | 1,656 | steppes | Huns | Civilization | steppes | until 469 CE | large region |
 | 166 | 395 | 395 CE | 1,631 | anatolia | Byzantines | Civilization | anatolia | until 1,071 CE |  |
-| 143 | 400 | 400 CE | 1,626 | amazonia-and-caribbean | Marajoara | Civilization | amazonia-and-caribbean | until 1,400 CE | large region |
+| 143 | 400 | 400 CE | 1,626 | amazonia-and-caribbean | Marajoara | Civilization | marajo | until 1,400 CE |  |
 | 144 | 476 | 476 CE | 1,550 | frangistan | fall of Rome | End | frangistan | ends Roman Empire (27 BCE) | large region |
 | 145 | 481 | 481 CE | 1,545 | frangistan | Franks | Civilization | frangistan | until 843 CE | large region |
 | 146 | 500 | 500 CE | 1,526 | southern-africa | Madagascar settled | Event | madagascar |  |  |
-| 146 | 500 | 500 CE | 1,526 | andes | Wari | Civilization | andes | until 1,000 CE |  |
+| 146 | 500 | 500 CE | 1,526 | andes | Wari | Civilization | wari-highlands | until 1,000 CE |  |
 | 146 | 500 | 500 CE | 1,526 | amazonia-and-caribbean | Diquís | Civilization | southern-costa-rica | until 1,519 CE |  |
-| 147 | 550 | 550 CE | 1,476 | andes | Tiwanaku | Civilization | andes | until 1,000 CE |  |
+| 147 | 550 | 550 CE | 1,476 | andes | Tiwanaku | Civilization | titicaca | until 1,000 CE |  |
 | 148 | 552 | 552 CE | 1,474 | steppes | Göktürks | Civilization | steppes | until 744 CE | large region |
 | 167 | 580 | 580 CE | 1,446 | nilo-saharan | Makuria | Civilization | nilo-saharan | until 1,312 CE | large region |
 | 149 | 581 | 581 CE | 1,445 | china | Sui | Civilization | china | until 618 CE | large region |
@@ -276,10 +276,11 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 155 | 700 | 700 CE | 1,326 | southern-africa | Toutswe | Civilization | southern-africa | until 1,300 CE |  |
 | 168 | 711 | 711 CE | 1,315 | frangistan | Al-Andalus | Civilization | al-andalus | until 1,492 CE |  |
 | 158 | 750 | 750 CE | 1,276 | sahel | Ghana empire | Civilization | western-sahel | until 1,240 CE |  |
-| 158 | 750 | 750 CE | 1,276 | andes | Sicán | Civilization | andes | until 1,375 CE |  |
+| 158 | 750 | 750 CE | 1,276 | andes | Sicán | Civilization | lambayeque | until 1,375 CE |  |
 | 156 | 793 | 793 CE | 1,233 | frangistan | Vikings | Civilization | frangistan | until 1,066 CE | large region |
 | 169 | 794 | 794 CE | 1,232 | japan-and-korea | Heian | Civilization | japan-and-korea | until 1,185 CE |  |
 | 157 | 799 | 799 CE | 1,227 | west-africa | Kanem empire | Civilization | west-africa | until 1,380 CE | large region |
+| 159 | 800 | 800 CE | 1,226 | andes | Muisca | Civilization | muisca-highlands | until 1,538 CE | present by this date |
 | 159 | 800 | 800 CE | 1,226 | frangistan | Carolingians | Civilization | frangistan | until 888 CE | large region |
 | 159 | 800 | 800 CE | 1,226 | southeast-asia | Borobudur | Event | southeast-asia |  | large region |
 | 159 | 800 | 800 CE | 1,226 | east-africa | Swahili towns | Civilization | swahili-coast | until 1,950 CE |  |
@@ -288,13 +289,16 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 171 | 843 | 843 CE | 1,183 | frangistan | Scotland | Civilization | scotland | until 1,707 CE |  |
 | 172 | 848 | 848 CE | 1,178 | india | Cholas | Civilization | south-india | until 1,279 CE |  |
 | 173 | 849 | 849 CE | 1,177 | southeast-asia | Pagan | Civilization | myanmar | until 1,297 CE |  |
-| 161 | 850 | 850 CE | 1,176 | andes | Manteños Guancavilcas | Civilization | andes | until 1,532 CE |  |
+| 161 | 850 | 850 CE | 1,176 | andes | Manteños Guancavilcas | Civilization | ecuador-coast | until 1,532 CE |  |
 | 174 | 882 | 882 CE | 1,144 | frangistan | Kievan Rus' | Civilization | rus | until 1,240 CE |  |
 | 162 | 900 | 900 CE | 1,126 | west-africa | Igbo-Ukwu bronzes | Technology | west-africa |  | large region |
 | 162 | 900 | 900 CE | 1,126 | southern-africa | Schroda | Civilization | southern-africa | until 1,000 CE |  |
+| 279 | 900 | 900 CE | 1,126 | north-america | Caddo | Civilization | caddo-country | until 1,800 CE | present by this date |
 | 162 | 900 | 900 CE | 1,126 | north-america | Mississippian | Civilization | mississippi | until 1,600 CE |  |
-| 162 | 900 | 900 CE | 1,126 | mesoamerica | collapse | End | mesoamerica | ends Mayans (1,000 BCE) |  |
-| 162 | 900 | 900 CE | 1,126 | andes | Chimú | Civilization | andes | until 1,470 CE |  |
+| 162 | 900 | 900 CE | 1,126 | mesoamerica | collapse | End | maya-area | ends Mayans (1,000 BCE) |  |
+| 279 | 900 | 900 CE | 1,126 | mesoamerica | Mixtec lordships | Civilization | mixteca-alta | until 1,550 CE | present by this date |
+| 281 | 900 | 900 CE | 1,126 | mesoamerica | Totonacs | Civilization | totonac-coast | until 1,550 CE | present by this date |
+| 162 | 900 | 900 CE | 1,126 | andes | Chimú | Civilization | north-peru-coast | until 1,470 CE |  |
 | 162 | 900 | 900 CE | 1,126 | amazonia-and-caribbean | Tairona | Civilization | sierra-nevada | until 1,600 CE |  |
 | 175 | 918 | 918 CE | 1,108 | japan-and-korea | Goryeo | Civilization | korea | until 1,392 CE |  |
 | 176 | 927 | 927 CE | 1,099 | frangistan | England | Civilization | england | until 1,707 CE |  |
@@ -315,6 +319,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 185 | 1000 | 1,000 CE | 1,026 | frangistan | Kingdom of Hungary | Civilization | hungary | until 1,541 CE |  |
 | 185 | 1000 | 1,000 CE | 1,026 | steppes | Kipchaks | Civilization | steppes | until 1,240 CE | large region |
 | 185 | 1000 | 1,000 CE | 1,026 | arctic | Thule | Civilization | arctic | until 1,600 CE | large region |
+| 290 | 1000 | 1,000 CE | 1,026 | amazonia-and-caribbean | Guaraní | Civilization | parana | until 1,537 CE | present by this date |
 | 185 | 1000 | 1,000 CE | 1,026 | amazonia-and-caribbean | Taíno | Civilization | greater-antilles | until 1,520 CE |  |
 | 186 | 1000 | 1,000 CE | 1,026 | amazonia-and-caribbean | Tupinambá | Civilization | brazil-coast | until 1,600 CE |  |
 | 187 | 1009 | 1,009 CE | 1,017 | southeast-asia | Dai Viet | Civilization | vietnam | until 1,802 CE |  |
@@ -327,11 +332,13 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 193 | 1100 | 1,100 CE | 926 | frangistan | Italian city-states | Civilization | italy | until 1,797 CE |  |
 | 194 | 1139 | 1,139 CE | 887 | frangistan | Portugal | Civilization | portugal | until 1,850 CE |  |
 | 195 | 1180 | 1,180 CE | 846 | west-africa | Benin kingdom | Civilization | benin | until 1,897 CE |  |
+| 196 | 1200 | 1,200 CE | 826 | mesoamerica | Highland Maya | Civilization | maya-highlands | until 1,550 CE | present by this date |
 | 196 | 1200 | 1,200 CE | 826 | oceania | Ancient Hawaii | Civilization | hawaii | until 1,795 CE |  |
 | 197 | 1206 | 1,206 CE | 820 | india | Delhi sultanate | Civilization | india | until 1,526 CE |  |
 | 197 | 1206 | 1,206 CE | 820 | steppes | Mongols | Civilization | steppes | until 1,368 CE | large region |
 | 198 | 1235 | 1,235 CE | 791 | sahel | Mali empire | Civilization | western-sahel | until 1,468 CE |  |
 | 199 | 1250 | 1,250 CE | 776 | egypt | Mamluks | Civilization | egypt | until 1,517 CE |  |
+| 199 | 1250 | 1,250 CE | 776 | amazonia-and-caribbean | Upper Xingu villages | Civilization | upper-xingu | until 1,650 CE |  |
 | 200 | 1270 | 1,270 CE | 756 | east-africa | Ethiopian empire | Civilization | ethiopian-highlands | until 1,950 CE |  |
 | 201 | 1271 | 1,271 CE | 755 | china | Yuan | Civilization | china | until 1,368 CE | large region |
 | 202 | 1280 | 1,280 CE | 746 | oceania | Māori | Civilization | new-zealand | until 1,840 CE |  |
@@ -339,11 +346,12 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 204 | 1291 | 1,291 CE | 735 | levant | Mamluks | Civilization | levant | until 1,516 CE |  |
 | 205 | 1293 | 1,293 CE | 733 | southeast-asia | Majapahit | Civilization | java | until 1,527 CE |  |
 | 206 | 1299 | 1,299 CE | 727 | anatolia | Ottomans | Civilization | anatolia | until 1,922 CE |  |
-| 207 | 1300 | 1,300 CE | 726 | north-america | Pueblo peoples | Civilization | southwest-us | until 1,785 CE |  |
+| 207 | 1300 | 1,300 CE | 726 | north-america | Pueblo peoples | Civilization | colorado-plateau | until 1,785 CE |  |
 | 207 | 1300 | 1,300 CE | 726 | east-africa | Buganda | Civilization | buganda | until 1,950 CE |  |
 | 208 | 1325 | 1,325 CE | 701 | mesoamerica | Aztecs | Civilization | central-mexico | until 1,521 CE |  |
 | 209 | 1336 | 1,336 CE | 690 | india | Vijayanagara | Civilization | south-india | until 1,646 CE |  |
 | 209 | 1336 | 1,336 CE | 690 | japan-and-korea | Muromachi | Civilization | japan-and-korea | until 1,573 CE |  |
+| 278 | 1350 | 1,350 CE | 676 | mesoamerica | Purépecha kingdom | Civilization | lake-patzcuaro | until 1,530 CE |  |
 | 210 | 1351 | 1,351 CE | 675 | southeast-asia | Ayutthaya | Civilization | thailand | until 1,767 CE |  |
 | 211 | 1353 | 1,353 CE | 673 | southeast-asia | Lan Xang | Civilization | laos | until 1,707 CE |  |
 | 212 | 1368 | 1,368 CE | 658 | china | Ming | Civilization | china | until 1,644 CE | large region |
@@ -351,9 +359,11 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 213 | 1380 | 1,380 CE | 646 | sahel | Bornu | Civilization | bornu | until 1,893 CE |  |
 | 214 | 1390 | 1,390 CE | 636 | southern-africa | Kingdom of Kongo | Civilization | kongo | until 1,914 CE |  |
 | 215 | 1392 | 1,392 CE | 634 | japan-and-korea | Joseon | Civilization | korea | until 1,897 CE |  |
+| 282 | 1400 | 1,400 CE | 626 | amazonia-and-caribbean | Kalinago | Civilization | lesser-antilles | until 1,625 CE | present by this date |
 | 216 | 1430 | 1,430 CE | 596 | southern-africa | Mutapa | Civilization | mutapa | until 1,760 CE |  |
-| 165 | 1438 | 1,438 CE | 588 | andes | Inca | Civilization | andes | until 1,533 CE |  |
+| 165 | 1438 | 1,438 CE | 588 | andes | Inca | Civilization | tawantinsuyu | until 1,533 CE |  |
 | 217 | 1450 | 1,450 CE | 576 | north-america | Haudenosaunee | Civilization | iroquoia | until 1,790 CE |  |
+| 283 | 1450 | 1,450 CE | 576 | north-america | Wendat | Civilization | huronia | until 1,650 CE | present by this date |
 | 218 | 1453 | 1,453 CE | 573 | frangistan | Ottomans | Civilization | balkans | until 1,830 CE |  |
 | 219 | 1464 | 1,464 CE | 562 | sahel | Songhai empire | Civilization | sahel | until 1,591 CE | large region |
 | 220 | 1465 | 1,465 CE | 561 | steppes | Kazakh khanate | Civilization | kazakhstan | until 1,847 CE |  |
@@ -361,6 +371,15 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 222 | 1472 | 1,472 CE | 554 | maghreb | Wattasids | Civilization | morocco | until 1,554 CE |  |
 | 223 | 1479 | 1,479 CE | 547 | frangistan | Spain | Civilization | spain | until 1,850 CE |  |
 | 224 | 1493 | 1,493 CE | 533 | amazonia-and-caribbean | Spanish Hispaniola | Civilization | hispaniola | until 1,697 CE |  |
+| 287 | 1500 | 1,500 CE | 526 | north-america | Anishinaabe | Civilization | lake-superior | until 1,800 CE | present by this date |
+| 289 | 1500 | 1,500 CE | 526 | north-america | Calusa | Civilization | caloosahatchee | until 1,763 CE | present by this date |
+| 284 | 1500 | 1,500 CE | 526 | north-america | Chumash | Civilization | santa-barbara-channel | until 1,782 CE | present by this date |
+| 225 | 1500 | 1,500 CE | 526 | north-america | Coast Salish | Civilization | salish-sea | until 1,850 CE | present by this date |
+| 293 | 1500 | 1,500 CE | 526 | north-america | Massachusett | Civilization | massachusetts-bay | until 1,630 CE | present by this date |
+| 292 | 1500 | 1,500 CE | 526 | north-america | Timbisha Shoshone | Civilization | death-valley | until 1,849 CE | present by this date |
+| 288 | 1500 | 1,500 CE | 526 | north-america | Timucua | Civilization | north-florida | until 1,565 CE | present by this date |
+| 285 | 1500 | 1,500 CE | 526 | north-america | Virginia Algonquians | Civilization | chesapeake-tidewater | until 1,607 CE | present by this date |
+| 286 | 1500 | 1,500 CE | 526 | north-america | Wampanoag | Civilization | wampanoag-country | until 1,620 CE | present by this date |
 | 225 | 1500 | 1,500 CE | 526 | central-asia | Khanate of Bukhara | Civilization | central-asia | until 1,920 CE | large region |
 | 226 | 1501 | 1,501 CE | 525 | persia | Safavids | Civilization | persia | until 1,736 CE |  |
 | 227 | 1504 | 1,504 CE | 522 | nilo-saharan | Funj sultanate | Civilization | nilo-saharan | until 1,821 CE | large region |
@@ -372,6 +391,8 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 232 | 1516 | 1,516 CE | 510 | levant | Ottomans | Civilization | levant | until 1,918 CE |  |
 | 232 | 1516 | 1,516 CE | 510 | maghreb | Ottomans | Civilization | maghreb | until 1,830 CE |  |
 | 233 | 1517 | 1,517 CE | 509 | egypt | Ottomans | Civilization | egypt | until 1,805 CE |  |
+| 291 | 1520 | 1,520 CE | 506 | amazonia-and-caribbean | Aónikenk | Civilization | southern-patagonia | until 1,879 CE | present by this date |
+| 280 | 1521 | 1,521 CE | 505 | mesoamerica | Nahua towns | Civilization | nahua-towns | until 1,550 CE | present by this date |
 | 234 | 1521 | 1,521 CE | 505 | mesoamerica | New Spain | Civilization | mesoamerica | until 1,821 CE |  |
 | 235 | 1523 | 1,523 CE | 503 | frangistan | Kingdom of Sweden | Civilization | sweden | until 1,850 CE |  |
 | 236 | 1524 | 1,524 CE | 502 | frangistan | Denmark–Norway | Civilization | denmark-norway | until 1,814 CE |  |

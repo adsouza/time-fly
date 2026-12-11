@@ -61,14 +61,10 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   the roofs it had before 1858), about a fifth are brick
   under a tiled gable, a few limewashed brick, and about one in eight is under corrugated iron;
   from 1960 most are pucca. A town's courtyard houses are limewashed or mud.
-- **Contact dates** (`contact::native_family`, data `data/culture/contact.json`): a colonial row
-  (timber and thatch, Mediterranean stone) from 1500 CE does not apply everywhere at once. The
-  table cuts the Americas and Australia into 47 areas, each with the year Europeans settled it
-  (New Amsterdam 1624, Iroquoia 1790, the Plains 1870, Cusco 1533, the Petén 1697, Australia
-  1788). Before that year a site in the area builds its people's own family (`eastern-woodlands`
-  bark longhouses and wigwams, `plains` earth lodges and tipis, the Andean and Maya adobe and
-  stone, camps), and its style rule is the area's or its culture's, not the colonial one. Rows
-  that are not colonial are left alone.
+- **Local traditions and contact dates.** The areas in `data/culture/contact.json` give the
+  first and last years for local house types and layouts. The eastern woodlands and Plains
+  use their regional kits from 1000 CE. The 1526 stop distinguishes Spanish foundations from
+  nearby Nahua and Maya towns. Smaller areas take precedence within a broader region.
 - **One family per combination.** A band of five centuries in a region the size of a continent
   hides variety, and the notes say where. The known compromises: South Asia's wet south and
   east built in timber and thatch, not the Indus family's mud brick; the Amazon's forest villages
@@ -253,8 +249,8 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Arctic | 1500 CE–present | Northern and Arctic forms | family | Inuit sod houses, snow houses and tents; small modern settlements. |
 | Amazonia and the Caribbean | before farming | Pre-farming camps | family | Foragers of the forest and the coasts (Pedra Pintada). |
 | Amazonia and the Caribbean | 4000–1000 BCE | Pre-farming camps | family | Shell-mound foragers and early pottery makers (Taperinha); Archaic Caribbean. |
-| Amazonia and the Caribbean | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Rouse 1992) | Saladoid villages of round and oval pole-and-thatch houses round a plaza. |
-| Amazonia and the Caribbean | 500–1500 CE | Sub-Saharan thatch round houses | fallback (Rouse 1992) | Taíno bohíos, Marajoara and the Xingu's ring villages of pole-and-thatch houses. |
+| Amazonia and the Caribbean | 1000 BCE–500 CE | Lowland South American communal houses | family | Forest villages of pole and thatch. The islands use the Caribbean house family. |
+| Amazonia and the Caribbean | 500–1500 CE | Lowland South American communal houses | family | Marajoara and upper Xingu settlements of pole and palm thatch. |
 | Amazonia and the Caribbean | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Portuguese and Spanish colonial towns of whitewashed stone and brick (Salvador, Havana); forest villages of thatch inland. |
 | Aegean | before farming | Pre-farming camps | family | Foragers (Franchthi Cave). |
 | Aegean | early farming | Mediterranean stone | family | Sesklo and Dimini: houses on stone footings (Broodbank 2013). |
@@ -386,8 +382,13 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Sierra Nevada de Santa Marta | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Nahuange villages of round houses on the coast and the lower slopes. |
 | Sierra Nevada de Santa Marta | 500–1500 CE | Chibchan stone, cane and thatch | family | Tairona: round houses on stone-walled terraces joined by stone paths and stairs (Ciudad Perdida, Pueblito; Cooke 2005). |
 | Sierra Nevada de Santa Marta | 1500 CE–present | Chibchan stone, cane and thatch | family | Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1950. |
+| Lesser Antilles | before farming | Pre-farming camps | family | Foragers on the islands. |
+| Lesser Antilles | 4000–1000 BCE | Pre-farming camps | family | Archaic fishing camps. |
+| Lesser Antilles | 1000 BCE–500 CE | Caribbean palm and thatch houses | family | Saladoid horticultural villages. |
+| Lesser Antilles | 500–1500 CE | Caribbean palm and thatch houses | family | Island villages of palm and thatch. |
+| Lesser Antilles | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Colonial towns after settlement; Kalinago villages retain palm and thatch until local contact. |
 
-277 combinations: 202 with their own family, 75 with a fallback, 0 gaps.
+282 combinations: 208 with their own family, 74 with a fallback, 0 gaps.
 
 ### References
 

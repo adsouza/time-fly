@@ -156,7 +156,7 @@ Year,Nilo-Saharan,West Africa,Southern Africa,Egypt,Levant,Maghreb,Sahel,India,C
 793,,,,,,,,,,,,,,,,Vikings,,,,,,,,,,
 799,,Kanem empire,,,,,,,,,,,,,,,,,,,,,,,,
 750,,,,,,,Ghana empire,,,,,,,,Sicán,,,,,,,,,,,
-800,,,,,,,,,,,,,,,,Carolingians,,Borobudur,,,,,Swahili towns,,,
+800,,,,,,,,,,,,,,,Muisca,Carolingians,,Borobudur,,,,,Swahili towns,,,
 802,,,,,,,,,,,,,,,,,,Khmer Empire,,,,,,,,
 850,,,,,,,,,,,,,,,Manteños Guancavilcas,,,,,,,,,,,
 900,,Igbo-Ukwu bronzes,Schroda,,,,,,,,,,Mississippian,collapse,Chimú,,,,,,,,,,,Tairona
@@ -193,10 +193,10 @@ Year,Nilo-Saharan,West Africa,Southern Africa,Egypt,Levant,Maghreb,Sahel,India,C
 1100,,,,,,,,,,,,,,,Mapuche,Italian city-states,,,,,,,,,,
 1139,,,,,,,,,,,,,,,,Portugal,,,,,,,,,,
 1180,,Benin kingdom,,,,,,,,,,,,,,,,,,,,,,,,
-1200,,,,,,,,,,,,,,,,,,,,,Ancient Hawaii,,,,,
+1200,,,,,,,,,,,,,,Highland Maya,,,,,,,Ancient Hawaii,,,,,
 1206,,,,,,,,Delhi sultanate,,,,,,,,,Mongols,,,,,,,,,
 1235,,,,,,,Mali empire,,,,,,,,,,,,,,,,,,,
-1250,,,,Mamluks,,,,,,,,,,,,,,,,,,,,,,
+1250,,,,Mamluks,,,,,,,,,,,,,,,,,,,,,,Upper Xingu villages
 1270,,,,,,,,,,,,,,,,,,,,,,,Ethiopian empire,,,
 1271,,,,,,,,,Yuan,,,,,,,,,,,,,,,,,
 1280,,,,,,,,,,,,,,,,,,,,,Māori,,,,,
@@ -222,7 +222,7 @@ Year,Nilo-Saharan,West Africa,Southern Africa,Egypt,Levant,Maghreb,Sahel,India,C
 1472,,,,,,Wattasids,,,,,,,,,,,,,,,,,,,,
 1479,,,,,,,,,,,,,,,,Spain,,,,,,,,,,
 1493,,,,,,,,,,,,,,,,,,,,,,,,,,Spanish Hispaniola
-1500,,,,,,,,,,,,,,,,,,,,,,,,Khanate of Bukhara,,
+1500,,,,,,,,,,,,,Coast Salish,,,,,,,,,,,Khanate of Bukhara,,
 1501,,,,,,,,,,,,Safavids,,,,,,,,,,,,,,
 1504,Funj sultanate,,,,,,,,,,,,,,,,,,,,,,,,,
 1508,,,,,,,,,,Safavids,,,,,,,,,,,,,,,,Spanish Puerto Rico
@@ -275,3 +275,19 @@ Year,Nilo-Saharan,West Africa,Southern Africa,Egypt,Levant,Maghreb,Sahel,India,C
 1922,,,,Kingdom of Egypt,,,,,,,,,,,,,Soviet Union,,,,,,,,,
 1923,,,,,,,,,,,Republic of Turkey,,,,,,,,,,,,,,,
 1925,,,,,,,,,,,,Pahlavi Iran,,,,,,,,,,,,,,
+1350,,,,,,,,,,,,,,Purépecha kingdom,,,,,,,,,,,,
+900,,,,,,,,,,,,,Caddo,Mixtec lordships,,,,,,,,,,,,
+1521,,,,,,,,,,,,,,Nahua towns,,,,,,,,,,,,
+900,,,,,,,,,,,,,,Totonacs,,,,,,,,,,,,
+1400,,,,,,,,,,,,,,,,,,,,,,,,,,Kalinago
+1450,,,,,,,,,,,,,Wendat,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Chumash,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Virginia Algonquians,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Wampanoag,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Anishinaabe,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Timucua,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Calusa,,,,,,,,,,,,,
+1000,,,,,,,,,,,,,,,,,,,,,,,,,,Guaraní
+1520,,,,,,,,,,,,,,,,,,,,,,,,,,Aónikenk
+1500,,,,,,,,,,,,,Timbisha Shoshone,,,,,,,,,,,,,
+1500,,,,,,,,,,,,,Massachusett,,,,,,,,,,,,,

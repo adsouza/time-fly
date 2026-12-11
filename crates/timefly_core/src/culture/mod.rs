@@ -109,6 +109,9 @@ pub fn caption_text(chron: &Chronology, regions: &Regions, entry: &Entry) -> Str
     let place = place_name(regions, entry);
     let date = format_entry_date(entry);
     match entry.kind {
+        EntryKind::Civilization if entry.attested_by => {
+            format!("{} · {place} · present by {date}", entry.display_name())
+        }
         EntryKind::Civilization => format!("{} · {place} · began {date}", entry.display_name()),
         EntryKind::Phase => format!("{}, new phase · {place} · {date}", entry.display_name()),
         EntryKind::End => {

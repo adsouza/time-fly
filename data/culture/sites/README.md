@@ -52,7 +52,7 @@ coordinates and infobox, or its text where the infobox has no area or dates).
 ## `americas.json`: Cahokia, the Lenape and Haudenosaunee villages, Cusco
 
 Written by hand in the compiled form (the bake's `start-end` phases are years BCE and can't
-spell CE dates, which the JSON writes as negative years BCE: `-1049` is 1050 CE). Cahokia's
+spell CE dates, which the JSON writes as negative years BCE: `-1049` is 1050 CE). Cahokia is represented from 1000 CE, before the rapid expansion around 1050 ([Illinois State Archaeological Survey](https://www.isas.illinois.edu/cms/One.aspx?pageId=260711)). Its footprint represents the
 central precinct round its Grand Plaza (the town's houses spread far wider at its height,
 1050–1200 CE; left by about 1350), and the Lenape (Munsee) villages and landings of Manhattan and
 western Long Island the Dutch records and the place-name studies name, from about 1300 CE (the

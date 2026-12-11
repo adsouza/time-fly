@@ -182,6 +182,14 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
         "Eastern Woodlands bark longhouses and wigwams",
     ),
     ("plains", "Plains earth lodges and tipis"),
+    ("northwest-plank", "Northwest Coast cedar plank houses"),
+    ("pueblo", "Pueblo masonry room blocks"),
+    ("tropical-lowlands", "Caribbean palm and thatch houses"),
+    (
+        "lowland-longhouse",
+        "Lowland South American communal houses",
+    ),
+    ("mapuche-ruka", "Mapuche ruka"),
     ("south-asian-brick", "South Asian brick, tile and iron"),
     (
         "south-asian-brick-wet",
@@ -249,6 +257,7 @@ pub fn region_samples(regions: &Regions, region: RegionId) -> RegionSamples {
             w = w.min(lon);
             e = e.max(lon);
         }
+        let before = out.interior.len();
         let mut lat = (s / step).floor() * step + step / 2.0;
         while lat < n {
             let mut lon = (w / step).floor() * step + step / 2.0;
@@ -259,6 +268,12 @@ pub fn region_samples(regions: &Regions, region: RegionId) -> RegionSamples {
                 lon += step;
             }
             lat += step;
+        }
+        if out.interior.len() == before {
+            let (lat, lon) = ((s + n) / 2.0, (w + e) / 2.0);
+            if poly.contains(latlon_to_geo(lat, lon)) {
+                out.interior.push((lat, lon));
+            }
         }
     }
     out
@@ -400,6 +415,9 @@ fn row_family(geo: GeoDir, age: YearsBp) -> &'static str {
     let profiles = shipped_profiles();
     let (_, mut holding) = style_regions(regions, cell);
     holding.sort_by(|&a, &b| regions.area_km2(a).total_cmp(&regions.area_km2(b)));
+    let island = holding
+        .iter()
+        .any(|&r| regions.get(r).id == "greater-antilles");
     let family = holding
         .into_iter()
         .find_map(|r| {
@@ -407,6 +425,11 @@ fn row_family(geo: GeoDir, age: YearsBp) -> &'static str {
             coverage(&regions.get(r).id, band).and_then(|row| row.cover.family())
         })
         .unwrap_or("camps");
+    let family = if island && family == "lowland-longhouse" {
+        "tropical-lowlands"
+    } else {
+        family
+    };
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {
@@ -451,6 +474,7 @@ const COOKE: &str = "Cooke, R. (2005). Prehistory of Native Americans on the Cen
 
 /// The works the rows' notes cite by author and year.
 pub const NOTE_REFERENCES: &[&str] = &[
+    ROUSE,
     "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson.",
     "Anthony, D. W. (2007). The Horse, the Wheel, and Language. Princeton University Press.",
     "Bickle, P. & Whittle, A. (eds.) (2013). The First Farmers of Central Europe. Oxbow Books.",
@@ -1421,19 +1445,17 @@ pub const COVERAGE: &[CoverageRow] = &[
         "camps",
         "Shell-mound foragers and early pottery makers (Taperinha); Archaic Caribbean."
     ),
-    fallback!(
+    fam!(
         "amazonia-and-caribbean",
         Bce1000,
-        "african-round-house",
-        ROUSE,
-        "Saladoid villages of round and oval pole-and-thatch houses round a plaza."
+        "lowland-longhouse",
+        "Forest villages of pole and thatch. The islands use the Caribbean house family."
     ),
-    fallback!(
+    fam!(
         "amazonia-and-caribbean",
         Ce500,
-        "african-round-house",
-        ROUSE,
-        "Taíno bohíos, Marajoara and the Xingu's ring villages of pole-and-thatch houses."
+        "lowland-longhouse",
+        "Marajoara and upper Xingu settlements of pole and palm thatch."
     ),
     fallback!(
         "amazonia-and-caribbean",
@@ -1441,6 +1463,38 @@ pub const COVERAGE: &[CoverageRow] = &[
         "mediterranean-stone",
         OLIVER,
         "Portuguese and Spanish colonial towns of whitewashed stone and brick (Salvador, Havana); forest villages of thatch inland."
+    ),
+    // Island settlements outside the simplified mainland and Greater Antillean outlines.
+    fam!(
+        "lesser-antilles",
+        BeforeFarming,
+        "camps",
+        "Foragers on the islands."
+    ),
+    fam!(
+        "lesser-antilles",
+        Bce4000,
+        "camps",
+        "Archaic fishing camps."
+    ),
+    fam!(
+        "lesser-antilles",
+        Bce1000,
+        "tropical-lowlands",
+        "Saladoid horticultural villages."
+    ),
+    fam!(
+        "lesser-antilles",
+        Ce500,
+        "tropical-lowlands",
+        "Island villages of palm and thatch."
+    ),
+    fallback!(
+        "lesser-antilles",
+        Ce1500,
+        "mediterranean-stone",
+        OLIVER,
+        "Colonial towns after settlement; Kalinago villages retain palm and thatch until local contact."
     ),
     // The Aegean.
     fam!(

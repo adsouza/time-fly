@@ -252,11 +252,50 @@ def merge(tables: list[list[dict]]) -> list[dict]:
     return merged
 
 
+def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
+    """Split a named city into its documented locations and limit its population series."""
+    by_city = {(h["city"], h["country"]): h for h in histories}
+    if len(by_city) != len(histories):
+        raise CitiesError("duplicate city history")
+    result = []
+    for city in cities:
+        history = by_city.pop((city["name"], city["country"]), None)
+        if history is None:
+            result.append(city)
+            continue
+        remaining = dict(city["pop"])
+        for year in history.get("drop_years", []):
+            if remaining.pop(year, None) is None:
+                raise CitiesError(f"{city['name']}: no observation in {year}")
+        previous_end = -float("inf")
+        for phase in history["phases"]:
+            start, end = phase["years"]
+            lower = -float("inf") if start is None else start
+            upper = float("inf") if end is None else end
+            if lower < previous_end or lower >= upper:
+                raise CitiesError(f"{city['name']}: overlapping or inverted phase {phase['years']}")
+            previous_end = upper
+            pop = [[y, p] for y, p in remaining.items()
+                   if (start is None or y >= start) and (end is None or y < end)]
+            if not pop:
+                raise CitiesError(f"{city['name']}: empty phase {phase['years']}")
+            for year, _ in pop:
+                del remaining[year]
+            site = {**city, **phase, "pop": pop}
+            result.append(site)
+        if remaining:
+            raise CitiesError(f"{city['name']}: unassigned observations {list(remaining)}")
+    if by_city:
+        raise CitiesError(f"unmatched city histories: {list(by_city)}")
+    return sorted(result, key=lambda c: (c["name"], c["lat"], c["lon"]))
+
+
 @traced
 def cities_json(cities: list[dict]) -> str:
     """The committed file's text: one city per line, stable key order, UTF-8."""
     keys = ("name", "other", "country", "lat", "lon", "certainty", "pop", "source")
-    lines = [json.dumps({k: c[k] for k in keys}, ensure_ascii=False) for c in cities]
+    lines = [json.dumps({k: c[k] for k in (*keys, "years") if k in c}, ensure_ascii=False)
+             for c in cities]
     body = ",\n  ".join(lines)
     return f'{{"version": {CITIES_VERSION}, "cities": [\n  {body}\n]}}\n'
 
@@ -272,6 +311,9 @@ def bake_cities(raw: Path, out: Path, points: Path | None = None) -> list[dict]:
     if points.exists():
         move_points(tables, read_points(points.read_text(encoding="utf-8")))
     cities = merge(tables)
+    histories = points.with_name("histories.json")
+    if histories.exists():
+        cities = apply_histories(cities, json.loads(histories.read_text("utf-8"))["histories"])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(cities_json(cities), encoding="utf-8")
     _log.info("cities: %d cities from %s to %s", len(cities), raw, out)

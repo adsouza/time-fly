@@ -550,6 +550,111 @@
       "look": "A varnished clinker hull with a gaff mainsail and a small jib in cream cotton.",
       "calls": ["era: dinghy racing spread through harbour clubs from the 1890s (a call); wooden and plywood dinghies until glass-fibre ones (1965)", "size: a 14-foot racing dinghy with its centreboard down; colours and speed are calls"],
       "citations": ["Boating NZ, P Class centenary celebrations (the Tauranga P class, a 1920s design that spread round New Zealand's harbours). https://www.boatingnz.co.nz/2024/03/p-class-centenary-celebrations"]
+    },
+    {
+      "id": "cedar-canoe",
+      "name": "Northwest Coast cedar canoe",
+      "era": [
+        "1000 CE",
+        "1850 CE"
+      ],
+      "hull": {
+        "length_m": 12,
+        "beam_m": 1.55,
+        "draft_m": 0.35
+      },
+      "speed_mps": 1.5,
+      "look": "A hollowed cedar hull, broad amidships with a high cutwater prow.",
+      "calls": [
+        "Representative hull dimensions and travel speed are estimates. The era bounds the depicted traffic."
+      ],
+      "citations": [
+        "Stewart, H. (1984). Cedar: Tree of Life to the Northwest Coast Indians. Douglas & McIntyre. Canadian Museum of History, Haida dugout VII-B-1128."
+      ]
+    },
+    {
+      "id": "taino-canoe",
+      "name": "Taíno sea canoe",
+      "era": [
+        "1000 CE",
+        "1520 CE"
+      ],
+      "hull": {
+        "length_m": 10,
+        "beam_m": 1.35,
+        "draft_m": 0.28
+      },
+      "speed_mps": 1.5,
+      "look": "A long single-log hull with low sides and raised ends.",
+      "calls": [
+        "Representative hull dimensions and travel speed are estimates. The era bounds the depicted traffic."
+      ],
+      "citations": [
+        "Rouse, I. (1992). The Tainos. Yale University Press."
+      ]
+    },
+    {
+      "id": "umiak",
+      "name": "Inuit umiak",
+      "era": [
+        "1000 CE",
+        "1900 CE"
+      ],
+      "hull": {
+        "length_m": 8.5,
+        "beam_m": 1.7,
+        "draft_m": 0.35
+      },
+      "speed_mps": 1.5,
+      "look": "An open skin-covered frame, broad in the middle for carrying people and supplies.",
+      "calls": [
+        "Representative hull dimensions and travel speed are estimates. The era bounds the depicted traffic."
+      ],
+      "citations": [
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. Smithsonian Bulletin 230."
+      ]
+    },
+    {
+      "id": "kayak",
+      "name": "Inuit kayak",
+      "era": [
+        "1000 CE",
+        "1900 CE"
+      ],
+      "hull": {
+        "length_m": 5.2,
+        "beam_m": 0.57,
+        "draft_m": 0.15
+      },
+      "speed_mps": 1.5,
+      "look": "A narrow, covered skin hull with low, pointed ends.",
+      "calls": [
+        "Representative hull dimensions and travel speed are estimates. The era bounds the depicted traffic."
+      ],
+      "citations": [
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. Smithsonian Bulletin 230."
+      ]
+    },
+    {
+      "id": "balsa-raft",
+      "name": "Manteño sailing raft",
+      "era": [
+        "850 CE",
+        "1532 CE"
+      ],
+      "hull": {
+        "length_m": 12,
+        "beam_m": 4,
+        "draft_m": 0.4
+      },
+      "speed_mps": 1.5,
+      "look": "A broad platform of lashed balsa logs carrying a square sail.",
+      "calls": [
+        "Representative hull dimensions and travel speed are estimates. The era bounds the depicted traffic."
+      ],
+      "citations": [
+        "Lunniss, R. The Origins of Manteño Sailing Craft and Trade on the Coast of Ecuador. See also https://orias.berkeley.edu/node/267"
+      ]
     }
   ],
   "vessels": [
@@ -5019,6 +5124,198 @@
       "calls": ["era: yachts on the Gulf from Auckland's first anniversary regatta (1840)"],
       "traffic_per_100km": 12.5,
       "citations": ["Auckland Anniversary Regatta (first sailed in 1840). https://en.wikipedia.org/wiki/Auckland_Anniversary_Regatta"]
+    },
+    {
+      "id": "haida-cedar-canoe",
+      "type": "cedar-canoe",
+      "culture": "Haida",
+      "water": {
+        "kind": "coast",
+        "name": "Eastern Haida Gwaii",
+        "points": [
+          [
+            53.32,
+            -131.72
+          ],
+          [
+            53.55,
+            -131.77
+          ],
+          [
+            53.72,
+            -131.79
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "1000 CE",
+        "1850 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Stewart, H. (1984). Cedar: Tree of Life to the Northwest Coast Indians. Douglas & McIntyre. Canadian Museum of History, Haida dugout VII-B-1128."
+      ]
+    },
+    {
+      "id": "salish-cedar-canoe",
+      "type": "cedar-canoe",
+      "culture": "Coast Salish",
+      "water": {
+        "kind": "coast",
+        "name": "Strait of Georgia",
+        "points": [
+          [
+            49.19,
+            -123.69
+          ],
+          [
+            49.3,
+            -123.72
+          ],
+          [
+            49.46,
+            -123.88
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "1000 CE",
+        "1850 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Stewart, H. (1984). Cedar: Tree of Life to the Northwest Coast Indians. Douglas & McIntyre. Canadian Museum of History, Haida dugout VII-B-1128."
+      ]
+    },
+    {
+      "id": "taino-sea-canoe",
+      "type": "taino-canoe",
+      "culture": "Taíno",
+      "water": {
+        "kind": "coast",
+        "name": "Mona Passage",
+        "points": [
+          [
+            18.3,
+            -67.35
+          ],
+          [
+            18.24,
+            -67.69
+          ],
+          [
+            18.18,
+            -67.89
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "1000 CE",
+        "1520 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Rouse, I. (1992). The Tainos. Yale University Press."
+      ]
+    },
+    {
+      "id": "thule-umiak",
+      "type": "umiak",
+      "culture": "Inuit",
+      "water": {
+        "kind": "coast",
+        "name": "Northern Baffin Bay",
+        "points": [
+          [
+            76.14,
+            -68.6
+          ],
+          [
+            76.28,
+            -69.5
+          ],
+          [
+            76.4,
+            -70.35
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "1250 CE",
+        "1900 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. Smithsonian Bulletin 230."
+      ]
+    },
+    {
+      "id": "thule-kayak",
+      "type": "kayak",
+      "culture": "Inuit",
+      "water": {
+        "kind": "coast",
+        "name": "Western Greenland",
+        "points": [
+          [
+            68.85,
+            -52.75
+          ],
+          [
+            68.97,
+            -52.46
+          ],
+          [
+            69.1,
+            -52.25
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "1250 CE",
+        "1900 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. Smithsonian Bulletin 230."
+      ]
+    },
+    {
+      "id": "salango-raft",
+      "type": "balsa-raft",
+      "culture": "Manteños Guancavilcas",
+      "water": {
+        "kind": "coast",
+        "name": "Coast of Manabí",
+        "points": [
+          [
+            -1.61,
+            -80.92
+          ],
+          [
+            -1.45,
+            -80.92
+          ],
+          [
+            -1.28,
+            -80.97
+          ]
+        ],
+        "note": "Representative passage offshore."
+      },
+      "era": [
+        "850 CE",
+        "1532 CE"
+      ],
+      "traffic_per_100km": 1.5,
+      "citations": [
+        "Lunniss, R. The Origins of Manteño Sailing Craft and Trade on the Coast of Ecuador. See also https://orias.berkeley.edu/node/267"
+      ]
     }
   ]
 }

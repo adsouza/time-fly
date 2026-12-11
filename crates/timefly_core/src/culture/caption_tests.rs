@@ -116,7 +116,10 @@ fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
     match fly.step(0.1) {
         CaptionChange::Show(c) => {
             assert_eq!(c.entry().expect("an entry"), mantenos);
-            assert_eq!(c.text, "Manteños Guancavilcas · Andes · began 850 CE");
+            assert_eq!(
+                c.text,
+                "Manteños Guancavilcas · Ecuadorian Coast · began 850 CE"
+            );
         }
         other => panic!("{other:?}"),
     }
@@ -400,7 +403,7 @@ fn one_caption_at_a_time_by_priority() {
     // Sumer, Caral and Yamnaya share 3300 BCE: only the polygon holding the point shows.
     for (place, want) in [
         (URUK, "mesopotamia-sumer-bce3300"),
-        (LIMA, "andes-caral-bce3300"),
+        ((-10.89, -77.52), "andes-caral-bce3300"),
     ] {
         let mut fly = Fly::new(place, bce(3310.0), false);
         fly.step(0.1);

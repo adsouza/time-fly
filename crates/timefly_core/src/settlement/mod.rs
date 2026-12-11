@@ -335,8 +335,10 @@ const FARMING_WORDS: [&str; 8] = [
 /// Whether a chronology entry starts farming where it captions.
 fn starts_farming(kind: EntryKind, name: &str) -> bool {
     let name = name.to_lowercase();
-    kind == EntryKind::Technology
-        && (name.contains("farming") || FARMING_WORDS.iter().any(|w| name == *w))
+    // The Saladoid chronology row marks the spread of horticultural settlements.
+    (kind == EntryKind::Civilization && name == "saladoid")
+        || kind == EntryKind::Technology
+            && (name.contains("farming") || FARMING_WORDS.iter().any(|w| name == *w))
 }
 
 /// The age of the oldest farming entry captioned over a region containing `geo`, if any (D7's

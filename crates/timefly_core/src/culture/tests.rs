@@ -32,7 +32,7 @@ fn cultures(lat: f64, lon: f64, age: YearsBp) -> Vec<String> {
         .collect()
 }
 
-const LIMA: (f64, f64) = (-12.05, -77.04);
+const MANTA: (f64, f64) = (-0.95, -80.72);
 const MOHENJO_DARO: (f64, f64) = (27.33, 68.14);
 const LUXOR: (f64, f64) = (25.70, 32.65);
 const JERUSALEM: (f64, f64) = (31.78, 35.22);
@@ -54,15 +54,22 @@ const TIKAL: (f64, f64) = (17.22, -89.62);
 #[test]
 fn the_andes_at_849_850_851_ce() {
     let ages = [ce(849.0), ce(850.0), ce(851.0)];
-    let want = ["Sicán", "Manteños Guancavilcas", "Manteños Guancavilcas"];
-    let up: Vec<_> = ages.iter().map(|&a| cultures(LIMA.0, LIMA.1, a)).collect();
+    let want = [
+        None,
+        Some("Manteños Guancavilcas"),
+        Some("Manteños Guancavilcas"),
+    ];
+    let up: Vec<_> = ages
+        .iter()
+        .map(|&a| cultures(MANTA.0, MANTA.1, a))
+        .collect();
     let down: Vec<_> = ages
         .iter()
         .rev()
-        .map(|&a| cultures(LIMA.0, LIMA.1, a))
+        .map(|&a| cultures(MANTA.0, MANTA.1, a))
         .collect();
     for (i, w) in want.iter().enumerate() {
-        assert_eq!(up[i], vec![w.to_string()], "at {:?}", ages[i]);
+        assert_eq!(up[i].first().map(String::as_str), *w, "at {:?}", ages[i]);
         assert_eq!(
             down[ages.len() - 1 - i],
             up[i],
@@ -75,7 +82,7 @@ fn the_andes_at_849_850_851_ce() {
 #[test]
 fn an_end_closes_the_most_recent_span() {
     let caral = entry("andes-caral-bce3300");
-    let at = |age| culture_at(chron(), regions(), latlon_to_geo(LIMA.0, LIMA.1), age);
+    let at = |age| culture_at(chron(), regions(), latlon_to_geo(-10.89, -77.52), age);
     assert_eq!(at(bce(1801.0))[0].civilization, caral);
     let after = at(bce(1799.0));
     assert!(after.iter().all(|a| a.civilization != caral), "{after:?}");
@@ -346,7 +353,10 @@ fn caption_wording_per_kind() {
             "mesopotamia-assyrians-bce911",
             "Assyrians, new phase · Mesopotamia · 911 BCE",
         ),
-        ("andes-collapse-bce1800", "End of Caral · Andes · 1800 BCE"),
+        (
+            "andes-collapse-bce1800",
+            "End of Caral · Norte Chico · 1800 BCE",
+        ),
         ("egypt-persians-bce525", "Persians arrive · Egypt · 525 BCE"),
         (
             "egypt-unification-bce3100",
@@ -395,12 +405,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 413);
+    assert_eq!(c.entries().len(), 434);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 109);
+    assert_eq!(r.all().len(), 149);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -734,5 +744,127 @@ fn a_caption_never_names_its_culture_twice() {
         let mut parts = text.split(" · ");
         let (subject, place) = (parts.next().unwrap(), parts.next().unwrap_or(""));
         assert!(!same_name(subject, place), "{text}");
+    }
+}
+
+#[test]
+fn american_heartlands_at_the_flight_stops() {
+    use crate::settlement::{Style, Tier, coverage::family_at, styles::style_at};
+    for (lat, lon, year, name, style, family) in [
+        (
+            36.06,
+            -107.96,
+            1026,
+            "Ancestral Puebloans",
+            Style::Packed,
+            "pueblo",
+        ),
+        (
+            33.43,
+            -111.93,
+            1026,
+            "Hohokam",
+            Style::Plaza,
+            "north-american",
+        ),
+        (
+            17.04,
+            -96.77,
+            520,
+            "Zapotecs",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            14.84,
+            -89.14,
+            520,
+            "Mayans",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            53.25,
+            -132.08,
+            1026,
+            "Haida",
+            Style::Longhouses,
+            "northwest-plank",
+        ),
+        (
+            19.50,
+            -98.89,
+            1526,
+            "Nahua towns",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            19.32,
+            -98.21,
+            1526,
+            "Nahua towns",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            19.063,
+            -98.306,
+            1526,
+            "Nahua towns",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            19.444,
+            -96.405,
+            1526,
+            "Totonacs",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (
+            15.01,
+            -91.17,
+            1526,
+            "Highland Maya",
+            Style::Plaza,
+            "american-adobe-stone",
+        ),
+        (4.60, -74.08, 1526, "Muisca", Style::Ring, "chibchan"),
+        (
+            15.43,
+            -61.32,
+            1526,
+            "Kalinago",
+            Style::Ring,
+            "tropical-lowlands",
+        ),
+        (47.3, -101.4, 1026, "Plains peoples", Style::Ring, "plains"),
+    ] {
+        let geo = latlon_to_geo(lat, lon);
+        let age = YearsBp::of_year(year);
+        assert_eq!(
+            cultures(lat, lon, age).first().map(String::as_str),
+            Some(name),
+            "{lat}, {lon} in {year}"
+        );
+        assert_eq!(style_at(geo, age, Tier::Town), style, "{name}");
+        assert_eq!(family_at(geo, age, Tier::Town, style), family, "{name}");
+    }
+    assert_eq!(
+        style_at(latlon_to_geo(19.433, -99.133), ce(1526.0), Tier::Town),
+        Style::Colonial
+    );
+    assert_eq!(cultures(19.433, -99.133, ce(1526.0))[0], "New Spain");
+    assert_eq!(cultures(36.46, -116.87, ce(1526.0))[0], "Timbisha Shoshone");
+    assert_eq!(cultures(42.35, -71.06, ce(1526.0))[0], "Massachusett");
+    for (lat, lon, year, wrong) in [
+        (21.0, -89.0, 940.0, "Zapotecs"),
+        (64.5, -165.4, 520.0, "Dorset"),
+        (18.5, -69.9, 750.0, "Marajoara"),
+        (-13.52, -71.97, 1026.0, "Chimú"),
+    ] {
+        assert!(!cultures(lat, lon, ce(year)).iter().any(|n| n == wrong));
     }
 }
