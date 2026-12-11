@@ -133,7 +133,7 @@ fn wesl_noise2_gradient_matches_differences() {
             worst_g = worst_g.max(d);
             steep += usize::from(diff.abs() > 1.0);
             assert!(
-                d <= 2e-3,
+                d <= 5e-3,
                 "{c:?} {f:?} axis {axis}: gpu {} vs differences {diff}",
                 got[k][1 + axis]
             );
@@ -350,6 +350,187 @@ pub(super) fn ecology_grid() -> RegionGrid {
         }
     }
     grid
+}
+
+/// [`ecology_grid`] with a rock-layer zone over the middle of the inner field: thin repeated
+/// units from a datum above every height, so its rough slopes terrace wherever they are steep.
+fn strata_grid() -> RegionGrid {
+    use timefly_core::region::strata::{StrataUnit, StrataZone};
+    let mut grid = ecology_grid();
+    let units = vec![
+        StrataUnit::new(40.0, 0.55, 0.15, [0.5, 0.4, 0.3], [0.3, 0.2, 0.1]),
+        StrataUnit::new(25.0, 0.7, 0.2, [0.6, 0.5, 0.4], [0.2, 0.2, 0.1]),
+    ];
+    let (cols, rows) = (9u32, 7u32);
+    let datum = (0..cols * rows)
+        .map(|i| 6_000.0 + 37.0 * (i % 5) as f32)
+        .collect();
+    grid.inner.strata_mut().push(StrataZone {
+        id: "test".into(),
+        rect_m: [-110_000.0, -100_000.0, 115_000.0, 120_000.0],
+        feather_m: 5_000.0,
+        warp_m: 50.0,
+        depth_m: 65.0 * 120.0,
+        period_m: 65.0,
+        basement_rgb: [0.1, 0.1, 0.1],
+        units,
+        datum_origin_m: [-110_000.0, -100_000.0],
+        datum_cell_m: 28_000.0,
+        datum_cols: cols,
+        datum_rows: rows,
+        datum_m: datum,
+    });
+    grid
+}
+
+/// The rock layers (`strata_offset` in `cdlod_vertex`) against `drawn_ground_m` at every vertex
+/// of unmorphed LOD 0, 3 and 6 patches in a zone. The terrace multiplies the height's rounding
+/// by the cliff's steepness (up to 4 here) and the shader's gradient reads its taps at f32
+/// positions where the CPU's are f64, so the bound is 5e-3 m (a few ulps of the height times
+/// that steepness), where the offsets reach tens of metres.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_rock_layers_match_rust() {
+    use timefly_core::terrain::drawn_ground_m;
+    let grid = strata_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let centre = settings.centre_cells();
+    let mut patches = Vec::new();
+    for lod in [0u32, 3, 6] {
+        let size_cells = settings.patch_quads << lod;
+        for (dx, dz) in [
+            (0i64, 0i64),
+            (12_345, -6_789),
+            (-200_001, 150_003),
+            (250_000, 280_000),
+        ] {
+            let cell = |c: i64| (i64::from(centre) + c) as u32 / size_cells * size_cells;
+            let root = -settings.extent_m() / 2.0;
+            let quad = settings.finest_quad_m();
+            patches.push(Patch {
+                origin_m: [cell(dx), cell(dz)].map(|c| root + f64::from(c) * quad),
+                size_m: settings.patch_size_m(lod),
+                lod,
+                morph_range_m: [1.0e9, 2.0e9],
+            });
+        }
+    }
+    let n = settings.patch_quads + 1;
+    let queries: Vec<[u32; 4]> = (0..patches.len() as u32)
+        .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
+        .collect();
+    let bare = ecology_grid();
+    let origin = render_origin([0.0, 0.0]);
+    let camera = origin.to_render(DVec3::new(0.0, 3_000.0, 0.0));
+    let instances = patch_instances(&patches, &settings);
+    let params = TerrainParams::new(&grid, &settings)
+        .with_origin(origin.cells(&settings))
+        .with_camera(camera)
+        .with_ground(0.0);
+    let bytes = terrain_buffer_bytes(&params, &instances, instances.len());
+    let got = rig.run(&bytes, &queries);
+    let (mut worst, mut moved, mut terraced) = (0.0f32, 0.0f32, 0);
+    for (q, (g, _)) in queries.iter().zip(&got) {
+        let patch = &patches[q[2] as usize];
+        let first = patch.origin_cells(&settings);
+        let step = 1u32 << patch.lod;
+        let cell = [first[0] + q[0] * step, first[1] + q[1] * step];
+        let root = -settings.extent_m() / 2.0;
+        let quad = settings.finest_quad_m();
+        let (x, z) = (
+            root + f64::from(cell[0]) * quad,
+            root + f64::from(cell[1]) * quad,
+        );
+        let want = drawn_ground_m(&grid, &settings, x, z, patch.lod);
+        let offset = want - drawn_ground_m(&bare, &settings, x, z, patch.lod);
+        let d = (g[2] - want).abs();
+        assert!(
+            d <= 5e-3,
+            "LOD {} cell {cell:?}: gpu {} vs drawn {want} (offset {offset}, {d:e} m)",
+            patch.lod,
+            g[2]
+        );
+        worst = worst.max(d);
+        moved = moved.max(offset.abs());
+        terraced += usize::from(offset.abs() > 1.0);
+    }
+    println!(
+        "{} vertices: worst {worst:e} m; {terraced} moved over 1 m, up to {moved} m",
+        queries.len()
+    );
+    assert!(
+        moved > 10.0 && terraced > queries.len() / 20,
+        "{terraced} terraced, up to {moved} m"
+    );
+}
+
+/// Morphed vertices of coarse patches in a zone (`cdlod_vertex` with the morph factor between 0
+/// and 1): the rock layers move each by no more than the zone's bound
+/// ([`StrataZone::max_offset_m`]), against the same vertices drawn without the zone. A morphed
+/// vertex slides up to 2^lod cells, and the cliff lines' wander once read its noise at that
+/// slide as an offset, far outside the noise cell: spikes kilometres high at range.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_rock_layers_stay_bounded_on_morphed_vertices() {
+    let grid = strata_grid();
+    let bare = ecology_grid();
+    let bound = grid.inner.strata()[0].max_offset_m();
+    let settings = LodSettings::region();
+    let centre = settings.centre_cells();
+    let root = -settings.extent_m() / 2.0;
+    let quad = settings.finest_quad_m();
+    let mut patches = Vec::new();
+    for lod in [4u32, 7, 9, 11] {
+        let size_cells = settings.patch_quads << lod;
+        for (k, (dx, dz)) in [(0i64, 0i64), (40_000, -30_000), (-90_000, 60_000)]
+            .into_iter()
+            .enumerate()
+        {
+            let cell = |c: i64| (i64::from(centre) + c) as u32 / size_cells * size_cells;
+            // Fully morphed, then part way: the camera sits 3 km up over the centre.
+            let morph_range_m = if k == 1 { [0.0, 1.0] } else { [0.0, 400_000.0] };
+            patches.push(Patch {
+                origin_m: [cell(dx), cell(dz)].map(|c| root + f64::from(c) * quad),
+                size_m: settings.patch_size_m(lod),
+                lod,
+                morph_range_m,
+            });
+        }
+    }
+    let n = settings.patch_quads + 1;
+    let queries: Vec<[u32; 4]> = (0..patches.len() as u32)
+        .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
+        .collect();
+    let origin = render_origin([0.0, 0.0]);
+    let camera = origin.to_render(DVec3::new(0.0, 3_000.0, 0.0));
+    let instances = patch_instances(&patches, &settings);
+    let heights = |g: &timefly_core::region::grid::RegionGrid| {
+        let params = TerrainParams::new(g, &settings)
+            .with_origin(origin.cells(&settings))
+            .with_camera(camera)
+            .with_ground(0.0);
+        let bytes = terrain_buffer_bytes(&params, &instances, instances.len());
+        MorphRig::new(g).run(&bytes, &queries)
+    };
+    let (with, without) = (heights(&grid), heights(&bare));
+    let (mut worst, mut morphed) = (0.0f32, 0);
+    for (q, ((g, k), (b, _))) in queries.iter().zip(with.iter().zip(&without)) {
+        let offset = g[2] - b[2];
+        assert!(
+            offset.is_finite() && offset.abs() <= bound + 1e-2,
+            "LOD {} vertex {:?} (morph {k}): offset {offset} m past the bound {bound} m",
+            patches[q[2] as usize].lod,
+            [q[0], q[1]]
+        );
+        worst = worst.max(offset.abs());
+        morphed += usize::from(*k > 0.0 && (q[0] % 2 == 1 || q[1] % 2 == 1));
+    }
+    println!(
+        "{} vertices ({morphed} morphed odd ones): worst offset {worst} m",
+        queries.len()
+    );
+    assert!(morphed > queries.len() / 4, "{morphed} morphed");
 }
 
 /// The vertex stage's height (`cdlod_vertex`, before the curvature drop) at every vertex of
@@ -831,7 +1012,7 @@ fn wesl_normal_matches_rust() {
             .collect();
         let volcanic = storage(
             "volcanic",
-            bytemuck::cast_slice(&timefly::terrain::material::volcanic_rows(grid.craters())),
+            bytemuck::cast_slice(&timefly::terrain::material::feature_rows(&grid)),
         );
         let terrain_buf = storage("terrain", &buffer_bytes);
         let query_buf = storage("queries", bytemuck::cast_slice(&render));

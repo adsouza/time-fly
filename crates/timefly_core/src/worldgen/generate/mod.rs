@@ -1135,6 +1135,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 } else {
                     Default::default()
                 },
+                strata: Vec::new(),
                 res: layer.res,
                 size_m: layer.size_m,
                 elevation_m: Vec::with_capacity(total),
@@ -1923,6 +1924,7 @@ pub fn finalize_grid(
         crate::landmarks::canals::grade(grid, courses);
     }
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    crate::region::strata::lay(grid);
 }
 
 #[cfg(test)]

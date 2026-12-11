@@ -14,6 +14,7 @@ pub mod fine_relief;
 pub mod frame;
 pub mod grid;
 pub mod noise;
+pub mod strata;
 pub mod tiles;
 pub mod volcano;
 pub mod wind;

@@ -28,7 +28,8 @@
 use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
 use super::river_floor::river_floor_m;
-use super::{blend_weight, blended_height_m, sample_field};
+use super::strata::{strata_offset_m, zone_at};
+use super::{blend_weight, blended_height_m, sample_field, terrain_gradient};
 use crate::region::grid::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
 use crate::region::grid::{Field, RegionGrid};
 
@@ -50,7 +51,8 @@ pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's
 /// minimum corner, a multiple of `2^lod` on each axis): [`blended_height_m`] at its exact local
 /// position, no higher than its [`river_floor_m`], plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
-/// quads `FINEST_QUAD_M × 2^lod` wide.
+/// quads `FINEST_QUAD_M × 2^lod` wide, plus the rock layers' offset ([`super::strata`]) in a
+/// canyon's zone.
 pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
     debug_assert_eq!(
         settings.finest_quad_m(),
@@ -65,8 +67,42 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     );
     let [roughness, water_fade] = detail_ecology(grid, x, z);
     let lod_quad = FINEST_QUAD_M * (1u32 << lod) as f32;
-    blended_height_m(grid, x, z).min(river_floor_m(&grid.inner, settings, cell, lod))
-        + detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
+    let blended = blended_height_m(grid, x, z);
+    // Summed as the shader sums them: the relief and the rock layers, then the ground.
+    let relief = detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
+        + vertex_strata_m(grid, x, z, blended, cell, water_fade, lod_quad);
+    blended.min(river_floor_m(&grid.inner, settings, cell, lod)) + relief
+}
+
+/// The rock layers' offset ([`strata_offset_m`]) at a vertex over ground `blended` high, on
+/// the terrain's gradient there ([`terrain_gradient`]); zero, with no gradient read, outside
+/// every zone.
+fn vertex_strata_m(
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    blended: f32,
+    cell: [u32; 2],
+    water_fade: f32,
+    lod_quad: f32,
+) -> f32 {
+    let zones = grid.inner.strata();
+    let (xf, zf) = (x as f32, z as f32);
+    if zone_at(zones, xf, zf).is_none() {
+        return 0.0;
+    }
+    let gradient = terrain_gradient(grid, x, z);
+    strata_offset_m(
+        zones,
+        xf,
+        zf,
+        blended,
+        gradient,
+        cell,
+        [0.0, 0.0],
+        water_fade,
+        lod_quad,
+    )
 }
 
 /// The ground LOD `lod` draws at local `(x, z)` metres, unmorphed (see the module docs): the

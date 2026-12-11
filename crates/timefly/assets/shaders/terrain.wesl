@@ -49,7 +49,8 @@
 import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
-    grid_index_of, lit_height, origin_cells, terrain_normal, to_local,
+    grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -1663,6 +1664,7 @@ fn paint(
     offset: vec2<f32>,
     relief: f32,
     camera_distance: f32,
+    strata_rock: vec4<f32>,
 ) -> Paint {
     // Keep the large patterns in place. Fade the finer octaves first, then the medium ones.
     let reduction = params.origin.w;
@@ -1678,6 +1680,8 @@ fn paint(
             * fine_warp_weight;
     }
     var surf = surface_at(params, xz + warp);
+    // A canyon's rock layers colour its rock (`strata_rock`, premultiplied by the zone's weight).
+    surf.rock = surf.rock * (1.0 - strata_rock.a) + strata_rock.rgb;
     // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
     // weight (the ecology field's distance to the river is the river's own). The overlays painted
     // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
@@ -2146,7 +2150,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
     // quad as its vertices weighted them and faded by the pixel's footprint.
     let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
-    let relief_gradient = detail_relief_gradient(
+    var relief_gradient = detail_relief_gradient(
         cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
     ) / quad;
 
@@ -2156,9 +2160,33 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // floors' lowering (a coarse trench beside a river is still the ground around it).
     let height =
         in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief + in.river_drop;
+    // The rock layers in a canyon's zone (`strata_offset`): their gradient joins the relief's, so
+    // each cliff and ledge is lit by its own slope, band-limited by the pixel's footprint (the
+    // light shows the cliffs farther out than the vertices draw them); the paint reads the slope
+    // with the cliffs in it and the layer's rock colour at the rock's own depth.
+    let zone = strata_zone(xz);
+    var layer_rock = vec4<f32>(0.0);
+    var paint_slope = slope;
+    if zone.weight > 0.0 {
+        let w = strata_weight(zone.weight, slope, in.ecology.y);
+        let depth = strata_datum(zone, xz) - height;
+        var rock_depth = depth;
+        if w > 0.0 {
+            let wander = strata_wander(zone, cell, offset, slope, depth);
+            let f = strata_terrace(zone, depth + wander, max(footprint, quad), slope);
+            let wander_gradient = strata_wander_gradient(zone, cell, offset, slope, depth, quad);
+            // The ground's gradient is -gradient; the offset's is w((F' - 1)∇h - F'∇W).
+            let strata_gradient = w * ((1.0 - f.y) * gradient - f.y * wander_gradient);
+            relief_gradient = relief_gradient + strata_gradient;
+            paint_slope = length(gradient - strata_gradient);
+            rock_depth = depth + w * (f.x - depth);
+        }
+        layer_rock = strata_rock(zone, rock_depth) * zone.weight;
+    }
     let painted = paint(
-        params, xz, height, slope, footprint, cell, offset,
+        params, xz, height, paint_slope, footprint, cell, offset,
         detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),
+        layer_rock,
     );
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
     // its own slope (which face is lit depends on where the sun stands against the wind). It is

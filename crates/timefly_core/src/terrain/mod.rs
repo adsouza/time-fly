@@ -16,6 +16,7 @@ pub mod detail;
 pub mod drawn;
 pub mod drawn_ground;
 pub mod river_floor;
+pub mod strata;
 pub mod swash;
 
 pub use cdlod::{
@@ -418,6 +419,20 @@ pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64
     ];
     let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
     n.map(|c| c / len)
+}
+
+/// The drawn ground's gradient (rise over run, `[d/dx, d/dz]`) at local `(x, z)` metres, for the
+/// rock layers ([`strata`]): central differences of [`lit_height_m`] one inner texel either
+/// side, in f32. Mirrored by `terrain_gradient` in `terrain_cdlod.wesl`. The rock-layer zones
+/// lie inside the inner field's blend, so the inner spacing is the texel there.
+pub fn terrain_gradient(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
+    let e = grid.inner.spacing_m();
+    let west = lit_height_m(grid, x_m - e, z_m);
+    let east = lit_height_m(grid, x_m + e, z_m);
+    let north = lit_height_m(grid, x_m, z_m - e);
+    let south = lit_height_m(grid, x_m, z_m + e);
+    let e2 = 2.0 * e as f32;
+    [(east - west) / e2, (south - north) / e2]
 }
 
 /// `t = clamp((x − e0) / (e1 − e0), 0, 1)`, then `t² (3 − 2t)`: WGSL's `smoothstep`.

@@ -250,7 +250,7 @@ impl MorphRig {
         let inner_ecology = ecology_texture(&device, &queue, &grid.inner);
         let apron_ecology = ecology_texture(&device, &queue, &grid.apron);
         MorphRig {
-            volcanic: timefly::terrain::material::volcanic_rows(grid.craters()),
+            volcanic: timefly::terrain::material::feature_rows(grid),
             device,
             queue,
             pipeline,
