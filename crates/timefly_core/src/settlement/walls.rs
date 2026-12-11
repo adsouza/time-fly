@@ -112,7 +112,8 @@ fn local_build(rule: WallRule, style: Style, city: &RecordedCity) -> WallRule {
     }
 }
 
-/// Big cities whose walls came down before their style's rule ends: `(name, lat, lon, year)`.
+/// Cities whose inhabited centre ceased to be enclosed before the style rule ends.
+/// Entries give the city name, latitude, longitude and first year without a generated ring.
 pub const DEMOLISHED: &[(&str, f64, f64, f64)] = &[
     // The gates were sold and pulled down in 1760–1767 (Corporation of London), the wall
     // built over long before.
@@ -120,6 +121,9 @@ pub const DEMOLISHED: &[(&str, f64, f64, f64)] = &[
     // Louis XIV had the Charles V and Louis XIII walls razed for the Grands Boulevards from
     // 1670; the Farmers-General customs wall (1784) was no defence.
     ("Paris", 48.86, 2.35, 1670.0),
+    // The Ottoman quarter grew outside the medieval enclosure, on the isthmus. Its
+    // 1693 location handoff is dated in the city history. The old walls stood inland.
+    ("Alexandria", 31.20082, 29.88723, 1693.0),
 ];
 
 /// How near (degrees) a recorded city's point lies to a [`DEMOLISHED`] entry's to be it.

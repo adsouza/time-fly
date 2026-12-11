@@ -471,6 +471,17 @@ fn a_walled_shore_closes_against_the_water() {
 }
 
 #[test]
+fn alexandrias_medieval_wall_stays_with_the_old_city() {
+    let enclosed = |lat, lon, year| {
+        walls(&flat_grid(lat, lon, year))
+            .iter()
+            .any(|wall| wall.name == "Alexandria")
+    };
+    assert!(enclosed(31.20009, 29.91874, 1526));
+    assert!(!enclosed(31.20082, 29.88723, 1776));
+}
+
+#[test]
 fn cairo_walls_in_stone_and_baghdad_in_mud_brick() {
     let build = |lat, lon| {
         walls(&flat_grid(lat, lon, 1500))
