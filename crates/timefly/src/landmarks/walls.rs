@@ -108,7 +108,8 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
             let ruined = state == Condition::Ruin;
             Profile {
                 base_half: 1.55,
-                top_half: 1.25,
+                top_half: 1.13,
+                top: [130, 127, 107],
                 ..masonry(
                     if ruined { 1.65 } else { 4.4 },
                     if ruined { 0. } else { 0.9 },
@@ -116,7 +117,7 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
                     0.,
                     1.,
                     ruined,
-                    [157, 151, 130],
+                    [107, 104, 91],
                 )
             }
         }
@@ -273,7 +274,9 @@ fn samples(
                 .min(ground(p + n * prof.base_half))
                 .min(ground(p - n * prof.base_half));
             let along = piece.start_m + along;
-            let factor = if prof.ragged {
+            let factor = if piece.build == Build::RomanCurtain && prof.ragged {
+                0.77 + 0.25 * noise(along, 11.0, piece.section as u64)
+            } else if prof.ragged {
                 ragged_factor(along, piece.section)
             } else {
                 1.0
@@ -334,6 +337,65 @@ fn body(
         quad(body, [c[0], c[1], c[2], c[3]]);
         let c = corners(last);
         quad(body, [c[3], c[2], c[1], c[0]]);
+    }
+}
+
+/// Faced sandstone either side of the curtain, following its slope and batter.
+/// Each material is one mesh per full-detail piece. The rubble core supplies collision.
+fn roman_facing(samples: &[Sample], profile: &Profile, origin: DVec3, model: &mut Model) {
+    let mut stone: [crate::geometry::Builder; 4] = std::array::from_fn(|_| Default::default());
+    for pair in samples.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let courses = ((a.top - a.ground).max(b.top - b.ground) / 0.36)
+            .round()
+            .max(1.) as usize;
+        let length = a.p.distance(b.p);
+        for row in 0..courses {
+            let low = row as f64 / courses as f64;
+            let high = (row + 1) as f64 / courses as f64;
+            let mut left = 0.;
+            let mut col = 0;
+            while left < length - 0.04 {
+                let seed = (a.along as u64).wrapping_mul(31) + row as u64 * 23 + col * 13;
+                let span =
+                    (0.52 + hash01(seed) * 0.38) * if row % 2 == 1 && col == 0 { 0.5 } else { 1.0 };
+                let right = (left + span).min(length);
+                for side in [-1., 1.] {
+                    let point = |d: f64, h: f64| {
+                        let t = d / length;
+                        let ground = a.ground + (b.ground - a.ground) * t;
+                        let top = a.top + (b.top - a.top) * t;
+                        let base = a.base + (b.base - a.base) * t;
+                        let y = ground + h * (top - ground);
+                        let batter = ((y - base) / (top - base).max(0.01)).clamp(0., 1.);
+                        let half = profile.base_half
+                            + (profile.top_half - profile.base_half) * batter
+                            + 0.016;
+                        at(a.p.lerp(b.p, t) + a.n.lerp(b.n, t) * side * half, y, origin)
+                    };
+                    let mut q = [
+                        point(left, low + 0.008),
+                        point(right - 0.012, low + 0.008),
+                        point(right - 0.012, high - 0.008),
+                        point(left, high - 0.008),
+                    ];
+                    if side < 0. {
+                        q.reverse();
+                    }
+                    quad(&mut stone[(seed % 4) as usize], q);
+                }
+                left = right;
+                col += 1;
+            }
+        }
+    }
+    for (mesh, colour) in stone.into_iter().zip([
+        [118, 115, 100],
+        [133, 128, 110],
+        [143, 136, 117],
+        [124, 122, 107],
+    ]) {
+        *model.part(colour) = mesh;
     }
 }
 
@@ -702,8 +764,14 @@ pub fn piece_model(
         &mut top_b,
     );
     *model.part(prof.body) = body_b;
-    if lod != Lod::Far {
+    let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
+    if roman && lod == Lod::Full {
+        roman_facing(&s, &prof, origin, &mut model);
+    }
+    if lod != Lod::Far || roman {
         *model.part(prof.top) = top_b;
+    }
+    if lod != Lod::Far {
         if matches!(
             piece.build,
             Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
@@ -743,7 +811,6 @@ pub fn piece_model(
         piece.build,
         Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
     ) {
-        let roman = piece.look.era == timefly_core::landmarks::lines::Era::Roman;
         let spacing = if roman { 493. } else { TOWER_SPACING_M };
         for (along, p, t, g, base) in tower_sites(&s, spacing) {
             // The milecastle occupies the mile boundary. Only reconstruct intermediate
