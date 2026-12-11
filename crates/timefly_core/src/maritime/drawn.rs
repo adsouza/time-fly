@@ -224,12 +224,30 @@ pub fn trace(
     inside: impl Fn(DVec2) -> bool,
     min_half_width_m: f64,
 ) -> Option<DrawnPath> {
+    futures_lite::future::block_on(trace_sliced(
+        sample,
+        route,
+        inside,
+        min_half_width_m,
+        &mut async || {},
+    ))
+}
+
+/// One river seed row or tracing step between frame-budget checks.
+async fn trace_sliced(
+    sample: impl Fn(DVec2) -> DrawnWater,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    min_half_width_m: f64,
+    checkpoint: &mut impl AsyncFnMut(),
+) -> Option<DrawnPath> {
     assert!(route.len() >= 2, "a route needs two points");
     let route_len: f64 = route.windows(2).map(|w| (w[1] - w[0]).length()).sum();
     // Seed: the widest river point near the route's first point.
     let n = (SEED_REACH_M / SEED_STEP_M) as i32;
     let mut seed: Option<(DVec2, f64)> = None;
     for j in -n..=n {
+        checkpoint().await;
         for i in -n..=n {
             let d = DVec2::new(f64::from(i), f64::from(j)) * SEED_STEP_M;
             if d.length() > SEED_REACH_M {
@@ -254,6 +272,7 @@ pub fn trace(
     let mut widths = vec![hw];
     let (mut furthest, mut walked) = (0.0f64, 0.0f64);
     for _ in 0..MAX_STEPS {
+        checkpoint().await;
         let step = (0.5 * hw).clamp(MIN_STEP_M, MAX_STEP_M);
         let q = p + heading * step;
         let Some((c, w)) = centre_across(&sample, q, heading, (1.5 * hw).max(2.0 * MIN_STEP_M))
@@ -340,6 +359,23 @@ pub fn trace_all(
     inside: impl Fn(DVec2) -> bool,
     min_half_width_m: f64,
 ) -> Vec<DrawnPath> {
+    futures_lite::future::block_on(trace_all_sliced(
+        sample,
+        route,
+        inside,
+        min_half_width_m,
+        &mut async || {},
+    ))
+}
+
+/// The same river traces with cooperative checkpoints during the search.
+pub async fn trace_all_sliced(
+    sample: impl Fn(DVec2) -> DrawnWater,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    min_half_width_m: f64,
+    checkpoint: &mut impl AsyncFnMut(),
+) -> Vec<DrawnPath> {
     let mut along = vec![0.0];
     for w in route.windows(2) {
         along.push(along.last().copied().unwrap_or(0.0) + (w[1] - w[0]).length());
@@ -352,7 +388,9 @@ pub fn trace_all(
         if !inside(route[k]) || is_covered(&covered, along[k]) {
             continue;
         }
-        let Some(path) = trace(&sample, &route[k..], &inside, min_half_width_m) else {
+        let Some(path) =
+            trace_sliced(&sample, &route[k..], &inside, min_half_width_m, checkpoint).await
+        else {
             continue;
         };
         if path.length_m() < MIN_RIVER_PATH_M {

@@ -1985,11 +1985,24 @@ pub fn finalize_grid(
     grid: &mut RegionGrid,
     canal_courses: Option<&crate::landmarks::canals::Courses>,
 ) {
+    futures_lite::future::block_on(finalize_grid_sliced(grid, canal_courses, async || {}));
+}
+
+/// Applies the same final passes, returning to the frame scheduler between them.
+pub async fn finalize_grid_sliced(
+    grid: &mut RegionGrid,
+    canal_courses: Option<&crate::landmarks::canals::Courses>,
+    mut checkpoint: impl AsyncFnMut(),
+) {
+    checkpoint().await;
     crate::works::grade(grid, &crate::terrain::drawn::field_wet);
+    checkpoint().await;
     if let Some(courses) = canal_courses {
         crate::landmarks::canals::grade(grid, courses);
     }
+    checkpoint().await;
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
+    checkpoint().await;
     crate::region::strata::lay(grid);
 }
 

@@ -208,6 +208,23 @@ pub fn lane_paths(
     inside: impl Fn(DVec2) -> bool,
     need_m: f64,
 ) -> Vec<DrawnPath> {
+    futures_lite::future::block_on(lane_paths_sliced(
+        depth,
+        route,
+        inside,
+        need_m,
+        &mut async || {},
+    ))
+}
+
+/// Resumes at the same cross-section, keeping the full lane optimization across frames.
+pub async fn lane_paths_sliced(
+    depth: impl Fn(DVec2) -> Option<f64>,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    need_m: f64,
+    checkpoint: &mut impl AsyncFnMut(),
+) -> Vec<DrawnPath> {
     if route.len() < 2 {
         return Vec::new();
     }
@@ -245,6 +262,7 @@ pub fn lane_paths(
     let mut cost = vec![f64::INFINITY; m];
     let mut back: Vec<Vec<i8>> = Vec::new();
     for k in 0..samples.len() {
+        checkpoint().await;
         let open: Vec<bool> = (0..m)
             .map(|j| {
                 let p = point(k, j);
@@ -308,9 +326,27 @@ pub fn lake_path(
     inside: impl Fn(DVec2) -> bool,
     need_m: f64,
 ) -> Option<DrawnPath> {
+    futures_lite::future::block_on(lake_path_sliced(
+        depth,
+        at,
+        inside,
+        need_m,
+        &mut async || {},
+    ))
+}
+
+/// Resumes the search for a deep lake seed between rows.
+pub async fn lake_path_sliced(
+    depth: impl Fn(DVec2) -> Option<f64>,
+    at: DVec2,
+    inside: impl Fn(DVec2) -> bool,
+    need_m: f64,
+    checkpoint: &mut impl AsyncFnMut(),
+) -> Option<DrawnPath> {
     let n = (LAKE_SEED_REACH_M / LAKE_SEED_STEP_M) as i32;
     let mut seed: Option<(DVec2, f64)> = None;
     for j in -n..=n {
+        checkpoint().await;
         for i in -n..=n {
             let d = DVec2::new(f64::from(i), f64::from(j)) * LAKE_SEED_STEP_M;
             let r = d.length();

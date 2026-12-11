@@ -12,7 +12,8 @@
 //!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
 //!   then 2020: the game's stops 1991 and Present draw each city as it stood.
 
-use std::io::Read;
+use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
+use std::{io::Read, sync::OnceLock};
 
 /// From this year (CE) the 2020 epoch stands; before it, the 1990 one.
 pub const LATER_EPOCH_FROM_CE: f64 = 2005.0;
@@ -42,79 +43,139 @@ pub struct GhslError(pub String);
 
 /// Parses a baked epoch (the layout in `packaging/bake_ghsl_cities.py`).
 pub fn parse(bytes: &[u8]) -> Result<Epoch, GhslError> {
+    futures_lite::future::block_on(parse_sliced(bytes, async || {}))
+}
+
+/// Decodes one zstd block at a time. Completed city grids go straight into the epoch;
+/// only an unfinished record and the decoder's history window carry over between blocks.
+async fn parse_sliced(bytes: &[u8], mut checkpoint: impl AsyncFnMut()) -> Result<Epoch, GhslError> {
     let bad = |what: &str| GhslError(what.to_owned());
     if bytes.len() < 14 || &bytes[..4] != b"TFG1" {
         return Err(bad("not a TFG1 file"));
     }
-    let year = u16::from_le_bytes([bytes[4], bytes[5]]);
-    let count = u32::from_le_bytes(bytes[6..10].try_into().expect("4 bytes")) as usize;
-    let len = u32::from_le_bytes(bytes[10..14].try_into().expect("4 bytes")) as usize;
-    let packed = bytes.get(14..14 + len).ok_or_else(|| bad("short"))?;
-    let mut body = Vec::new();
-    ruzstd::decoding::StreamingDecoder::new(packed)
-        .map_err(|e| GhslError(e.to_string()))?
-        .read_to_end(&mut body)
+    let year = u16::from_le_bytes(bytes[4..6].try_into().unwrap());
+    let count = u32::from_le_bytes(bytes[6..10].try_into().unwrap()) as usize;
+    let len = u32::from_le_bytes(bytes[10..14].try_into().unwrap()) as usize;
+    let mut packed = bytes[14..].get(..len).ok_or_else(|| bad("short"))?;
+    let mut decoder = FrameDecoder::new();
+    decoder
+        .init(&mut packed)
         .map_err(|e| GhslError(e.to_string()))?;
-    let mut at = 0usize;
-    let mut take = |n: usize| -> Result<&[u8], GhslError> {
-        let s = body.get(at..at + n).ok_or_else(|| bad("truncated"))?;
-        at += n;
-        Ok(s)
-    };
-    let mut cities = Vec::with_capacity(count);
-    for _ in 0..count {
-        let n = take(1)?[0] as usize;
-        let name = String::from_utf8(take(n)?.to_vec()).map_err(|_| bad("name"))?;
-        let f64_of = |b: &[u8]| f64::from_le_bytes(b.try_into().expect("8 bytes"));
-        let lat = f64_of(take(8)?);
-        let lon = f64_of(take(8)?);
-        let cell_m = f64::from(u16::from_le_bytes(take(2)?.try_into().expect("2 bytes")));
-        let half = u32::from(u16::from_le_bytes(take(2)?.try_into().expect("2 bytes")));
-        let side = (half * 2) as usize;
-        let cells = take(side * side)?.to_vec();
-        cities.push(ModernCity {
-            name,
-            at: [lat, lon],
-            cell_m,
-            half,
-            cells,
-        });
+    let mut cities = Vec::new();
+    let mut pending = Vec::new();
+    while !decoder.is_finished() || decoder.can_collect() > 0 {
+        if decoder.can_collect() == 0 {
+            decoder
+                .decode_blocks(&mut packed, BlockDecodingStrategy::UptoBlocks(1))
+                .map_err(|e| GhslError(e.to_string()))?;
+        }
+        // The last block releases the entire zstd history window. Drain it in slices too.
+        std::io::Read::by_ref(&mut decoder)
+            .take(128 * 1024)
+            .read_to_end(&mut pending)
+            .map_err(|e| GhslError(e.to_string()))?;
+        let mut at = 0;
+        while cities.len() < count {
+            let Some((city, size)) = city_record(&pending[at..])? else {
+                break;
+            };
+            cities.push(city);
+            at += size;
+        }
+        pending.drain(..at);
+        if cities.len() == count && !pending.is_empty() {
+            return Err(bad("trailing bytes"));
+        }
+        checkpoint().await;
     }
-    if at != body.len() {
-        return Err(bad("trailing bytes"));
+    if cities.len() != count {
+        return Err(bad("truncated"));
     }
     Ok(Epoch { year, cities })
 }
 
-/// The shipped epochs, 1990 and 2020.
-pub fn shipped() -> &'static [Epoch; 2] {
-    static DATA: std::sync::OnceLock<[Epoch; 2]> = std::sync::OnceLock::new();
-    DATA.get_or_init(|| {
-        [
-            parse(crate::packed::packed_bytes!(
-                "culture/cities/ghsl_E1990.bin"
-            ))
-            .expect("the shipped 1990 footprints"),
-            parse(crate::packed::packed_bytes!(
-                "culture/cities/ghsl_E2020.bin"
-            ))
-            .expect("the shipped 2020 footprints"),
-        ]
-    })
+/// A name length, its UTF-8 bytes, two coordinates, cell size and half-width, then the grid.
+fn city_record(bytes: &[u8]) -> Result<Option<(ModernCity, usize)>, GhslError> {
+    let Some(&name_len) = bytes.first() else {
+        return Ok(None);
+    };
+    let name_end = 1 + usize::from(name_len);
+    let Some(header) = bytes.get(name_end..name_end + 20) else {
+        return Ok(None);
+    };
+    let lat = f64::from_le_bytes(header[..8].try_into().unwrap());
+    let lon = f64::from_le_bytes(header[8..16].try_into().unwrap());
+    let cell_m = f64::from(u16::from_le_bytes(header[16..18].try_into().unwrap()));
+    let half = u16::from_le_bytes(header[18..20].try_into().unwrap());
+    let side = usize::from(half) * 2;
+    let start = name_end + header.len();
+    let size = side
+        .checked_mul(side)
+        .and_then(|n| n.checked_add(start))
+        .ok_or_else(|| GhslError("grid size overflow".into()))?;
+    let Some(cells) = bytes.get(start..size) else {
+        return Ok(None);
+    };
+    let name = std::str::from_utf8(&bytes[1..name_end]).map_err(|_| GhslError("name".into()))?;
+    Ok(Some((
+        ModernCity {
+            name: name.to_owned(),
+            at: [lat, lon],
+            cell_m,
+            half: u32::from(half),
+            cells: cells.to_vec(),
+        },
+        size,
+    )))
 }
 
-/// The epoch standing in calendar `year`, or `None` before
-/// [`super::footprint::FOOTPRINTS_UNTIL_CE`].
-pub fn epoch_for(year: f64) -> Option<&'static Epoch> {
+struct Source {
+    cache: &'static OnceLock<Epoch>,
+    bytes: &'static [u8],
+}
+
+fn source(year: f64) -> Option<Source> {
+    static EARLY: OnceLock<Epoch> = OnceLock::new();
+    static LATE: OnceLock<Epoch> = OnceLock::new();
     if year < super::footprint::FOOTPRINTS_UNTIL_CE {
-        return None;
-    }
-    let [early, late] = shipped();
-    Some(if year < LATER_EPOCH_FROM_CE {
-        early
+        None
+    } else if year < LATER_EPOCH_FROM_CE {
+        Some(Source {
+            cache: &EARLY,
+            bytes: crate::packed::packed_bytes!("culture/cities/ghsl_E1990.bin"),
+        })
     } else {
-        late
-    })
+        Some(Source {
+            cache: &LATE,
+            bytes: crate::packed::packed_bytes!("culture/cities/ghsl_E2020.bin"),
+        })
+    }
+}
+
+/// Prepare only the requested epoch on the region job's frame budget. Dropping the job
+/// drops its partial decode. Other callers can only see a complete epoch.
+pub async fn prepare_epoch(year: f64, checkpoint: impl AsyncFnMut()) -> Option<u16> {
+    if let Some(source) = source(year)
+        && source.cache.get().is_none()
+    {
+        let epoch = parse_sliced(source.bytes, checkpoint)
+            .await
+            .expect("the shipped city footprints");
+        let year = epoch.year;
+        source.cache.set(epoch).ok()?;
+        return Some(year);
+    }
+    None
+}
+
+/// The epoch standing in calendar `year`, or `None` before the first modern footprints.
+pub fn epoch_for(year: f64) -> Option<&'static Epoch> {
+    let source = source(year)?;
+    Some(
+        source
+            .cache
+            .get_or_init(|| parse(source.bytes).expect("the shipped city footprints")),
+    )
 }
 
 #[cfg(test)]
@@ -130,7 +191,7 @@ mod tests {
 
     #[test]
     fn the_shipped_epochs_parse_with_their_grids_whole() {
-        for e in shipped() {
+        for e in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
             assert!(!e.cities.is_empty(), "{}", e.year);
             for c in &e.cities {
                 assert_eq!(
@@ -222,6 +283,34 @@ mod tests {
         // Silicon Valley was already built up in 1991.
         let then = built_near(37.34, -121.89, 1991);
         assert!(then > 5_000.0, "San Jose 1991: {then} ha");
+    }
+
+    #[test]
+    fn a_city_crossing_block_boundaries_survives_yields() {
+        use ruzstd::encoding::{CompressionLevel, compress_to_vec};
+        let cells: Vec<_> = (0..512 * 512).map(|i| (i % 251) as u8).collect();
+        let mut body = vec![1, b'A'];
+        body.extend(22.3f64.to_le_bytes());
+        body.extend(114.2f64.to_le_bytes());
+        body.extend(300u16.to_le_bytes());
+        body.extend(256u16.to_le_bytes());
+        body.extend(&cells);
+        let packed = compress_to_vec(body.as_slice(), CompressionLevel::Uncompressed);
+        let mut file = b"TFG1".to_vec();
+        file.extend(2020u16.to_le_bytes());
+        file.extend(1u32.to_le_bytes());
+        file.extend((packed.len() as u32).to_le_bytes());
+        file.extend(packed);
+        let mut steps = 0;
+        let epoch = futures_lite::future::block_on(parse_sliced(&file, async || {
+            steps += 1;
+            futures_lite::future::yield_now().await;
+        }))
+        .unwrap();
+        assert!(steps > 1);
+        assert_eq!(epoch.cities.len(), 1);
+        assert_eq!(epoch.cities[0].cells, cells);
+        assert_eq!(epoch.cities[0].at, [22.3, 114.2]);
     }
 
     #[test]
