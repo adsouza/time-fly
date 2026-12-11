@@ -15,7 +15,8 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py) |
-| Gorges cut at dams (Black Canyon at the Hoover Dam) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 DEM; Bureau of Reclamation river levels; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA | Hand-run survey (see the section) |
+| Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
+| Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../packaging/bake_dam_gorges.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -1343,3 +1344,22 @@ Reclamation), falling 0.51 m per km downstream, less 4 m of river, rising over t
 upstream to 330 m to meet Boulder Basin, which the terrain draws at Lake Mead's level. Lake
 Mohave's level is Copernicus GLO-30's water surface (194.5 m). The line was traced by a
 hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's scratch).
+
+`gdw-N` (2026-12-11, [`packaging/bake_dam_gorges.py`](../packaging/bake_dam_gorges.py)): a gorge
+at each dam of the reservoir table where the 1′ terrain draws the ground at the dam at least
+30 m above the river below it (209 dams, from Copernicus GLO-90, 3″). The line below the wall
+follows the DSM's drainage (a priority flood) for up to 6 km, and ramps dry onto the drawn
+ground over its last 3 km where the drawn valley is still higher; above the wall it follows the
+reservoir's flat surface while the arm is narrower than 1.3 km, up to 15 km. Floors: the
+drainage's 10th percentile over 1.5 km, made to fall downstream (pool-adjacent violators), less
+3 m of river; upstream the floor rises at the reach's fall and ramps onto the drawn ground,
+under the lake's level. Floor width: the land within 8 m of the river's level round the first
+3 km, clamped to 60 to 240 m. Waters: the river along the whole line before the reservoir's fill
+year; from it the lake at the reservoir table's level over the arm and the river below. Left
+out: the Hoover and Three Gorges dams (named landmarks), Dry Falls (its line crosses Grand
+Coulee's), and seven dams whose floor disagrees with the published height. Each of these dams
+gets a simple wall ([`landmarks/dam_walls.json`](landmarks/dam_walls.json), read by
+`crates/timefly_core/src/landmarks/dam_walls.rs`) standing on the gorge's floor at the dam, along
+the line fitted across the valley by the reservoir table's round-4 wall fit (PR 352's history,
+commit 45d89b6), at least as long as the gorge is wide at the crest; concrete when at least
+60 m high and shorter than 8 times its height, an embankment otherwise.
