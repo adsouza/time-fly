@@ -255,7 +255,7 @@ fn a_wall_lags_its_city_so_suburbs_spill_past_it() {
     let grid = flat_grid(39.9, 116.4, 1776);
     let fps = region_footprints(&grid);
     let now = fps.iter().find(|f| f.name == "Beijing").expect("Beijing");
-    let city = city_of(now).expect("recorded");
+    let city = city_of(now, 1776.0).expect("recorded");
     let then = city.people_in(1626.0).expect("recorded in 1626");
     assert!(then < now.people, "{then} {}", now.people);
 }
@@ -399,7 +399,7 @@ fn walled_shares(name: &str, lat: f64, lon: f64, year: i32) -> (f64, f64) {
     let grid = flat_grid(lat, lon, year);
     let fps = region_footprints(&grid);
     let fp = fps.iter().find(|f| f.name == name).expect(name);
-    let city = city_of(fp).expect("recorded");
+    let city = city_of(fp, f64::from(year)).expect("recorded");
     let wall = traced_standing_for(city, f64::from(year)).expect("a traced wall");
     let reach = traced_reach_m(city, wall);
     let dry = vec![false; fp.cells.len()];
@@ -442,8 +442,11 @@ fn a_walled_shore_closes_against_the_water() {
     // east and north, drawn coarsely.
     let grid = flat_grid(41.01, 28.97, 1500);
     let fps = region_footprints(&grid);
-    let fp = fps.iter().find(|f| f.name == "Istanbul").expect("Istanbul");
-    let city = city_of(fp).expect("recorded");
+    let fp = fps
+        .iter()
+        .find(|f| f.name == "Constantinople")
+        .expect("Constantinople");
+    let city = city_of(fp, 1500.0).expect("recorded");
     let wall = traced_standing_for(city, 1500.0).expect("traced");
     let reach = traced_reach_m(city, wall);
     let side = fp.side();

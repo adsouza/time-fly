@@ -1,5 +1,5 @@
 {
-  "notes": "Each phase selects the original population observations within its half-open calendar range and limits extrapolation to those years. A null bound is open. drop_years removes individual observations. grow_from_start uses the existing 2,000-person model floor at the phase start and grows to the first observation. historical_at locates the pre-1950 urban districts while the source coordinates anchor the modern GHSL grid. No population observations are added.",
+  "notes": "Each phase selects the original population observations within its half-open calendar range and limits extrapolation to those years. A null bound is open. drop_years removes individual observations. grow_from_start uses the existing 2,000-person model floor at the phase start and grows to the first observation. historical_at locates the pre-1950 urban districts while the source coordinates anchor the modern GHSL grid. add_pop supplies dated estimates described by the individual history.",
   "histories": [
     {"city": "Brasilia", "country": "Brazil", "why": "Construction of the planned capital began in 1956 and it opened in 1960. Start the modeled growth there, before Chandler’s first figure in 1975. https://whc.unesco.org/en/list/445/", "phases": [
       {"years":[1956,null], "grow_from_start":true}
@@ -14,6 +14,19 @@
     {"city": "Golkonda", "country": "India", "why": "The fort is documented on the Bahmani frontier in 1364. Its 1518 congregational mosque attests the early Qutb Shahi capital. Draw its own reconstructed population even when below the general city threshold, using its separate Chandler estimates of 36,000 in 1550 and 45,000 in 1585. https://ignca.gov.in/Asi_data/796.pdf (p. 141 notes) https://whc.unesco.org/en/tentativelists/5573/", "phases": [
       {"years":[null,null], "occupation":{"from":1364}}
     ]},
+    {
+      "city": "Istanbul", "country": "Turkey",
+      "why": "Distinguish the Megarian settlement on the First Hill from the imperial capital dedicated in 330. Use the traditional foundation year, 657 BCE, as the first modeled year of Byzantion. The 500 founders are a small-settlement rendering assumption. The 3,600 at 400 BCE is a rounded interpolation point on the way to Chandler's 36,000 at 100 BCE, not a separate historical estimate. Colony and acropolis: https://mcid.mcah.columbia.edu/istanbul-documentation-project/history/ancient",
+      "roman": "Hanson's 155 hectares within the Severan walls (OxREP Hanson2016_1375) give about 36,000 using the Hanson–Ortman area model. Use 200 CE as a representative Severan date. The population series does not resolve losses during the siege of 196. https://oxrep.web.ox.ac.uk/cities-database",
+      "capital": "Kaldellis, The People of Constantinople, places Byzantion around 25,000 in 324, the pre-plague capital around 500,000 in 541, and the city around 70,000 in 700. Hold the 324 estimate to the 330 dedication. The 400 CE figure uses Kaplan’s estimate of roughly 150,000 at the beginning of the fifth century. Keep the original 500 CE observation. The decline between 541 and 700 interpolates across the plague and loss of the Egyptian grain supply. https://www.academia.edu/80188374/ and https://biblioteca-digitala.ro/reviste/COLLEGIUM-MEDIENSE/05_COLLEGIUM-MEDIENSE-V-2015.pdf#page=14",
+      "naming": "The English label changes from Constantinople to Istanbul in 1930, following international postal usage. Istanbul was also used much earlier. https://doi.org/10.1080/20514530.2019.1673536",
+      "drop_years": [400, 600, 622, 700],
+      "add_pop": [[-656,500],[-399,3600],[200,36000],[324,25000],[330,25000],[400,150000],[541,500000],[700,70000]],
+      "phases": [
+        {"years":[-656,330], "name":"Byzantion", "other":["Byzantium"], "lat":41.0125, "lon":28.9820, "occupation":{"from":-656,"until":330}, "source":["chandler1987","hanson2016","hansonortman2017","kaldellis2022"]},
+        {"years":[330,null], "other":["Constantinople"], "former_name":{"name":"Constantinople","until":1930}, "source":["chandler1987","modelski2003","kaldellis2022","collegium2015"]}
+      ]
+    },
     {"city": "Caracol", "country": "Mexico", "why": "The coordinate identifies the observatory at Chichén Itzá. The Maya city is in Belize. The BCE six-figure entries duplicate Classic-period estimates. Chase et al. (2023), Ancient Mesoamerican Cities, table 1. https://caracol.org/wp-content/uploads/2023/11/Chase-et-al-2023-combined.pdf", "drop_years": [-899,-799,-699,-599,-499], "phases": [{"years":[null,950], "country":"Belize", "other":[], "lat":16.7639, "lon":-89.1175}]},
     {"city": "Teotihuacan", "country": "Mexico", "why": "Omit the BCE six-figure observations and the 700 CE return to peak population. Keep Chandler's lower 622 CE estimate as the final observation, with the end of metropolitan occupation around 650 as the limit of that series. https://www.cambridge.org/core/journals/latin-american-antiquity/article/chronology-of-the-postteotihuacan-occupations-in-the-teotihuacan-valley/58FE49864EF999428FE68175D4F57A99", "drop_years":[-899,-799,-699,-599,700], "phases":[{"years":[null,650]}]},
     {"city": "Tikal", "country": "Guatemala", "why": "The three BCE six-figure estimates duplicate the Classic-period estimates (Chase et al. 2023, table 1).", "drop_years":[-899,-799,-599], "phases":[{"years":[null,null]}]},

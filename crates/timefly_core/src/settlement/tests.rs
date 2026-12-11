@@ -3832,7 +3832,7 @@ fn smaller_ancient_towns_have_explicit_settlements_worldwide() {
             YearsBp::of_year(year as i32),
         );
         let footprints = footprint::region_footprints(&grid);
-        let footprint = footprints.iter().find(|fp| fp.name == town.name);
+        let footprint = footprints.iter().find(|fp| fp.name == town.name_in(year));
         let documented_name = match town.name.as_str() {
             "Mohenjodaro" => Some("Mohenjo-daro"),
             "Harappa" | "Dholavira" | "Rakhigarhi" => Some(town.name.as_str()),

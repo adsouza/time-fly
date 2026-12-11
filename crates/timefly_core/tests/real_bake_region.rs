@@ -1593,6 +1593,9 @@ fn ancient_towns_build_at_their_archaeological_sites() {
     for (name, lat, lon, year) in [
         ("Maidanetske", 48.8072, 30.6849, -3749),
         ("Bibracte", 46.923, 4.039, -49),
+        ("Byzantion", 41.0125, 28.982, -656),
+        ("Byzantion", 41.0125, 28.982, 196),
+        ("Constantinople", 41.00527, 28.97694, 330),
         ("Pompeii", 40.7504, 14.4868, 26),
         ("Viroconium", 52.6743, -2.644, 250),
         ("Pacbitun", 17.092, -88.995, 800),

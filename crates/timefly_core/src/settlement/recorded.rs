@@ -47,10 +47,18 @@ pub struct Occupation {
     pub apply_population_threshold: bool,
 }
 
+/// A historical display name and the first year of the current name.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+struct FormerName {
+    name: String,
+    until: i32,
+}
+
 /// One recorded city.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedCity {
     pub name: String,
+    former_name: Option<FormerName>,
     pub centre: GeoDir,
     pub lat_deg: f64,
     pub lon_deg: f64,
@@ -66,6 +74,15 @@ pub struct RecordedCity {
 }
 
 impl RecordedCity {
+    /// The name to display in the given calendar year. The catalog name still identifies
+    /// the city for wall lookups, modern outlines and district layout seeds.
+    pub fn name_in(&self, year: f64) -> &str {
+        match &self.former_name {
+            Some(former) if year < f64::from(former.until) => &former.name,
+            _ => &self.name,
+        }
+    }
+
     /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
     /// silent. A city standing empty is `Some(0.0)`.
     pub fn people_in(&self, year: f64) -> Option<f64> {
@@ -203,8 +220,14 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             None | Some(Some(false)) => LEAD_YEARS,
             _ => return Err(refuse("growth must start before the first observation")),
         };
+        let former_name = c
+            .get("former_name")
+            .map(|n| serde_json::from_value::<FormerName>(n.clone()))
+            .transpose()
+            .map_err(|_| refuse("former name"))?;
         out.push(RecordedCity {
             lead_years,
+            former_name,
             years,
             occupation,
             centre: latlon_to_geo(lat, lon),
@@ -260,6 +283,7 @@ mod tests {
         RecordedCity {
             lead_years: LEAD_YEARS,
             name: "Test".into(),
+            former_name: None,
             years: f64::NEG_INFINITY..f64::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),
             lat_deg: 0.0,
@@ -268,6 +292,33 @@ mod tests {
             occupation: None,
             pop: pop.to_vec(),
         }
+    }
+
+    #[test]
+    fn byzantion_and_constantinople_share_a_continuous_urban_history() {
+        let places = shipped_cities();
+        let early = places.iter().find(|c| c.name == "Byzantion").unwrap();
+        let capital = places.iter().find(|c| c.name == "Istanbul").unwrap();
+        assert!(early.people_in(-657.0).is_none());
+        for year in -656..330 {
+            assert!(early.people_in(f64::from(year)).is_some(), "{year}");
+            assert!(capital.people_in(f64::from(year)).is_none(), "{year}");
+        }
+        assert!(early.people_in(330.0).is_none());
+        for (year, people) in [
+            (200, 36_000.0),
+            (329, 25_000.0),
+            (330, 25_000.0),
+            (400, 150_000.0),
+            (541, 500_000.0),
+            (700, 70_000.0),
+        ] {
+            let city = if year < 330 { early } else { capital };
+            assert_eq!(city.people_in(f64::from(year)), Some(people), "{year}");
+        }
+        assert_eq!(capital.name_in(330.0), "Constantinople");
+        assert_eq!(capital.name_in(1929.99), "Constantinople");
+        assert_eq!(capital.name_in(1930.0), "Istanbul");
     }
 
     #[test]

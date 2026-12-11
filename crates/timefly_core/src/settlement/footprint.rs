@@ -629,7 +629,7 @@ pub fn footprint_of(
         }
     }
     CityFootprint {
-        name: city.name.clone(),
+        name: city.name_in(age.calendar_year()).to_owned(),
         people,
         style,
         frame,
