@@ -802,37 +802,37 @@ pub fn piece_model(
     if lod != Lod::Far || roman {
         *model.part(prof.top) = top_b;
     }
-    if lod != Lod::Far {
-        if matches!(
+    if lod != Lod::Far
+        && matches!(
             piece.build,
             Build::Masonry | Build::Rampart | Build::RomanCurtain | Build::RomanBuried
-        ) {
-            let full = lod == Lod::Full;
-            let mut par = crate::geometry::Builder::default();
-            parapet(
-                &s,
-                prof.top_half,
-                side,
-                prof.outer,
-                prof.merlons && full,
-                prof.parapet_share,
-                piece.section,
-                origin,
-                &mut par,
-            );
-            parapet(
-                &s,
-                prof.top_half,
-                -side,
-                prof.inner,
-                false,
-                prof.parapet_share,
-                piece.section,
-                origin,
-                &mut par,
-            );
-            *model.part(prof.body) = par;
-        }
+        )
+    {
+        let full = lod == Lod::Full;
+        let mut par = crate::geometry::Builder::default();
+        parapet(
+            &s,
+            prof.top_half,
+            side,
+            prof.outer,
+            prof.merlons && full,
+            prof.parapet_share,
+            piece.section,
+            origin,
+            &mut par,
+        );
+        parapet(
+            &s,
+            prof.top_half,
+            -side,
+            prof.inner,
+            false,
+            prof.parapet_share,
+            piece.section,
+            origin,
+            &mut par,
+        );
+        *model.part(prof.body) = par;
     }
     if piece.build == Build::Trench {
         ditch(&s, &prof, side, lod, origin, ground, model.part(DITCH));
