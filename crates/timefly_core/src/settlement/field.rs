@@ -81,6 +81,11 @@ pub struct SettlementField {
     /// temple, turned to the city's axes, out over its districts, where the terrain paint lays
     /// its roofscape in the rings' streets and blocks.
     rings: Vec<OrientedRect>,
+    /// Each bazaar street of a city whose temples open onto them
+    /// ([`super::temple_town::BAZAAR_STREETS`]): a rect from its gateway to its end, turned along
+    /// it, out over its colonnades and the ground the houses leave beside them
+    /// ([`bazaar_rect`]), where the terrain paint lays the street and its colonnades' roofs.
+    bazaars: Vec<OrientedRect>,
 }
 
 /// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
@@ -160,6 +165,21 @@ impl SettlementField {
                             half: [tu.abs().max(tv.abs()) + half; 2],
                             yaw: f64::from(d.turn) + turn,
                         });
+                    }
+                }
+                if d.bazaars != 0 {
+                    for b in super::fabric::site_bazaars(d, site) {
+                        let r = bazaar_rect(&b);
+                        if let Some(at) = to_region(r.centre) {
+                            add_ring(
+                                &mut f.bazaars,
+                                OrientedRect {
+                                    centre: [at.0, at.1],
+                                    yaw: r.yaw + turn,
+                                    ..r
+                                },
+                            );
+                        }
                     }
                 }
             }
@@ -263,6 +283,12 @@ impl SettlementField {
     /// districts this field holds.
     pub fn rings(&self) -> &[OrientedRect] {
         &self.rings
+    }
+
+    /// Each bazaar street's rect (region-local, [`bazaar_rect`]), once however many districts
+    /// it crosses.
+    pub fn bazaars(&self) -> &[OrientedRect] {
+        &self.bazaars
     }
 
     /// Adds a ringed city's square, or widens the one already on its temple (each district
@@ -449,5 +475,21 @@ pub fn add_ring(rings: &mut Vec<OrientedRect>, ring: OrientedRect) {
     {
         Some(r) => r.half = [r.half[0].max(ring.half[0]), r.half[1].max(ring.half[1])],
         None => rings.push(ring),
+    }
+}
+
+/// A bazaar street's rect in its site's frame: from the gateway to the street's end, its x
+/// axis along the street, its half width out over the street, its colonnades and the clear
+/// ground beside them, so the paint finds the street's open width as
+/// `2 (half z − colonnade depth − clear)` and the gateway at `x = −half x`.
+pub fn bazaar_rect(b: &super::fabric::SiteBazaar) -> OrientedRect {
+    use super::temple_town::{BAZAAR_CLEAR_M, COLONNADE_M};
+    OrientedRect {
+        centre: b.at(b.length_m / 2.0, 0.0),
+        half: [
+            b.length_m / 2.0,
+            b.width_m / 2.0 + COLONNADE_M[1] + BAZAAR_CLEAR_M,
+        ],
+        yaw: (-b.way[1]).atan2(b.way[0]),
     }
 }

@@ -755,3 +755,61 @@ fn vijayanagars_bazaar_streets_are_recorded_and_dated() {
     assert_eq!(city_bazaars("Vijayanagar", 1560.0), 0b1111);
     assert_eq!(city_bazaars("Madurai", 1560.0), 0);
 }
+
+/// Vijayanagar's field holds one rect for each bazaar street, from its gateway to its end and
+/// turned along it, however many districts the street crosses: every pavilion its districts
+/// raise, carried to the region and read in the rect's axes, lies in a colonnade's band beside
+/// the open street the paint finds from the rect alone (`terrain.wesl` `bazaar_cell`), and its
+/// gateway at the rect's start.
+#[test]
+fn vijayanagars_field_holds_a_rect_for_each_bazaar_street() {
+    use super::super::field::{SettlementField, SiteCarry};
+    use super::temple_town::{BAZAAR_CLEAR_M, BAZAAR_STREETS, COLONNADE_M, colonnades};
+    let city = vijayanagar();
+    let basis = RegionFrame {
+        center: geo_to_render(latlon_to_geo(15.30, 76.50)),
+    }
+    .basis();
+    let field = SettlementField::new(&basis, &city);
+    let rects = field.bazaars();
+    assert_eq!(rects.len(), BAZAAR_STREETS.len());
+    let mut pavilions = vec![0usize; rects.len()];
+    for (s, l) in &city {
+        let carry = SiteCarry::new(&basis, s).unwrap();
+        for b in l
+            .buildings
+            .iter()
+            .filter(|b| b.material == MATERIAL_MONUMENT && b.form == FORM_HOUSE)
+        {
+            let (x, z) = carry.point(&basis, b.footprint.centre).unwrap();
+            let k = rects
+                .iter()
+                .position(|r| r.contains(x, z, 0.0))
+                .expect("a pavilion in its street's rect");
+            let r = rects[k];
+            let [u, v] = r.to_local(x, z);
+            let half_open = r.half[1] - COLONNADE_M[1] - BAZAAR_CLEAR_M;
+            assert!(
+                (v.abs() - half_open - COLONNADE_M[1] / 2.0).abs() < 0.2,
+                "pavilion {v} from the street's middle"
+            );
+            assert!(u > -r.half[0] && u < r.half[0]);
+            pavilions[k] += 1;
+        }
+    }
+    // Each rect holds all its street's pavilions, and its length and width are the street's.
+    for (k, r) in rects.iter().enumerate() {
+        let street = BAZAAR_STREETS
+            .iter()
+            .find(|b| (b.length_m - 2.0 * r.half[0]).abs() < 0.01)
+            .expect("a street as long as the rect");
+        let width = 2.0 * (r.half[1] - COLONNADE_M[1] - BAZAAR_CLEAR_M);
+        assert!((width - street.width_m).abs() < 1e-9, "{}", street.temple);
+        assert_eq!(
+            pavilions[k],
+            colonnades(street.length_m, street.width_m).1.len(),
+            "{}",
+            street.temple
+        );
+    }
+}

@@ -231,6 +231,18 @@ const RING_BLOCK_M: f32 = 120.0;
 const RING_CROSS_LANE_M: f32 = 5.0;
 // The temple court's paving and sand.
 const RING_COURT: vec3<f32> = vec3<f32>(0.44, 0.40, 0.33);
+// A bazaar street's colonnades (`temple_town::colonnades`, which lays them): each pavilion's
+// length and depth, the gap between neighbours, the first one's distance from the gateway, and
+// the clear ground the houses leave beside them. Kept equal to the Rust constants (a test
+// checks), so the painted roofs lie under the pavilions.
+const BAZAAR_BAY_M: f32 = 24.0;
+const BAZAAR_DEPTH_M: f32 = 8.0;
+const BAZAAR_GAP_M: f32 = 3.0;
+const BAZAAR_START_M: f32 = 12.0;
+const BAZAAR_CLEAR_M: f32 = 3.0;
+// The bazaar street's beaten granite dust and the pavilions' flat granite roofs.
+const BAZAAR_STREET: vec3<f32> = vec3<f32>(0.52, 0.47, 0.39);
+const BAZAAR_ROOF: vec3<f32> = vec3<f32>(0.64, 0.60, 0.53);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
 // macadam, lime plaster, canal water; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
@@ -645,6 +657,10 @@ struct SettlementLand {
     // (centre x, z) with the city's axes (cos, sin of its turn).
     ringed: f32,
     ring: vec4<f32>,
+    // A bazaar street's rect (cells.w 5) over xz: 1 inside it, and xz in its axes (along it
+    // from its middle, across it) with its half length and half width.
+    bazaar: f32,
+    bazaar_at: vec4<f32>,
 }
 
 fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
@@ -694,7 +710,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                     * (0.5 + 0.5 * (0.7 * brush(xz, CLEARING_SWING_SCALE_M, 0x9a1d5eu)
                         + 0.3 * brush(xz, CLEARING_SWING_SCALE_M / 3.0, 0x9a1d5fu)));
             }
-            if rect.cells.w == 4u {
+            if rect.cells.w == 5u {
+                if dist <= 0.0 {
+                    land.bazaar = 1.0;
+                    land.bazaar_at = vec4<f32>(uv, rect.morph.zw);
+                }
+            } else if rect.cells.w == 4u {
                 if dist <= 0.0 {
                     land.ringed = 1.0;
                     land.ring = vec4<f32>(rect.morph.xy, c, s);
@@ -894,7 +915,43 @@ fn ring_cell(uv: vec2<f32>, footprint: f32) -> RingCell {
     return out;
 }
 
-fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, ringed: f32, ring: vec4<f32>) -> vec4<f32> {
+// Where a pixel lies on a bazaar street (`bazaar_cell`): how much open street and how much
+// pavilion roof covers it, and which pavilion (its side, and its index from the gateway).
+struct BazaarCell {
+    street: f32,
+    roof: f32,
+    bay: vec2<i32>,
+}
+
+// `at` (a bazaar street's rect's `bazaar_at`) on the street as `temple_town::colonnades` lays
+// it: the open street down the middle, the pavilions in a row along each side from
+// BAZAAR_START_M, BAZAAR_GAP_M apart, as many as fit, and the clear ground beyond them.
+fn bazaar_cell(at: vec4<f32>, footprint: f32) -> BazaarCell {
+    var out: BazaarCell;
+    let length = 2.0 * at.z;
+    let half_open = at.w - BAZAAR_DEPTH_M - BAZAAR_CLEAR_M;
+    let across = abs(at.y);
+    out.street = 1.0 - smoothstep(half_open - 0.5 * footprint, half_open + 0.5 * footprint, across);
+    let run = length - BAZAAR_START_M;
+    let n = floor((run + BAZAAR_GAP_M) / (BAZAAR_BAY_M + BAZAAR_GAP_M));
+    if n < 1.0 {
+        return out;
+    }
+    let step_m = (run + BAZAAR_GAP_M) / n;
+    let t = at.x + at.z - BAZAAR_START_M;
+    let i = floor(t / step_m);
+    let f = t - i * step_m;
+    let bay = step_m - BAZAAR_GAP_M;
+    let along = aa_line(abs(f - 0.5 * bay), bay, footprint) * step(0.0, i) * step(i, n - 1.0);
+    let deep = aa_line(abs(across - half_open - 0.5 * BAZAAR_DEPTH_M), BAZAAR_DEPTH_M, footprint);
+    out.roof = along * deep;
+    out.bay = vec2<i32>(select(0, 1, at.y < 0.0), i32(i));
+    return out;
+}
+
+fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, land: SettlementLand) -> vec4<f32> {
+    let ringed = land.ringed;
+    let ring = land.ring;
     let edge = 0.12 * brush(xz, 180.0, 0x70a1u);
     let weight = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, built + edge);
     if weight <= 0.0 {
@@ -914,6 +971,16 @@ fn town_at(xz: vec2<f32>, wander: mat2x2<f32>, built: f32, footprint: f32, ringe
         / (TOWN_BLOCK_M.x * TOWN_BLOCK_M.y);
     let yard_share = TOWN_YARD_M / TOWN_BLOCK_M.y;
     let mean = mix(mix(mean_roof, yard_tone, yard_share), street_tone, street_share) * quarter;
+    if land.bazaar > 0.0 {
+        // A bazaar street: its open street, its colonnades' flat roofs, and the bare ground the
+        // houses leave beside them (`fabric::bazaars`).
+        let bc = bazaar_cell(land.bazaar_at, footprint);
+        let roof = BAZAAR_ROOF * (0.9 + 0.18 * unit_hash(bc.bay, 0x70d1u)) * quarter;
+        var colour = mix(BAZAAR_STREET * quarter, roof, bc.roof);
+        colour = mix(colour, BAZAAR_STREET * quarter, bc.street);
+        colour = mix(mean, colour, octave_weight(footprint, BAZAAR_DEPTH_M));
+        return vec4<f32>(colour, weight);
+    }
     if ringed > 0.0 {
         // A ringed temple city: the roofs in its rings' blocks, its streets where its houses
         // leave them, and the temple's court open (`fabric::rings`).
@@ -1744,7 +1811,7 @@ fn paint(
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
     if lu.z > TOWN_BUILT.x - 0.12 {
-        let town = town_at(xz, wander, lu.z, footprint, district.ringed, district.ring);
+        let town = town_at(xz, wander, lu.z, footprint, district);
         // Near the camera a city district's houses stand on its streets.
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
         var town_colour = town.rgb;

@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple), `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits (a plain clearing: lane 0, and `cells.w` 1 where its edge wanders, a landmark's, 2 along a wall's verge, 3 a city district's paved ground with its street code in `cells.z`, 4 a ringed temple city's rings, centred on its temple, 5 a bazaar street from its gateway to its end), `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
@@ -73,9 +73,11 @@ pub struct TerrainClearings {
     /// ground ([`timefly_core::settlement::SettlementField::paved`]), one each.
     pub paved: Vec<u32>,
     /// How many rects after the paved ones are a ringed temple city's rings
-    /// ([`timefly_core::settlement::SettlementField::rings`]): the paint lays the city's
-    /// roofscape in its rings there, and clears nothing.
-    pub rings: usize,
+    /// ([`timefly_core::settlement::SettlementField::rings`]), and after those a bazaar
+    /// street's ([`timefly_core::settlement::SettlementField::bazaars`]): the paint lays the
+    /// city's roofscape in its rings, or the street and its colonnades, there, and clears
+    /// nothing.
+    pub rings: [usize; 2],
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
@@ -85,12 +87,12 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        self.set_land(rects, 0, 0, Vec::new(), 0, Vec::new(), centre_m);
+        self.set_land(rects, 0, 0, Vec::new(), [0, 0], Vec::new(), centre_m);
     }
     /// As [`Self::set`], with the farms, the first `wandering` rects marked as landmarks', the
     /// `verges` after them as a wall's verge, the `paved.len()` after those as city
     /// districts' paved ground with their street codes, and the `rings` after those as ringed
-    /// temple cities' rings.
+    /// temple cities' rings, then bazaar streets (`rings`: how many of each).
     #[allow(clippy::too_many_arguments)]
     pub fn set_land(
         &mut self,
@@ -98,7 +100,7 @@ impl TerrainClearings {
         wandering: usize,
         verges: usize,
         paved: Vec<u32>,
-        rings: usize,
+        rings: [usize; 2],
         farms: Vec<FieldPatch>,
         centre_m: [f64; 2],
     ) {
@@ -161,20 +163,21 @@ pub fn land_slots_with(
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
-    land_slots_paved(clearings, wandering, verges, &[], 0, farms, centre_m)
+    land_slots_paved(clearings, wandering, verges, &[], [0, 0], farms, centre_m)
 }
 
 /// [`land_slots_with`] with the `paved.len()` clearings after the verges marked as a city
 /// district's paved ground (`cells.z` its street code, `cells.w` 3): the paint lays its streets'
 /// surfaces under its houses near the camera, in place of the roofscape; and the `rings` after
 /// those as a ringed temple city's rings (`cells.w` 4), where the paint lays the roofscape in
-/// the rings' streets and blocks instead of its own.
+/// the rings' streets and blocks instead of its own; and the `rings[1]` after those as bazaar
+/// streets (`cells.w` 5), where it lays the street and its colonnades' roofs.
 pub fn land_slots_paved(
     clearings: &[OrientedRect],
     wandering: usize,
     verges: usize,
     paved: &[u32],
-    rings: usize,
+    rings: [usize; 2],
     farms: &[FieldPatch],
     centre_m: [f64; 2],
 ) -> Vec<PatchInstance> {
@@ -263,7 +266,8 @@ pub fn land_slots_paved(
             None if i < wandering => [0, 1],
             None if i < wandering + verges => [0, 2],
             None if i < wandering + verges + paved.len() => [paved[i - wandering - verges], 3],
-            None if i < wandering + verges + paved.len() + rings => [0, 4],
+            None if i < wandering + verges + paved.len() + rings[0] => [0, 4],
+            None if i < wandering + verges + paved.len() + rings[0] + rings[1] => [0, 5],
             None => [0, 0],
         };
         slots[rect0 + k] = PatchInstance {
@@ -303,7 +307,7 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let rect = slots[rect0 + k];
-        if rect.cells[2] != 0 || rect.cells[3] == 4 {
+        if rect.cells[2] != 0 || rect.cells[3] >= 4 {
             continue;
         }
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
@@ -446,7 +450,7 @@ mod tests {
         let centre = [0.0, 0.0];
         let district = rect(400.0, 0.0, 250.0, 250.0, 0.0);
         let ring = rect(300.0, 100.0, 900.0, 900.0, 0.2);
-        let slots = land_slots_paved(&[district, ring], 0, 0, &[7], 1, &[], centre);
+        let slots = land_slots_paved(&[district, ring], 0, 0, &[7], [1, 0], &[], centre);
         let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
         let kinds: Vec<[u32; 2]> = (0..2)
             .map(|k| [slots[rect0 + k].cells[2], slots[rect0 + k].cells[3]])
@@ -539,6 +543,138 @@ mod tests {
             lanes += 1;
         }
         assert!(lanes > 10, "{lanes}");
+    }
+
+    /// A bazaar street's rect is marked `cells.w` 5 after the rings, and clears nothing.
+    #[test]
+    fn a_bazaar_streets_rect_is_marked_and_clears_nothing() {
+        let centre = [0.0, 0.0];
+        let ring = rect(-2_000.0, 0.0, 600.0, 600.0, 0.0);
+        let street = rect(300.0, 100.0, 375.0, 26.0, 0.2);
+        let slots = land_slots_paved(&[ring, street], 0, 0, &[], [1, 1], &[], centre);
+        let rect0 = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS;
+        let kinds: Vec<u32> = (0..2).map(|k| slots[rect0 + k].cells[3]).collect();
+        assert!(kinds.contains(&4) && kinds.contains(&5), "{kinds:?}");
+        assert_eq!(cleared_at(&slots, 300.0, 100.0), 0.0);
+    }
+
+    /// The paint's bazaar street is the one `temple_town::colonnades` lays the pavilions in:
+    /// its constants are the Rust ones, and a CPU copy of `bazaar_cell` finds a roof under every
+    /// pavilion of every street and no street there, open street down each one's middle, and
+    /// neither roof nor street in the gaps between pavilions.
+    #[test]
+    fn the_paint_lays_a_bazaar_streets_colonnades_where_they_stand() {
+        use crate::art::wesl_const_f32;
+        use timefly_core::settlement::temple_town::{
+            BAZAAR_CLEAR_M, BAZAAR_STREETS, COLONNADE_GAP_M, COLONNADE_M, COLONNADE_START_M,
+            colonnades,
+        };
+        let src = include_str!("../../assets/shaders/terrain.wesl");
+        for (name, v) in [
+            ("BAZAAR_BAY_M", COLONNADE_M[0]),
+            ("BAZAAR_DEPTH_M", COLONNADE_M[1]),
+            ("BAZAAR_GAP_M", COLONNADE_GAP_M),
+            ("BAZAAR_START_M", COLONNADE_START_M),
+            ("BAZAAR_CLEAR_M", BAZAAR_CLEAR_M),
+        ] {
+            assert_eq!(wesl_const_f32(src, name), v as f32, "{name}");
+        }
+        let fp = 0.05;
+        for b in BAZAAR_STREETS {
+            let half = [
+                (b.length_m / 2.0) as f32,
+                (b.width_m / 2.0 + COLONNADE_M[1] + BAZAAR_CLEAR_M) as f32,
+            ];
+            // The rect's axes: along from its middle (the gateway at −half), across.
+            let at = |along: f64, across: f64| {
+                [
+                    (along - b.length_m / 2.0) as f32,
+                    across as f32,
+                    half[0],
+                    half[1],
+                ]
+            };
+            let (len, rows) = colonnades(b.length_m, b.width_m);
+            for [along, across] in &rows {
+                for (du, dv) in [(0.0, 0.0), (0.45, 0.45), (-0.45, -0.45), (0.45, -0.45)] {
+                    let c = bazaar_cell(at(along + du * len, across + dv * COLONNADE_M[1]), fp);
+                    assert!(c.roof > 0.99 && c.street < 0.01, "{} at {along}", b.temple);
+                }
+            }
+            for along in [5.0, b.length_m / 3.0, b.length_m - 1.0] {
+                assert!(
+                    bazaar_cell(at(along, 0.0), fp).street > 0.99,
+                    "{}",
+                    b.temple
+                );
+            }
+            let mut sorted: Vec<f64> = rows.iter().filter(|p| p[1] > 0.0).map(|p| p[0]).collect();
+            sorted.sort_by(f64::total_cmp);
+            for w in sorted.windows(2) {
+                let gap = (w[0] + w[1]) / 2.0;
+                let c = bazaar_cell(at(gap, b.width_m / 2.0 + COLONNADE_M[1] / 2.0), fp);
+                assert!(
+                    c.roof < 0.01 && c.street < 0.01,
+                    "{} gap at {gap}",
+                    b.temple
+                );
+            }
+        }
+    }
+
+    /// The open street and pavilion roofs at a bazaar street's `at` (along from the rect's
+    /// middle, across, half length, half width), as `terrain.wesl`'s `bazaar_cell` paints them:
+    /// a CPU copy for the tests.
+    struct BazaarCell {
+        street: f32,
+        roof: f32,
+    }
+
+    fn bazaar_cell(at: [f32; 4], footprint: f32) -> BazaarCell {
+        let src = include_str!("../../assets/shaders/terrain.wesl");
+        let k = |name| crate::art::wesl_const_f32(src, name);
+        let (bay_m, depth, gap, start, clear) = (
+            k("BAZAAR_BAY_M"),
+            k("BAZAAR_DEPTH_M"),
+            k("BAZAAR_GAP_M"),
+            k("BAZAAR_START_M"),
+            k("BAZAAR_CLEAR_M"),
+        );
+        let smoothstep = |e0: f32, e1: f32, x: f32| {
+            let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
+            t * t * (3.0 - 2.0 * t)
+        };
+        let aa_line = |dist: f32, width: f32| {
+            let w = width.max(footprint);
+            (width / w)
+                * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist))
+        };
+        let step = |edge: f32, x: f32| if x < edge { 0.0 } else { 1.0 };
+        let length = 2.0 * at[2];
+        let half_open = at[3] - depth - clear;
+        let across = at[1].abs();
+        let street = 1.0
+            - smoothstep(
+                half_open - 0.5 * footprint,
+                half_open + 0.5 * footprint,
+                across,
+            );
+        let run = length - start;
+        let n = ((run + gap) / (bay_m + gap)).floor();
+        if n < 1.0 {
+            return BazaarCell { street, roof: 0.0 };
+        }
+        let step_m = (run + gap) / n;
+        let t = at[0] + at[2] - start;
+        let i = (t / step_m).floor();
+        let f = t - i * step_m;
+        let bay = step_m - gap;
+        let along = aa_line((f - 0.5 * bay).abs(), bay) * step(0.0, i) * step(i, n - 1.0);
+        let deep = aa_line((across - half_open - 0.5 * depth).abs(), depth);
+        BazaarCell {
+            street,
+            roof: along * deep,
+        }
     }
 
     /// The streets and court of a ringed city's plan at `uv` (m east and south of its temple),
