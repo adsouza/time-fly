@@ -16,6 +16,41 @@ from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from playwright.async_api import async_playwright, expect
 
 
+async def check_graphics_progress(browser, url):
+    page = await browser.new_page(reduced_motion="no-preference")
+    # Hold startup open so even a fast GPU leaves time to observe the bar.
+    await page.route(
+        "**/timefly.js",
+        lambda route: route.fulfill(
+            content_type="text/javascript",
+            body="export default () => new Promise(() => {})",
+        ),
+    )
+    await page.goto(url)
+    bar = page.get_by_role("progressbar")
+    await page.evaluate("timeFlyStartup.globeStatus('Loading files', 3, 8)")
+    assert await bar.evaluate("bar => bar.position") == 3 / 8
+
+    await page.evaluate("timeFlyStartup.globeStatus('Preparing graphics...', 0, 0)")
+    await expect(bar).to_have_accessible_name("Preparing graphics...")
+    assert await bar.evaluate("bar => bar.position") == -1
+    # Sample the rendered segment twice without another update from the game.
+    transform = "getComputedStyle(document.querySelector('.startup-meter'), '::after').transform"
+    initial = await page.evaluate(transform)
+    await page.wait_for_function(f"initial => {transform} !== initial", arg=initial)
+    await page.emulate_media(reduced_motion="reduce")
+    await expect(page.locator(".startup-meter")).to_be_visible()
+    assert (
+        await page.evaluate(
+            "getComputedStyle(document.querySelector('.startup-meter'), '::after').animationName"
+        )
+        == "none"
+    )
+    await page.evaluate("timeFlyStartup.stop()")
+    await expect(bar).to_have_count(0)
+    await page.close()
+
+
 async def check_error(page, expected):
     notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
     await expect(notice).to_contain_text(expected, timeout=90_000)
@@ -44,6 +79,7 @@ async def check(url, software):
                 # canvas as a shared image (Chromium issue 575926500).
                 flags.extend(["--use-vulkan=swiftshader", "--enable-features=Vulkan"])
         browser = await playwright.chromium.launch(channel="chrome", args=flags)
+        await check_graphics_progress(browser, url)
         page = await browser.new_page(viewport={"width": 800, "height": 600})
         page.on("pageerror", lambda error: print(f"Page error: {error}", flush=True))
 
