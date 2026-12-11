@@ -1,0 +1,3 @@
+{"version": 1, "sites": [
+  {"name": "Fustat", "lat": 30.0078, "lon": 31.2370, "area_ha": 3, "years_ce": [[970, 1168]], "source": "sheehan2010;egypt-fustat", "extent": "Estimated southern residential quarter during the growth of neighbouring Fatimid Cairo"}
+]}
