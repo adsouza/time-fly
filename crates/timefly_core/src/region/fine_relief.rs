@@ -12,7 +12,10 @@
 //! - **The data** (`data/terrain/fine_relief.bin`, baked by `packaging/bake_fine_relief.py`):
 //!   per box, GLO-30's mean over 6″ cells less the coarse ground at the same points (ETOPO
 //!   node means, bilinear: what the tiles hold), in whole metres. Layout in the bake script's
-//!   docs.
+//!   docs. Fourteen canyons (2026-12-11): the Grand Canyon's box takes the survey whole, over
+//!   a plateau smooth all round it; the others keep it only in a corridor round the canyon's
+//!   floor, fading out over 5–10 km, since a whole box read as a rectangle of sharp ground in
+//!   country that is rugged all round (Colca, the Yarlung Tsangpo).
 //! - **The rule.** [`FineRelief::residual_m`] is the box's residual read bilinearly, times a
 //!   weight rising from 0 on the box's edge to 1 at its `feather_m` inside it, so the ground
 //!   meets the coarse terrain without a step. The region generator adds it where the inner
