@@ -805,6 +805,14 @@ type Skim<'w, 's> = (
     Option<Res<'w, SettlementTiles>>,
 );
 
+type TourFlight<'w> = (
+    Res<'w, Navigation>,
+    ResMut<'w, FlyState>,
+    Option<Res<'w, ActiveRegion>>,
+    Res<'w, GlobeTime>,
+    Option<Res<'w, timefly::region::RegionProvenance>>,
+);
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn tour(
     mut tour: ResMut<Tour>,
@@ -814,13 +822,7 @@ fn tour(
     state: Res<State<RegionState>>,
     real: Res<Time<Real>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
-    flight: (
-        Res<Navigation>,
-        ResMut<FlyState>,
-        Option<Res<ActiveRegion>>,
-        Res<GlobeTime>,
-        Option<Res<timefly::region::RegionProvenance>>,
-    ),
+    flight: TourFlight<'_>,
     origin: Option<Res<RenderOrigin>>,
     pose: Res<FlyPose>,
     cameras: Query<&Transform, With<RegionCamera>>,
