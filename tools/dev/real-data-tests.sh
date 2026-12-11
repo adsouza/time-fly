@@ -76,6 +76,7 @@ MANUAL=(
   "timefly plant_pop_in low_path_plant_pop_in"
   "timefly region_loading every_vessel_is_drawn_on_water_in_its_region"
   "timefly region_loading landmark_seat_probe"
+  "timefly region_loading ground_profile_probe"
 )
 
 # Ignore reasons that mark a test as reading the real bake.

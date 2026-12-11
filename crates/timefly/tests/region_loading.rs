@@ -4877,3 +4877,58 @@ fn landmark_seat_probe() {
         }
     }
 }
+
+/// A probe of the drawn ground and water over a lattice of places (the Black Canyon gorge,
+/// 2026-12-11): `TIMEFLY_GROUND_PROBE` is `LAT,LON,AGE_YEARS,HALF_M,STEP_M,OUT` — the region
+/// at `LAT,LON` and that age, and a square lattice `HALF_M` either side of it every `STEP_M`
+/// metres (east and north), written to the CSV `OUT` as `lat,lon,ground_m,water_m` (the drawn
+/// ground at LOD 0 and the blended water surface).
+#[test]
+#[ignore = "probe: writes the drawn ground and water round a place; reads the real bake"]
+fn ground_profile_probe() {
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+    use timefly_core::terrain::{LodSettings, blended_surface_m, drawn_ground_m};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let Ok(spec) = std::env::var("TIMEFLY_GROUND_PROBE") else {
+        eprintln!("TIMEFLY_GROUND_PROBE unset; skipped");
+        return;
+    };
+    let v: Vec<&str> = spec.split(',').map(str::trim).collect();
+    let num = |i: usize| v[i].parse::<f64>().unwrap();
+    let (lat, lon, years, half, step, out) = (num(0), num(1), num(2), num(3), num(4), v[5]);
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin));
+    });
+    request(&mut app, lat, lon, years);
+    let deadline = Instant::now() + Duration::from_secs(900);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "no region");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let grid = active(&app).grid.clone();
+    let settings = LodSettings::region();
+    let basis = grid.spec.frame().basis();
+    let (m_lat, m_lon) = (111_195.0, 111_195.0 * lat.to_radians().cos());
+    let n = (half / step).round() as i64;
+    let mut csv = String::from("lat,lon,ground_m,water_m\n");
+    for j in -n..=n {
+        for i in -n..=n {
+            let (plat, plon) = (lat + j as f64 * step / m_lat, lon + i as f64 * step / m_lon);
+            let dir = geo_to_render(latlon_to_geo(plat, plon));
+            let Some((x, z)) = basis.dir_to_local(dir) else {
+                continue;
+            };
+            let g = drawn_ground_m(&grid, &settings, x, z, 0);
+            let w = blended_surface_m(&grid, x, z);
+            csv.push_str(&format!("{plat:.6},{plon:.6},{g:.1},{w:.1}\n"));
+        }
+    }
+    std::fs::write(out, csv).unwrap();
+    println!("ground probe: wrote {out}");
+}
