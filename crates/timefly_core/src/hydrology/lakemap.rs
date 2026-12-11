@@ -401,7 +401,7 @@ pub(crate) mod reservoir_shores {
     }
 
     /// The boxes with their reservoirs, checked against the table's ids in order.
-    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<ShoreBox>, String> {
+    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, String> {
         let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
         let want: Vec<(&str, u16, f32)> = table
             .reservoirs
@@ -428,7 +428,7 @@ pub(crate) mod reservoir_shores {
             .collect())
     }
 
-    /// The shipped boxes, decoded on first use.
+    /// The shipped boxes, read on first use (each grid inflates at its first lookup).
     pub(crate) fn all() -> &'static [ShoreBox] {
         static ALL: OnceLock<Vec<ShoreBox>> = OnceLock::new();
         ALL.get_or_init(|| {
@@ -678,7 +678,7 @@ pub(crate) mod lake_shores {
 
     /// The boxes with their lakes, checked against the table's ids in order; each `lake_at` must
     /// lie in a lake of the shipped map.
-    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<ShoreBox>, String> {
+    pub(crate) fn parse(bytes: &'static [u8], json: &str) -> Result<Vec<ShoreBox>, String> {
         let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
         let boxes = parse_boxes(bytes, MAGIC);
         let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
