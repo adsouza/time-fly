@@ -1,5 +1,5 @@
 {
-  "comment": "Small-island coasts the coast mask loses (Natural Earth merges the islets, and its rows 1.85 km apart miss keys a few hundred metres wide): each box gets a signed distance to OpenStreetMap's shore, baked into islands.bin by packaging/bake_islands.py. bbox is [west, south, east, north]; cell_arcsec is the grid (the file's unless a box gives its own); min_land_m leaves out land narrower than that (m) in place of the bake's 100 m.",
+  "comment": "Small-island coasts the coast mask loses (Natural Earth merges the islets, and its rows 1.85 km apart miss keys a few hundred metres wide): each box gets a signed distance to OpenStreetMap's shore, baked into islands.bin by packaging/bake_islands.py. bbox is [west, south, east, north]; cell_arcsec is the grid (the file's unless a box gives its own); min_land_m leaves out land narrower than that (m) in place of the bake's 100 m. A box larger than 1.5 degrees a side is baked as overlapping tiles <id>-1, <id>-2, ....",
   "release": "2026-11-18.0",
   "cell_arcsec": 4,
   "boxes": [
@@ -17,6 +17,186 @@
       "id": "dry-tortugas",
       "name": "The Dry Tortugas",
       "bbox": [-82.99, 24.57, -82.77, 24.73]
+    },
+    {
+      "id": "stockholm",
+      "name": "The Stockholm archipelago",
+      "bbox": [17.9, 58.7, 19.7, 60.2]
+    },
+    {
+      "id": "turku-aland",
+      "name": "The Turku archipelago and Åland",
+      "bbox": [19.3, 59.6, 22.8, 60.7]
+    },
+    {
+      "id": "helgeland",
+      "name": "Norway's Helgeland coast skerries",
+      "bbox": [11.0, 64.9, 14.0, 67.2]
+    },
+    {
+      "id": "halong",
+      "name": "Hạ Long Bay, Bái Tử Long and the Cô Tô islands",
+      "bbox": [106.6, 20.5, 108.0, 21.6]
+    },
+    {
+      "id": "kvarken",
+      "name": "The Kvarken archipelago",
+      "bbox": [20.5, 62.8, 22.3, 64.0]
+    },
+    {
+      "id": "lofoten",
+      "name": "Lofoten and Vesterålen",
+      "bbox": [12.0, 67.6, 16.6, 69.3]
+    },
+    {
+      "id": "palawan-north",
+      "name": "El Nido, Taytay and the Calamian Islands",
+      "bbox": [119.0, 10.8, 120.6, 12.4]
+    },
+    {
+      "id": "maine",
+      "name": "The Maine coast from Casco Bay to Mount Desert",
+      "bbox": [-70.3, 43.5, -67.8, 44.6]
+    },
+    {
+      "id": "zhoushan",
+      "name": "The Zhoushan archipelago",
+      "bbox": [121.8, 29.4, 123.0, 31.0]
+    },
+    {
+      "id": "croatia",
+      "name": "The Croatian islands from Kvarner to Dubrovnik",
+      "bbox": [13.9, 42.6, 18.2, 45.4]
+    },
+    {
+      "id": "exumas",
+      "name": "The Exuma Cays",
+      "bbox": [-77.0, 23.2, -75.5, 24.8]
+    },
+    {
+      "id": "abaco",
+      "name": "The Abacos and the Berry Islands",
+      "bbox": [-78.2, 25.3, -76.9, 27.0]
+    },
+    {
+      "id": "pine-island",
+      "name": "Pine Island Sound and Charlotte Harbor",
+      "bbox": [-82.35, 26.3, -81.75, 27.0]
+    },
+    {
+      "id": "hebrides",
+      "name": "The Outer Hebrides",
+      "bbox": [-7.8, 56.7, -6.1, 58.6]
+    },
+    {
+      "id": "raja-ampat",
+      "name": "Raja Ampat",
+      "bbox": [129.8, -2.4, 131.4, 0.4]
+    },
+    {
+      "id": "broughton",
+      "name": "The Broughton Archipelago and Queen Charlotte Strait",
+      "bbox": [-127.6, 50.3, -125.8, 51.2]
+    },
+    {
+      "id": "lamu",
+      "name": "The Lamu archipelago",
+      "bbox": [40.6, -2.5, 41.7, -1.6]
+    },
+    {
+      "id": "maldives",
+      "name": "The Maldives",
+      "bbox": [72.5, -0.8, 73.8, 7.2]
+    },
+    {
+      "id": "seto",
+      "name": "The Seto Inland Sea islands",
+      "bbox": [131.9, 33.7, 135.2, 34.7]
+    },
+    {
+      "id": "palau",
+      "name": "Palau and its Rock Islands",
+      "bbox": [134.1, 6.8, 134.8, 7.8]
+    },
+    {
+      "id": "belize",
+      "name": "The Belize barrier reef cays",
+      "bbox": [-88.4, 15.8, -87.4, 18.6]
+    },
+    {
+      "id": "san-juan",
+      "name": "The San Juan and Gulf Islands",
+      "bbox": [-123.6, 48.3, -122.4, 49.1]
+    },
+    {
+      "id": "torres",
+      "name": "The Torres Strait islands",
+      "bbox": [141.9, -10.9, 143.9, -9.1]
+    },
+    {
+      "id": "phang-nga",
+      "name": "Phang Nga Bay",
+      "bbox": [98.2, 7.5, 99.2, 8.5]
+    },
+    {
+      "id": "cyclades",
+      "name": "The Cyclades",
+      "bbox": [24.2, 36.3, 26.4, 37.9]
+    },
+    {
+      "id": "bocas",
+      "name": "Bocas del Toro",
+      "bbox": [-82.5, 8.9, -81.7, 9.5]
+    },
+    {
+      "id": "los-roques",
+      "name": "Los Roques",
+      "bbox": [-67.0, 11.7, -66.5, 12.0]
+    },
+    {
+      "id": "bijagos",
+      "name": "The Bijagós Archipelago",
+      "bbox": [-16.6, 10.7, -15.2, 11.8]
+    },
+    {
+      "id": "yasawa",
+      "name": "The Yasawa and Mamanuca islands",
+      "bbox": [176.7, -18.0, 177.6, -16.7]
+    },
+    {
+      "id": "whitsundays",
+      "name": "The Whitsunday Islands",
+      "bbox": [148.5, -20.6, 149.4, -19.8]
+    },
+    {
+      "id": "guna-yala",
+      "name": "Guna Yala (the San Blas islands)",
+      "bbox": [-79.3, 9.1, -77.8, 9.7]
+    },
+    {
+      "id": "seribu",
+      "name": "Kepulauan Seribu (Jakarta's Thousand Islands)",
+      "bbox": [106.3, -6.0, 106.8, -5.1]
+    },
+    {
+      "id": "chiloe",
+      "name": "Chiloé's inner archipelago",
+      "bbox": [-74.0, -43.2, -72.6, -41.7]
+    },
+    {
+      "id": "wadden",
+      "name": "The Wadden islands, Texel to Fanø",
+      "bbox": [4.6, 52.9, 9.0, 55.6]
+    },
+    {
+      "id": "mississippi-delta",
+      "name": "The Mississippi delta marshes, Terrebonne to the Chandeleur Islands (south of New Orleans and Lake Pontchartrain)",
+      "bbox": [-91.5, 28.85, -88.75, 29.85]
+    },
+    {
+      "id": "sundarbans",
+      "name": "The Sundarbans",
+      "bbox": [88.0, 21.5, 90.0, 22.6]
     }
   ]
 }

@@ -493,29 +493,43 @@ The [island database](hydrology/islands.bin) is distributed under
 the shore of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) inside the
 boxes of [`hydrology/islands.json`](hydrology/islands.json), read from the
 [Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=land`: the
-coastline's land and OSM's island and islet areas). Natural Earth's 1:10m land merges an
-archipelago of islets into a few lumps, and the coast mask's rows 1.85 km apart break up keys a
-few hundred metres wide: the Ten Thousand Islands' 1,200 mangrove islands were six smooth
-blobs, and the Florida Keys from Long Key to Marathon were mostly gone, with Key West in
-specks. The boxes hold the Ten Thousand Islands, the Keys with Florida Bay and the Biscayne Bay
-keys, and the Dry Tortugas.
+coastline's land and OSM's island and islet areas; and `type=water`). Natural Earth's 1:10m
+land merges an archipelago of islets into a few lumps, and the coast mask's rows 1.85 km apart
+break up islands a few hundred metres wide: the Ten Thousand Islands' 1,200 mangrove islands
+were six smooth blobs, the Florida Keys from Long Key to Marathon were mostly gone, and on a
+region's 293 m grid the Turku archipelago and Åland drew 71 pieces of land where OSM has 1,731.
+The boxes hold the Ten Thousand Islands, the Florida Keys with Florida Bay, the Dry Tortugas,
+Pine Island Sound, the Mississippi delta's marshes (south of New Orleans), the Maine coast, the
+Exumas, the Abacos, the Belize cays, Bocas del Toro, Guna Yala, Los Roques, the San Juan and
+Gulf Islands, the Broughton Archipelago, Chiloé, the Outer Hebrides, the Wadden islands from
+Texel to Fanø, the Stockholm, Turku–Åland and Kvarken archipelagos, Helgeland, Lofoten and
+Vesterålen, the Croatian islands, the Cyclades, the Bijagós, Lamu, the Maldives, the
+Sundarbans, Phang Nga Bay, Hạ Long Bay, Zhoushan, the Seto Inland Sea, the El Nido and
+Calamian islands, Kepulauan Seribu, Raja Ampat, Palau, the Torres Strait, the Whitsundays and
+the Yasawa and Mamanuca islands.
 
-Water is everything outside that land (a lake on an island stays land, as in Natural Earth);
-no river or canal is joined to the sea. Water narrower than 60 m and land narrower than 100 m
-(a box's `min_land_m`) are left out; nothing is widened, so the water between the islets of a
-maze stays open. Each box stores the signed distance to that shore (positive on land, in 8 m
-steps, clamped to ±1,016 m) on a grid 4 arcseconds apart (a box's `cell_arcsec`),
-zstd-compressed, in the harbour shores' layout under the magic `TFI1`; the game takes it in place
-of the coast mask inside the box, blended across the box's outer 1.5 km. Unlike a harbour box,
-an island box floods no higher ground and ends no rivers. Run from the repository root:
+Water is everything outside that land (a lake on an island stays land, as in Natural Earth),
+and OSM's river, canal and bay areas where the coast mask holds water too: OSM's coastline
+crosses a river at its mouth, so the Ems below Emden and the Mississippi's passes lie inside its
+land, and they stay water as the coast mask draws them. Water narrower than 60 m and land
+narrower than 100 m (a box's `min_land_m`) are left out; nothing is widened, so the water
+between the islets of a maze stays open. Each box stores the signed distance to that shore
+(positive on land, in 8 m steps, clamped to ±1,016 m) on a grid 4 arcseconds apart (a box's
+`cell_arcsec`), zstd-compressed, in the harbour shores' layout under the magic `TFI1`; a box
+larger than 1.5° a side is stored as overlapping tiles (`<id>-1`, `<id>-2`, …) reaching 0.05°
+into each other. The game takes it in place of the coast mask inside the box, blended across
+the box's outer 1.5 km (where boxes overlap, the one a point lies deepest inside; a harbour box
+over an island box blends into the island shore). Unlike a harbour box, an island box floods no
+higher ground and ends no rivers. Run from the repository root:
 
 ```sh
-uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin
+uv run --script packaging/bake_islands.py data/hydrology/islands.json data/hydrology/islands.bin [CACHE_DIR]
 ```
 
-The bake reads only the Parquet row groups whose bounding boxes meet each box (about 2 minutes
-over HTTPS). The 194,951-byte output had SHA-256
-`70db7671fbdb3d208c4559742d7dcd1c28514f8fc8cee712f9877ceb3bb4c49b` (2026-12-11). The shore is today's at every stop, as Natural Earth's coastline is.
+The bake reads only the Parquet row groups whose bounding boxes meet each box (about a minute a
+box over HTTPS, kept in CACHE_DIR if given), then rasterises about 45 minutes more.
+The 6,908,914-byte output (94 tiles) had SHA-256
+`43ac8f2d4f907ed525eb2d909c21d7fc8e9124d57e606195c4c4b0147ceb62f8` (2026-12-11). The shore is today's at every stop, as Natural Earth's coastline is.
 
 ## Made land
 

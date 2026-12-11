@@ -425,6 +425,10 @@ mod tests {
             ("CLEARING_SLOT", super::super::MAX_TERRAIN_PATCHES),
             ("CLEARING_BUCKET_SLOTS", CLEARING_BUCKET_SLOTS),
             ("CLEARING_REF_SLOTS", CLEARING_REF_SLOTS),
+            (
+                "STREET_OVER",
+                timefly_core::settlement::fabric::STREET_OVER as usize,
+            ),
         ] {
             let line = format!("const {name}: u32 = {v}u;");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
@@ -436,6 +440,12 @@ mod tests {
             let line = format!("const {name}: f32 = {v:?};");
             assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
         }
+        // Every street surface has its own look (the green street the last).
+        let last = timefly_core::settlement::fabric::Surface::Greenway as u32;
+        assert!(
+            src.contains(&format!("case {last}u: {{")),
+            "terrain.wesl lacks surface {last}"
+        );
         // Gradient noise stays within about ±1, so the wobbled edge stays within the allowance.
         const { assert!(CLEARING_WOBBLE_M * 1.5 <= CLEARING_EDGE_M) };
         // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.
