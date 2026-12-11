@@ -298,7 +298,7 @@ pub fn look_at(section: &Section, year: i32, at: [f64; 2]) -> Option<Look> {
             (Era::Roman, _) => match condition {
                 Condition::Standing => "Roman frontier built in the 120s".to_owned(),
                 Condition::Worn => "curtain wall after Roman withdrawal".to_owned(),
-                _ => "surviving Roman curtain and turrets".to_owned(),
+                _ => "surviving Roman curtain".to_owned(),
             },
             (Era::Jin, Build::Trench) => "Jin border trench, dug 1123–1198".to_owned(),
             (Era::Ming, _) if year >= 1644 => "Ming wall, unkept since 1644".to_owned(),

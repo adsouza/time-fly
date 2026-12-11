@@ -109,7 +109,7 @@ pub fn profile(build: Build, condition: Condition) -> Profile {
             Profile {
                 base_half: 1.55,
                 top_half: 1.13,
-                top: [130, 127, 107],
+                top: [94, 91, 79],
                 ..masonry(
                     if ruined { 1.65 } else { 4.4 },
                     if ruined { 0. } else { 0.9 },
@@ -383,6 +383,37 @@ fn roman_facing(samples: &[Sample], profile: &Profile, origin: DVec3, model: &mu
                         q.reverse();
                     }
                     quad(&mut stone[(seed % 4) as usize], q);
+                }
+                if row + 1 == courses {
+                    // The exposed rubble core has several stones across its width.
+                    // Keep thin joints and tilt each cap a little on the slope.
+                    let cap = |along: f64, across: f64, rise: f64| {
+                        let t = along / length;
+                        at(
+                            a.p.lerp(b.p, t) + a.n.lerp(b.n, t) * across,
+                            a.top + (b.top - a.top) * t + rise,
+                            origin,
+                        )
+                    };
+                    for k in 0..5 {
+                        let w = 2. * profile.top_half / 5.;
+                        let lo = -profile.top_half + k as f64 * w + 0.012;
+                        let hi = lo + w - 0.024;
+                        let salt = seed ^ (k * 71) as u64;
+                        let l = left + 0.01;
+                        let r = right - 0.012;
+                        let h = 0.022 + 0.045 * hash01(salt);
+                        super::parts::face(
+                            &mut stone[((salt >> 1) % 4) as usize],
+                            &[
+                                cap(l, lo, h + 0.01),
+                                cap(r, lo, h),
+                                cap(r, hi, 0.018),
+                                cap(l, hi, h * 0.8),
+                            ],
+                            Vec3::Y,
+                        );
+                    }
                 }
                 left = right;
                 col += 1;

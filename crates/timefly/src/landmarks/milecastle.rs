@@ -100,17 +100,23 @@ fn run(m: &mut Model, ends: [Vec2; 2], width: f32, height: f32, seed: usize, lod
                 );
             }
             if row + 1 == rows {
-                let d = outward * half_width;
-                face(
-                    stone,
-                    &[
-                        at(left, high) - d,
-                        at(right, high) - d,
-                        at(right, high) + d,
-                        at(left, high) + d,
-                    ],
-                    Vec3::Y,
-                );
+                let across = (width / 0.53).ceil() as usize;
+                let step = width / across as f32;
+                for k in 0..across {
+                    let lo = outward * (-half_width + k as f32 * step + 0.006);
+                    let hi = lo + outward * (step - 0.012);
+                    let tilt = ((mix + k * 5) % 7) as f32 * 0.008;
+                    face(
+                        m.part(STONE[(mix + k * 5) % STONE.len()]),
+                        &[
+                            at(left, high) + lo,
+                            at(right, high + tilt) + lo,
+                            at(right, high + 0.012) + hi,
+                            at(left, high + tilt) + hi,
+                        ],
+                        Vec3::Y,
+                    );
+                }
             }
             col += 1;
             x += span;
@@ -207,6 +213,20 @@ pub(super) fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 lod,
             );
         }
+    }
+    if year >= 300 {
+        // The north gate was narrowed during the later occupation (HER N6561).
+        run(
+            &mut m,
+            [
+                north + east * 1.95 - south * 0.85,
+                north + east * 1.95 + south * 0.85,
+            ],
+            1.95,
+            height,
+            55,
+            lod,
+        );
     }
     if occupied {
         let mut house = Model::default();
