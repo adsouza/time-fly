@@ -1644,7 +1644,7 @@ fn ancient_towns_build_at_their_archaeological_sites() {
     }
 }
 
-/// The Qutb Shahi capitals share a region, but their districts originate at different sites.
+/// Recorded districts follow the occupied historical centre and the modern satellite frame.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn metro_chronology_places_districts_at_the_occupied_site() {
@@ -1660,6 +1660,13 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
         ("Hyderabad", 17.3614, 78.4744, 1526, false),
         ("Golkonda", 17.38299, 78.402, 1526, true),
         ("Hyderabad", 17.3614, 78.4744, 1776, true),
+        ("Chittagong", 22.3355, 91.843, 1526, false),
+        ("Chittagong", 22.3384, 91.83168, 1869, true),
+        ("Chittagong", 22.3384, 91.83168, 1991, true),
+        ("Tashkent", 41.3246, 69.2372, 1026, false),
+        ("Tashkent", 41.3238, 69.2373, 1526, false),
+        ("Tashkent", 41.3238, 69.2373, 1776, true),
+        ("Tashkent", 41.26465, 69.21627, 2026, true),
     ] {
         let (grid, frame, _) = climate_region_grid(lat, lon, YearsBp::of_year(year).0, None);
         let footprints = footprint::region_footprints(&grid);
@@ -1674,6 +1681,65 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
             assert!(!fabric::districts(fp).is_empty(), "{name} in {year}");
         }
     }
+}
+
+/// The medieval trading quarter has occupied ground and a landing on the Karnaphuli.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn chittagong_has_a_riverside_market_in_1526() {
+    use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::{
+        Kits, SiteInputs, SiteOrigin, SiteTile, add_landing, fit_to_water, shipped_sites, sites_in,
+    };
+    use timefly_core::worldgen::generate::RegionPrep;
+    let age = YearsBp::of_year(1526);
+    with_real_region(22.3355, 91.843, age.myr(), |hydro, field, spec| {
+        let grid = RegionPrep::new(spec, field, Some(hydro), None)
+            .finish()
+            .finish();
+        let steps = LandUseSteps::new(&[], 1.0);
+        let inputs = SiteInputs {
+            grid: &grid,
+            hydro: Some(hydro),
+            landuse: &|g| sample(&steps, Arrival::shipped(), g, age),
+            kits: &Kits::single(),
+            documented: shipped_sites(),
+            first_farming: None,
+        };
+        let tile = SiteTile {
+            min_m: [-1000., -1000.],
+            size_m: 2000.,
+        };
+        let sites = sites_in(&inputs, tile);
+        let market = sites
+            .iter()
+            .find(|site| match site.origin {
+                SiteOrigin::Documented(i) => inputs.documented[i].name == "Chittagong",
+                _ => false,
+            })
+            .expect("the old trading quarter");
+        let mut layout = fit_to_water(
+            &inputs,
+            market,
+            timefly_core::settlement::architecture::regional_layout(market, age),
+        )
+        .expect("market on the north bank");
+        assert!(!layout.buildings.is_empty());
+        add_landing(&inputs, market, &mut layout);
+        let landing = layout.landing.expect("a path to navigable water");
+        let frame = RegionFrame {
+            center: market.centre,
+        }
+        .basis();
+        let (lat, lon) = geo_to_latlon(render_to_geo(
+            frame.local_to_dir(landing.at[0], landing.at[1]),
+        ));
+        // The north-bank landing is south of the market at the Chaktai approach.
+        assert!(
+            (22.329..22.3355).contains(&lat) && (91.838..91.848).contains(&lon),
+            "Karnaphuli landing at {lat}, {lon}"
+        );
+    });
 }
 
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).

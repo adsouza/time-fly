@@ -1,0 +1,7 @@
+{"version": 1, "sites": [
+  {"name": "Chittagong", "lat": 22.3355, "lon": 91.843, "area_ha": 3, "years_ce": [[1340, 1869]], "source": "chittagong-urban-landscape;hunter1876", "extent": "Estimated market quarter at the Chaktai creek approach"},
+  {"name": "Ming Urik", "lat": 41.2984, "lon": 69.2861, "area_ha": 1, "years_ce": [[1, 601], [950, 1201]], "source": "ming-urik;buryakov1982", "extent": "Estimated occupied nucleus in the early and resettled phases"},
+  {"name": "Ming Urik", "lat": 41.2984, "lon": 69.2861, "area_ha": 35, "years_ce": [[601, 751]], "source": "buryakov1982", "extent": "Surveyed dense settlement in the seventh and first half of the eighth century"},
+  {"name": "Binkat", "lat": 41.3246, "lon": 69.2372, "area_ha": 15, "years_ce": [[850, 1201]], "source": "binkat;buryakov1982", "extent": "Archaeological core at Gulbozor"},
+  {"name": "Tashkent", "lat": 41.3238, "lon": 69.2373, "area_ha": 3, "years_ce": [[1451, 1700]], "source": "chorsu-history", "extent": "Estimated market and mosque quarter at Chorsu"}
+]}

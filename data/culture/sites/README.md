@@ -5,6 +5,20 @@ The tables here place real settlements where the record puts them (M5 plan D7, r
 loads these curated sites alongside the Pleiades catalogue (`settlement::shipped_sites`). The columns are described in
 `tools/bake/timefly_bake/sites.py`.
 
+## Chittagong and the Tashkent oasis
+
+[`asian_trade_centres.json`](asian_trade_centres.json) gives calendar-year intervals with an inclusive start and an exclusive end. Each site uses the regional architecture for the flight year. The positions identify a quarter or archaeological site. The game generates the individual buildings and streets.
+
+| Place | Evidence and representation |
+|---|---|
+| Chittagong | The Sultanate-era settlement grew along the Chaktai waterway leading to the Karnaphuli. The point represents the old trading quarter from about 1340. Three hectares is a market-quarter estimate. The existing maritime entry starts in 1300. The downstream industrial jetties date to the late 19th century. [Historic growth centres, fig. 11.1](https://ebrary.net/213008/education/chittagong_s_historic_growth_centres_urban_landscape) · [Chaktai and the river, fig. 1](https://ijcua.com/ijcua/article/download/430/624) · [Port authority chronology](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-cpa/2024/12/c331908ec12441c3bf403a483985035e.pdf#page=3) |
+| Chittagong town | The city's population series takes over with the experimental municipal enumeration in 1869 (15,518), followed by the 1872 census (20,604) and the 1901 town count (22,140). Hunter describes the municipality as several settlements with fields between them. Its administrative area would overstate the extent of the earlier port. [Hunter, vol. VI, pp. 150–151](https://upload.wikimedia.org/wikipedia/commons/e/e6/A_Statistical_Account_of_Bengal_Vol_6_GoogleBooksID_stkMAAAAIAAJ.pdf#page=165) · [District Gazetteer, p. 174](https://www.networkmyanmar.org/ESW/Files/Eastern-Bengal-District-Gazetteers-Chittagong.pdf#page=189) |
+| Ming Urik | The point is the excavated site in southern Tashkent. One hectare represents early occupation from the first century CE. Buryakov describes 35 densely built hectares in the seventh and first half of the eighth century, followed by abandonment. Excavated houses attest a smaller return from the second half of the tenth century into the early thirteenth. That phase also uses a one-hectare estimate. [Archaeological synthesis, pp. 24–25](https://archive.nyu.edu/bitstream/2451/42439/1/isawdca_000035.pdf#page=25) · [Early occupation](https://app.uzbekistan.travel/en/o/ancient-settlement-of-ming-urik/) · [Museum site coordinates](https://mapcarta.com/W109077220) |
+| Binkat | Excavations place the medieval core on Gulbozor hill near Chorsu, about 5 km from Ming Urik. The approximately 15-hectare core is documented in the ninth through twelfth centuries. The outer suburbs had a much larger extent. Binkat and the smaller resettlement at Ming Urik coexist in 1026. [Uzbek heritage directorate](https://www.dkm.gov.uz/ru/binkat-shosh-poytaxti) · [Excavation chronology, p. 25](https://archive.nyu.edu/bitstream/2451/42439/1/isawdca_000035.pdf#page=26) |
+| Later Tashkent | The Friday mosque was established at Chorsu in 1451. A three-hectare estimate represents the mosque and market quarter until the existing century of modeled growth before the 1800 population observation. Historical population districts stay at Chorsu. The modern satellite grid retains its original frame. [History of the Chorsu ensemble](https://uzbekistan.travel/en/o/kukeldash-madrasah/) |
+
+The shipped Pleiades catalogue places Pentapolis (59990) near Chittagong in antiquity. Its dates do not overlap the medieval port. The nearest imported Pleiades settlement to Ming Urik is Alexandria Eschate, about 120 km away. [Pentapolis](https://pleiades.stoa.org/places/59990) · [Alexandria Eschate](https://pleiades.stoa.org/places/59672)
+
 ## `indus.csv`: the Harappan sites
 
 One row per site with published coordinates and a published area. Phases are years BCE; where

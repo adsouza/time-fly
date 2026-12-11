@@ -4344,3 +4344,50 @@ fn pleiades_placement_agrees_across_overlapping_regions() {
     assert!(harappa.city() && harappa.occupied(AGE));
     assert_eq!(harappa.area_ha, Some(150.));
 }
+
+#[test]
+fn asian_trade_centres_follow_the_dated_occupations() {
+    let occupied = |name: &str, year: f64| -> Vec<f32> {
+        let age = YearsBp(2026.0 - year);
+        curated_sites()
+            .iter()
+            .filter(|s| s.name == name && s.occupied(age))
+            .map(DocumentedSite::layout_area_ha)
+            .collect()
+    };
+    for (year, area) in [
+        (-229., None),
+        (26., Some(1.)),
+        (600.9, Some(1.)),
+        (601., Some(35.)),
+        (750., Some(35.)),
+        (751., None),
+        (850., None),
+        (950., Some(1.)),
+        (1026., Some(1.)),
+        (1201., None),
+    ] {
+        assert_eq!(
+            occupied("Ming Urik", year),
+            area.into_iter().collect::<Vec<_>>(),
+            "{year}"
+        );
+    }
+    assert!(occupied("Binkat", 849.).is_empty());
+    assert_eq!(occupied("Binkat", 1026.), [15.]);
+    assert!(occupied("Binkat", 1300.).is_empty());
+    assert_eq!(occupied("Tashkent", 1526.), [3.]);
+    assert!(occupied("Chittagong", 1026.).is_empty());
+    assert_eq!(occupied("Chittagong", 1526.), [3.]);
+
+    for (name, year, people) in [("Chittagong", 1869., 15_518.), ("Tashkent", 1700., 2_000.)] {
+        let city = recorded::shipped_cities()
+            .iter()
+            .find(|c| c.name == name)
+            .unwrap();
+        assert_eq!(occupied(name, year - 0.25), [3.]);
+        assert!(city.people_in(year - 0.25).is_none());
+        assert!(occupied(name, year).is_empty());
+        assert!((city.people_in(year).unwrap() - people).abs() < 1e-6);
+    }
+}
