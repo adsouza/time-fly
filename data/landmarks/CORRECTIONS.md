@@ -14,3 +14,10 @@ stages whose year is a stand-in for an undated change. Every row cites its sourc
 | Göbekli Tepe | About 9500 BCE | About 8500 and 8000 BCE represent the later enclosure and the burial of the monumental group. The dates of individual fills are uncertain. | [DAI excavation reports](https://www.dainst.blog/the-tepe-telegrams/tag/excavation/) |
 | Parthenon | 432 BCE and 1687 | Around 500 and 1468 represent conversion to a church and a mosque. Around 1708 a separate small mosque stood inside the ruins until 1843. | [Acropolis Restoration Service](https://www.ysma.gr/en/monuments/parthenon/), [YSMA education guide](https://www.ysma.gr/wp-content/uploads/2018/07/EN_LETS_GO_TO_THE_ACROPOLIS-EKPAID.pdf) |
 | Monks Mound | About 900–1200 CE | The first platform's size and the placement of the summit hall at 1150 are schematic. The grassed mound represents the period after abandonment around 1350. | [Cahokia Mounds State Historic Site](https://cahokiamounds.org/mound/mound-38-monks-mound/), [UNESCO](https://whc.unesco.org/en/list/198/) |
+
+### Ranks 54–58
+
+- Lalibela’s churches sit at the floors of excavated courtyards. The dates distinguish the medieval church group and four modern shelter roofs. The individual medieval construction sequence is uncertain. The structures adjoining the southeastern cave churches are schematic.
+- The Kremlin brick circuit and Cathedral Square predate St Basil’s Cathedral. The medieval gates have lower rooflines and St Basil’s later domes use several colours. The Kremlin wall sections follow the named tower centres, with schematic straight curtains between them. The major towers share approximate upper-storey forms.
+- The Temple of Heaven begins with the rectangular Ming hall. The circular hall has three roof colours before the Qing blue tiles, then bare terraces between the 1889 fire and reconstruction. The Circular Mound Altar and Imperial Vault occupy their own sites to the south.
+- At the Alhambra the Nasrid courts predate the square Renaissance palace and its round courtyard. Himeji’s early fort and Hideyoshi’s three-tier keep precede the present group. Early structures and interior details are schematic.

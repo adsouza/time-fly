@@ -74,6 +74,10 @@ pub struct Ground {
     /// The pad's height (m above modern sea level), where a survey gives it; otherwise the
     /// ground under the footprint decides.
     pub height_m: Option<f64>,
+    /// Excavate this far below the local grade, measured before placing the building.
+    /// Used by rock-hewn courtyards. A surveyed floor already includes the cut.
+    #[serde(default)]
+    pub cut_m: f64,
     /// Whether retaining walls hold the pad's edge (a garden terrace): its shoulder stays at
     /// `shoulder_m` rather than widening to meet the land at a gentle grade, so a lower terrace
     /// graded after a higher one cuts only the higher one's edge, under its walls.
@@ -312,6 +316,12 @@ impl Table {
                         .any(|&[a, c, r]| !(r > 0.0 && a.abs() <= l / 2.0 && c.abs() <= w / 2.0)))
             {
                 return bad("cleared spots must have a radius and lie within the footprint");
+            }
+            if !(0.0..=500.0).contains(&e.ground.cut_m)
+                || e.ground.cut_m > 0.0
+                    && (e.ground.height_m.is_some() || e.ground.kind != GroundKind::Pad)
+            {
+                return bad("a cut needs a local pad and a depth from 0 to 500 metres");
             }
             if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
                 return bad("shoulder must be finite and not negative");

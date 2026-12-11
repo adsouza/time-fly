@@ -27,6 +27,7 @@ pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
 pub mod carvings;
+pub mod castles;
 pub mod causeways;
 pub mod colosseum;
 pub mod dams;
@@ -498,3 +499,6 @@ mod tests {
 
 #[cfg(test)]
 mod task28_tests;
+
+#[cfg(test)]
+mod castles_tests;

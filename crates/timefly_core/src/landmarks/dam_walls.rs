@@ -169,6 +169,7 @@ pub fn entry(r: &Row, sources: &[String]) -> Entry {
             shoulder_m: 0.0,
             height_m: Some(r.crest_m - r.height_m),
             walled: false,
+            cut_m: 0.0,
         },
         tier: 2,
         kind: Kind::Schematic,

@@ -28930,6 +28930,4108 @@
       ]
     },
     {
+      "id": "lalibela-giyorgis",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Rock-Hewn Churches of Lalibela",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03163,
+        39.04114
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          25.8,
+          25.8
+        ],
+        "clear_m": [22.9, 22.9]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 1.45,
+        "cut_m": 12,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {
+        "anchor": [12.03163, 39.04114],
+        "rect": [65, 60],
+        "yaw_deg": 85,
+        "sources": ["https://whc.unesco.org/en/list/18/ (exposed rock apron and access trenches around the freestanding Biete Giyorgis; clearing extent schematic)."]
+      },
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "cross",
+            "phase": "carved",
+            "length_m": 12.8,
+            "width_m": 12.8,
+            "height_m": 12
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lalibela-medhane",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Medhane Alem",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03367,
+        39.04379
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          40,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 11,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 33,
+            "width_m": 23,
+            "height_m": 11
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "sheltered",
+            "length_m": 33,
+            "width_m": 23,
+            "height_m": 11
+          },
+          "caption": "beneath a protective canopy",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-maryam",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Maryam",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03361,
+        39.04328
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          21,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 9,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 14,
+            "width_m": 9,
+            "height_m": 9
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "sheltered",
+            "length_m": 14,
+            "width_m": 9,
+            "height_m": 9
+          },
+          "caption": "beneath a protective canopy",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-amanuel",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Amanuel",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03179,
+        39.04556
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          25,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 11,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 18,
+            "width_m": 12,
+            "height_m": 11
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "sheltered",
+            "length_m": 18,
+            "width_m": 12,
+            "height_m": 11
+          },
+          "caption": "beneath a protective canopy",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-libanos",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Abba Libanos",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03131,
+        39.04521
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          20,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 8,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 13,
+            "width_m": 9,
+            "height_m": 8
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        },
+        {
+          "from": 2008,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "sheltered",
+            "length_m": 13,
+            "width_m": 9,
+            "height_m": 8
+          },
+          "caption": "beneath a protective canopy",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-merkorios",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Qeddus Merkorios",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03161,
+        39.04539
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          20,
+          16
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 8,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 16,
+            "width_m": 12,
+            "height_m": 8
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-denagel",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Denagel",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03341,
+        39.04333
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          13,
+          11
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 6,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 9,
+            "width_m": 7,
+            "height_m": 6
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-gabriel",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Gabriel-Rufael",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03124,
+        39.04466
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          26,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 9,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 22,
+            "width_m": 16,
+            "height_m": 9
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-golgotha",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Golgotha",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03366,
+        39.04307
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          15,
+          12
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 7,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 11,
+            "width_m": 8,
+            "height_m": 7
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-mikael",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Mikael",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03357,
+        39.04305
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          13,
+          11
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 7,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 9,
+            "width_m": 7,
+            "height_m": 7
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "lalibela-meskel",
+      "rank": 54,
+      "group": "lalibela",
+      "name": "Biete Meskel",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        12.03374,
+        39.04327
+      ],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [
+          13,
+          10
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4,
+        "cut_m": 5,
+        "walled": true
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1200,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "church",
+            "phase": "carved",
+            "length_m": 9,
+            "width_m": 6,
+            "height_m": 5
+          },
+          "caption": "carved into the volcanic rock around 1200",
+          "sources": [
+            "https://whc.unesco.org/en/list/18/ (eleven rock-hewn churches, drainage trenches and sunken courts; late twelfth to thirteenth century).",
+            "https://whc.unesco.org/en/activities/160/ (protection of the site).",
+            "https://whc.unesco.org/document/169702 (protective shelters).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate church centres. The courtyard widths, carving chronology and facades are schematic)."
+          ]
+        }
+      ],
+      "part_of": "lalibela-giyorgis"
+    },
+    {
+      "id": "kremlin-dormition",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "The Kremlin and St Basil’s Cathedral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75093,
+        37.61712
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          39,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.75052, 37.61743], "rect": [119, 90], "yaw_deg": 357, "sources": ["https://whc.unesco.org/en/list/545/ (open Cathedral Square; clearance extent schematic)."]},
+      "stages": [
+        {
+          "from": 1479,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "cathedral",
+            "phase": "built",
+            "length_m": 36,
+            "width_m": 31,
+            "height_m": 42
+          },
+          "caption": "white-stone cathedral on Cathedral Square",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kremlin-annunciation",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Cathedral of the Annunciation",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75004,
+        37.61689
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          30,
+          25
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1489,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "cathedral",
+            "phase": "built",
+            "length_m": 27,
+            "width_m": 22,
+            "height_m": 34
+          },
+          "caption": "white-stone cathedral on Cathedral Square",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-archangel",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Cathedral of the Archangel",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75019,
+        37.61775
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          42,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1508,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "cathedral",
+            "phase": "built",
+            "length_m": 39,
+            "width_m": 26,
+            "height_m": 46
+          },
+          "caption": "white-stone cathedral on Cathedral Square",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-ivan",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Ivan the Great Bell Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75071,
+        37.6182
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          22,
+          22
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.751521, 37.618727], "rect": [130, 99], "yaw_deg": 131.7, "sources": ["https://www.openstreetmap.org/relation/1360695 (OpenStreetMap contributors, ODbL, mapped Kremlin court or garden; inscribed clearing approximates the historical open space)."]},
+      "stages": [
+        {
+          "from": 1508,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "belfry",
+            "phase": "built",
+            "length_m": 18,
+            "width_m": 18,
+            "height_m": 60
+          },
+          "caption": "original bell tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "belfry",
+            "phase": "raised",
+            "length_m": 18,
+            "width_m": 18,
+            "height_m": 81
+          },
+          "caption": "raised under Boris Godunov",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "st-basil",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "St Basil’s Cathedral",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75248,
+        37.62302
+      ],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [
+          62,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.7525, 37.623], "rect": [112, 101], "yaw_deg": 318, "sources": ["https://whc.unesco.org/en/list/545/ (open apron at the southern end of Red Square; clearance extent schematic)."]},
+      "stages": [
+        {
+          "from": 1561,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "basil",
+            "phase": "gilt",
+            "length_m": 60,
+            "width_m": 54,
+            "height_m": 65
+          },
+          "caption": "nine chapels at consecration",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "basil",
+            "phase": "painted",
+            "length_m": 60,
+            "width_m": 54,
+            "height_m": 65
+          },
+          "caption": "domes and galleries acquiring their rich colours",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-water",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Water-Supplying Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74801,
+        37.61323
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 61
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-water",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74846,
+        37.61288
+      ],
+      "yaw_deg": 336.36,
+      "footprint": {
+        "rect": [
+          93.2,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 93.2,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-borovitskaya",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Borovitskaya Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74891,
+        37.61253
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.749938, 37.614432], "rect": [82, 53], "yaw_deg": 14.8, "sources": ["https://www.openstreetmap.org/relation/16265180 (OpenStreetMap contributors, ODbL, mapped Kremlin court or garden; inscribed clearing approximates the historical open space)."]},
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 54
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-borovitskaya",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74915,
+        37.61263
+      ],
+      "yaw_deg": 12.56,
+      "footprint": {
+        "rect": [
+          38.7,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 38.7,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-armoury",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Armoury Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74939,
+        37.61272
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 38
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-armoury",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75,
+        37.61316
+      ],
+      "yaw_deg": 22.1,
+      "footprint": {
+        "rect": [
+          135.4,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 135.4,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-commandant",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Commandant Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75061,
+        37.6136
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 41
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-commandant",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75145,
+        37.61409
+      ],
+      "yaw_deg": 18.0,
+      "footprint": {
+        "rect": [
+          185.4,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 185.4,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-trinity",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Trinity Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75229,
+        37.61457
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.75224, 37.615484], "rect": [83, 60], "yaw_deg": 95.1, "sources": ["https://www.openstreetmap.org/relation/16265178 (OpenStreetMap contributors, ODbL, mapped Kremlin court or garden; inscribed clearing approximates the historical open space)."]},
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 80
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-trinity",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.753,
+        37.61509
+      ],
+      "yaw_deg": 22.59,
+      "footprint": {
+        "rect": [
+          155.0,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 155.0,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-middle-arsenal",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Middle Arsenal Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75371,
+        37.61562
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 39
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-middle-arsenal",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75441,
+        37.61607
+      ],
+      "yaw_deg": 19.96,
+      "footprint": {
+        "rect": [
+          155.8,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 155.8,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-corner-arsenal",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Corner Arsenal Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75512,
+        37.61653
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 60
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-corner-arsenal",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75482,
+        37.61718
+      ],
+      "yaw_deg": 129.57,
+      "footprint": {
+        "rect": [
+          88.7,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 88.7,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-nicholas",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Nicholas Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75452,
+        37.61782
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 70
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-nicholas",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75401,
+        37.61869
+      ],
+      "yaw_deg": 136.17,
+      "footprint": {
+        "rect": [
+          141.2,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 141.2,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-senate",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Senate Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.7535,
+        37.61956
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 35
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-senate",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75303,
+        37.62049
+      ],
+      "yaw_deg": 132.38,
+      "footprint": {
+        "rect": [
+          145.7,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 145.7,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-saviour",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Saviour Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75255,
+        37.62141
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          19,
+          19
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.75414, 37.6206], "rect": [325, 83], "yaw_deg": 318, "sources": ["https://whc.unesco.org/en/list/545/ (Red Square between the Kremlin and the trading side; clearance extent schematic)."]},
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 71
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-saviour",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75218,
+        37.62161
+      ],
+      "yaw_deg": 162.9,
+      "footprint": {
+        "rect": [
+          71.3,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 71.3,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-alarm",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Alarm Bell Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.7518,
+        37.62182
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 38
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-alarm",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75149,
+        37.62207
+      ],
+      "yaw_deg": 155.51,
+      "footprint": {
+        "rect": [
+          66.0,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 66.0,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-constantine",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Constantine and Helen Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75117,
+        37.62233
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 37
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-constantine",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.75045,
+        37.62277
+      ],
+      "yaw_deg": 161.22,
+      "footprint": {
+        "rect": [
+          158.1,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 158.1,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-beklemishev",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Beklemishevskaya Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74973,
+        37.6232
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 46
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-beklemishev",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74971,
+        37.6226
+      ],
+      "yaw_deg": 266.61,
+      "footprint": {
+        "rect": [
+          64.2,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 64.2,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-peter",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Peter Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74969,
+        37.622
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 27
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-peter",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74965,
+        37.62116
+      ],
+      "yaw_deg": 264.56,
+      "footprint": {
+        "rect": [
+          94.6,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 94.6,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-second-unnamed",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Second Unnamed Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.7496,
+        37.62032
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 30
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-second-unnamed",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74954,
+        37.61962
+      ],
+      "yaw_deg": 262.0,
+      "footprint": {
+        "rect": [
+          76.8,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 76.8,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-first-unnamed",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "First Unnamed Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74949,
+        37.61893
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 34
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-first-unnamed",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74941,
+        37.61839
+      ],
+      "yaw_deg": 256.01,
+      "footprint": {
+        "rect": [
+          58.0,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [55.750175, 37.619258], "rect": [546, 264], "yaw_deg": 70.4, "sources": ["https://www.openstreetmap.org/relation/1360677 (OpenStreetMap contributors, ODbL, mapped Kremlin court or garden; inscribed clearing approximates the historical open space)."], "ground": "wild"},
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 58.0,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-secret",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Secret Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74934,
+        37.61786
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 38
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-secret",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74901,
+        37.61651
+      ],
+      "yaw_deg": 246.45,
+      "footprint": {
+        "rect": [
+          172.6,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 172.6,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-annunciation-tower",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Annunciation Tower",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74868,
+        37.61517
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          14,
+          14
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "early",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 22
+          },
+          "caption": "brick defensive tower of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        },
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "tower",
+            "phase": "crowned",
+            "length_m": 11,
+            "width_m": 11,
+            "height_m": 30
+          },
+          "caption": "later upper storeys and pointed roof",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "kremlin-wall-annunciation-tower",
+      "rank": 55,
+      "group": "moscow-kremlin",
+      "name": "Kremlin curtain wall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        55.74835,
+        37.6142
+      ],
+      "yaw_deg": 238.47,
+      "footprint": {
+        "rect": [
+          131.4,
+          5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1495,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "curtain",
+            "phase": "built",
+            "length_m": 131.4,
+            "width_m": 4,
+            "height_m": 12
+          },
+          "caption": "brick curtain of the late fifteenth-century circuit",
+          "sources": [
+            "https://whc.unesco.org/en/list/545/ (late fifteenth-century Kremlin fortifications, Cathedral Square, Ivan the Great and the Cathedral of the Intercession).",
+            "https://www.kreml.ru/en-Us/museums-moscow-kremlin/ (history of the monuments).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate tower and cathedral centres, schematic dimensions)."
+          ]
+        }
+      ],
+      "part_of": "kremlin-dormition"
+    },
+    {
+      "id": "temple-of-heaven",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "Temple of Heaven",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.88225,
+        116.40662
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          94,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [39.88212, 116.40666], "rect": [228, 157], "yaw_deg": 358, "sources": ["https://whc.unesco.org/uploads/nominations/881.pdf (Hall of Prayer courtyard, its open approach and flanking halls)."]},
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "hall",
+            "phase": "rectangular",
+            "length_m": 89,
+            "width_m": 89,
+            "height_m": 26
+          },
+          "caption": "original Ming rectangular sacrificial hall",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        },
+        {
+          "from": 1545,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "hall",
+            "phase": "tricolour",
+            "length_m": 89,
+            "width_m": 89,
+            "height_m": 38
+          },
+          "caption": "three circular roofs in different colours",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        },
+        {
+          "from": 1751,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "hall",
+            "phase": "blue",
+            "length_m": 89,
+            "width_m": 89,
+            "height_m": 38
+          },
+          "caption": "Qing hall with blue glazed roofs",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        },
+        {
+          "from": 1889,
+          "state": "destroyed",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "hall",
+            "phase": "foundation",
+            "length_m": 89,
+            "width_m": 89,
+            "height_m": 6
+          },
+          "caption": "terraces after the lightning fire",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        },
+        {
+          "from": 1896,
+          "state": "restored",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "hall",
+            "phase": "blue",
+            "length_m": 89,
+            "width_m": 89,
+            "height_m": 38
+          },
+          "caption": "reconstructed timber Hall of Prayer for Good Harvests",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heaven-east-annex",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "East Annex Hall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.88163,
+        116.40729
+      ],
+      "yaw_deg": 358,
+      "footprint": {
+        "rect": [
+          49,
+          15
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1545,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "annex",
+            "length_m": 45,
+            "width_m": 11,
+            "height_m": 11
+          },
+          "caption": "timber ceremonial hall in the northern precinct",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, approximate hall centre; roof proportions schematic)."
+          ]
+        }
+      ],
+      "part_of": "temple-of-heaven"
+    },
+    {
+      "id": "heaven-west-annex",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "West Annex Hall",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.8816,
+        116.40609
+      ],
+      "yaw_deg": 358,
+      "footprint": {
+        "rect": [
+          49,
+          15
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1545,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "annex",
+            "length_m": 45,
+            "width_m": 11,
+            "height_m": 11
+          },
+          "caption": "timber ceremonial hall in the northern precinct",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, approximate hall centre; roof proportions schematic)."
+          ]
+        }
+      ],
+      "part_of": "temple-of-heaven"
+    },
+    {
+      "id": "heaven-imperial-hall",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "Imperial Hall of Heaven",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.88294,
+        116.40658
+      ],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [
+          33,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1545,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "annex",
+            "length_m": 29,
+            "width_m": 14,
+            "height_m": 11
+          },
+          "caption": "timber ceremonial hall in the northern precinct",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL, approximate hall centre; roof proportions schematic)."
+          ]
+        }
+      ],
+      "part_of": "temple-of-heaven"
+    },
+    {
+      "id": "heaven-altar",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "Circular Mound Altar",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.87557,
+        116.40695
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          78,
+          78
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1530,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "altar",
+            "phase": "early",
+            "length_m": 70,
+            "width_m": 70,
+            "height_m": 5.4
+          },
+          "caption": "open-air circular sacrificial terraces",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        },
+        {
+          "from": 1749,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "altar",
+            "phase": "marble",
+            "length_m": 70,
+            "width_m": 70,
+            "height_m": 5.4
+          },
+          "caption": "enlarged white marble terraces",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        }
+      ],
+      "part_of": "temple-of-heaven"
+    },
+    {
+      "id": "heaven-vault",
+      "rank": 56,
+      "group": "temple-of-heaven",
+      "name": "Imperial Vault of Heaven",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.87714,
+        116.40692
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          34,
+          34
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1530,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "vault",
+            "phase": "built",
+            "length_m": 30,
+            "width_m": 30,
+            "height_m": 19
+          },
+          "caption": "circular sanctuary north of the altar",
+          "sources": [
+            "https://whc.unesco.org/uploads/nominations/881.pdf (precinct plans, Ming hall, circular altar, Qing alterations).",
+            "https://english.beijing.gov.cn/beijinginfo/culture/culturaltreasures/sevenculture/202401/t20240111_3532658.html (Hall of Prayer and its timber architecture)."
+          ]
+        }
+      ],
+      "part_of": "temple-of-heaven"
+    },
+    {
+      "id": "alhambra-vela",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Alhambra",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17702,
+        -3.59228
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          18,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1238,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "turret",
+            "phase": "built",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 27
+          },
+          "caption": "Nasrid tower",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alhambra-homenaje",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Torre del Homenaje",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17737,
+        -3.59126
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          19,
+          15
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1238,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "turret",
+            "phase": "built",
+            "length_m": 17,
+            "width_m": 13,
+            "height_m": 24
+          },
+          "caption": "Nasrid tower",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-armas",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Torre de las Armas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17726,
+        -3.59202
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          18,
+          13
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "turret",
+            "phase": "built",
+            "length_m": 16,
+            "width_m": 11,
+            "height_m": 15
+          },
+          "caption": "Nasrid tower",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-comares",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Torre de Comares",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17756,
+        -3.58966
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          18,
+          18
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "turret",
+            "phase": "built",
+            "length_m": 16,
+            "width_m": 16,
+            "height_m": 45
+          },
+          "caption": "Nasrid tower",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-wall-north",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Alcazaba rampart",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17719,
+        -3.59177
+      ],
+      "yaw_deg": 66.7,
+      "footprint": {
+        "rect": [
+          98.4,
+          4
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1238,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "rampart",
+            "phase": "built",
+            "length_m": 98.4,
+            "width_m": 3,
+            "height_m": 9
+          },
+          "caption": "Nasrid fortress curtain",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-wall-east",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Alcazaba rampart",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17712,
+        -3.59129
+      ],
+      "yaw_deg": 185.46,
+      "footprint": {
+        "rect": [
+          55.9,
+          4
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1238,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "rampart",
+            "phase": "built",
+            "length_m": 55.9,
+            "width_m": 3,
+            "height_m": 9
+          },
+          "caption": "Nasrid fortress curtain",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-wall-south",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Alcazaba rampart",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17695,
+        -3.5918
+      ],
+      "yaw_deg": 281.1,
+      "footprint": {
+        "rect": [
+          86.7,
+          4
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1238,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "rampart",
+            "phase": "built",
+            "length_m": 86.7,
+            "width_m": 3,
+            "height_m": 9
+          },
+          "caption": "Nasrid fortress curtain",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-myrtles",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Court of the Myrtles",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17723,
+        -3.58965
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          58,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1350,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "palace",
+            "phase": "myrtles",
+            "length_m": 57,
+            "width_m": 31,
+            "height_m": 7
+          },
+          "caption": "arcades around the long reflecting pool",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-lions",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Court of the Lions",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17724,
+        -3.5892
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          42,
+          31
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1380,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "palace",
+            "phase": "lions",
+            "length_m": 41,
+            "width_m": 30,
+            "height_m": 6
+          },
+          "caption": "colonnaded court with a central fountain",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "alhambra-charles-v",
+      "rank": 57,
+      "group": "alhambra",
+      "name": "Palace of Charles V",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        37.17679,
+        -3.58985
+      ],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1533,
+          "state": "begun",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "charles",
+            "phase": "building",
+            "length_m": 63,
+            "width_m": 63,
+            "height_m": 6
+          },
+          "caption": "Renaissance palace under construction",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        },
+        {
+          "from": 1619,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "charles",
+            "phase": "shell",
+            "length_m": 63,
+            "width_m": 63,
+            "height_m": 17
+          },
+          "caption": "square palace shell enclosing a round court",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        },
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "charles",
+            "phase": "complete",
+            "length_m": 63,
+            "width_m": 63,
+            "height_m": 18
+          },
+          "caption": "completed palace",
+          "sources": [
+            "https://www.alhambra-patronato.es/wp-content/uploads/2021/03/plano-alhambra.pdf (official plan of the Alcazaba, Nasrid courts and towers).",
+            "https://whc.unesco.org/en/list/314/ (Nasrid palaces and Arab military architecture).",
+            "https://www.alhambra-patronato.es/en/edificios-lugares/palace-of-charles-v (Renaissance square palace and circular courtyard)."
+          ]
+        }
+      ],
+      "part_of": "alhambra-vela"
+    },
+    {
+      "id": "himeji",
+      "rank": 58,
+      "group": "himeji",
+      "name": "Himeji Castle",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83933,
+        134.69402
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          40,
+          35
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [34.83935, 134.69399], "rect": [104, 90], "yaw_deg": 4, "sources": ["https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (open ground adjoining the main keep and its linked subsidiary keeps; schematic reservation)."]},
+      "stages": [
+        {
+          "from": 1346,
+          "state": "begun",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "early",
+            "length_m": 29,
+            "width_m": 25,
+            "height_m": 13,
+            "tiers": 1
+          },
+          "caption": "early hilltop fort, schematic",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        },
+        {
+          "from": 1581,
+          "state": "altered",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "hideyoshi",
+            "length_m": 29,
+            "width_m": 25,
+            "height_m": 29,
+            "tiers": 3
+          },
+          "caption": "Hideyoshi’s three-tier keep",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        },
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "ikeda",
+            "length_m": 29,
+            "width_m": 25,
+            "height_m": 46.4,
+            "tiers": 5
+          },
+          "caption": "five exterior storeys above the battered stone base",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "himeji-east",
+      "rank": 58,
+      "group": "himeji",
+      "name": "East subsidiary keep",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83951,
+        134.69416
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          19,
+          17
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "built",
+            "length_m": 15,
+            "width_m": 13,
+            "height_m": 24,
+            "tiers": 3
+          },
+          "caption": "subsidiary keep of the linked defensive group",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-northwest",
+      "rank": 58,
+      "group": "himeji",
+      "name": "Northwest subsidiary keep",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83961,
+        134.69383
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          19,
+          17
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "built",
+            "length_m": 15,
+            "width_m": 13,
+            "height_m": 24,
+            "tiers": 3
+          },
+          "caption": "subsidiary keep of the linked defensive group",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-west",
+      "rank": 58,
+      "group": "himeji",
+      "name": "West subsidiary keep",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83935,
+        134.6937
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          19,
+          17
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "keep",
+            "phase": "built",
+            "length_m": 15,
+            "width_m": 13,
+            "height_m": 24,
+            "tiers": 3
+          },
+          "caption": "subsidiary keep of the linked defensive group",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-salt-gallery",
+      "rank": 58,
+      "group": "himeji",
+      "name": "Salt and rice storehouse",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83972,
+        134.6941
+      ],
+      "yaw_deg": 75.0,
+      "footprint": {
+        "rect": [
+          36.0,
+          13.7
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "gallery",
+            "length_m": 33.0,
+            "width_m": 10.7,
+            "height_m": 9
+          },
+          "caption": "defensive building attached to the early Edo fortified precinct",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep).",
+            "https://www.openstreetmap.org/way/23707905 (OpenStreetMap contributors, ODbL; approximate centre and bounding dimensions of the surviving building)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-ro-gallery",
+      "rank": 58,
+      "group": "himeji",
+      "name": "Ro-no-watari-yagura gallery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83975,
+        134.69385
+      ],
+      "yaw_deg": 103.5,
+      "footprint": {
+        "rect": [
+          16.7,
+          9.8
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "gallery",
+            "length_m": 13.7,
+            "width_m": 6.8,
+            "height_m": 9
+          },
+          "caption": "defensive building attached to the early Edo fortified precinct",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep).",
+            "https://www.openstreetmap.org/way/415824812 (OpenStreetMap contributors, ODbL; approximate centre and bounding dimensions of the surviving building)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-i-gallery",
+      "rank": 58,
+      "group": "himeji",
+      "name": "I-no-watari-yagura gallery",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83977,
+        134.69373
+      ],
+      "yaw_deg": 29.4,
+      "footprint": {
+        "rect": [
+          12.7,
+          12.5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "gallery",
+            "length_m": 9.7,
+            "width_m": 9.5,
+            "height_m": 9
+          },
+          "caption": "defensive building attached to the early Edo fortified precinct",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep).",
+            "https://www.openstreetmap.org/way/415824814 (OpenStreetMap contributors, ODbL; approximate centre and bounding dimensions of the surviving building)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-igaku",
+      "rank": 58,
+      "group": "himeji",
+      "name": "Igaku turret",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83925,
+        134.69446
+      ],
+      "yaw_deg": 24.5,
+      "footprint": {
+        "rect": [
+          13.6,
+          11.6
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "gallery",
+            "length_m": 10.6,
+            "width_m": 8.6,
+            "height_m": 9
+          },
+          "caption": "defensive building attached to the early Edo fortified precinct",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep).",
+            "https://www.openstreetmap.org/way/693903157 (OpenStreetMap contributors, ODbL; approximate centre and bounding dimensions of the surviving building)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
+      "id": "himeji-to-turret",
+      "rank": 58,
+      "group": "himeji",
+      "name": "To-no-yagura turret",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        34.83942,
+        134.6944
+      ],
+      "yaw_deg": 108.0,
+      "footprint": {
+        "rect": [
+          9.8,
+          8.5
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "built",
+          "model": "fortified_halls",
+          "params": {
+            "piece": "gallery",
+            "length_m": 6.8,
+            "width_m": 5.5,
+            "height_m": 9
+          },
+          "caption": "defensive building attached to the early Edo fortified precinct",
+          "sources": [
+            "https://www.mlit.go.jp/kankocho/jirei_shien/content/001473847.pdf (five-storey main keep and three subsidiary keeps on stone bases).",
+            "https://whc.unesco.org/en/list/661/ (fortified complex and its white plastered walls).",
+            "https://www.city.himeji.lg.jp/shisei/cmsfiles/contents/0000005/5881/20250905siseinogaiyou.pdf (castle development and Hideyoshi’s three-tier keep).",
+            "https://www.openstreetmap.org/way/1039718331 (OpenStreetMap contributors, ODbL; approximate centre and bounding dimensions of the surviving building)."
+          ]
+        }
+      ],
+      "part_of": "himeji"
+    },
+    {
       "id": "meroe-north",
       "rank": 45,
       "group": "meroe",

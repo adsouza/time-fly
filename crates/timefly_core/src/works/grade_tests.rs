@@ -96,6 +96,7 @@ fn pad(l: f64, w: f64, shoulder: f64, height: Option<f64>, yaw: f64) -> Pad {
         shoulder_m: shoulder,
         height_m: height,
         walled: false,
+        cut_m: 0.0,
     }
 }
 
@@ -715,4 +716,26 @@ fn castle_nick_keeps_the_saddle_between_the_whin_sill_crags() {
             .fold(coarse, |h, k| k.height(x as f32, z as f32, h));
         assert!((fitted - survey).abs() < 2.0, "{east} m east: {fitted}");
     }
+}
+
+#[test]
+fn lalibela_church_floor_is_cut_below_the_original_surface() {
+    let mut g = grid(2026, 12.03163, 39.04114);
+    g.inner = plateau();
+    let works = Works::of(
+        Works::for_region(&g.spec)
+            .works()
+            .iter()
+            .filter(|w| matches!(w,Work::Landmark(l) if l.entry.id=="lalibela-giyorgis"))
+            .cloned(),
+    );
+    let pad = works.landmarks().find_map(Pad::of).unwrap();
+    let surface = pad.mean_ground(&g.inner).unwrap();
+    let cut = analytic_pads(&g.inner, &works, &texel_wet);
+    assert_eq!(cut.len(), 1);
+    let floor = cut[0].height(pad.centre.x as f32, pad.centre.y as f32, surface);
+    assert!((surface - floor - 12.).abs() < 0.1);
+    let lip = pad.centre + pad.axis * (pad.half.x + pad.shoulder_m + 0.05);
+    assert!((cut[0].height(lip.x as f32, lip.y as f32, surface) - surface).abs() < 0.1);
+    assert!(pad.half.x + pad.shoulder_m <= 12.91);
 }
