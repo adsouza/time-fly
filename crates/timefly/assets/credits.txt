@@ -129,6 +129,8 @@ Reservoirs drawn as lakes (Lake Nasser and every reservoir of 100 square km or m
   Levels: from the Copernicus GLO-90 DEM inside and along each outline, produced using
   Copernicus WorldDEM-90 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+  Gorges and simple walls at the canyon dams: the river's line, floor and width, and the
+  wall's line, from the Copernicus GLO-90 DEM (produced as above).
   Shores beside landmarks (Abu Simbel, the Aswan High Dam): produced using Copernicus
   WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided
   under COPERNICUS by the European Union and ESA; all rights reserved.

@@ -89,3 +89,23 @@ fn the_grand_canyon_box_deepens_the_canyon_and_raises_its_rims() {
     assert!(at(35.75, -112.5).abs() < 30.0, "Coconino Plateau");
     assert_eq!(at(40.0, -105.0), 0.0);
 }
+
+/// Every shipped box deepens a canyon by hundreds of metres somewhere, and meets the coarse
+/// ground on its edge: its corners take nothing, so no box shows as a step.
+#[test]
+fn every_shipped_box_deepens_its_canyon_and_meets_the_ground_on_its_edge() {
+    let r = shipped();
+    assert_eq!(r.boxes.len(), 14);
+    for b in &r.boxes {
+        let deepest = b.resid.iter().copied().min().unwrap_or(0);
+        assert!(deepest < -250, "{}: deepest {deepest} m", b.id);
+        for (lat, lon) in [
+            (b.south, b.west),
+            (b.south, b.east()),
+            (b.north(), b.west),
+            (b.north(), b.east()),
+        ] {
+            assert_eq!(r.residual_m(lat, lon), 0.0, "{} at {lat}, {lon}", b.id);
+        }
+    }
+}

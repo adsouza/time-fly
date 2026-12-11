@@ -244,15 +244,13 @@ const BAZAAR_CLEAR_M: f32 = 3.0;
 const BAZAAR_STREET: vec3<f32> = vec3<f32>(0.52, 0.47, 0.39);
 const BAZAAR_ROOF: vec3<f32> = vec3<f32>(0.64, 0.60, 0.53);
 // The streets' surfaces (`fabric::Surface`): packed earth, cobbles, setts, Roman stone,
-// macadam, lime plaster, canal water; and the size (m) of each one's stones.
+// macadam, lime plaster; and the size (m) of each one's stones.
 const SURFACE_EARTH: vec3<f32> = vec3<f32>(0.33, 0.27, 0.19);
 const SURFACE_COBBLES: vec3<f32> = vec3<f32>(0.34, 0.32, 0.29);
 const SURFACE_SETTS: vec3<f32> = vec3<f32>(0.37, 0.36, 0.35);
 const SURFACE_STONE: vec3<f32> = vec3<f32>(0.24, 0.24, 0.25);
 const SURFACE_MACADAM: vec3<f32> = vec3<f32>(0.27, 0.27, 0.26);
 const SURFACE_PLASTER: vec3<f32> = vec3<f32>(0.66, 0.62, 0.55);
-// A lagoon city's canals between its blocks (`Surface::Canal`): the lagoon's green water.
-const SURFACE_CANAL: vec3<f32> = vec3<f32>(0.10, 0.20, 0.19);
 // A green street (`Surface::Greenway`): pale concrete paving with planting beds in it
 // (Barcelona's superblocks and green axes).
 const SURFACE_GREENWAY: vec3<f32> = vec3<f32>(0.56, 0.54, 0.50);
@@ -302,7 +300,7 @@ const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
 // A painted canal's water (`timefly_core::landmarks::canals::water_marks`): the dark, faintly
-// green water of Amsterdam's grachten; and its quays' stone edges.
+// green water of Amsterdam's grachten and Venice's rii; and its quays' stone edges.
 const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
 const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
@@ -1116,7 +1114,6 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
-        case 6u: { colour = SURFACE_CANAL; }
         case 7u: {
             // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
             let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));

@@ -42,9 +42,9 @@ fn the_shipped_table_dates_every_reach() {
     assert_eq!(t.reach("li").unwrap().0.name, "Grand Canal");
 }
 
-/// Venice's Grand Canal is a still canal at sea level: the region's texels can't hold a channel
-/// 30 to 90 m wide, which the harbour bake leaves out (2026-12-09: a string of round pools over
-/// the islands at 1526). Its course is checked with the shipped courses (the shell's
+/// Venice's Grand Canal is a still canal at sea level, painted: the region's texels can't hold a
+/// channel 30 to 90 m wide, which the harbour bake leaves out (2026-12-09: a string of round
+/// pools over the islands at 1526). Its course is checked with the shipped courses (the shell's
 /// `region::canals`).
 #[test]
 fn venices_grand_canal_runs_at_sea_level() {
@@ -54,9 +54,81 @@ fn venices_grand_canal_runs_at_sea_level() {
         .expect("Venice's Grand Canal");
     assert_eq!(canal.id, "venice-canals");
     assert_eq!(reach.level_m, Some(0.0));
+    assert!(reach.painted);
     let look = look_at(reach, 1526).expect("standing in 1526");
     assert_eq!(look.state, State::Water);
-    assert_eq!(look.width_m, 50.0);
+    assert_eq!(look.width_m, 60.0);
+}
+
+/// Venice's rii are painted from their survey and dated: open since de' Barbari's view of 1500
+/// unless dug later, and the rii terà gone from the year they were filled.
+#[test]
+fn venices_rii_stand_by_their_dates() {
+    let t = table();
+    let (canal, _) = t.reach("venice-rii-rio-novo-1").expect("the Rio Novo");
+    assert_eq!(canal.id, "venice-canals");
+    assert!(canal.reaches.len() > 150, "{}", canal.reaches.len());
+    assert!(canal.reaches.iter().all(|r| r.painted));
+    // Narrow water: the lagoon's channels and the Giudecca canal are the harbour grid's.
+    assert!(
+        canal
+            .reaches
+            .iter()
+            .all(|r| (4.0..200.0).contains(&r.width_m))
+    );
+    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let water = Some(State::Water);
+    // A reach not yet dug or gone looks like nothing.
+    let gone = None;
+    // An old rio at every stop.
+    for year in [1526, 1776, 1929, 1991, 2026] {
+        assert_eq!(state("venice-rii-rio-della-sensa-1", year), water, "{year}");
+    }
+    // The Rio Novo, dug 1932 to 1933; the Rio de la Crea, filled 1834 and dug out in 1998.
+    assert_eq!(state("venice-rii-rio-novo-1", 1929), None);
+    assert_eq!(state("venice-rii-rio-novo-1", 1991), water);
+    let crea = "venice-rii-rio-de-la-crea-1";
+    assert_eq!(state(crea, 1776), water);
+    assert_eq!(state(crea, 1929), gone);
+    assert_eq!(state(crea, 1991), gone);
+    assert_eq!(state(crea, 2026), water);
+    // Rii terà: water at 1776, gone after they were filled.
+    for id in [
+        "venice-rii-filled-rio-tera-lista-di-spagna",
+        "venice-rii-filled-via-giuseppe-garibaldi",
+        "venice-rii-filled-rio-tera-dei-assassini",
+    ] {
+        assert_eq!(state(id, 1776), water, "{id}");
+        assert_eq!(state(id, 1929), gone, "{id}");
+    }
+    // Rii on land made later stand from that land's year: Sacca Fisola, 1965.
+    assert_eq!(state("venice-rii-rio-de-sacca-fisola-1", 1929), None);
+    assert_eq!(state("venice-rii-rio-de-sacca-fisola-1", 1991), water);
+}
+
+/// The Rideau Canal, Ottawa to Kingston, painted: its cuts dug in 1832, the Rideau and Cataraqui
+/// rivers they join standing at every stop.
+#[test]
+fn the_rideau_canal_opens_in_1832() {
+    let t = table();
+    let (canal, _) = t.reach("rideau-rideau-canal-2").expect("the Ottawa cut");
+    assert_eq!(canal.id, "rideau-canal");
+    assert!(canal.reaches.iter().all(|r| r.painted));
+    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let water = Some(State::Water);
+    for r in &canal.reaches {
+        if r.name == "Rideau Canal" {
+            assert_eq!(state(&r.id, 1776), None, "{}", r.id);
+            assert_eq!(state(&r.id, 1929), water, "{}", r.id);
+        } else {
+            assert_eq!(state(&r.id, 1526), water, "{}", r.id);
+        }
+    }
+    // Both rivers and the cuts, about 125 km of them.
+    for name in ["Rideau Canal", "Rideau River", "Cataraqui River"] {
+        assert!(canal.reaches.iter().any(|r| r.name == name), "{name}");
+    }
+    assert!(canal.reaches.len() > 30, "{}", canal.reaches.len());
 }
 
 #[test]

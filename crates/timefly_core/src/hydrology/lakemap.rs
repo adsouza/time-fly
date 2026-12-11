@@ -611,9 +611,372 @@ pub fn shipped_outline_nodes(lattice: CubeLattice, id: u16) -> &'static [u32] {
         .map_or(&[], |(_, v)| v.as_slice())
 }
 
+/// The natural lakes' shore boxes: their table (`data/hydrology/lake_shores.json`), each box's
+/// lake, level and seeds, and the made land dated on its shore.
+pub const LAKE_SHORES_JSON: &str = include_str!("../../../../data/hydrology/lake_shores.json");
+
+/// Fine shores for natural lakes and the rivers leaving them (`data/hydrology/lake_shores.bin`,
+/// baked from OpenStreetMap by `packaging/bake_lake_shores.py`; ODbL 1.0, see
+/// `data/README.md`): the boxes of [`LAKE_SHORES_JSON`], in the harbour shores' layout
+/// ([`super::coastmask`]). The lake map's cells lie three arc-minutes (about 5.5 km) apart and
+/// ETOPO smooths a low island under its lake, so the islands in a lake cannot show: the St
+/// Lawrence's Thousand Islands and Toronto's islands were open water (2026-12-11). Inside a box
+/// the lake's shore is drawn from it, as a reservoir's shore box draws its reservoir's
+/// ([`reservoir_shores`]), for a lake whose level stands within [`LEVEL_TOL_M`] of the box's.
+///
+/// A box's `pieces` (the made land table's pieces, [`super::made_land`]) date its shore: a
+/// filled piece is the lake's water before its year, a dug piece land (Toronto's Port Lands,
+/// filled through the 1920s, and the Eastern Gap, cut by the storm of 1858). They are kept out
+/// of the made land table, which dates the coast mask's sea: the coast mask holds the lake as
+/// land, so a piece there would let the sea in.
+///
+/// [`LEVEL_TOL_M`]: reservoir_shores::LEVEL_TOL_M
+pub(crate) mod lake_shores {
+    use std::sync::OnceLock;
+
+    use super::{LAKE_SHORES_JSON, shipped_lake_map};
+    use crate::hydrology::coastmask::harbours::{Harbour, parse_boxes};
+    use crate::hydrology::made_land::{self, Piece};
+
+    use super::reservoir_shores::LEVEL_TOL_M;
+
+    /// The file's magic: "Time Fly lake shores", version 1.
+    const MAGIC: &[u8; 4] = b"TFS1";
+    pub(crate) fn bytes() -> &'static [u8] {
+        crate::packed::packed_bytes!("hydrology/lake_shores.bin")
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Table {
+        boxes: Vec<Row>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Row {
+        id: String,
+        level_m: f32,
+        lake_at: [f64; 2],
+        #[serde(default)]
+        pieces: Vec<Piece>,
+    }
+
+    /// One box: its id, its lake (the lake map's id) and level, the made land on its shore, and
+    /// its shore.
+    pub(crate) struct ShoreBox {
+        #[cfg_attr(not(test), allow(dead_code))]
+        pub id: String,
+        pub lake: u16,
+        pub level_m: f32,
+        pub pieces: Vec<Piece>,
+        pub shore: Harbour,
+    }
+
+    /// The boxes with their lakes, checked against the table's ids in order; each `lake_at` must
+    /// lie in a lake of the shipped map.
+    pub(crate) fn parse(bytes: &[u8], json: &str) -> Result<Vec<ShoreBox>, String> {
+        let table: Table = serde_json::from_str(json).map_err(|e| e.to_string())?;
+        let boxes = parse_boxes(bytes, MAGIC);
+        let got: Vec<&str> = boxes.iter().map(|b| b.0.as_str()).collect();
+        let want: Vec<&str> = table.boxes.iter().map(|r| r.id.as_str()).collect();
+        if got != want {
+            return Err(format!("shore boxes {got:?} against the table's {want:?}"));
+        }
+        boxes
+            .into_iter()
+            .zip(table.boxes)
+            .map(|((id, shore), row)| {
+                let [lat, lon] = row.lake_at;
+                let lake = shipped_lake_map()
+                    .lake_at(lat, lon)
+                    .ok_or_else(|| format!("{id}: no lake at {:?}", row.lake_at))?;
+                Ok(ShoreBox {
+                    id,
+                    lake,
+                    level_m: row.level_m,
+                    pieces: made_land::checked(row.pieces)?,
+                    shore,
+                })
+            })
+            .collect()
+    }
+
+    /// The shipped boxes, decoded on first use.
+    pub(crate) fn all() -> &'static [ShoreBox] {
+        static ALL: OnceLock<Vec<ShoreBox>> = OnceLock::new();
+        ALL.get_or_init(|| {
+            parse(bytes(), LAKE_SHORES_JSON).expect("the shipped lake shores decode")
+        })
+    }
+
+    fn wrapped(lon: f64) -> f64 {
+        (lon + 180.0).rem_euclid(360.0) - 180.0
+    }
+
+    /// Whether the point (longitude wrapped) lies within the boxes' joint bounds: a region asks
+    /// at every texel under a lake, and most lie far from any box.
+    fn near(lat: f64, lon: f64) -> bool {
+        static BOUNDS: OnceLock<[f64; 4]> = OnceLock::new();
+        let [w, s, e, n] = *BOUNDS.get_or_init(|| {
+            all().iter().map(|b| b.shore.bbox()).fold(
+                [
+                    f64::INFINITY,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::NEG_INFINITY,
+                ],
+                |a, b| {
+                    [
+                        a[0].min(b[0]),
+                        a[1].min(b[1]),
+                        a[2].max(b[2]),
+                        a[3].max(b[3]),
+                    ]
+                },
+            )
+        });
+        (s..=n).contains(&lat) && (w..=e).contains(&lon)
+    }
+
+    /// Whether any box holds the point: a cheap test before a search for the lake.
+    pub(crate) fn any_holds(lat: f64, lon: f64) -> bool {
+        let lon = wrapped(lon);
+        near(lat, lon) && all().iter().any(|b| b.shore.holds(lat, lon))
+    }
+
+    /// The boxes holding the point.
+    pub(crate) fn holding(lat: f64, lon: f64) -> impl Iterator<Item = &'static ShoreBox> {
+        let lon = wrapped(lon);
+        let boxes = if near(lat, lon) { all() } else { &[] };
+        boxes.iter().filter(move |b| b.shore.holds(lat, lon))
+    }
+
+    /// The box's distance `d` (m, positive on land) at a point in `year_ce`: no more than minus
+    /// the distance into a filled piece not yet made, and no less than the distance into a dug
+    /// piece not yet dug.
+    fn dated(b: &ShoreBox, d: f64, lat: f64, lon: f64, year_ce: f64) -> f64 {
+        let d = match made_land::unmade_m(&b.pieces, lat, lon, year_ce) {
+            Some(inside) => d.min(-inside),
+            None => d,
+        };
+        match made_land::undug_m(&b.pieces, lat, lon, year_ce) {
+            Some(inside) => d.max(inside),
+            None => d,
+        }
+    }
+
+    /// The distance (m, positive on land) to the surveyed shore in `year_ce` of a lake whose
+    /// level stands within [`LEVEL_TOL_M`] of `level_m`, at a point one of its boxes holds, with
+    /// the box's weight: 0 on its edge, 1 from the harbours' blend inside it on. Where boxes
+    /// overlap, the one the point lies deepest inside.
+    pub(crate) fn shore_m(lat: f64, lon: f64, level_m: f32, year_ce: f64) -> Option<(f64, f64)> {
+        let lon = wrapped(lon);
+        if !near(lat, lon) {
+            return None;
+        }
+        all()
+            .iter()
+            .filter(|b| (b.level_m - level_m).abs() <= LEVEL_TOL_M && b.shore.holds(lat, lon))
+            .filter_map(|b| {
+                let (d, weight) = b.shore.at(lat, lon)?;
+                Some((dated(b, d, lat, lon, year_ce), weight))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+    }
+}
+
+/// The lattice nodes on the lake map's cells of each lake shore box's lake inside the box (and
+/// a tenth of a degree round it), on the recent eras' lattice ([`HYDRO_RECENT_N`]): the nodes
+/// the pass can make that lake, where a box's water lies past every node's reach (the St
+/// Lawrence below the lake's last cells). Entry `k` is box `k`'s; empty for any other lattice.
+pub fn shipped_lake_shore_nodes(lattice: CubeLattice, k: usize) -> &'static [u32] {
+    static NODES: OnceLock<Vec<Vec<u32>>> = OnceLock::new();
+    if lattice.n != HYDRO_RECENT_N {
+        return &[];
+    }
+    let nodes = NODES.get_or_init(|| {
+        let map = shipped_lake_map();
+        lake_shores::all()
+            .iter()
+            .map(|b| {
+                let [w, s, e, n] = b.shore.bbox();
+                let mut out = Vec::new();
+                for (lat, lon) in map.cells(b.lake) {
+                    if !(s - 0.1..=n + 0.1).contains(&lat) || !(w - 0.1..=e + 0.1).contains(&lon) {
+                        continue;
+                    }
+                    let centre = lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+                    for node in std::iter::once(Some(centre)).chain(lattice.neighbours(centre)) {
+                        let Some(node) = node else { continue };
+                        let (a, c) = geo_to_latlon(render_to_geo(lattice.dir(node)));
+                        if map.lake_at(a, c) == Some(b.lake) {
+                            out.push(node);
+                        }
+                    }
+                }
+                out.sort_unstable();
+                out.dedup();
+                out
+            })
+            .collect()
+    });
+    nodes.get(k).map_or(&[], |v| v.as_slice())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The present year, for the lake shores' dates.
+    const TODAY: f64 = crate::hydrology::coastmask::TODAY_CE;
+
+    #[test]
+    fn lake_shores_hold_their_lakes_at_the_lake_maps_level() {
+        let map = shipped_lake_map();
+        let ids: Vec<&str> = lake_shores::all().iter().map(|b| b.id.as_str()).collect();
+        assert_eq!(ids, ["thousand-islands", "toronto"]);
+        for b in lake_shores::all() {
+            assert!((map.level(b.lake) - b.level_m).abs() < 0.5, "{}", b.id);
+        }
+        // A table out of step with the file, or a lake point off every lake, is an error.
+        let renamed = LAKE_SHORES_JSON.replace("\"thousand-islands\"", "\"elsewhere\"");
+        assert!(lake_shores::parse(lake_shores::bytes(), &renamed).is_err());
+        let dry = LAKE_SHORES_JSON.replace("[43.7, -77.9]", "[45.0, -75.0]");
+        assert_ne!(dry, LAKE_SHORES_JSON);
+        assert!(lake_shores::parse(lake_shores::bytes(), &dry).is_err());
+    }
+
+    /// Land pieces (4-connected) of a box's shore at `year_ce` on a region's 293 m grid over
+    /// [west, south, east, north].
+    fn lake_islands_on_grid(bbox: [f64; 4], year_ce: f64) -> usize {
+        let [w, s, e, n] = bbox;
+        let step_lat = 293.0 / 111_195.0;
+        let step_lon = step_lat / ((s + n) / 2.0).to_radians().cos();
+        let (cols, rows) = (((e - w) / step_lon) as usize, ((n - s) / step_lat) as usize);
+        let land: Vec<bool> = (0..rows * cols)
+            .map(|k| {
+                let (lat, lon) = (
+                    s + (k / cols) as f64 * step_lat,
+                    w + (k % cols) as f64 * step_lon,
+                );
+                lake_shores::shore_m(lat, lon, 74.0, year_ce).is_some_and(|(d, _)| d > 0.0)
+            })
+            .collect();
+        let mut seen = vec![false; land.len()];
+        let mut pieces = 0;
+        for start in 0..land.len() {
+            if !land[start] || seen[start] {
+                continue;
+            }
+            pieces += 1;
+            let mut stack = vec![start];
+            seen[start] = true;
+            while let Some(k) = stack.pop() {
+                let (r, c) = (k / cols, k % cols);
+                let near = [
+                    (r > 0).then(|| k - cols),
+                    (r + 1 < rows).then(|| k + cols),
+                    (c > 0).then(|| k - 1),
+                    (c + 1 < cols).then(|| k + 1),
+                ];
+                for m in near.into_iter().flatten() {
+                    if land[m] && !seen[m] {
+                        seen[m] = true;
+                        stack.push(m);
+                    }
+                }
+            }
+        }
+        pieces
+    }
+
+    /// The Thousand Islands, open water in the lake map's 3′ cells, stand in the St Lawrence
+    /// at Lake Ontario's level, and its channels stay water (2026-12-11).
+    #[test]
+    fn the_thousand_islands_stand_in_the_st_lawrence() {
+        let d = |lat: f64, lon: f64| {
+            lake_shores::shore_m(lat, lon, 74.0, TODAY)
+                .expect("the box holds it")
+                .0
+        };
+        for (name, lat, lon) in [
+            ("Wolfe Island", 44.20, -76.40),
+            ("Amherst Island", 44.14, -76.72),
+            ("Howe Island", 44.27, -76.27),
+            ("Grindstone Island", 44.275, -76.11),
+            ("Wellesley Island", 44.316, -75.984),
+            ("Hill Island", 44.36, -75.96),
+        ] {
+            assert!(d(lat, lon) > 100.0, "{name}: {}", d(lat, lon));
+        }
+        for (name, lat, lon) in [
+            ("Lake Ontario off Wolfe Island", 44.15, -76.33),
+            ("the American Narrows", 44.335, -75.93),
+            ("the channel off Grindstone Island", 44.30, -76.10),
+        ] {
+            assert!(d(lat, lon) < -100.0, "{name}: {}", d(lat, lon));
+        }
+        // Another lake's level: the box is not its shore.
+        assert!(lake_shores::shore_m(44.20, -76.40, 100.0, TODAY).is_none());
+        let pieces = lake_islands_on_grid([-76.85, 44.10, -75.85, 44.53], TODAY);
+        assert!(pieces >= 60, "{pieces} islands");
+    }
+
+    /// Toronto's shore by date (Tony, 2026-12-11, "Dated shore"): the peninsula until the
+    /// storm of 1858 cut the Eastern Gap, the Port Lands from the 1920s, Front Street's harbour
+    /// fill, the island airport from 1939 and the Leslie Street Spit after 1929.
+    #[test]
+    fn torontos_shore_follows_its_dates() {
+        let d = |lat: f64, lon: f64, year: f64| {
+            lake_shores::shore_m(lat, lon, 74.0, year)
+                .expect("the box holds it")
+                .0
+        };
+        for year in [1526.0, 1776.0, 1929.0, 1991.0, TODAY] {
+            assert!(d(43.617, -79.382, year) > 100.0, "Centre Island in {year}");
+            assert!(d(43.6325, -79.353, year) > 100.0, "Ward's Island in {year}");
+            assert!(d(43.63, -79.37, year) < -100.0, "the harbour in {year}");
+        }
+        let changes = [
+            ("the Eastern Gap", 43.6338, -79.3505, 1776.0, 1929.0, false),
+            ("the Port Lands", 43.646, -79.342, 1900.0, 1929.0, true),
+            (
+                "Front Street's harbour fill",
+                43.642,
+                -79.385,
+                1776.0,
+                1929.0,
+                true,
+            ),
+            (
+                "the island airport over Hanlan's Lagoon",
+                43.626,
+                -79.393,
+                1929.0,
+                1991.0,
+                true,
+            ),
+            (
+                "the Leslie Street Spit",
+                43.6215,
+                -79.3365,
+                1960.0,
+                1991.0,
+                true,
+            ),
+        ];
+        for (name, lat, lon, before, after, made) in changes {
+            let (was, is) = (d(lat, lon, before), d(lat, lon, after));
+            assert_eq!(
+                (was > 0.0, is > 0.0),
+                (!made, made),
+                "{name}: {was} then {is}"
+            );
+            assert!(
+                was.abs() > 50.0 && is.abs() > 50.0,
+                "{name}: {was} then {is}"
+            );
+        }
+    }
 
     #[test]
     fn the_great_bitter_lake_fills_with_the_suez_canal() {
