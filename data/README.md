@@ -16,7 +16,8 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
 | Lake island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0, cut at the lake's level with [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA); Toronto's dates cited per piece; see [Lake shores](#lake-shores) | ODbL 1.0, separate database (`hydrology/lake_shores.bin`, `hydrology/lake_shores.json`) | [Lake shore bake](../packaging/bake_lake_shores.py) |
 | Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes, New Orleans' lakefront and canals) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py), [New Orleans](../packaging/trace_new_orleans.py) |
-| Gorges cut at dams (Black Canyon at the Hoover Dam) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 DEM; Bureau of Reclamation river levels; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA | Hand-run survey (see the section) |
+| Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
+| Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../packaging/bake_dam_gorges.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -29,10 +30,10 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py), [Venice rii bake](../packaging/bake_venice_rii.py), [Rideau bake](../packaging/bake_rideau.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
-| Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (the Grand Canyon, tiles N35–N36 W112–W114, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
+| Fine relief boxes (canyon terrain) | [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved), its 6″ cell means less the region tiles' ETOPO 2022 60″ ground, per box in [`terrain/fine_relief.bin`](terrain/fine_relief.bin) (14 canyons, the tiles the bake lists, read 2026-12-11) | Copernicus DEM licence (free use with the attribution above) | [Fine relief bake](../packaging/bake_fine_relief.py), fetched by the web build |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
 | Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
@@ -1357,6 +1358,21 @@ city's districts no longer lay generic canal strips between their blocks.
 TRACE_CACHE=<dir> uv run --script packaging/bake_venice_rii.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json data/hydrology/made_land.json
 ```
 
+The Rideau Canal (opened 1832) runs from Ottawa to Kingston through the Rideau River, the Rideau
+Lakes and the Cataraqui River, joined by short cuts. Its courses are OpenStreetMap's centrelines
+named "Rideau Canal" (`waterway=canal`), "Rideau River" and "Cataraqui River" (`waterway=river`),
+read from the Overture Maps base theme (release 2026-11-18.0) inside 44.20–45.45° N,
+75.60–76.60° W and split where the water across them is 450 m or wider (the lakes, which come
+from the lake data). They are 10 to 300 m wide, so every reach is `painted`; each run's width is
+the median, every 20 m, of OpenStreetMap's water across it, and cut runs wider than 120 m (lock
+basins, bays) are left out. The cuts stand from 1832 (Parks Canada); the rivers stand at every
+stop, captioned as the canal's from 1832. `bake_rideau.py` replaces the `rideau-` reaches in both
+files and keeps the rest:
+
+```sh
+TRACE_CACHE=<dir> uv run --script packaging/bake_rideau.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
+```
+
 ## Nazca lines
 
 The [Nazca database](landmarks/nazca.json) is distributed under
@@ -1422,3 +1438,22 @@ Reclamation), falling 0.51 m per km downstream, less 4 m of river, rising over t
 upstream to 330 m to meet Boulder Basin, which the terrain draws at Lake Mead's level. Lake
 Mohave's level is Copernicus GLO-30's water surface (194.5 m). The line was traced by a
 hand-run script (`canyon.py`, `gen_gorge.py` in the 2026-12-11 Hoover thread's scratch).
+
+`gdw-N` (2026-12-11, [`packaging/bake_dam_gorges.py`](../packaging/bake_dam_gorges.py)): a gorge
+at each dam of the reservoir table where the 1′ terrain draws the ground at the dam at least
+30 m above the river below it (209 dams, from Copernicus GLO-90, 3″). The line below the wall
+follows the DSM's drainage (a priority flood) for up to 6 km, and ramps dry onto the drawn
+ground over its last 3 km where the drawn valley is still higher; above the wall it follows the
+reservoir's flat surface while the arm is narrower than 1.3 km, up to 15 km. Floors: the
+drainage's 10th percentile over 1.5 km, made to fall downstream (pool-adjacent violators), less
+3 m of river; upstream the floor rises at the reach's fall and ramps onto the drawn ground,
+under the lake's level. Floor width: the land within 8 m of the river's level round the first
+3 km, clamped to 60 to 240 m. Waters: the river along the whole line before the reservoir's fill
+year; from it the lake at the reservoir table's level over the arm and the river below. Left
+out: the Hoover and Three Gorges dams (named landmarks), Dry Falls (its line crosses Grand
+Coulee's), and seven dams whose floor disagrees with the published height. Each of these dams
+gets a simple wall ([`landmarks/dam_walls.json`](landmarks/dam_walls.json), read by
+`crates/timefly_core/src/landmarks/dam_walls.rs`) standing on the gorge's floor at the dam, along
+the line fitted across the valley by the reservoir table's round-4 wall fit (PR 352's history,
+commit 45d89b6), at least as long as the gorge is wide at the crest; concrete when at least
+60 m high and shorter than 8 times its height, an embankment otherwise.

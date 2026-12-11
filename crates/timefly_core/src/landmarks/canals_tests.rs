@@ -106,6 +106,31 @@ fn venices_rii_stand_by_their_dates() {
     assert_eq!(state("venice-rii-rio-de-sacca-fisola-1", 1991), water);
 }
 
+/// The Rideau Canal, Ottawa to Kingston, painted: its cuts dug in 1832, the Rideau and Cataraqui
+/// rivers they join standing at every stop.
+#[test]
+fn the_rideau_canal_opens_in_1832() {
+    let t = table();
+    let (canal, _) = t.reach("rideau-rideau-canal-2").expect("the Ottawa cut");
+    assert_eq!(canal.id, "rideau-canal");
+    assert!(canal.reaches.iter().all(|r| r.painted));
+    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let water = Some(State::Water);
+    for r in &canal.reaches {
+        if r.name == "Rideau Canal" {
+            assert_eq!(state(&r.id, 1776), None, "{}", r.id);
+            assert_eq!(state(&r.id, 1929), water, "{}", r.id);
+        } else {
+            assert_eq!(state(&r.id, 1526), water, "{}", r.id);
+        }
+    }
+    // Both rivers and the cuts, about 125 km of them.
+    for name in ["Rideau Canal", "Rideau River", "Cataraqui River"] {
+        assert!(canal.reaches.iter().any(|r| r.name == name), "{name}");
+    }
+    assert!(canal.reaches.len() > 30, "{}", canal.reaches.len());
+}
+
 #[test]
 fn reaches_stand_wear_and_go_by_their_stages() {
     let reach = |id| table().reach(id).unwrap().1;

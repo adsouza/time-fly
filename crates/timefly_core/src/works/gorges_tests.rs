@@ -118,3 +118,29 @@ fn a_region_far_from_any_gorge_has_none() {
     // Nor one before the gorge's own date.
     assert!(records(&spec(DAM[0], DAM[1], -20_000)).is_empty());
 }
+
+#[test]
+fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
+    // gdw-63, packaging/bake_dam_gorges.py: the wall's anchor is the line's point at the dam.
+    let wall = [-16.52177, 28.76214];
+    let upstream = [-16.52135, 28.76131];
+    let downstream = [-16.51218, 28.77422];
+    let s = spec(wall[0], wall[1], 1929);
+    let before = records(&s);
+    let dam = local(&s, wall);
+    // The floor at the wall, under ground the 1' terrain draws far higher.
+    assert!((ground(&before, dam, 520.) - 382.).abs() < 0.5);
+    let up = local(&s, upstream);
+    let (river, flow) = Crater::gorge_water_at(&before, up[0], up[1]).unwrap();
+    assert!((river - 385.1).abs() < 0.5, "{river}");
+    assert!(flow[0].hypot(flow[1]) > 0.5, "{flow:?}");
+
+    let s = spec(wall[0], wall[1], 2026);
+    let after = records(&s);
+    let up = local(&s, upstream);
+    let down = local(&s, downstream);
+    let (lake, flow) = Crater::gorge_water_at(&after, up[0], up[1]).unwrap();
+    assert_eq!((lake, flow), (483.5, [0., 0.]));
+    let (river, _) = Crater::gorge_water_at(&after, down[0], down[1]).unwrap();
+    assert!((river - 384.).abs() < 0.5, "{river}");
+}
