@@ -223,12 +223,49 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
             prev = radius;
         }
     }
+    // At Garzweiler, broad working platforms extend from the deep benches to the
+    // traced stripping front. Survey rays give the outer edge in elliptical coordinates.
+    let survey = p.get("work_radii").and_then(Value::as_array);
+    if let Some(rays) = survey
+        && (rays.len() < 3
+            || rays
+                .iter()
+                .any(|r| !r.as_f64().is_some_and(|v| v.is_finite() && v >= 0.96)))
+    {
+        return None;
+    }
+
+    let at_rim = |j: usize| {
+        let mut u = prev;
+        if let Some(rays) = survey {
+            let k = (j % n) * rays.len();
+            let i = k / n;
+            let t = (k % n) as f32 / n as f32;
+            let radial = |i: usize| rays[i % rays.len()].as_f64().unwrap_or(1.) as f32;
+            u = radial(i) * (1. - t) + radial(i + 1) * t;
+        }
+        at(u, j)
+    };
+    if survey.is_some() {
+        let mut rings = [Vec::with_capacity(n), Vec::with_capacity(n)];
+        let sand = m.part([169, 148, 121]);
+        for j in 0..n {
+            let u = at(prev, j);
+            let v = at(prev, j + 1);
+            let a = at_rim(j);
+            let b = at_rim(j + 1);
+            face(sand, &[u, v, b, a], Vec3::Y);
+            rings[0].push(a.xz());
+            rings[1].push(u.xz());
+        }
+        collide_platform(&mut m, &[&rings[0], &rings[1]], 1.3, 45.);
+    }
     // The open side of each excavated bench faces up into the cut. Close its
     // rock body beneath the sump and down its outside edge against the uncut land.
     let underside = m.part([105, 97, 86]);
     let base_y = -depth - 1.;
     for j in 0..n {
-        let (u, v) = (at(prev, j), at(prev, j + 1));
+        let (u, v) = (at_rim(j), at_rim(j + 1));
         let low = |p: Vec3| Vec3::new(p.x, base_y, p.z);
         face(
             underside,
@@ -236,6 +273,35 @@ pub fn open_pit(p: &Params, lod: Lod) -> Option<Model> {
             Vec3::new(u.x + v.x, 0., u.z + v.z),
         );
         face(underside, &[low(u), low(v), Vec3::Y * base_y], Vec3::NEG_Y);
+    }
+    if p.get("excavator").and_then(Value::as_bool) == Some(true) {
+        // A crawler-mounted bucket-wheel excavator at the foot of the working face.
+        let y = 1.3 - depth;
+        cuboid(&mut m, STEEL, -6., 0., y, y + 5., 34., 24.);
+        cuboid(&mut m, METAL, -6., 0., y + 5., y + 17., 26., 13.);
+        for z in [-4., 4.] {
+            let axle = Vec3::new(63., y + 24., z);
+            wire(m.part(STEEL), Vec3::new(-8., y + 13., z), axle, 3.);
+            wire(
+                m.part(STEEL),
+                Vec3::new(-32., y + 27., z),
+                Vec3::new(0., y + 40., z),
+                1.4,
+            );
+            wire(m.part(STEEL), Vec3::new(0., y + 40., z), axle, 1.4);
+            let n = 20;
+            for j in 0..n {
+                let point = |i: usize, r: f32| {
+                    let t = TAU * i as f32 / n as f32;
+                    axle + Vec3::new(r * t.cos(), r * t.sin(), 0.)
+                };
+                wire(m.part(TRIM), point(j, 12.), point(j + 1, 12.), 1.);
+                if j % 2 == 0 {
+                    wire(m.part(STEEL), axle, point(j, 13.5), 1.1);
+                }
+            }
+        }
+        m.collide(Vec3::new(63., y + 24., 0.), Vec3::new(22., 22., 10.));
     }
     // The excavation proper is collidable terrain; this box covers the flat sump.
     m.collide(
@@ -523,10 +589,38 @@ pub fn etoile(p: &Params, lod: Lod) -> Option<Model> {
     Some(m)
 }
 
+/// Cover a horizontal surface using the even-odd intersection rule across its
+/// rings. This preserves open channels and the hollow centre of a mine apron.
+fn collide_platform(m: &mut Model, rings: &[&[Vec2]], y: f32, spacing: f32) {
+    let outer = rings[0];
+    let min = outer.iter().map(|p| p.x).fold(f32::INFINITY, f32::min);
+    let max = outer.iter().map(|p| p.x).fold(f32::NEG_INFINITY, f32::max);
+    let strips = ((max - min) / spacing).ceil().max(1.);
+    let dx = (max - min) / strips;
+    for i in 0..strips as usize {
+        let x = min + (i as f32 + 0.5) * dx;
+        let mut zs = Vec::new();
+        for ring in rings {
+            for j in 0..ring.len() {
+                let (a, b) = (ring[j], ring[(j + 1) % ring.len()]);
+                if (a.x > x) != (b.x > x) {
+                    zs.push(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
+                }
+            }
+        }
+        zs.sort_by(f32::total_cmp);
+        for &[a, b] in zs.as_chunks::<2>().0 {
+            m.collide(Vec3::new(x, y - 2., (a + b) / 2.), Vec3::new(dx, 4., b - a));
+        }
+    }
+}
+
 /// Closed, surveyed islands. Only scanline intervals within the actual shore carry collision,
 /// preserving channels and open water inside the archipelago's rectangular reservation.
 pub fn shores(p: &Params, _lod: Lod) -> Option<Model> {
-    let data = match text(p, "site")? {
+    let site = text(p, "site")?;
+    let data = match site {
+        "the-world" => include_str!("../../../../data/landmarks/sites/the-world.json"),
         "kansai" => include_str!("../../../../data/landmarks/sites/kansai.json"),
         _ => return None,
     };
@@ -536,28 +630,59 @@ pub fn shores(p: &Params, _lod: Lod) -> Option<Model> {
     for pts in polys.into_iter().take(count) {
         let ring: Vec<Vec2> = pts.into_iter().map(Vec2::from).collect();
         let y = 2.0;
-        super::parts::prism(m.part([163, 156, 132]), &ring, -3., y, false);
-        let min = ring.iter().map(|v| v.x).fold(f32::INFINITY, f32::min);
-        let max = ring.iter().map(|v| v.x).fold(f32::NEG_INFINITY, f32::max);
-        let strips = ((max - min) / 28.).ceil().max(1.);
-        let dx = (max - min) / strips;
-        for i in 0..strips as usize {
-            let x = min + (i as f32 + 0.5) * dx;
-            let mut zs = Vec::new();
-            for j in 0..ring.len() {
-                let (a, b) = (ring[j], ring[(j + 1) % ring.len()]);
-                if (a.x > x) != (b.x > x) {
-                    zs.push(a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x));
-                }
-            }
-            zs.sort_by(f32::total_cmp);
-            for pair in zs.as_chunks::<2>().0 {
-                m.collide(
-                    Vec3::new(x, 0., (pair[0] + pair[1]) / 2.),
-                    Vec3::new(dx, 2. * y, pair[1] - pair[0]),
-                );
-            }
-        }
+        let surface = if site == "the-world" {
+            [222, 196, 146]
+        } else {
+            [163, 156, 132]
+        };
+        super::parts::prism(m.part(surface), &ring, -3., y, false);
+        collide_platform(&mut m, &[&ring], y, 28.);
+    }
+    Some(m)
+}
+
+/// Westminster's four clock faces and steep iron roof cap the surveyed riverside wings.
+pub fn westminster(p: &Params, lod: Lod) -> Option<Model> {
+    let mut m = super::domes::surveyed_parts(p, lod)?;
+    if num(p, "year")? < 1859. {
+        return Some(m);
+    }
+    let (x, z) = (141.3, 3.2);
+    let stone = [188, 168, 130];
+    cuboid(&mut m, stone, x, z, -1., 61., 12.2, 12.2);
+    cuboid(&mut m, TRIM, x, z, 59., 62., 13.1, 13.1);
+    battered(
+        &mut m,
+        STEEL,
+        Vec2::new(x, z),
+        (62., Vec2::splat(13.)),
+        (76., Vec2::splat(8.)),
+    );
+    cuboid(&mut m, TRIM, x, z, 76., 81., 8., 8.);
+    battered(
+        &mut m,
+        STEEL,
+        Vec2::new(x, z),
+        (81., Vec2::splat(9.)),
+        (94., Vec2::splat(1.)),
+    );
+    cuboid(&mut m, [182, 148, 80], x, z, 94., 96., 0.7, 0.7);
+    for side in 0..4 {
+        let angle = side as f32 * PI / 2.;
+        let normal = Vec3::new(angle.cos(), 0., angle.sin());
+        let right = Vec3::Y.cross(normal);
+        let center = Vec3::new(x, 54., z) + normal * 6.18;
+        let n = resolution(lod, 32, 20, 12);
+        let dial: Vec<_> = (0..n)
+            .map(|j| {
+                let a = TAU * j as f32 / n as f32;
+                center + (right * a.cos() + Vec3::Y * a.sin()) * 3.5
+            })
+            .collect();
+        face(m.part([238, 231, 208]), &dial, normal);
+        let hand = center + normal * 0.09;
+        wire(m.part(STEEL), hand, hand + Vec3::Y * 2.8, 0.17);
+        wire(m.part(STEEL), hand, hand + right * 1.6 + Vec3::Y * 0.7, 0.2);
     }
     Some(m)
 }
@@ -600,6 +725,11 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn task_36_stages_fit_all_lods() {
+        check_stages(&[85, 86, 87, 95]);
     }
 
     #[test]

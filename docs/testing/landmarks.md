@@ -79,3 +79,7 @@ For every landmark, at every stop in its life and in both directions:
 | 81 | Kansai International Airport | 1929, 1991, Present | Southwest across Osaka Bay | Water gives way to the first reclaimed island, then the terminal and the second island. Check the channel and runways. |
 | 82 | Mir mine | 1929, 1991, Present | North across the rim | Descend to the terraced floor inside the earlier and final excavations. The final cut reaches 525 m below the rim. |
 | 83 | Arc de Triomphe | 1776, 1929, Present | Northwest along the Champs-Élysées | Fly through both crossing vaults. The four piers, attic and twelve radiating avenues frame the modern approach. |
+| 85 | Bingham Canyon | 1776, 1929, 1991, Present | Northwest over the pit | Compare the narrow early cut with the modern copper benches and deep sump. |
+| 86 | Palace of Westminster | 1026, 1526, 1776, 1929, Present | West across the Thames | Westminster Hall predates the Gothic river front. Check Victoria Tower, the central spire and the four clock faces on Elizabeth Tower. |
+| 87 | Garzweiler | 1929, 1991, Present | East over the working face | Compare the eastern 1991 workings with the modern working platforms spreading around the western pit. Lützerath’s farm courtyards disappear after clearance. Look for the wheel and boom on the pit floor. |
+| 95 | The World | 1991, Present | North over the breakwaters | The sand islands follow their mapped outlines. Fly through a channel where continental groups meet. |

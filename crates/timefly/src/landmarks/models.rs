@@ -299,6 +299,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "potala_palace" => super::tibetan::palace(params, lod),
         "pillar_enclosures" => super::enclosures::enclosures(params, lod),
         "doric_temple" => super::doric::temple(params, lod),
+        "westminster" => super::engineering::westminster(params, lod),
         "reflector" => super::engineering::reflector(params, lod),
         "open_pit" => super::engineering::open_pit(params, lod),
         "national_mall" => super::engineering::mall(params, lod),

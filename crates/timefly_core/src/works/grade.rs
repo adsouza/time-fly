@@ -105,11 +105,13 @@ fn pit_records(spec: &RegionSpec) -> Vec<GroundFeature> {
                 },
             })
         };
-        let current = crate::landmarks::stage_at(e, spec.snapshot);
-        if let Some(last) = e.stages.last()
-            && Some(last) != current
-        {
-            records.extend(record(last, true));
+        let current = crate::landmarks::standing_at(e, spec.snapshot);
+        // Backfill the widest historic cut as well: workings can recede as spoil from the
+        // next cut is dumped into the exhausted one (Garzweiler I).
+        for stage in &e.stages {
+            if Some(stage) != current {
+                records.extend(record(stage, true));
+            }
         }
         if let Some(stage) = current {
             records.extend(record(stage, false));

@@ -42615,6 +42615,522 @@
       ]
     },
     {
+      "id": "the-world",
+      "rank": 95,
+      "group": "the-world",
+      "name": "The World islands",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        25.225,
+        55.166
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          9000,
+          8500
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "reclaimed_shores",
+          "params": {
+            "site": "the-world"
+          },
+          "caption": "reclaimed sand islands and enclosing breakwaters",
+          "sources": [
+            "https://www.esa.int/articles/earth-from-space-dubai-s-artificial-islands (reclamation complete in January 2008).",
+            "https://www.openstreetmap.org/relation/2693943 (modern island and breakwater shores, © OpenStreetMap contributors, ODbL 1.0). Individual plots follow the modern shoreline, including merged islands."
+          ],
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "bingham-canyon",
+      "rank": 85,
+      "group": "bingham-canyon",
+      "name": "Bingham Canyon Mine",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        40.523,
+        -112.151
+      ],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [
+          4600,
+          3850
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 2610,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "open_pit",
+          "params": {
+            "rock": "copper",
+            "pit_m": [
+              290,
+              215,
+              80
+            ]
+          },
+          "caption": "first steam shovels open the copper pit",
+          "sources": [
+            "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+          ],
+          "from": 1906
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "rock": "copper",
+            "pit_m": [
+              730,
+              580,
+              290
+            ]
+          },
+          "caption": "rail benches spread across the mountain",
+          "sources": [
+            "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+          ],
+          "from": 1920
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "rock": "copper",
+            "pit_m": [
+              1750,
+              1500,
+              780
+            ]
+          },
+          "caption": "deep copper workings across Bingham Canyon",
+          "sources": [
+            "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+          ],
+          "from": 1980
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "rock": "copper",
+            "pit_m": [
+              2040,
+              1830,
+              1200
+            ]
+          },
+          "caption": "deep open pit after the Manefay slide",
+          "sources": [
+            "https://geology.utah.gov/map-pub/survey-notes/geosights/geosights-bingham-canyon-mine/ (large-scale open pit from 1906, modern dimensions and Manefay slides).",
+            "https://ugspub.nr.utah.gov/publications/bulletins/B-126.pdf (twentieth-century pit dimensions). Staged benches and flat pre-mining envelope are approximate."
+          ],
+          "from": 2013
+        }
+      ]
+    },
+    {
+      "id": "garzweiler-i",
+      "rank": 87,
+      "group": "garzweiler",
+      "name": "Garzweiler I",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        51.05287,
+        6.530392
+      ],
+      "yaw_deg": 162,
+      "footprint": {
+        "rect": [
+          8188,
+          6003
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 106,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "open_pit",
+          "params": {
+            "rock": "lignite",
+            "pit_m": [
+              1731,
+              1200,
+              160
+            ],
+            "excavator": true,
+            "work_radii": [
+              1.752,
+              1.742,
+              1.801,
+              2.031,
+              2.391,
+              2.704,
+              2.266,
+              1.525,
+              1.446,
+              1.481,
+              1.413,
+              1.389,
+              1.42,
+              1.512,
+              1.632,
+              1.738,
+              1.109,
+              1.015,
+              1.067,
+              1.171,
+              1.254,
+              1.342,
+              1.506,
+              1.66,
+              1.833,
+              1.964,
+              2.02,
+              2.111,
+              2.146,
+              2.27,
+              2.142,
+              1.869
+            ]
+          },
+          "caption": "eastern workings of the Garzweiler lignite mine",
+          "sources": [
+            "https://www.rwe.com/en/the-group/countries-and-locations/garzweiler-mine-site/ (opencast lignite extraction, benches and restoration).",
+            "https://www.bund-nrw.de/themen/braunkohle/hintergruende-und-publikationen/braunkohlentagebaue/garzweiler/steckbriefchronologie-garzweiler/ (stages of development and westward shift). Recent extent follows OpenStreetMap way 1111730900; the two excavations and successive backfill are schematic.",
+            "Geobasis NRW digital orthophotos (Data licence Germany Zero 2.0): https://www.wms.nrw.de/geobasis/wms_nw_hist_dop and https://www.wms.nrw.de/geobasis/wms_nw_dop . Working edges traced on 1990/adjacent historic flights and the modern mosaic at 32 radial stations. Inner benches and the intermediate phase are schematic."
+          ],
+          "from": 1983
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "rock": "lignite",
+            "pit_m": [
+              1073,
+              744,
+              58
+            ]
+          },
+          "caption": "eastern workings under partial backfill",
+          "sources": [
+            "https://www.rwe.com/en/the-group/countries-and-locations/garzweiler-mine-site/ (opencast lignite extraction, benches and restoration).",
+            "https://www.bund-nrw.de/themen/braunkohle/hintergruende-und-publikationen/braunkohlentagebaue/garzweiler/steckbriefchronologie-garzweiler/ (stages of development and westward shift). Recent extent follows OpenStreetMap way 1111730900; the two excavations and successive backfill are schematic.",
+            "Geobasis NRW digital orthophotos (Data licence Germany Zero 2.0): https://www.wms.nrw.de/geobasis/wms_nw_hist_dop and https://www.wms.nrw.de/geobasis/wms_nw_dop . Working edges traced on 1990/adjacent historic flights and the modern mosaic at 32 radial stations. Inner benches and the intermediate phase are schematic."
+          ],
+          "from": 2006
+        },
+        {
+          "state": "moved",
+          "model": "open_pit",
+          "params": {
+            "rock": "lignite",
+            "pit_m": [
+              1073,
+              744,
+              58
+            ]
+          },
+          "caption": "extraction moves west and the eastern workings are reclaimed",
+          "sources": [
+            "https://www.rwe.com/en/the-group/countries-and-locations/garzweiler-mine-site/ (opencast lignite extraction, benches and restoration).",
+            "https://www.bund-nrw.de/themen/braunkohle/hintergruende-und-publikationen/braunkohlentagebaue/garzweiler/steckbriefchronologie-garzweiler/ (stages of development and westward shift). Recent extent follows OpenStreetMap way 1111730900; the two excavations and successive backfill are schematic.",
+            "Geobasis NRW digital orthophotos (Data licence Germany Zero 2.0): https://www.wms.nrw.de/geobasis/wms_nw_hist_dop and https://www.wms.nrw.de/geobasis/wms_nw_dop . Working edges traced on 1990/adjacent historic flights and the modern mosaic at 32 radial stations. Inner benches and the intermediate phase are schematic."
+          ],
+          "from": 2023
+        }
+      ]
+    },
+    {
+      "id": "garzweiler-ii",
+      "rank": 87,
+      "group": "garzweiler",
+      "name": "Garzweiler II",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        51.06468,
+        6.447988
+      ],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [
+          7302,
+          5039
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 108,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "open_pit",
+          "params": {
+            "rock": "lignite",
+            "pit_m": [
+              1355,
+              967,
+              105
+            ],
+            "excavator": true
+          },
+          "caption": "western extension advances into the lignite field",
+          "sources": [
+            "https://www.rwe.com/en/the-group/countries-and-locations/garzweiler-mine-site/ (opencast lignite extraction, benches and restoration).",
+            "https://www.bund-nrw.de/themen/braunkohle/hintergruende-und-publikationen/braunkohlentagebaue/garzweiler/steckbriefchronologie-garzweiler/ (stages of development and westward shift). Recent extent follows OpenStreetMap way 1111730900; the two excavations and successive backfill are schematic.",
+            "Geobasis NRW digital orthophotos (Data licence Germany Zero 2.0): https://www.wms.nrw.de/geobasis/wms_nw_hist_dop and https://www.wms.nrw.de/geobasis/wms_nw_dop . Working edges traced on 1990/adjacent historic flights and the modern mosaic at 32 radial stations. Inner benches and the intermediate phase are schematic."
+          ],
+          "from": 2006
+        },
+        {
+          "state": "altered",
+          "model": "open_pit",
+          "params": {
+            "rock": "lignite",
+            "pit_m": [
+              2186,
+              1559,
+              195
+            ],
+            "excavator": true,
+            "work_radii": [
+              1.473,
+              1.185,
+              1.058,
+              1.019,
+              1.017,
+              1.042,
+              1.113,
+              1.246,
+              1.479,
+              1.404,
+              1.572,
+              1.646,
+              1.61,
+              1.117,
+              1.124,
+              1.177,
+              1.286,
+              1.481,
+              1.545,
+              1.556,
+              1.605,
+              1.716,
+              1.652,
+              1.513,
+              1.443,
+              1.429,
+              1.473,
+              1.584,
+              1.651,
+              1.658,
+              1.732,
+              1.617
+            ]
+          },
+          "caption": "western pit with bucket-wheel excavator and stepped coal seams",
+          "sources": [
+            "https://www.rwe.com/en/the-group/countries-and-locations/garzweiler-mine-site/ (opencast lignite extraction, benches and restoration).",
+            "https://www.bund-nrw.de/themen/braunkohle/hintergruende-und-publikationen/braunkohlentagebaue/garzweiler/steckbriefchronologie-garzweiler/ (stages of development and westward shift). Recent extent follows OpenStreetMap way 1111730900; the two excavations and successive backfill are schematic.",
+            "Geobasis NRW digital orthophotos (Data licence Germany Zero 2.0): https://www.wms.nrw.de/geobasis/wms_nw_hist_dop and https://www.wms.nrw.de/geobasis/wms_nw_dop . Working edges traced on 1990/adjacent historic flights and the modern mosaic at 32 radial stations. Inner benches and the intermediate phase are schematic."
+          ],
+          "from": 2023
+        }
+      ]
+    },
+    {
+      "id": "westminster",
+      "rank": 86,
+      "group": "westminster",
+      "name": "Palace of Westminster",
+      "category": "Monuments and civic buildings",
+      "anchor": [
+        51.49943,
+        -0.12462
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          325,
+          149
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 4.8,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1099
+          },
+          "caption": "Westminster Hall beside the Thames",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/key-dates-fire1834-to-present/ (fire, surviving Hall, new palace and tower dates).",
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/victoria-tower/ (Victoria Tower completed in 1860).",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
+          ],
+          "from": 1099
+        },
+        {
+          "state": "ruined",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1834
+          },
+          "caption": "Westminster Hall survives the palace fire",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/key-dates-fire1834-to-present/ (fire, surviving Hall, new palace and tower dates).",
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/victoria-tower/ (Victoria Tower completed in 1860).",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
+          ],
+          "from": 1834
+        },
+        {
+          "state": "restored",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1852
+          },
+          "caption": "new Gothic river front and parliamentary chambers",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/key-dates-fire1834-to-present/ (fire, surviving Hall, new palace and tower dates).",
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/victoria-tower/ (Victoria Tower completed in 1860).",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
+          ],
+          "from": 1852
+        },
+        {
+          "state": "altered",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1859
+          },
+          "caption": "the great clock starts in the north tower",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/key-dates-fire1834-to-present/ (fire, surviving Hall, new palace and tower dates).",
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/victoria-tower/ (Victoria Tower completed in 1860).",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
+          ],
+          "from": 1859
+        },
+        {
+          "state": "altered",
+          "model": "westminster",
+          "params": {
+            "site": "westminster",
+            "year": 1860
+          },
+          "caption": "Victoria Tower completes the southern skyline",
+          "sources": [
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/key-dates-fire1834-to-present/ (fire, surviving Hall, new palace and tower dates).",
+            "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/victoria-tower/ (Victoria Tower completed in 1860).",
+            "https://www.openstreetmap.org/relation/1567699 (part outlines, heights and roof forms, © OpenStreetMap contributors, ODbL 1.0). The Hall represents the surviving medieval palace; the modern palace is grouped by wing and tower opening dates."
+          ],
+          "from": 1860
+        }
+      ]
+    },
+    {
+      "id": "luetzerath",
+      "rank": 87,
+      "group": "garzweiler",
+      "name": "Lützerath farmsteads",
+      "category": "Landscapes and city plans",
+      "anchor": [
+        51.059,
+        6.4275
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          330,
+          365
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "luetzerath",
+            "year": 1991
+          },
+          "caption": "farmsteads standing west of the eastern opencast workings",
+          "sources": [
+            "Geobasis NRW, Historische Digitale Orthophotos, 1990, layer nw_hist_dop_1990, https://www.wms.nrw.de/geobasis/wms_nw_hist_dop?SERVICE=WMS&REQUEST=GetCapabilities . Roof wings measured from the photographs within 6.42290–6.43210 E, 51.05620–51.06180 N. Roof heights are schematic. Data licence Germany Zero 2.0.",
+            "https://www.rwe.com/-/media/RWE/documents/07-presse/rwe-power-ag/2023/2023-01-11-five-villages-and-three-farmsteads-to-remain-former-settlement-of-luetzerath-to-be-razed.pdf (clearance of Lützerath for the Garzweiler II workings in January 2023)."
+          ],
+          "from": 1983
+        },
+        {
+          "state": "moved",
+          "model": "surveyed_parts",
+          "params": {
+            "site": "luetzerath",
+            "year": 1991
+          },
+          "caption": "farmsteads cleared as the western workings advanced",
+          "sources": [
+            "Geobasis NRW, Historische Digitale Orthophotos, 1990, layer nw_hist_dop_1990, https://www.wms.nrw.de/geobasis/wms_nw_hist_dop?SERVICE=WMS&REQUEST=GetCapabilities . Roof wings measured from the photographs within 6.42290–6.43210 E, 51.05620–51.06180 N. Roof heights are schematic. Data licence Germany Zero 2.0.",
+            "https://www.rwe.com/-/media/RWE/documents/07-presse/rwe-power-ag/2023/2023-01-11-five-villages-and-three-farmsteads-to-remain-former-settlement-of-luetzerath-to-be-razed.pdf (clearance of Lützerath for the Garzweiler II workings in January 2023)."
+          ],
+          "from": 2023
+        }
+      ],
+      "part_of": "garzweiler-i"
+    },
+    {
       "id": "monks-mound",
       "rank": 49,
       "group": "cahokia",
