@@ -343,7 +343,7 @@ fn the_captions_are_narrative_and_the_fallback_notice_is_the_ui_font() {
         .iter(world)
         .map(|f| f.font.clone())
         .collect();
-    assert_eq!(line, vec![narrative]);
+    assert_eq!(line, vec![narrative; 2]);
     assert_eq!(
         font_of(&mut app, FALLBACK_NOTICE_TEXT),
         FontSource::Handle(FontRole::Ui.handle())
@@ -383,8 +383,17 @@ fn shown_line(app: &mut App) -> Option<String> {
     let world = app.world_mut();
     let mut nodes = world.query_filtered::<&Node, With<ReconstructLine>>();
     let shown = nodes.single(world).unwrap().display == Display::Flex;
-    let mut texts = world.query_filtered::<&Text, With<ReconstructLineText>>();
-    shown.then(|| texts.single(world).unwrap().0.clone())
+    shown.then(|| {
+        let mut phrases = [""; 2];
+        for (part, text) in world.query::<(&ReconstructLineText, &Text)>().iter(world) {
+            let index = match part {
+                ReconstructLineText::Lead => 0,
+                ReconstructLineText::Date => 1,
+            };
+            phrases[index] = &text.0;
+        }
+        phrases.join(" ")
+    })
 }
 
 #[test]
@@ -403,6 +412,13 @@ fn a_snapshot_change_hold_shows_the_new_age() {
     for _ in 0..100 {
         app.update();
         let p = phase(&app);
+        let notices = app.world().resource::<NavigationNotices>();
+        if notices.age.is_some() {
+            assert_eq!(
+                notices.motion,
+                ReconstructionMotion::TimeTravelFrom(YearsBp(0.0))
+            );
+        }
         lines.push((
             matches!(p, NavPhase::ChangingSnapshot { placed: false, .. }),
             shown_line(&mut app),
@@ -443,6 +459,10 @@ fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
     let mut seen = Vec::new();
     for _ in 0..120 {
         app.update();
+        let notices = app.world().resource::<NavigationNotices>();
+        if notices.age.is_some() {
+            assert_eq!(notices.motion, ReconstructionMotion::Dive);
+        }
         seen.push((phase(&app), shown_line(&mut app), caption(&mut app)));
         if phase(&app) == NavPhase::Flying {
             break;
