@@ -4011,6 +4011,62 @@ fn a_chola_town_rings_its_temple_with_car_streets() {
     );
 }
 
+/// A Vijayanagar district raises a vimana and a gopuram for each bazaar street's temple on its
+/// ground, and its colonnades stay colonnades; a district with no temple raises none.
+#[test]
+fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
+    use super::architecture::{Design, regional_layout};
+    use super::fabric::{DISTRICT_CELLS, District, Surface, temples_held};
+    use super::layout::MATERIAL_MONUMENT;
+    let district = District {
+        mask: (1 << (DISTRICT_CELLS * DISTRICT_CELLS)) - 1,
+        core: 200,
+        cell_m: super::footprint::CELL_M as f32,
+        turn: 0.0,
+        per_ha: super::footprint::density_per_ha(Style::TempleTown) as f32,
+        main: Surface::Earth,
+        lanes: Surface::Earth,
+        temple: None,
+        bazaars: 0b0001,
+    };
+    let mut site = a_site(Tier::Town, 5, 0, false);
+    site.style = Style::TempleTown;
+    site.origin = SiteOrigin::Fabric(district);
+    let age = YearsBp::of_year(1526);
+    // On the Virupaksha temple's ground (100 m east of its shrine).
+    site.centre = geo_to_render(latlon_to_geo(15.335171, 76.4596));
+    assert_eq!(temples_held(district, &site), 1);
+    let r = regional_layout(&site, age);
+    assert_eq!(Design::from_form(r.buildings[0].form), Some(Design::Vimana));
+    assert_eq!(
+        Design::from_form(r.buildings[1].form),
+        Some(Design::Gopuram)
+    );
+    let raised = |r: &Layout| {
+        r.buildings
+            .iter()
+            .filter(|b| {
+                matches!(
+                    Design::from_form(b.form),
+                    Some(Design::Vimana | Design::Gopuram)
+                )
+            })
+            .count()
+    };
+    assert_eq!(raised(&r), 2);
+    assert!(
+        r.buildings[2..]
+            .iter()
+            .any(|b| b.material == MATERIAL_MONUMENT && b.form == FORM_HOUSE)
+    );
+    // Along the bazaar, 500 m east of the shrine: colonnades, no temple.
+    site.centre = geo_to_render(latlon_to_geo(15.3343, 76.4632));
+    assert_eq!(temples_held(district, &site), 0);
+    let r = regional_layout(&site, age);
+    assert_eq!(raised(&r), 0);
+    assert!(r.buildings.iter().any(|b| b.material == MATERIAL_MONUMENT));
+}
+
 #[test]
 fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
     use super::architecture::{Design, regional_layout};
@@ -4024,6 +4080,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         main: Surface::Earth,
         lanes: Surface::Earth,
         temple: Some(temple),
+        bazaars: 0,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;

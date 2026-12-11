@@ -4,7 +4,17 @@ use crate::settlement::KitId;
 
 /// A city footprint at London's point, `side` × `side` cells, built where `built` says.
 fn footprint(style: Style, side: u32, built: impl Fn(u32, u32) -> u8) -> CityFootprint {
-    let centre = geo_to_render(latlon_to_geo(51.51, -0.12));
+    footprint_at([51.51, -0.12], style, side, built)
+}
+
+/// [`footprint`] at `at` (latitude, longitude).
+fn footprint_at(
+    at: [f64; 2],
+    style: Style,
+    side: u32,
+    built: impl Fn(u32, u32) -> u8,
+) -> CityFootprint {
+    let centre = geo_to_render(latlon_to_geo(at[0], at[1]));
     let mut cells = Vec::new();
     for j in 0..side {
         for i in 0..side {
@@ -51,6 +61,7 @@ fn full(style: Style) -> District {
         main: Surface::Cobbles,
         lanes: Surface::Earth,
         temple: None,
+        bazaars: 0,
     }
 }
 
@@ -574,4 +585,173 @@ fn a_ringed_citys_field_squares_its_rings_on_its_temple() {
         }
     }
     assert!(houses > 1_000, "{houses}");
+}
+
+/// Vijayanagar's districts, all four bazaar streets laid out, each with its site at its own
+/// centre.
+fn vijayanagar() -> Vec<(Site, Layout)> {
+    let fp = CityFootprint {
+        name: "Vijayanagar".into(),
+        ..footprint_at([15.335, 76.462], Style::TempleTown, 50, |_, _| 200)
+    };
+    districts(&fp)
+        .into_iter()
+        .map(|(ab, d)| {
+            let centre = district_centre(&fp, ab);
+            let d = District {
+                turn: turn_at(&fp, centre).unwrap(),
+                bazaars: 0b1111,
+                ..d
+            };
+            let s = Site {
+                centre,
+                ..site(Style::TempleTown, d, 3)
+            };
+            (s, layout(d, &s))
+        })
+        .collect()
+}
+
+/// Vijayanagar's bazaar streets: each temple's shrine and gateway raised once, by the district
+/// on whose ground the shrine stands, first in its layout; every pavilion of both colonnades
+/// raised once, facing its street; and no house on a street, under or beside a colonnade, or
+/// in a temple's court, the rest of the city still built up.
+#[test]
+fn vijayanagars_bazaar_streets_are_lined_with_colonnades_and_kept_clear() {
+    use super::temple_town::{BAZAAR_STREETS, COLONNADE_M, colonnades};
+    let city = vijayanagar();
+    let mut temples = 0;
+    let mut pavilions = [0usize; 4];
+    let mut houses = 0;
+    for (s, l) in &city {
+        let SiteOrigin::Fabric(d) = s.origin else {
+            unreachable!()
+        };
+        let streets = site_bazaars(d, s);
+        assert_eq!(streets.len(), 4);
+        let held = temples_held(d, s);
+        // The temples first: shrine, gateway, for each held.
+        for (k, b) in l.buildings.iter().enumerate() {
+            let temple_part = b.form == FORM_STEPPED && b.material == MATERIAL_MONUMENT;
+            assert_eq!(temple_part, k < 2 * held, "building {k} of {held} temples");
+        }
+        for pair in l.buildings[..2 * held].chunks(2) {
+            let street = streets
+                .iter()
+                .find(|b| {
+                    let [x, z] = pair[0].footprint.centre;
+                    (x - b.sanctum[0]).hypot(z - b.sanctum[1]) < 0.01
+                })
+                .expect("a shrine on its temple's point");
+            let [x, z] = pair[1].footprint.centre;
+            assert!((x - street.gate[0]).hypot(z - street.gate[1]) < 0.01);
+        }
+        temples += held;
+        for b in &l.buildings[2 * held..] {
+            let p = b.footprint.centre;
+            if b.material == MATERIAL_MONUMENT {
+                assert_eq!(b.form, FORM_HOUSE);
+                // A pavilion: beside one street, along it.
+                let (k, street) = streets
+                    .iter()
+                    .enumerate()
+                    .find(|(_, st)| {
+                        let [along, across] = st.along_across(p);
+                        (0.0..=st.length_m).contains(&along)
+                            && (across.abs() - (st.width_m + COLONNADE_M[1]) / 2.0).abs() < 0.01
+                    })
+                    .expect("a pavilion beside its street");
+                let yaw = (-street.way[1]).atan2(street.way[0]);
+                assert!((b.footprint.yaw - yaw).abs() < 1e-9);
+                pavilions[k] += 1;
+            } else {
+                assert!(
+                    streets.iter().all(|st| !st.keeps_clear(p)),
+                    "a house in a bazaar street or a temple court at {p:?}"
+                );
+                houses += 1;
+            }
+        }
+    }
+    assert_eq!(temples, 4);
+    for (k, b) in BAZAAR_STREETS.iter().enumerate() {
+        assert_eq!(
+            pavilions[k],
+            colonnades(b.length_m, b.width_m).1.len(),
+            "{}",
+            b.temple
+        );
+    }
+    assert!(houses > 5_000, "{houses}");
+}
+
+/// A bazaar street's pavilions: two rows facing each other across the open street, the first
+/// [`COLONNADE_START_M`] from the gate, the last ending by the street's end, neighbours
+/// [`COLONNADE_GAP_M`] apart, each about [`COLONNADE_M`] long.
+#[test]
+fn a_bazaar_streets_colonnades_face_each_other_and_keep_their_gaps() {
+    use super::temple_town::{
+        BAZAAR_STREETS, COLONNADE_GAP_M, COLONNADE_M, COLONNADE_START_M, colonnades,
+    };
+    for b in BAZAAR_STREETS {
+        let (len, rows) = colonnades(b.length_m, b.width_m);
+        assert!(
+            (COLONNADE_M[0]..2.0 * COLONNADE_M[0]).contains(&len),
+            "{len}"
+        );
+        let side = |sign: f64| {
+            let mut a: Vec<f64> = rows
+                .iter()
+                .filter(|p| p[1] * sign > 0.0)
+                .map(|p| p[0])
+                .collect();
+            a.sort_by(f64::total_cmp);
+            a
+        };
+        let (left, right) = (side(-1.0), side(1.0));
+        assert_eq!(left, right, "{}", b.temple);
+        assert!((left[0] - len / 2.0 - COLONNADE_START_M).abs() < 1e-9);
+        assert!(left.last().unwrap() + len / 2.0 <= b.length_m + 1e-9);
+        for w in left.windows(2) {
+            assert!((w[1] - w[0] - len - COLONNADE_GAP_M).abs() < 1e-9);
+        }
+        for p in &rows {
+            assert!((p[1].abs() - (b.width_m + COLONNADE_M[1]) / 2.0).abs() < 1e-9);
+        }
+    }
+}
+
+/// The bazaar streets are recorded cities' and dated: their temples near the city's point,
+/// each gateway in front of its shrine, the street running away from the shrine; laid out by
+/// their dates.
+#[test]
+fn vijayanagars_bazaar_streets_are_recorded_and_dated() {
+    use super::temple_town::{BAZAAR_STREETS, city_bazaars};
+    let cities = crate::settlement::recorded::shipped_cities();
+    let km = |a: [f64; 2], b: [f64; 2]| {
+        let dn = (b[0] - a[0]) * 111.0;
+        let de = (b[1] - a[1]) * 111.0 * a[0].to_radians().cos();
+        (de, dn)
+    };
+    for b in BAZAAR_STREETS {
+        let city = cities
+            .iter()
+            .find(|c| c.name == b.city)
+            .unwrap_or_else(|| panic!("{} is not a recorded city", b.city));
+        let (de, dn) = km([city.lat_deg, city.lon_deg], b.sanctum);
+        assert!(de.hypot(dn) < 3.0, "{}: {de} {dn}", b.temple);
+        // The gate within 150 m of the shrine, the street leading away from it.
+        let (ge, gn) = km(b.sanctum, b.gate);
+        assert!(ge.hypot(gn) < 0.15, "{}", b.temple);
+        let (s, c) = b.bearing_deg.to_radians().sin_cos();
+        assert!(
+            ge * s + gn * c > 0.0,
+            "{} runs back over its temple",
+            b.temple
+        );
+    }
+    assert_eq!(city_bazaars("Vijayanagar", 1400.0), 0b0001);
+    assert_eq!(city_bazaars("Vijayanagar", 1526.0), 0b1011);
+    assert_eq!(city_bazaars("Vijayanagar", 1560.0), 0b1111);
+    assert_eq!(city_bazaars("Madurai", 1560.0), 0);
 }
