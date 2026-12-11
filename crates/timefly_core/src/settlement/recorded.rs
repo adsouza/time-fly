@@ -51,11 +51,11 @@ pub struct Occupation {
     pub interpolate_gaps: bool,
 }
 
-/// A historical display name and the first year of the current name.
+/// A historical display name and the calendar-year instant it gave way to the next.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 struct FormerName {
     name: String,
-    until: i32,
+    until: f64,
 }
 
 /// An earlier representative centre in a continuous metropolitan population series.
@@ -70,7 +70,7 @@ struct EarlierCentre {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RecordedCity {
     pub name: String,
-    former_name: Option<FormerName>,
+    former_names: Vec<FormerName>,
     pub centre: GeoDir,
     pub lat_deg: f64,
     pub lon_deg: f64,
@@ -89,10 +89,10 @@ impl RecordedCity {
     /// The name to display in the given calendar year. The catalog name still identifies
     /// the city for wall lookups, modern outlines and district layout seeds.
     pub fn name_in(&self, year: f64) -> &str {
-        match &self.former_name {
-            Some(former) if year < f64::from(former.until) => &former.name,
-            _ => &self.name,
-        }
+        self.former_names
+            .iter()
+            .find(|former| year < former.until)
+            .map_or(&self.name, |former| &former.name)
     }
 
     /// How many people lived in it in `year` (astronomical, CE), or `None` where the record is
@@ -233,14 +233,26 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             None | Some(Some(false)) => LEAD_YEARS,
             _ => return Err(refuse("growth must start before the first observation")),
         };
-        let former_name = c
-            .get("former_name")
-            .map(|n| serde_json::from_value::<FormerName>(n.clone()))
-            .transpose()
-            .map_err(|_| refuse("former name"))?;
+        let former_names: Vec<FormerName> = match (c.get("former_name"), c.get("former_names")) {
+            (Some(one), None) => {
+                vec![serde_json::from_value(one.clone()).map_err(|_| refuse("former name"))?]
+            }
+            (None, Some(many)) => {
+                serde_json::from_value(many.clone()).map_err(|_| refuse("former names"))?
+            }
+            (None, None) => Vec::new(),
+            _ => return Err(refuse("duplicate name histories")),
+        };
+        if former_names
+            .iter()
+            .any(|n| n.name.trim().is_empty() || !n.until.is_finite())
+            || former_names.windows(2).any(|w| w[0].until >= w[1].until)
+        {
+            return Err(refuse("invalid name history"));
+        }
         let mut current = RecordedCity {
             lead_years,
-            former_name,
+            former_names,
             years,
             occupation,
             centre: latlon_to_geo(lat, lon),
@@ -328,7 +340,7 @@ mod tests {
         RecordedCity {
             lead_years: LEAD_YEARS,
             name: "Test".into(),
-            former_name: None,
+            former_names: Vec::new(),
             years: f64::NEG_INFINITY..f64::INFINITY,
             centre: latlon_to_geo(0.0, 0.0),
             lat_deg: 0.0,
@@ -382,6 +394,22 @@ mod tests {
         };
         assert_eq!((people(-586), people(-585)), (6000., 500.));
         assert_eq!((people(69), people(70)), (20000., 3000.));
+    }
+
+    #[test]
+    fn petersburg_changes_its_name_without_splitting_its_population() {
+        let city = shipped_cities()
+            .iter()
+            .find(|city| city.name == "Saint Petersburg")
+            .unwrap();
+        assert!(city.people_in(1702.99).is_none());
+        assert!(city.people_in(1703.).is_some());
+        assert_eq!(city.name_in(1776.), "Saint Petersburg");
+        assert_eq!(city.name_in(1915.), "Petrograd");
+        assert_eq!(city.name_in(1929.), "Leningrad");
+        assert_eq!(city.name_in(1991.), "Leningrad");
+        assert_eq!(city.name_in(1991.8), "Saint Petersburg");
+        assert!(city.people_in(1923.99).is_some() && city.people_in(1924.01).is_some());
     }
 
     #[test]

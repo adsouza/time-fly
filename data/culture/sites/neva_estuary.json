@@ -1,0 +1,4 @@
+{"version":1,"sites":[
+  {"name":"Nevskoye Ustye","lat":59.944,"lon":30.407,"area_ha":1,"years_ce":[[1500,1611]],"source":"sorokin-neva-settlement","extent":"Estimated trading village at the mouth of the Okhta. The 1500 register counted 18 households. The recorded position is approximate."},
+  {"name":"Nyen","lat":59.947,"lon":30.410,"area_ha":3,"years_ce":[[1632,1703]],"source":"sorokin-nyen","extent":"Estimated occupied core on the right bank of the Okhta opposite Nyenschantz. The full town had 2,000 to 2,500 people late in the seventeenth century."}
+]}
