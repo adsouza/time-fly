@@ -137,9 +137,17 @@ fn survey_bed_m(dir: RenderDir, year_ce: f64) -> f64 {
         .map_or(reach, |coast| -coast.margin_m);
     (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25)
 }
-/// The least height of surveyed land that the one-arcminute DEM reads as sea floor (the
-/// coastline clamp's 1 m).
+/// Dry interior height of surveyed land the DEM reads as sea floor.
 const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
+/// Grade of a beach where the shoreline survey raises land out of a deep DEM cell.
+const RAISED_BEACH_SLOPE: f64 = 0.015;
+
+/// Continue one signed slope across the coastline, rejoining the DEM or dry shelf farther out.
+fn raised_beach_height(margin: f64, interior: f64) -> f64 {
+    let slope = margin * RAISED_BEACH_SLOPE;
+    let weight = smoothstep(SURVEY_RAMP_M, 2.0 * SURVEY_RAMP_M, margin.abs());
+    slope + (interior - slope) * weight
+}
 
 /// The ice cover above which an ice sheet's edge holds the sea back.
 pub(crate) const ICE_HOLDS_LAND: f64 = 0.5;
@@ -1620,6 +1628,33 @@ impl<F: CoarseField> Sampler<'_, F> {
             .local_to_dir(x + f64::from(dx) * texel_m, z + f64::from(dz) * texel_m)
     }
 
+    /// Depth beside land which the shore survey raised from the DEM's sea floor.
+    /// Interpolating from that one-metre land shelf straight to a deep sounding
+    /// puts the zero contour on texel corners. Give both sides the same slope
+    /// for at least a texel diagonal, then rejoin the original bathymetry.
+    fn raised_shore_bed(&self, kind: FieldKind, dir: RenderDir, depth: f64) -> f64 {
+        use crate::hydrology::coastmask;
+        let year = self.snapshot.calendar_year();
+        let Some(coast) = coastmask::surveyed_coast(dir, 2.0 * SURVEY_RAMP_M, year) else {
+            return depth;
+        };
+        let offshore = -coast.margin_m;
+        if !(0.0..2.0 * SURVEY_RAMP_M).contains(&offshore) {
+            return depth;
+        }
+        let angle = (offshore + 0.5 * self.layers[kind.index()].texel_m) / EARTH_RADIUS_M;
+        let land = RenderDir(dir.0 * angle.cos() - coast.seaward * angle.sin());
+        if coastmask::surveyed_water(land, year)
+            || self.terrain(kind, land).1 >= 0.0
+            || coastmask::water_if(false, true, || {
+                self.field.coast_shift_m(land, self.sea_level_anomaly_m)
+            }) != Some(false)
+        {
+            return depth;
+        }
+        depth.max(raised_beach_height(coast.margin_m, depth))
+    }
+
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
@@ -1627,6 +1662,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         let (coarse, h0, below_sea, stamp) = self.terrain(kind, dir);
         // The ground before any river's carve.
         let mut ground = h0;
+        let mut beach = false;
         let mut carved = Carved {
             volcanic: stamp
                 .as_ref()
@@ -1765,8 +1801,14 @@ impl<F: CoarseField> Sampler<'_, F> {
                 } else {
                     // Deeper away from the surveyed line, as the land beside it rises
                     // (survey_ramp_m), so the drawn shore follows the line, not the texels.
-                    ground = ground.min(survey_bed_m(dir, year_ce));
-                    carved.h = carved.h.min(ground);
+                    let bed = ground.min(survey_bed_m(dir, year_ce));
+                    if h0 < 0.0 && carved.lake.is_none() && hit.is_none() {
+                        ground = self.raised_shore_bed(kind, dir, bed);
+                        carved.h = ground;
+                    } else {
+                        ground = bed;
+                        carved.h = carved.h.min(ground);
+                    }
                 }
             } else if surveyed_water
                 && carved.lake.is_none()
@@ -1797,7 +1839,22 @@ impl<F: CoarseField> Sampler<'_, F> {
                 // Surveyed land the DEM reads as sea floor (a barrier island a cell wide):
                 // stand it above the sea, or the sea's surface cuts its edges into teeth
                 // along the mesh.
-                ground = ground.max(SURVEYED_LAND_FLOOR_M);
+                let mut floor = SURVEYED_LAND_FLOOR_M;
+                if h0 < 0.0
+                    && !surveyed
+                    && !ice_holds_land(h0, carved.coarse.ice)
+                    && let Some(coast) = crate::hydrology::coastmask::surveyed_coast(
+                        dir,
+                        2.0 * SURVEY_RAMP_M,
+                        year_ce,
+                    )
+                {
+                    floor = raised_beach_height(coast.margin_m, floor).max(0.001);
+                    // Continue the sea plane beneath the beach. Dry vertices otherwise
+                    // pull the water triangles below the rising ground at oblique shores.
+                    beach = coast.margin_m < SURVEY_RAMP_M;
+                }
+                ground = ground.max(floor);
                 // A river's dish (a small river's lies on texels outside its own width) is carved
                 // again into the raised ground. Raised whole, it buried a stream held at the
                 // sea's level under the floor: its water never drew and only its wet bank
@@ -1811,7 +1868,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 };
                 carved.h = match dish {
                     Some(h) if h.is_finite() => h,
-                    _ => carved.h.max(SURVEYED_LAND_FLOOR_M),
+                    _ => carved.h.max(floor),
                 };
             }
             // Land beside water the survey cut into the DEM's land ramps down to it.
@@ -1830,7 +1887,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         let water = water::choose_water(
             carved.h as f32,
             ground as f32,
-            carved.sea,
+            carved.sea || beach,
             carved.lake.as_ref(),
             carved.hit.as_ref(),
         );

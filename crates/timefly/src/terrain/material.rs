@@ -10,7 +10,7 @@
 //! |---|---|
 //! | 100 | read-only storage buffer: [`TerrainParams`] then [`PatchInstance`]s, indexed by `MeshTag` |
 //! | 101, 102 | inner and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`height_image`]) |
-//! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` (`Field::surface`), `textureLoad` |
+//! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` ([`surface_image`]), `textureLoad` |
 //! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
 //! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
@@ -777,10 +777,73 @@ pub fn height_image(field: &Field) -> Image {
     image
 }
 
-/// A field's surface codes (`[biome, era, ice × 255, shore]`) as an `Rgba8Unorm` texture,
-/// laid out like [`height_image`].
+/// Blend the two prevalent climate classes within a few kilometres before looking
+/// up their colours. A categorical Köppen cell can otherwise paint a staircase,
+/// or a narrow second "river" beside a valley. Ice and shoreline remain local.
+fn climate_paint(field: &Field) -> Vec<[u8; 4]> {
+    const BLEND_RADIUS_M: f64 = 3200.0;
+    let codes = field.surface();
+    let mut paint = codes.to_vec();
+    let n = field.res() as usize;
+    let radius = ((BLEND_RADIUS_M / field.spacing_m()).floor() as usize).min(n - 1);
+    if radius == 0 || codes.iter().all(|p| p[0] == codes[0][0]) {
+        return paint;
+    }
+
+    // Sliding window. Each column counts the classes in the current band of rows.
+    let mut columns = vec![[0i32; ALL_BIOMES.len()]; n];
+    for y in 0..n {
+        let first = if y == 0 { 0 } else { y + radius };
+        for row in first..=(y + radius).min(n - 1) {
+            for (col, pixel) in columns.iter_mut().zip(&codes[row * n..][..n]) {
+                col[usize::from(pixel[0].min(11))] += 1;
+            }
+        }
+        if y > radius {
+            let row = y - radius - 1;
+            for (col, pixel) in columns.iter_mut().zip(&codes[row * n..][..n]) {
+                col[usize::from(pixel[0].min(11))] -= 1;
+            }
+        }
+
+        let mut counts = [0; ALL_BIOMES.len()];
+        for (x, pixel) in paint[y * n..][..n].iter_mut().enumerate() {
+            let first = if x == 0 { 0 } else { x + radius };
+            for col in &columns[first.min(n)..(x + radius + 1).min(n)] {
+                for (count, add) in counts.iter_mut().zip(col) {
+                    *count += add;
+                }
+            }
+            if x > radius {
+                for (count, sub) in counts.iter_mut().zip(columns[x - radius - 1]) {
+                    *count -= sub;
+                }
+            }
+            let (mut major, mut minor) = ((0, 0), (0, 0));
+            for (class, &count) in counts.iter().enumerate() {
+                if count > major.1 {
+                    minor = major;
+                    major = (class, count);
+                } else if count > minor.1 {
+                    minor = (class, count);
+                }
+            }
+            pixel[0] = major.0 as u8;
+            if minor.1 > 0 {
+                let total = major.1 + minor.1;
+                // The runner-up accounts for at most half: use all five bits for [0, 0.5].
+                let fraction = (62 * minor.1 + total / 2) / total;
+                pixel[0] |= (minor.0 as u8) << 4;
+                pixel[1] |= (fraction as u8) << 3;
+            }
+        }
+    }
+    paint
+}
+
+/// Two climate palette indices, era and blend fraction, local ice, and local shore/snowline.
 pub fn surface_image(field: &Field) -> Image {
-    let bytes: Vec<u8> = field.surface().iter().flatten().copied().collect();
+    let bytes = climate_paint(field).into_flattened();
     Image::new(
         field_extent(field),
         TextureDimension::D2,
@@ -1767,8 +1830,38 @@ mod tests {
     }
 
     #[test]
+    fn climate_paint_blends_the_boundary_and_keeps_local_surface_flags() {
+        let mut f = field(11, 10_000.0); // 1 km texels, a three-texel radius.
+        for (i, pixel) in f.surface_mut().iter_mut().enumerate() {
+            *pixel = [if i % 11 < 5 { 5 } else { 6 }, 4, i as u8, 128 + i as u8];
+        }
+        let paint = climate_paint(&f);
+        let fraction_green = |p: [u8; 4]| {
+            let minor = f32::from(p[1] >> 3) / 62.0;
+            if p[0] & 15 == 6 { 1.0 - minor } else { minor }
+        };
+        let row = &paint[55..66];
+        for (x, &pixel) in row.iter().enumerate() {
+            let window = x.saturating_sub(3)..=(x + 3).min(10);
+            let expected =
+                window.clone().filter(|&col| col >= 5).count() as f32 / window.count() as f32;
+            assert!((fraction_green(pixel) - expected).abs() < 0.01, "{x}");
+            assert_eq!(pixel[1] & 7, 4);
+            assert_eq!(pixel[2..], f.surface()[55 + x][2..]);
+        }
+        // A single cell of a different climate beside a valley cannot paint a second river.
+        for (i, pixel) in f.surface_mut().iter_mut().enumerate() {
+            pixel[0] = if i % 11 == 5 { 6 } else { 5 };
+        }
+        assert!((fraction_green(climate_paint(&f)[60]) - 1.0 / 7.0).abs() < 0.01);
+    }
+
+    #[test]
     fn images_keep_the_field_layout() {
-        let f = field(5, 1_000.0);
+        let mut f = field(5, 1_000.0);
+        for pixel in f.surface_mut() {
+            pixel[0] = 6;
+        }
         let h = height_image(&f);
         assert_eq!(h.texture_descriptor.format, TextureFormat::R32Float);
         assert_eq!(h.size(), UVec2::new(5, 5));
@@ -1783,7 +1876,6 @@ mod tests {
         let s = surface_image(&f);
         assert_eq!(s.texture_descriptor.format, TextureFormat::Rgba8Unorm);
         assert_eq!(&s.data.as_ref().unwrap()[13 * 4..14 * 4], &f.surface()[13]);
-        let mut f = f;
         for (i, e) in f.ecology_mut().iter_mut().enumerate() {
             *e = [i as u8, 2, 3 * i as u8, 255 - i as u8];
         }

@@ -68,20 +68,20 @@ struct Table {
 impl Reach {
     /// Whether `(lat, lon)` lies in the box.
     pub fn contains(&self, lat: f64, lon: f64) -> bool {
-        let [w, s, e, n] = self.bbox;
+        self.contains_with_margin(lat, lon, 0.0)
+    }
+
+    fn contains_with_margin(&self, lat: f64, lon: f64, by: f64) -> bool {
+        let [w, s, e, n] = self.widened(by);
         (w..=e).contains(&lon) && (s..=n).contains(&lat)
     }
 
     /// Whether `(lat, lon)` lies within `reach_m` of the centreline.
     pub fn near_line(&self, lat: f64, lon: f64, reach_m: f64) -> bool {
-        if !self
-            .widened(reach_m / METRES_PER_DEG * 2.0)
-            .contains(lat, lon)
-        {
+        if !self.contains_with_margin(lat, lon, reach_m / METRES_PER_DEG * 2.0) {
             return false;
         }
-        let pts: Vec<(f64, f64)> = self.points.iter().map(|&[a, b]| (a, b)).collect();
-        locate(&pts, (lat, lon)).2 <= reach_m
+        locate(&self.points, (lat, lon)).2 <= reach_m
     }
 
     fn check(&self) -> Result<(), String> {
@@ -96,19 +96,16 @@ impl Reach {
         if let Some(p) = self
             .points
             .iter()
-            .find(|[lat, lon]| !self.widened(1e-4).contains(*lat, *lon))
+            .find(|[lat, lon]| !self.contains_with_margin(*lat, *lon, 1e-4))
         {
             return Err(format!("{}: {p:?} lies outside the box", self.id));
         }
         Ok(())
     }
 
-    fn widened(&self, by: f64) -> Reach {
+    fn widened(&self, by: f64) -> [f64; 4] {
         let [w, s, e, n] = self.bbox;
-        Reach {
-            bbox: [w - by, s - by, e + by, n + by],
-            ..self.clone()
-        }
+        [w - by, s - by, e + by, n + by]
     }
 }
 
@@ -138,12 +135,12 @@ pub fn holds(d: DVec3) -> bool {
 
 /// Where `(lat, lon)` falls nearest on `points`: its segment, the fraction along it, and the
 /// distance (m), in a plane about the point (a reach is a few tens of kilometres across).
-fn locate(points: &[(f64, f64)], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
+fn locate(points: &[impl Copy + Into<[f64; 2]>], (lat, lon): (f64, f64)) -> (usize, f64, f64) {
     let k = lat.to_radians().cos();
-    let xy = |(a, b): (f64, f64)| ((b - lon) * k * METRES_PER_DEG, (a - lat) * METRES_PER_DEG);
+    let xy = |[a, b]: [f64; 2]| ((b - lon) * k * METRES_PER_DEG, (a - lat) * METRES_PER_DEG);
     let mut best = (0, 0.0, f64::INFINITY);
     for (i, w) in points.windows(2).enumerate() {
-        let (a, b) = (xy(w[0]), xy(w[1]));
+        let (a, b) = (xy(w[0].into()), xy(w[1].into()));
         let (dx, dy) = (b.0 - a.0, b.1 - a.1);
         let len2 = dx * dx + dy * dy;
         let t = if len2 > 0.0 {
@@ -171,7 +168,7 @@ pub fn splice(points: &mut Vec<(f64, f64)>, reaches: &[Reach]) -> bool {
         if points.windows(2).all(|w| {
             let (lo_lat, hi_lat) = (w[0].0.min(w[1].0), w[0].0.max(w[1].0));
             let (lo_lon, hi_lon) = (w[0].1.min(w[1].1), w[0].1.max(w[1].1));
-            let [west, south, east, north] = near.bbox;
+            let [west, south, east, north] = near;
             hi_lat < south || lo_lat > north || hi_lon < west || lo_lon > east
         }) {
             continue;
@@ -258,6 +255,21 @@ mod tests {
                 "{:?}",
                 taking.iter().map(|r| &r.name).collect::<Vec<_>>()
             );
+        }
+    }
+
+    #[test]
+    fn the_arda_and_maritsa_take_the_surveyed_bends_in_thrace() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let rivers = parse_today_rivers(today_rivers_json()).unwrap();
+        for id in ["lower-arda", "maritsa-thrace"] {
+            let reach = shipped().iter().find(|r| r.id == id).unwrap();
+            let points: Vec<_> = reach.points.iter().map(|&[lat, lon]| (lat, lon)).collect();
+            let count = rivers
+                .iter()
+                .filter(|r| r.points.windows(points.len()).any(|w| w == points))
+                .count();
+            assert_eq!(count, 1, "{id}");
         }
     }
 

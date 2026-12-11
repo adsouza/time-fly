@@ -1168,7 +1168,33 @@ mod tests {
     #[test]
     fn polar_ice_meshes_and_placement() {
         for k in 0..8 {
-            assert_closed_outward_flat(&ice::shape(k), k as usize);
+            let mesh = ice::shape(k);
+            assert_closed_outward_flat(&mesh, k as usize);
+            if k < 4 {
+                let floe = timefly_core::maritime::sea_ice::Floe {
+                    at: Default::default(),
+                    radius: 54.0,
+                    yaw: 0.0,
+                    variant: k,
+                    seed: 0,
+                    pack: 1.0,
+                };
+                let instance = ice::instance(&floe);
+                let swell = crate::water::SWELL_AMPLITUDE_M
+                    * crate::water::SWELL_WAVELENGTHS_M.len() as f32;
+                let positions = mesh
+                    .attribute(Mesh::ATTRIBUTE_POSITION)
+                    .unwrap()
+                    .as_float3()
+                    .unwrap();
+                for p in positions {
+                    let y = instance.translation.y + p[1] * instance.scale;
+                    assert!(
+                        if p[1] > 0.0 { y > swell } else { y < -swell },
+                        "shape {k}: {y}"
+                    );
+                }
+            }
         }
         let mut g = plane_grid(0., vec![]);
         for f in [&mut g.inner, &mut g.apron] {

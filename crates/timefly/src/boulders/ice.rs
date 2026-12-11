@@ -40,15 +40,17 @@ pub(super) fn shape(k: u32) -> Mesh {
         4 | 5 => (0.24, 0.84),
         _ => (0.55, 0.48),
     };
-    let mut points = vec![Vec3::ZERO, Vec3::Y * height];
-    points[0].y = -height;
+    // Pack floes span at least 54 m in radius. Their skirt reaches below the
+    // deepest swell trough even when the thin crown clears a wave crest.
+    let draft = if k < 4 { 0.06 } else { height };
+    let mut points = vec![Vec3::NEG_Y * draft, Vec3::Y * height];
     let mut faces = Vec::new();
     for i in 0..9 {
         let a = i as f32 * std::f32::consts::TAU / 9.;
         let h = hash(91 * k + i + 1);
         let r = 0.73 + (h & 255) as f32 * 0.001;
         let edge = Vec3::new(a.cos(), 0., 0.79 * a.sin()) * r;
-        points.push(edge - Vec3::Y * height);
+        points.push(edge - Vec3::Y * draft);
         points.push(edge * taper + Vec3::Y * height * (0.62 + ((h >> 8) & 255) as f32 * 0.002));
         let b = 2 + i * 2;
         let c = 2 + (i + 1) % 9 * 2;
@@ -64,8 +66,15 @@ pub(super) fn shape(k: u32) -> Mesh {
 
 /// The scatter instance that draws `floe`.
 pub(crate) fn instance(floe: &Floe) -> ScatterInstance {
+    // The static cap spans several wave vertices. Keep the displaced sea
+    // below the whole cap, including between the floe's fan triangles.
+    let swell = if floe.variant < 4 {
+        crate::water::SWELL_AMPLITUDE_M * crate::water::SWELL_WAVELENGTHS_M.len() as f32
+    } else {
+        0.0
+    };
     ScatterInstance {
-        translation: Vec3::new(floe.at.x as f32, 0., floe.at.y as f32),
+        translation: Vec3::new(floe.at.x as f32, swell, floe.at.y as f32),
         scale: floe.radius as f32,
         yaw: floe.yaw as f32,
         tag: ScatterInstance::tag_of(0.5, (hash(floe.seed) & !(7 << 12)) | (floe.variant << 12)),
