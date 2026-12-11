@@ -1342,7 +1342,7 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 99);
+        assert_eq!(VENTS.len(), 98);
         assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 15);
         for v in VENTS.iter() {
             let site = &v.site;

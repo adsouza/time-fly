@@ -94,7 +94,12 @@ one-arc-minute grid averages away (Mount Royal drew as a 125 m swell, Sugarloaf 
 Each hill has an `anchor` (`[lat, lon]`), its cited `summit_m`, and `knobs_m` in the landmark
 relief's form (`[east, north, top, radius]`, metres from the anchor). The knobs are fitted to
 Copernicus GLO-30 by [`packaging/fit_hills.py`](../../packaging/fit_hills.py), which lists the
-hills and writes the whole file; rerun it rather than editing the knobs by hand. The game adds
+hills and writes the whole file; rerun it rather than editing the knobs by hand. It fits them
+over the game's own ground under each hill (`real_bake_region`'s `hill_base_dump`), greedily
+from the crests and then all together, so they smooth into one hill rather than a cluster of
+domes with hollows between (Mount Royal and Urca, 2026-12-11 renders). The list order is the
+order the game raises them in. The sea never drops a hill's knob, only rivers and lakes do. Arthur's
+Seat is drawn here, not as a volcano (its schematic cone faceted on the 293 m grid). The game adds
 them to the ground in regions drawn from today's terrain (26 ka and younger), unless the hill
 lies under an ice cap (`timefly_core::landmarks::hills`). Ridged massifs (Victoria Peak, Lion's
 Head, Penang Hill, the Uetliberg, the Kahlenberg, Mount Coot-tha) are left out: round knobs

@@ -3136,43 +3136,6 @@
     "events": []
   },
   {
-    "id": "arthurs-seat",
-    "name": "Arthur’s Seat",
-    "lat": 55.944,
-    "lon": -3.161,
-    "radius_m": 1270,
-    "base_m": 48,
-    "states": [
-      {
-        "through_years_ago": 26000,
-        "form": "cone",
-        "rim_m": 251,
-        "radius_m": 25,
-        "depth_m": 0
-      }
-    ],
-    "landforms": [
-      {
-        "kind": "dike",
-        "center_m": [
-          -490,
-          30
-        ],
-        "radius_m": 68,
-        "extent_m": 416,
-        "rim_m": 46,
-        "depth_m": 0,
-        "from_years_ago": 26000,
-        "bearing_deg": 22
-      }
-    ],
-    "reference_bed_m": 251,
-    "sources": [
-      "https://www.bgs.ac.uk/discovering-geology/maps-and-resources/office-geology/geology-of-arthurs-seat/"
-    ],
-    "events": []
-  },
-  {
     "id": "puy-de-dome",
     "name": "Puy de Dôme and Chaîne des Puys",
     "gvp": 210020,

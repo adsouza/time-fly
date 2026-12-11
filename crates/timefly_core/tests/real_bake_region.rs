@@ -4096,3 +4096,70 @@ fn narrow_harbours_draw_their_water_and_the_thames_is_drawn_once() {
         }
     }
 }
+
+/// The ground under each surveyed hill (`data/landmarks/hills.json`) without its knobs, as
+/// `packaging/fit_hills.py` fits them to: a Present region centred on the hill's anchor,
+/// finalised, its hill knobs taken out, read with `blended_height_m` every 30 m over 273 x 273
+/// points east and north of the anchor (row 0 the north edge), f32 little-endian, one
+/// `<HILL_DUMP_OUT>/<id>.f32` per hill (`HILL_DUMP_ONLY`: ids, comma-separated). About 5 s a
+/// hill.
+#[test]
+#[ignore = "tool: dumps the surveyed hills' base ground for packaging/fit_hills.py; reads the real bake"]
+fn hill_base_dump() {
+    use timefly_core::terrain::blended_height_m;
+    let out = std::path::PathBuf::from(std::env::var("HILL_DUMP_OUT").unwrap());
+    let only = std::env::var("HILL_DUMP_ONLY").ok();
+    fs::create_dir_all(&out).unwrap();
+    const STEP: f64 = 30.0;
+    const N: i64 = 136;
+    for h in &timefly_core::landmarks::hills::shipped().hills {
+        if only
+            .as_deref()
+            .is_some_and(|o| !o.split(',').any(|x| x == h.id))
+        {
+            continue;
+        }
+        let t = std::time::Instant::now();
+        let [lat, lon] = h.anchor;
+        let (mut grid, frame, _) = climate_region_grid(lat, lon, 0.0, None);
+        timefly_core::worldgen::generate::finalize_grid(&mut grid, None);
+        let hk = timefly_core::works::hill_knobs(
+            &grid.inner,
+            &grid.spec,
+            &timefly_core::terrain::drawn::field_wet,
+        );
+        let before = grid.craters().len();
+        grid.retain_craters(|c| {
+            !hk.iter().any(|k| {
+                k.center_radius_rim == c.center_radius_rim && k.depth_slope == c.depth_slope
+            })
+        });
+        let basis = frame.basis();
+        let local = |la: f64, lo: f64| {
+            basis
+                .dir_to_local(geo_to_render(latlon_to_geo(la, lo)))
+                .map(|(x, z)| bevy_math::DVec2::new(x, z))
+                .unwrap()
+        };
+        let centre = local(lat, lon);
+        let north = (local(lat + 100.0 / 111_195.0, lon) - centre).normalize();
+        let east = north.perp();
+        let mut bytes = Vec::new();
+        for r in -N..=N {
+            for c in -N..=N {
+                let p = centre + east * (c as f64 * STEP) + north * (-r as f64 * STEP);
+                let v = blended_height_m(&grid, p.x, p.y) as f32;
+                bytes.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        fs::write(out.join(format!("{}.f32", h.id)), bytes).unwrap();
+        println!(
+            "{} removed {} of {} craters ({} hill knobs) in {:.1?}",
+            h.id,
+            before - grid.craters().len(),
+            before,
+            hk.len(),
+            t.elapsed()
+        );
+    }
+}

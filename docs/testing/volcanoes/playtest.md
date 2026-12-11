@@ -110,14 +110,13 @@ These are owner playtest targets. Automated probes do not mark a flight complete
 | Mount Baker | `--region=48.777,-121.813,0` | cone, caldera |
 | Longonot | `--region=-0.914,36.456,0` | cone |
 
-## P3 (19)
+## P3 (18)
 
 | Site | Launch argument | Inspect |
 |---|---|---|
 | Rangitoto | `--region=-36.789,174.86,0` | cone, coast, 1450 |
 | Devils Tower | `--region=44.5902,-104.7146,0` | plain, column |
 | Shiprock | `--region=36.6874,-108.8365,0` | plain, dike, column |
-| Arthur’s Seat | `--region=55.944,-3.161,0` | cone, dike |
 | Puy de Dôme and Chaîne des Puys | `--region=45.775,2.97,0` | dome, vent spacing |
 | Sete Cidades | `--region=37.87,-25.78,0` | caldera |
 | Kelimutu | `--region=-8.77,121.82,0` | caldera |
