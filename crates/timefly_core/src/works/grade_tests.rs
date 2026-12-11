@@ -691,3 +691,28 @@ fn a_hill_keeps_its_knobs_by_the_sea_and_drops_them_in_a_lake() {
     f.water_level_m_mut().fill(30.0);
     assert!(crate::works::hill_knobs(&f, &spec, &texel_wet).is_empty());
 }
+
+#[test]
+fn castle_nick_keeps_the_saddle_between_the_whin_sill_crags() {
+    let lat = 55.0036_f64;
+    let lon = -2.37576;
+    let region = grid(2026, lat, lon);
+    let knobs = crate::works::hill_knobs(&region.inner, &region.spec, &nowhere_wet);
+    let basis = region.spec.frame().basis();
+    // Shipped ETOPO heights and Environment Agency bare-earth heights along a
+    // west–east transect through Milecastle 39. The fit follows both shoulders.
+    for (east, coarse, survey) in [
+        (-50.0, 233.1_f32, 275.0_f32),
+        (0.0, 232.6, 258.3),
+        (50.0, 232.1, 268.6),
+    ] {
+        let sample_lon = lon + east / (111_195.0 * lat.to_radians().cos());
+        let (x, z) = basis
+            .dir_to_local(geo_to_render(latlon_to_geo(lat, sample_lon)))
+            .unwrap();
+        let fitted = knobs
+            .iter()
+            .fold(coarse, |h, k| k.height(x as f32, z as f32, h));
+        assert!((fitted - survey).abs() < 2.0, "{east} m east: {fitted}");
+    }
+}
