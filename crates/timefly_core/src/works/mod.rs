@@ -5,9 +5,12 @@
 //! Airport strips keep the reservation they had ([`crate::aviation::Strip::reserve`]): the
 //! ground within their clearance of the centre line, water strips excepted. A landmark reserves
 //! its cleared ground (its footprint unless the entry clears less) and [`LANDMARK_MARGIN_M`]
-//! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course.
+//! round it; a wall piece (the Great Wall, a city's wall), the ground within [`WALL_RESERVE_M`] of its course;
+//! a canal standing at the region's age, its water and [`canals::BANK_M`] of bank either side
+//! ([`Works::with_canals`]).
 
 use crate::aviation::{self, Strip};
+use crate::landmarks::canals;
 use crate::landmarks::lines::{self, Piece, Sections};
 use crate::landmarks::{self, Placed};
 use crate::region::grid::RegionSpec;
@@ -51,6 +54,65 @@ pub enum Work {
     Open(landmarks::Area),
     /// A piece of a line landmark's course (the Great Wall) standing at the region's age.
     Wall(Piece),
+    /// A piece of a canal holding water or a dry bed at the region's age: its water and its
+    /// banks ([`canals::BANK_M`]).
+    Canal(canals::Piece),
+}
+
+/// How far (m) from a canal piece's course its work holds: its half-width and its bank.
+fn canal_reach_m(p: &canals::Piece) -> f64 {
+    p.look.width_m / 2.0 + canals::BANK_M
+}
+
+/// The distance (m) from `p` to the polyline `points`.
+fn polyline_distance(points: &[DVec2], p: DVec2) -> f64 {
+    points
+        .windows(2)
+        .map(|w| {
+            let d = w[1] - w[0];
+            let t = ((p - w[0]).dot(d) / d.length_squared().max(1e-12)).clamp(0.0, 1.0);
+            p.distance(w[0] + d * t)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// Whether the segment `a`–`b` comes within `r` of a rectangle (`centre`, unit `axis` of its
+/// first side, `half` sizes): it meets the rectangle widened by `r` (corners square).
+fn segment_meets_rect(
+    a: DVec2,
+    b: DVec2,
+    (centre, axis, half): (DVec2, DVec2, DVec2),
+    r: f64,
+) -> bool {
+    let local = |p: DVec2| {
+        let d = p - centre;
+        DVec2::new(d.dot(axis), d.dot(axis.perp()))
+    };
+    let (a, b) = (local(a), local(b));
+    let ext = half + DVec2::splat(r);
+    // Liang–Barsky: clip the segment's parameter range to the widened rectangle.
+    let (mut lo, mut hi) = (0.0f64, 1.0f64);
+    let d = b - a;
+    for (p, q) in [
+        (-d.x, a.x + ext.x),
+        (d.x, ext.x - a.x),
+        (-d.y, a.y + ext.y),
+        (d.y, ext.y - a.y),
+    ] {
+        if p.abs() < 1e-12 {
+            if q < 0.0 {
+                return false;
+            }
+        } else {
+            let t = q / p;
+            if p < 0.0 {
+                lo = lo.max(t);
+            } else {
+                hi = hi.min(t);
+            }
+        }
+    }
+    lo <= hi
 }
 
 impl Work {
@@ -60,6 +122,7 @@ impl Work {
             Work::Strip(s) => s.surface != 2 && s.distance(p) < s.clearance() + margin,
             Work::Landmark(l) => l.in_clearing(p, LANDMARK_MARGIN_M + margin),
             Work::Wall(w) => w.distance(p) < wall_reserve_m(w.build) + margin,
+            Work::Canal(c) => polyline_distance(&c.points, p) < canal_reach_m(c) + margin,
             Work::Open(a) => {
                 let d = p - a.centre;
                 d.dot(a.axis).abs() <= a.half.x + margin
@@ -90,6 +153,14 @@ impl Work {
                 }
             }
             Work::Wall(w) => w.bounds(wall_reserve_m(w.build)),
+            Work::Canal(c) => {
+                let r = canal_reach_m(c);
+                let (lo, hi) = c.points.iter().fold(
+                    (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY)),
+                    |(lo, hi), &p| (lo.min(p), hi.max(p)),
+                );
+                (lo - r, hi + r)
+            }
             Work::Open(a) => {
                 let r = DVec2::splat(a.half.length());
                 (a.centre - r, a.centre + r)
@@ -150,6 +221,16 @@ impl Works {
                         .map(Work::Open),
                 ),
         )
+    }
+
+    /// These works and the pieces of the canals in `courses` standing at the region's age (water
+    /// or a dry bed).
+    pub fn with_canals(self, courses: &canals::Courses, spec: &RegionSpec) -> Works {
+        let pieces = canals::for_region(courses, spec)
+            .into_iter()
+            .filter(|p| p.look.state != canals::State::Gone)
+            .map(Work::Canal);
+        Works::of(self.works.into_iter().chain(pieces))
     }
 
     /// An index of `works`, in the order given.
@@ -227,7 +308,32 @@ impl Works {
                     .into_iter()
                     .any(|sq| rects_overlap((centre, axis, half), sq))
             }
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) => false,
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) => false,
+        })
+    }
+
+    /// Whether a rectangle (as [`Works::overlaps_landmark`] takes it) comes onto a canal's
+    /// water or its banks: a city block's box spanning a canal with no corner on it.
+    pub fn overlaps_canal(&self, centre: DVec2, axis: DVec2, half: DVec2) -> bool {
+        let r = half.length();
+        let (i0, j0) = bucket(centre - r);
+        let (i1, j1) = bucket(centre + r);
+        let mut ids: Vec<u32> = Vec::new();
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                if let Some(b) = self.buckets.get(&(i, j)) {
+                    ids.extend(b);
+                }
+            }
+        }
+        ids.sort_unstable();
+        ids.dedup();
+        ids.iter().any(|&k| match &self.works[k as usize] {
+            Work::Canal(c) => c
+                .points
+                .windows(2)
+                .any(|w| segment_meets_rect(w[0], w[1], (centre, axis, half), canal_reach_m(c))),
+            _ => false,
         })
     }
 
@@ -265,7 +371,7 @@ impl Works {
     pub fn walls(&self) -> impl Iterator<Item = &Piece> {
         self.works.iter().filter_map(|w| match w {
             Work::Wall(p) => Some(p),
-            Work::Strip(_) | Work::Landmark(_) | Work::Open(_) => None,
+            Work::Strip(_) | Work::Landmark(_) | Work::Open(_) | Work::Canal(_) => None,
         })
     }
 
@@ -273,14 +379,14 @@ impl Works {
     pub fn open_areas(&self) -> impl Iterator<Item = &landmarks::Area> {
         self.works.iter().filter_map(|w| match w {
             Work::Open(a) => Some(a),
-            Work::Strip(_) | Work::Landmark(_) | Work::Wall(_) => None,
+            Work::Strip(_) | Work::Landmark(_) | Work::Wall(_) | Work::Canal(_) => None,
         })
     }
 
     pub fn landmarks(&self) -> impl Iterator<Item = &Placed> {
         self.works.iter().filter_map(|w| match w {
             Work::Landmark(l) => Some(l),
-            Work::Strip(_) | Work::Wall(_) | Work::Open(_) => None,
+            Work::Strip(_) | Work::Wall(_) | Work::Open(_) | Work::Canal(_) => None,
         })
     }
 }
@@ -523,5 +629,41 @@ mod tests {
         let c = khufu.centre;
         assert!(works.touches(c - 10.0, c + 10.0));
         assert!(!works.touches(c + 5_000.0, c + 6_000.0));
+    }
+
+    #[test]
+    fn canals_keep_their_water_and_banks() {
+        use crate::landmarks::canals::{Course, Courses};
+        // A canal 25 m wide (the Herengracht's reach south of the Leidsegracht, dug from 1662)
+        // laid east along the region's centre line.
+        let s = spec(2026, 52.37, 4.89);
+        let basis = s.frame().basis();
+        let at = |x: f64| {
+            let g = crate::geo::render_to_geo(basis.local_to_dir(x, 0.0));
+            let (lat, lon) = crate::geo::geo_to_latlon(g);
+            [lat, lon]
+        };
+        let courses = Courses::new(vec![Course {
+            id: "amsterdam-herengracht-2".into(),
+            points: vec![at(-400.0), at(400.0)],
+        }]);
+        let works = Works::for_region(&s).with_canals(&courses, &s);
+        assert!(works.works().iter().any(|w| matches!(w, Work::Canal(_))));
+        // On the water and on its quay; not past the quay street.
+        assert!(works.reserved(0.0, 0.0));
+        assert!(works.reserved(0.0, 12.5 + canals::BANK_M - 0.5));
+        assert!(!works.reserved(0.0, 12.5 + canals::BANK_M + 0.5));
+        // A city block's box spanning the canal with no corner on it.
+        let block = (
+            DVec2::new(0.0, 0.0),
+            DVec2::new(0.0, 1.0),
+            DVec2::new(30.0, 8.0),
+        );
+        assert!(works.overlaps_canal(block.0, block.1, block.2));
+        assert!(!works.overlaps_canal(DVec2::new(0.0, 60.0), block.1, block.2));
+        // Before the ring was dug, nothing.
+        let early = spec(1526, 52.37, 4.89);
+        let works = Works::for_region(&early).with_canals(&courses, &early);
+        assert!(!works.reserved(0.0, 0.0));
     }
 }

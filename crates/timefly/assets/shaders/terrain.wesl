@@ -290,6 +290,10 @@ const MARK_REF_SLOTS: u32 = 8192u;
 const MARK_LIFT: f32 = 1.55;
 const MARK_GREY: f32 = 0.45;
 const MARK_STRENGTH: f32 = 0.85;
+// A painted canal's water (`timefly_core::landmarks::canals::water_marks`): the dark, faintly
+// green water of Amsterdam's grachten; and its quays' stone edges.
+const CANAL_WATER: vec3<f32> = vec3<f32>(0.035, 0.050, 0.045);
+const CANAL_QUAY: vec3<f32> = vec3<f32>(0.30, 0.28, 0.25);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
 // FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
@@ -792,20 +796,21 @@ struct Fields {
 }
 
 // How much of a pixel `footprint` metres across at region-local `xz` the ground marks cover
-// (0..1): a stroke's line (its half-width going from cells.x at its start to cells.y at its
-// end) or a fill's triangle, softened over the pixel and scaled by the mark's strength
-// (cells.z); a line thinner than the pixel shows as
-// its share of it, so a figure fades rather than shimmers with range
-// (`crate::terrain::marks::marked_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
+// (0..1 each): x the paler ground of a stroke's line (its half-width going from cells.x at its
+// start to cells.y at its end) or a fill's triangle, softened over the pixel and scaled by the
+// mark's strength (cells.z); y a painted canal's water (cells.w 2, its half-width cells.x) and
+// z its quays' stone edges (cells.y wide past the water). A line thinner than the pixel shows
+// as its share of it, so a figure or a canal fades rather than shimmers with range
+// (`crate::terrain::marks::covers_at` mirrors it).
+fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let bucket = u32(b.y * n + b.x);
     var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
@@ -819,24 +824,33 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
     }
     let count = packed & 0xffffu;
     if count == 0u {
-        return 0.0;
+        return vec3<f32>(0.0);
     }
     let start = packed >> 16u;
     let refs = subs + MARK_SUB_SLOTS;
     let marks = refs + MARK_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.05);
-    var cover = 0.0;
+    var cover = vec3<f32>(0.0);
     for (var k = 0u; k < count; k++) {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
         let m = terrain.patches[marks + i];
         let a = m.morph.xy;
         let e = m.morph.zw - a;
-        if m.cells.w == 0u {
+        if m.cells.w == 2u {
+            let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
+            let d = length(xz - (a + e * t));
+            let half = bitcast<f32>(m.cells.x);
+            let outer = half + bitcast<f32>(m.cells.y);
+            let water = clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0);
+            let edge = clamp((outer + aa - d) / (2.0 * aa), 0.0, 1.0) * min(outer / aa, 1.0);
+            cover.y = max(cover.y, water);
+            cover.z = max(cover.z, max(edge - water, 0.0));
+        } else if m.cells.w == 0u {
             let t = clamp(dot(xz - a, e) / max(dot(e, e), 1e-6), 0.0, 1.0);
             let half = mix(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y), t);
             let d = length(xz - (a + e * t));
-            cover = max(cover, bitcast<f32>(m.cells.z)
+            cover.x = max(cover.x, bitcast<f32>(m.cells.z)
                 * clamp((half + aa - d) / (2.0 * aa), 0.0, 1.0) * min(half / aa, 1.0));
         } else {
             let c = vec2<f32>(bitcast<f32>(m.cells.x), bitcast<f32>(m.cells.y));
@@ -850,9 +864,11 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> f32 {
                 ),
                 dot(xz - c, vec2<f32>(e2.y, -e2.x)) / max(length(e2), 1e-6),
             );
-            cover = max(cover, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+            cover.x = max(cover.x, bitcast<f32>(m.cells.z) * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
         }
     }
+    // A quay edge never paints over another canal's water.
+    cover.z = min(cover.z, 1.0 - cover.y);
     return cover;
 }
 
@@ -1858,11 +1874,19 @@ fn paint(
         max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     c = c * close.factor * (1.0 - close.shade);
-    // The ground marks: paler subsoil where the pebbles were cleared, under any snow.
-    let mark = ground_marks(xz, footprint) * MARK_STRENGTH * (1.0 - snow);
+    // The ground marks: paler subsoil where the pebbles were cleared, under any snow; a painted
+    // canal's still water between its quays' stone edges, over the town's roofs and streets.
+    let marks = ground_marks(xz, footprint);
+    let mark = marks.x * MARK_STRENGTH * (1.0 - snow);
     if mark > 0.0 {
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
+    }
+    if marks.y + marks.z > 0.0 {
+        // The water's sheen drifts on the scale of a few metres, darker under the far bank.
+        let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
+        c = mix(c, CANAL_QUAY, marks.z);
+        c = mix(c, CANAL_WATER * sheen, marks.y);
     }
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));

@@ -297,7 +297,8 @@ COMMENT = (
     f"{REACH_M:.0f} m out by packaging/trace_made_land.py; polders traced from their boundaries "
     "less water by packaging/trace_polders.py. Pieces marked dug are the other way round: water "
     "dug out of the land (a canal), drawn as ground before made_ce, the year it was flooded; "
-    "traced by packaging/trace_canals.py. A piece's holes (old islands in a polder) are no part of "
+    "traced by packaging/trace_canals.py; Amsterdam's IJ, lakes and canals by "
+    "packaging/trace_amsterdam.py. A piece's holes (old islands in a polder) are no part of "
     "it. Read by timefly_core::hydrology::made_land."
 )
 

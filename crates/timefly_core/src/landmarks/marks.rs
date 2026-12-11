@@ -185,6 +185,18 @@ pub enum Mark {
     Stroke { a: DVec2, b: DVec2, half: [f64; 2] },
     /// A triangle, wound so that `(b - a) × (c - a)` (x by z) is positive.
     Fill { a: DVec2, b: DVec2, c: DVec2 },
+    /// A painted canal's water from `a` to `b`, `half` its half-width, with its quays' stone
+    /// edges [`QUAY_EDGE_M`] wide either side ([`super::canals::water_marks`]).
+    Water { a: DVec2, b: DVec2, half: f64 },
+}
+
+/// The width (m) of the stone edge the paint draws along each bank of a painted canal.
+pub const QUAY_EDGE_M: f64 = 1.5;
+
+fn segment_distance(p: DVec2, a: DVec2, b: DVec2) -> (f64, f64) {
+    let ab = b - a;
+    let t = ((p - a).dot(ab) / ab.length_squared().max(1e-12)).clamp(0.0, 1.0);
+    ((p - (a + ab * t)).length(), t)
 }
 
 impl Mark {
@@ -196,17 +208,23 @@ impl Mark {
                 (a.min(b) - r, a.max(b) + r)
             }
             Mark::Fill { a, b, c } => (a.min(b).min(c), a.max(b).max(c)),
+            Mark::Water { a, b, half } => {
+                let r = half + QUAY_EDGE_M;
+                (a.min(b) - r, a.max(b) + r)
+            }
         }
     }
 
-    /// The distance (m) from `p` to the mark's painted ground: 0 on it.
+    /// The distance (m) from `p` to the mark's painted ground (a canal's quay edges included): 0
+    /// on it.
     pub fn distance(&self, p: DVec2) -> f64 {
         match *self {
             Mark::Stroke { a, b, half } => {
-                let ab = b - a;
-                let t = ((p - a).dot(ab) / ab.length_squared().max(1e-12)).clamp(0.0, 1.0);
-                let h = half[0] + (half[1] - half[0]) * t;
-                ((p - (a + ab * t)).length() - h).max(0.0)
+                let (d, t) = segment_distance(p, a, b);
+                (d - (half[0] + (half[1] - half[0]) * t)).max(0.0)
+            }
+            Mark::Water { a, b, half } => {
+                (segment_distance(p, a, b).0 - half - QUAY_EDGE_M).max(0.0)
             }
             Mark::Fill { a, b, c } => [(a, b), (b, c), (c, a)]
                 .iter()

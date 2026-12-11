@@ -21,9 +21,17 @@
 //!
 //! Texels that already hold water (rivers, lakes, the sea) are never written: a canal meets a
 //! river or a lake and yields to it, as the Grand Canal crosses the Yangtze and the Yellow River.
+//!
+//! - **Paint:** a city's canals finer than the texels ([`Reach::painted`]: Amsterdam's, 10 to
+//!   35 m wide and 100 m apart, where one 293 m texel would have to hold three) are not graded.
+//!   [`water_marks`] gives the terrain paint their water as strokes at their true width, with
+//!   stone quay edges, over flat ground.
+//! - **Keep off:** the works index keeps houses and plants off every canal standing at the
+//!   region's age and its banks ([`crate::works::Work::Canal`], [`BANK_M`]).
 
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::landmarks::marks::Mark;
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
 use bevy_math::DVec2;
@@ -166,6 +174,10 @@ pub struct Reach {
     /// to the pound.
     #[serde(default)]
     pub embanked: bool,
+    /// Whether the terrain paint draws its water ([`water_marks`]) in place of the grade: a
+    /// city canal too narrow, and too close to its neighbours, for the texels.
+    #[serde(default)]
+    pub painted: bool,
     pub stages: Vec<Stage>,
 }
 
@@ -269,6 +281,8 @@ pub struct Look {
     pub level_m: Option<f64>,
     /// Whether it runs on banks over low ground ([`Reach::embanked`]).
     pub embanked: bool,
+    /// Whether the paint draws it ([`Reach::painted`]).
+    pub painted: bool,
     pub caption: String,
 }
 
@@ -282,6 +296,7 @@ pub fn look_at(reach: &Reach, year: i32) -> Option<Look> {
         depth_m: reach.depth_m,
         level_m: reach.level_m,
         embanked: reach.embanked,
+        painted: reach.painted,
         caption: stage.caption.clone(),
     })
 }
@@ -433,7 +448,10 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         })
         .collect();
     let mut claims: Vec<Option<Claim>> = vec![None; n * n];
-    for piece in pieces.iter().filter(|p| p.look.state == State::Water) {
+    for piece in pieces
+        .iter()
+        .filter(|p| p.look.state == State::Water && !p.look.painted)
+    {
         let half = piece.look.width_m / 2.0;
         // The course resampled every half texel, and the ground beside it there.
         let mut course = vec![piece.points[0]];
@@ -560,6 +578,26 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             h.min(level - CARVE_M)
         };
     }
+}
+
+/// How far (m) past a canal's water no house or plant stands: its quay, the street along it.
+pub const BANK_M: f64 = 8.0;
+
+/// The painted canals' water among `pieces` ([`Reach::painted`], holding water), as strokes for
+/// the terrain paint.
+pub fn water_marks(pieces: &[Piece]) -> Vec<Mark> {
+    pieces
+        .iter()
+        .filter(|p| p.look.painted && p.look.state == State::Water)
+        .flat_map(|p| {
+            let half = p.look.width_m / 2.0;
+            p.points.windows(2).map(move |w| Mark::Water {
+                a: w[0],
+                b: w[1],
+                half,
+            })
+        })
+        .collect()
 }
 
 /// The speed (m/s) a canal's texels flow at along the course: slow enough to read as a canal's

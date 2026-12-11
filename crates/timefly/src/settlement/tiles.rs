@@ -337,9 +337,12 @@ impl SettlementSource {
         let walls: Vec<&timefly_core::landmarks::lines::Sections> =
             walls.into_iter().chain([&*city_walls]).collect();
         SettlementSource {
-            works: Arc::new(timefly_core::works::Works::for_region_with(
-                &grid.spec, &walls,
-            )),
+            // Painted canals (Amsterdam's) and every other canal keep houses and plants off
+            // their water and banks.
+            works: Arc::new(
+                timefly_core::works::Works::for_region_with(&grid.spec, &walls)
+                    .with_canals(crate::region::canals::courses(), &grid.spec),
+            ),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             grid,
@@ -549,6 +552,11 @@ impl TileJob {
                         .chain(f.corners())
                         .any(|[x, z]| source.works.reserved(x, z) || source.works.in_precinct(x, z))
                         || source.works.overlaps_landmark(
+                            DVec2::from(f.centre),
+                            DVec2::new(f.yaw.cos(), -f.yaw.sin()),
+                            DVec2::from(f.half),
+                        )
+                        || source.works.overlaps_canal(
                             DVec2::from(f.centre),
                             DVec2::new(f.yaw.cos(), -f.yaw.sin()),
                             DVec2::from(f.half),

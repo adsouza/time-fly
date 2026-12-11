@@ -1092,7 +1092,14 @@ fn update_patches(
         }
         if marks_changed {
             let spec = scene.grid.spec;
-            let marks = timefly_core::landmarks::marks::for_region(&spec);
+            let mut marks = timefly_core::landmarks::marks::for_region(&spec);
+            // Painted canals' water (Amsterdam's) rides with the marks.
+            marks.extend(timefly_core::landmarks::canals::water_marks(
+                &timefly_core::landmarks::canals::for_region(
+                    crate::region::canals::courses(),
+                    &spec,
+                ),
+            ));
             mark_section.copy_from_slice(bytemuck::cast_slice(&marks::mark_slots(&marks)));
             cached.marks = Some(spec);
         }

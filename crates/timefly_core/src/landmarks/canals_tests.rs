@@ -183,6 +183,7 @@ fn a_canal_writes_still_water_at_its_true_width() {
             depth_m: 3.0,
             level_m: None,
             embanked: false,
+            painted: false,
             caption: String::new(),
         },
         points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -261,6 +262,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
             depth_m: 12.5,
             level_m: Some(26.0),
             embanked: false,
+            painted: false,
             caption: String::new(),
         },
         points: vec![DVec2::new(-12_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
@@ -294,6 +296,7 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
     let banked = Piece {
         look: Look {
             embanked: true,
+            painted: false,
             ..piece.look.clone()
         },
         ..piece.clone()
@@ -312,4 +315,114 @@ fn a_surveyed_level_holds_one_pound_cut_through_the_hills() {
         1,
     );
     assert!(matches!(Table::parse(&bad), Err(TableError::BadLevel(_))));
+}
+
+/// Amsterdam's canals (2026-12-11, the owner asked whether the canal ring shows): painted, and
+/// dated by the city's expansions and the years canals were filled in, at the slider's stops.
+#[test]
+fn amsterdams_canals_stand_by_the_citys_expansions() {
+    let t = table();
+    let (canal, _) = t.reach("amsterdam-singel-1").expect("the Singel");
+    assert_eq!(canal.id, "amsterdam-canals");
+    assert!(canal.reaches.len() > 60, "{}", canal.reaches.len());
+    assert!(canal.reaches.iter().all(|r| r.painted));
+    let state = |id: &str, year: i32| look_at(t.reach(id).expect(id).1, year).map(|l| l.state);
+    let water = Some(State::Water);
+    // 1526: the medieval town's burgwallen and moat, the Oudeschans; no ring yet.
+    for id in [
+        "amsterdam-singel-1",
+        "amsterdam-oudezijds-voorburgwal-1",
+        "amsterdam-nieuwezijds-voorburgwal",
+        "amsterdam-kloveniersburgwal-1",
+        "amsterdam-oudeschans-1",
+        "amsterdam-damrak-filled",
+    ] {
+        assert_eq!(state(id, 1526), water, "{id}");
+    }
+    let ring = |name: &str| -> Vec<String> {
+        canal
+            .reaches
+            .iter()
+            .filter(|r| r.name == name)
+            .map(|r| r.id.clone())
+            .collect()
+    };
+    for id in [
+        ring("Herengracht"),
+        ring("Prinsengracht"),
+        ring("Singelgracht"),
+    ]
+    .concat()
+    {
+        assert_eq!(state(&id, 1526), None, "{id}");
+        assert_eq!(state(&id, 1776), water, "{id}");
+        assert_eq!(state(&id, 2026), water, "{id}");
+    }
+    // The ring's north-western sector from 1613, its south-eastern from 1662.
+    let first = |id: &str| t.reach(id).unwrap().1.stages[0].from;
+    let years: std::collections::BTreeSet<i32> =
+        ring("Keizersgracht").iter().map(|id| first(id)).collect();
+    assert_eq!(years.into_iter().collect::<Vec<_>>(), vec![1613, 1662]);
+    // Filled in the 19th century: open in 1776, gone by 1929; the Rokin's north end in 1936.
+    for id in [
+        "amsterdam-nieuwezijds-voorburgwal",
+        "amsterdam-rozengracht",
+        "amsterdam-lindengracht",
+        "amsterdam-anjeliersgracht",
+    ] {
+        assert_eq!(state(id, 1776), water, "{id}");
+        assert_eq!(state(id, 1929), None, "{id}");
+    }
+    assert_eq!(state("amsterdam-rokin-filled", 1929), water);
+    assert_eq!(state("amsterdam-rokin-filled", 1991), None);
+    assert_eq!(state("amsterdam-vijzelgracht", 1929), water);
+    assert_eq!(state("amsterdam-vijzelgracht", 1991), None);
+}
+
+/// A painted canal is never graded into the texels; its water goes to the paint as strokes at
+/// its true width.
+#[test]
+fn painted_canals_go_to_the_paint_not_the_grade() {
+    let res = 101u32;
+    let n = res as usize;
+    let mut f = Field::dry(res, 29_300.0, vec![1.0; n * n], vec![[0; 4]; n * n]);
+    let piece = Piece {
+        reach: "amsterdam-herengracht-1".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 25.0,
+            depth_m: 2.5,
+            level_m: None,
+            embanked: false,
+            painted: true,
+            caption: String::new(),
+        },
+        points: vec![
+            DVec2::new(-1_000.0, 0.0),
+            DVec2::new(0.0, 0.0),
+            DVec2::new(800.0, 300.0),
+        ],
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&piece));
+    assert!((0..n * n).all(|i| f.river()[i] == RIVER_NONE));
+    let marks = water_marks(std::slice::from_ref(&piece));
+    assert_eq!(marks.len(), 2);
+    assert!(matches!(marks[0], Mark::Water { half, .. } if half == 12.5));
+    // A painted reach gone or dry paints nothing; an unpainted one never does.
+    for look in [
+        Look {
+            state: State::Dry,
+            ..piece.look.clone()
+        },
+        Look {
+            painted: false,
+            ..piece.look.clone()
+        },
+    ] {
+        let p = Piece {
+            look,
+            ..piece.clone()
+        };
+        assert!(water_marks(&[p]).is_empty());
+    }
 }
