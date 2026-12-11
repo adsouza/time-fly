@@ -22,6 +22,7 @@
 //! - **Smooths** the trace: resampled every [`RESAMPLE_M`] and averaged `[1, 2, 1] / 4`
 //!   [`SMOOTH_PASSES`] times, ends held, so a hull turns smoothly.
 
+use crate::work::Checkpoint;
 use bevy_math::DVec2;
 
 use crate::hydrology::params::RIBBON_NONE_M;
@@ -229,7 +230,7 @@ pub fn trace(
         route,
         inside,
         min_half_width_m,
-        &mut async || {},
+        &mut (),
     ))
 }
 
@@ -239,7 +240,7 @@ async fn trace_sliced(
     route: &[DVec2],
     inside: impl Fn(DVec2) -> bool,
     min_half_width_m: f64,
-    checkpoint: &mut impl AsyncFnMut(),
+    checkpoint: &mut impl Checkpoint,
 ) -> Option<DrawnPath> {
     assert!(route.len() >= 2, "a route needs two points");
     let route_len: f64 = route.windows(2).map(|w| (w[1] - w[0]).length()).sum();
@@ -247,7 +248,7 @@ async fn trace_sliced(
     let n = (SEED_REACH_M / SEED_STEP_M) as i32;
     let mut seed: Option<(DVec2, f64)> = None;
     for j in -n..=n {
-        checkpoint().await;
+        checkpoint.checkpoint().await;
         for i in -n..=n {
             let d = DVec2::new(f64::from(i), f64::from(j)) * SEED_STEP_M;
             if d.length() > SEED_REACH_M {
@@ -272,7 +273,7 @@ async fn trace_sliced(
     let mut widths = vec![hw];
     let (mut furthest, mut walked) = (0.0f64, 0.0f64);
     for _ in 0..MAX_STEPS {
-        checkpoint().await;
+        checkpoint.checkpoint().await;
         let step = (0.5 * hw).clamp(MIN_STEP_M, MAX_STEP_M);
         let q = p + heading * step;
         let Some((c, w)) = centre_across(&sample, q, heading, (1.5 * hw).max(2.0 * MIN_STEP_M))
@@ -364,7 +365,7 @@ pub fn trace_all(
         route,
         inside,
         min_half_width_m,
-        &mut async || {},
+        &mut (),
     ))
 }
 
@@ -374,7 +375,7 @@ pub async fn trace_all_sliced(
     route: &[DVec2],
     inside: impl Fn(DVec2) -> bool,
     min_half_width_m: f64,
-    checkpoint: &mut impl AsyncFnMut(),
+    checkpoint: &mut impl Checkpoint,
 ) -> Vec<DrawnPath> {
     let mut along = vec![0.0];
     for w in route.windows(2) {

@@ -12,6 +12,7 @@
 //!   population tables' footprints stop, [`epoch_for`] picks 1990 until [`LATER_EPOCH_FROM_CE`],
 //!   then 2020: the game's stops 1991 and Present draw each city as it stood.
 
+use crate::work::Checkpoint;
 use ruzstd::decoding::{BlockDecodingStrategy, FrameDecoder};
 use std::{io::Read, sync::OnceLock};
 
@@ -43,12 +44,12 @@ pub struct GhslError(pub String);
 
 /// Parses a baked epoch (the layout in `packaging/bake_ghsl_cities.py`).
 pub fn parse(bytes: &[u8]) -> Result<Epoch, GhslError> {
-    futures_lite::future::block_on(parse_sliced(bytes, async || {}))
+    futures_lite::future::block_on(parse_sliced(bytes, &mut ()))
 }
 
 /// Decodes one zstd block at a time. Completed city grids go straight into the epoch;
 /// only an unfinished record and the decoder's history window carry over between blocks.
-async fn parse_sliced(bytes: &[u8], mut checkpoint: impl AsyncFnMut()) -> Result<Epoch, GhslError> {
+async fn parse_sliced(bytes: &[u8], checkpoint: &mut impl Checkpoint) -> Result<Epoch, GhslError> {
     let bad = |what: &str| GhslError(what.to_owned());
     if bytes.len() < 14 || &bytes[..4] != b"TFG1" {
         return Err(bad("not a TFG1 file"));
@@ -86,7 +87,7 @@ async fn parse_sliced(bytes: &[u8], mut checkpoint: impl AsyncFnMut()) -> Result
         if cities.len() == count && !pending.is_empty() {
             return Err(bad("trailing bytes"));
         }
-        checkpoint().await;
+        checkpoint.checkpoint().await;
     }
     if cities.len() != count {
         return Err(bad("truncated"));
@@ -154,7 +155,7 @@ fn source(year: f64) -> Option<Source> {
 
 /// Prepare only the requested epoch on the region job's frame budget. Dropping the job
 /// drops its partial decode. Other callers can only see a complete epoch.
-pub async fn prepare_epoch(year: f64, checkpoint: impl AsyncFnMut()) -> Option<u16> {
+pub async fn prepare_epoch(year: f64, checkpoint: &mut impl Checkpoint) -> Option<u16> {
     if let Some(source) = source(year)
         && source.cache.get().is_none()
     {
@@ -301,13 +302,16 @@ mod tests {
         file.extend(1u32.to_le_bytes());
         file.extend((packed.len() as u32).to_le_bytes());
         file.extend(packed);
-        let mut steps = 0;
-        let epoch = futures_lite::future::block_on(parse_sliced(&file, async || {
-            steps += 1;
-            futures_lite::future::yield_now().await;
-        }))
-        .unwrap();
-        assert!(steps > 1);
+        struct Steps(usize);
+        impl Checkpoint for Steps {
+            async fn checkpoint(&mut self) {
+                self.0 += 1;
+                futures_lite::future::yield_now().await;
+            }
+        }
+        let mut steps = Steps(0);
+        let epoch = futures_lite::future::block_on(parse_sliced(&file, &mut steps)).unwrap();
+        assert!(steps.0 > 1);
         assert_eq!(epoch.cities.len(), 1);
         assert_eq!(epoch.cities[0].cells, cells);
         assert_eq!(epoch.cities[0].at, [22.3, 114.2]);

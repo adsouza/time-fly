@@ -42,6 +42,7 @@ use std::{
     task::{Context, Poll, Waker},
     time::Duration,
 };
+use timefly_core::work::Checkpoint;
 
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
@@ -498,19 +499,19 @@ pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Vec<Vec<DVec2>> {
 /// The traced paths of the valid `routes` of vessels in their era at `grid`'s age that enter
 /// it.
 pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute> {
-    bevy::tasks::block_on(trace_routes_sliced(grid, routes, async || {}))
+    bevy::tasks::block_on(trace_routes_sliced(grid, routes, &mut ()))
 }
 
 async fn trace_routes_sliced(
     grid: &RegionGrid,
     routes: &VesselRoutes,
-    mut checkpoint: impl AsyncFnMut(),
+    checkpoint: &mut impl Checkpoint,
 ) -> Vec<ShownRoute> {
     let vessels = shipped_vessels();
     let chart = ice::Chart::new(grid);
     let mut shown = Vec::new();
     for (k, result) in &routes.routes {
-        checkpoint().await;
+        checkpoint.checkpoint().await;
         let (Some(v), Ok(route)) = (vessels.get(*k), result) else {
             continue;
         };
@@ -539,8 +540,7 @@ async fn trace_routes_sliced(
                     .dir_to_local(RenderDir(route.points()[0]))
                 {
                     paths.extend(
-                        lake_path_sliced(depth, DVec2::new(x, z), inside, need_m, &mut checkpoint)
-                            .await,
+                        lake_path_sliced(depth, DVec2::new(x, z), inside, need_m, checkpoint).await,
                     );
                 }
             }
@@ -554,7 +554,7 @@ async fn trace_routes_sliced(
                                 run,
                                 inside,
                                 v.hull.beam_m,
-                                &mut checkpoint,
+                                checkpoint,
                             )
                             .await,
                         );
@@ -565,9 +565,7 @@ async fn trace_routes_sliced(
                     }
                 }
                 for run in &runs {
-                    paths.extend(
-                        lane_paths_sliced(depth, run, inside, need_m, &mut checkpoint).await,
-                    );
+                    paths.extend(lane_paths_sliced(depth, run, inside, need_m, checkpoint).await);
                 }
             }
         }
@@ -646,8 +644,7 @@ fn stream_ships(
         let routes = routes.clone();
         Mutex::new(Box::pin(async move {
             let mut slice = Slice::new(SharedBudget::new(TRACE_BUDGET));
-            let shown =
-                trace_routes_sliced(&grid, &routes, async || slice.yield_if_spent().await).await;
+            let shown = trace_routes_sliced(&grid, &routes, &mut slice).await;
             slice.record();
             info!(
                 slices = slice.count,

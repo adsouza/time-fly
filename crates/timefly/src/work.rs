@@ -69,6 +69,12 @@ impl Slice {
     }
 }
 
+impl timefly_core::work::Checkpoint for Slice {
+    async fn checkpoint(&mut self) {
+        self.yield_if_spent().await;
+    }
+}
+
 impl<N: Fn() -> Instant> Slice<N> {
     pub(crate) fn with_clock(budget: SharedBudget, now: N) -> Self {
         let started = now();

@@ -25,5 +25,6 @@ pub mod surface;
 pub mod terrain;
 pub mod vegetation;
 pub mod voxel;
+pub mod work;
 pub mod works;
 pub mod worldgen;

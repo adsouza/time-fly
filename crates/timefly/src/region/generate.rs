@@ -548,9 +548,7 @@ async fn run_budgeted(
     let first_slice = slice.count;
     if let Some(year) = timefly_core::settlement::ghsl::prepare_epoch(
         grid.spec.snapshot.calendar_year(),
-        async || {
-            slice.yield_if_spent().await;
-        },
+        &mut slice,
     )
     .await
     {
@@ -563,7 +561,7 @@ async fn run_budgeted(
     timefly_core::worldgen::generate::finalize_grid_sliced(
         &mut grid,
         Some(crate::region::canals::courses()),
-        async || slice.yield_if_spent().await,
+        &mut slice,
     )
     .await;
     slice.record();
