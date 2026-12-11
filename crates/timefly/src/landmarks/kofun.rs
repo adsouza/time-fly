@@ -305,6 +305,13 @@ pub fn monks_mound(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "../../../../data/landmarks/sites/monks-mound.json"
     ))
     .ok()?;
+    // At the foot the elevation survey captures decimetres of floodplain relief.
+    // Let the terrain draw that ground where the mesh would overlap the pad.
+    for height in &mut grid.heights_dm {
+        if (*height as f32) < GROUND_TOP_M * 10. {
+            *height = 0;
+        }
+    }
     let (slope, level) = match phase {
         "early" => {
             grid.step_m *= 0.56;

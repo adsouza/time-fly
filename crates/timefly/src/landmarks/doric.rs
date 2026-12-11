@@ -1,6 +1,6 @@
 //! The Parthenon's Doric peristyle. Columns survive independently of their
 //! architraves, so the blast and later anastylosis open and close real gaps.
-use super::models::{Lod, Model, jitter, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter, text};
 use super::parts::{face, lathe, slab, solid};
 use bevy::prelude::*;
 use serde_json::{Map, Value};
@@ -126,13 +126,14 @@ pub fn temple(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     }
     let colour = if roofed { MARBLE } else { WEATHERED };
     let mut m = Model::default();
-    for i in 0..3 {
+    let steps = [0., GROUND_TOP_M, (GROUND_TOP_M + FLOOR) / 2., FLOOR];
+    for (i, step) in steps.windows(2).enumerate() {
         let inset = (2 - i) as f32 * 0.75;
         solid(
             &mut m,
             colour,
-            Vec3::new(0., (i as f32 + 0.5) * FLOOR / 3., 0.),
-            Vec3::new(69.5 + inset, FLOOR / 3., 30.9 + inset),
+            Vec3::new(0., (step[0] + step[1]) / 2., 0.),
+            Vec3::new(69.5 + inset, step[1] - step[0], 30.9 + inset),
         );
     }
     for sign in [-1., 1.] {
