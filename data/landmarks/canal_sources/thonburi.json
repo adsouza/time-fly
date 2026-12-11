@@ -1,0 +1,589 @@
+{
+"canal": {
+  "id": "thonburi-cut",
+  "name": "Chao Phraya at Thonburi and Bangkok",
+  "reaches": [
+    {
+      "id": "thonburi-cut-1",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 290,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, dafd1f1d-19f1-3733-aa14-6b132d96e8cc. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-2",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 289,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, dafd1f1d-19f1-3733-aa14-6b132d96e8cc, 438c2aae-a53a-3a61-96a7-32ad69e82da4. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-3",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 272,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 438c2aae-a53a-3a61-96a7-32ad69e82da4. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-4",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 279,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 0d431f6b-83ed-3e59-8af8-3a4effb1b131, 438c2aae-a53a-3a61-96a7-32ad69e82da4. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-5",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 307,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 023989c4-079c-3da4-991c-33a062b27d27. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-6",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 357,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 3d78efdd-4697-35a6-84c5-3ad203600602. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-7",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 327,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 3d78efdd-4697-35a6-84c5-3ad203600602, 85bdb388-77d1-3501-bd14-e5e615ef648e. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-8",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 220,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 723ba9e8-b49f-3b0a-99dd-d3bc8aac5155, 85bdb388-77d1-3501-bd14-e5e615ef648e. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-9",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 237,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 714c369c-ced8-3730-acaf-f7e1ae49ca79, d0e6396e-d106-38e9-8901-dd38fc067fac, 723ba9e8-b49f-3b0a-99dd-d3bc8aac5155, 0a91baf1-a9fb-3f38-b54b-7ff95e333418, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-10",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 216,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-11",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 222,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4de34d7d-576d-30ca-9d74-6fc6f9a9cb82, b5a7d0ab-a09c-39b7-990c-26eeaee9923a. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-12",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 179,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, b5a7d0ab-a09c-39b7-990c-26eeaee9923a, 515ffbd3-dba8-3770-b1f7-ce1f81093a5b, b40ef6c4-a853-3542-9f2d-2a3a2f4a1801, f6f00ea9-705e-3d34-b62b-abe73eea1de4, 9dc72cee-b5aa-3e67-a327-6e955b3fdfdb. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-13",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 186,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 587e80e5-d7c2-316b-8dcf-fdf82aafb4be, 9dc72cee-b5aa-3e67-a327-6e955b3fdfdb, cf8a76ee-4144-3de3-a6b0-0f85a74e2247. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-14",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 196,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 97623556-40dd-354c-ade4-6dd1d6b094ef, b56c91bd-ddbe-3dd1-aa2d-cd0325e57573. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-15",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 187,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 27605f24-7904-3893-9836-e92df75a07c0, 7e648698-c3af-3edc-8df3-be7a3561a34b. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-16",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 176,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, ff4f89bb-207c-3e98-896d-a19dbe5b20c8. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-17",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 205,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, b6367d6c-d375-3d82-98fa-1d1da1e32243, 2ba55f94-b1f2-3619-8d3c-4bf69ae983be. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-18",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 221,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, b6367d6c-d375-3d82-98fa-1d1da1e32243, dba34120-3845-346f-9650-96b937ead255, 92103f0b-1f06-392f-98b5-41fc50ca0c81. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-19",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 243,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4f6b3bb3-1ec5-3f1c-baa7-f08982c17592, 92103f0b-1f06-392f-98b5-41fc50ca0c81. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-20",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 284,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 4f6b3bb3-1ec5-3f1c-baa7-f08982c17592. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-21",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 379,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 7a2df15b-85c2-3217-a60d-c36d75589287, 3689c919-7a81-3d23-b3f4-72ff70bb33ec, 4f6b3bb3-1ec5-3f1c-baa7-f08982c17592. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-22",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 429,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 3689c919-7a81-3d23-b3f4-72ff70bb33ec. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-23",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 291,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 813ac650-b2fa-3ed7-ba1f-24d6a0e613c6, a1f74385-df40-3b1f-b4ea-63f400939b8c, 8f1d6e05-ed9f-3b88-9f27-882af568d46d. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-24",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 283,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 8f1d6e05-ed9f-3b88-9f27-882af568d46d. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-25",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 337,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 8f1d6e05-ed9f-3b88-9f27-882af568d46d. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-26",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 377,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 8f1d6e05-ed9f-3b88-9f27-882af568d46d, a4ca4b37-9cab-3c19-8a97-6351ef1add5f. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-27",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 435,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, a4ca4b37-9cab-3c19-8a97-6351ef1add5f, 9f7a6d61-9a14-3156-98cc-2043c5f6e52a. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-28",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 491,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 9f7a6d61-9a14-3156-98cc-2043c5f6e52a, 52298a65-dc47-3e9a-aedf-2ff1e5bc9c62. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thonburi-cut-29",
+      "name": "Chao Phraya at Bangkok",
+      "width_m": 506,
+      "depth_m": 5,
+      "painted": true,
+      "stages": [
+        {
+          "from": 1767,
+          "state": "water",
+          "caption": "the Chao Phraya through Bangkok",
+          "sources": [
+            "W. Tantinipankul, Journal of the Siam Society 100 (2012), fig. 1. A shortcut excavated during the reign of Chairacha became the main channel. The broad river is documented by the Thonburi capital phase. https://thesiamsociety.org/wp-content/uploads/2012/04/JSS_100_0l_WorrasitTantinipankul_RevivingTheNeglectedHeritageOfTheRattanakosinEraTheCaseOfTheOldChaoPhrayaRiverOxbow.pdf",
+            "S. Tanabe, Historical Geography of the Canal System in the Chao Phraya River Delta (1977), maps of the pre-1767 lower river. https://thesiamsociety.org/wp-content/uploads/1977/03/JSS_065_2d_Tanabe_HistoricalGeographyOfCanalSysemInChaoPhrayaRiverDelta.pdf",
+            "OpenStreetMap contributors via Overture Maps 2026-11-18.0, base/water, 52298a65-dc47-3e9a-aedf-2ff1e5bc9c62. Present banks approximate the historical width. Nominal depth 5 m."
+          ]
+        }
+      ]
+    }
+  ]
+},
+"courses": [
+["thonburi-cut-1",[[13808000,100517495],[13807191,100517595],[13804720,100517550],[13802877,100517253],[13801088,100516786]]],
+["thonburi-cut-2",[[13801088,100516786],[13797469,100515236],[13795863,100514299]]],
+["thonburi-cut-3",[[13795863,100514299],[13793002,100512033],[13790769,100509932]]],
+["thonburi-cut-4",[[13790769,100509932],[13789135,100508380],[13787873,100507092],[13786315,100505689]]],
+["thonburi-cut-5",[[13786315,100505689],[13785790,100505291],[13782272,100502992],[13781075,100502424]]],
+["thonburi-cut-6",[[13781075,100502424],[13779030,100501453],[13775146,100500103]]],
+["thonburi-cut-7",[[13775146,100500103],[13773409,100499498],[13769026,100497203]]],
+["thonburi-cut-8",[[13769026,100497203],[13766316,100495273],[13762938,100492268]]],
+["thonburi-cut-9",[[13762938,100492268],[13761174,100490188],[13760949,100489958],[13759906,100489176]]],
+["thonburi-cut-10",[[13759906,100489176],[13758692,100488536],[13757122,100487984],[13755693,100487752],[13752461,100487580]]],
+["thonburi-cut-11",[[13752461,100487580],[13749563,100487885],[13748130,100488208],[13746857,100488696]]],
+["thonburi-cut-12",[[13746857,100488696],[13745453,100489569],[13743556,100490909],[13742438,100491903]]],
+["thonburi-cut-13",[[13742438,100491903],[13742025,100492300],[13741152,100493277],[13740837,100493655],[13740512,100494130],[13740184,100494764],[13739821,100495795],[13739312,100497663]]],
+["thonburi-cut-14",[[13739312,100497663],[13738710,100499871],[13738068,100502568],[13737638,100504051]]],
+["thonburi-cut-15",[[13737638,100504051],[13737047,100506079],[13736171,100508130],[13735446,100509222],[13734420,100510133]]],
+["thonburi-cut-16",[[13734420,100510133],[13733058,100510971],[13730606,100511967],[13729384,100512287]]],
+["thonburi-cut-17",[[13729384,100512287],[13728372,100512484],[13726340,100512736],[13725767,100512762],[13722389,100512632]]],
+["thonburi-cut-18",[[13722389,100512632],[13719341,100512085],[13718317,100511774],[13717316,100511323],[13715046,100510133]]],
+["thonburi-cut-19",[[13715046,100510133],[13712548,100508360],[13710381,100506371]]],
+["thonburi-cut-20",[[13710381,100506371],[13710054,100506063],[13709158,100505050],[13708209,100503914],[13707606,100502961]]],
+["thonburi-cut-21",[[13707606,100502961],[13706334,100500709],[13704768,100497732],[13704153,100496681]]],
+["thonburi-cut-22",[[13704153,100496681],[13702465,100493968],[13701379,100492631],[13700917,100492210]]],
+["thonburi-cut-23",[[13700917,100492210],[13699694,100491231],[13698826,100490649],[13697683,100490131],[13696615,100489878],[13695781,100489840],[13694973,100489996]]],
+["thonburi-cut-24",[[13694973,100489996],[13693285,100490553],[13691928,100491270],[13691048,100492051],[13690166,100493303],[13688978,100495195]]],
+["thonburi-cut-25",[[13688978,100495195],[13687654,100497655],[13687368,100498321],[13686826,100500046]]],
+["thonburi-cut-26",[[13686826,100500046],[13686330,100502023],[13686199,100502754],[13685774,100506613]]],
+["thonburi-cut-27",[[13685774,100506613],[13685334,100510359],[13685185,100511113],[13684575,100513344]]],
+["thonburi-cut-28",[[13684575,100513344],[13684290,100514387],[13683049,100516604],[13681402,100518820]]],
+["thonburi-cut-29",[[13681402,100518820],[13680085,100520594],[13678628,100522242],[13678000,100523015]]]
+]}
