@@ -3528,6 +3528,41 @@ fn the_mississippi_reaches_the_gulf_past_new_orleans() {
     );
 }
 
+/// Neighbouring Gallipoli texels used to jump from a deep sounding to a one-metre
+/// land shelf, pinning the coast to grid corners whichever way the survey crossed it.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn gallipoli_beach_crosses_sea_level_between_texel_centres() {
+    with_real_region(
+        40.47268321,
+        26.07776639,
+        0.000097,
+        |hydro, field, mut spec| {
+            spec.seed = 2132672514;
+            let frame = spec.frame().basis();
+            let region = RegionGenerator::new(spec, field, Some(hydro));
+            for (row, offshore_col) in [(555, 570), (546, 587), (561, 559)] {
+                let at = |col: i32| {
+                    let texel = 300_000.0 / 1024.0;
+                    let dir = frame
+                        .local_to_dir(f64::from(col - 512) * texel, f64::from(row - 512) * texel);
+                    region.sample_texel_in(timefly_core::worldgen::generate::FieldKind::Inner, dir)
+                };
+                let (wet, dry) = (at(offshore_col), at(offshore_col + 1));
+                // The same water plane continues under the dry slope of a straddling triangle.
+                assert_eq!((wet.water_level_m, dry.water_level_m), (0.0, 0.0));
+                let (sea, land) = (wet.h, dry.h);
+                assert!(sea < 0.0 && land > 0.0, "{row}: {sea}, {land}");
+                let crossing = -sea / (land - sea);
+                assert!(
+                    (0.08..0.92).contains(&crossing),
+                    "{row}: {crossing} from {sea}, {land}"
+                );
+            }
+        },
+    );
+}
+
 /// The 2026-12-05 Bioko capture showed a strip of raised terrain separated from
 /// the island by a spurious channel. Cross the north coast from land to sea.
 #[test]

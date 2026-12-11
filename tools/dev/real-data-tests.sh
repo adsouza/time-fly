@@ -32,6 +32,7 @@ RUN=(
   "timefly_core real_bake_region ancient_towns_build_at_their_archaeological_sites"
   "timefly_core real_bake_region rivers_stop_at_the_coast"
   "timefly_core real_bake_region bioko_has_one_shoreline"
+  "timefly_core real_bake_region gallipoli_beach_crosses_sea_level_between_texel_centres"
   "timefly_core real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_core real_bake_region the_sea_of_galilee_drains_down_the_jordan"
   "timefly_core real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"

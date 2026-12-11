@@ -411,9 +411,7 @@ struct Surface {
     lush: vec3<f32>,
 }
 
-fn texel_surface(code: vec4<f32>) -> Surface {
-    let biome = min(u32(round(code.x * 255.0)), 11u);
-    let era = min(u32(round(code.y * 255.0)), 5u);
+fn palette_surface(code: vec4<f32>, biome: u32, era: u32) -> Surface {
     let at = vec2<i32>(i32(biome * 3u), i32(era));
     let canopy = textureLoad(palette, at + vec2<i32>(1, 0), 0);
     var s: Surface;
@@ -444,6 +442,20 @@ fn mix_surface(a: Surface, b: Surface, t: f32) -> Surface {
     s.exposure = mix(a.exposure, b.exposure, t);
     s.lush = mix(a.lush, b.lush, t);
     return s;
+}
+
+// The surface texture packs the two most prevalent climate classes around the
+// texel. Blend palette values, since adjacent indices need not have similar colours.
+fn texel_surface(code: vec4<f32>) -> Surface {
+    let classes = u32(round(code.x * 255.0));
+    let mix_era = u32(round(code.y * 255.0));
+    let era = min(mix_era & 7u, 5u);
+    let dominant = palette_surface(code, min(classes & 15u, 11u), era);
+    let fraction = mix_era >> 3u;
+    if fraction == 0u {
+        return dominant;
+    }
+    return mix_surface(dominant, palette_surface(code, min(classes >> 4u, 11u), era), f32(fraction) / 62.0);
 }
 
 // The surface of one field at xz: its four surrounding texels' colours, blended bilinearly in

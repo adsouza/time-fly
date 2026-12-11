@@ -566,12 +566,13 @@ impl TileJob {
                     }
                     let ground_at =
                         |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
-                    let ground = std::iter::once(b.footprint.centre)
+                    let (ground, highest) = std::iter::once(b.footprint.centre)
                         .chain(b.footprint.corners())
                         .map(ground_at)
-                        .fold(f32::MAX, f32::min);
+                        .fold((f32::MAX, f32::MIN), |(lo, hi), h| (lo.min(h), hi.max(h)));
                     let base = ground - BUILDING_EMBED_M;
                     let terrace = site.style == Style::Terraces;
+                    let mesh = family.mesh(b.form, seat.climate);
                     // A raised site's buildings stand on platforms up to its flood margin, where
                     // the ground under them lies below it; a Tairona house on its own terrace,
                     // level with the highest ground under it, walled down to the lowest under
@@ -583,11 +584,16 @@ impl TileJob {
                         _ => (base, None),
                     };
                     let stone_platform = matches!(site.style, Style::Terraces | Style::Spheres);
-                    let mesh = family.mesh(b.form, seat.climate);
                     // Drawn (and collided) at its mesh's height: a house on stilts stands taller
                     // than the layout's house.
                     let b = Building {
-                        height_m: b.height_m * height_scale(mesh),
+                        height_m: if super::meshes::MESHES[usize::from(mesh)] == "round_house" {
+                            // The floor is embedded downhill. Allow for the uphill ground
+                            // when scaling the walls, so a doorway still fits below the eaves.
+                            super::meshes::round_house_height(b.height_m, highest - ground_m)
+                        } else {
+                            b.height_m * height_scale(mesh)
+                        },
                         ..b
                     };
                     // A street block's box carries its houses' grain in its seed.

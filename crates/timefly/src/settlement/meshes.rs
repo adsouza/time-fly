@@ -189,6 +189,11 @@ const THATCH_EAVES: f32 = 0.45;
 /// cylinder of mud or wattle under a conical thatch that overhangs it to the footprint's edge.
 const ROUND_WALL: f32 = 0.82;
 const ROUND_EAVES: f32 = 0.42;
+/// Keep the eaves above a usable doorway even on the uphill side of the footprint.
+pub(super) fn round_house_height(layout_height: f32, uphill_m: f32) -> f32 {
+    layout_height.max((1.65 + uphill_m.max(0.0)) / ROUND_EAVES)
+}
+
 /// A yurt's wall, as a share of its height: a lattice wall about 1.5 m high under a roof
 /// rising to the crown at about 2.7 m.
 const YURT_EAVES: f32 = 0.55;
@@ -1868,6 +1873,15 @@ mod tests {
         let slope = n.iter().find(|v| v.y > 0.1).unwrap();
         let pitch = slope.y.acos().to_degrees();
         assert!((40.0..=60.0).contains(&pitch), "{pitch}");
+    }
+
+    #[test]
+    fn the_round_house_keeps_a_doorway_above_the_uphill_ground() {
+        for uphill in [0.0, 0.3, 1.1] {
+            let height = round_house_height(2.5, uphill);
+            assert!(height * ROUND_EAVES - uphill >= 1.65 - 1e-5);
+        }
+        assert_eq!(round_house_height(6.0, 0.3), 6.0);
     }
 
     /// The round house: a wall ring with its door facing +z, a thatch underside over the wall
