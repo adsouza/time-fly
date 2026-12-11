@@ -456,17 +456,9 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         return modern_footprints(grid, epoch, reach);
     }
     let centre = render_to_geo(RenderDir(region.center));
-    let minimum = city_fabric_min_people(age.calendar_year());
     cities_near(cities, centre, reach, age, 1.0)
         .into_iter()
-        .filter(|(city, people)| {
-            *people >= minimum
-                || city
-                    .occupation
-                    .as_ref()
-                    .is_some_and(|o| !o.apply_population_threshold)
-        })
-        .filter(|(c, _)| !documented_holds(c, age))
+        .filter(|(city, people)| eligible_record(city, *people, age))
         .filter(|(c, _)| {
             region
                 .dir_to_local(geo_to_render(c.centre))
@@ -474,6 +466,18 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         })
         .map(|(city, people)| footprint_of(grid, city, people, age))
         .collect()
+}
+
+/// Whether a recorded population qualifies for the historical fabric before the terrain fit.
+pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
+    age.calendar_year() < FOOTPRINTS_UNTIL_CE
+        && people >= 1.0
+        && (people >= city_fabric_min_people(age.calendar_year())
+            || city
+                .occupation
+                .as_ref()
+                .is_some_and(|o| !o.apply_population_threshold))
+        && !documented_holds(city, age)
 }
 
 /// The baked modern footprints ([`super::ghsl`]) of `epoch` whose point lies within `reach_m`
