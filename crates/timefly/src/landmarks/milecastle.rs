@@ -1,7 +1,7 @@
 //! Milecastle 39 in the Castle Nick gap. The exterior follows the mapped curtain.
 //! The occupied buildings and the traces inside the consolidated ruin are reconstructions.
 use super::models::{Lod, Model};
-use super::parts::slab;
+use super::parts::{face, slab};
 use bevy::prelude::*;
 use serde_json::{Map, Value};
 use timefly_core::landmarks::lines::CASTLE_NICK;
@@ -20,6 +20,12 @@ const CORE: [u8; 3] = [94, 91, 77];
 /// skyline of exposed footings. Collision follows short lengths of its rubble core.
 fn run(m: &mut Model, ends: [Vec2; 2], width: f32, height: f32, seed: usize, lod: Lod) {
     let [a, b] = ends;
+    // Low archaeological courses project above the embedded seat of the model.
+    let height = if height < 1.0 {
+        height + super::EMBED_M as f32
+    } else {
+        height
+    };
     let length = a.distance(b);
     let dir = (b - a) / length;
     let turn = Quat::from_rotation_y(-dir.y.atan2(dir.x));
@@ -71,16 +77,41 @@ fn run(m: &mut Model, ends: [Vec2; 2], width: f32, height: f32, seed: usize, lod
             } else {
                 h
             };
-            let p = at(x + span / 2., row as f32 * h + visible_height / 2.);
-            m.part(STONE[mix % STONE.len()]).cuboid(
-                p,
-                Vec3::new(
-                    (span - 0.018).max(0.015),
-                    visible_height - 0.012,
-                    width + (mix % 3) as f32 * 0.015,
-                ),
-                turn,
-            );
+            // The facing stones bond into the core. Only the two exposed faces
+            // and the cap of the last course are visible; the beds stay inside.
+            let outward = turn * Vec3::Z;
+            let half_width = (width + (mix % 3) as f32 * 0.015) * 0.5;
+            let low = row as f32 * h + 0.006;
+            let high = row as f32 * h + visible_height - 0.006;
+            let left = x + 0.006;
+            let right = x + span - 0.006;
+            let stone = m.part(STONE[mix % STONE.len()]);
+            for sign in [-1., 1.] {
+                let offset = outward * sign * half_width;
+                face(
+                    stone,
+                    &[
+                        at(left, low) + offset,
+                        at(right, low) + offset,
+                        at(right, high) + offset,
+                        at(left, high) + offset,
+                    ],
+                    outward * sign,
+                );
+            }
+            if row + 1 == rows {
+                let d = outward * half_width;
+                face(
+                    stone,
+                    &[
+                        at(left, high) - d,
+                        at(right, high) - d,
+                        at(right, high) + d,
+                        at(left, high) + d,
+                    ],
+                    Vec3::Y,
+                );
+            }
             col += 1;
             x += span;
         }
