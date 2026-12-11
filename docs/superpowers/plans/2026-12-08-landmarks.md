@@ -324,6 +324,50 @@ landmarks on.
   Rome, Beijing). Frame time stays inside the region and low-flight bench gates.
 - Captions follow the 2026-12-04 rules plus L3.
 
+## Progress
+
+Updated 2026-12-11. Phases 0, A and B are done; Phase C (Task 28) starts when the owner says.
+The Built column of the owner's ranked catalog doc ticks each rank as it reaches main.
+
+| Task | Ranks | Merged |
+|---|---|---|
+| 0 | — | #250, catalog orders #267, #269–#271, #317, #320, additions #366, #367 (134 ranks); Lincoln Memorial added to rank 80, #365 |
+| 1–7 | — | #252 table and works index, #256 one grading pass, #278 analytic pads, #301 captions |
+| 8 | — | Not built: every figure is a code-generated stand-in so far (no scan pipeline yet) |
+| 9 | 1–2 | Giza #258, #261, #264, #275; checkpoint A passed |
+| 10–11 | 3–4 | Great Wall #279, #281, #285; Grand Canal #283 |
+| 12 | 5, 7 | Stonehenge #290, Nazca #294 |
+| 13 | 6, 20, 23, 27 | #299 |
+| 14 | 8, 9 | #300 |
+| 15 | 10 | #303 |
+| 16 | 11, 12 | #302 |
+| 17, 17b | 13, 36 | Bamiyan #304; Rushmore #307, #315, #321 |
+| 18 | 14, 15 | #305, #308 |
+| 19, 19b | 16, 17, 19 | Eiffel and Mont-Saint-Michel #314, #319; Central Park #312, #316, #344, #349, #381 |
+| 20–21 | 18 | Aswan #332, #337; reservoirs #352 |
+| 22 | 21, 22, 25 | #359. **Hoover Dam (24) waits** for gorge carving with the dam walls (owner, 2026-12-10) |
+| 23 | 26, 28, 31 | #370, #372, #376, #380 |
+| 24 | 29, 30, 32 | #384, #386, #387 |
+| 25 | 33, 34, 35 | Bagan #392, Forbidden City #389, Sigiriya #388, pad seats #390 |
+| 26 | 37–40 | Daisen #393, Agra #394, Versailles #395, Chichén Itzá #397 |
+| 27 | 41–44 | Christ #400, Hagia Sophia #401, Leshan #404, #406, St Paul's #403 |
+
+**Checkpoint B (2026-12-10):** 38 shots, forward and back through 1526, 1776, 1929, 1991 and
+the present. Every landmark showed its stage, and nothing jumped between passes. Findings and
+fixes:
+
+- Rapa Nui stood under forest at 1991 and the present, hiding Ahu Tongariki. HYDE has no
+  values on small islands; a recorded-clearings table opens it (#409).
+- Paris 1929, Sydney 1991 and Manhattan 1929 read 2–6 fps. These cities run at 70–90 fps once
+  loaded; the low readings were main-thread stalls while each loaded, because the settlement
+  reservation field was rebuilt for every plant tile. It is now built once per set of
+  settlement tiles (#410): the worst frame fell from 372 to 45 ms at Paris and from 300 to 58 ms
+  at Giza.
+- Bamiyan (1991 against today) and Rushmore (1929 against 1991) were checked again from closer
+  cameras: their stages change as dated.
+- Open: from about a kilometre, the Bamiyan Buddhas read as flat panels rather than carved
+  figures.
+
 ## Phases and checkpoints
 
 | Phase | Tasks | Checkpoint |
