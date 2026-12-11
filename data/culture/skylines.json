@@ -98,6 +98,86 @@
         "https://en.wikipedia.org/wiki/South_of_Market,_San_Francisco (the 100-vara blocks laid out parallel to Market Street, with alleys between the main streets)",
         "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, Microsoft ML Buildings, USGS lidar heights)"
       ]
+    },
+    {
+      "id": "barcelona-eixample",
+      "name": "Barcelona",
+      "from_year": 2000,
+      "eras": [
+        {
+          "year": 1929,
+          "from_year": 1900,
+          "until_year": 1960,
+          "cap_m": 24.0,
+          "from_today": true,
+          "within": { "name": "l'Eixample", "subtype": "macrohood" }
+        },
+        { "year": 1991, "from_year": 1960, "until_year": 2000, "cap_m": 75.0, "from_today": true }
+      ],
+      "eras_note": "No survey dates Barcelona's buildings, so each era is today's blocks held to the heights of its day: in 1929 the cornices of the 1891 ordinance (about 20 m, an attic above) and only within today's Eixample district, Sant Martí's part of the grid still mostly factories; in 1991 no tower over about 75 m stood on the grid (the Olympic towers by the sea came in 1992, Torre Glòries in 2005).",
+      "bbox": [2.1, 41.355, 2.235, 41.43],
+      "origin": [41.3917, 2.1649],
+      "origin_note": "On Carrer d'Aragó by Passeig de Gràcia, in the Eixample.",
+      "yaw_deg": 44.976,
+      "skew_deg": 0.25,
+      "skew_note": "Measured 2026-12-11 from the streets' centre lines and the buildings' fronts: the avenues (Aragó, Gran Via, Diagonal's neighbours) run 44.98 degrees east of north, the cross streets (Balmes, Sicília, Rambla del Poblenou) 135.23 degrees, so the grid is a quarter of a degree off square; over its 7 km a square grid would stray 15 m.",
+      "cell_m": 50.0,
+      "cover": "clipped",
+      "heights": "known",
+      "avenues_u_m": [-1108.0, -974.5, -841.0, -708.5, -574.0, -438.0, -305.5, -171.5, -38.5, 96.0, 229.5, 378.5, 526.5, 661.5, 794.5, 930.0, 1060.0, 1193.5, 1326.0, 1459.0, 1597.5, 1732.0],
+      "avenue_widths_m": [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 50.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0],
+      "avenues_note": "The avenues parallel to the sea, from Buenos Aires and Londres by Gràcia to Doctor Trueta by the shore: Còrsega, Rosselló, Provença, Mallorca, València, Aragó (30 m), Consell de Cent, Diputació, Gran Via de les Corts Catalanes (50 m), Casp and Sepúlveda, Ausiàs Marc, Alí Bei, Sancho de Àvila (30 m), Almogàvers, Pallars, Pujades, Llull and Ramon Turró: the gaps between the buildings' fronts, measured across the whole grid. Past either end, more at avenue_pitch_out_m.",
+      "avenue_width_m": 20.0,
+      "avenue_pitch_out_m": 133.3,
+      "streets_v_m": [-2203.5, -2056.0, -1925.5, -1790.5, -1658.0, -1524.0, -1391.0, -1257.0, -1124.0, -988.5, -856.0, -721.0, -587.0, -451.0, -319.5, -133.0, 212.5, 346.0, 479.5, 613.0, 747.0, 880.0, 1014.0, 1147.5, 1281.5, 1415.0, 1557.0, 1694.5, 1817.0, 1956.5, 2084.0, 2217.5, 2351.5, 2487.0, 2620.5, 2751.5, 2887.0, 3016.0, 3149.5, 3287.0, 3419.5, 3553.0, 3687.5, 3822.0, 3956.0, 4089.0, 4222.0, 4356.5, 4490.0, 4623.5, 4757.0, 4889.0],
+      "street_widths_m": [44.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 20.0, 20.0, 20.0, 50.0, 20.0, 20.0, 20.0, 20.0, 30.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 28.0, 20.0, 20.0, 24.0, 20.0, 20.0, 30.0, 20.0, 20.0, 60.0, 20.0],
+      "streets_note": "The cross streets from Tarragona (44 m) by Plaça d'Espanya to Ca n'Oliva by the Besòs: Entença, Rocafort, Calàbria, Viladomat, Comte Borrell, Urgell (28 m), Villarroel, Casanova, Muntaner, Aribau, Enric Granados, Balmes, Rambla de Catalunya (28 m), Pau Claris, Llúria, Bruc, Girona, Bailèn, Passeig de Sant Joan (50 m), Roger de Flor, Nàpols, Sicília, Sardenya, Marina (30 m), Lepant, Padilla, Castillejos, Cartagena, Àvila, Independència, Ciutat de Granada, Roc Boronat, Llacuna, Rambla del Poblenou, Bilbao, Lope de Vega, Espronceda, Bac de Roda (28 m), Fluvià, Provençals, Selva de Mar, Treball, Agricultura, Josep Pla (30 m), Puigcerdà, Maresme and Rambla de Prim (60 m). Passeig de Gràcia, an older road a little off the grid, is a cut. Past either end, more at street_pitch_m.",
+      "street_pitch_m": 133.3,
+      "street_width_m": 20.0,
+      "wide_street_width_m": 20.0,
+      "wide_streets": [],
+      "perimeter": {
+        "chamfer_m": 14.1,
+        "depth_m": 26.0,
+        "lot_m": [18.0, 34.0],
+        "yard_cover": 0.45,
+        "yard_height_m": [4.0, 7.0],
+        "walls": "rendered"
+      },
+      "perimeter_note": "Cerdà's blocks, 113.3 m between the fronts, their corners cut back 14.1 m along each side (a chamfer 20 m across, as wide as a street); the houses stand about 26 m deep round the courtyard, which workshops and garages have built over in most blocks (the buildings cover about 85% of the ring and 70% of the courtyards, measured 2026-12-11).",
+      "cuts": [
+        {
+          "name": "Passeig de Gràcia",
+          "width_m": 62.0,
+          "line_m": [[604.4, 15.8], [-907.3, 69.3]]
+        },
+        {
+          "name": "Avinguda Diagonal",
+          "width_m": 52.0,
+          "line_m": [[-1343.0, -1246.4], [46.5, 1556.7], [1050.4, 3557.0], [1655.7, 4760.7]]
+        },
+        {
+          "name": "Avinguda Meridiana",
+          "width_m": 56.0,
+          "line_m": [[619.2, 1970.1], [-928.6, 3525.5]]
+        },
+        {
+          "name": "Avinguda del Paral·lel",
+          "width_m": 50.0,
+          "line_m": [[408.2, -2211.0], [1631.5, -993.4], [2043.7, -654.8]]
+        },
+        {
+          "name": "Carrer de Pere IV",
+          "width_m": 22.0,
+          "line_m": [[1374.9, 1591.3], [550.5, 4737.2]]
+        }
+      ],
+      "cuts_note": "The old roads the grid was laid across, each fitted to its centre line (Overture's road segments) and as wide as the gap between the buildings' fronts on either side.",
+      "mask": { "reach_m": 100.0, "tolerance_m": 12.0, "angle_deg": 3.0, "join_cells": 3, "min_cells": 400, "outside": [{ "name": "la Vila de Gràcia", "subtype": "microhood" }, { "name": "Ciutat Vella", "subtype": "macrohood" }, { "name": "el Poble-sec", "subtype": "microhood" }, { "name": "Hostafrancs", "subtype": "microhood" }] },
+      "mask_note": "Only where Overture's roads run along the plan's lines in both directions (Sants, the old town, Poble-sec and La Mina keep their own streets; the Vila de Gràcia, whose streets happen to run near the grid's lines, and the old town, Poble-sec and Hostafrancs below the grid's edge are left out by name), and only the grid's own pieces of 400 cells or more (1 km²), not the odd crossing elsewhere whose streets happen to line up.",
+      "district_m": [800.0, 800.0],
+      "district_origin_m": [0.0, 0.0],
+      "sources": ["https://en.wikipedia.org/wiki/The_Cerd%C3%A1_Plan (Ildefons Cerdà's plan of 1859, approved 1860: 113.3 m blocks with chamfered corners, 20 m streets, wider avenues, the Diagonal, Meridiana and Paral·lel across the grid; the 1891 ordinance's 20 m cornices)", "Overture Maps transportation theme, release 2026-11-18.0 (OpenStreetMap): the streets' centre lines, measured 2026-12-11 for the grid's bearings, its lines and the old roads' courses", "Overture Maps buildings theme, release 2026-11-18.0 (OpenStreetMap, from Spain's cadastre): the gaps between the buildings' fronts (the lines' widths), the chamfers, the ring's depth and the heights (floors at 3.6 m)", "Overture Maps divisions theme, release 2026-11-18.0: l'Eixample district (the 1929 era)"]
     }
   ]
 }
