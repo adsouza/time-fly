@@ -14,7 +14,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Harbour and strait shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Harbour shores](#harbour-shores) | ODbL 1.0, separate database (`hydrology/harbours.bin`) | [Harbour bake](../packaging/bake_harbours.py) |
 | Small-island shores | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; see [Island shores](#island-shores) | ODbL 1.0, separate database (`hydrology/islands.bin`) | [Island bake](../packaging/bake_islands.py) |
-| Made land (old harbour shores, Zuiderzee polders) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py) |
+| Made land (old harbour shores, Zuiderzee polders, Amsterdam's IJ and lakes) | Street lines, boundaries and water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) transportation, divisions and base themes, release 2026-11-18.0, dated from the sources each piece names; see [Made land](#made-land) | ODbL 1.0, separate database (`hydrology/made_land.json`) | [Made land trace](../packaging/trace_made_land.py), [polders](../packaging/trace_polders.py), [islands](../packaging/trace_islands.py), [canals](../packaging/trace_canals.py), [districts](../packaging/trace_districts.py), [Amsterdam](../packaging/trace_amsterdam.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
@@ -27,7 +27,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 | Great Wall course (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Great Wall course](#great-wall-course) | ODbL 1.0, separate asset | [Great Wall bake](../packaging/bake_great_wall.py) |
-| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py) |
+| Canal courses (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); dates and widths in [`landmarks/canals.json`](landmarks/canals.json); see [Canal courses](#canal-courses) | ODbL 1.0, separate asset | [Canal bake](../packaging/bake_canals.py), [Panama bake](../packaging/bake_panama.py), [Amsterdam bake](../packaging/bake_amsterdam.py) |
 | Nazca lines (landmarks) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright); see [Nazca lines](#nazca-lines) | ODbL 1.0, separate database ([`landmarks/nazca.json`](landmarks/nazca.json)) | [Nazca bake](../packaging/bake_nazca.py) |
 | Surveyed city hills (region terrain) | Knobs fitted to [Copernicus DEM GLO-30](https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model) (produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA), over the region tiles (ETOPO 2022 60″); summit heights cited per hill in [`landmarks/hills.json`](landmarks/hills.json) | Copernicus DEM licence (free use with the attribution above); the knobs are the project's own fit | [Hill fit](../packaging/fit_hills.py), compiled in |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
@@ -454,7 +454,8 @@ fills in and whose shores moved by date ([Made land](#made-land)): Boston Harbor
 River basin, Victoria Harbour and Chek Lap Kok, the head of Tokyo Bay, Mumbai's island city and
 harbour, and Dubai's coast with the Palms. The IJsselmeer's box holds the Zuiderzee closed off in
 1932, which Natural Earth's land fills in: the IJsselmeer, the Markermeer and the border lakes
-round Flevoland.
+round Flevoland; from 4.5° E it also holds the IJ, the North Sea Canal to IJmuiden and Amsterdam
+(2026-12-11), whose shores moved by date too.
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
@@ -462,7 +463,11 @@ in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the I
 than 350 m are widened toward it by up to 100 m, so the region's texels (293 m apart) draw them
 unbroken. A box's `min_water_m` leaves out more of its narrow water: in Venice's box, water
 narrower than 200 m, so the Grand Canal (30 to 90 m) is drawn at its true width as a canal
-([Canal courses](#canal-courses)) instead of a string of round pools over the islands. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
+([Canal courses](#canal-courses)) instead of a string of round pools over the islands. A box's `painted_canals` (a reach id prefix)
+leaves out its water within 40 m of those canal reaches' banks where it is narrower than 150 m:
+the terrain paints Amsterdam's canals and the Amstel at their true width
+([Canal courses](#canal-courses)), and the grid drew the Amstel as a chain of pools three times
+too wide. Each box stores the signed distance to that shore (positive on land, in 8 m steps,
 clamped to ±1,016 m) on a grid 2 arcseconds apart, zstd-compressed; the game blends it over the
 coast mask across the box's outer 1.5 km. Run from the repository root:
 
@@ -568,6 +573,23 @@ base theme), cut at Shaikh Zayed Road and drawn 20 m out over their banks:
 
 ```sh
 uv run --script packaging/trace_canals.py data/hydrology/made_land.json
+```
+
+Amsterdam's shore is dated too (2026-12-11). Until the North Sea Canal (1865 to 1876) the IJ
+reached from the city's waterfront to Velsen, 2 to 5 km wide, the Wijkermeer north of it; its old
+shore is drawn by hand along the dikes OpenStreetMap still names (the Spaarndammerdijk, the
+Slaperdijk, the Zeedijk, the Westzanerdijk, the Buiksloterdijk, the Nieuwendammerdijk, the
+Zeeburgerdijk; approximate, to about 100 m) as one piece made in 1877: the IJ polders, the
+station islands, the docks, the north bank and Zeeburg all fall between the 1776 and 1929 stops.
+The western islands (1615) are drawn by hand and the eastern islands (1658) are their
+neighbourhood; IJburg (2005) is its neighbourhood. The lakes drained round the city are pieces
+too: the Beemster (1612) and the Wijde Wormer (1626) as the villages laid out on them, the Purmer
+(1622) and the Haarlemmermeer (1852) as the inside of their ring canals. The North Sea Canal's
+cut through the dunes at IJmuiden (1876) and the Merwede Canal (1892, widened into the
+Amsterdam-Rhine Canal) are dug pieces, the harbour grid's water inside their outlines:
+
+```sh
+uv run --script packaging/trace_amsterdam.py data/hydrology/harbours.bin data/hydrology/made_land.json
 ```
 
 City districts on filled land are pieces too: Boston's South End (1870, either side of the Neck,
@@ -1222,6 +1244,22 @@ basin dry. `bake_suez.py` replaces the `suez-` reaches and keeps the rest:
 
 ```sh
 uv run --script packaging/bake_suez.py crates/timefly/assets/landmarks/canals.tfc
+```
+
+It also holds Amsterdam's canals (`amsterdam-`, 2026-12-11): OpenStreetMap contributors' canal
+centrelines (`waterway=canal`) inside the canal ring and the Amstel's (`waterway=river`) on south
+to Amstelhoek, read from the Overture Maps base theme (release 2026-11-18.0) and merged per name,
+and the canals filled in since traced along the streets laid on them (the Nieuwezijds
+Voorburgwal, the Rokin, the Jordaan's Rozengracht and the rest). They are 10 to 90 m wide, finer
+than the region's texels, so every reach is `painted`: the terrain paints its water at its true
+width and the works index keeps houses off it. Widths are the area of OpenStreetMap's water
+within 45 m of each centreline over its length. Each reach is dated by the expansion that dug it
+(the canal museum's history) and, if filled, the year it was filled (Theo Bakker, *De
+drooglegging van Amsterdam*). `bake_amsterdam.py` replaces the `amsterdam-` reaches in both files
+and keeps the rest; re-bake the harbour grid after it ([Harbour shores](#harbour-shores)):
+
+```sh
+uv run --script packaging/bake_amsterdam.py crates/timefly/assets/landmarks/canals.tfc data/landmarks/canals.json
 ```
 
 ## Nazca lines

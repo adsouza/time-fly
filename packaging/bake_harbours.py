@@ -26,8 +26,12 @@ wide (the Thames through London, 250 to 300 m) is widened toward it about its mi
 WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
 90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
-string of round pools over the islands. CACHE_DIR, if given, keeps each box's Overture features
-between runs.
+string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
+the water along those canal reaches (`data/landmarks/canals.json`, courses in `canals.tfc`), out
+to PAINTED_CLEAR_M past their banks, where it is narrower than PAINTED_WIDE_M: the terrain paints
+them at their true width (Amsterdam's canals and the Amstel, `packaging/bake_amsterdam.py`), and
+the grid drew the Amstel three times too wide. CACHE_DIR, if given, keeps each box's Overture
+features between runs.
 
 Layout of `harbours.bin` (little-endian), read by `timefly_core::hydrology::coastmask`:
 b"TFH1", u32 box count, then per box: u8 id length, the id (UTF-8), f64 west and south
@@ -59,6 +63,11 @@ MIN_WIDTH_M = 60.0
 # diagonal, less a little.
 DRAWN_WIDTH_M = 350.0
 WIDEN_M = 100.0
+# Water along a painted canal (`painted_canals`) is left out this far (m) past its banks, unless
+# it is part of water at least PAINTED_WIDE_M wide (the IJ at the Amstel's mouth).
+PAINTED_CLEAR_M = 40.0
+PAINTED_WIDE_M = 150.0
+REPO = Path(__file__).resolve().parents[1]
 # Fetched and rasterised this far past each box, so distances at its edge see the shore beyond.
 MARGIN_CELLS = 60
 # Raster cells per grid cell: the shore is traced this much finer than the grid stores it.
@@ -211,6 +220,53 @@ def widen_narrow(wet, dx, dy):
 
 
 @traced
+def painted_corridor(prefix, frame):
+    """The canal reaches whose ids start with `prefix`, each buffered to its width's half plus
+    PAINTED_CLEAR_M, inside `frame` (degrees)."""
+    import bake_venice
+
+    widths = {
+        r["id"]: r["width_m"]
+        for c in json.loads((REPO / "data/landmarks/canals.json").read_text())["canals"]
+        for r in c["reaches"]
+        if r["id"].startswith(prefix)
+    }
+    lat0 = frame.centroid.y
+    k = (math.cos(math.radians(lat0)) * math.pi / 180 * EARTH_RADIUS_M, math.pi / 180 * EARTH_RADIUS_M)
+    parts = []
+    for rid, pts in bake_venice.read_tfc(REPO / "crates/timefly/assets/landmarks/canals.tfc"):
+        if rid in widths:
+            line = shapely.LineString([(lon * k[0], lat * k[1]) for lat, lon in pts])
+            parts.append(line.buffer(widths[rid] / 2 + PAINTED_CLEAR_M))
+    assert parts, f"no canal reaches named {prefix}*"
+    corridor = shapely.transform(shapely.unary_union(parts), lambda c: c / k)
+    return corridor.intersection(frame)
+
+
+@traced
+def clear_painted(wet, corridor, transform, dx, dy):
+    """`wet` without the water inside `corridor` narrower than PAINTED_WIDE_M."""
+    from rasterio import features
+
+    # Only the window round the corridor, with room for the opening's disk.
+    w, s_, e, n = corridor.bounds
+    pad = 2 * math.ceil(PAINTED_WIDE_M / min(dx, dy))
+    cols = sorted(int((x - transform.c) / transform.a) for x in (w, e))
+    rows = sorted(int((y - transform.f) / transform.e) for y in (s_, n))
+    i0, i1 = max(cols[0] - pad, 0), min(cols[1] + pad + 1, wet.shape[1])
+    j0, j1 = max(rows[0] - pad, 0), min(rows[1] + pad + 1, wet.shape[0])
+    sub = wet[j0:j1, i0:i1]
+    along = features.rasterize(
+        [(corridor, 1)], out_shape=sub.shape, transform=transform * transform.translation(i0, j0),
+        fill=0, dtype="uint8",
+    ).astype(bool)
+    wide = ndimage.binary_opening(sub, structure=_disk(PAINTED_WIDE_M, dx, dy))
+    out = wet.copy()
+    out[j0:j1, i0:i1] = sub & ~(along & ~wide)
+    return out
+
+
+@traced
 def bake_box(box, release, cell, cache=None):
     from rasterio import features
     from rasterio.transform import Affine
@@ -237,6 +293,8 @@ def bake_box(box, release, cell, cache=None):
     lat = math.radians((s + n) / 2)
     dy = r * math.pi / 180 * EARTH_RADIUS_M
     dx = dy * math.cos(lat)
+    if "painted_canals" in box:
+        wet = clear_painted(wet, painted_corridor(box["painted_canals"], frame), transform, dx, dy)
     wet = widen_narrow(open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M)), dx, dy)
     to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
