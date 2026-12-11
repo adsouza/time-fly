@@ -2229,6 +2229,40 @@ fn snapshot_change_to_missing_crust_climbs_out() {
 }
 
 #[test]
+fn a_late_water_pass_refreshes_the_flying_region_once() {
+    let mut app = nav_app(false);
+    let terrain = grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0);
+    enter(&mut app, &terrain);
+    let RegionResult::Shown(mut provenance) = crate::region::shown_fixture(0, terrain.spec).result
+    else {
+        unreachable!()
+    };
+    provenance.hydrology = timefly_flow::Input::Fallback(timefly_flow::Fallback::Deadline);
+    app.insert_resource(provenance)
+        .init_resource::<crate::hydro::HydroCache>()
+        .init_resource::<crate::hydro::HydroSettings>();
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(120.0, 900.0, 25.0);
+    app.update();
+    assert!(app.world().resource::<Seen>().requests.is_empty());
+    app.world_mut()
+        .resource_mut::<crate::hydro::HydroCache>()
+        .insert(crate::hydro::tests::era(0.0));
+    app.update();
+    app.update();
+    let seen = &app.world().resource::<Seen>().requests;
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].purpose, RequestPurpose::Snapshot);
+    assert_eq!(seen[0].snapshot, terrain.spec.snapshot);
+    assert!(close(
+        seen[0].era_dir,
+        terrain.spec.frame().local_to_dir(120.0, 25.0).0
+    ));
+    assert!(
+        matches!(phase(&app), NavPhase::ChangingSnapshot { agl_m, .. } if (agl_m - 400.0).abs() < 0.1)
+    );
+}
+
+#[test]
 fn snapshot_change_regenerates_around_the_carried_position() {
     let mut app = nav_app(false);
     let centre = RenderDir(ON_PLATE);

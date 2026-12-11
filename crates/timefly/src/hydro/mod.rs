@@ -12,7 +12,8 @@
 //!   so a dive or a hop's hold never waits on the pass past M3's bounds.
 //! - **Recovery.** A transient load failure can retry after 2 and 8 running seconds while the
 //!   era is in demand. A settled globe, a new region job, or a region already showing that
-//!   era can request recovery. The recovered pass is cached for future generation.
+//!   era can request recovery. In normal flight a shown region that missed its pass regenerates
+//!   around the fly once the pass is ready.
 //! - **One pass at a time** ([`admit`]): a region request replaces a prefetch (or a region pass
 //!   for another era); a prefetch replaces only a prefetch. A replaced native task is cancelled
 //!   (it stops within one sample block or one step) and the next pass's run waits until it has
@@ -678,7 +679,7 @@ impl Plugin for HydroPlugin {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use proptest::prelude::*;
     use timefly_core::geo::RenderDir;
     use timefly_core::hydrology::climate::ZonalClimate;
@@ -701,7 +702,7 @@ mod tests {
         }
     }
 
-    fn era(years: f64) -> Arc<EraHydrology> {
+    pub(crate) fn era(years: f64) -> Arc<EraHydrology> {
         let table = climate::climate_table();
         let zonal = ZonalClimate {
             table: &table,

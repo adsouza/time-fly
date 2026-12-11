@@ -14,7 +14,7 @@ cargo run --locked -p timefly_core --example metro_audit > /tmp/metro.jsonl
 gzip -dc docs/testing/metros/baseline-064a55c0.jsonl.gz | diff - /tmp/metro.jsonl
 ```
 
-Omit the metro selector for all 106 routes. Compare images at matching coordinates, heading, viewport and year. Water-sensitive comparisons require a matching region generation event with `fallback: false` and `hydrology: true` in the session log.
+Omit the metro selector for all 106 routes. Compare images at matching coordinates, heading, viewport and year. Generated routes use `--require-water`. The flight waits for a complete terrain build with its own era’s hydrology. Missing terrain tiles and a pass that cannot recover produce a failed shot.
 
 ## What the integration build shows
 
@@ -38,3 +38,5 @@ Historical fabric eligibility uses the game's population threshold, occupational
 A positive probe lists every overlapping source grid with built surface in the exact cell. The record also distinguishes an empty cell from a point outside every grid. These counts differ from the original nearby-built-cell search. The present-day cores of Dongguan, Bengaluru and Tokyo fall on empty or uncovered cells. Midpoints test the separation of component centres and of metros within 65 km. Squares, playing fields and waterfront parks can share coarse cells with buildings. Use the matched flight to assess the visible result.
 
 At the Brasília 1929 approach (−15.794°, −47.930°), a cold entry waited 3,372 ms for hydrology. A nearby entry and the return both waited 0 ms. All three had terrain tiles and historical hydrology. The earlier 20-second timeout did not recur in this run.
+
+A later matched flight at Nantou reproduced the deadline. The continental pass finished in 21.16 s, after generation had already accepted a dry grid. Normal flight now requests a replacement around the player when that pass becomes available. A focused navigation test covers the same-year request and retained height. With strict capture enabled, Brasília’s 1929 cold/nearby/return series completed with hydrology on all three entries (4,728 ms, 0 ms, 0 ms).

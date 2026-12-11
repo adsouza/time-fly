@@ -180,4 +180,9 @@ fabric and skyline plans retain their footprints. Procedural villages use the ex
 clearance around documented sites. The shipped OpenHistoricalMap layers describe
 railways and aviation facilities and contain no settlement catalogue to reconcile.
 
+## Fustat and Cairo
+
+The early population estimates in the Cairo series include the aliases Fostat and Fustat. The first Islamic capital grew around the Mosque of Amr after 641. The model places the figures through 969 at Fustat. Later estimates cover an agglomeration centred on Fatimid Cairo, founded farther north in 969. They provide no split between the two centres. A three-hectare estimated residential quarter retains Fustat during their coexistence. The 1168 fire ends that modeled phase. Excavations document later redevelopment as well. [Egyptian Ministry of Tourism and Antiquities](https://egymonuments.gov.eg/en/archaeological-sites/al-fustat-old-cairo) · [Historic Cairo](https://whc.unesco.org/en/list/89/) · [Sheehan on abandonment and redevelopment](https://doi.org/10.5743/cairo/9789774162992.003.0006)
+||||||| da11476d
+
 [Six matched native flights before and after the Pearl River and Hakata Bay corrections](../../../docs/testing/metros/east-asian-ports.jpg). All cameras face north from 340 m above terrain at 960 × 600. Camera coordinates in plate order are 23.123/113.2648, 23.0385/113.746, 22.5397/113.91646, 22.5412/114.11556, 33.5794/130.38536 and 33.5865/130.4105.
