@@ -352,8 +352,8 @@ The Built column of the owner's ranked catalog doc ticks each rank as it reaches
 | 25 | 33, 34, 35 | Bagan #392, Forbidden City #389, Sigiriya #388, pad seats #390 |
 | 26 | 37–40 | Daisen #393, Agra #394, Versailles #395, Chichén Itzá #397 |
 | 27 | 41–44 | Christ #400, Hagia Sophia #401, Leshan #404, #406, St Paul's #403 |
-| 28 | 45–49 | Meroë, Potala Palace, Göbekli Tepe, Parthenon, Monks Mound |
-| 29 | 50–53 | Round City of Baghdad, Hadrian’s Wall, Burj Khalifa, Mecca |
+| 28 | 45–49 | Meroë, Potala Palace, Göbekli Tepe, Parthenon, Monks Mound #449 |
+| 29 | 50–53 | Round City of Baghdad, Hadrian’s Wall, Burj Khalifa, Mecca #450 |
 
 **Checkpoint B (2026-12-10):** 38 shots, forward and back through 1526, 1776, 1929, 1991 and
 the present. Every landmark showed its stage, and nothing jumped between passes. Findings and
