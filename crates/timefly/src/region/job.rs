@@ -33,7 +33,9 @@ use super::{
     RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
     RegionSwapRequested, RequestPurpose, ShownBiomes, gen_budget,
 };
-use super::{RegionOutcome, RegionProvenance, RegionResult, RequestId};
+use super::{
+    RegionOutcome, RegionProvenance, RegionResult, RequestId, TileFallback, TileFallbacks,
+};
 use crate::application::ReplayTrace;
 use crate::asset_retry::{AssetRetry, retryable_manifest_error};
 use crate::clock::LoadClock;
@@ -178,6 +180,7 @@ enum Stage {
         /// Main-thread time spent finding `needed` (the probe field).
         probe: Duration,
         pending: Vec<PendingTile>,
+        tile_fallbacks: TileFallbacks,
         /// Whether the tiles under the lakes near the region (its lake check, water-fit Task 3)
         /// have been added to `needed`, once the era's pass is in.
         lake_tiles_asked: bool,
@@ -199,6 +202,7 @@ enum Stage {
         inputs: GenInputs,
         needed_tiles: Vec<(u8, u8)>,
         missing_tiles: Vec<(u8, u8)>,
+        tile_fallbacks: TileFallbacks,
         hydro_source: Input<f64>,
         probe: Duration,
         tiles_fetched: u32,
@@ -659,9 +663,16 @@ fn queue_tiles(
     cache: &TileCache,
     tiles: &[(u8, u8)],
     now_s: f64,
+    fallbacks: &mut TileFallbacks,
 ) -> Vec<PendingTile> {
     let mut pending = Vec::new();
     let Some(manifest) = index.manifest() else {
+        fallbacks.extend(
+            tiles
+                .iter()
+                .filter(|key| !cache.contains(**key))
+                .map(|key| (*key, TileFallback::ManifestUnavailable)),
+        );
         return pending;
     };
     for &(row, col) in tiles {
@@ -677,11 +688,14 @@ fn queue_tiles(
                 bytes: entry.bytes,
                 started_s: now_s,
             }),
-            None => warn!(
-                tile = path,
-                "terrain tile is not in the tile manifest; this region falls back to \
+            None => {
+                fallbacks.insert((row, col), TileFallback::Unlisted);
+                warn!(
+                    tile = path,
+                    "terrain tile is not in the tile manifest; this region falls back to \
                  globe-resolution data"
-            ),
+                );
+            }
         }
     }
     pending
@@ -758,12 +772,14 @@ pub(super) fn advance_frames(
             }
         };
     let probe = probe_started.elapsed();
-    let pending = queue_tiles(&server, &index, &cache, &needed, now_s);
+    let mut tile_fallbacks = TileFallbacks::new();
+    let pending = queue_tiles(&server, &index, &cache, &needed, now_s, &mut tile_fallbacks);
     job.stage = Stage::Tiles {
         frames,
         needed,
         probe,
         pending,
+        tile_fallbacks,
         lake_tiles_asked: false,
         fetched: 0,
         bytes: 0,
@@ -775,8 +791,33 @@ pub(super) fn advance_frames(
     };
 }
 
-/// Takes in one finished (or timed-out) tile load; `true` if the tile is now in the cache.
-#[instrument(level = "debug", skip_all, fields(path = %tile.path, timed_out = timed_out), ret)]
+#[derive(Debug, thiserror::Error)]
+enum ReceiveTileError {
+    #[error("the load timed out after {0:.0} s")]
+    TimedOut(f64),
+    #[error("the grid vanished after loading")]
+    Vanished,
+    #[error(transparent)]
+    Invalid(#[from] timefly_core::region::tiles::TileError),
+    #[error("{}", describe_load_error(path, source).trim_end())]
+    Asset {
+        path: String,
+        source: Arc<bevy::asset::AssetLoadError>,
+    },
+}
+
+impl ReceiveTileError {
+    fn fallback(&self) -> TileFallback {
+        match self {
+            Self::TimedOut(_) => TileFallback::TimedOut,
+            Self::Vanished => TileFallback::Vanished,
+            Self::Invalid(_) => TileFallback::InvalidTile,
+            Self::Asset { .. } => TileFallback::AssetLoad,
+        }
+    }
+}
+
+#[instrument(level = "debug", skip_all, fields(path = %tile.path), err)]
 fn receive_tile(
     tile: &PendingTile,
     state: LoadState,
@@ -784,28 +825,21 @@ fn receive_tile(
     grids: &mut Assets<CpuGrid>,
     cache: &mut TileCache,
     needed: &[(u8, u8)],
-) -> bool {
-    let problem = match state {
-        _ if timed_out => format!(
-            "the load timed out after {:.0} s",
-            load_timeout_s(Some(tile.bytes))
-        ),
-        LoadState::Loaded => match take_grid(grids, &tile.handle) {
-            None => "the grid vanished after loading".to_string(),
-            Some(grid) => match cache.insert(tile.key, grid, needed) {
-                Ok(()) => return true,
-                Err(e) => e.to_string(),
-            },
-        },
-        LoadState::Failed(e) => describe_load_error(&tile.path, &e).trim_end().to_string(),
+) -> Result<(), ReceiveTileError> {
+    if timed_out {
+        return Err(ReceiveTileError::TimedOut(load_timeout_s(Some(tile.bytes))));
+    }
+    match state {
+        LoadState::Loaded => {
+            let grid = take_grid(grids, &tile.handle).ok_or(ReceiveTileError::Vanished)?;
+            Ok(cache.insert(tile.key, grid, needed)?)
+        }
+        LoadState::Failed(source) => Err(ReceiveTileError::Asset {
+            path: tile.path.clone(),
+            source,
+        }),
         _ => unreachable!("called only for finished or timed-out loads"),
-    };
-    warn!(
-        tile = tile.path,
-        error = problem,
-        "terrain tile unavailable; this region falls back to globe-resolution data"
-    );
-    false
+    }
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -836,6 +870,7 @@ pub(super) fn advance_tiles(
         needed,
         probe,
         pending,
+        tile_fallbacks,
         lake_tiles_asked,
         fetched,
         bytes,
@@ -879,7 +914,10 @@ pub(super) fn advance_tiles(
                 });
             }
             TileStep::Take { timed_out } => {
-                if receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
+                if let Err(error) = receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
+                    tile_fallbacks.insert(tile.key, error.fallback());
+                    warn!(tile = tile.path, error = %error, "terrain tile unavailable; this region falls back to globe-resolution data");
+                } else {
                     *fetched += 1;
                     *bytes += tile.bytes;
                 }
@@ -958,7 +996,8 @@ pub(super) fn advance_tiles(
                     if !new.is_empty() {
                         info!(tiles = new.len(), "tiles under nearby lakes");
                         needed.extend(new.iter().copied());
-                        *pending = queue_tiles(&server, &index, &cache, &new, now_s);
+                        *pending =
+                            queue_tiles(&server, &index, &cache, &new, now_s, tile_fallbacks);
                         if !pending.is_empty() {
                             return;
                         }
@@ -995,6 +1034,7 @@ pub(super) fn advance_tiles(
     job.stage = Stage::Climate {
         needed_tiles: std::mem::take(needed),
         missing_tiles: missing,
+        tile_fallbacks: std::mem::take(tile_fallbacks),
         hydro_source: if inputs.hydro.is_some() {
             Input::Used(spec.snapshot.0)
         } else {
@@ -1048,6 +1088,7 @@ pub(super) fn advance_climate(
     let Stage::Climate {
         needed_tiles,
         missing_tiles,
+        tile_fallbacks,
         hydro_source,
         inputs,
         probe,
@@ -1147,6 +1188,7 @@ pub(super) fn advance_climate(
             .filter(|&(row, col)| inputs.tiles.contains(row, col))
             .collect(),
         missing_tiles: std::mem::take(missing_tiles),
+        tile_fallbacks: std::mem::take(tile_fallbacks),
         overview: apron_uses_overview,
         hydrology: hydro_source.clone(),
         climate: if keeps_today {

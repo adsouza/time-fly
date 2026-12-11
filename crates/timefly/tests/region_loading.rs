@@ -738,12 +738,10 @@ fn a_stalled_tile_times_out_and_falls_back() {
     assert!(event.fallback, "{event:?}");
     assert_eq!(event.tiles_fetched, 3);
     assert_finite(&active(&app));
-    let warnings = warnings_naming(&tile_path(18, 36));
-    assert!(
-        warnings
-            .iter()
-            .any(|w| w.contains("terrain tile unavailable") && w.contains("timed out")),
-        "{warnings:?}"
+    let source = app.world().resource::<timefly::region::RegionProvenance>();
+    assert_eq!(
+        source.tile_fallbacks.get(&(18, 36)),
+        Some(&timefly::region::TileFallback::TimedOut)
     );
     assert!(!app.world().resource::<TileCache>().contains((18, 36)));
 }

@@ -159,6 +159,19 @@ pub enum RegionResult {
     Failed(RegionJobError),
 }
 
+/// Why a region used coarse terrain for an individual tile.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TileFallback {
+    ManifestUnavailable,
+    Unlisted,
+    TimedOut,
+    Vanished,
+    InvalidTile,
+    AssetLoad,
+}
+
+pub type TileFallbacks = std::collections::BTreeMap<(u8, u8), TileFallback>;
+
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct RegionProvenance {
     pub contract: GenerationContract,
@@ -167,6 +180,7 @@ pub struct RegionProvenance {
     pub frame_indices: Vec<usize>,
     pub terrain_tiles: Vec<(u8, u8)>,
     pub missing_tiles: Vec<(u8, u8)>,
+    pub tile_fallbacks: TileFallbacks,
     pub overview: bool,
     /// Climate bracket, land-use steps and hydrology age in years before present.
     pub climate: timefly_flow::Input<[f64; 2]>,
@@ -221,6 +235,7 @@ pub(crate) fn shown_fixture(id: usize, spec: RegionSpec) -> RegionOutcome {
             frame_indices: Vec::new(),
             terrain_tiles: Vec::new(),
             missing_tiles: Vec::new(),
+            tile_fallbacks: Default::default(),
             overview: false,
             climate: Input::Fallback(Fallback::Disabled),
             land_use: Input::Fallback(Fallback::Disabled),
