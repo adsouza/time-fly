@@ -22,6 +22,7 @@ struct Outline {
 }
 fn mapped(m: &mut Model, params: &Map<String, Value>, site: &str, h: f32, lod: Lod) -> Option<()> {
     let data = match site {
+        "serpent" => include_str!("../../assets/landmarks/serpent-outline.json"),
         "zimbabwe" => include_str!("../../assets/landmarks/zimbabwe-outline.json"),
         _ => return None,
     };
@@ -32,7 +33,8 @@ fn mapped(m: &mut Model, params: &Map<String, Value>, site: &str, h: f32, lod: L
         .transpose()
         .ok()?;
     let base = |x: f32, z: f32| grid.as_ref().map_or(0., |g| g.at(x, z));
-    let relief = |x: f32, z: f32, _inset: f32| match site {
+    let relief = |x: f32, z: f32, inset: f32| match site {
+        "serpent" => 0.32 + h * (1. - (-inset * 0.68).exp()),
         // The largest standing portions of the circuit are on the southeast.
         "zimbabwe" => h * (0.66 + 0.003 * (z - x)).clamp(0.37, 1.),
         _ => h,
@@ -42,7 +44,11 @@ fn mapped(m: &mut Model, params: &Map<String, Value>, site: &str, h: f32, lod: L
     } else {
         &shape.near
     };
-    let colour = [142, 132, 111];
+    let colour = if site == "serpent" {
+        [110, 139, 74]
+    } else {
+        [142, 132, 111]
+    };
     let top = m.part(colour);
     for tri in &surface.triangles {
         let corners = tri.map(|i| {
@@ -611,7 +617,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "djoser" => djoser(&mut m, lod, phase),
         "saqqara" => enclosure(&mut m, lod, phase == "ruin"),
         "cholula" => cholula(&mut m, lod, phase),
-        "zimbabwe" => {
+        "serpent" | "zimbabwe" => {
             mapped(&mut m, params, site, num(params, "height_m")?, lod)?;
             if site == "zimbabwe" {
                 zimbabwe(&mut m, lod, phase);

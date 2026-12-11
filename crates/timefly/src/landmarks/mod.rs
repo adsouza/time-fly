@@ -55,6 +55,7 @@ pub mod park;
 pub mod parts;
 pub mod precincts;
 pub mod redeemer;
+pub mod river_temples;
 pub mod shells;
 pub mod sinhala;
 pub mod stadium;
@@ -506,3 +507,6 @@ mod castles_tests;
 
 #[cfg(test)]
 mod ancient_monuments_tests;
+
+#[cfg(test)]
+mod river_temples_tests;

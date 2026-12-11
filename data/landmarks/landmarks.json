@@ -35598,6 +35598,2457 @@
       "part_of": "great-zimbabwe"
     },
     {
+      "id": "red-fort",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Red Fort, Delhi",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65588,
+        77.23874
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          54,
+          47
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [28.65587, 77.23873], "rect": [148, 134], "yaw_deg": 4, "sources": ["https://whc.unesco.org/en/list/231/ (Lahori Gate forecourt; urban clearance follows the historic enclosure schematically)."]},
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "blocks": [
+              {
+                "at_m": [
+                  -11.5,
+                  0
+                ],
+                "size_m": [
+                  15,
+                  15
+                ],
+                "top_m": 16,
+                "stone": "sandstone",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  14
+                ],
+                "turrets_m": [
+                  2.1,
+                  20
+                ],
+                "chhatris_m": [
+                  [
+                    0,
+                    0,
+                    2.3,
+                    16,
+                    22
+                  ]
+                ]
+              },
+              {
+                "at_m": [
+                  11.5,
+                  0
+                ],
+                "size_m": [
+                  15,
+                  15
+                ],
+                "top_m": 16,
+                "stone": "sandstone",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  14
+                ],
+                "turrets_m": [
+                  2.1,
+                  20
+                ],
+                "chhatris_m": [
+                  [
+                    0,
+                    0,
+                    2.3,
+                    16,
+                    22
+                  ]
+                ]
+              },
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  8,
+                  14
+                ],
+                "top_m": 15,
+                "stone": "sandstone",
+                "base_m": 9
+              }
+            ]
+          },
+          "caption": "three-storey Lahori Gate into the palace fort",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "red-fort-delhi-gate",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Delhi Gate",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65223,
+        77.24017
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          54,
+          47
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [28.65258, 77.24079], "rect": [200, 218], "yaw_deg": 5, "sources": ["https://whc.unesco.org/en/list/231/ (southern entrance court; urban clearance follows the historic enclosure schematically)."]},
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "blocks": [
+              {
+                "at_m": [
+                  -11.5,
+                  0
+                ],
+                "size_m": [
+                  15,
+                  15
+                ],
+                "top_m": 16,
+                "stone": "sandstone",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  14
+                ],
+                "turrets_m": [
+                  2.1,
+                  20
+                ],
+                "chhatris_m": [
+                  [
+                    0,
+                    0,
+                    2.3,
+                    16,
+                    22
+                  ]
+                ]
+              },
+              {
+                "at_m": [
+                  11.5,
+                  0
+                ],
+                "size_m": [
+                  15,
+                  15
+                ],
+                "top_m": 16,
+                "stone": "sandstone",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  14
+                ],
+                "turrets_m": [
+                  2.1,
+                  20
+                ],
+                "chhatris_m": [
+                  [
+                    0,
+                    0,
+                    2.3,
+                    16,
+                    22
+                  ]
+                ]
+              },
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  8,
+                  14
+                ],
+                "top_m": 15,
+                "stone": "sandstone",
+                "base_m": 9
+              }
+            ]
+          },
+          "caption": "southern entrance flanked by bastions",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-barbican",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Lahori Gate barbican",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65586,
+        77.23843
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          63,
+          30
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1680,
+          "state": "altered",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -24,
+                  -3,
+                  -18,
+                  3
+                ],
+                "top_m": 1,
+                "stone": "sandstone"
+              }
+            ],
+            "ramparts": [
+              {
+                "line_m": [
+                  [
+                    -27,
+                    -10
+                  ],
+                  [
+                    24,
+                    -10
+                  ],
+                  [
+                    24,
+                    5
+                  ]
+                ],
+                "top_m": 9,
+                "thick_m": 4
+              }
+            ],
+            "towers_m": [
+              [
+                -27,
+                -10,
+                4,
+                10
+              ],
+              [
+                24,
+                -10,
+                4,
+                10
+              ]
+            ]
+          },
+          "caption": "Aurangzeb’s screened approach",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-curtains",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Red sandstone ramparts",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.6563,
+        77.24115
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          1030,
+          690
+        ],
+        "spots_m": [
+          [
+            -366.8,
+            -263.7,
+            5
+          ],
+          [
+            -341.5,
+            -262.1,
+            5
+          ],
+          [
+            -316.2,
+            -260.4,
+            5
+          ],
+          [
+            -290.8,
+            -258.8,
+            5
+          ],
+          [
+            -265.5,
+            -257.2,
+            5
+          ],
+          [
+            -240.2,
+            -255.5,
+            5
+          ],
+          [
+            -214.9,
+            -253.9,
+            5
+          ],
+          [
+            -189.6,
+            -252.3,
+            5
+          ],
+          [
+            -164.3,
+            -250.6,
+            5
+          ],
+          [
+            -138.9,
+            -249.0,
+            5
+          ],
+          [
+            -113.6,
+            -247.4,
+            5
+          ],
+          [
+            -88.3,
+            -245.7,
+            5
+          ],
+          [
+            -71.9,
+            -248.5,
+            5
+          ],
+          [
+            -97.2,
+            -250.1,
+            5
+          ],
+          [
+            -122.6,
+            -251.7,
+            5
+          ],
+          [
+            -147.9,
+            -253.4,
+            5
+          ],
+          [
+            -173.2,
+            -255.0,
+            5
+          ],
+          [
+            -198.5,
+            -256.6,
+            5
+          ],
+          [
+            -223.8,
+            -258.3,
+            5
+          ],
+          [
+            -249.1,
+            -259.9,
+            5
+          ],
+          [
+            -274.5,
+            -261.6,
+            5
+          ],
+          [
+            -299.8,
+            -263.2,
+            5
+          ],
+          [
+            -325.1,
+            -264.8,
+            5
+          ],
+          [
+            -350.4,
+            -266.5,
+            5
+          ],
+          [
+            -373.8,
+            -262.4,
+            5
+          ],
+          [
+            -392.7,
+            -245.5,
+            5
+          ],
+          [
+            -411.6,
+            -228.6,
+            5
+          ],
+          [
+            -430.5,
+            -211.7,
+            5
+          ],
+          [
+            -449.4,
+            -194.8,
+            5
+          ],
+          [
+            -454.8,
+            -171.2,
+            5
+          ],
+          [
+            -456.6,
+            -145.9,
+            5
+          ],
+          [
+            -458.4,
+            -120.6,
+            5
+          ],
+          [
+            -453.9,
+            -139.6,
+            5
+          ],
+          [
+            -452.1,
+            -164.9,
+            5
+          ],
+          [
+            -450.3,
+            -190.2,
+            5
+          ],
+          [
+            -475.4,
+            138.0,
+            5
+          ],
+          [
+            -458.1,
+            157.4,
+            5
+          ],
+          [
+            -440.7,
+            176.9,
+            5
+          ],
+          [
+            -423.4,
+            196.3,
+            5
+          ],
+          [
+            -406.0,
+            215.8,
+            5
+          ],
+          [
+            -390.9,
+            223.4,
+            5
+          ],
+          [
+            -407.2,
+            210.3,
+            5
+          ],
+          [
+            -424.6,
+            190.9,
+            5
+          ],
+          [
+            -441.9,
+            171.5,
+            5
+          ],
+          [
+            -459.3,
+            152.0,
+            5
+          ],
+          [
+            -472.6,
+            131.2,
+            5
+          ],
+          [
+            -470.8,
+            105.2,
+            5
+          ],
+          [
+            -469.0,
+            79.2,
+            5
+          ],
+          [
+            -467.1,
+            53.2,
+            5
+          ],
+          [
+            -465.3,
+            27.3,
+            5
+          ],
+          [
+            -463.5,
+            1.3,
+            5
+          ],
+          [
+            -461.7,
+            -24.7,
+            5
+          ],
+          [
+            -459.8,
+            -50.7,
+            5
+          ],
+          [
+            -461.1,
+            -74.0,
+            5
+          ],
+          [
+            -432.5,
+            223.8,
+            5
+          ],
+          [
+            -407.1,
+            225.3,
+            5
+          ],
+          [
+            -383.5,
+            226.7,
+            5
+          ],
+          [
+            -358.1,
+            228.2,
+            5
+          ],
+          [
+            -332.8,
+            229.7,
+            5
+          ],
+          [
+            -307.4,
+            231.2,
+            5
+          ],
+          [
+            -282.1,
+            232.7,
+            5
+          ],
+          [
+            -256.7,
+            234.2,
+            5
+          ],
+          [
+            -231.4,
+            235.7,
+            5
+          ],
+          [
+            -206.0,
+            237.2,
+            5
+          ],
+          [
+            -180.7,
+            238.7,
+            5
+          ],
+          [
+            -155.3,
+            240.2,
+            5
+          ],
+          [
+            -130.0,
+            241.7,
+            5
+          ],
+          [
+            -104.6,
+            243.2,
+            5
+          ],
+          [
+            -79.3,
+            244.7,
+            5
+          ],
+          [
+            -53.9,
+            246.2,
+            5
+          ],
+          [
+            -28.6,
+            247.7,
+            5
+          ],
+          [
+            -12.0,
+            254.2,
+            5
+          ],
+          [
+            8.2,
+            249.4,
+            5
+          ],
+          [
+            33.5,
+            250.9,
+            5
+          ],
+          [
+            58.9,
+            252.4,
+            5
+          ],
+          [
+            84.2,
+            253.9,
+            5
+          ],
+          [
+            109.6,
+            255.3,
+            5
+          ],
+          [
+            134.9,
+            256.8,
+            5
+          ],
+          [
+            160.3,
+            258.3,
+            5
+          ],
+          [
+            185.6,
+            259.8,
+            5
+          ],
+          [
+            211.0,
+            261.3,
+            5
+          ],
+          [
+            236.3,
+            262.7,
+            5
+          ],
+          [
+            259.9,
+            267.3,
+            5
+          ],
+          [
+            270.7,
+            248.0,
+            5
+          ],
+          [
+            290.0,
+            231.4,
+            5
+          ],
+          [
+            309.2,
+            214.9,
+            5
+          ],
+          [
+            328.5,
+            198.3,
+            5
+          ],
+          [
+            347.5,
+            181.5,
+            5
+          ],
+          [
+            362.2,
+            160.8,
+            5
+          ],
+          [
+            377.0,
+            140.2,
+            5
+          ],
+          [
+            391.7,
+            119.5,
+            5
+          ],
+          [
+            406.4,
+            98.8,
+            5
+          ],
+          [
+            421.2,
+            78.1,
+            5
+          ],
+          [
+            435.9,
+            57.5,
+            5
+          ],
+          [
+            450.7,
+            36.8,
+            5
+          ],
+          [
+            465.4,
+            16.1,
+            5
+          ],
+          [
+            477.5,
+            -5.2,
+            5
+          ],
+          [
+            464.1,
+            -17.6,
+            5
+          ],
+          [
+            460.9,
+            -42.8,
+            5
+          ],
+          [
+            461.2,
+            -66.0,
+            5
+          ],
+          [
+            470.3,
+            -84.7,
+            5
+          ],
+          [
+            470.3,
+            -84.7,
+            5
+          ],
+          [
+            447.8,
+            -95.6,
+            5
+          ],
+          [
+            425.2,
+            -106.5,
+            5
+          ],
+          [
+            402.7,
+            -117.4,
+            5
+          ],
+          [
+            380.2,
+            -128.3,
+            5
+          ],
+          [
+            361.8,
+            -140.4,
+            5
+          ],
+          [
+            345.0,
+            -158.9,
+            5
+          ],
+          [
+            328.2,
+            -177.4,
+            5
+          ],
+          [
+            311.5,
+            -196.0,
+            5
+          ],
+          [
+            294.7,
+            -214.6,
+            5
+          ],
+          [
+            279.4,
+            -222.9,
+            5
+          ],
+          [
+            254.5,
+            -224.9,
+            5
+          ],
+          [
+            229.5,
+            -226.8,
+            5
+          ],
+          [
+            204.6,
+            -228.8,
+            5
+          ],
+          [
+            179.6,
+            -230.7,
+            5
+          ],
+          [
+            154.7,
+            -232.6,
+            5
+          ],
+          [
+            129.7,
+            -234.6,
+            5
+          ],
+          [
+            104.8,
+            -236.5,
+            5
+          ],
+          [
+            79.8,
+            -238.4,
+            5
+          ],
+          [
+            54.9,
+            -240.4,
+            5
+          ],
+          [
+            29.9,
+            -242.3,
+            5
+          ],
+          [
+            5.0,
+            -244.3,
+            5
+          ],
+          [
+            -20.0,
+            -246.2,
+            5
+          ],
+          [
+            -422.7,
+            204.8,
+            5
+          ],
+          [
+            -432.5,
+            223.8,
+            5
+          ],
+          [
+            -366.8,
+            -263.7,
+            5
+          ],
+          [
+            -340.0,
+            -261.6,
+            5
+          ],
+          [
+            -313.3,
+            -259.6,
+            5
+          ],
+          [
+            -286.5,
+            -257.5,
+            5
+          ],
+          [
+            -259.7,
+            -255.4,
+            5
+          ],
+          [
+            -232.9,
+            -253.4,
+            5
+          ],
+          [
+            -206.2,
+            -251.3,
+            5
+          ],
+          [
+            -179.4,
+            -249.3,
+            5
+          ],
+          [
+            -152.6,
+            -247.2,
+            5
+          ],
+          [
+            -125.8,
+            -245.1,
+            5
+          ],
+          [
+            -99.1,
+            -243.1,
+            5
+          ],
+          [
+            -72.3,
+            -241.0,
+            5
+          ],
+          [
+            -450.3,
+            -190.3,
+            5
+          ],
+          [
+            -453.1,
+            -153.2,
+            5
+          ],
+          [
+            -455.9,
+            -116.1,
+            5
+          ],
+          [
+            -467.0,
+            139.5,
+            5
+          ],
+          [
+            -452.2,
+            161.3,
+            5
+          ],
+          [
+            -437.3,
+            183.1,
+            5
+          ],
+          [
+            -422.5,
+            204.9,
+            5
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 215,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [28.65621, 77.24125], "rect": [719, 390], "yaw_deg": 4, "sources": ["https://whc.unesco.org/en/list/231/ (main palace enclosure; urban clearance follows the historic enclosure schematically)."]},
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "river_monument",
+          "params": {
+            "site": "red-wall",
+            "phase": "built",
+            "ground_step_m": 30
+          },
+          "caption": "irregular octagonal enceinte over the former Yamuna floodplain",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-public",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Diwan-i-Am",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65572,
+        77.24235
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          70,
+          36
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -31.5,
+                  -13.5,
+                  31.5,
+                  13.5
+                ],
+                "top_m": 1.1,
+                "stone": "sandstone"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  -28.5,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -28.5,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -19.000000000000004,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -19.000000000000004,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -9.500000000000002,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -9.500000000000002,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0.0,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0.0,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  9.499999999999998,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  9.499999999999998,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  19.000000000000004,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  19.000000000000004,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  28.5,
+                  -10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  28.5,
+                  10.0
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 10.4,
+                "stone": "sandstone",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  60,
+                  24
+                ],
+                "top_m": 12,
+                "stone": "sandstone",
+                "base_m": 10.4,
+                "chhatris_m": []
+              }
+            ]
+          },
+          "caption": "palace ceremonial building",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-private",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Diwan-i-Khas",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65647,
+        77.24358
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          38,
+          31
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [28.65669, 77.24322], "rect": [590, 125], "yaw_deg": 4, "sources": ["https://whc.unesco.org/en/list/231/ (Yamuna-facing palace gardens and pavilions; urban clearance follows the historic enclosure schematically)."]},
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -15.5,
+                  -11.0,
+                  15.5,
+                  11.0
+                ],
+                "top_m": 1.1,
+                "stone": "marble"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  -12.5,
+                  -7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -12.5,
+                  7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -6.25,
+                  -7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  -6.25,
+                  7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0.0,
+                  -7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0.0,
+                  7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  6.25,
+                  -7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  6.25,
+                  7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  12.5,
+                  -7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  12.5,
+                  7.5
+                ],
+                "size_m": [
+                  1.5,
+                  1.5
+                ],
+                "top_m": 7.4,
+                "stone": "marble",
+                "base_m": 1.1
+              },
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  28,
+                  19
+                ],
+                "top_m": 9,
+                "stone": "marble",
+                "base_m": 7.4,
+                "chhatris_m": [
+                  [
+                    -12.0,
+                    -7.5,
+                    1.3,
+                    9,
+                    13
+                  ],
+                  [
+                    -12.0,
+                    7.5,
+                    1.3,
+                    9,
+                    13
+                  ],
+                  [
+                    12.0,
+                    -7.5,
+                    1.3,
+                    9,
+                    13
+                  ],
+                  [
+                    12.0,
+                    7.5,
+                    1.3,
+                    9,
+                    13
+                  ]
+                ]
+              }
+            ]
+          },
+          "caption": "riverfront palace pavilion",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-rang",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Rang Mahal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65568,
+        77.24353
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          56,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -24.5,
+                  -11.5,
+                  24.5,
+                  11.5
+                ],
+                "top_m": 1.1,
+                "stone": "marble"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  46,
+                  20
+                ],
+                "top_m": 10,
+                "stone": "marble",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  8.4
+                ]
+              }
+            ]
+          },
+          "caption": "riverfront palace pavilion",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-khas",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Khas Mahal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65613,
+        77.24365
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          52,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -22.5,
+                  -10.0,
+                  22.5,
+                  10.0
+                ],
+                "top_m": 1.1,
+                "stone": "marble"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  42,
+                  17
+                ],
+                "top_m": 9,
+                "stone": "marble",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  7.56
+                ]
+              }
+            ]
+          },
+          "caption": "riverfront palace pavilion",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-naubat",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Naubat Khana",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65579,
+        77.24099
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          54,
+          29
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -23.5,
+                  -10.0,
+                  23.5,
+                  10.0
+                ],
+                "top_m": 1.1,
+                "stone": "sandstone"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  44,
+                  17
+                ],
+                "top_m": 16,
+                "stone": "sandstone",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  13.44
+                ]
+              }
+            ]
+          },
+          "caption": "palace ceremonial building",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-mumtaz",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Mumtaz Mahal",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65452,
+        77.24342
+      ],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [
+          44,
+          28
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -18.5,
+                  -9.5,
+                  18.5,
+                  9.5
+                ],
+                "top_m": 1.1,
+                "stone": "marble"
+              }
+            ],
+            "blocks": [
+              {
+                "at_m": [
+                  0,
+                  0
+                ],
+                "size_m": [
+                  34,
+                  16
+                ],
+                "top_m": 8,
+                "stone": "marble",
+                "arches": [
+                  "+z",
+                  "-z"
+                ],
+                "pishtaq_m": [
+                  7,
+                  6.72
+                ]
+              }
+            ]
+          },
+          "caption": "riverfront palace pavilion",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "red-fort-garden",
+      "rank": 64,
+      "group": "delhi-red-fort",
+      "name": "Palace gardens and barracks",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        28.65748,
+        77.2411
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          163,
+          144
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "precinct": {"anchor": [28.65861, 77.24176], "rect": [245, 341], "yaw_deg": 24, "sources": ["https://whc.unesco.org/en/list/231/ (northern garden precinct; urban clearance follows the historic enclosure schematically)."]},
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "mughal",
+          "params": {
+            "platforms": [
+              {
+                "rect_m": [
+                  -4,
+                  -4,
+                  4,
+                  4
+                ],
+                "top_m": 1.2,
+                "stone": "sandstone"
+              }
+            ],
+            "lawns_m": [
+              [
+                -76,
+                -56,
+                -4,
+                -3
+              ],
+              [
+                4,
+                -56,
+                76,
+                -3
+              ],
+              [
+                -76,
+                3,
+                -4,
+                56
+              ],
+              [
+                4,
+                3,
+                76,
+                56
+              ]
+            ],
+            "water_m": [
+              [
+                -2,
+                -56,
+                2,
+                56
+              ],
+              [
+                -76,
+                -2,
+                76,
+                2
+              ]
+            ]
+          },
+          "caption": "palace garden divided by water channels",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        },
+        {
+          "from": 1858,
+          "state": "altered",
+          "model": "mughal",
+          "params": {
+            "blocks": [
+              {
+                "at_m": [
+                  -51,
+                  -30
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  -51,
+                  32
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  -15,
+                  -30
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  -15,
+                  32
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  20,
+                  -30
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  20,
+                  32
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  54,
+                  -30
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              },
+              {
+                "at_m": [
+                  54,
+                  32
+                ],
+                "size_m": [
+                  10,
+                  55
+                ],
+                "top_m": 7,
+                "stone": "plaster"
+              }
+            ]
+          },
+          "caption": "occupation-era barracks on cleared palace grounds",
+          "sources": [
+            "https://whc.unesco.org/en/list/231/ (Shah Jahan’s palace fort, private apartments linked by Nahr-i-Bihisht, gardens and later changes).",
+            "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=33154 (construction 1639–1648, Lahori Gate, Aurangzeb’s barbican, British occupation from 1857).",
+            "https://www.openstreetmap.org/copyright (OpenStreetMap contributors, ODbL; approximate pavilion and gate centres, rampart polylines in the separate red-fort-walls.json asset)."
+          ]
+        }
+      ],
+      "part_of": "red-fort"
+    },
+    {
+      "id": "shwedagon",
+      "rank": 65,
+      "group": "shwedagon",
+      "name": "Shwedagon Pagoda",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        16.79832,
+        96.14956
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          229,
+          179
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1372,
+          "state": "built",
+          "model": "river_monument",
+          "params": {
+            "site": "shwedagon",
+            "phase": "early",
+            "height_m": 18
+          },
+          "caption": "historically attested small stupa, date approximate",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6367/ (historically attested 14th-century 18 m stupa, royal gilding, 1768 earthquake and Hsinbyushin’s reconstruction to 99 m).",
+            "https://www.shwedagonpagoda.com/architecture.php (bell, inverted bowl, lotus petals, banana bud and hti)."
+          ]
+        },
+        {
+          "from": 1460,
+          "state": "altered",
+          "model": "river_monument",
+          "params": {
+            "site": "shwedagon",
+            "phase": "gilt",
+            "height_m": 43
+          },
+          "caption": "gilded stupa under Queen Shin Sawbu",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6367/ (historically attested 14th-century 18 m stupa, royal gilding, 1768 earthquake and Hsinbyushin’s reconstruction to 99 m).",
+            "https://www.shwedagonpagoda.com/architecture.php (bell, inverted bowl, lotus petals, banana bud and hti)."
+          ]
+        },
+        {
+          "from": 1768,
+          "state": "ruined",
+          "model": "river_monument",
+          "params": {
+            "site": "shwedagon",
+            "phase": "damaged",
+            "height_m": 52
+          },
+          "caption": "earthquake-damaged stupa",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6367/ (historically attested 14th-century 18 m stupa, royal gilding, 1768 earthquake and Hsinbyushin’s reconstruction to 99 m).",
+            "https://www.shwedagonpagoda.com/architecture.php (bell, inverted bowl, lotus petals, banana bud and hti)."
+          ]
+        },
+        {
+          "from": 1775,
+          "state": "restored",
+          "model": "river_monument",
+          "params": {
+            "site": "shwedagon",
+            "phase": "gilt",
+            "height_m": 99
+          },
+          "caption": "great gilded bell and umbrella finial",
+          "sources": [
+            "https://whc.unesco.org/en/tentativelists/6367/ (historically attested 14th-century 18 m stupa, royal gilding, 1768 earthquake and Hsinbyushin’s reconstruction to 99 m).",
+            "https://www.shwedagonpagoda.com/architecture.php (bell, inverted bowl, lotus petals, banana bud and hti)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petra-treasury",
+      "rank": 66,
+      "group": "petra",
+      "name": "Petra, Al-Khazneh",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.3221,
+        35.4515
+      ],
+      "yaw_deg": 335,
+      "footprint": {
+        "rect": [
+          149,
+          94
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 20,
+          "state": "built",
+          "model": "river_monument",
+          "params": {
+            "site": "treasury",
+            "phase": "fresh"
+          },
+          "caption": "Nabataean rock-cut facade, probably early first century CE",
+          "sources": [
+            "https://www.visitpetra.jo/en/Location/2 (Nabataean facade, often attributed to Aretas IV, 39.5 m tall, six Corinthian capitals and frieze).",
+            "https://smarthistory.org/petra-rock-cut-facades/ (two storeys, portico, pediment, broken upper pediment, tholos and urn; 24.9 m wide)."
+          ]
+        },
+        {
+          "from": 700,
+          "state": "altered",
+          "model": "river_monument",
+          "params": {
+            "site": "treasury",
+            "phase": "weathered"
+          },
+          "caption": "weathered rose sandstone facade",
+          "sources": [
+            "https://www.visitpetra.jo/en/Location/2 (Nabataean facade, often attributed to Aretas IV, 39.5 m tall, six Corinthian capitals and frieze).",
+            "https://smarthistory.org/petra-rock-cut-facades/ (two storeys, portico, pediment, broken upper pediment, tholos and urn; 24.9 m wide)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serpent-mound",
+      "rank": 67,
+      "group": "serpent-mound",
+      "name": "Serpent Mound",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        39.02582,
+        -83.43066
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          170,
+          128
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 240,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1100,
+          "state": "built",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "serpent",
+            "phase": "bank",
+            "height_m": 1.55,
+            "ground_step_m": 10
+          },
+          "caption": "effigy earthwork, Fort Ancient date adopted here",
+          "sources": [
+            "https://www.cambridge.org/core/journals/cambridge-archaeological-journal/article/arguments-for-the-age-of-serpent-mound/52318DAD1CF14EA426D1B6D286A91930 (construction date disputed, with proposals around 300 BCE and 1100 CE).",
+            "https://www.ohiohistory.org/ohios-serpent-mound-an-american-indian-story-written-in-the-earth/ (Ohio History Connection supports the Fort Ancient interpretation; nineteenth-century conservation).",
+            "https://www.openstreetmap.org/relation/18046217 (OpenStreetMap contributors, ODbL, traced mound outline, coiled tail and head opening in serpent-outline.json)."
+          ]
+        },
+        {
+          "from": 1850,
+          "state": "altered",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "serpent",
+            "phase": "worn",
+            "height_m": 0.85,
+            "ground_step_m": 10
+          },
+          "caption": "lower worn effigy",
+          "sources": [
+            "https://www.cambridge.org/core/journals/cambridge-archaeological-journal/article/arguments-for-the-age-of-serpent-mound/52318DAD1CF14EA426D1B6D286A91930 (construction date disputed, with proposals around 300 BCE and 1100 CE).",
+            "https://www.ohiohistory.org/ohios-serpent-mound-an-american-indian-story-written-in-the-earth/ (Ohio History Connection supports the Fort Ancient interpretation; nineteenth-century conservation).",
+            "https://www.openstreetmap.org/relation/18046217 (OpenStreetMap contributors, ODbL, traced mound outline, coiled tail and head opening in serpent-outline.json)."
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "restored",
+          "model": "stepped_earthwork",
+          "params": {
+            "site": "serpent",
+            "phase": "restored",
+            "height_m": 1.55,
+            "ground_step_m": 10
+          },
+          "caption": "conserved grass-covered serpent and coiled tail",
+          "sources": [
+            "https://www.cambridge.org/core/journals/cambridge-archaeological-journal/article/arguments-for-the-age-of-serpent-mound/52318DAD1CF14EA426D1B6D286A91930 (construction date disputed, with proposals around 300 BCE and 1100 CE).",
+            "https://www.ohiohistory.org/ohios-serpent-mound-an-american-indian-story-written-in-the-earth/ (Ohio History Connection supports the Fort Ancient interpretation; nineteenth-century conservation).",
+            "https://www.openstreetmap.org/relation/18046217 (OpenStreetMap contributors, ODbL, traced mound outline, coiled tail and head opening in serpent-outline.json)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ziggurat-of-ur",
+      "rank": 68,
+      "group": "ur",
+      "name": "Great Ziggurat of Ur",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        30.9628,
+        46.1031
+      ],
+      "yaw_deg": 320,
+      "footprint": {
+        "rect": [
+          72,
+          95
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2100,
+          "state": "built",
+          "model": "river_monument",
+          "params": {
+            "site": "ur",
+            "phase": "sumerian"
+          },
+          "caption": "Ur III moon-god sanctuary, reconstructed upper stages",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur-Nammu and Shulgi, sixth-century Nabonidus reconstruction, modern restoration of stairs and lower levels).",
+            "https://www.khanacademy.org/humanities/ancient-art-civilizations/ancient-near-east1/sumerian/a/ziggurat-of-ur (approximately 64 by 46 m, triple converging stairs and three conjectured tiers)."
+          ]
+        },
+        {
+          "from": -550,
+          "state": "restored",
+          "model": "river_monument",
+          "params": {
+            "site": "ur",
+            "phase": "babylonian"
+          },
+          "caption": "Nabonidus’s rebuilt sanctuary, upper stages conjectural",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur-Nammu and Shulgi, sixth-century Nabonidus reconstruction, modern restoration of stairs and lower levels).",
+            "https://www.khanacademy.org/humanities/ancient-art-civilizations/ancient-near-east1/sumerian/a/ziggurat-of-ur (approximately 64 by 46 m, triple converging stairs and three conjectured tiers)."
+          ]
+        },
+        {
+          "from": 100,
+          "state": "ruined",
+          "model": "river_monument",
+          "params": {
+            "site": "ur",
+            "phase": "ruin"
+          },
+          "caption": "eroded lower stages",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur-Nammu and Shulgi, sixth-century Nabonidus reconstruction, modern restoration of stairs and lower levels).",
+            "https://www.khanacademy.org/humanities/ancient-art-civilizations/ancient-near-east1/sumerian/a/ziggurat-of-ur (approximately 64 by 46 m, triple converging stairs and three conjectured tiers)."
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "restored",
+          "model": "river_monument",
+          "params": {
+            "site": "ur",
+            "phase": "modern"
+          },
+          "caption": "restored brick facing and three converging stairs",
+          "sources": [
+            "https://whc.unesco.org/document/169033 (Ur-Nammu and Shulgi, sixth-century Nabonidus reconstruction, modern restoration of stairs and lower levels).",
+            "https://www.khanacademy.org/humanities/ancient-art-civilizations/ancient-near-east1/sumerian/a/ziggurat-of-ur (approximately 64 by 46 m, triple converging stairs and three conjectured tiers)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pont-du-gard",
+      "rank": 69,
+      "group": "pont-du-gard",
+      "name": "Pont du Gard",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        43.94725,
+        4.5353
+      ],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [
+          482,
+          23
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 12,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 50,
+          "state": "built",
+          "model": "river_monument",
+          "params": {
+            "site": "pont",
+            "phase": "roman"
+          },
+          "caption": "three tiers carrying the Nîmes aqueduct",
+          "sources": [
+            "https://pontdugard.fr/sites/default/files/2023-05/parcours_de_leau.pdf (channel invert 58.947 m NGF, six arches in the lowest tier, 24.5 m largest span).",
+            "https://pontdugard.fr/sites/default/files/2023-06/PlanGestionUNESCO.pdf (tier dimensions, eleven middle arches, 360 m original upper tier reduced to 275 m).",
+            "https://whc.unesco.org/en/list/344/ (Roman aqueduct across the Gardon, later road bridge)."
+          ]
+        },
+        {
+          "from": 1500,
+          "state": "ruined",
+          "model": "river_monument",
+          "params": {
+            "site": "pont",
+            "phase": "shortened"
+          },
+          "caption": "surviving arches after loss of the outer upper spans",
+          "sources": [
+            "https://pontdugard.fr/sites/default/files/2023-05/parcours_de_leau.pdf (channel invert 58.947 m NGF, six arches in the lowest tier, 24.5 m largest span).",
+            "https://pontdugard.fr/sites/default/files/2023-06/PlanGestionUNESCO.pdf (tier dimensions, eleven middle arches, 360 m original upper tier reduced to 275 m).",
+            "https://whc.unesco.org/en/list/344/ (Roman aqueduct across the Gardon, later road bridge)."
+          ]
+        },
+        {
+          "from": 1747,
+          "state": "altered",
+          "model": "river_monument",
+          "params": {
+            "site": "pont",
+            "phase": "road"
+          },
+          "caption": "adjacent Pitot road bridge on the first tier",
+          "sources": [
+            "https://pontdugard.fr/sites/default/files/2023-05/parcours_de_leau.pdf (channel invert 58.947 m NGF, six arches in the lowest tier, 24.5 m largest span).",
+            "https://pontdugard.fr/sites/default/files/2023-06/PlanGestionUNESCO.pdf (tier dimensions, eleven middle arches, 360 m original upper tier reduced to 275 m).",
+            "https://whc.unesco.org/en/list/344/ (Roman aqueduct across the Gardon, later road bridge)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "meroe-north",
       "rank": 45,
       "group": "meroe",

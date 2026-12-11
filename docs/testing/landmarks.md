@@ -48,3 +48,14 @@ For every landmark, at every stop in its life and in both directions:
 | Djoser, 29.87128, 31.21649 | 4000 BCE, 2000 BCE, present | Count six steps. The surrounding wall and Heb-Sed court lie below the stepped pyramid. |
 | Great Zimbabwe, -20.27298, 30.93435 | 1026, 1426, present | Look into the open centre and towards the solid conical tower on the southeast. The ruined stage lacks the earlier dwellings. |
 | Atacama Giant, -19.94916, -69.63372 | 526, 1526 | Approach Cerro Unita from above. The ground carries the head rays, eyes, arms and forked legs, with no raised structure or collision. |
+
+### Palaces, sanctuaries and the Gardon crossing (64–69)
+
+| Site and flight centre | Stages to compare | Flight check |
+| --- | --- | --- |
+| Red Fort, 28.65588, 77.23874 | 1526, 1776, 1929 | Head east through the Lahori Gate towards the audience halls. Compare the garden blocks west of the riverfront pavilions with the later barracks. |
+| Shwedagon, 16.79832, 96.14956 | 1526, 1768, 1776 | Circle the bell, stepped base, encircling smaller stupas and hti. The earthquake stage has a truncated crown. |
+| Petra, 30.32210, 35.45150 | 474 BCE, 526 | Approach the Treasury from the east and look through the central column pair. The split upper pediment frames the tholos and urn. |
+| Serpent Mound, 39.02582, -83.43066 | 1026, 1526, present | Look down the bluff at the coiled tail, sinuous body and hollow oval. Compare the bank at low altitude against the surrounding ground. |
+| Ur, 30.96280, 46.10310 | 2000 BCE, 526, present | Identify the three converging stairs and their landing. The original sanctuary disappears in the ruin and stays absent after the lower stage is restored. |
+| Pont du Gard, 43.94725, 4.53530 | 526, 1526, 1776 | Fly through the large central water opening and the smaller upper arcade. The later road bridge follows one flank at the height of the first deck. |
