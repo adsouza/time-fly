@@ -103,6 +103,15 @@ fn blue_mosque(m: &mut Model, phase: &str, lod: Lod) {
                 }
             }
         }
+        // The marble court extends from the prayer hall to the three arcades.
+        block(
+            m,
+            [215, 208, 191],
+            Vec2::new(-20., 0.),
+            0.,
+            0.72,
+            Vec2::new(59., 56.),
+        );
         for z in [-27., 27.] {
             colonnade(m, Vec2::new(-48., z), Vec2::new(7., z), 7., 9, lod);
         }
@@ -223,6 +232,19 @@ fn golden_temple(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
     );
     for (&a, &b) in outline.iter().zip(outline.iter().cycle().skip(1)) {
         segment(m, WHITE, a, b, 0., 1.1, 2.2);
+        if matches!(phase, "rebuilt" | "gold") {
+            // Paved parikrama round the water: the polygon keeps the shore's landings.
+            let outer_a = a * 1.076;
+            let outer_b = b * 1.076;
+            prism(
+                m.part([217, 210, 191]),
+                &[a, b, outer_b, outer_a],
+                0.,
+                0.84,
+                true,
+            );
+            segment(m, PALE, outer_a, outer_b, 0., 1.14, 0.94);
+        }
     }
     if phase == "tank" {
         return Some(());
@@ -238,6 +260,42 @@ fn golden_temple(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
         2.,
         6.,
     );
+    if matches!(phase, "rebuilt" | "gold") {
+        let shore = Vec2::new(-52.6, -40.5);
+        let direction = (Vec2::new(-9., -5.) - shore).normalize();
+        let across = direction.perp();
+        let mut gate = Model::default();
+        for sign in [-1., 1.] {
+            let p = shore + Vec2::Y * (4.2 * sign);
+            block(&mut gate, WHITE, p, 0., 8.6, Vec2::new(5.7, 4.));
+            round(
+                &mut gate,
+                PALE,
+                p,
+                &[(1.6, 8.6), (1.55, 10.5), (1.9, 11.1), (0.12, 13.1)],
+                12,
+            );
+        }
+        block(&mut gate, PALE, shore, 6.8, 9.1, Vec2::new(5.9, 12.6));
+        m.extend_turned(gate, shore, direction.y.atan2(direction.x));
+        for sign in [-1., 1.] {
+            let start = shore + across * (2.85 * sign);
+            let end = Vec2::new(-9., -5.) + across * (2.85 * sign);
+            segment(m, WHITE, start, end, 2., 2.64, 0.24);
+            if lod != Lod::Far {
+                for i in 1..7 {
+                    let q = start.lerp(end, i as f32 / 7.);
+                    round(
+                        m,
+                        PALE,
+                        q,
+                        &[(0.16, 2.), (0.10, 3.55), (0.28, 3.73), (0.13, 4.08)],
+                        8,
+                    );
+                }
+            }
+        }
+    }
     if phase != "wreck" {
         block(&mut shrine, WHITE, Vec2::ZERO, 1.6, 8.5, Vec2::splat(16.5));
         let metal = if phase == "gold" {
@@ -509,6 +567,67 @@ fn prambanan(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
         "../../assets/landmarks/prambanan-shrines.json"
     ))
     .ok()?;
+    // Two concentric, cardinal courts surround the six central temples. Four
+    // breaks in each enclosure give the shrine rows a clear approach.
+    let ruined = phase == "ruin";
+    block(
+        m,
+        if ruined {
+            [147, 141, 119]
+        } else {
+            [163, 155, 134]
+        },
+        Vec2::ZERO,
+        0.,
+        1.25,
+        Vec2::splat(110.),
+    );
+    for r in [55., 111.] {
+        for dir in [Vec2::X, Vec2::Y, Vec2::NEG_X, Vec2::NEG_Y] {
+            let tangent = dir.perp();
+            for sign in [-1., 1.] {
+                let side = tangent * sign;
+                let near = dir * r + side * 3.8;
+                let far = dir * r + side * r;
+                let height = if ruined || (r > 100. && phase != "mataram") {
+                    1.05
+                } else if r < 100. {
+                    3.55
+                } else {
+                    2.8
+                };
+                segment(m, ANDESITE, near, far, 0., height, 1.65);
+                if r < 100. && !ruined {
+                    taper(
+                        m,
+                        ANDESITE,
+                        near,
+                        1.25,
+                        5.3,
+                        Vec2::splat(3.2),
+                        Vec2::splat(2.0),
+                    );
+                }
+            }
+        }
+    }
+    for sign in [-1., 1.] {
+        // The pair of smaller Apit temples stands between the two rows, by the north and south gates.
+        let q = Vec2::new(-2., sign * 43.8);
+        taper(m, ANDESITE, q, 1.25, 3.5, Vec2::splat(6.), Vec2::splat(5.4));
+        if matches!(phase, "mataram" | "main") {
+            block(m, ANDESITE, q, 3.5, 6.5, Vec2::splat(4.35));
+            taper(
+                m,
+                ANDESITE,
+                q,
+                6.5,
+                12.,
+                Vec2::splat(4.7),
+                Vec2::splat(0.65),
+            );
+        }
+    }
     for pos in plan.outer {
         let p = Vec2::from_array(pos);
         let h = if phase == "mataram" { 5.8 } else { 1.4 };
@@ -632,7 +751,12 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     match text(params, "site")? {
         "sultan-ahmed-mosque" => blue_mosque(&mut m, phase, lod),
         "qin-mausoleum" => qin(&mut m, phase, lod),
-        "harmandir-sahib" => golden_temple(&mut m, phase, lod)?,
+        "harmandir-sahib" => {
+            // The mapped plan uses east/south metres. Align it with the tank's own footprint.
+            let mut plan = Model::default();
+            golden_temple(&mut plan, phase, lod)?;
+            m.extend_turned(plan, Vec2::ZERO, -33f32.to_radians());
+        }
         "great-mosque-djenne" => djenne(&mut m, phase, lod),
         "sacsayhuaman" => inca_walls(
             &mut m,

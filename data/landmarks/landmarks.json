@@ -135,11 +135,11 @@
         31.619979,
         74.876516
       ],
-      "yaw_deg": 90,
+      "yaw_deg": 123,
       "footprint": {
         "rect": [
-          225,
-          215
+          182,
+          184
         ]
       },
       "ground": {
@@ -197,12 +197,13 @@
           "model": "historic_sanctuary",
           "params": {
             "site": "harmandir-sahib",
-            "phase": "stone"
+            "phase": "rebuilt"
           },
           "caption": "rebuilt Harmandir Sahib",
           "sources": [
             "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
-            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway).",
+              "https://whc.unesco.org/en/tentativelists/1858/ (Darshini Deori, causeway and parikrama around the sacred tank)."
           ]
         },
         {
@@ -216,7 +217,8 @@
           "caption": "gilded upper storey and lotus dome",
           "sources": [
             "https://sgpc.net/the-city-amritsar/ (gilding under Ranjit Singh around 1830).",
-            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway).",
+              "https://whc.unesco.org/en/tentativelists/1858/ (Darshini Deori, causeway and parikrama around the sacred tank)."
           ]
         }
       ]
