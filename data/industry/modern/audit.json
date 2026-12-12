@@ -43,6 +43,7 @@
       ],
       "deck_polygons": 12,
       "building_ids": [],
+      "shore_reach_m": 220,
       "osm_records": {
         "1985f310-e79e-34ae-81dc-0c68f3baa52f": "w1317971326@1",
         "24a6d021-9744-369c-9fe7-8738675ce8ab": "w1317971323@1",
@@ -173,6 +174,7 @@
         "78c93b85-0153-44ea-9fa4-372c342fbdd6",
         "b14e457f-c7cb-40e7-a0a1-1c33812e04be"
       ],
+      "shore_reach_m": 220,
       "osm_records": {
         "011051f5-600b-3596-bcc4-b192eb218db8": "w31557166@3",
         "022fd75e-939b-3808-99d0-d9fa74aa789e": "w847390970@5",
@@ -241,7 +243,7 @@
       "water_ids": [
         "ce6e74ee-b074-33ce-85c8-79e4494bd9e0"
       ],
-      "shore_polygons": 8,
+      "shore_polygons": 29,
       "polygon_ids": [
         "0748b36b-25e1-39f0-a269-2822bbdc1da8",
         "2eee5a3e-da4c-3cf6-b8ea-6c80fd49726d",
@@ -254,6 +256,7 @@
       "centreline_ids": [],
       "deck_polygons": 7,
       "building_ids": [],
+      "shore_reach_m": 550,
       "osm_records": {
         "0748b36b-25e1-39f0-a269-2822bbdc1da8": "w696069808@2",
         "2eee5a3e-da4c-3cf6-b8ea-6c80fd49726d": "w348480864@6",
@@ -415,6 +418,7 @@
         "abef64c3-f6f4-4691-aeeb-f01aca994629",
         "ed9769ae-f384-4449-9a20-7d06c4ed947d"
       ],
+      "shore_reach_m": 220,
       "osm_records": {
         "000a590c-219a-33ca-b19a-ba3d8f9608fe": "w817442013@3",
         "00a66eff-ae0e-3a15-8c10-bae1f8d4bc64": "w1228176456@1",
@@ -572,6 +576,7 @@
       ],
       "deck_polygons": 5,
       "building_ids": [],
+      "shore_reach_m": 220,
       "osm_records": {
         "095a731f-5d23-3c50-aff1-5406cca5ea8b": "w24860718@2",
         "1564ade2-65b8-3670-a922-f282973cda0a": "w24860756@3",

@@ -246,9 +246,21 @@ pub(super) fn project(
                 Arc::make_mut(&mut survey.decks).insert(local);
             }
         }
-        let mut faces = clip(tri, lo, hi);
+        // Subdivide a shore in the same order on both sides of a tile
+        // boundary. Keep nearby faces for road edges and building corners.
+        let mut faces = if pier_shore {
+            vec![tri]
+        } else {
+            clip(tri, lo, hi)
+        };
         while let Some(face) = faces.pop() {
             let [a, b, c] = face;
+            if pier_shore
+                && (a.min(b).min(c).cmpgt(hi + 100.).any()
+                    || a.max(b).max(c).cmplt(lo - 100.).any())
+            {
+                continue;
+            }
             let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
                 .into_iter()
                 .max_by(|(a, b, _), (c, d, _)| {
@@ -274,13 +286,22 @@ pub(super) fn project(
                     }
                     ShoreFace::Draw => {}
                 }
+                Arc::make_mut(&mut survey.shore).insert(face);
+                for part in clip(face, lo, hi) {
+                    let centre = (part[0] + part[1] + part[2]) / 3.;
+                    let cell = (centre / CHUNK_M).floor().as_ivec2();
+                    let face = part.map(|p| Vec3::new(p.x as f32, SHORE_HEIGHT_M, p.y as f32));
+                    Arc::make_mut(&mut survey.chunks)
+                        .entry((cell.x, cell.y))
+                        .or_default()
+                        .surfaces
+                        .push(Surface { face, colour });
+                }
+                continue;
             } else if form != 15 && water(centre).1 > 0.5 {
                 continue;
             }
             let face = face.map(|p| {
-                if pier_shore {
-                    return Vec3::new(p.x as f32, SHORE_HEIGHT_M, p.y as f32);
-                }
                 let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
                 let h = if form == 15 {
                     ground.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.

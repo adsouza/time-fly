@@ -80,7 +80,7 @@ def _shore_chunks(part, sx, sy):
                     yield piece
 
 
-def _shore_parts(decks, land, lat, lon):
+def _shore_parts(decks, land, lat, lon, reach_m=220):
     """Low surfaces behind mapped pier entrances, clipped to actual dry land."""
     sx = 111320 * math.cos(math.radians(lat))
     sy = 110574
@@ -93,7 +93,7 @@ def _shore_parts(decks, land, lat, lon):
     entrances = local(decks).intersection(coast.boundary)
     if entrances.is_empty:
         return
-    near = entrances.buffer(220, quad_segs=6)
+    near = entrances.buffer(reach_m, quad_segs=6)
     # Preserve the shore all the way around a point. The inland edge is
     # buried by terrain where the coarser mesh already stands above water.
     for part in sh.get_parts(coast.intersection(near)):
@@ -103,12 +103,12 @@ def _shore_parts(decks, land, lat, lon):
         yield from _shore_chunks(geographic, sx, sy)
 
 
-def _shore(lat, lon, decks):
+def _shore(lat, lon, reach_m, decks):
     from bake_harbours import LAND_CLASSES, WATER
 
     # Overture land is cut at the coast. Remove mapped basins and inland
     # water too, before any smoothing or widening for the terrain grid.
-    frame = decks.envelope.buffer(0.004).envelope
+    frame = decks.envelope.buffer(max(0.004, reach_m / 100000)).envelope
 
     def shapes(kind, select):
         result = {}
@@ -128,7 +128,7 @@ def _shore(lat, lon, decks):
         sh.union_all(list(water.values())),
         grid_size=1e-7,
     )
-    pieces = sorted(_shore_parts(decks, coast, lat, lon), key=lambda p: p.bounds)
+    pieces = sorted(_shore_parts(decks, coast, lat, lon, reach_m), key=lambda p: p.bounds)
     return pieces, {"land_ids": sorted(land), "water_ids": sorted(water)}
 
 
@@ -212,9 +212,13 @@ def bake():
             if r["class"] == "pier"
         }
         piers = {k: sh.from_wkb(r["geometry"]) for k, r in rows.items()}
+        # The widened ferry channel erases both sides of the headland
+        # as far as the Kivukoni fish market. Include the whole approach.
+        reach_m = 550 if key == "dar-es-salaam" else 220
         records, sites[key] = _district(
-            piers, lat, _footprints, partial(_shore, lat, lon)
+            piers, lat, _footprints, partial(_shore, lat, lon, reach_m)
         )
+        sites[key]["shore_reach_m"] = reach_m
         sites[key]["osm_records"] = {
             k: source["record_id"]
             for k in sorted(rows)

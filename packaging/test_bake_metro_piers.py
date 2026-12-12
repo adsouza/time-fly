@@ -116,6 +116,8 @@ def _check_ferry_shores(rows):
         (392975500, -68197000),
         (392978500, -68200500),
         (393016300, -68218000),
+        # Kivukoni market approach beyond the old 220 m cutoff.
+        (392997500, -68189000),
     ]:
         assert land.contains(sh.Point(point))
     # Open ferry water must remain clear of the shore overlay.

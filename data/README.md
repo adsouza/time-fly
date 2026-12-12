@@ -925,11 +925,14 @@ span an entire headland. To keep landings attached, the renderer adds low
 surfaces 2 m above the water. It skips triangles beyond the reach of
 waves and subdivides the join with dry terrain to edges of at most 5 m.
 These surfaces follow Overture land minus mapped water within 220 m of
-where a pier meets the coast.
+where a pier meets the coast. Dar es Salaam uses 550 m to include the
+market streets and approaches on both sides of the ferry channel.
 Disconnected land and free-standing pontoons create no new connections.
 The bake splits long quays into pieces up to 400 m across for streaming.
-The surfaces exclude moorings, leave dry buildings in place and do not
-alter the terrain grid or authorize buildings over water.
+The surfaces exclude moorings and leave the terrain grid unchanged.
+Mapped streets follow their height. Each wet sample of a mapped building
+(centre and corners) needs support from a rendered land triangle.
+Generated lots retain the ordinary water checks.
 
 Only building polygons of at least 36 m² fully covered by surveyed pier areas
 are drawn on the decks. Estimated widths never establish building support.

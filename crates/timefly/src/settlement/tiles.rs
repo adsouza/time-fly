@@ -604,11 +604,25 @@ impl Placement {
         {
             return None;
         }
-        let ground_at = |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+        let ground_at = |[x, z]: [f64; 2]| {
+            let ground = drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+            if band == Band::Mapped && survey.shore.near(x, z, 0.) {
+                ground.max(super::industry::SHORE_HEIGHT_M)
+            } else {
+                ground
+            }
+        };
         let (ground, highest) = std::iter::once(b.footprint.centre)
             .chain(b.footprint.corners())
             .map(ground_at)
             .fold((f32::MAX, f32::MIN), |(lo, hi), h| (lo.min(h), hi.max(h)));
+        // A measured wing straddling the join needs its roof above both
+        // surfaces. Only extend the wall down to the dry side of the join.
+        let grade = if band == Band::Mapped && survey.shore.overlaps(f) {
+            ground.max(super::industry::SHORE_HEIGHT_M)
+        } else {
+            ground
+        };
         let base = ground - BUILDING_EMBED_M;
         let terrace = self.style == Style::Terraces;
         // Each measured wing is already solid. A kit's porch or courtyard house
@@ -635,7 +649,7 @@ impl Placement {
             height_m: if band == Band::Mapped {
                 // Survey heights are measured from grade. Extend the foundation
                 // down without lowering the roof that supports a raised part.
-                b.height_m + BUILDING_EMBED_M
+                b.height_m + BUILDING_EMBED_M + (grade - ground)
             } else if super::meshes::MESHES[usize::from(mesh)] == "round_house" {
                 // The floor is embedded downhill. Allow for the uphill ground
                 // when scaling the walls, so a doorway still fits below the eaves.
@@ -893,6 +907,7 @@ impl TileJob {
                     || prior.is_some_and(|h| h >= b.height_m)
                     || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                         timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
+                            && !survey.shore.near(x, z, 0.)
                     })
                 {
                     return;
@@ -920,7 +935,7 @@ impl TileJob {
                     // The building's measured height is its top above ground, including
                     // the podium. Only the volume above its support is solid.
                     let bottom = base.max(prior.unwrap_or_default());
-                    placed.ground_m += BUILDING_EMBED_M + bottom;
+                    placed.ground_m += (placed.building.height_m - b.height_m) + bottom;
                     placed.building.height_m = b.height_m - bottom;
                 } else {
                     let [a, b, c, d] = corners;
@@ -950,6 +965,7 @@ impl TileJob {
         // Street bearings are needed only while laying out the tile; reservations persist.
         self.survey.finish_roof_paint();
         self.survey.streets = Default::default();
+        self.survey.shore = Default::default();
         TileLayout {
             survey: self.survey,
             sites: self.sites,
@@ -1744,8 +1760,18 @@ mod mapped_neighbour_tests {
     };
 
     fn dry_source(lat: f64, lon: f64) -> SettlementSource {
+        flat_source_at(lat, lon, 30.)
+    }
+
+    fn flat_source_at(lat: f64, lon: f64, height: f32) -> SettlementSource {
         let centre = geo_to_render(latlon_to_geo(lat, lon));
-        let field = || Field::dry(3, 30_000., vec![30.; 9], vec![[0; 4]; 9]);
+        let field = || {
+            let mut field = Field::dry(3, 30_000., vec![height; 9], vec![[0; 4]; 9]);
+            if height < 0. {
+                field.water_level_m_mut().fill(0.);
+            }
+            field
+        };
         SettlementSource::of(
             Arc::new(RegionGrid {
                 spec: RegionSpec {
@@ -1768,6 +1794,47 @@ mod mapped_neighbour_tests {
         job.inputs = super::super::survey::Inputs::with_modern_test_rows(&[(part_base_dm, 120)]);
         job.stage = Stage::MappedNeighbours(Vec::new());
         job
+    }
+
+    #[test]
+    fn surface_road_only_continues_across_mapped_shore() {
+        let source = flat_source_at(0., 0., -5.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = super::super::survey::Survey::default();
+        let road: super::super::roads::Road =
+            serde_json::from_str("[42,2026,2027,4,1,0,0,0,[[1000,-1000],[4000,-1000]]]").unwrap();
+        road.project(&source, key, &mut survey, false);
+        assert!(survey.chunks.is_empty());
+        Arc::make_mut(&mut survey.shore).insert([
+            DVec2::new(-10., -50.),
+            DVec2::new(30., -50.),
+            DVec2::new(30., 100.),
+        ]);
+        road.project(&source, key, &mut survey, false);
+        let strips = survey.chunks.values().flat_map(|c| &c.roads).count();
+        assert!((1..7).contains(&strips));
+    }
+
+    #[test]
+    fn mapped_wings_and_parts_keep_their_heights_on_restored_land() {
+        let source = flat_source_at(0., 0., -5.);
+        let mut water = modern_job(&source, 0, None);
+        water.step(&source);
+        assert!(water.buildings.is_empty());
+        for base in [None, Some(50)] {
+            let mut job = modern_job(&source, 0, base);
+            Arc::make_mut(&mut job.survey.shore).insert([
+                DVec2::new(-1000., -1000.),
+                DVec2::new(1000., -1000.),
+                DVec2::new(0., 1000.),
+            ]);
+            job.step(&source);
+            let placed = job.buildings[0];
+            let grade = super::super::industry::SHORE_HEIGHT_M;
+            let bottom = base.map_or(-BUILDING_EMBED_M, |_| 5.);
+            assert!((placed.ground_m - (grade + bottom)).abs() < 1e-4);
+            assert!((placed.ground_m + placed.building.height_m - (grade + 12.)).abs() < 1e-4);
+        }
     }
 
     #[test]

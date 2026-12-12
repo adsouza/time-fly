@@ -253,6 +253,8 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
             .into_iter()
             .map(|id| (Layer::Industry, id)),
     );
+    // Inputs::step consumes frames from the back. Project the surveyed
+    // shoreline before roads sample their grade.
     frames.extend(
         timefly_core::settlement::survey::nearby_pier_frames(lat, lon, dy, year)
             .into_iter()
@@ -373,6 +375,8 @@ pub(super) struct Survey {
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
+    // Only the rendered land triangles, never the deck or its bounding box.
+    pub shore: Arc<SurveyGround>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
     pub roofs: Arc<super::mapped_roofs::RoofPages>,
