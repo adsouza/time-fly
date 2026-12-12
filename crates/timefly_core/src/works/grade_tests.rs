@@ -64,14 +64,15 @@ fn digest(f: &Field) -> u64 {
 /// airport's own grade is unchanged (without the park the old digest still holds). Re-pinned
 /// again 2026-12-10, all but Chek Lap Kok 2026, when the small landmark pads nearby took the
 /// detail relief off their footprints (`smooth_under`: water fade bytes only). The Newark 1929
-/// grid also includes the unfinished Chrysler Building pad in Manhattan.
+/// grid also includes the unfinished Chrysler Building pad in Manhattan. Its 14.2 m
+/// survey correction changes this grid while the pre-Chrysler control below still holds.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
     (1991, 51.4775, -0.4614, 0x12f670e177632a22),
     (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
     (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0x2aae9d7ba31a498b),
+    (1929, 40.69, -74.17, 0x73608841ab7f10f3),
 ];
 
 #[test]

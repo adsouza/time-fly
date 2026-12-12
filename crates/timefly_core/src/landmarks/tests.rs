@@ -102,16 +102,6 @@ fn the_validator_refuses_bad_tables() {
             "cleared ground must be positive and within the footprint",
         ),
         (
-            "[-591.7, -593.8, 7.4]",
-            "[-591.7, -593.8, 0.0]",
-            "cleared spots must have a radius and lie within the footprint",
-        ),
-        (
-            "[-591.7, -593.8, 7.4]",
-            "[-991.7, -593.8, 7.4]",
-            "cleared spots must have a radius and lie within the footprint",
-        ),
-        (
             "[-700.0, 860.0, 1709.4, 400.0]",
             "[-700.0, 860.0, 1709.4, 4.0]",
             "a relief knob lies too far, or its top or radius is out of range",
@@ -124,20 +114,39 @@ fn the_validator_refuses_bad_tables() {
     ];
     for (from, to, why) in cases {
         let bad = good.replacen(from, to, 1);
-        assert_ne!(bad, good, "{from}");
+        assert!(bad != good, "missing fixture value {from}");
         match Table::parse(&bad) {
             Err(TableError::Entry(_, got)) => assert_eq!(got, why),
             other => panic!("{from} -> {to}: {other:?}"),
         }
     }
-    let uncited = good.replacen(
-        "\"Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 108-119\",\n            \"https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (base 230.3 m, height 146.6 m, now 138.5 m)\"",
-        "\" \"",
-        1,
-    );
-    assert_ne!(uncited, good);
+    let mut fixture: serde_json::Value = serde_json::from_str(good).unwrap();
+    let entries = fixture["entries"].as_array_mut().unwrap();
+    let bagan = entries.iter_mut().find(|e| e["group"] == "bagan").unwrap();
+    let id = bagan["id"].as_str().unwrap().to_owned();
+    let first = bagan["footprint"]["spots_m"][0].clone();
+    for bad_spot in [
+        serde_json::json!([first[0], first[1], 0]),
+        serde_json::json!([1e7, first[1], first[2]]),
+    ] {
+        bagan["footprint"]["spots_m"][0] = bad_spot;
+        let single = serde_json::json!({"version": 1, "entries": [&*bagan]});
+        assert_eq!(
+            Table::parse(&single.to_string()),
+            Err(TableError::Entry(
+                id.clone(),
+                "cleared spots must have a radius and lie within the footprint"
+            ))
+        );
+    }
+    let khufu = entries
+        .iter_mut()
+        .find(|e| e["id"] == "giza-khufu")
+        .unwrap();
+    khufu["stages"][0]["sources"] = serde_json::json!([" "]);
+    let uncited = serde_json::json!({"version": 1, "entries": [khufu]});
     assert_eq!(
-        Table::parse(&uncited),
+        Table::parse(&uncited.to_string()),
         Err(TableError::Entry(
             "giza-khufu".into(),
             "a stage cites no source"

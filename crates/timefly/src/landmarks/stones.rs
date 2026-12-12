@@ -741,8 +741,11 @@ mod tests {
                     let d = (l.centre - s.centre).abs();
                     // A lying stone's collider is the box round it, loose where it lies askew:
                     // its centre stays well off every standing stone.
-                    let inside = d.x < s.half.x + 0.5 && d.z < s.half.z + 0.5;
-                    assert!(!inside, "{fallen:?}: {l:?} lies through {s:?}");
+                    // A surveyed stone may lie directly below a lintel with clear air between.
+                    let intersects = d.y < l.half.y + s.half.y - 0.01
+                        && d.x < s.half.x + 0.5
+                        && d.z < s.half.z + 0.5;
+                    assert!(!intersects, "{fallen:?}: {l:?} lies through {s:?}");
                 }
             }
         }
