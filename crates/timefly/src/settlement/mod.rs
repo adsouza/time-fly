@@ -23,6 +23,7 @@ pub mod kits;
 mod livestock;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
+mod frontages;
 pub mod material;
 pub mod meshes;
 pub mod pools;

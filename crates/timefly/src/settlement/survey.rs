@@ -313,6 +313,7 @@ pub(super) struct Inputs {
 
 #[derive(Default, Clone, Debug)]
 pub(super) struct Survey {
+    pub streets: Arc<super::frontages::StreetFrontages>,
     pub ground: Arc<SurveyGround>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
