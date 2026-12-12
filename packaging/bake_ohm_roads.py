@@ -219,7 +219,7 @@ class RoadWriter:
             (cell, _encode([ident, *span, *style, run])),
         )
 
-    def finish(self, assets, data):
+    def finish(self, assets, data, *, encode=_encode):
         assets.mkdir(parents=True, exist_ok=True)
         data.mkdir(parents=True, exist_ok=True)
         index, packed, rows = [], [], []
@@ -237,7 +237,7 @@ class RoadWriter:
                     max(r[2] for r in rows),
                 ]
             )
-            packed.append((index.pop(), compressor.compress(_encode(rows))))
+            packed.append((index.pop(), compressor.compress(encode(rows))))
             rows.clear()
 
         prev = None

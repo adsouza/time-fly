@@ -2,9 +2,13 @@
 # requires-python = ">=3.11"
 # dependencies = ["osmium==4.4.0","shapely==2.2.0","numpy==2.5.5","zstandard==0.25.0","mapbox-vector-tile==2.3.0","requests>=2.32"]
 # ///
-"""Bake the pinned OpenFreeMap transportation tiles around the named metro approaches."""
+"""Bake the pinned OpenFreeMap transportation tiles around metro approaches and skyline districts."""
 
-import argparse, hashlib, json, math, tempfile
+import argparse
+import hashlib
+import json
+import math
+import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
@@ -13,6 +17,7 @@ import mapbox_vector_tile
 from mapbox_vector_tile.Mapbox import vector_tile_pb2
 import requests
 from shapely.geometry import box, shape
+import modern_road_codec
 from bake_ohm_roads import PROJECT, RoadWriter, _road_style
 from timefly_bake.log import traced
 
@@ -47,8 +52,15 @@ def _tiles():
         )
 
     result = set()
-    for lat, lon in coords:
-        dy = math.degrees(2500 / 6371000)
+    districts = json.loads(
+        (PROJECT / "data/buildings/modern/districts.json").read_bytes()
+    )
+    # Whole source tiles are the unit of coverage and historical-road masking.
+    # Match the 3 km square of each district, retaining the original flight margins.
+    windows = [(point, 2500) for point in coords]
+    windows.extend((d["center"], 1500) for d in districts)
+    for (lat, lon), margin in windows:
+        dy = math.degrees(margin / 6371000)
         dx = dy / math.cos(math.radians(lat))
         a, b = tile(lat + dy, lon - dx)
         c, d = tile(lat - dy, lon + dx)
@@ -102,7 +114,9 @@ def bake(directory):
             tile = vector_tile_pb2.tile.FromString(
                 (directory / f"{x}-{y}.pbf").read_bytes()
             )
-            layer = next((l for l in tile.layers if l.name == "transportation"), None)
+            layer = next(
+                (layer for layer in tile.layers if layer.name == "transportation"), None
+            )
             if layer is None:
                 continue
             t = vector_tile_pb2.tile()
@@ -163,8 +177,8 @@ def bake(directory):
                 ):
                     tags["surface"] = "paved"
                 style = _road_style(kind, tags)
-                for l in _lines(shape(f["geometry"]).intersection(clip)):
-                    pts = list(l.coords)
+                for line in _lines(shape(f["geometry"]).intersection(clip)):
+                    pts = list(line.coords)
                     if all(u == ext for u, v in pts) or all(v == ext for u, v in pts):
                         continue
                     geo = [
@@ -176,7 +190,7 @@ def bake(directory):
                     ]
                     writer.line(f.get("id", 0), [2026, 2027], style, geo)
                     counts[kind] += 1
-        frames = writer.finish(ASSETS, DATA)
+        frames = writer.finish(ASSETS, DATA, encode=modern_road_codec.encode)
     (DATA / "coverage.bin").write_bytes(
         b"".join(((x << 16) | y).to_bytes(4, "little") for x, y in coords)
     )
