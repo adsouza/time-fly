@@ -254,6 +254,7 @@ const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     match model {
         "pyramid" => pyramid(params, lod),
+        "channel_terminal" => super::channel_terminals::build(params, lod),
         "cultural_site" => super::cultural_sites::build(params, lod),
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),

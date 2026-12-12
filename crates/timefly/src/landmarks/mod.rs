@@ -30,6 +30,7 @@ pub mod cantilevers;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
+pub(crate) mod channel_terminals;
 pub mod colosseum;
 mod cultural_sites;
 pub mod dams;
