@@ -2,7 +2,7 @@
 // one of the kit's form meshes (or the block tier's box) under the kit's one material, so Bevy
 // draws each form as one instanced batch (ruling R8). The entity's MeshTag carries the building's
 // material and seed (`building_tag` in settlement/material.rs):
-//   tag = temperate << 31 | material << 24 | seed & 0xFFFFFF.
+//   tag = temperate << 31 | mapped << 30 | material << 24 | seed & 0xFFFFFF.
 //
 // Vertex: the instance's transform (render space; its tile's anchor places it, as the scatter's
 // sets are placed) scales the unit form to the building's footprint and height; then the
@@ -47,9 +47,8 @@ struct SettlementLook {
     // x: metres one texture spans; y: the shade floor; z: Earth's radius (m); w: the seed's
     // colour jitter (± share).
     params: vec4<f32>,
-    // The block tier's cap (`cap_look` in settlement/pools.rs): x the rank (m) where it hides
-    // boxes, 0 while it doesn't bind; y the share of it over which they thin out; z the height
-    // (m) up to which a box ranks by distance alone.
+    // x/w are the generated/mapped cap ranks in metres (zero when unbound).
+    // y is the fade share and z the height up to which distance alone ranks a box.
     cap: vec4<f32>,
 }
 
@@ -511,16 +510,18 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     let axis_b = face_axis_b(in.normal);
     // `face_uv_scale`: the instance's scale along the face's axes.
     let metres = in.uv * vec2<f32>(dot(axis_a, scale), dot(axis_b, scale));
-    let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+    let tag = get_tag(in.instance_index);
+    let seed = tag & 0xFFFFFFu;
     let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
     var out: SettlementVertexOutput;
     // The block tier thins out before its cap: a box ranks as the cap ranks it (its distance,
     // scaled down for a tall one, `block_rank`), and is kept while its seed's draw is under
     // the fade; a dropped box collapses to one point outside the clip volume.
-    if in.color.g > 0.5 && look.cap.x > 0.0 {
+    let cap = select(look.cap.x, look.cap.w, (tag & 0x40000000u) != 0u);
+    if in.color.g > 0.5 && cap > 0.0 {
         let rank = distance(world_from_local[3].xyz, camera)
             * look.cap.z / max(scale.y, look.cap.z);
-        let fade = 1.0 - smoothstep(look.cap.x * (1.0 - look.cap.y), look.cap.x, rank);
+        let fade = 1.0 - smoothstep(cap * (1.0 - look.cap.y), cap, rank);
         if unit(seed ^ 0x3c6ef372u) >= fade {
             out.position = vec4<f32>(2.0, 2.0, 2.0, 1.0);
             return out;
@@ -554,7 +555,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
     let tag = get_tag(in.instance_index);
-    let material = min((tag >> 24u) & 127u, 3u);
+    let material = min((tag >> 24u) & 63u, 3u);
     let seed = tag & 0xFFFFFFu;
     let entry = material * 2u + min(u32(in.part.x), 1u);
     let surface = look.surfaces[entry];

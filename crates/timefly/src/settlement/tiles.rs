@@ -40,7 +40,7 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
-use timefly_core::settlement::layout::{FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
+use timefly_core::settlement::layout::{FORM_HOUSE, FORM_MOUND, FORM_SPHERE, MATERIAL_MONUMENT};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
@@ -150,6 +150,8 @@ pub enum Band {
     /// Full, then block, out to [`BUILDING_BLOCK_RANGE_M`].
     #[default]
     Any,
+    /// An individually mapped skyline roof, eligible over the same range with first claim on drawing slots.
+    Mapped,
     /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
     CityHouse,
     /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
@@ -167,7 +169,7 @@ impl Band {
     /// middles.
     pub fn block_reach(self) -> (f32, f32) {
         match self {
-            Band::Any => (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M),
+            Band::Any | Band::Mapped => (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M),
             Band::CityHouse => (BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M),
             Band::CityBlock => (CITY_NEAR_RANGE_M, BUILDING_BLOCK_RANGE_M),
         }
@@ -534,12 +536,7 @@ impl TileJob {
                 None => Stage::Field { next: 0 },
             },
             Stage::Frontages(mut fit) => {
-                if fit.step(
-                    &self.survey.streets,
-                    &self.survey.ground,
-                    &basis,
-                    BUILDINGS_PER_STEP,
-                ) {
+                if fit.step(&self.survey, &basis, BUILDINGS_PER_STEP) {
                     let StreetFit { site, layout, .. } = *fit;
                     Stage::Fit(site, WaterFit::new(&site, layout))
                 } else {
@@ -592,28 +589,37 @@ impl TileJob {
                 let houses = laid.buildings.len();
                 let count = houses + laid.masses.len();
                 let city = matches!(site.origin, SiteOrigin::Fabric(_));
+                let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
+                    if timefly_core::settlement::skyline::has_mapped_footprints(d));
                 let end = (seat.next + BUILDINGS_PER_STEP).min(count);
                 for (b, band) in (seat.next..end)
                     .map(|i| match i.checked_sub(houses) {
                         None if city && !city_landmark(&laid.buildings[i]) => {
                             (&laid.buildings[i], Band::CityHouse)
                         }
+                        None if mapped => (&laid.buildings[i], Band::Mapped),
                         None => (&laid.buildings[i], Band::Any),
                         Some(j) => (&laid.masses[j], Band::CityBlock),
                     })
                     .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
                 {
                     let urban = site.tier >= timefly_core::settlement::Tier::MarketTown;
-                    let Some((b, band)) = self.survey.factory_zones.fit(b, band, urban) else {
+                    let (b, band) = if band == Band::Mapped {
+                        (b, band)
+                    } else if let Some(fitted) = self.survey.factory_zones.fit(b, band, urban) {
+                        fitted
+                    } else {
                         continue;
                     };
                     let f = &b.footprint;
-                    if self.survey.ground.overlaps(f)
+                    if (band != Band::Mapped && self.survey.blocks.overlaps(f))
+                        || self.survey.ground.overlaps(f)
                         || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                             source.works.reserved(x, z)
-                                || source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
-                                    cover != timefly_core::region::land_cover::Cover::Urban
-                                })
+                                || (band != Band::Mapped
+                                    && source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
+                                        cover != timefly_core::region::land_cover::Cover::Urban
+                                    }))
                                 || source.works.in_precinct(x, z)
                                 || (b.form
                                     == timefly_core::settlement::architecture::Design::Factory
@@ -645,7 +651,13 @@ impl TileJob {
                         .fold((f32::MAX, f32::MIN), |(lo, hi), h| (lo.min(h), hi.max(h)));
                     let base = ground - BUILDING_EMBED_M;
                     let terrace = site.style == Style::Terraces;
-                    let mesh = family.mesh(b.form, seat.climate);
+                    // Each measured wing is already solid. A kit's porch or courtyard house
+                    // would cut a second courtyard or add a porch outside that footprint.
+                    let mesh = if band == Band::Mapped && b.form == FORM_HOUSE {
+                        super::meshes::form_index(FORM_HOUSE) as u16
+                    } else {
+                        family.mesh(b.form, seat.climate)
+                    };
                     // A raised site's buildings stand on platforms up to its flood margin, where
                     // the ground under them lies below it; a Tairona house on its own terrace,
                     // level with the highest ground under it, walled down to the lowest under
@@ -678,6 +690,10 @@ impl TileJob {
                         }
                         _ => building_seed(&b),
                     };
+                    if band == Band::Mapped {
+                        self.survey
+                            .paint_skyline_roof(&b.footprint, family.material(b.material));
+                    }
                     self.buildings.push(PlacedBuilding {
                         building: b,
                         ground_m,
@@ -708,6 +724,7 @@ impl TileJob {
     /// The placed tile (all of it once [`TileJob::step`] has said it is done).
     pub fn finish(mut self) -> TileLayout {
         // Street bearings are needed only while laying out the tile; reservations persist.
+        self.survey.finish_roof_paint();
         self.survey.streets = Default::default();
         TileLayout {
             survey: self.survey,

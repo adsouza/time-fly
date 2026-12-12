@@ -9,7 +9,7 @@ use timefly_core::{
     settlement::{
         Building, Layout, Site, SiteCarry, SiteOrigin, Style,
         layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect},
-        survey::SurveyGround,
+        survey::{MappedBlocks, SurveyGround},
     },
 };
 
@@ -49,7 +49,16 @@ impl StreetFrontages {
 
     /// A corner can have two eligible frontages. Pick the nearest one with room for
     /// the whole footprint after its turn and setback. Preserve the source side of the street.
-    fn fit(&self, original: OrientedRect, reservations: &SurveyGround) -> Option<OrientedRect> {
+    fn fit(
+        &self,
+        original: OrientedRect,
+        reservations: &SurveyGround,
+        blocks: &MappedBlocks,
+    ) -> Option<OrientedRect> {
+        if blocks.overlaps(&original) {
+            return None;
+        }
+        let available = |r: &OrientedRect| !reservations.overlaps(r) && !blocks.overlaps(r);
         let p = DVec2::from(original.centre);
         let reach = FRONT_YARD + original.half[0].hypot(original.half[1]);
         let mut ids = Vec::new();
@@ -102,7 +111,7 @@ impl StreetFrontages {
             options.push((dist - s.half, turn.abs(), s.id, i, lot));
         }
         if options.is_empty() {
-            return (!reservations.overlaps(&original)).then_some(original);
+            return available(&original).then_some(original);
         }
         options.sort_unstable_by(|a, b| {
             a.0.total_cmp(&b.0)
@@ -110,10 +119,7 @@ impl StreetFrontages {
                 .then(a.2.cmp(&b.2))
                 .then(a.3.cmp(&b.3))
         });
-        options
-            .into_iter()
-            .map(|o| o.4)
-            .find(|lot| !reservations.overlaps(lot))
+        options.into_iter().map(|o| o.4).find(available)
     }
 }
 
@@ -176,8 +182,7 @@ impl StreetFit {
     }
     pub fn step(
         &mut self,
-        streets: &StreetFrontages,
-        survey: &SurveyGround,
+        survey: &super::survey::Survey,
         basis: &FrameBasis,
         budget: usize,
     ) -> bool {
@@ -210,15 +215,21 @@ impl StreetFit {
                 })
                 .flatten();
             let fit = match inherited {
-                Some((old, new)) => Some(transformed(original, old, new)),
-                None => streets.fit(original, survey),
+                Some((old, new)) if !survey.blocks.overlaps(&original) => {
+                    Some(transformed(original, old, new))
+                }
+                Some(_) => None,
+                None => survey.streets.fit(original, &survey.ground, &survey.blocks),
             };
             let Some(fit) = fit else { continue };
             if !mass && fit == original && self.moved.overlaps(&fit) {
                 continue;
             }
             if fit != original {
-                if survey.overlaps(&fit) || (!mass && self.occupied.overlaps(&fit)) {
+                if survey.ground.overlaps(&fit)
+                    || survey.blocks.overlaps(&fit)
+                    || (!mass && self.occupied.overlaps(&fit))
+                {
                     continue;
                 }
                 let Some(local) = self.carry.local_footprint(basis, &fit) else {
@@ -279,7 +290,9 @@ mod tests {
         let (mut streets, mut ground) = (StreetFrontages::default(), SurveyGround::default());
         let axis = DVec2::new(3., 2.).normalize();
         street(&mut streets, &mut ground, 1, -axis * 100., axis * 100.);
-        let lot = streets.fit(lot(axis.perp() * 5.), &ground).unwrap();
+        let lot = streets
+            .fit(lot(axis.perp() * 5.), &ground, &MappedBlocks::default())
+            .unwrap();
         let front = DVec2::new(lot.yaw.cos(), -lot.yaw.sin());
         assert!(front.dot(axis).abs() > 0.999999);
         assert!(
@@ -301,8 +314,12 @@ mod tests {
                 DVec2::new(50., z),
             );
         }
-        let lower = streets.fit(lot(DVec2::new(-8., 5.2)), &ground).unwrap();
-        let upper = streets.fit(lot(DVec2::new(8., 17.1)), &ground).unwrap();
+        let lower = streets
+            .fit(lot(DVec2::new(-8., 5.2)), &ground, &MappedBlocks::default())
+            .unwrap();
+        let upper = streets
+            .fit(lot(DVec2::new(8., 17.1)), &ground, &MappedBlocks::default())
+            .unwrap();
         assert_eq!(lower.centre[1], 7.);
         assert_eq!(upper.centre[1], 15.);
         assert!(!ground.overlaps(&lower) && !ground.overlaps(&upper));
@@ -325,9 +342,38 @@ mod tests {
             DVec2::new(0., -90.),
             DVec2::new(0., 90.),
         );
-        assert!(streets.fit(lot(DVec2::new(4., 3.)), &ground).is_none());
-        let edge = streets.fit(lot(DVec2::new(13., 5.)), &ground).unwrap();
+        assert!(
+            streets
+                .fit(lot(DVec2::new(4., 3.)), &ground, &MappedBlocks::default())
+                .is_none()
+        );
+        let edge = streets
+            .fit(lot(DVec2::new(13., 5.)), &ground, &MappedBlocks::default())
+            .unwrap();
         assert!(!ground.overlaps(&edge));
+    }
+
+    #[test]
+    fn a_street_cannot_move_a_generated_house_off_a_mapped_roof_or_onto_one() {
+        let (mut streets, mut ground) = (StreetFrontages::default(), SurveyGround::default());
+        street(
+            &mut streets,
+            &mut ground,
+            1,
+            DVec2::new(-60., 0.),
+            DVec2::new(60., 0.),
+        );
+        let house = lot(DVec2::new(0., 5.));
+        for z in [2.5, 9.5] {
+            let roof = OrientedRect {
+                centre: [0., z],
+                half: [0.5, 0.2],
+                yaw: 0.,
+            };
+            let mut blocks = MappedBlocks::default();
+            blocks.insert_outline(&roof.corners().map(DVec2::from));
+            assert!(streets.fit(house, &ground, &blocks).is_none());
+        }
     }
 
     #[test]
@@ -337,7 +383,10 @@ mod tests {
             ..lot(DVec2::new(48., -13.))
         };
         let streets = StreetFrontages::default();
-        assert_eq!(streets.fit(lot, &SurveyGround::default()), Some(lot));
+        assert_eq!(
+            streets.fit(lot, &SurveyGround::default(), &MappedBlocks::default()),
+            Some(lot)
+        );
     }
 
     #[test]
