@@ -1,0 +1,35 @@
+name: P3 native review build
+on:
+  push:
+    branches: [codex/p3-native-review]
+permissions:
+  contents: read
+concurrency:
+  group: p3-native-review-build
+  cancel-in-progress: false
+jobs:
+  renderer:
+    runs-on: macos-15
+    timeout-minutes: 80
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: p3-native-review
+          cache-on-failure: false
+      - run: cargo build --locked -p timefly --example p3_review
+      - name: Package the native reviewer
+        run: |
+          cp target/debug/examples/p3_review ./p3_review
+          strip -S p3_review
+          codesign --force --sign - p3_review
+          tar czf p3-review.tgz p3_review
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-review
+          path: p3-review.tgz
+          retention-days: 1
