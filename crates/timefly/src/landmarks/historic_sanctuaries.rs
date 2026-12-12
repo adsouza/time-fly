@@ -161,15 +161,114 @@ fn blue_mosque(m: &mut Model, phase: &str, lod: Lod) {
     }
 }
 
-fn qin(m: &mut Model, phase: &str, lod: Lod) {
-    let earth = [163, 133, 82];
-    let turf = [111, 131, 64];
-    let h = match phase {
-        "earthworks" => 21.,
-        "mound" => 60.,
-        _ => 51.3,
+/// Surviving rammed earth keeps its square plan while erosion softens the shoulders.
+fn qin_weathered(m: &mut Model, lod: Lod) {
+    let axes = Vec2::new(174., 169.);
+    let edge = |t: f32| 1. + 0.019 * (t * 3.).sin() + 0.014 * (t * 7. + 0.75).cos();
+    let radius = |p: Vec2| (p.x.abs().powi(6) + p.y.abs().powi(6)).powf(1. / 6.);
+    let height = |p: Vec2| {
+        let u = p / axes;
+        let r = radius(u) / edge(u.y.atan2(u.x));
+        let stations = [
+            (0., 51.3),
+            (0.20, 51.05),
+            (0.34, 47.4),
+            (0.46, 39.3),
+            (0.57, 33.8),
+            (0.64, 31.9),
+            (0.73, 22.1),
+            (0.80, 18.3),
+            (0.84, 17.1),
+            (0.91, 9.4),
+            (1., 0.),
+        ];
+        stations
+            .windows(2)
+            .find_map(|w| {
+                let [(a, lo), (b, hi)] = [w[0], w[1]];
+                (r <= b).then(|| {
+                    let t = ((r - a) / (b - a)).clamp(0., 1.);
+                    lo + (hi - lo) * t
+                })
+            })
+            .unwrap_or(0.)
     };
-    let colour = if phase == "weathered" { turf } else { earth };
+    let n = if lod == Lod::Full { 48 } else { 32 };
+    let pos = |i: usize, r: f32| {
+        let t = TAU * i as f32 / n as f32;
+        let u = Vec2::from_angle(t);
+        let p = u * (edge(t) * r / radius(u)) * axes;
+        Vec3::new(p.x, height(p), p.y)
+    };
+    let radii = [
+        0.16, 0.20, 0.34, 0.46, 0.57, 0.64, 0.73, 0.80, 0.84, 0.91, 1.,
+    ];
+    for i in 0..n {
+        face(
+            m.part([107, 119, 71]),
+            &[Vec3::new(0., 51.3, 0.), pos(i, 0.16), pos(i + 1, 0.16)],
+            Vec3::Y,
+        );
+        for (j, rr) in radii.windows(2).enumerate() {
+            let seed = (i / 3 + j * 5) as u32;
+            face(
+                m.part(jitter([113, 126, 74], seed, 4)),
+                &[
+                    pos(i, rr[0]),
+                    pos(i + 1, rr[0]),
+                    pos(i + 1, rr[1]),
+                    pos(i, rr[1]),
+                ],
+                Vec3::Y,
+            );
+        }
+        face(
+            m.part([115, 106, 73]),
+            &[Vec3::ZERO, pos(i, 1.), pos(i + 1, 1.)],
+            Vec3::NEG_Y,
+        );
+    }
+    for ix in -18i32..=18 {
+        for iz in -18i32..=18 {
+            let p = Vec2::new(ix as f32 * 10., iz as f32 * 10.);
+            let h = height(p);
+            if h <= 0.25 {
+                continue;
+            }
+            m.collide(Vec3::new(p.x, h * 0.5, p.y), Vec3::new(10., h, 10.));
+            let seed = ((ix + 18) * 41 + iz + 18) as u32;
+            let hash = seed.wrapping_mul(2654435761).rotate_left(9);
+            if lod == Lod::Far || hash % 7 > 2 || (p.x.abs() < 5. && p.y < 0.) {
+                continue;
+            }
+            let shift = Vec2::new((hash % 9) as f32 - 4., ((hash >> 12) % 9) as f32 - 4.);
+            let q = p + shift;
+            let base = height(q) - 0.15;
+            let size = 2. + ((hash >> 5) % 31) as f32 * 0.10;
+            let c = jitter([78, 102, 57], seed, 12);
+            round(
+                m,
+                c,
+                q,
+                &[
+                    (size * 0.28, base),
+                    (size, base + size * 0.8),
+                    (size * 0.78, base + size * 1.45),
+                    (0.15, base + size * 2.15),
+                ],
+                6,
+            );
+        }
+    }
+}
+
+fn qin(m: &mut Model, phase: &str, lod: Lod) {
+    if phase == "weathered" {
+        qin_weathered(m, lod);
+        return;
+    }
+    let h = if phase == "earthworks" { 21. } else { 60. };
+    let colour = [163, 133, 82];
     // A broad rectangular rammed-earth burial hill with three shoulders and a flat cap.
     let p = Vec2::ZERO;
     taper(
@@ -199,19 +298,6 @@ fn qin(m: &mut Model, phase: &str, lod: Lod) {
         Vec2::new(153., 145.),
         Vec2::new(61., 57.),
     );
-    if phase == "weathered" && lod != Lod::Far {
-        for i in 0..35 {
-            let a = i as f32 * 2.40;
-            let p = Vec2::from_angle(a) * ((i % 6) as f32 + 1.) * 3.8;
-            round(
-                m,
-                jitter([63, 100, 51], i, 8),
-                p,
-                &[(1.2, h), (2.5, h + 2.8), (0.35, h + 5.0)],
-                7,
-            );
-        }
-    }
 }
 
 fn golden_temple(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
