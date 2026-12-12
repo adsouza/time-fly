@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 use std::f32::consts::{PI, TAU};
 
 /// Extrude a convex section in the vertical x/y plane from back to front.
-fn section(m: &mut Model, c: Colour, xy: &[Vec2], z0: f32, z1: f32) {
+pub(super) fn section(m: &mut Model, c: Colour, xy: &[Vec2], z0: f32, z1: f32) {
     let geom = m.part(c);
     let at = |v: Vec2, z: f32| Vec3::new(v.x, v.y, z);
     let centre = xy.iter().copied().sum::<Vec2>() / xy.len() as f32;

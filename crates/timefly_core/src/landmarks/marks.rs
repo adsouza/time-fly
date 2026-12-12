@@ -37,6 +37,9 @@ pub struct Figure {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Field {
+    /// Exposed white chalk on turf, as at Uffington.
+    #[serde(default)]
+    pub chalk: bool,
     pub name: String,
     pub osm_way: u64,
     pub triangles: Vec<[[f64; 2]; 3]>,
@@ -177,6 +180,9 @@ pub fn table() -> &'static Table {
         let giant = Table::parse(include_str!("../../../../data/landmarks/atacama.json"))
             .expect("the shipped Atacama geoglyph parses");
         table.sites.extend(giant.sites);
+        let horse = Table::parse(include_str!("../../../../data/landmarks/uffington.json"))
+            .expect("the shipped White Horse outline parses");
+        table.sites.extend(horse.sites);
         table
     })
 }
@@ -188,6 +194,8 @@ pub enum Mark {
     Stroke { a: DVec2, b: DVec2, half: [f64; 2] },
     /// A triangle, wound so that `(b - a) × (c - a)` (x by z) is positive.
     Fill { a: DVec2, b: DVec2, c: DVec2 },
+    /// An exposed chalk triangle, wound as for a fill.
+    Chalk { a: DVec2, b: DVec2, c: DVec2 },
     /// A painted canal's water from `a` to `b`, `half` its half-width, with its quays' stone
     /// edges [`QUAY_EDGE_M`] wide either side ([`super::canals::water_marks`]).
     Water { a: DVec2, b: DVec2, half: f64 },
@@ -210,7 +218,7 @@ impl Mark {
                 let r = half[0].max(half[1]);
                 (a.min(b) - r, a.max(b) + r)
             }
-            Mark::Fill { a, b, c } => (a.min(b).min(c), a.max(b).max(c)),
+            Mark::Fill { a, b, c } | Mark::Chalk { a, b, c } => (a.min(b).min(c), a.max(b).max(c)),
             Mark::Water { a, b, half } => {
                 let r = half + QUAY_EDGE_M;
                 (a.min(b) - r, a.max(b) + r)
@@ -229,7 +237,7 @@ impl Mark {
             Mark::Water { a, b, half } => {
                 (segment_distance(p, a, b).0 - half - QUAY_EDGE_M).max(0.0)
             }
-            Mark::Fill { a, b, c } => [(a, b), (b, c), (c, a)]
+            Mark::Fill { a, b, c } | Mark::Chalk { a, b, c } => [(a, b), (b, c), (c, a)]
                 .iter()
                 .map(|&(p0, p1)| {
                     let e = p1 - p0;
@@ -299,10 +307,11 @@ pub fn for_region(spec: &RegionSpec) -> Vec<Mark> {
                 if turn.abs() < 1e-6 {
                     continue;
                 }
-                out.push(if turn > 0.0 {
-                    Mark::Fill { a, b, c }
+                let (b, c) = if turn > 0.0 { (b, c) } else { (c, b) };
+                out.push(if f.chalk {
+                    Mark::Chalk { a, b, c }
                 } else {
-                    Mark::Fill { a, b: c, c: b }
+                    Mark::Fill { a, b, c }
                 });
             }
         }
@@ -349,16 +358,18 @@ pub fn open_areas(spec: &RegionSpec) -> Vec<super::Area> {
                 });
             }
         }
-        for f in &site.figures {
-            let points: Vec<DVec2> = f
-                .points
+        let chalk = site.fields.iter().filter(|f| f.chalk).map(|f| {
+            f.triangles
                 .iter()
-                .filter_map(|&[lat, lon]| {
-                    basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
-                })
-                .filter(|(x, z)| x.abs().max(z.abs()) <= limit)
-                .map(|(x, z)| DVec2::new(x, z))
-                .collect();
+                .flatten()
+                .filter_map(local)
+                .collect::<Vec<_>>()
+        });
+        let figures = site
+            .figures
+            .iter()
+            .map(|f| f.points.iter().filter_map(local).collect::<Vec<_>>());
+        for points in figures.chain(chalk) {
             let Some(&first) = points.first() else {
                 continue;
             };

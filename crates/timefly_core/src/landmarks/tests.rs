@@ -603,3 +603,15 @@ fn the_castles_and_imperial_halls_change_at_their_construction_dates() {
     assert_eq!(from("himeji", 1526), Some(1346));
     assert_eq!(from("himeji", 1929), Some(1609));
 }
+
+#[test]
+fn jerusalems_shrine_and_stairheads_share_the_single_raised_platform() {
+    let plaza = entry("rock-square");
+    let shrine = entry("dome-of-the-rock");
+    assert_eq!(plaza.ground.kind, GroundKind::Pad);
+    assert!(plaza.ground.walled);
+    assert_eq!(plaza.ground.height_m, Some(742.));
+    assert_eq!(shrine.ground.kind, GroundKind::Fixed);
+    assert_eq!(shrine.ground.height_m, plaza.ground.height_m);
+    assert_eq!(plaza.stages[0].from, shrine.stages[0].from);
+}

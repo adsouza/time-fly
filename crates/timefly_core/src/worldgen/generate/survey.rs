@@ -6,7 +6,7 @@ use bevy_math::vec2;
 use serde::Deserialize;
 
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
-use crate::region::frame::EARTH_RADIUS_M;
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
 use crate::region::grid::RegionSpec;
 use crate::work::Checkpoint;
 
@@ -14,7 +14,17 @@ use crate::region::land_cover::Survey;
 #[derive(Deserialize)]
 struct Frame(i32, i32, i32, i32, f64, f64, usize, usize);
 #[derive(Deserialize)]
-struct Parcel(u32, u8, f64, f64, i32, i32, Vec<[i32; 2]>, Vec<[usize; 3]>);
+struct Parcel(
+    u32,
+    u8,
+    f64,
+    f64,
+    i32,
+    i32,
+    Vec<[i32; 2]>,
+    Vec<[usize; 3]>,
+    #[serde(default)] Option<[u32; 2]>,
+);
 
 static ARCHIVE: LazyLock<(Vec<Frame>, &[u8])> = LazyLock::new(|| {
     let bytes = crate::packed::packed_bytes!("landuse/ohm/polygons.bin");
@@ -90,48 +100,27 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
         let mut plain = Vec::new();
         decoder.read_to_end(&mut plain).expect("land-use payload");
         let parcels: Vec<Parcel> = serde_json::from_slice(&plain).expect("land-use polygons");
-        let mut triangles = Vec::new();
-        for Parcel(rank, kind, a, b, x, y, points, faces) in parcels {
-            if !(a..b).contains(&year) {
-                continue;
-            }
-            let local: Vec<_> = points
-                .into_iter()
-                .map(|[dx, dy]| {
-                    let dir = geo_to_render(latlon_to_geo(
-                        f64::from(y + dy) * 1e-6,
-                        f64::from(x + dx) * 1e-6,
-                    ));
-                    basis
-                        .dir_to_local(dir)
-                        .map(|(x, z)| vec2(x as f32, z as f32))
-                })
-                .collect();
-            for [i, j, k] in faces {
-                let (Some(a), Some(b), Some(c)) = (local[i], local[j], local[k]) else {
-                    continue;
-                };
-                let lo = a.min(b).min(c);
-                let hi = a.max(b).max(c);
-                if lo.max_element() > limit
-                    || hi.min_element() < -limit
-                    || (b - a).perp_dot(c - a) == 0.
-                {
-                    continue;
-                }
-                triangles.push((
-                    [lo.x, lo.y, hi.x, hi.y],
-                    [
-                        [a.x, a.y, b.x, b.y],
-                        [c.x, c.y, f32::from(kind), rank as f32],
-                    ],
-                ));
-            }
+        let chunk = project_parcels(parcels, &basis, year, limit);
+        if let Some(&bounds) = chunk.first() {
+            chunks.push((bounds, chunk));
         }
-        let mut chunk = Vec::new();
-        tree(&mut triangles, &mut chunk, 6, &|tri, rows| {
-            rows.extend(*tri)
-        });
+        checkpoint.checkpoint().await;
+    }
+    // Geographic envelope of the modern field survey in ten-millionths of a degree.
+    let bounds = [
+        -64_837_200.,
+        536_870_720.,
+        -64_436_050.,
+        537_040_050.,
+        2014.,
+        2027.,
+    ];
+    if crate::settlement::survey::frame_covers(&bounds, lat, lon, dy, year) {
+        let parcels = serde_json::from_str(include_str!(
+            "../../../../../data/landuse/newgrange-fields.json"
+        ))
+        .expect("Newgrange field survey parses");
+        let chunk = project_parcels(parcels, &basis, year, limit);
         if let Some(&bounds) = chunk.first() {
             chunks.push((bounds, chunk));
         }
@@ -140,6 +129,57 @@ pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Check
     let mut rows = Vec::new();
     tree(&mut chunks, &mut rows, 1, &|chunk, rows| rows.append(chunk));
     Survey::from_rows(rows)
+}
+
+fn project_parcels(parcels: Vec<Parcel>, basis: &FrameBasis, year: f64, limit: f32) -> Vec<Bounds> {
+    let mut triangles = Vec::new();
+    for Parcel(rank, kind, a, b, x, y, points, faces, paint) in parcels {
+        if !(a..b).contains(&year) {
+            continue;
+        }
+        // The five land-cover codes occupy the low three bits. A surveyed field
+        // also carries its drawing axis (degrees + 1) and a stable tint key.
+        let code = u32::from(kind)
+            | paint
+                .filter(|_| matches!(kind, 2 | 3))
+                .map_or(0, |[axis, way_id]| {
+                    ((axis + 1) << 3) | ((way_id & 255) << 11)
+                });
+        let local: Vec<_> = points
+            .into_iter()
+            .map(|[dx, dy]| {
+                let dir = geo_to_render(latlon_to_geo(
+                    f64::from(y + dy) * 1e-6,
+                    f64::from(x + dx) * 1e-6,
+                ));
+                basis
+                    .dir_to_local(dir)
+                    .map(|(x, z)| vec2(x as f32, z as f32))
+            })
+            .collect();
+        for [i, j, k] in faces {
+            let (Some(a), Some(b), Some(c)) = (local[i], local[j], local[k]) else {
+                continue;
+            };
+            let lo = a.min(b).min(c);
+            let hi = a.max(b).max(c);
+            if lo.max_element() > limit
+                || hi.min_element() < -limit
+                || (b - a).perp_dot(c - a) == 0.
+            {
+                continue;
+            }
+            triangles.push((
+                [lo.x, lo.y, hi.x, hi.y],
+                [[a.x, a.y, b.x, b.y], [c.x, c.y, code as f32, rank as f32]],
+            ));
+        }
+    }
+    let mut chunk = Vec::new();
+    tree(&mut triangles, &mut chunk, 6, &|tri, rows| {
+        rows.extend(*tri)
+    });
+    chunk
 }
 
 #[cfg(test)]
@@ -172,6 +212,30 @@ mod tests {
         }
         assert_eq!(cover(-17.720, 178.008, 1750., 0.), None);
         assert_eq!(cover(37.470130, -122.179633, 1000., 0.), None);
+    }
+
+    #[test]
+    fn newgrange_grass_and_adjacent_fields_obey_their_survey_dates() {
+        let visitor_lawn = (53.6944547, -6.474568);
+        assert_eq!(cover(visitor_lawn.0, visitor_lawn.1, 1991., 0.), None);
+        assert_eq!(
+            cover(visitor_lawn.0, visitor_lawn.1, 2014., 0.),
+            Some(Cover::Open)
+        );
+        for shift in [0., 0.01] {
+            assert_eq!(
+                cover(53.6947389, -6.4727708, 2026., shift),
+                Some(Cover::Open)
+            );
+            assert_eq!(
+                cover(53.694774, -6.4670724, 2026., shift),
+                Some(Cover::Crops)
+            );
+            assert_eq!(
+                cover(53.6932847, -6.4773788, 2026., shift),
+                Some(Cover::Forest)
+            );
+        }
     }
 
     #[test]

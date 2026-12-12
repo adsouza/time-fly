@@ -125,6 +125,15 @@ impl TerrainClearings {
     }
 }
 
+/// CPU counterpart to the terrain shader's four-axis parcel test, for near crop rows.
+pub(crate) fn parcel_meets_landmark(xz: [f32; 2], grounds: &[OrientedRect]) -> bool {
+    let field = timefly_core::landuse::parcels::footprint(xz);
+    grounds.iter().any(|r| {
+        let along = bevy::math::DVec2::from_angle(-r.yaw);
+        timefly_core::works::rects_overlap(field, (r.centre.into(), along, r.half.into()))
+    })
+}
+
 /// The window's minimum corner for a centre: snapped to whole buckets, so a small move of the
 /// centre keeps the same buckets.
 pub fn clearing_window_min(centre_m: [f64; 2]) -> [f32; 2] {
@@ -192,7 +201,13 @@ pub fn land_slots_paved(
     let side = CLEARING_BUCKET_M;
     // Each rect's buckets: its bounding square, widened by the edge, clipped to the window.
     let reach = |i: usize, r: &OrientedRect| -> Option<[i64; 4]> {
-        let swing = if i < wandering { CLEARING_SWING_M } else { 0.0 };
+        // The far corner of a regional parcel can lie across the bucket boundary
+        // from the landmark it meets (terrain.wesl's parcel_meets_landmark).
+        let swing = if i < wandering {
+            CLEARING_SWING_M.max(timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M)
+        } else {
+            0.0
+        };
         let radius = r.half[0].hypot(r.half[1]) as f32
             + CLEARING_EDGE_M
             + swing
@@ -337,6 +352,30 @@ mod tests {
             half: [hx, hz],
             yaw,
         }
+    }
+
+    #[test]
+    fn oblique_landmark_retires_whole_crossing_field_and_spares_its_neighbour() {
+        use timefly_core::landuse::parcels::{footprint, parcel_at, row_angle};
+        let seed = [351.0, 366.0];
+        let (centre, axis, half) = footprint(seed);
+        let parcel = parcel_at(seed);
+        let grounds = [OrientedRect {
+            centre: (centre + axis * (half.x - 1.0)).to_array(),
+            half: [3.0, 5.0],
+            yaw: 0.37 - f64::from(row_angle(parcel.block)),
+        }];
+        let opposite = centre - axis * (half.x - 1.0);
+        assert_eq!(parcel_at(opposite.as_vec2().to_array()), parcel);
+        assert!(!grounds[0].contains(opposite.x, opposite.y, 0.0));
+        assert!(parcel_meets_landmark(
+            opposite.as_vec2().to_array(),
+            &grounds
+        ));
+        let next = (centre + axis.perp() * (2.0 * half.y)).as_vec2().to_array();
+        assert_eq!(parcel_at(next).block, parcel.block);
+        assert!(!parcel_meets_landmark(next, &grounds));
+        assert!(!parcel_meets_landmark(seed, &[]));
     }
 
     /// Only landmarks' clearings (the leading `wandering`) are marked to wander, and their
