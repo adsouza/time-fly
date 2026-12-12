@@ -4,7 +4,7 @@
     {
       "city": "Merida",
       "country": "Mexico",
-      "why": "Centre the historical city on the Plaza Grande. The colonial plaza occupied the site of the principal mound of T’Hó, and the 1899 city plan shows the surrounding urban blocks. Keep the source coordinate for the modern satellite surveys. https://sitiosymonumentos.cultura.gob.mx/monumentos-inmuebles-de-propiedad-federal/san-ildefonso-catedral-y-cap-el-divino-maestro/ https://miradaferroviaria.cultura.gob.mx/files/banners/mf_45_04_estaciones%20%281%29.pdf#page=5",
+      "why": "Centre the historical city on the Plaza Grande. The colonial plaza occupied the site of the principal mound of T’Hó, and the late nineteenth-century city plan shows the surrounding urban blocks. Keep the source coordinate for the modern satellite surveys. https://sitiosymonumentos.cultura.gob.mx/monumentos-inmuebles-de-propiedad-federal/san-ildefonso-catedral-y-cap-el-divino-maestro/ https://miradaferroviaria.cultura.gob.mx/files/banners/mf_45_04_estaciones%20%281%29.pdf#page=5",
       "phases": [{"years": [null, null], "historical_at": [20.9672, -89.6236]}]
     },
     {"city": "Lahore", "country": "Pakistan", "why": "Place the historical population beside the old walled city. The first estimate dates to 1100. A small documented quarter represents the preceding Ghaznavid interval, beginning in 1021. The modern survey retains the original coordinate. https://doam.gov.pk/public/sites/6502 https://lahore.punjab.gov.pk/node/68", "phases": [{"years": [1021, null], "historical_at": [31.5851, 74.3150]}]},
