@@ -152,7 +152,10 @@ fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
         let outside = Fly::new(neighbour, ce(year), true).texts_over(20.0);
         assert!(outside.iter().any(|s| s.contains(regional)), "{outside:?}");
     }
+    let cove = Fly::new((-33.8658, 151.2117), ce(1776.), true).texts_over(15.);
+    assert!(cove[0].contains("Warrane"), "{cove:?}");
     for (place, year) in [
+        ((-33.8658, 151.2117), 1929.),
         ((22.304389, 114.17), 1776.),
         ((22.304389, 114.17), 2026.),
         ((-26.174482, 28.04115), 1776.),

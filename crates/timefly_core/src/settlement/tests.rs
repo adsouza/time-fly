@@ -4351,6 +4351,52 @@ fn pleiades_keeps_calendar_boundaries_names_and_reoccupation_gaps() {
 }
 
 #[test]
+fn metro_audit_occupations_change_at_the_local_evidence_boundaries() {
+    let sites = shipped_sites();
+    for (id, start, last) in [(79574, 47, 409), (116850368, 1 - 6500, 1 - 5700)] {
+        let site = sites.iter().find(|s| s.pleiades_id == Some(id)).unwrap();
+        for (year, expected) in [
+            (start - 1, false),
+            (start, true),
+            (last, true),
+            (last + 1, false),
+        ] {
+            assert_eq!(
+                site.occupied(YearsBp::of_year(year)),
+                expected,
+                "{id} {year}"
+            );
+        }
+    }
+    let old = sites
+        .iter()
+        .find(|s| s.name == "Abuja" && s.ohm_id.is_none())
+        .unwrap();
+    let capital = sites
+        .iter()
+        .find(|s| s.ohm_id == Some(8_603_678_944))
+        .unwrap();
+    let suleja = sites
+        .iter()
+        .find(|s| s.name == "Suleja" && s.ohm_id.is_none())
+        .unwrap();
+    assert_eq!(old.centre, suleja.centre);
+    assert!(sites::angle_m(old.centre.0, capital.centre.0) > 30_000.0);
+    for (year, active) in [
+        (1828, [false, false, false]),
+        (1829, [true, false, false]),
+        (1978, [true, false, false]),
+        (1979, [false, true, true]),
+    ] {
+        assert_eq!(
+            [old, suleja, capital].map(|s| s.occupied(YearsBp::of_year(year))),
+            active
+        );
+    }
+    assert!(!sites.iter().any(|s| s.ohm_id == Some(8_379_199_416)));
+}
+
+#[test]
 fn pleiades_placement_agrees_across_overlapping_regions() {
     let catalogue = shipped_sites();
     let (id, site) = catalogue
