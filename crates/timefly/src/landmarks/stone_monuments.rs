@@ -475,6 +475,82 @@ fn rock(m: &mut Model, phase: &str, lod: Lod) {
     round(m, GOLD, p, &[(0.65, 34.), (0.27, 35.9), (0.05, 37.)], 8);
 }
 
+/// The mapped upper terrace opens the approach on all sides of the sanctuary.
+fn rock_square(m: &mut Model, phase: &str, lod: Lod, grid: Option<&GroundGrid>) {
+    #[derive(serde::Deserialize)]
+    struct Square {
+        triangles: Vec<[[f32; 2]; 3]>,
+        gates: Vec<[[f32; 2]; 2]>,
+        chain: [f32; 2],
+        ascension: [f32; 2],
+    }
+    static SQUARE: std::sync::LazyLock<Square> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../assets/landmarks/rock-square.json"))
+            .expect("surveyed upper platform parses")
+    });
+    let at = |x: f32, z: f32| grid.map_or(0., |g| g.at(x, z));
+    for t in &SQUARE.triangles {
+        super::parts::paved_surface(m, [188, 178, 151], *t, 0.13, &at);
+    }
+    let p = Vec2::from_array(SQUARE.chain);
+    let y = at(p.x, p.y);
+    for (count, r, top) in [(11, 6.15, 4.1), (6, 3.1, 6.7)] {
+        for i in 0..count {
+            let q = p + Vec2::from_angle(TAU * i as f32 / count as f32) * r;
+            round(
+                m,
+                PALE,
+                q,
+                &[
+                    (0.43, y),
+                    (0.30, y + 0.6),
+                    (0.27, y + top - 0.35),
+                    (0.45, y + top),
+                ],
+                8,
+            );
+        }
+    }
+    round(
+        m,
+        LEAD,
+        p,
+        &[(6.9, y + 4.), (6.8, y + 4.7), (3.5, y + 6.65)],
+        11,
+    );
+    round(m, [78, 130, 144], p, &[(3.5, y + 6.6), (3.3, y + 7.7)], 6);
+    dome(m, LEAD, p, y + 7.7, 3.4, 3., sides(lod));
+    if phase == "arcades" {
+        let p = Vec2::from_array(SQUARE.ascension);
+        let y = at(p.x, p.y);
+        round(m, PALE, p, &[(3.6, y), (3.6, y + 4.7), (3., y + 5.35)], 8);
+        dome(m, LEAD, p, y + 5.35, 3., 2.6, 16);
+        for [a, b] in &SQUARE.gates {
+            let a = Vec2::from_array(*a);
+            let b = Vec2::from_array(*b);
+            let dir = b - a;
+            let n = (dir.length() / 3.6).round().max(2.) as usize;
+            let mid = (a + b) * 0.5;
+            let y = at(mid.x, mid.y);
+            segment(m, PALE, a, b, y + 5.2, y + 5.85, 0.9);
+            for i in 0..=n {
+                let q = a.lerp(b, i as f32 / n as f32);
+                round(
+                    m,
+                    PALE,
+                    q,
+                    &[
+                        (0.48, at(q.x, q.y) - 0.2),
+                        (0.32, y + 4.85),
+                        (0.63, y + 5.26),
+                    ],
+                    8,
+                );
+            }
+        }
+    }
+}
+
 fn menhirs(
     m: &mut Model,
     params: &Map<String, Value>,
@@ -772,6 +848,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "pantheon-rome" => pantheon(&mut m, phase, lod),
         "notre-dame-paris" => notre_dame(&mut m, phase, lod),
         "dome-of-the-rock" => rock(&mut m, phase, lod),
+        "rock-square" => rock_square(&mut m, phase, lod, grid.as_ref()),
         "carnac" => menhirs(&mut m, params, lod, grid.as_ref())?,
         "newgrange" => newgrange(&mut m, phase, lod),
         "segovia" => segovia(&mut m, params, lod, grid.as_ref())?,

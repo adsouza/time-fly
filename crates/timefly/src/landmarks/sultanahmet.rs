@@ -4,7 +4,7 @@ use super::castles::{Colour, GOLD, PALE, block, round, taper};
 use super::historic_sanctuaries::dome;
 use super::models::{Lod, Model, text};
 use super::pagan::GroundGrid;
-use super::parts::face;
+use super::parts::{face, paved_surface};
 use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -41,36 +41,6 @@ const ROOFS: [Colour; 6] = [
     [111, 118, 121],
     [153, 100, 66],
 ];
-
-/// Subdivide the mapped plaza and park surfaces so the paving follows the same
-/// drawn ground as the road strips, including across the fall toward the Marmara.
-fn paved_surface(
-    m: &mut Model,
-    colour: Colour,
-    tri: [[f32; 2]; 3],
-    lift: f32,
-    at: &impl Fn(f32, f32) -> f32,
-) {
-    let mut todo = vec![tri.map(Vec2::from_array)];
-    while let Some([a, b, c]) = todo.pop() {
-        let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
-            .into_iter()
-            .max_by(|(a, b, _), (c, d, _)| {
-                a.distance_squared(*b).total_cmp(&c.distance_squared(*d))
-            })
-            .unwrap();
-        if u.distance_squared(v) > 16. * 16. {
-            let mid = (u + v) * 0.5;
-            todo.extend([[u, mid, w], [mid, v, w]]);
-        } else {
-            face(
-                m.part(colour),
-                &[a, b, c].map(|q| Vec3::new(q.x, at(q.x, q.y) + lift, q.y)),
-                Vec3::Y,
-            );
-        }
-    }
-}
 
 pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     static PLAN: LazyLock<Plan> = LazyLock::new(|| {

@@ -1138,6 +1138,64 @@
       ]
     },
     {
+      "id": "rock-square",
+      "rank": 104,
+      "group": "dome-of-the-rock",
+      "name": "Upper platform of the Haram al-Sharif",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.7782151,
+        35.2353549
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          191,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 743,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "rock-square",
+            "phase": "early",
+            "ground_step_m": 9
+          },
+          "caption": "upper platform and Dome of the Chain",
+          "sources": [
+            "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square)."
+          ]
+        },
+        {
+          "from": 1517,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "rock-square",
+            "phase": "arcades",
+            "ground_step_m": 9
+          },
+          "caption": "arcaded stairheads and domed pavilions",
+          "sources": [
+            "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square)."
+          ]
+        }
+      ],
+      "part_of": "dome-of-the-rock"
+    },
+    {
       "id": "carnac-menec",
       "rank": 105,
       "group": "carnac",

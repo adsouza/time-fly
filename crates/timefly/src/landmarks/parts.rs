@@ -229,3 +229,33 @@ pub(super) fn solid(model: &mut super::models::Model, colour: [u8; 3], centre: V
 #[cfg(test)]
 #[path = "parts_tests.rs"]
 mod tests;
+
+/// Subdivide the mapped plaza and park surfaces so the paving follows the same
+/// drawn ground as the road strips, including across the fall toward the Marmara.
+pub(super) fn paved_surface(
+    m: &mut super::models::Model,
+    colour: [u8; 3],
+    tri: [[f32; 2]; 3],
+    lift: f32,
+    at: &impl Fn(f32, f32) -> f32,
+) {
+    let mut todo = vec![tri.map(Vec2::from_array)];
+    while let Some([a, b, c]) = todo.pop() {
+        let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
+            .into_iter()
+            .max_by(|(a, b, _), (c, d, _)| {
+                a.distance_squared(*b).total_cmp(&c.distance_squared(*d))
+            })
+            .unwrap();
+        if u.distance_squared(v) > 16. * 16. {
+            let mid = (u + v) * 0.5;
+            todo.extend([[u, mid, w], [mid, v, w]]);
+        } else {
+            face(
+                m.part(colour),
+                &[a, b, c].map(|q| Vec3::new(q.x, at(q.x, q.y) + lift, q.y)),
+                Vec3::Y,
+            );
+        }
+    }
+}
