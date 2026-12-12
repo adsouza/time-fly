@@ -1,32 +1,32 @@
 {
-  "candidates": 26310,
-  "frames": 1453,
+  "candidates": 26305,
+  "frames": 1452,
   "grouped": 2267,
-  "included": 7745,
+  "included": 7741,
   "kinds": {
     "basin": 115,
     "factory": 11129,
     "mill": 398,
     "mine": 264,
-    "pier": 1035,
+    "pier": 1032,
     "port": 69,
     "quarry": 405,
     "shaft": 321,
     "shipyard": 17,
     "windmill": 776,
-    "yard": 4357
+    "yard": 4356
   },
   "merged": {
     "existing-surveyed-building": 11126,
     "related-site-geometry": 15
   },
-  "rows": 19130,
+  "rows": 19126,
   "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
   "skipped": {
     "arbitrary-date": 85,
     "empty-or-reversed": 1045,
     "missing-or-invalid-geometry": 10,
-    "undated": 5435,
+    "undated": 5434,
     "unknown-start": 326,
     "unresolved-date": 521,
     "unsupported-licence": 2

@@ -25,6 +25,7 @@ import shapely
 import zstandard
 from shapely.geometry import Polygon, mapping
 
+from ohm_testbeds import historical_extract
 from bake_ohm_settlements import (
     PROJECT,
     _encode,
@@ -781,9 +782,7 @@ def bake(planet):
         metadata.mkdir()
         assets.mkdir()
         path = Path(temp) / "extract.pbf"
-        subprocess.run(
-            ["osmium", "tags-filter", planet, *FILTERS, "-o", path], check=True
-        )
+        historical_extract(planet, FILTERS, path)
         db = sqlite3.connect(Path(temp) / "rows.db")
         with (
             (metadata / "sources.jsonl.gz").open("wb") as out,

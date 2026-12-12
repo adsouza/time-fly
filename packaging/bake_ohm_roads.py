@@ -11,7 +11,6 @@ import json
 import math
 import sqlite3
 import struct
-import subprocess
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -19,6 +18,7 @@ from pathlib import Path
 import osmium
 import zstandard
 from bake_ohm_buildings import PROJECT, SHA256, SNAPSHOT, _dates, _encode
+from ohm_testbeds import historical_extract
 from timefly_bake.log import traced
 
 DATA = PROJECT / "data/roads/historical"
@@ -268,9 +268,7 @@ def bake(planet, temp):
         if hashlib.file_digest(f, "sha256").hexdigest() != SHA256:
             raise ValueError("OHM snapshot SHA-256 mismatch")
     subset = temp / "ways.pbf"
-    subprocess.run(
-        ["osmium", "tags-filter", str(planet), *FILTERS, "-o", str(subset)], check=True
-    )
+    historical_extract(planet, FILTERS, subset)
     DATA.mkdir(parents=True, exist_ok=True)
     relations = {}
     parents = defaultdict(list)

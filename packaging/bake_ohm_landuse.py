@@ -23,6 +23,7 @@ from bake_ohm_buildings import PROJECT, SHA256, SNAPSHOT, _dates, _record
 from bake_ohm_industry import _gzip, _licence_reason
 from bake_ohm_settlements import _encode, _token
 from bake_ohm_waterways import _date_line
+from ohm_testbeds import historical_extract
 from timefly_bake.log import configure, traced
 
 DATA = PROJECT / "data/landuse/ohm"
@@ -316,9 +317,7 @@ def bake(planet):
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         extract = temp / "survey.pbf"
-        subprocess.run(
-            ["osmium", "tags-filter", planet, *FILTERS, "-o", extract], check=True
-        )
+        historical_extract(planet, FILTERS, extract)
         out = temp / "out"
         out.mkdir()
         _compile_pack(extract, out)

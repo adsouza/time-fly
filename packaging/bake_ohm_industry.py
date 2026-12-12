@@ -31,6 +31,7 @@ from bake_ohm_buildings import (
 )
 from bake_ohm_waterways import _reason
 from bake_ohm_settlements import _date_value, _encode, _token
+from ohm_testbeds import historical_extract
 from timefly_bake.log import configure, traced
 
 # Ground extents and water basins are independent of the buildings inside them.
@@ -552,9 +553,7 @@ def bake(planet):
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         extract = temp / "industry.pbf"
-        subprocess.run(
-            ["osmium", "tags-filter", planet, *FILTERS, "-o", extract], check=True
-        )
+        historical_extract(planet, FILTERS, extract)
         assets = temp / "assets"
         metadata = temp / "data"
         assets.mkdir()

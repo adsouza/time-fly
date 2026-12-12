@@ -23,6 +23,7 @@ from bake_ohm_buildings import PROJECT, SHA256, SNAPSHOT
 from bake_ohm_industry import _gzip, _licence_reason as _source_licence_reason
 from bake_ohm_landuse import _interval
 from bake_ohm_waterways import _date_line
+from ohm_testbeds import historical_extract
 from timefly_bake.log import configure, traced
 
 DATA = PROJECT / "data/culture/political"
@@ -285,9 +286,7 @@ def bake(planet, dest):
             raise ValueError("planet SHA-256 differs from pin")
     with tempfile.TemporaryDirectory() as tmp:
         extract = Path(tmp) / "world.pbf"
-        subprocess.run(
-            ["osmium", "tags-filter", planet, *FILTERS, "-o", extract], check=True
-        )
+        historical_extract(planet, FILTERS, extract)
         out = Path(tmp) / "out"
         out.mkdir()
         _compile_extract(extract, out)

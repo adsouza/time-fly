@@ -22,6 +22,7 @@ import duckdb
 import ijson
 import shapely
 from check_railways import check
+from ohm_testbeds import is_test_feature
 
 ROOT = Path(__file__).resolve().parents[1]
 _BAKE = str(ROOT / "tools" / "bake")
@@ -97,6 +98,8 @@ def bake(modern, history, out):
                 add(list(line.coords), 0, 0)
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
+            if is_test_feature(f"w{way['id']}", way["tags"]):
+                continue
             dates = _interval(way["tags"])
             if dates:
                 stats["dated_ways"] += 1
@@ -196,8 +199,13 @@ def main():
         check(tiles)
         if (tiles / "index.bin").read_bytes() != (ASSETS / "index.bin").read_bytes():
             raise ValueError("generated railway index differs from the compiled index")
+        stale = {p.name for p in out.glob("*.rail") if p.stem.isdecimal()} - {
+            p.name for p in tiles.glob("*.rail")
+        }
         for tile in tiles.glob("*.rail"):
             tile.replace(out / tile.name)
+        for name in stale:
+            (out / name).unlink()
         if out != ASSETS:
             (tiles / "index.bin").replace(out / "index.bin")
 
