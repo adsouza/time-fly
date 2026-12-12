@@ -98,3 +98,7 @@ Fly Shanghai at 1991 and Present to compare the foundation site with the 468 m m
 #### Task 43 • Channel Tunnel terminals
 
 At both Folkestone and Coquelles, compare 1929 farmland, the 1991 graded loading yards and ramp bridges, and Present's operating platforms, rail fans and terminal buildings. At Folkestone follow the surface spur to the two Castle Hill tunnel mouths east of the yard. The loop enters the ground beneath Newington. At Coquelles the long open turning loop curves around the northeast end of the yard; the two Beussingue portals lie southwest of the loading platforms. The French maintenance sheds and the surface approaches distinguish the two ends.
+
+#### Task 43b • Naples, Prague and Berlin
+
+Approach Castel dell’Ovo from the bay and circle the walls on Megaride. The causeway meets the mainland north of the castle. Compare the Norman keep and Angevin high towers with the low, thicker Aragonese artillery works. The 1526 stop includes the works following the 1503 siege. At Prague Castle follow the ridge above the Vltava past St George’s church, the royal palace and St. Vitus. Compare the unfinished west end at 1526 and 1776 with the twin west spires at 1929. At Berlin inspect the low customs gate in 1776, then fly through one of the five passages beneath the Quadriga in 1929 and 1991. The adjacent Wall belongs to 1961–1989 and has been removed by the 1991 stop.

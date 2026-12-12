@@ -973,6 +973,485 @@
       ]
     },
     {
+      "id": "castel-dell-ovo",
+      "rank": 132,
+      "group": "castel-dell-ovo",
+      "name": "Castel dell’Ovo",
+      "category": "Forts and palaces",
+      "anchor": [
+        40.82825,
+        14.24756
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          275,
+          394
+        ],
+        "spots_m": [
+          [
+            2,
+            -23,
+            26
+          ],
+          [
+            2,
+            9,
+            24
+          ],
+          [
+            21,
+            38,
+            29
+          ],
+          [
+            46,
+            64,
+            32
+          ],
+          [
+            66,
+            95,
+            25
+          ],
+          [
+            96,
+            136,
+            20
+          ],
+          [
+            12,
+            -88,
+            9
+          ],
+          [
+            27,
+            -154,
+            9
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1154
+          },
+          "caption": "Norman keep on the tuff islet of Megaride",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1154
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1279
+          },
+          "caption": "Angevin castle with high towers",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1279
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1450
+          },
+          "caption": "Aragonese ramparts and lowered towers",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1450
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1503
+          },
+          "caption": "bastioned sea castle with artillery terraces",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1503
+        }
+      ]
+    },
+    {
+      "id": "prague-castle",
+      "rank": 133,
+      "group": "prague-castle",
+      "name": "Prague Castle and St. Vitus Cathedral",
+      "category": "Forts and palaces",
+      "anchor": [
+        50.09085,
+        14.4005
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          720,
+          345
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 250,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 880,
+            "ground_step_m": 20
+          },
+          "caption": "earthen stronghold and Church of the Virgin Mary",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 880
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 925,
+            "ground_step_m": 20
+          },
+          "caption": "St. Vitus rotunda and St. George’s",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 925
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1060,
+            "ground_step_m": 20
+          },
+          "caption": "Romanesque basilica with two steeples",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1060
+        },
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1344,
+            "ground_step_m": 20
+          },
+          "caption": "Gothic choir under construction",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1344
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1419,
+            "ground_step_m": 20
+          },
+          "caption": "medieval choir and unfinished south tower",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1419
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1502,
+            "ground_step_m": 20
+          },
+          "caption": "Vladislav Hall above the ramparts",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1502
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1775,
+            "ground_step_m": 20
+          },
+          "caption": "Theresian courtyards and the south tower",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1775
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1929,
+            "ground_step_m": 20
+          },
+          "caption": "cathedral completed with its twin west towers",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1929
+        }
+      ]
+    },
+    {
+      "id": "brandenburg-gate",
+      "rank": 134,
+      "group": "brandenburg-gate",
+      "name": "Brandenburg Gate",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        52.51628,
+        13.3777
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          100,
+          130
+        ],
+        "clear_m": [
+          79,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1734
+          },
+          "caption": "the western customs gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1734
+        },
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1788
+          },
+          "caption": "new Doric gate under construction",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1788
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1791
+          },
+          "caption": "five passages through the Doric gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1791
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1793
+          },
+          "caption": "Schadow’s Quadriga crowns the gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1793
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1806
+          },
+          "caption": "the Quadriga removed to Paris",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1806
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1814
+          },
+          "caption": "the Quadriga returned to Berlin",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1814
+        },
+        {
+          "state": "ruined",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1945
+          },
+          "caption": "gate and Quadriga damaged in the war",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1945
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1958
+          },
+          "caption": "reconstructed gate with replacement Quadriga",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1958
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1961
+          },
+          "caption": "gate isolated behind the Berlin Wall",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1961
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1989
+          },
+          "caption": "border crossing reopened at the gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1989
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1990
+          },
+          "caption": "wall dismantled and the roadway reopened",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1990
+        }
+      ]
+    },
+    {
       "id": "giza-khufu",
       "rank": 1,
       "group": "giza",
