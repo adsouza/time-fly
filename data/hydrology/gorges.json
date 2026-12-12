@@ -2006,6 +2006,7 @@
      "first": 0,
      "last": 14,
      "level_m": 483.5,
+     "mapped_banks": true,
      "note": "Kariba behind Kariba Dam, at the game's level for it (from 1958)"
     },
     {
@@ -2013,6 +2014,7 @@
      "first": 14,
      "last": 55,
      "depth_m": 3.0,
+     "mapped_banks": true,
      "note": "The river below Kariba Dam"
     }
    ]
@@ -3391,6 +3393,7 @@
      "first": 0,
      "last": 7,
      "level_m": 384.0,
+     "mapped_banks": true,
      "note": "Franklin D. Roosevelt behind Grand Coulee Dam, at the game's level for it (from 1941)"
     },
     {
@@ -3398,6 +3401,7 @@
      "first": 7,
      "last": 41,
      "depth_m": 3.0,
+     "mapped_banks": true,
      "note": "The river below Grand Coulee Dam"
     }
    ]
@@ -10504,6 +10508,7 @@
      "first": 0,
      "last": 6,
      "level_m": 467.0,
+     "mapped_banks": true,
      "note": "Tarbela behind Tarbela Dam, at the game's level for it (from 1974)"
     },
     {
@@ -10511,6 +10516,7 @@
      "first": 6,
      "last": 41,
      "depth_m": 3.0,
+     "mapped_banks": true,
      "note": "The river below Tarbela Dam"
     }
    ]
@@ -18970,6 +18976,7 @@
      "last": 32,
      "level_m": 640,
      "from": 2020,
+     "mapped_banks": true,
      "note": "Impounded river arm above the dam"
     },
     {
@@ -18977,6 +18984,7 @@
      "last": 46,
      "depth_m": 3,
      "from": 2020,
+     "mapped_banks": true,
      "note": "Blue Nile below the powerhouses"
     }
    ]
@@ -19055,6 +19063,7 @@
      "first": 0,
      "last": 27,
      "depth_m": 0.45,
+     "mapped_banks": true,
      "note": "Pöllat stream beneath the castle ridge"
     }
    ]

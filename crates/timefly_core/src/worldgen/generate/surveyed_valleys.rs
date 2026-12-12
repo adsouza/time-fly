@@ -6,7 +6,10 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::hydrology::lakemap::reservoir_shores;
 use crate::region::biome::BiomeClass;
 use crate::region::grid::{ECOLOGY_WATER_FADE, NO_WATER_DROP_M, RIVER_NONE, RegionGrid};
+use crate::region::ground_feature::GroundFeature;
 use bevy_math::DVec2;
+use serde::Deserialize;
+use std::sync::LazyLock;
 
 const N: usize = 73;
 const METRES_PER_DEGREE: f64 = 111_195.;
@@ -52,6 +55,57 @@ const SURVEYS: [Survey; 5] = [
         reservoir: Some(63),
     },
 ];
+
+#[derive(Deserialize)]
+struct ShoreBands {
+    gdw_id: u32,
+    tailwater_m: f32,
+    bands: Vec<Band>,
+}
+
+#[derive(Deserialize)]
+struct Band {
+    upper: bool,
+    half_width_m: f32,
+    line: Vec<[f64; 2]>,
+}
+
+static SHORE_BANDS: LazyLock<Vec<ShoreBands>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../../data/hydrology/dam-shore-bands.json"
+    ))
+    .expect("the surveyed dam shore bands decode")
+});
+
+/// Within one field cell of a dam, interpolating the high lake tap onto its low dry neighbour
+/// puts water through the downstream wall. Offset contours on each side of the mapped shore
+/// keep the two surfaces apart at the bank, between terrain samples. They share the CPU and
+/// GPU gorge-water lookup; a river centreline still wins at its own channel.
+fn shore_records(
+    id: u32,
+    level: f32,
+    centre: DVec2,
+    east: DVec2,
+    north: DVec2,
+) -> Vec<GroundFeature> {
+    let Some(site) = SHORE_BANDS.iter().find(|b| b.gdw_id == id) else {
+        return vec![];
+    };
+    let project = |[e, n]: [f64; 2]| (centre + east * e + north * n).as_vec2().to_array();
+    let mut records = Vec::new();
+    for band in &site.bands {
+        let h = if band.upper { level } else { site.tailwater_m };
+        for edge in band.line.windows(2) {
+            records.push(GroundFeature::gorge_water(
+                project(edge[0]),
+                project(edge[1]),
+                [h, h],
+                band.half_width_m,
+            ));
+        }
+    }
+    records
+}
 
 impl Survey {
     fn half_m(&self) -> f64 {
@@ -115,6 +169,15 @@ impl Survey {
         let east = north.perp();
         let metres_lon = METRES_PER_DEGREE * lat.to_radians().cos();
         let f = &mut grid.inner;
+        if let Some(lake) = lake {
+            f.ground_features.extend(shore_records(
+                lake.gdw_id,
+                lake.level_m,
+                centre,
+                east,
+                north,
+            ));
+        }
         let n = f.res() as usize;
         let step = f.spacing_m();
         let ix = |x: f64| ((x + half) / step).floor().clamp(0., (n - 1) as f64) as usize;
@@ -171,10 +234,9 @@ fn valley_water(surface: f64, wet: f64, pool: Option<(f64, f64)>) -> (f64, f64) 
     if wet >= 0.5 && pool.is_none_or(|(level, _)| surface < level - 12.) {
         return (surface - 3., surface);
     }
-    let clearance = pool.map_or(NO_WATER_DROP_M, |(_, d)| {
-        (d * 0.15).clamp(1., NO_WATER_DROP_M)
-    });
-    (surface, surface - clearance)
+    // The water texture treats a level within 32 m below ground as a standing-water tap.
+    // Keep actual land fully dry or the shader interpolates these land elevations into the lake.
+    (surface, surface - NO_WATER_DROP_M)
 }
 
 pub(super) fn grade(grid: &mut RegionGrid) {
@@ -221,6 +283,24 @@ mod tests {
         let h = grid.inner.elevation_m()[40];
         assert!((h - 966.).abs() < 5.);
         assert!(grid.inner.water_level_m()[40] < h - 50.);
+    }
+
+    #[test]
+    fn shore_bands_separate_the_two_levels_at_the_wall_between_grid_samples() {
+        for (id, upper, lower, bearing) in [
+            (311, 467., 340., 49.),
+            (40398, 640., 497.2, 109.),
+            (105, 384., 293., 155.),
+            (63, 483.5, 386., 225.),
+        ] {
+            let records = shore_records(id, upper, DVec2::ZERO, DVec2::X, DVec2::NEG_Y);
+            let a = f32::to_radians(bearing);
+            let water = |d: f32| {
+                GroundFeature::gorge_water_at(&records, d * a.sin(), -d * a.cos()).map(|s| s.0)
+            };
+            assert_eq!(water(-100.), Some(lower), "downstream of {id}");
+            assert_eq!(water(150.), Some(upper), "upstream of {id}");
+        }
     }
 
     #[test]
