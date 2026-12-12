@@ -166,3 +166,42 @@ fn the_gardon_flows_below_the_aqueduct_at_roman_and_modern_stops() {
         assert!(bed < water && bed > 15., "{year} floor {bed}");
     }
 }
+
+#[test]
+fn mississippi_runs_east_of_the_gateway_arch() {
+    let s = spec(38.62469, -90.18478, 2026);
+    let cuts = records(&s);
+    let [x, z] = local(&s, [38.62469, -90.180195]);
+    let (level, flow) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+    assert!((level - 117.8).abs() < 0.1 && flow[1] > 0.);
+    assert!(ground(&cuts, [x, z], 135.) < level);
+    let [x, z] = local(&s, [38.62469, -90.1840]);
+    assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+}
+
+#[test]
+fn chambord_moat_dries_and_refills_while_the_cosson_flows() {
+    for (year, wet) in [
+        (1526, false),
+        (1776, true),
+        (1929, false),
+        (1991, true),
+        (2026, true),
+    ] {
+        let s = spec(47.61623, 1.51725, year);
+        let cuts = records(&s);
+        let [x, z] = local(&s, [47.616658, 1.516965]);
+        assert_eq!(
+            GroundFeature::gorge_water_at(&cuts, x, z).is_some(),
+            wet,
+            "{year}"
+        );
+        let [x, z] = local(&s, [47.618941, 1.517374]);
+        assert_eq!(
+            GroundFeature::gorge_water_at(&cuts, x, z).is_some(),
+            year >= 1734
+        );
+        let [x, z] = local(&s, [47.61623, 1.51725]);
+        assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+    }
+}

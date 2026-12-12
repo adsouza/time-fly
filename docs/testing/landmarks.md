@@ -96,8 +96,8 @@ For every landmark, at every stop in its life and in both directions:
 | Rank | Site | Stops and flight |
 |---|---|---|
 | 124 | Oriental Pearl Tower, Shanghai | Compare the low 1991 footings with the pink lower and upper spheres and the 468 m mast at Present. Circle from the Huangpu. |
-| 125 | Château de Chambord | Cross the low keep under construction in 1526, then approach the completed central lantern, corner roofs and enclosed courtyard from the northwest at 1776. |
-| 126 | Gateway Arch, St Louis | Compare the empty riverbank in 1929 with the completed arch at 1991. Fly between the legs, then cross the crown to see the tapered triangular steel skin. |
+| 125 | Château de Chambord | Cross the low keep under construction in 1526, then approach the completed central lantern, corner roofs and enclosed courtyard from the northwest at 1776. Compare the wet Petit Canal at 1776, the dry moat at 1929 and its refilled banks at Present. |
+| 126 | Gateway Arch, St Louis | Compare the empty riverbank in 1929 with the completed arch at 1991. Fly between the legs, then cross the crown to see the tapered triangular steel skin. The Mississippi passes east of the lawn, about 530 m wide at the arch. |
 | 127 | Spring Temple Buddha, Henan | At 1991 the hillside is empty. At Present approach from the south to distinguish the raised right palm, extended left hand, lotus throne and tall pedestal. |
 | 128 | Space Needle, Seattle | Compare the empty fairground site at 1929 with the observation saucer in 1991. Bank below the deck to see its three curved supports. |
 | 129 | Burj Al Arab, Dubai | Follow the route offshore from Jumeirah Beach at 1991 and Present. The curved bridge, hotel island, sail, helipad and sea terrace appear at Present. |
