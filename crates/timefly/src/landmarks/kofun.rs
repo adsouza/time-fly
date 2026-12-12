@@ -70,30 +70,7 @@ struct Stage {
     seed: u32,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct Grid {
-    pub(super) origin_m: [f32; 2],
-    pub(super) step_m: f32,
-    pub(super) cols: usize,
-    pub(super) rows: usize,
-    /// Row by row along `z`, in decimetres over the water.
-    heights_dm: Vec<i32>,
-}
-
-impl Grid {
-    pub(super) fn at(&self, i: usize, j: usize) -> f32 {
-        self.heights_dm[j * self.cols + i] as f32 / 10.0
-    }
-
-    fn point(&self, i: usize, j: usize) -> Vec3 {
-        Vec3::new(
-            self.origin_m[0] + i as f32 * self.step_m,
-            self.at(i, j),
-            self.origin_m[1] + j as f32 * self.step_m,
-        )
-    }
-}
+use timefly_core::landmarks::surveyed_mound::Grid;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

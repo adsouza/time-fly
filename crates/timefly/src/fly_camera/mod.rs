@@ -382,7 +382,7 @@ const FLOOR_TOLERANCE_M: f64 = 1e-3;
 pub fn flight_surface_m(grid: &RegionGrid, settings: &LodSettings, x_m: f64, z_m: f64) -> f64 {
     let ground = timefly_core::terrain::drawn_ground_m(grid, settings, x_m, z_m, 0);
     let ground =
-        crate::landmarks::surveyed_mound::floor(grid, settings, bevy::math::DVec2::new(x_m, z_m))
+        crate::region::surveyed_ground::floor(grid, settings, bevy::math::DVec2::new(x_m, z_m))
             .map_or(ground, |mound| ground.max(mound as f32));
     let water = timefly_core::terrain::blended_water(grid, x_m, z_m);
     if water.ribbon_m >= 0.0 && water.thickness_m > 0.0 {
