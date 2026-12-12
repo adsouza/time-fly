@@ -105,6 +105,8 @@ cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$l
 mkdir -p "$lib/assets/historical-roads"
 cp "$assets"/historical-roads/*.rds "$lib/assets/historical-roads/"
 cp "$root/data/roads/historical/audit.json" "$root/data/roads/historical/sources.jsonl.gz" "$lib/assets/historical-roads/"
+mkdir -p "$lib/assets/ohm-landuse"
+cp "$root"/data/landuse/ohm/{sources.jsonl.gz,members.jsonl.gz,skipped.jsonl.gz,audit.json} "$lib/assets/ohm-landuse/"
 mkdir -p "$lib/assets/ohm-waterways"
 cp "$root"/data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} "$lib/assets/ohm-waterways/"
 mkdir -p "$lib/assets/ohm-industry"

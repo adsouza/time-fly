@@ -198,6 +198,9 @@ fn attach(
             };
             let foot = |q: DVec2| {
                 let (x, z) = (q.x, q.y);
+                if source == FieldSource::Settlement && g.surveyed_land().at(x, z).is_some() {
+                    return None;
+                }
                 let rice_y = terrace.and_then(|s| s.height(q));
                 if source == FieldSource::Terrace {
                     return rice_y;

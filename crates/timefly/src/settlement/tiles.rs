@@ -589,6 +589,9 @@ impl TileJob {
                     if self.survey.ground.overlaps(f)
                         || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                             source.works.reserved(x, z)
+                                || source.grid.surveyed_land().at(x, z).is_some_and(|cover| {
+                                    cover != timefly_core::region::land_cover::Cover::Urban
+                                })
                                 || source.works.in_precinct(x, z)
                                 || (b.form
                                     == timefly_core::settlement::architecture::Design::Factory
@@ -885,7 +888,9 @@ impl SettlementTiles {
             .filter_map(|k| self.shown.get(&k))
             .flat_map(|tile| tile.layout.survey.reservations().cloned())
             .collect();
-        let field = SettlementField::new(&basis, &sites).with_surveys(surveys);
+        let field = SettlementField::new(&basis, &sites)
+            .with_land_cover(source.grid.surveyed_land())
+            .with_surveys(surveys);
         let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {

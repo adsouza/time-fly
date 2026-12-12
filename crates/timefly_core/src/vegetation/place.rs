@@ -387,6 +387,22 @@ pub(crate) fn decide_cell(
     let Some(biome) = BiomeClass::from_u8(f.surface()[i][0]) else {
         return d;
     };
+    // A mapped wood can stand in a broadly open climate cell. Use a woodland mix
+    // there, while keeping the ordinary shoreline, snowline, slope and ice tests.
+    let biome = if matches!(
+        biome,
+        BiomeClass::Steppe | BiomeClass::HotDesert | BiomeClass::ColdDesert
+    ) && grid.surveyed_land().at(x, z)
+        == Some(crate::region::land_cover::Cover::Forest)
+    {
+        if cell.dir.0.y.abs() < 0.4 {
+            BiomeClass::TropicalRainforest
+        } else {
+            BiomeClass::TemperateBroadleaf
+        }
+    } else {
+        biome
+    };
     let biome = effective_biome(era, biome);
     let continent =
         Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
@@ -530,6 +546,9 @@ pub(crate) fn decide_cell(
 }
 
 fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
+    if let Some(cover) = grid.surveyed_land().at(x, z) {
+        return cover.shares()[channel];
+    }
     blended_byte(grid, x, z, |f, i| match f.landuse()[i][channel] {
         LANDUSE_UNKNOWN => 0,
         b => b,
@@ -687,10 +706,15 @@ pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
         && (w.ribbon_m < 0. || w.thickness_m < 0.)
         && blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]) < 0.12
         && blended_byte(grid, x, z, |f, i| f.surface()[i][2]) < 0.01
-        && blended_byte(grid, x, z, |f, i| match f.landuse()[i][LANDUSE_CLEARING] {
-            LANDUSE_UNKNOWN => 0,
-            value => value,
-        }) < 0.2
+        && grid.surveyed_land().at(x, z).map_or_else(
+            || {
+                blended_byte(grid, x, z, |f, i| match f.landuse()[i][LANDUSE_CLEARING] {
+                    LANDUSE_UNKNOWN => 0,
+                    value => value,
+                })
+            },
+            |c| c.shares()[LANDUSE_CLEARING],
+        ) < 0.2
 }
 
 /// Low coastal ground with a shallow water table and little relief.

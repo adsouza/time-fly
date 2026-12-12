@@ -37,6 +37,14 @@ Historical industrial sites and ports courtesy of OpenHistoricalMap contributors
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/industry/ohm
 
+Historical land-use polygons courtesy of OpenHistoricalMap contributors.
+  Time Fly classifies and triangulates dated polygons in the 2026-12-11 planet.
+  CC0 applies by default. Source and member credits and individual CC BY,
+  CC BY-SA, ODbL and dl-de/by-2-0 terms accompany the derived geometry.
+  Includes National Library of Scotland material reproduced with its permission.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/landuse/ohm
+
 Historical waterways courtesy of OpenHistoricalMap contributors.
   Time Fly dates, simplifies and reconciles mapped channels, dams and reservoirs
   from the 2026-12-11 planet. The OHM database is CC0 by default. Individual

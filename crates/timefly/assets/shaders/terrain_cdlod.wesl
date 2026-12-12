@@ -58,6 +58,40 @@ struct TerrainParams {
 // then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
 // The records at xz: `[start, end)`, with the landmark pads last, from z on (`[start, z)` holds
 // the craters alone).
+// The five share vectors precede the tree. The CPU supplies them from Cover::shares.
+fn surveyed_shares(kind: u32) -> vec4<f32> {
+    return volcanic_features[u32(volcanic_features[0].z) - 6u + kind];
+}
+
+fn surveyed_land_at(p: vec2<f32>) -> u32 {
+    let header = volcanic_features[0];
+    var i = u32(header.z);
+    let stop = i + u32(header.w);
+    var rank = 1e20;
+    var kind = 0u;
+    while i < stop {
+        let a = volcanic_features[i];
+        let b = volcanic_features[i + 1u];
+        if b.z == 0.0 {
+            if any(p < a.xy) || any(p > a.zw) {
+                i += u32(b.w);
+                continue;
+            }
+        } else if b.w < rank {
+            let edges = vec3<f32>(
+                (a.z-a.x)*(p.y-a.y) - (a.w-a.y)*(p.x-a.x),
+                (b.x-a.z)*(p.y-a.w) - (b.y-a.w)*(p.x-a.z),
+                (a.x-b.x)*(p.y-b.y) - (a.y-b.y)*(p.x-b.x));
+            if all(edges >= vec3<f32>(0.0)) || all(edges <= vec3<f32>(0.0)) {
+                rank = b.w;
+                kind = u32(b.z);
+            }
+        }
+        i += 2u;
+    }
+    return kind;
+}
+
 fn volcanic_range(xz: vec2<f32>) -> vec3<u32> {
     if volcanic_features[0].x == 0.0 { return vec3<u32>(0u); }
     let b = clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0));

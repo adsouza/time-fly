@@ -1,0 +1,206 @@
+//! Select dated OHM frames for the region and project their triangles before flight.
+use std::io::Read;
+use std::sync::LazyLock;
+
+use bevy_math::vec2;
+use serde::Deserialize;
+
+use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::region::frame::EARTH_RADIUS_M;
+use crate::region::grid::RegionSpec;
+use crate::work::Checkpoint;
+
+use crate::region::land_cover::Survey;
+#[derive(Deserialize)]
+struct Frame(i32, i32, i32, i32, f64, f64, usize, usize);
+#[derive(Deserialize)]
+struct Parcel(u32, u8, f64, f64, i32, i32, Vec<[i32; 2]>, Vec<[usize; 3]>);
+
+static ARCHIVE: LazyLock<(Vec<Frame>, &[u8])> = LazyLock::new(|| {
+    let bytes = crate::packed::packed_bytes!("landuse/ohm/polygons.bin");
+    let len = u32::from_le_bytes(bytes[..4].try_into().unwrap()) as usize;
+    let (index, frames) = bytes[4..].split_at(len);
+    (
+        serde_json::from_slice(index).expect("land-use frame index"),
+        frames,
+    )
+});
+
+type Bounds = [f32; 4];
+
+fn union(a: Bounds, b: Bounds) -> Bounds {
+    [
+        a[0].min(b[0]),
+        a[1].min(b[1]),
+        a[2].max(b[2]),
+        a[3].max(b[3]),
+    ]
+}
+
+/// Emit a bounding box and its escape distance, then its children in traversal order. A
+/// rejected box skips the whole subtree. The same builder groups triangles and frame trees.
+fn tree<T>(
+    items: &mut [(Bounds, T)],
+    rows: &mut Vec<Bounds>,
+    leaf: usize,
+    emit: &impl Fn(&mut T, &mut Vec<Bounds>),
+) {
+    let Some(bounds) = items.iter().map(|e| e.0).reduce(union) else {
+        return;
+    };
+    let first = rows.len();
+    rows.extend([bounds, [0.; 4]]);
+    if items.len() <= leaf {
+        for (_, item) in items {
+            emit(item, rows);
+        }
+    } else {
+        let axis = usize::from(bounds[3] - bounds[1] > bounds[2] - bounds[0]);
+        let mid = items.len() / 2;
+        let centre = |b: Bounds| b[axis] + b[axis + 2];
+        items.select_nth_unstable_by(mid, |a, b| centre(a.0).total_cmp(&centre(b.0)));
+        let (left, right) = items.split_at_mut(mid);
+        tree(left, rows, leaf, emit);
+        tree(right, rows, leaf, emit);
+    }
+    rows[first + 1][3] = (rows.len() - first) as f32;
+}
+
+pub async fn project(spec: &RegionSpec, size_m: f64, checkpoint: &mut impl Checkpoint) -> Survey {
+    let (index, bytes) = &*ARCHIVE;
+    let year = spec.snapshot.calendar_year();
+    let basis = spec.frame().basis();
+    let (lat, lon) = geo_to_latlon(render_to_geo(spec.frame().center));
+    let limit = size_m as f32 * 0.5 + 2000.;
+    let dy = (f64::from(limit) * std::f64::consts::SQRT_2 / EARTH_RADIUS_M).to_degrees();
+    let mut chunks = Vec::new();
+    for &Frame(w, s, e, n, start, end, offset, len) in index {
+        let bounds = [w, s, e, n].map(|v| f64::from(v) * 10.);
+        if !crate::settlement::survey::frame_covers(
+            &[bounds[0], bounds[1], bounds[2], bounds[3], start, end],
+            lat,
+            lon,
+            dy,
+            year,
+        ) {
+            continue;
+        }
+        let mut decoder = ruzstd::decoding::StreamingDecoder::new(&bytes[offset..offset + len])
+            .expect("land-use frame");
+        let mut plain = Vec::new();
+        decoder.read_to_end(&mut plain).expect("land-use payload");
+        let parcels: Vec<Parcel> = serde_json::from_slice(&plain).expect("land-use polygons");
+        let mut triangles = Vec::new();
+        for Parcel(rank, kind, a, b, x, y, points, faces) in parcels {
+            if !(a..b).contains(&year) {
+                continue;
+            }
+            let local: Vec<_> = points
+                .into_iter()
+                .map(|[dx, dy]| {
+                    let dir = geo_to_render(latlon_to_geo(
+                        f64::from(y + dy) * 1e-6,
+                        f64::from(x + dx) * 1e-6,
+                    ));
+                    basis
+                        .dir_to_local(dir)
+                        .map(|(x, z)| vec2(x as f32, z as f32))
+                })
+                .collect();
+            for [i, j, k] in faces {
+                let (Some(a), Some(b), Some(c)) = (local[i], local[j], local[k]) else {
+                    continue;
+                };
+                let lo = a.min(b).min(c);
+                let hi = a.max(b).max(c);
+                if lo.max_element() > limit
+                    || hi.min_element() < -limit
+                    || (b - a).perp_dot(c - a) == 0.
+                {
+                    continue;
+                }
+                triangles.push((
+                    [lo.x, lo.y, hi.x, hi.y],
+                    [
+                        [a.x, a.y, b.x, b.y],
+                        [c.x, c.y, f32::from(kind), rank as f32],
+                    ],
+                ));
+            }
+        }
+        let mut chunk = Vec::new();
+        tree(&mut triangles, &mut chunk, 6, &|tri, rows| {
+            rows.extend(*tri)
+        });
+        if let Some(&bounds) = chunk.first() {
+            chunks.push((bounds, chunk));
+        }
+        checkpoint.checkpoint().await;
+    }
+    let mut rows = Vec::new();
+    tree(&mut chunks, &mut rows, 1, &|chunk, rows| rows.append(chunk));
+    Survey::from_rows(rows)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::deep_time::YearsBp;
+    use crate::region::land_cover::Cover;
+
+    fn cover(lat: f64, lon: f64, year: f64, east_offset: f64) -> Option<Cover> {
+        let point = geo_to_render(latlon_to_geo(lat, lon));
+        let spec = RegionSpec::new(
+            geo_to_render(latlon_to_geo(lat, lon + east_offset)),
+            YearsBp(2026. - year),
+            1,
+        );
+        let (x, z) = spec.frame().dir_to_local(point).unwrap();
+        futures_lite::future::block_on(project(&spec, 5000., &mut ())).at(x, z)
+    }
+
+    #[test]
+    fn dated_conversions_agree_across_overlapping_flight_regions() {
+        for (lat, lon, year, before, after) in [
+            (46.800977, 17.184540, 1830., Cover::Forest, Cover::Crops),
+            (37.470130, -122.179633, 1936., Cover::Crops, Cover::Urban),
+        ] {
+            for offset in [-0.022, 0.022] {
+                assert_eq!(cover(lat, lon, year - 0.001, offset), Some(before));
+                assert_eq!(cover(lat, lon, year, offset), Some(after));
+            }
+        }
+        assert_eq!(cover(-17.720, 178.008, 1750., 0.), None);
+        assert_eq!(cover(37.470130, -122.179633, 1000., 0.), None);
+    }
+
+    #[test]
+    fn holes_stay_open_and_the_most_specific_active_use_wins() {
+        let mut leaves = Vec::new();
+        let mut rect = |lo: [f32; 2], hi: [f32; 2], kind: Cover, rank: u32| {
+            let [l, b] = lo;
+            let [r, t] = hi;
+            for [a, c, f] in [[[l, b], [r, b], [r, t]], [[l, b], [r, t], [l, t]]] {
+                leaves.push((
+                    [l, b, r, t],
+                    [
+                        [a[0], a[1], c[0], c[1]],
+                        [f[0], f[1], kind as u8 as f32, rank as f32],
+                    ],
+                ));
+            }
+        };
+        rect([0., 0.], [3., 1.], Cover::Forest, 5);
+        rect([0., 2.], [3., 3.], Cover::Forest, 5);
+        rect([0., 1.], [1., 2.], Cover::Forest, 5);
+        rect([2., 1.], [3., 2.], Cover::Forest, 5);
+        rect([2., 1.], [2.5, 1.5], Cover::Managed, 0);
+        let mut rows = Vec::new();
+        tree(&mut leaves, &mut rows, 2, &|tri, r| r.extend(*tri));
+        let survey = Survey::from_rows(rows);
+        assert_eq!(survey.at(1.5, 1.5), None);
+        assert_eq!(survey.at(2.25, 1.25), Some(Cover::Managed));
+        assert_eq!(survey.at(1., 1.), Some(Cover::Forest));
+        assert_eq!(survey.at(3.1, 2.), None);
+    }
+}

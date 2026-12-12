@@ -237,6 +237,7 @@ pub struct Field {
     /// until a [`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass) writes what is
     /// known.
     pub(crate) landuse: Vec<[u8; 4]>,
+    pub(crate) surveyed_land: crate::region::land_cover::Survey,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
     pub(crate) water_level_m: Vec<f32>,
@@ -279,6 +280,7 @@ impl Field {
             river_mask: Vec::new(),
             river_starts: Vec::new(),
             river_geometry: Vec::new(),
+            surveyed_land: Default::default(),
         };
         field.validate_shape().expect("invalid dry field");
         field
@@ -508,6 +510,10 @@ impl RegionGrid {
         field.volcanic[index(z) * field.res as usize + index(x)]
     }
 
+    pub fn surveyed_land(&self) -> &crate::region::land_cover::Survey {
+        &self.inner.surveyed_land
+    }
+
     pub fn ground_features(&self) -> &[super::ground_feature::GroundFeature] {
         &self.inner.ground_features
     }
@@ -536,6 +542,7 @@ impl RegionGrid {
                     + f.surface.capacity() * 4
                     + f.ecology.capacity() * 4
                     + f.landuse.capacity() * 4
+                    + std::mem::size_of_val(f.surveyed_land.rows())
                     + f.water_level_m.capacity() * 4
                     + f.river.capacity() * 8
                     + f.river_mask.capacity() * 8

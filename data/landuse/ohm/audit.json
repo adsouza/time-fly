@@ -1,0 +1,35 @@
+{
+  "bytes": 9702042,
+  "candidates": 148824,
+  "frames": 3411,
+  "included": {
+    "crops": 7421,
+    "forest": 2027,
+    "managed": 17419,
+    "open": 10942,
+    "urban": 58406
+  },
+  "merged": {
+    "crops": 1,
+    "forest": 2,
+    "managed": 56,
+    "open": 83,
+    "urban": 39
+  },
+  "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
+  "skipped": {
+    "arbitrary-date": 917,
+    "empty-or-reversed": 3690,
+    "invalid-quantized-polygon": 3,
+    "missing-or-invalid-polygon": 140,
+    "no-polygon": 386,
+    "unclassified-land-use": 9502,
+    "undated": 35154,
+    "unknown-closure": 5,
+    "unknown-start": 1846,
+    "unresolved-date": 685,
+    "unsupported-early-start": 77,
+    "unsupported-licence": 23
+  },
+  "snapshot": "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
+}

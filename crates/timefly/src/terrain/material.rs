@@ -390,6 +390,13 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         rows[0][1] = start as f32;
         rows.extend(strata_rows(zones));
     }
+    let survey = grid.surveyed_land().rows();
+    if !survey.is_empty() {
+        rows.extend(timefly_core::region::land_cover::Cover::ALL.map(|c| c.shares()));
+        rows[0][2] = rows.len() as f32;
+        rows[0][3] = survey.len() as f32;
+        rows.extend_from_slice(survey);
+    }
     rows
 }
 

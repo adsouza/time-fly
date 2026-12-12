@@ -2510,6 +2510,7 @@ mod water {
                 river_mask: Vec::new(),
                 river_starts: Vec::new(),
                 river_geometry: Vec::new(),
+                surveyed_land: Default::default(),
             };
             let grid = RegionGrid {
                 spec: *g.spec(),

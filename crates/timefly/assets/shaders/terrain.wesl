@@ -50,7 +50,7 @@ import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, terrain_normal, to_local,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_shares, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -1710,7 +1710,7 @@ fn paint(
     // Land use (M5 Task 9): the farmed parcels take the canopy, as they take the plants, and the
     // wild ones between keep the forest.
     let district = settlement_clearing(xz);
-    let land = district.cover;
+    var land = district.cover;
     var lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
     // A city's outline: its built share read a little way off along a smooth warp, so an edge
     // stepped like its footprint's cells (a present-day metro's are 300 m, as coarse as the
@@ -1725,6 +1725,17 @@ fn paint(
             vec2<f32>(brush(xz, 300.0, 0x70abu), brush(xz, 300.0, 0x70acu)),
         );
         lu.z = landuse_at(params, xz + wander * TOWN_EDGE_WARP_M).z * (1.0 - land.y);
+    }
+    // The dated boundary is sampled at the fragment, after HYDE and city-edge warping.
+    // Its holes and uncovered neighbours keep the original sample.
+    let surveyed = surveyed_land_at(xz);
+    if surveyed != 0u {
+        land.y = 0.0;
+        if surveyed != 5u { land.x = 0.0; }
+        lu = surveyed_shares(surveyed);
+        if surveyed == 1u && surf.flags.y < 0.5 {
+            surf.flags.x = max(0.8, surf.flags.x);
+        }
     }
     // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
     // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
