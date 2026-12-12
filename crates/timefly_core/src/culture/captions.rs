@@ -320,6 +320,27 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     let year = age.calendar_year();
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    // The Lilyvale midden and the historic cove anchor the late precolonial
+    // landscape. Seasonal use of the shore gives no permanent village plan.
+    if (1450.0..1788.0).contains(&year)
+        && (-33.867..=-33.854).contains(&lat)
+        && (151.205..=151.216).contains(&lon)
+    {
+        return Some(("Gadigal Country · Warrane (Sydney Cove)", "australia"));
+    }
+    if (1513.0..1527.0).contains(&year)
+        && (-6.137..=-6.119).contains(&lat)
+        && (106.8..=106.82).contains(&lon)
+    {
+        return Some(("Kingdom of Sunda · Sunda Kelapa", "java"));
+    }
+    // The Husain Shahi period in Bengal overlaps the Mughal conquest of Delhi.
+    if (1494.0..1538.0).contains(&year)
+        && (23.695..=23.72).contains(&lat)
+        && (90.40..=90.427).contains(&lon)
+    {
+        return Some(("Bengal Sultanate · Dhaka", "india"));
+    }
     // Only the central harbour and its two shores. The island and southern
     // Kowloon were ceded separately, in August 1842 and October 1860.
     if (114.14..=114.195).contains(&lon) && (22.265..=22.325).contains(&lat) {
