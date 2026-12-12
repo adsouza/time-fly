@@ -200,7 +200,9 @@ fn attach(
             .iter()
             .find(|s| s.near(centre, rect.size_m as f32 * 0.5));
         let survey = g.surveyed_land();
-        let mapped_crops = survey.crop_fields(rect);
+        let tile_min = DVec2::from_array(rect.min_m);
+        let mapped_crops =
+            survey.crop_fields(tile_min.as_vec2(), (tile_min + rect.size_m).as_vec2());
         let mut plant = |p: DVec2,
                          axis: DVec2,
                          angle: f32,

@@ -118,11 +118,9 @@ impl Survey {
 
     /// Candidate surveyed parcels intersecting a close-detail plant tile. Their actual
     /// triangle membership is checked at the crown and ends of each row before planting.
-    pub fn crop_fields(&self, tile: crate::spatial::TileRect) -> Vec<CropField> {
-        let [x, z] = tile.min_m.map(|v| v as f32);
-        let size = tile.size_m as f32;
+    pub fn crop_fields(&self, min: Vec2, max: Vec2) -> Vec<CropField> {
         let overlaps =
-            |l: f32, b: f32, r: f32, t: f32| l <= x + size && b <= z + size && r >= x && t >= z;
+            |l: f32, b: f32, r: f32, t: f32| l <= max.x && b <= max.y && r >= min.x && t >= min.y;
         let mut fields = Vec::new();
         let mut i = 0;
         while i < self.0.len() {
@@ -165,7 +163,6 @@ impl Survey {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::spatial::TileRect;
 
     #[test]
     fn row_axes_and_extents_follow_each_mapped_crop_field() {
@@ -177,11 +174,7 @@ mod tests {
             [0., 0., 8., 8.],
             [0., 8., code, 3.],
         ]);
-        let tile = TileRect {
-            min_m: [-4., -4.],
-            size_m: 16.,
-        };
-        let fields = survey.crop_fields(tile);
+        let fields = survey.crop_fields(Vec2::splat(-4.), Vec2::splat(12.));
         assert_eq!(fields.len(), 1);
         let field = fields[0];
         assert_eq!(field.axis_deg, 35);
@@ -194,10 +187,7 @@ mod tests {
         assert!(!fits(DVec2::new(4., 7.)));
         assert!(
             survey
-                .crop_fields(TileRect {
-                    min_m: [9., 9.],
-                    size_m: 1.
-                })
+                .crop_fields(Vec2::splat(9.), Vec2::splat(10.))
                 .is_empty()
         );
     }
