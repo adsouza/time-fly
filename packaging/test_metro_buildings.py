@@ -1,4 +1,4 @@
-"""Recheck the shipped windows and exercise the independent TMB1 reader."""
+"""Recheck the shipped windows and exercise the independent TMB2 reader."""
 
 import json
 import struct
@@ -10,6 +10,7 @@ import zstandard
 
 from bake_metro_buildings import (
     METRES,
+    PART,
     NAMED,
     RECORD,
     ROOT,
@@ -52,27 +53,30 @@ def test_centres_bearings_overlap_and_named_sites():
         *map(row, NAMED),
     ]
     grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[12]])
-    data, counts = proxies(
+    data, counts, buildings = proxies(
         raw, grid, [(-0.05, -0.1, 0.05, 0.1)], [(-0.05, -0.1, -0.03, 0.1)]
     )
-    assert data.tolist() == [(0, 0, 200, 50, 600, 420)]
+    assert buildings == 1
+    assert data.tolist() == [(0, 0, 200, 50, 600, 420, 0)]
     assert counts["reported"] == 1
 
 
 def decode(pack):
     magic, n = struct.unpack_from("<4sI", pack)
-    assert magic == b"TMB1" and 1 <= n <= 32
+    assert magic == b"TMB2" and 1 <= n <= 32
     offset = 8 + n * 4
     for size in struct.unpack_from(f"<{n}I", pack, 8):
         rect = struct.unpack_from("<4i2d", pack, offset)
         raw = zstandard.ZstdDecompressor().decompress(pack[offset + 32 : offset + size])
-        matrix = np.frombuffer(raw, dtype="u1").reshape(16, -1).T.copy()
+        matrix = np.frombuffer(raw, dtype="u1").reshape(18, -1).T.copy()
         records = matrix.view(RECORD).ravel()
         for field in ("lon", "lat"):
             np.cumsum(records[field], out=records[field])
         assert 1 <= len(records) <= 512
         assert bounds(records) == list(rect)
         assert np.all(records["bearing"] < 1800)
+        assert np.all((records["base"] == 0) | (records["base"] >= PART))
+        assert np.all((records["base"] & (PART - 1)) < records["height"])
         assert np.all(
             (records["height"] > 0)
             & (records["b"] > 0)
@@ -89,8 +93,11 @@ def test_shipped_approaches():
     index = json.loads((directory / "index.json").read_bytes())
     assets = ROOT / "crates/timefly/assets/modern-buildings"
     routes = list(windows())
-    assert len({key.rsplit("-", 1)[0] for key, _, _ in routes}) == 104
-    assert len(routes) == len(audit["approaches"]) == 109
+    original = [key for key, _, _ in routes if not key.startswith("district-")]
+    assert len({key.rsplit("-", 1)[0] for key in original}) == 104
+    assert len(original) == 109
+    assert len(routes) == len(audit["approaches"]) == 200
+    assert len({key for key, _, _ in routes}) == len(routes)
     cursor = total = size = 0
     for key, centre, _ in routes:
         row = audit["approaches"][key]
@@ -106,11 +113,122 @@ def test_shipped_approaches():
         data = np.concatenate(frames)
         assert len(data) == sum(row["heights"].values())
         total += len(data)
-        for probe in ("target", "core", "eye"):
+        flag = data["base"] >= PART
+        assert flag.sum() == sum(
+            row["heights"].get(k, 0) for k in ("part_height", "part_floors", "podium")
+        )
+        if key == "toronto-1":
+            # Scotia Plaza has no parent height, but a tower rising to 274.9 m.
+            assert np.any(
+                flag
+                & (data["height"] == 2749)
+                & (np.abs(data["lat"] - 436490000) < 50000)
+                & (np.abs(data["lon"] + 793790000) < 50000)
+            )
+        if key in {
+            "district-dubai-marina",
+            "district-doha-west-bay",
+            "district-tokyo-shinjuku",
+            "district-paris-la-defense",
+            "district-london-canary-wharf",
+        }:
+            assert np.sum(data["height"] >= 1000) >= 10
+        district = key.startswith("district-")
+        for probe in ("target",) if district else ("target", "core", "eye"):
             lat, lon = centre[probe]
             dx = (data["lon"] * 1e-7 - lon) * np.cos(np.radians(lat))
             dy = data["lat"] * 1e-7 - lat
-            assert np.min(dx * dx + dy * dy) < (2500 / METRES) ** 2, (key, probe)
+            assert (
+                np.min(dx * dx + dy * dy) < ((1500 if district else 2500) / METRES) ** 2
+            ), (key, probe)
     assert cursor == len(index)
-    assert total == audit["buildings"]
+    assert (
+        sum(a["buildings"] for a in audit["approaches"].values()) == audit["buildings"]
+    )
+    assert total == audit["records"]
     assert size == audit["bytes"]
+
+
+def _survey(stack, reported=None):
+    parent = dict(
+        id="P",
+        geometry=shapely.box(
+            -30 / METRES, -20 / METRES, 30 / METRES, 20 / METRES
+        ).wkb_hex,
+        height=reported,
+        num_floors=None,
+    )
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[40]])
+    return proxies([parent], grid, [(-0.1, -0.1, 0.1, 0.1)], [], parts=stack)[:2]
+
+
+def _part(identifier, top, bottom=0, half=10, **extra):
+    geometry = shapely.box(
+        -half / METRES, -half / METRES, half / METRES, half / METRES
+    ).wkb_hex
+    return dict(
+        dict(
+            id=identifier,
+            building_id="P",
+            height=top,
+            min_height=bottom,
+            num_floors=None,
+            geometry=geometry,
+        ),
+        **extra,
+    )
+
+
+def test_stack_preserves_podium_mast_and_elevation():
+    podium = _part("podium", 12, half=30)
+    tower = _part("tower", 200, 12)
+    mast = _part("mast", 235, 200, half=0.5)
+    rows, counts = _survey(
+        [tower, mast, podium, tower, _part("other", 320, building_id="Q")]
+    )
+    assert counts["part_height"] == 3 and counts["ghsl_2018"] == 0
+    assert sorted(
+        (int(r["height"]), int(r["base"]) - PART, int(r["a"])) for r in rows
+    ) == [(120, 0, 300), (2000, 120, 100), (2350, 2000, 5)]
+    assert np.array_equal(rows, _survey([podium, tower, mast])[0])
+
+
+def test_partial_tower_does_not_extrude_the_whole_block():
+    rows, counts = _survey([_part("tower", 280)])
+    assert counts["podium"] == counts["part_height"] == 1
+    assert sorted(zip(rows["a"], rows["height"])) == [(100, 2800), (300, 120)]
+
+
+def test_floor_offsets_and_unusable_parts():
+    rows, counts = _survey([_part("stack", None, None, num_floors=8, min_floor=2)])
+    assert counts["part_floors"] == 1
+    assert (PART + 72, 288) in list(zip(rows["base"], rows["height"]))
+    for parts in [
+        [_part("bad", 90, 90)],
+        [_part("negative", 140, -10)],
+        [_part("high", 901)],
+        [_part("annex", 18)],
+        [_part("floors", None, num_floors=90)],
+        [_part("detached", 280, geometry=shapely.box(1, 1, 2, 2).wkb_hex)],
+    ]:
+        rows, counts = _survey(parts, reported=140)
+        assert (
+            counts["reported"] == 1
+            and rows["base"].tolist() == [0]
+            and rows["height"].tolist() == [1400]
+        )
+
+
+def test_floor_estimate_uses_surveyed_storey_height_and_deduplicates():
+    rows, counts = _survey(
+        [
+            _part("measured", 129, num_floors=39),
+            _part("duplicate", 120),
+            _part("setback", None, None, half=8, num_floors=38, min_floor=20),
+            _part("mast", 175, 129, half=0.25),
+        ]
+    )
+    assert counts["part_height"] == 2
+    assert counts["part_floors"] == 1
+    assert (PART + 662, 1257) in list(zip(rows["base"], rows["height"]))
+    assert (PART + 1290, 1750) in list(zip(rows["base"], rows["height"]))

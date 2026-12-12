@@ -404,7 +404,8 @@ channels from tidal water on the continental lattice.
 ## Present-day metro buildings
 
 The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
-footprints near the [metro approaches](../docs/testing/metros/approaches.json). It uses
+and building-part footprints near the [metro approaches](../docs/testing/metros/approaches.json)
+and in [additional skyline districts](buildings/modern/districts.json). It uses
 the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
 from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
 contributors and source licences. If the reported height and floor count are unavailable

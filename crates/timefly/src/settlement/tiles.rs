@@ -385,20 +385,16 @@ impl SettlementSource {
 #[derive(Default)]
 struct SkylineFootprints {
     districts: HashSet<skyline::District>,
-    roofs: SurveyGround,
+    roofs: SurveyGround<f32>,
 }
 
 impl SkylineFootprints {
-    fn add(
-        &mut self,
-        district: skyline::District,
-        footprints: &[timefly_core::settlement::OrientedRect],
-    ) {
+    fn add(&mut self, district: skyline::District, buildings: &[Building]) {
         if self.districts.insert(district) {
-            for footprint in footprints {
-                let [a, b, c, d] = footprint.corners().map(DVec2::from);
-                self.roofs.insert([a, b, c]);
-                self.roofs.insert([a, c, d]);
+            for building in buildings {
+                let [a, b, c, d] = building.footprint.corners().map(DVec2::from);
+                self.roofs.insert_with([a, b, c], building.height_m);
+                self.roofs.insert_with([a, c, d], building.height_m);
             }
         }
     }
@@ -445,15 +441,15 @@ impl SettlementSource {
         };
         // Use the renderer's actual rectangle and rigid transform, including its angle
         // correction for skewed street grids. This also preserves gaps between source wings.
-        let footprints = skyline::layout(district, site.centre)
+        let buildings = skyline::layout(district, site.centre)
             .buildings
             .iter()
-            .filter_map(|b| carry.building(&basis, b).map(|b| b.footprint))
+            .filter_map(|b| carry.building(&basis, b))
             .collect::<Vec<_>>();
         self.mapped_skyline
             .write()
             .unwrap()
-            .add(district, &footprints);
+            .add(district, &buildings);
     }
 }
 
@@ -511,6 +507,9 @@ fn with_inputs<R>(source: &SettlementSource, f: impl FnOnce(&SiteInputs) -> R) -
 pub struct TileJob {
     inputs: super::survey::Inputs,
     survey: super::survey::Survey,
+    // Accepted ground-level parts that supersede a lower skyline proxy.
+    // This index lives only while fitting the tile's existing districts.
+    replacements: SurveyGround,
     key: SettlementTileKey,
     stage: Stage,
     /// The sites found, last first (popped in the scan's order).
@@ -562,7 +561,7 @@ impl Placement {
         &self,
         source: &SettlementSource,
         survey: &super::survey::Survey,
-        skyline: &SurveyGround,
+        skyline: &SurveyGround<f32>,
         b: Building,
         band: Band,
     ) -> Option<PlacedBuilding> {
@@ -633,7 +632,11 @@ impl Placement {
         // Drawn (and collided) at its mesh's height: a house on stilts stands taller
         // than the layout's house.
         let b = Building {
-            height_m: if super::meshes::MESHES[usize::from(mesh)] == "round_house" {
+            height_m: if band == Band::Mapped {
+                // Survey heights are measured from grade. Extend the foundation
+                // down without lowering the roof that supports a raised part.
+                b.height_m + BUILDING_EMBED_M
+            } else if super::meshes::MESHES[usize::from(mesh)] == "round_house" {
                 // The floor is embedded downhill. Allow for the uphill ground
                 // when scaling the walls, so a doorway still fits below the eaves.
                 super::meshes::round_house_height(b.height_m, highest - ground_m)
@@ -672,6 +675,7 @@ impl TileJob {
         TileJob {
             inputs: Default::default(),
             survey: Default::default(),
+            replacements: SurveyGround::default(),
             key,
             stage: Stage::Scan(scan),
             found: Vec::new(),
@@ -828,6 +832,9 @@ impl TileJob {
                     })
                     .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
                 {
+                    if band == Band::Mapped && self.replacements.overlaps(&b.footprint) {
+                        continue;
+                    }
                     if let Some(placed) =
                         placement.seat(source, &self.survey, &skyline.roofs, b, band)
                     {
@@ -861,48 +868,81 @@ impl TileJob {
         let basis = source.grid.spec.frame().basis();
         let kit = source.kits.kits.for_family("metro");
         let survey = &mut self.survey;
-        self.inputs.step_modern(&basis, self.key, |b, owns| {
-            let f = &b.footprint;
-            let corners = f.corners().map(DVec2::from);
-            // As with OHM, even across tile edges, reserve the measured outline and
-            // support short enclosed gaps. Only the anchor's owner pays to seat it.
-            Arc::make_mut(&mut survey.blocks).insert_outline(&corners);
-            if !owns
-                || skyline.roofs.overlaps(f)
-                || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
-                    timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
-                })
-            {
-                return;
-            }
-            let [x, z] = f.centre;
-            let placement = Placement {
-                kit,
-                style: Style::Metro,
-                urban: true,
-                platform_top_m: None,
-                climate: climate_at(
-                    &source.grid,
-                    source.grid.spec.snapshot,
-                    x,
-                    z,
-                    building_seed(&b),
-                ),
-            };
-            let Some(placed) = placement.seat(source, survey, &skyline.roofs, b, Band::Mapped)
-            else {
-                return;
-            };
-            let [a, b, c, d] = corners;
-            let ground = Arc::make_mut(&mut survey.generated_only);
-            ground.insert([a, b, c]);
-            ground.insert([a, c, d]);
-            survey.paint_mapped_roof(
-                corners,
-                source.kits.family(kit).material(placed.building.material),
-            );
-            self.buildings.push(placed);
-        });
+        self.inputs
+            .step_modern(&basis, self.key, |b, owns, part, base| {
+                let f = &b.footprint;
+                let corners = f.corners().map(DVec2::from);
+                if base == 0. {
+                    // As with OHM, even across tile edges, reserve the measured outline
+                    // and support short enclosed gaps. Elevated decks leave ground open.
+                    Arc::make_mut(&mut survey.blocks).insert_outline(&corners);
+                }
+                if !owns && (!part || base > 0. || skyline.roofs.is_empty()) {
+                    return;
+                }
+                // Only an explicit part can improve a lower district proxy. Preserve
+                // controls of equal or greater height, including in adjacent tiles.
+                let prior = if part {
+                    skyline.roofs.roof_height(f)
+                } else if skyline.roofs.overlaps(f) {
+                    return;
+                } else {
+                    None
+                };
+                if (!owns && prior.is_none())
+                    || prior.is_some_and(|h| h >= b.height_m)
+                    || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
+                        timefly_core::settlement::sites::drawn_water(&source.grid, x, z).is_some()
+                    })
+                {
+                    return;
+                }
+                let [x, z] = f.centre;
+                let placement = Placement {
+                    kit,
+                    style: Style::Metro,
+                    urban: true,
+                    platform_top_m: None,
+                    climate: climate_at(
+                        &source.grid,
+                        source.grid.spec.snapshot,
+                        x,
+                        z,
+                        building_seed(&b),
+                    ),
+                };
+                let Some(mut placed) =
+                    placement.seat(source, survey, &skyline.roofs, b, Band::Mapped)
+                else {
+                    return;
+                };
+                if base > 0. {
+                    // The building's measured height is its top above ground, including
+                    // the podium. Only the volume above its support is solid.
+                    let bottom = base.max(prior.unwrap_or_default());
+                    placed.ground_m += BUILDING_EMBED_M + bottom;
+                    placed.building.height_m = b.height_m - bottom;
+                } else {
+                    let [a, b, c, d] = corners;
+                    if prior.is_some() {
+                        // Only a part that passed the same water, OHM and landmark
+                        // checks as its owner may displace a neighbouring proxy.
+                        self.replacements.insert([a, b, c]);
+                        self.replacements.insert([a, c, d]);
+                    }
+                    if !owns {
+                        return;
+                    }
+                    let ground = Arc::make_mut(&mut survey.generated_only);
+                    ground.insert([a, b, c]);
+                    ground.insert([a, c, d]);
+                    survey.paint_mapped_roof(
+                        corners,
+                        source.kits.family(kit).material(placed.building.material),
+                    );
+                }
+                self.buildings.push(placed);
+            });
     }
 
     /// The placed tile (all of it once [`TileJob::step`] has said it is done).
@@ -1723,15 +1763,17 @@ mod mapped_neighbour_tests {
         )
     }
 
+    fn modern_job(source: &SettlementSource, ix: i64, part_base_dm: Option<u16>) -> TileJob {
+        let mut job = TileJob::new(source, SettlementTileKey { ix, iz: 0 });
+        job.inputs = super::super::survey::Inputs::with_modern_test_rows(&[(part_base_dm, 120)]);
+        job.stage = Stage::MappedNeighbours(Vec::new());
+        job
+    }
+
     #[test]
     fn streamed_wings_have_one_owner_and_yield_to_ohm_and_prior_skyline_roofs() {
         let source = dry_source(0., 0.);
-        let job = |ix| {
-            let mut j = TileJob::new(&source, SettlementTileKey { ix, iz: 0 });
-            j.inputs = super::super::survey::Inputs::with_modern_test_row();
-            j.stage = Stage::MappedNeighbours(Vec::new());
-            j
-        };
+        let job = |ix| modern_job(&source, ix, None);
         let mut owner = job(0);
         owner.step(&source);
         assert_eq!(owner.buildings.len(), 1);
@@ -1756,10 +1798,102 @@ mod mapped_neighbour_tests {
             .write()
             .unwrap()
             .roofs
-            .insert([a, b, c]);
+            .insert_with([a, b, c], 6.);
         let mut prior = job(0);
         prior.step(&source);
         assert!(prior.buildings.is_empty());
+    }
+
+    #[test]
+    fn elevated_parts_leave_ground_open_and_collide_only_between_base_and_top() {
+        let source = dry_source(0., 0.);
+        let mut grounded = modern_job(&source, 0, Some(0));
+        grounded.step(&source);
+        let ground = grounded.buildings[0].ground_m + BUILDING_EMBED_M;
+        assert_eq!(
+            grounded.buildings[0].building.height_m,
+            12. + BUILDING_EMBED_M
+        );
+        let mut job = modern_job(&source, 0, Some(50));
+        let roofs = job.survey.roofs.clone();
+        job.step(&source);
+        let placed = job.buildings[0];
+        assert!((placed.ground_m - (ground + 5.)).abs() < 1e-4);
+        assert_eq!(placed.building.height_m, 7.);
+        let Obstacle::OrientedBox {
+            centre_m, half_m, ..
+        } = placed.obstacles().next().unwrap()
+        else {
+            panic!("expected a solid wing");
+        };
+        assert!((centre_m.y - f64::from(half_m.y) - f64::from(ground + 5.)).abs() < 1e-4);
+        assert!((centre_m.y + f64::from(half_m.y) - f64::from(ground + 12.)).abs() < 1e-4);
+        assert!(job.survey.reservations().next().is_none());
+        assert!(!job.survey.blocks.overlaps(&placed.building.footprint));
+        assert!(Arc::ptr_eq(&job.survey.roofs, &roofs));
+    }
+
+    #[test]
+    fn mapped_podium_and_tower_meet_at_surveyed_height_in_either_row_order() {
+        let source = dry_source(0., 0.);
+        let podium = (Some(0), 50);
+        let tower = (Some(50), 120);
+        for rows in [[podium, tower], [tower, podium]] {
+            let mut job = modern_job(&source, 0, None);
+            job.inputs = super::super::survey::Inputs::with_modern_test_rows(&rows);
+            job.step(&source);
+            assert_eq!(job.buildings.len(), 2);
+            job.buildings
+                .sort_by(|a, b| a.ground_m.total_cmp(&b.ground_m));
+            let lower = job.buildings[0];
+            let upper = job.buildings[1];
+            let ground = lower.ground_m + BUILDING_EMBED_M;
+            assert!((lower.ground_m + lower.building.height_m - upper.ground_m).abs() < 1e-4);
+            assert!((upper.ground_m - (ground + 5.)).abs() < 1e-4);
+            assert!((upper.ground_m + upper.building.height_m - (ground + 12.)).abs() < 1e-4);
+        }
+    }
+
+    #[test]
+    fn only_accepted_taller_grounded_parts_replace_skyline_roofs_on_both_sides_of_a_tile_edge() {
+        let source = dry_source(0., 0.);
+        let mut reference = modern_job(&source, 0, None);
+        reference.step(&source);
+        let f = reference.buildings[0].building.footprint;
+        let [a, b, c, _] = f.corners().map(DVec2::from);
+        let prior = |height| {
+            source
+                .mapped_skyline
+                .write()
+                .unwrap()
+                .roofs
+                .insert_with([a, b, c], height)
+        };
+        prior(8.);
+        let mut elevated = modern_job(&source, 0, Some(50));
+        elevated.step(&source);
+        assert_eq!(elevated.buildings[0].building.height_m, 4.);
+        assert!(elevated.replacements.is_empty());
+        for ix in [0, -1] {
+            let mut job = modern_job(&source, ix, Some(0));
+            job.step(&source);
+            assert_eq!(job.buildings.len(), usize::from(ix == 0));
+            assert!(job.replacements.overlaps(&f));
+            let mut blocked = modern_job(&source, ix, Some(0));
+            Arc::make_mut(&mut blocked.survey.ground).insert([a, b, c]);
+            blocked.step(&source);
+            assert!(blocked.buildings.is_empty());
+            assert!(blocked.replacements.is_empty());
+        }
+        for height in [12., 20.] {
+            prior(height);
+            for ix in [0, -1] {
+                let mut job = modern_job(&source, ix, Some(0));
+                job.step(&source);
+                assert!(job.buildings.is_empty());
+                assert!(job.replacements.is_empty());
+            }
+        }
     }
 
     #[test]

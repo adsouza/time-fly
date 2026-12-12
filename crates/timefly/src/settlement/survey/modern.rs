@@ -1,4 +1,4 @@
-//! Compact present-day Overture wings. The compressed frame and its 16-byte
+//! Compact present-day Overture wings. The compressed frame and its 18-byte
 //! records are shared by every tile whose generated buildings could reach it.
 use super::{Frame, Inputs, SURVEY_REACH_M, SettlementTileKey};
 use bevy::{log::error, math::DVec2};
@@ -9,8 +9,12 @@ use timefly_core::{
     settlement::{Building, OrientedRect, skyline},
 };
 
-// TMB1: centre (1e-7 degrees), half axes (dm), clockwise bearing from
-// geographic north (tenths of a degree) along the first axis, height (dm).
+// TMB2: centre (1e-7 degrees), half axes (dm), clockwise bearing from
+// geographic north (tenths of a degree) along the first axis, top and base
+// above ground (dm). The base's high bit marks a resolved part or podium.
+const ROW_BYTES: usize = 18;
+const PART: u16 = 1 << 15;
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Wing {
     lon: i32,
@@ -19,10 +23,11 @@ pub(super) struct Wing {
     width: u16,
     bearing: u16,
     height: u16,
+    base: u16,
 }
 
 fn unpack(bytes: &[u8]) -> io::Result<Vec<Wing>> {
-    if !bytes.len().is_multiple_of(16) {
+    if !bytes.len().is_multiple_of(ROW_BYTES) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "partial modern building record",
@@ -30,7 +35,7 @@ fn unpack(bytes: &[u8]) -> io::Result<Vec<Wing>> {
     }
     // Byte planes put like bytes together for compression. Deltas reset at
     // each frame, so a tile only needs to inflate the frames that reach it.
-    let n = bytes.len() / 16;
+    let n = bytes.len() / ROW_BYTES;
     let mut rows = Vec::with_capacity(n);
     let (mut lon, mut lat) = (0_i32, 0_i32);
     for i in 0..n {
@@ -46,6 +51,7 @@ fn unpack(bytes: &[u8]) -> io::Result<Vec<Wing>> {
             width: word(10),
             bearing: word(12),
             height: word(14),
+            base: word(16),
         });
     }
     Ok(rows)
@@ -72,10 +78,11 @@ fn building(row: &Wing, basis: &FrameBasis, key: SettlementTileKey) -> Option<Bu
         width,
         bearing,
         height,
+        base,
     } = *row;
     let lon = f64::from(lon) * 1e-7;
     let lat = f64::from(lat) * 1e-7;
-    if length == 0 || width == 0 || height == 0 || bearing >= 1800 {
+    if length == 0 || width == 0 || height <= (base & !PART) || bearing >= 1800 {
         return None;
     }
     let project = |lat| basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon)));
@@ -106,22 +113,28 @@ impl Inputs {
         &mut self,
         basis: &FrameBasis,
         key: SettlementTileKey,
-        mut place: impl FnMut(Building, bool),
+        mut place: impl FnMut(Building, bool, bool, f32),
     ) {
         let Some(frame) = self.modern.last() else {
             return;
         };
         let rows = frame.modern_rows();
         let tile = key.rect();
-        let mut owners = 0;
+        let mut candidates = 0;
         for row in rows[self.next..].iter().take(64) {
             self.next += 1;
             if let Some(b) = building(row, basis, key) {
                 let [x, z] = b.footprint.centre;
                 let owns = tile.contains(x, z);
-                place(b, owns);
-                owners += usize::from(owns);
-                if owners == super::super::tiles::BUILDINGS_PER_STEP {
+                place(
+                    b,
+                    owns,
+                    row.base & PART != 0,
+                    f32::from(row.base & !PART) * 0.1,
+                );
+                // Grounded parts across an edge can also require a seating check.
+                candidates += usize::from(owns || row.base == PART);
+                if candidates == super::super::tiles::BUILDINGS_PER_STEP {
                     break;
                 }
             }
@@ -152,19 +165,25 @@ mod tests {
         width: 80,
         bearing: 0,
         height: 120,
+        base: 0,
     };
 
     impl Inputs {
-        pub(in crate::settlement) fn with_modern_test_row() -> Self {
+        pub(in crate::settlement) fn with_modern_test_rows(rows: &[(Option<u16>, u16)]) -> Self {
             Self {
                 modern: vec![std::sync::Arc::new(Frame {
                     bounds: None,
-                    modern: vec![Wing {
-                        lon: 100,
-                        lat: -100,
-                        ..ROW
-                    }]
-                    .into(),
+                    modern: rows
+                        .iter()
+                        .map(|&(part_base, height)| Wing {
+                            lon: 100,
+                            lat: -100,
+                            height,
+                            base: part_base.map_or(0, |v| v | PART),
+                            ..ROW
+                        })
+                        .collect::<Vec<_>>()
+                        .into(),
                     decoded: Default::default(),
                     roads: Default::default(),
                     compressed: vec![],
@@ -176,11 +195,11 @@ mod tests {
 
     #[test]
     fn byte_planes_recover_independent_signed_coordinates_and_unsigned_dimensions() {
-        // Little endian rows (MAX, -501, 400, 23, 1799, 600) and
-        // (1, 5, 70, 32, 900, 310) interleaved by byte plane.
+        // Little endian rows (MAX, -501, 400, 23, 1799, 600, 0) and
+        // (1, 5, 70, 32, 900, 310, PART | 250) interleaved by byte plane.
         let bytes = [
             255, 1, 255, 0, 255, 0, 127, 0, 11, 5, 254, 0, 255, 0, 255, 0, 144, 70, 1, 0, 23, 32,
-            0, 0, 7, 132, 7, 3, 88, 54, 2, 1,
+            0, 0, 7, 132, 7, 3, 88, 54, 2, 1, 0, 250, 0, 128,
         ];
         assert_eq!(
             unpack(&bytes).unwrap(),
@@ -191,7 +210,8 @@ mod tests {
                     length: 400,
                     width: 23,
                     bearing: 1799,
-                    height: 600
+                    height: 600,
+                    base: 0,
                 },
                 Wing {
                     lon: i32::MIN,
@@ -199,7 +219,8 @@ mod tests {
                     length: 70,
                     width: 32,
                     bearing: 900,
-                    height: 310
+                    height: 310,
+                    base: PART | 250,
                 },
             ]
         );
@@ -233,6 +254,17 @@ mod tests {
         assert!(
             building(
                 &Wing {
+                    base: PART | ROW.height,
+                    ..ROW
+                },
+                &basis,
+                key
+            )
+            .is_none()
+        );
+        assert!(
+            building(
+                &Wing {
                     bearing: 1800,
                     ..ROW
                 },
@@ -253,7 +285,7 @@ mod tests {
         let mut nearby = 0;
         for id in at(2026.) {
             let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
-            assert!(bytes.starts_with(b"TMB1"));
+            assert!(bytes.starts_with(b"TMB2"));
             for frame in Pack::parse(&bytes).unwrap().0 {
                 let b = frame.bounds.unwrap();
                 if !frame_covers(&b, 43.64, -79.39, 0.005, 2026.) {
@@ -265,7 +297,10 @@ mod tests {
                     assert!((b[0]..=b[2]).contains(&f64::from(row.lon)));
                     assert!((b[1]..=b[3]).contains(&f64::from(row.lat)));
                     assert!(
-                        row.bearing < 1800 && row.height > 0 && row.length > 0 && row.width > 0
+                        row.bearing < 1800
+                            && row.height > (row.base & !PART)
+                            && row.length > 0
+                            && row.width > 0
                     );
                     if row.lon.abs_diff(ROW.lon) < 50_000 && row.lat.abs_diff(ROW.lat) < 50_000 {
                         nearby += 1;
