@@ -24,7 +24,9 @@ def test_modern_buildings_reject_wrong_layer_truncated_or_misindexed_packs(tmp_p
         check_modern_buildings(truncated, bounds)
 
 
-@pytest.mark.parametrize("layer", ["ohm-industry", "modern-buildings", "osm-buildings"])
+@pytest.mark.parametrize(
+    "layer", ["ohm-industry", "modern-buildings", "modern-piers", "osm-buildings"]
+)
 def test_one_missing_bundle_fails_staging(tmp_path, layer):
     for directory, _, _, _ in LAYERS:
         if directory != layer:

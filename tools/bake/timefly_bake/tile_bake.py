@@ -60,7 +60,7 @@ def write_tiles(elev, koppen_codes, out, sources: dict, per_deg: int = tiles.PER
 
 def _write_tile(out, row, col, tile) -> dict:
     path = out / f"r{row:02}c{col:02}.tfgrid"
-    formats.write_tfgrid(path, "latlon", tile)
+    formats.write_terrain_grid(path, tile)
     blob = path.read_bytes()
     return {"row": row, "col": col, "bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
 
@@ -77,7 +77,7 @@ def _write_tile_payloads(elev, koppen_codes, out, sources, per_deg):
                 entries.append(pending.popleft().result())
         entries.extend(f.result() for f in pending)
     path = out / OVERVIEW_NAME
-    formats.write_tfgrid(path, "latlon", tiles.overview(elev, koppen_codes, per_deg))
+    formats.write_terrain_grid(path, tiles.overview(elev, koppen_codes, per_deg))
     blob = path.read_bytes()
     manifest = {
         "version": TILES_MANIFEST_VERSION,

@@ -152,6 +152,7 @@ def test_manifest_lists_every_tile_with_hashes(tmp_path):
     for t in manifest["tiles"]:
         path = tmp_path / manifest["generation"] / f"r{t['row']:02}c{t['col']:02}.tfgrid"
         blob = path.read_bytes()
+        assert blob.startswith(b"TFGRID02")
         assert t["bytes"] == len(blob) and t["sha256"] == hashlib.sha256(blob).hexdigest()
     header, data = formats.read_tfgrid(tmp_path / manifest["generation"] / "r00c00.tfgrid")
     assert header["kind"] == "latlon" and header["dtype"] == "f16" and header["channels"] == 2
@@ -195,6 +196,7 @@ def test_manifest_lists_the_overview(tmp_path):
     elev, kop = _ramp()
     manifest = tile_bake.write_tiles(elev, kop, tmp_path, {"etopo": "e" * 64, "koppen": "k" * 64}, per_deg=1)
     blob = (tmp_path / manifest["generation"] / "overview.tfgrid").read_bytes()
+    assert blob.startswith(b"TFGRID02")
     assert manifest["overview"] == {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
     header, data = formats.read_tfgrid(tmp_path / manifest["generation"] / "overview.tfgrid")
     assert header["kind"] == "latlon" and header["channels"] == 2

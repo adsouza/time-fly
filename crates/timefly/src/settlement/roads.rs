@@ -258,18 +258,32 @@ impl Road {
                         source.grid.spec.snapshot.calendar_year(),
                     );
                     if let Some((a, b)) = clip(a, b, lo, hi) {
-                        let steps = (a.distance(b) / 20.).ceil().max(1.) as usize;
+                        let centre = (a + b) * 0.5;
+                        let shore = &survey.shore;
+                        let near_shore = !shore.is_empty()
+                            && shore.near(
+                                centre.x,
+                                centre.y,
+                                a.distance(b) * 0.5 + self.width * 0.5 + 5.,
+                            );
+                        let spacing = if near_shore { 5. } else { 20. };
+                        let steps = (a.distance(b) / spacing).ceil().max(1.) as usize;
                         for j in 0..steps {
                             let u = a.lerp(b, j as f64 / steps as f64);
                             let v = a.lerp(b, (j + 1) as f64 / steps as f64);
                             let mid = (u + v) * 0.5;
                             let depth = blended_surface_m(&source.grid, mid.x, mid.y)
                                 - blended_height_m(&source.grid, mid.x, mid.y);
-                            if depth > 1. && self.crossing == 0 {
+                            if depth > 1. && self.crossing == 0 && !shore.near(mid.x, mid.y, 0.) {
                                 continue;
                             }
                             let corners = [u + side, v + side, v - side, u - side].map(|p| {
                                 let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+                                let h = if near_shore && shore.near(p.x, p.y, 5.) {
+                                    h.max(super::industry::SHORE_HEIGHT_M)
+                                } else {
+                                    h
+                                };
                                 let height = match self.crossing {
                                     1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
                                     3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),

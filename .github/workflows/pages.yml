@@ -37,6 +37,9 @@ on:
       - 'data/buildings/modern/**'
       - 'data/landuse/ohm/**'
       - 'data/industry/ohm/**'
+      - 'data/industry/modern/**'
+      - 'crates/timefly/assets/modern-piers/**'
+      - 'packaging/bake_metro_piers.py'
       - 'crates/timefly/assets/ohm-industry/**'
       - 'crates/timefly/assets/ohm-political/**'
       - 'data/culture/political/**'
@@ -189,6 +192,7 @@ jobs:
           cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
           cp data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} _site/assets/tables/hydrology/ohm/
           cp data/landuse/ohm/*json* _site/assets/tables/landuse/ohm/
+          cp data/industry/modern/audit.json _site/assets/modern-piers/
           cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_survey_bundles.py _site/assets --remote-osm

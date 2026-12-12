@@ -18,6 +18,7 @@ LAYERS = (
     ("modern-roads", "roads/modern", "rds", 1),
     ("modern-buildings", "buildings/modern", "ohb", 1),
     ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
+    ("modern-piers", "industry/modern", "ohb", FRAMES_PER_PACK),
     ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),
 )
 

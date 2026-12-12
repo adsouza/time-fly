@@ -9,7 +9,7 @@ use timefly_core::{
         layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK},
         survey::SurveyGround,
     },
-    terrain::{blended_surface_m, drawn_ground_m},
+    terrain::{blended_surface_m, drawn_ground_m, swash::swash_crest_m},
 };
 
 use super::{
@@ -20,6 +20,36 @@ use crate::geometry::Builder;
 
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub(super) const FACTORY_FROM_CE: f64 = 1800.;
+
+/// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
+pub(super) const PIER_SHORE: u8 = 18;
+
+// Allow for water.wesl's distance-dependent depth bias in aerial views.
+// Surveyed land ends a step below the deck at the last wet triangle.
+pub(super) const SHORE_HEIGHT_M: f32 = 2.;
+
+#[derive(Debug, PartialEq, Eq)]
+enum ShoreFace {
+    Dry,
+    Refine,
+    Draw,
+}
+
+fn shore_face(
+    wet: [bool; 3],
+    longest_squared: f64,
+    wet_centre: impl FnOnce() -> bool,
+) -> ShoreFace {
+    if !wet.contains(&true) && !wet_centre() {
+        ShoreFace::Dry
+    } else if wet.contains(&false) && longest_squared > 5. * 5. {
+        // Limit overlap onto dry ground at the join without subdividing
+        // the entire surveyed waterfront into five-metre triangles.
+        ShoreFace::Refine
+    } else {
+        ShoreFace::Draw
+    }
+}
 
 #[derive(Default, Clone, Debug)]
 pub(super) struct FactoryZones {
@@ -176,7 +206,9 @@ pub(super) fn project(
     if form == 14 || (form == 15 && shore.is_none()) {
         return;
     }
+    let pier_shore = form == PIER_SHORE;
     let colour = match (form, inactive) {
+        (PIER_SHORE, _) => [168, 139, 88],
         (_, true) => [137, 130, 116],
         (7, _) => [165, 150, 130],
         (15, _) => [122, 98, 72],
@@ -200,6 +232,10 @@ pub(super) fn project(
     for t in triangles {
         let tri = t.map(|i| flat[i]);
         for local in clip(tri, lo - SITE_REACH_M, hi + SITE_REACH_M) {
+            if pier_shore {
+                Arc::make_mut(&mut survey.decks).insert(local);
+                continue;
+            }
             let ground = if factory_zone {
                 &mut survey.factory_zones.area
             } else {
@@ -210,9 +246,21 @@ pub(super) fn project(
                 Arc::make_mut(&mut survey.decks).insert(local);
             }
         }
-        let mut faces = clip(tri, lo, hi);
+        // Subdivide a shore in the same order on both sides of a tile
+        // boundary. Keep nearby faces for road edges and building corners.
+        let mut faces = if pier_shore {
+            vec![tri]
+        } else {
+            clip(tri, lo, hi)
+        };
         while let Some(face) = faces.pop() {
             let [a, b, c] = face;
+            if pier_shore
+                && (a.min(b).min(c).cmpgt(hi + 100.).any()
+                    || a.max(b).max(c).cmplt(lo - 100.).any())
+            {
+                continue;
+            }
             let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
                 .into_iter()
                 .max_by(|(a, b, _), (c, d, _)| {
@@ -225,7 +273,32 @@ pub(super) fn project(
                 continue;
             }
             let centre = (a + b + c) / 3.;
-            if form != 15 && water(centre).1 > 0.5 {
+            if pier_shore {
+                // Water can wash over the resting shoreline. Cover its full
+                // reach on surveyed land so a wave cannot cut off a pier.
+                let covered = |p: DVec2| swash_crest_m(&source.grid, p.x, p.y) > 0.;
+                match shore_face(face.map(covered), u.distance_squared(v), || covered(centre)) {
+                    ShoreFace::Dry => continue,
+                    ShoreFace::Refine => {
+                        let mid = (u + v) * 0.5;
+                        faces.extend([[u, mid, w], [mid, v, w]]);
+                        continue;
+                    }
+                    ShoreFace::Draw => {}
+                }
+                Arc::make_mut(&mut survey.shore).insert(face);
+                for part in clip(face, lo, hi) {
+                    let centre = (part[0] + part[1] + part[2]) / 3.;
+                    let cell = (centre / CHUNK_M).floor().as_ivec2();
+                    let face = part.map(|p| Vec3::new(p.x as f32, SHORE_HEIGHT_M, p.y as f32));
+                    Arc::make_mut(&mut survey.chunks)
+                        .entry((cell.x, cell.y))
+                        .or_default()
+                        .surfaces
+                        .push(Surface { face, colour });
+                }
+                continue;
+            } else if form != 15 && water(centre).1 > 0.5 {
                 continue;
             }
             let face = face.map(|p| {
@@ -250,6 +323,17 @@ pub(super) fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pier_land_skips_dry_streets_and_refines_only_the_join() {
+        assert_eq!(shore_face([false; 3], 400., || false), ShoreFace::Dry);
+        assert_eq!(shore_face([false; 3], 400., || true), ShoreFace::Refine);
+        assert_eq!(shore_face([true; 3], 400., || true), ShoreFace::Draw);
+        let mixed = [true, false, false];
+        assert_eq!(shore_face(mixed, 26., || false), ShoreFace::Refine);
+        assert_eq!(shore_face(mixed, 25., || false), ShoreFace::Draw);
+    }
+
     #[test]
     fn only_complete_urban_plots_inside_the_parcel_use_the_factory_kit() {
         use timefly_core::settlement::{OrientedRect, layout::MATERIAL_MONUMENT};

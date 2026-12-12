@@ -342,6 +342,20 @@ antimeridian), 2 channels, float16: elevation in metres, then the Köppen code. 
 every tile with its byte size and SHA-256 and the two source checksums. Sizes:
 [`docs/testing/region-m2/performance.md`](../docs/testing/region-m2/performance.md).
 
+New terrain tiles and the overview use `TFGRID02`. The 24-byte header layout,
+dimensions, resolution and decoded values are unchanged. For each channel
+the baker reads raw little-endian float16 bits as unsigned words and stores
+`current - west - north + northwest` modulo 65,536. Missing neighbours at
+the top and left edges of each file are zero. It zigzag-encodes the signed
+16-bit residuals and splits successive groups of up to 131,072 texels into
+four byte planes (low and high bytes of elevation, then low and high bytes
+of the Köppen code). Only byte grouping restarts at a block boundary. A
+single Zstandard frame at level 10 holds the concatenated planes.
+
+The file hashes select a fresh generation automatically. Existing
+`TFGRID01` assets still load and other grid writers keep that format.
+Older readers need updating before they can load the new terrain files.
+
 ## Past climate: Beyer et al. 2020
 
 Beyer, R.M., Krapp, M. & Manica, A. (2020). An empirical evaluation of bioclimatic and
@@ -883,6 +897,53 @@ The globe and regional flight captions use the worldwide political survey for da
 ## Dated industrial sites and ports
 
 The worldwide OHM industry survey adds dated mines, quarries, mills, factories and waterfronts to settlement tiles. The import guide includes the coverage audit, geometry and date rules, and source credits. [Industrial sites and ports](industry/ohm/README.md)
+
+## Modern waterfront piers
+
+The 2026 view streams a separate pier survey in Doha West Bay, San Diego,
+Dar es Salaam, Auckland and Kuwait City. Run `uv run --script packaging/bake_metro_piers.py` to
+rebuild it. The input is [Overture Maps](https://docs.overturemaps.org/attribution/)
+release 2026-11-18.0, © OpenStreetMap contributors and Overture Maps Foundation,
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+The [Overture IDs and versioned OpenStreetMap references](industry/modern/audit.json)
+and [frame bounds](industry/modern/index.json)
+accompany the [compressed geometry](../crates/timefly/assets/modern-piers/0.ohb).
+
+| Waterfront | Mapped areas | Mapped lines | Merged decks | Supported buildings |
+| --- | ---: | ---: | ---: | ---: |
+| Doha West Bay | 16 | 6 | 12 | 0 |
+| San Diego | 21 | 37 | 31 | 7 |
+| Dar es Salaam | 7 | 0 | 7 | 0 |
+| Auckland | 120 | 1 | 102 | 3 |
+| Kuwait City | 1 | 17 | 5 | 0 |
+
+The bake searches 1,700 m either side of each district centre for infrastructure
+classified as a pier. It keeps whole polygons, estimates a four-metre width for
+centrelines and merges adjoining surfaces, preserving holes. Decks sit 2.25 m
+above sea level. Both width and freeboard are rendering assumptions. Decks
+exclude moorings and other buildings without changing the coastline.
+
+All 226 pier features in this release come from OpenStreetMap through Overture.
+The harbour bake widens narrow channels, and a single terrain cell can
+span an entire headland. To keep landings attached, the renderer adds low
+surfaces 2 m above the water. It skips triangles beyond the reach of
+waves and subdivides the join with dry terrain to edges of at most 5 m.
+These surfaces follow Overture land minus mapped water within 220 m of
+where a pier meets the coast. Dar es Salaam uses 550 m to include the
+market streets and approaches on both sides of the ferry channel.
+Disconnected land and free-standing pontoons create no new connections.
+The bake splits long quays into pieces up to 400 m across for streaming.
+The surfaces exclude moorings and leave the terrain grid unchanged.
+Mapped streets follow their height. Each wet sample of a mapped building
+(centre and corners) needs support from a rendered land triangle.
+Generated lots retain the ordinary water checks.
+
+Only building polygons of at least 36 m² fully covered by surveyed pier areas
+are drawn on the decks. Estimated widths never establish building support.
+The bake uses reported heights, then floors at 3.6 m each, then a four-metre
+fallback where both are missing. One San Diego building and three in Auckland use the fallback.
+These present-day records do not establish construction dates or port activity.
+Earlier years retain their dated OHM features.
 
 ## Dated OpenHistoricalMap waterways
 
