@@ -21,6 +21,19 @@ use crate::geometry::Builder;
 /// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
 pub(super) const FACTORY_FROM_CE: f64 = 1800.;
 
+/// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
+pub(super) const PIER_SHORE: u8 = 18;
+
+/// Sink dry edges into the terrain so that roads and buildings remain visible.
+/// The region's ocean surface is zero in its local height system.
+fn shore_height(ground: f32, wet: bool) -> f32 {
+    if wet {
+        (-ground * 0.5).clamp(-0.15, 0.15)
+    } else {
+        ground.min(0.) - 0.15
+    }
+}
+
 #[derive(Default, Clone, Debug)]
 pub(super) struct FactoryZones {
     pub area: Arc<SurveyGround>,
@@ -176,7 +189,9 @@ pub(super) fn project(
     if form == 14 || (form == 15 && shore.is_none()) {
         return;
     }
+    let pier_shore = form == PIER_SHORE;
     let colour = match (form, inactive) {
+        (PIER_SHORE, _) => [168, 139, 88],
         (_, true) => [137, 130, 116],
         (7, _) => [165, 150, 130],
         (15, _) => [122, 98, 72],
@@ -200,6 +215,10 @@ pub(super) fn project(
     for t in triangles {
         let tri = t.map(|i| flat[i]);
         for local in clip(tri, lo - SITE_REACH_M, hi + SITE_REACH_M) {
+            if pier_shore {
+                Arc::make_mut(&mut survey.decks).insert(local);
+                continue;
+            }
             let ground = if factory_zone {
                 &mut survey.factory_zones.area
             } else {
@@ -225,18 +244,23 @@ pub(super) fn project(
                 continue;
             }
             let centre = (a + b + c) / 3.;
-            if form != 15 && water(centre).1 > 0.5 {
+            if !pier_shore && form != 15 && water(centre).1 > 0.5 {
                 continue;
             }
             let face = face.map(|p| {
                 let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                let h = if form == 15 {
+                let h = if pier_shore {
+                    shore_height(ground, water(p).1 > 0.)
+                } else if form == 15 {
                     ground.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.
                 } else {
                     ground + 0.38
                 };
                 Vec3::new(p.x as f32, h, p.y as f32)
             });
+            if pier_shore && face.iter().all(|v| v.y <= 0.) {
+                continue;
+            }
             let cell = (centre / CHUNK_M).floor().as_ivec2();
             Arc::make_mut(&mut survey.chunks)
                 .entry((cell.x, cell.y))
@@ -249,6 +273,16 @@ pub(super) fn project(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mapped_land_joins_the_waterline_without_burying_dry_streets() {
+        assert!(super::shore_height(-3., false) < -3.);
+        assert_eq!(super::shore_height(0., true), 0.);
+        assert!(super::shore_height(0.01, false) < 0.);
+        assert!(super::shore_height(20., false) < 0.);
+        assert!(super::shore_height(-0.1, true) > 0.);
+        assert_eq!(super::shore_height(-30., true), 0.15);
+    }
+
     use super::*;
     #[test]
     fn only_complete_urban_plots_inside_the_parcel_use_the_factory_kit() {

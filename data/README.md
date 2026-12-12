@@ -908,7 +908,7 @@ exclude moorings and other buildings without changing the coastline.
 All 226 pier features in this release come from OpenStreetMap through Overture.
 The harbour bake widens narrow channels, and a single terrain cell can
 span an entire headland. To keep landings attached, the renderer adds low
-surfaces at 0.45 m above sea level behind the piers. They follow Overture
+surfaces up to 0.15 m above the water, tapering into dry terrain. They follow Overture
 land minus mapped water within 220 m of where a pier meets the coast.
 Disconnected land and free-standing pontoons create no new connections.
 The bake splits long quays into pieces up to 400 m across for streaming.

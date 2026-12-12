@@ -27,6 +27,7 @@ use timefly_core::{
     terrain::drawn_ground_m,
 };
 
+use super::industry::PIER_SHORE;
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 
@@ -609,14 +610,12 @@ impl Inputs {
                 // Its low surface excludes boats but leaves dry buildings in place.
                 // Only full building outlines covered by measured decks are in
                 // this layer. Other buildings still pass the ordinary water test.
-                if *layer == Layer::ModernPiers {
-                    let shore = row.form == PIER_SHORE;
+                if *layer == Layer::ModernPiers && row.form != PIER_SHORE {
+                    let deck = row.form == 15;
                     for t in &triangles {
                         let face = t.map(|i| flat[i]);
-                        if !shore {
-                            Arc::make_mut(&mut survey.ground).insert(face);
-                        }
-                        if shore || row.form == 15 {
+                        Arc::make_mut(&mut survey.ground).insert(face);
+                        if deck {
                             Arc::make_mut(&mut survey.decks).insert(face);
                         }
                     }
@@ -624,7 +623,7 @@ impl Inputs {
                         let solid = Solid::pier(
                             rings,
                             triangles,
-                            row.form,
+                            deck,
                             row.height,
                             source.grid.spec.sea_level_anomaly_m as f32,
                         );
@@ -637,7 +636,9 @@ impl Inputs {
                     }
                     continue;
                 }
-                if matches!(form, 7 | 8 | 13..=15) {
+                if matches!(form, 7 | 8 | 13..=15)
+                    || (*layer == Layer::ModernPiers && form == PIER_SHORE)
+                {
                     super::industry::project(
                         source,
                         key,
@@ -817,49 +818,30 @@ fn convex_quad(points: &[Vec2]) -> bool {
     turns.iter().all(|&t| t > 0.) || turns.iter().all(|&t| t < 0.)
 }
 
-// Form local to the modern pier pack. A shore is neither a deck nor a building.
-const PIER_SHORE: u8 = 18;
-
 impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
     fn pier(
         rings: Vec<Vec<DVec2>>,
         triangles: Vec<[usize; 3]>,
-        form: u8,
+        deck: bool,
         height: f32,
         sea: f32,
     ) -> Self {
         let freeboard = 1.5;
-        let surface = matches!(form, 15 | PIER_SHORE);
-        let shore = form == PIER_SHORE;
         Self {
             rings,
             triangles,
-            base: if surface { 0. } else { freeboard },
-            top: if shore {
-                0.45
-            } else if surface {
-                freeboard
-            } else {
-                freeboard + height
-            },
+            base: if deck { 0. } else { freeboard },
+            top: if deck { freeboard } else { freeboard + height },
             ground_m: sea,
-            foundation_m: sea + if surface { -0.25 } else { freeboard },
-            form,
+            foundation_m: sea + if deck { -0.25 } else { freeboard },
+            form: if deck { 15 } else { 0 },
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
-            wall: if shore {
-                [126, 108, 76]
-            } else if surface {
-                [84, 79, 73]
-            } else {
-                [193, 185, 165]
-            },
-            roof: if shore {
-                [183, 156, 105]
-            } else if surface {
+            wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
+            roof: if deck {
                 [157, 149, 134]
             } else {
                 [202, 204, 197]
@@ -1231,6 +1213,7 @@ mod tests {
             }
             let rows = pack.0[i].rows();
             let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
+            assert!(shores > 0);
             assert_eq!(rows.len(), decks + buildings + shores);
             assert_eq!(rows.iter().filter(|r| r.form == 15).count(), decks);
             assert!(rows.iter().all(|r| !r.polygons.is_empty()
@@ -1244,10 +1227,8 @@ mod tests {
     #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
         let sea = 0.25;
-        let deck = Solid::pier(vec![], vec![], 15, 0., sea);
-        let shore = Solid::pier(vec![], vec![], PIER_SHORE, 0., sea);
-        assert!(shore.foundation_m < sea && shore.top > 0. && shore.top < deck.top);
-        let terminal = Solid::pier(vec![], vec![], 0, 12., sea);
+        let deck = Solid::pier(vec![], vec![], true, 0., sea);
+        let terminal = Solid::pier(vec![], vec![], false, 12., sea);
         assert!(deck.foundation_m < sea);
         assert!(terminal.foundation_m > sea);
         assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
