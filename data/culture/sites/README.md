@@ -5,6 +5,12 @@ The tables here place real settlements where the record puts them (M5 plan D7, r
 loads these curated sites alongside the Pleiades catalogue (`settlement::shipped_sites`). The columns are described in
 `tools/bake/timefly_bake/sites.py`.
 
+## Beirut and Plovdiv
+
+[Beirut’s site table](beirut.json) follows the coastal tell through the Bronze and Iron Ages. The excavators estimate three hectares for the fortified city. The Roman districts expand westward, then give way to a smaller occupied area in 551. Chandler’s “Beruit” spelling supplies the 1900 observation in the modern Beirut series. The old harbour and the modern basins have separate landing points. [Excavations at the tell](https://icom.museum/wp-content/uploads/2018/07/9_ICOM-ICMAH_01.pdf#page=17) · [Harbour stratigraphy](https://doi.org/10.1016/j.jas.2008.03.018) · [Port authority chronology](https://portdebeyrouth.com/en/History)
+
+[Plovdiv’s site table](plovdiv.json) distinguishes the Neolithic settlement mound in Lauta from later occupation at Nebet Tepe. The Roman city reaches an estimated 78 hectares on the plain. The medieval population series continues across the contraction toward the Three Hills. The dated core prefers ground inside the old town, with room for suburbs. Footprint estimates, the dated names and census observations are listed in the [city histories](../cities/histories.json). [Regional archaeological museum](https://ramplovdiv.com/крепостта-на-небет-тепе/) · [Medieval fortifications](https://doi.org/10.53250/cba12.147-182) · [Bulgarian population register](https://www.nsi.bg/nrnm/reports/population/list/3660)
+
 ## Chittagong and the Tashkent oasis
 
 [`asian_trade_centres.json`](asian_trade_centres.json) gives calendar-year intervals with an inclusive start and an exclusive end. Each site uses the regional architecture for the flight year. The positions identify a quarter or archaeological site. The game generates the individual buildings and streets.
@@ -137,11 +143,11 @@ uv run --project tools/bake --frozen timefly-bake sites --pleiades /tmp/pleiades
 | Examined | 41,480 |
 | Outside settlement classification | 27,805 |
 | Candidates | 13,675 |
-| Imported identities | 11,342 |
-| Merged into a curated site or another Pleiades identity | 18 |
+| Imported identities | 11,339 |
+| Merged into a curated site or another Pleiades identity | 21 |
 | Skipped candidates | 2,315 |
 
-There are 11,452 placement rows because some sites have different locations in
+There are 11,449 placement rows because some sites have different locations in
 different periods. The audit lists the IDs of every merged or skipped candidate by
 reason. Of the skips, 793 have rough or absent geometry, 540 have only a modern proxy,
 425 have unmatched features, 342 lack matched date evidence, and 169 lack a direct

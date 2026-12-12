@@ -62,6 +62,7 @@ fn full(style: Style) -> District {
         lanes: Surface::Earth,
         temple: None,
         bazaars: 0,
+        port: false,
     }
 }
 

@@ -1291,6 +1291,50 @@ fn jericho_has_one_documented_location_in_each_occupied_phase() {
     }
 }
 
+#[test]
+fn beirut_and_plovdiv_hand_off_between_sites_and_recorded_districts() {
+    for (lat, lon, year, expected) in [
+        (33.899, 35.506, -2260, "Beirut tell"),
+        (33.899, 35.506, -1340, "Biruta"),
+        (33.899, 35.506, -630, "Berot"),
+        (33.899, 35.506, -15, "Berytos"),
+        (33.899, 35.506, -14, "Berytus"),
+        (33.899, 35.506, 550, "Berytus"),
+        (33.899, 35.506, 551, "Berytus"),
+        (33.899, 35.506, 750, "Bayrūt"),
+        (33.899, 35.506, 1776, "Beirut"),
+        (33.899, 35.506, 1800, "Beirut"),
+        (42.15, 24.75, -5250, "Yasa Tepe"),
+        (42.15, 24.75, -3000, "Nebet Tepe"),
+        (42.15, 24.75, -230, "Philippopolis"),
+        (42.15, 24.75, 250, "Philippopolis"),
+        (42.15, 24.75, 750, "Philippopolis"),
+        (42.15, 24.75, 1433, "Filibe"),
+        (42.15, 24.75, 1929, "Plovdiv"),
+    ] {
+        let age = YearsBp::of_year(year);
+        let centre = geo_to_render(latlon_to_geo(lat, lon)).0;
+        let near = |p| sites::angle_m(centre, geo_to_render(p).0) < 3000.;
+        let documented = shipped_sites()
+            .iter()
+            .filter(|s| near(s.centre) && s.occupied(age))
+            .map(|s| s.name_at(age));
+        let cities = recorded::shipped_cities()
+            .iter()
+            .filter(|c| near(c.centre))
+            .filter(|c| {
+                c.people_at(age)
+                    .is_some_and(|n| footprint::eligible_record(c, n, age))
+            })
+            .map(|c| c.name_in(age.calendar_year()));
+        assert_eq!(
+            documented.chain(cities).collect::<Vec<_>>(),
+            [expected],
+            "{year}"
+        );
+    }
+}
+
 /// The shipped table parses, and its cities are the ones D7 names.
 #[test]
 fn the_shipped_site_table_parses() {
@@ -4238,6 +4282,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         lanes: Surface::Earth,
         temple: None,
         bazaars: 0b0001,
+        port: false,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -4291,6 +4336,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         lanes: Surface::Earth,
         temple: Some(temple),
         bazaars: 0,
+        port: false,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;

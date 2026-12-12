@@ -2085,10 +2085,11 @@
       "culture": "Phoenician, Greek and Roman",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2100,7 +2101,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre and Beirut, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1100 BCE", "500 CE"],
       "traffic_per_100km": 0.5,
@@ -2116,10 +2117,11 @@
       "culture": "Byzantine, Arab and Venetian",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2131,7 +2133,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre and Beirut, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["500 CE", "1600 CE"],
       "traffic_per_100km": 0.4,
@@ -2146,10 +2148,11 @@
       "culture": "European and Egyptian",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2161,7 +2164,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre and Beirut, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1850 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
@@ -2175,10 +2178,11 @@
       "culture": "Global",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2190,7 +2194,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre and Beirut, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1950 CE", "present"],
       "traffic_per_100km": 0.4,
@@ -4662,7 +4666,7 @@
       "id": "med-east-ship",
       "type": "european-sailing-ship",
       "culture": "Ottoman, Venetian and Greek",
-      "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
+      "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Beirut, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [33.91, 35.40], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up the coast to Tyre and Beirut, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
       "era": ["1500 CE", "1900 CE"],
       "calls": ["era: Venetian, Ottoman and later Greek sailing ships from 1500 alongside the last galleys (to 1600) until steam took the trade"],
       "traffic_per_100km": 0.2,

@@ -37,6 +37,9 @@ CURATED = {
     687917: "Jericho",
     687928: "Jerusalem",
     59915: "Samarkand",
+    678060: "Beirut",
+    339099444: "Beirut",  # Excavations in the souks of the same city.
+    216927: "Plovdiv",
 }
 
 

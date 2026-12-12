@@ -1755,6 +1755,15 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
         ("Jerusalem", 31.77668, 35.23416, 70, true),
         ("Aelia Capitolina", 31.77668, 35.23416, 150, true),
         ("Jerusalem", 31.77668, 35.23416, 1538, true),
+        ("Berytus", 33.8969, 35.5037, 390, true),
+        ("Berytus", 33.8969, 35.5037, 551, false),
+        ("Beirut", 33.8969, 35.5052, 1929, true),
+        ("Beirut", 33.88894, 35.49442, 1991, true),
+        ("Beirut", 33.88894, 35.49442, 2026, true),
+        ("Philippopolis", 42.1449, 24.7517, 250, true),
+        ("Philippopolis", 42.1496, 24.7521, 1301, true),
+        ("Filibe", 42.1471, 24.7484, 1433, true),
+        ("Plovdiv", 42.1471, 24.7484, 1929, true),
         ("Timbuktu", 16.77348, -3.00742, 1353, true),
         ("Timbuktu", 16.77348, -3.00742, 1850, true),
         ("Marakanda", 39.66667, 66.98333, 26, true),
@@ -1782,6 +1791,81 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
             assert!(x.hypot(z) < 150.0, "{name} centre in {year}: {x}, {z}");
             assert!(!fabric::districts(fp).is_empty(), "{name} in {year}");
         }
+    }
+}
+
+/// Both a documented coastal town and the harbour district of a recorded city
+/// produce a usable landing on Beirut's drawn shoreline.
+#[test]
+#[ignore = "needs the real bake and tiles under assets/"]
+fn beirut_has_one_port_landing_in_each_city_layout() {
+    use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::{
+        Kits, SiteInputs, SiteOrigin, SiteTile, add_landing, architecture::regional_layout,
+        fit_to_water, shipped_sites, sites_in,
+    };
+    use timefly_core::worldgen::generate::RegionPrep;
+
+    for (year, vessel_id) in [
+        (390, "med-east-merchantman"),
+        (1526, "med-east-galley"),
+        (1929, "med-east-steamer"),
+        (2026, "med-east-cargo"),
+    ] {
+        let age = YearsBp::of_year(year);
+        with_real_region(33.9, 35.508, age.myr(), |hydro, field, spec| {
+            let vessel = timefly_core::maritime::shipped_vessels()
+                .iter()
+                .find(|v| v.id == vessel_id && v.in_era(age))
+                .unwrap();
+            let route =
+                timefly_core::maritime::lanes::lane_route(&vessel.water, |d| hydro.ocean_tap(d))
+                    .unwrap_or_else(|e| panic!("Beirut approach in {year}: {e:?}"));
+            let grid = RegionPrep::new(spec, field, Some(hydro), None)
+                .finish()
+                .finish();
+            let steps = LandUseSteps::new(&[], 1.);
+            let inputs = SiteInputs {
+                grid: &grid,
+                hydro: Some(hydro),
+                landuse: &|g| sample(&steps, Arrival::shipped(), g, age),
+                kits: &Kits::single(),
+                documented: shipped_sites(),
+                first_farming: None,
+            };
+            let tile = SiteTile {
+                min_m: [-1800., -1800.],
+                size_m: 3600.,
+            };
+            let sites = sites_in(&inputs, tile);
+            let mut ports = sites.iter().filter(|site| match site.origin {
+                SiteOrigin::Documented(i) => inputs.documented[i].name == "Beirut",
+                SiteOrigin::Fabric(d) => d.port,
+                _ => false,
+            });
+            let site = ports
+                .next()
+                .unwrap_or_else(|| panic!("no Beirut port in {year}"));
+            assert!(ports.next().is_none(), "duplicate Beirut port in {year}");
+            let mut layout = fit_to_water(&inputs, site, regional_layout(site, age)).unwrap();
+            add_landing(&inputs, site, &mut layout);
+            let landing = layout
+                .landing
+                .unwrap_or_else(|| panic!("no Beirut landing in {year}"));
+            assert!(landing.standing, "Beirut landing is inland in {year}");
+            let at = RegionFrame {
+                center: site.centre,
+            }
+            .basis()
+            .local_to_dir(landing.at[0], landing.at[1]);
+            assert!(
+                route
+                    .points()
+                    .iter()
+                    .any(|p| { timefly_core::maritime::routes::arc_m(*p, at.0) <= 25_000. }),
+                "no shipping near the Beirut landing in {year}"
+            );
+        });
     }
 }
 

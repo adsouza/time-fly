@@ -933,11 +933,11 @@ stood empty). Before joining, it moves the rows `data/culture/cities/points.json
 moves of 20 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
 a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
 matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
-its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
+its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut population series before the two modern footprints are baked. They were found by checking every city of 20,000 or more against
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,783 records contain 10,328 population figures. The game draws districts
+exclusive end year. The 1,789 records contain 10,410 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.

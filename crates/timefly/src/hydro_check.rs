@@ -3114,10 +3114,12 @@ mod tests {
         };
         let later = names(4285.0);
         let earlier = names(4635.0);
-        assert_eq!((later.len(), earlier.len()), (15, 8));
+        assert_eq!((later.len(), earlier.len()), (17, 9));
+        assert!(later.contains(&"Beirut tell") && !earlier.contains(&"Beirut tell"));
         assert!(later.contains(&"Lothal") && !earlier.contains(&"Lothal"));
         assert!(earlier.contains(&"Kot Diji") && !later.contains(&"Kot Diji"));
         for sites in [later, earlier] {
+            assert!(sites.contains(&"Nebet Tepe"));
             assert_eq!(sites.iter().filter(|&&name| name == "Jericho").count(), 1);
             assert!(sites.contains(&"Mohenjo-daro") && sites.contains(&"Harappa"));
             assert!(!sites.contains(&"Pirak"));

@@ -32,6 +32,14 @@ from timefly_bake.log import configure, traced  # noqa: E402
 ROOT = PROJECT / "data/culture/sites"
 SNAPSHOT = "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
 SHA256 = "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793"
+# These point identities describe the cities reconstructed across archaeological
+# phases and population records. The unnamed Beirut point also spans both layers.
+CURATED_GROUPS = {
+    8526116164: "Beirut",
+    8726677520: "Beirut",
+    8718510580: "Plovdiv",
+    8718510584: "Plovdiv",
+}
 PRESENT_END = 2027
 CLASSES = set(
     "city town village hamlet isolated_dwelling farm settlement homestead viillage".split()
@@ -442,6 +450,9 @@ def compile_groups(groups):
     index, ids = _catalogue_index()
     sites, shapes, links, overrides = [], {}, {}, defaultdict(list)
     for group, features in sorted(groups.items()):
+        if group in CURATED_GROUPS:
+            links[group] = [f"curated/{CURATED_GROUPS[group]}"]
+            continue
         matches = {v[2]: [] for f in features for v in _existing(f, index, ids)}
         surveyed = {}
         for f in features:

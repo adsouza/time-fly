@@ -124,6 +124,8 @@ pub const DEMOLISHED: &[(&str, f64, f64, f64)] = &[
     // The Ottoman quarter grew outside the medieval enclosure, on the isthmus. Its
     // 1693 location handoff is dated in the city history. The old walls stood inland.
     ("Alexandria", 31.20082, 29.88723, 1693.0),
+    // Stanev: last attested as functioning in 1410, described as destroyed in 1433.
+    ("Plovdiv", 42.1496, 24.7521, 1433.0),
 ];
 
 /// How near (degrees) a recorded city's point lies to a [`DEMOLISHED`] entry's to be it.
