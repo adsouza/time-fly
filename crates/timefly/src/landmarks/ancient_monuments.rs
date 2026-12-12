@@ -510,7 +510,8 @@ fn tikal_plaza(m: &mut Model, lod: Lod, phase: &str) {
     } else {
         [102, 126, 78]
     };
-    block(m, floor, Vec2::ZERO, 0., 0.61, Vec2::new(78., 63.));
+    // The North Acropolis is on +x. The Great Plaza is wider east–west.
+    block(m, floor, Vec2::ZERO, 0., 0.61, Vec2::new(65.6, 74.9));
     // Plain limestone backs, carved central panels and round altars stand in
     // front of the North Acropolis. The counting and spacing are schematic.
     for i in 0..9 {

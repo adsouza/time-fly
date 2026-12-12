@@ -267,7 +267,7 @@ fn region_query_is_framed_the_same_from_overlapping_regions() {
         let basis = s.frame().basis();
         let world = |p: DVec2| geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
         let (lat, lon) = world(khufu.centre);
-        assert!((lat - 29.97917).abs() < 1e-9 && (lon - 31.13417).abs() < 1e-9);
+        assert!((lat - 29.9791714).abs() < 1e-9 && (lon - 31.1342156).abs() < 1e-9);
         corners.push(world(khufu.point(khufu.half.x, khufu.half.y)));
     }
     let (a, b) = (corners[0], corners[1]);

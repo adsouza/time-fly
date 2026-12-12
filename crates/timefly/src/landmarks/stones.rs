@@ -49,7 +49,7 @@ const BLUE_CIRCLE_M: f32 = 11.5;
 const BLUE_HORSESHOE_M: f32 = 4.6;
 /// The Heel Stone's distance along the axis (m), height above ground and lean towards the
 /// circle (degrees).
-const HEEL_M: f32 = 78.0;
+const HEEL_M: f32 = 78.86;
 const HEEL_HEIGHT_M: f32 = 4.7;
 const HEEL_LEAN_DEG: f32 = 27.0;
 
@@ -127,12 +127,13 @@ pub fn stone_circle(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     // Every standing stone first, then the fallen ones, each laid where it clears the
     // standing stones ([`lie`]).
     for pass in [Pass::Standing, Pass::Lying] {
+        // Place the individually surveyed stones before choosing seats for schematic falls.
+        outliers(&mut m, pass, stones);
         sarsen_circle(&mut m, pass, stones, &up, &fallen, lod);
         trilithons(&mut m, pass, stones, &up, lod);
         if lod != Lod::Far {
             bluestones(&mut m, pass, stones, lod);
         }
-        outliers(&mut m, pass, stones);
     }
     Some(m)
 }
@@ -286,10 +287,13 @@ fn lie(m: &mut Model, colour: [u8; 3], n: u32, at: Vec3, along: Vec3, size: Vec3
         .flat_map(|p| lying.iter().filter(move |c| hits(p, c, 0.75)))
         .map(|c| c.centre.y + c.half.y)
         .fold(0.0, f32::max);
-    let at = at + Vec3::Y * rest;
+    fallen_stone(m, shade(colour, n), at + Vec3::Y * rest, rot, size);
+}
+
+fn fallen_stone(m: &mut Model, colour: [u8; 3], at: Vec3, rot: Quat, size: Vec3) {
     let (length_dir, width_dir) = (rot * Vec3::Y, rot * Vec3::X);
     let base = at - length_dir * size.y / 2.0 + Vec3::Y * size.z / 2.0;
-    block(m.part(shade(colour, n)), base, rot, size, 0.9);
+    block(m.part(colour), base, rot, size, 0.9);
     // The box round the stone as it lies.
     let reach = length_dir.abs() * size.y + width_dir.abs() * size.x;
     m.collide(
@@ -581,7 +585,7 @@ fn bluestones(m: &mut Model, pass: Pass, stones: Stones, lod: Lod) {
 /// entrance: raised with the sarsens, the Slaughter Stone lying in the ruin; and the Altar
 /// Stone under the fallen Great Trilithon.
 fn outliers(m: &mut Model, pass: Pass, stones: Stones) {
-    let at = Vec3::X * HEEL_M;
+    let at = Vec3::new(HEEL_M, 0.0, -0.78);
     let lean = Quat::from_rotation_z(HEEL_LEAN_DEG.to_radians());
     if pass == Pass::Standing {
         block(
@@ -596,25 +600,34 @@ fn outliers(m: &mut Model, pass: Pass, stones: Stones) {
             Vec3::new(2.6, HEEL_HEIGHT_M, 2.6),
         );
     }
-    let slaughter = Vec3::new(DITCH_OUTER_M - DITCH_WIDTH_M - 3.0, 0.0, -3.0);
-    let size = Vec3::new(2.1, 6.4, 0.8);
+    let slaughter = Vec3::new(45.01, 0.0, -0.67);
     if stones == Stones::Complete {
         if pass == Pass::Standing {
-            stand(m, SARSEN, 95, slaughter, Vec3::Z, size, Lod::Mid);
-        }
-    } else {
-        if pass == Pass::Lying {
-            lie(m, SARSEN, 95, slaughter, Vec3::X, size);
-        }
-        if pass == Pass::Lying {
-            lie(
+            stand(
                 m,
+                SARSEN,
+                95,
+                slaughter,
+                Vec3::Z,
+                Vec3::new(2.1, 6.4, 0.8),
+                Lod::Mid,
+            );
+        }
+    } else if pass == Pass::Lying {
+        // OSM ways 133262443 and 227236258 trace the exposed stones at their resting places.
+        for (colour, id, centre, axis, size) in [
+            (SARSEN, 95, slaughter, 0.99, Vec3::new(2.26, 6.13, 0.8)),
+            (
                 BLUESTONE,
                 80,
-                Vec3::new(HORSESHOE_CENTRE_M - 4.2, 0.0, 0.6),
-                Vec3::Z,
-                Vec3::new(1.0, 4.9, 0.5),
-            );
+                Vec3::new(-2.18, 0.0, -2.89),
+                97.35,
+                Vec3::new(0.81, 4.07, 0.5),
+            ),
+        ] {
+            let along = bearing(axis);
+            let rot = Quat::from_mat3(&Mat3::from_cols(along.cross(Vec3::Y), along, Vec3::Y));
+            fallen_stone(m, shade(colour, id), centre, rot, size);
         }
     }
 }
@@ -666,6 +679,18 @@ mod tests {
         let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
         // The Great Trilithon's lintel tops 7.3 m uprights.
         assert!((8.3..9.0).contains(&top), "{top}");
+    }
+
+    #[test]
+    fn the_surveyed_outliers_keep_their_mapped_positions() {
+        let m = stone_circle(&params("ruined", &[]), Lod::Full).unwrap();
+        for p in [
+            Vec2::new(78.86, -0.78),
+            Vec2::new(45.01, -0.67),
+            Vec2::new(-2.18, -2.89),
+        ] {
+            assert!(m.colliders.iter().any(|c| c.centre.xz().distance(p) < 0.01));
+        }
     }
 
     #[test]

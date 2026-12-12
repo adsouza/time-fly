@@ -76,22 +76,30 @@ fn radial(angle: f32, r: f32, h: f32) -> Vec3 {
 }
 
 fn pearl(m: &mut Model, year: i32, n: usize) {
+    // Relative to the catalog’s first outer foot (22° true). The three inclined
+    // braces alternate with the vertical shafts around the central mast.
+    // OSM ways 524195839, 524195845, 524195878 and 520990194–520990196.
+    let braces = [0_f32, 115.9, 239.8];
+    let shafts = [57.6_f32, 179.7, 300.7];
     if year < 1994 {
         // The raised base belongs to the completed tower. At groundbreaking the
         // three exposed pile caps stand on a shallow construction apron.
         course(m, [151, 137, 116], Vec2::ZERO, &[(43., 0.), (41., 0.85)], n);
-        for i in 0..3 {
-            let c = radial(i as f32 * TAU / 3., 13., 0.);
+        for azimuth in shafts {
+            let c = radial(azimuth.to_radians(), 9.2, 0.);
             course(m, [137, 134, 123], c.xz(), &[(8., 0.), (8., 4.5)], n / 2);
         }
         return;
     }
     course(m, STONE, Vec2::ZERO, &[(44., 0.), (43., 3.0), (33., 5.)], n);
-    for i in 0..3 {
-        let a = i as f32 * TAU / 3.;
-        beam(m, WHITE, radial(a, 44., 1.), radial(a, 13., 91.), 5.8, 5.2);
-        beam(m, WHITE, radial(a, 9., 0.), radial(a, 9., 292.), 4.8, 4.8);
-        ball(m, [169, 94, 99], radial(a, 29., 45.), Vec3::splat(7.5));
+    for azimuth in braces {
+        let a = azimuth.to_radians();
+        beam(m, WHITE, radial(a, 57., 1.), radial(a, 6., 91.), 5.8, 5.2);
+        ball(m, [169, 94, 99], radial(a, 32., 45.), Vec3::splat(7.5));
+    }
+    for azimuth in shafts {
+        let a = azimuth.to_radians();
+        beam(m, WHITE, radial(a, 9.2, 0.), radial(a, 9.2, 292.), 4.8, 4.8);
     }
     for (r, y, col) in [
         (25., 93., [179, 83, 102]),
@@ -469,7 +477,7 @@ fn burj(m: &mut Model, year: i32, n: usize) {
     }
     // Floor sections run from the mast at the back to the bowed fabric joining both wings.
     let levels = [
-        (3.2, 28., -45.),
+        (3.2, 38.9, -36.2),
         (66., 32., -44.),
         (132., 30., -38.),
         (190., 25., -22.),
@@ -484,9 +492,10 @@ fn burj(m: &mut Model, year: i32, n: usize) {
             Vec3::new(front, y, w),
         ]
     };
-    // The mast lies northwest of the main entrance; turn the local sail relative to the mapped island.
-    let turn = Quat::from_rotation_y(2.21);
-    let at = |p: Vec3| turn * p;
+    // OSM way 12700546 puts the NW apex at (-39.9 E, +53.9 N) m. The
+    // opposite facade corners fix the sail axis independently of the island.
+    let turn = Quat::from_rotation_y(142.35_f32.to_radians());
+    let at = |p: Vec3| Vec3::new(5.23, 0., -19.08) + turn * p;
     for w in levels.windows(2) {
         let a = ring(w[0]).map(at);
         let b = ring(w[1]).map(at);
@@ -499,11 +508,8 @@ fn burj(m: &mut Model, year: i32, n: usize) {
                 (a[j] + a[k] + b[j] + b[k]) * 0.25 - mid,
             );
         }
-        let c = (w[0].2 + 57.) / 2.;
-        m.collide(
-            at(Vec3::new(c, (w[0].0 + w[1].0) * 0.5, 0.)),
-            Vec3::new((57. - w[0].2) * 0.66, w[1].0 - w[0].0, w[0].1 * 1.4),
-        );
+        let section = std::array::from_fn::<_, 4, _>(|j| a[j].lerp(b[j], 0.5).xz());
+        super::landscapes::solid_spans(&section, w[0].0, w[1].0, &mut m.colliders);
         if n > 8 {
             for j in [1, 3] {
                 beam(m, WHITE, a[0], b[j], 1.45, 1.45);
@@ -526,7 +532,7 @@ fn burj(m: &mut Model, year: i32, n: usize) {
         1.9,
         0.35,
     );
-    let h = Vec2::new(36., 1.);
+    let h = Vec2::new(35.4, 1.5); // OSM helipad way 202638340.
     course(
         m,
         [106, 143, 125],
@@ -569,6 +575,64 @@ mod tests {
             arch.colliders
                 .iter()
                 .all(|c| !(fly - c.centre).abs().cmple(c.half).all())
+        );
+    }
+    #[test]
+    fn pearl_braces_and_shafts_follow_separate_surveyed_bearings() {
+        let works = model("pearl", 1991, Lod::Mid);
+        let tower = model("pearl", 1994, Lod::Mid);
+        let site = table::shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "oriental-pearl-tower")
+            .unwrap();
+        let yaw = site.yaw_deg as f32;
+        let [length, width] = site.footprint.rect;
+        let half = Vec2::new(length as f32, width as f32) * 0.5;
+        assert!(
+            tower
+                .triangles()
+                .flatten()
+                .all(|p| p.xz().abs().cmple(half).all())
+        );
+        assert!(
+            tower
+                .colliders
+                .iter()
+                .all(|c| (c.centre.xz().abs() + c.half.xz()).cmple(half).all())
+        );
+        let occupied = |model: &Model, bearing: f32, radius, height| {
+            let point = radial((bearing - yaw).to_radians(), radius, height);
+            model
+                .colliders
+                .iter()
+                .any(|c| (point - c.centre).abs().cmple(c.half).all())
+        };
+        for bearing in [79.6, 201.7, 322.7] {
+            assert!(occupied(&works, bearing, 9.2, 3.));
+            assert!(occupied(&tower, bearing, 9.2, 190.));
+        }
+        for bearing in [22., 137.9, 261.8] {
+            assert!(occupied(&tower, bearing, 54.7, 5.));
+            assert!(!occupied(&tower, bearing, 9.2, 190.));
+        }
+    }
+    #[test]
+    fn burj_sail_and_helipad_register_separately_on_the_island() {
+        let hotel = model("burj", 2016, Lod::Mid);
+        let mast = Vec2::new(-39.9, -53.9);
+        let tip = hotel
+            .triangles()
+            .flatten()
+            .max_by(|a, b| a.y.total_cmp(&b.y))
+            .unwrap();
+        assert!((tip.y - 321.).abs() < 0.1 && tip.xz().distance(mast) < 1.);
+        assert!(
+            hotel
+                .colliders
+                .iter()
+                .any(|c| (c.centre.y - 211.5).abs() < 0.1
+                    && c.centre.xz().distance(Vec2::new(35.4, 1.5)) < 0.1)
         );
     }
     #[test]

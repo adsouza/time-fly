@@ -10,9 +10,9 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–141) and the scene group it is built with |
-| `anchor` | `[lat, lon]` of the footprint's centre, WGS84 degrees |
-| `yaw_deg` | The footprint's length axis, degrees clockwise from north |
+| `rank`, `group` | Catalog rank (1–143) and the scene group it is built with |
+| `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
+| `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
 | `ground` | How the footprint's ground is shaped: `pad` (graded flat), with a feather `shoulder_m` and an optional surveyed `height_m` |
 | `tier` | Close-up detail (ruling L1): 1 for ranks 1–41, 2 otherwise |
@@ -28,6 +28,8 @@ Changes to dates in the catalog, and undated stages given a stand-in year, are l
 [`CORRECTIONS.md`](CORRECTIONS.md).
 
 Sources are facts with citations; the table itself is the project's own compilation.
+
+The placement audit records the survey used for each entry, measured corrections and historical uncertainties. [Landmark placement audit](../../docs/testing/landmarks.md#placement-and-orientation)
 
 ## OpenHistoricalMap buildings
 

@@ -1416,9 +1416,9 @@
     {"form":"turned","colour":[129,139,143],"at":[0,0],"profile":[[8,572],[7,625],[4.2,650],[2.5,700],[1.2,768],[0.3,828]]}
   ],
   "mecca": [
-    {"form":"block","colour":[42,40,40],"at":[0,0],"size":[12.8,11],"levels":[0,13.1]},
-    {"form":"block","colour":[211,168,75],"at":[0,0],"size":[12.88,11.08],"levels":[9.8,10.4],"from":1250},
-    {"form":"block","colour":[211,168,75],"at":[4.1,5.55],"size":[1.8,0.16],"levels":[2.1,5.2],"from":1630,"detail":1},
+    {"form":"block","colour":[42,40,40],"at":[0,0],"size":[12.8,11],"levels":[0,13.1],"yaw":-70.42},
+    {"form":"block","colour":[211,168,75],"at":[0,0],"size":[12.88,11.08],"levels":[9.8,10.4],"yaw":-70.42,"from":1250},
+    {"form":"block","colour":[211,168,75],"at":[4.12,4.99],"size":[1.8,0.16],"yaw":-70.42,"levels":[2.1,5.2],"from":1630,"detail":1},
     {"form":"block","colour":[212,202,182],"at":[0,0],"size":[210,160],"levels":[0,0.65],"from":785,"until":1577},
     {"form":"arcade","colour":[224,216,196],"at":[0,-80],"length":210,"width":8,"levels":[0,8],"spans":18,"pier":1.5,"from":785,"until":1577},
     {"form":"arcade","colour":[224,216,196],"at":[-105,0],"length":160,"width":8,"levels":[0,8],"spans":13,"pier":1.5,"yaw":90,"from":785,"until":1577},

@@ -35,15 +35,38 @@ fn the_site_parses_and_holds_the_survey() {
     let all: usize = s.cells.values().map(Vec::len).sum();
     assert!(all > 900, "{all} monuments");
     for (cell, rows) in &s.cells {
-        for &[_, _, kind, side, height, finish] in rows {
-            assert!(kind == 0.0 || kind == 1.0, "{cell}: kind {kind}");
-            assert!(side > 0.0 && (3.5..=62.0).contains(&height), "{cell}");
-            assert!((0.0..=2.0).contains(&finish), "{cell}");
+        for r in rows {
+            assert!(r.kind <= 1, "{cell}: kind {}", r.kind);
+            assert!(r.side > 0.0 && (3.5..=62.0).contains(&r.height), "{cell}");
+            assert!(r.finish <= 2 && r.yaw_deg.abs() <= 45.0, "{cell}");
         }
     }
     // Thatbyinnyu, the tallest, stands in Old Bagan's cell.
-    let tallest = s.cells["w1n0"].iter().map(|r| r[4]).fold(0.0, f32::max);
+    let tallest = s.cells["w1n0"].iter().map(|r| r.height).fold(0.0, f32::max);
     assert!((tallest - 61.0).abs() < 0.5, "{tallest}");
+}
+
+#[test]
+fn bagan_shrine_walls_follow_the_mapped_bearing() {
+    // OSM way 416453762, from Overture 2026-11-18.0. The rectangular shrine is
+    // represented by a square model. Its two wall axes must still match the survey.
+    let centre = Vec2::new(-164.6, 72.9);
+    let wall = Vec2::new(-164.024, 69.072) - Vec2::new(-168.205, 71.416);
+    let axis = wall.normalize();
+    let model = temple_field(&stage("w2s2", json!({})), Lod::Full).unwrap();
+    let mut corners = Vec::new();
+    for v in model.triangles().flatten() {
+        let d = Vec2::new(v.x, v.z) - centre;
+        if (v.y + PLINTH_M).abs() < 0.01 && d.length() < 4.1 {
+            corners.push(Vec2::new(d.dot(axis), d.dot(axis.perp())));
+        }
+    }
+    for u in [-1., 1.] {
+        for v in [-1., 1.] {
+            let corner = Vec2::new(u, v) * (5.4 * 1.04 / 2.);
+            assert!(corners.iter().any(|p| p.distance(corner) < 0.04));
+        }
+    }
 }
 
 #[test]

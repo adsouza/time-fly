@@ -126,9 +126,22 @@ pub fn reflector(p: &Params, lod: Lod) -> Option<Model> {
         }
     }
     let cabin_r = if towers == 3 { 14. } else { 5. };
-    for j in 0..towers {
-        let angle = TAU * j as f32 / towers as f32 + 0.27;
-        let foot = ring_point(r * 1.07, 0., angle);
+    let feet: Vec<[f32; 2]> = match p.get("tower_sites_m") {
+        Some(v) => serde_json::from_value(v.clone()).ok()?,
+        None => (0..towers)
+            .map(|j| {
+                ring_point(r * 1.07, 0., TAU * j as f32 / towers as f32 + 0.27)
+                    .xz()
+                    .to_array()
+            })
+            .collect(),
+    };
+    if feet.len() != towers {
+        return None;
+    }
+    for [x, z] in feet {
+        let angle = z.atan2(x);
+        let foot = Vec3::new(x, 0., z);
         let top = Vec3::new(foot.x, cabin + if broken { -20. } else { 34. }, foot.z);
         battered(
             &mut m,
@@ -843,6 +856,14 @@ mod tests {
         };
         assert!(check("arecibo", 1991, Vec3::new(0., 137., 0.)));
         assert!(!check("arecibo", 2026, Vec3::new(0., 137., 0.)));
+        // Surveyed support centers in each reflector's frame. Arecibo's towers
+        // remain after the platform falls; the idealized support ring is empty.
+        for year in [1991, 2026] {
+            assert!(check("arecibo", year, Vec3::new(214.93, 90., 9.91)));
+            assert!(!check("arecibo", year, ring_point(152.5 * 1.07, 90., 0.27)));
+        }
+        assert!(check("fast", 2026, Vec3::new(208.80, 90., 227.62)));
+        assert!(!check("fast", 2026, ring_point(250. * 1.07, 90., 0.27)));
         assert!(!check("lincoln-memorial", 2026, Vec3::new(0., 12., 8.)));
         assert!(check("lincoln-memorial", 2026, Vec3::new(0., 12., -4.)));
         for p in [Vec3::new(18., 10., 0.), Vec3::new(0., 10., 8.)] {
