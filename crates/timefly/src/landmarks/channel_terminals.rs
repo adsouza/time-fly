@@ -138,7 +138,18 @@ pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
         strip(&mut paving, lane.a, lane.b, lane.width + 4., |v| {
             ground(v) + 0.10
         });
-        if year >= 1991 {
+        if year < 1991 {
+            // Compacted earthwork under the future loading apron.
+            for j in 0..16 {
+                let a = lane.a.lerp(lane.b, j as f32 / 16.);
+                let b = lane.a.lerp(lane.b, (j + 1) as f32 / 16.);
+                let side = (b - a).normalize().perp() * lane.width * 0.5;
+                let outline = [a + side, b + side, b - side, a - side];
+                let top = ground(a).min(ground(b)) + 0.13;
+                prism(m.part([167, 143, 103]), &outline, top - 0.8, top, true);
+                super::landscapes::solid_spans(&outline, top - 0.8, top, &mut m.colliders);
+            }
+        } else {
             let pieces = (lane.a.distance(lane.b) / 40.).ceil() as usize;
             for j in 0..pieces {
                 let a = lane.a.lerp(lane.b, j as f32 / pieces as f32);

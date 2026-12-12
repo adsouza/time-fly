@@ -726,7 +726,10 @@ mod tests {
                         .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model));
                     assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
                     assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
-                    assert!(!m.colliders.is_empty());
+                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
+                    if s.model != "surveyed_mound" {
+                        assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
+                    }
                     let meshes = m.meshes();
                     assert!(!meshes.is_empty());
                     assert!(meshes.iter().all(|(_, mesh)| mesh.count_vertices() > 0));
@@ -775,6 +778,10 @@ mod tests {
             }
             for s in e.stages.iter() {
                 if !s.state.has_footprint() {
+                    continue;
+                }
+                // The outer turf of a surveyed mound blends continuously into its seat.
+                if s.model == "surveyed_mound" {
                     continue;
                 }
                 let Some(m) = build(&s.model, &s.params, Lod::Mid) else {

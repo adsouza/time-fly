@@ -182,6 +182,19 @@ impl Layer {
         }
     }
 }
+// Names and positions in OHM need not match the curated landmark. The imported keys encode
+// an OHM way ID as id * 4 + 1. Shanghai's source footprint sits 536 m northwest of the tower.
+fn curated_tower(layer: Layer, key: u64) -> Option<&'static str> {
+    if layer != Layer::Buildings {
+        return None;
+    }
+    match key {
+        795_031_717 => Some("oriental-pearl-tower"),
+        794_211_921 => Some("space-needle"),
+        _ => None,
+    }
+}
+
 fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, f64) {
     let rect = key.rect();
     let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
@@ -409,6 +422,11 @@ impl Inputs {
         {
             if row.style_only {
                 self.styles.insert(row.id, (row.form, row.inactive));
+                continue;
+            }
+            if curated_tower(*layer, row.id)
+                .is_some_and(|id| source.works.landmarks().any(|p| p.entry.id == id))
+            {
                 continue;
             }
             let (form, inactive) = if matches!(row.form, 0 | 4) {
@@ -941,6 +959,20 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_matching_ohm_building_identities_yield_to_curated_towers() {
+        assert_eq!(
+            curated_tower(Layer::Buildings, 198_757_929 * 4 + 1),
+            Some("oriental-pearl-tower")
+        );
+        assert_eq!(
+            curated_tower(Layer::Buildings, 198_552_980 * 4 + 1),
+            Some("space-needle")
+        );
+        assert_eq!(curated_tower(Layer::Buildings, 198_552_979 * 4 + 1), None);
+        assert_eq!(curated_tower(Layer::Industry, 198_757_929 * 4 + 1), None);
+    }
+
     #[test]
     fn shipped_frames_select_the_courtyard_and_the_dated_point() {
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-buildings");
