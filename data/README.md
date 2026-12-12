@@ -811,6 +811,10 @@ Bosporus, sill about 35 m): with today's terrain the pass lowers their nodes to 
 with the era's shift, so the Black Sea is sea at the present day and closed when the sea stood
 below the sill. Hand-made, like `lake_levels.json`; Task 11's Python reads it too.
 
+## Dated OpenHistoricalMap waterways
+
+The worldwide import adds dated channels, surveyed bank and reservoir outlines, dams and weirs to the regional hydrology. The import guide describes time bounds, precedence, coverage and reproduction. [Audit and source ledgers](hydrology/ohm/README.md)
+
 ## Today's river courses: Natural Earth
 
 | File | Size (bytes) | SHA-256 |

@@ -30,6 +30,15 @@ Historical buildings and landmarks courtesy of OpenHistoricalMap contributors.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/landmarks/ohm
 
+Historical waterways courtesy of OpenHistoricalMap contributors.
+  Time Fly dates, simplifies and reconciles mapped channels, dams and reservoirs
+  from the 2026-12-11 planet. The OHM database is CC0 by default. Individual
+  CC BY, CC BY-SA and ODbL terms and original credits are in sources.jsonl.gz.
+  Includes material reproduced with the permission of the National Library
+  of Scotland, NHD, basemap.at and Bundesamt fuer Landestopografie.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/hydrology/ohm
+
 Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
 A 485-million-year history of Earth's surface temperature.
 https://github.com/EJJudd/PhanDA (CC BY 4.0)
