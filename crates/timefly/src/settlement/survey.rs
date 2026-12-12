@@ -75,7 +75,14 @@ impl Frame {
         self.decoded.get_or_init(|| self.decode())
     }
     fn road_rows(&self) -> &[super::roads::Road] {
-        self.roads.get_or_init(|| self.decode())
+        self.roads.get_or_init(|| {
+            self.inflate()
+                .and_then(|bytes| super::roads::decode(&bytes))
+                .unwrap_or_else(|error| {
+                    error!(%error, "invalid road frame");
+                    Vec::new()
+                })
+        })
     }
     fn inflate(&self) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();
@@ -1152,6 +1159,33 @@ mod tests {
         }
         assert!(nearby_industry_frames(0., -145., 0.05, 1500.).is_empty());
         assert!(nearby_industry_frames(-17.817, 177.449, 0.05, 1750.).is_empty());
+    }
+
+    #[test]
+    fn songdo_streets_load_only_at_present() {
+        use timefly_core::settlement::survey::nearby_modern_road_frames;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-roads");
+        let at = |year| nearby_modern_road_frames(37.392, 126.642, 0.01, year);
+        assert!(at(1991.).is_empty());
+        let mut count = 0;
+        for id in at(2026.) {
+            let bytes = std::fs::read(assets.join(format!("{id}.rds"))).unwrap();
+            for frame in Pack::parse(&bytes).unwrap().0 {
+                if timefly_core::settlement::survey::frame_covers(
+                    &frame.bounds.unwrap(),
+                    37.392,
+                    126.642,
+                    0.01,
+                    2026.,
+                ) {
+                    let rows = frame.road_rows();
+                    assert!(!rows.is_empty());
+                    assert!(rows.iter().all(|r| (r.start, r.end) == (2026., 2027.)));
+                    count += rows.len();
+                }
+            }
+        }
+        assert!(count > 100);
     }
 
     #[test]

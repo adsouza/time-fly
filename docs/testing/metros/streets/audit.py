@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["shapely==2.2.0","numpy==2.5.5","zstandard==0.25.0"]
 # ///
-"""Measure the street geometry in the shipped packs for the original metro survey."""
+"""Measure the street geometry in the shipped packs for metro approaches and skyline districts."""
 
 import argparse
 import csv
@@ -10,6 +10,7 @@ import gzip
 import json
 import math
 import struct
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,6 +19,9 @@ import zstandard
 from shapely import LineString, box, union_all
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "packaging"))
+import modern_road_codec  # noqa: E402
+
 METROS = ROOT / "docs/testing/metros"
 R = 6371000.0
 
@@ -52,7 +56,8 @@ def pack(layer, i):
 
 @lru_cache(384)
 def frame(layer, i, j):
-    return json.loads(zstandard.ZstdDecompressor().decompress(pack(layer, i)[j][1]))
+    data = zstandard.ZstdDecompressor().decompress(pack(layer, i)[j][1])
+    return modern_road_codec.decode(data) if layer == "modern" else json.loads(data)
 
 
 @lru_cache(2)
@@ -103,8 +108,8 @@ def local_rows(layer, lat, lon, half_m, *, streets_only=False):
     return found
 
 
-def assert_modern_coverage(lat, lon, covered_tiles):
-    west_south_east_north, _ = bounds(lat, lon, 1000)
+def assert_modern_coverage(lat, lon, covered_tiles, half_m=1000):
+    west_south_east_north, _ = bounds(lat, lon, half_m)
     west, south, east, north = west_south_east_north
 
     def tile(latitude, longitude):
@@ -118,6 +123,21 @@ def assert_modern_coverage(lat, lon, covered_tiles):
         for y in range(top, bottom + 1):
             if (x << 16 | y) not in covered_tiles:
                 raise ValueError(f"Modern coverage gap at {lat}, {lon} in tile {x}/{y}")
+
+
+def district_lengths(output):
+    districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
+    coverage = (ROOT / "data/roads/modern/coverage.bin").read_bytes()
+    tiles = {key for (key,) in struct.iter_unpack("<I", coverage)}
+    with output.open("w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["district", "latitude", "longitude", "surface_streets_m"])
+        for district in districts:
+            lat, lon = district["center"]
+            assert_modern_coverage(lat, lon, tiles, 1500)
+            streets = local_rows("modern", lat, lon, 1500, streets_only=True)
+            length = union_all([row[3] for row in streets]).length
+            writer.writerow([district["name"], lat, lon, round(length, 1)])
 
 
 def observations():
@@ -275,13 +295,19 @@ def compare_streets(references, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--districts", action="store_true", help="Measure present-day district streets."
+    )
+    mode.add_argument(
         "--reference-lines",
         type=Path,
         help="Compare the archived reference lines instead of scanning all dates.",
     )
     args = parser.parse_args()
-    if args.reference_lines:
+    if args.districts:
+        district_lengths(args.output)
+    elif args.reference_lines:
         compare_streets(args.reference_lines, args.output)
     else:
         run(args.output)

@@ -28,6 +28,65 @@ pub(super) struct Road {
     points: Vec<[i32; 2]>,
 }
 
+/// Historical frames contain dated JSON rows. MR1 is the compact, Present-only
+/// road payload inside the same independently compressed TRD1 frame.
+pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
+    let Some(body) = bytes.strip_prefix(b"MR1") else {
+        return Ok(serde_json::from_slice(bytes)?);
+    };
+    let bad = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid modern road frame");
+    let (&n, data) = body.split_first().ok_or_else(bad)?;
+    if !(1..=128).contains(&n) {
+        return Err(bad());
+    }
+    let n = usize::from(n);
+    let (headers, points) = data.split_at_checked(21 * n).ok_or_else(bad)?;
+    if !points.len().is_multiple_of(8) || points.len() > 8 * 32 * n {
+        return Err(bad());
+    }
+    // Byte planes group the same byte of each record. Read the two
+    // tables directly without allocating a second buffer.
+    let count = points.len() / 8;
+    let (mut lon, mut lat) = (0_i32, 0_i32);
+    let mut cursor = 0;
+    let mut roads = Vec::with_capacity(n);
+    for i in 0..n {
+        let field = |k: usize| headers[k * n + i];
+        let id = u64::from_le_bytes(std::array::from_fn(field));
+        let width = f64::from_le_bytes(std::array::from_fn(|k| field(8 + k)));
+        let length = usize::from(field(20));
+        if !(2..=32).contains(&length) || cursor + length > count || !(width > 0. && width <= 100.)
+        {
+            return Err(bad());
+        }
+        let mut line = Vec::with_capacity(length);
+        for j in cursor..cursor + length {
+            let delta = |offset: usize| {
+                i32::from_le_bytes(std::array::from_fn(|k| points[(offset + k) * count + j]))
+            };
+            lon = lon.checked_add(delta(0)).ok_or_else(bad)?;
+            lat = lat.checked_add(delta(4)).ok_or_else(bad)?;
+            line.push([lon, lat]);
+        }
+        cursor += length;
+        roads.push(Road {
+            id,
+            start: 2026.,
+            end: 2027.,
+            width,
+            surface: field(16),
+            crossing: field(17),
+            conjectural: field(18),
+            path: field(19),
+            points: line,
+        });
+    }
+    if cursor != count {
+        return Err(bad());
+    }
+    Ok(roads)
+}
+
 #[derive(Clone, Debug)]
 pub(super) struct Strip {
     corners: [Vec3; 4],
@@ -223,6 +282,56 @@ impl Road {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn modern_road_deltas_cross_rows_and_reset_each_frame() {
+        let mut bytes = b"MR1\x02".to_vec();
+        let header = |id: u64, width: f64, path| {
+            [
+                id.to_le_bytes().as_slice(),
+                &width.to_le_bytes(),
+                &[1, 0, 0, path, 2],
+            ]
+            .concat()
+        };
+        let a = header(42, 6., 0);
+        let b = header(100_000_000_000, 1.6, 1);
+        for (&x, y) in a.iter().zip(b) {
+            bytes.extend([x, y]);
+        }
+        let points = [[100_i32, -500_i32], [1, 2], [-200, 7], [4, -1]];
+        for axis in 0..2 {
+            for k in 0..4 {
+                bytes.extend(points.iter().map(|p| p[axis].to_le_bytes()[k]));
+            }
+        }
+        let rows = decode(&bytes).unwrap();
+        assert_eq!(rows[0].points, [[100, -500], [101, -498]]);
+        assert_eq!(rows[1].points, [[-99, -491], [-95, -492]]);
+        assert_eq!(rows[1].id, 100_000_000_000);
+        assert_eq!(rows[1].width, 1.6);
+        assert_eq!(rows[1].path, 1);
+        assert_eq!(decode(&bytes).unwrap()[0].points, rows[0].points);
+        for n in 0..bytes.len() {
+            assert!(decode(&bytes[..n]).is_err());
+        }
+        bytes.extend([0; 8]);
+        assert!(decode(&bytes).is_err());
+    }
+
+    #[test]
+    fn survey_includes_songdo_and_all_new_skyline_district_centres() {
+        let districts: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../data/buildings/modern/districts.json"
+        ))
+        .unwrap();
+        for district in districts.as_array().unwrap() {
+            let lat = district["center"][0].as_f64().unwrap();
+            let lon = district["center"][1].as_f64().unwrap();
+            assert!(surveyed(tile_position(lat, lon)), "{}", district["name"]);
+        }
+        assert!(surveyed(tile_position(37.392, 126.642)));
+    }
 
     #[test]
     fn paths_and_bridges_leave_present_day_mapped_roofs_in_place() {
