@@ -9,6 +9,8 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from timefly_bake.log import traced
+
 REVISION = "b6a6790f71c45e4a4ef60fce296c506f28f458bf"  # v4.1
 SITES = Path(__file__).resolve().parents[3] / "data/culture/sites"
 SETTLEMENT = {"settlement", "fortified-settlement", "vicus", "polis", "tell", "urban"}
@@ -81,6 +83,7 @@ ALIASES = {
 }
 
 
+@traced
 def calendar_year(label):
     """Astronomical calendar years (1 BC = 0)."""
     if label.startswith("AD "):
@@ -90,6 +93,7 @@ def calendar_year(label):
     raise ValueError(f"unknown Pleiades year {label!r}")
 
 
+@traced
 def point_on_geometry(geometry):
     """Take a source point or a point on the site's own line/surface."""
     kind, coords = geometry["type"], geometry["coordinates"]
@@ -124,11 +128,13 @@ def point_on_geometry(geometry):
     return [(left + right) / 2, y]
 
 
+@traced
 def extent(line):
     xs, ys = zip(*(p[:2] for p in line))
     return math.hypot(max(xs) - min(xs), max(ys) - min(ys))
 
 
+@traced
 def distance_m(a, b):
     lon, lat = map(math.radians, a)
     x, y = map(math.radians, b)
@@ -139,10 +145,12 @@ def distance_m(a, b):
     return 12_742_000 * math.asin(math.sqrt(min(1, h)))
 
 
+@traced
 def period_keys(record):
     return {a["timePeriod"] for a in record["attestations"] if a["timePeriod"]}
 
 
+@traced
 def compile_place(place, periods, reviewed, descriptions=None):
     """Return disjoint placements for one identity, or an auditable exclusion."""
     pid = int(place["id"])
@@ -320,6 +328,7 @@ def compile_place(place, periods, reviewed, descriptions=None):
     return list(placements.values()), None
 
 
+@traced
 def merge_aliases(rows):
     """Resolve competing records only during their overlap, retaining unique phases."""
     groups = defaultdict(list)
@@ -379,6 +388,7 @@ def merge_aliases(rows):
     return result, merged
 
 
+@traced
 def bake(release, out, audit):
     # Use the pinned Git tree as the manifest. Refuse truncated or modified source files.
     manifest = subprocess.check_output(
