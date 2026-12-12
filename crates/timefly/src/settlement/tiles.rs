@@ -152,6 +152,8 @@ pub enum Band {
     Any,
     /// An individually mapped skyline roof, eligible over the same range with first claim on drawing slots.
     Mapped,
+    /// A detached house keeps its own roof beyond the city block transition.
+    Detached,
     /// A city district's house: full, then block, out to [`CITY_NEAR_RANGE_M`].
     CityHouse,
     /// A city street block's box ([`Layout::masses`]): block only, from [`CITY_NEAR_RANGE_M`]
@@ -169,7 +171,9 @@ impl Band {
     /// middles.
     pub fn block_reach(self) -> (f32, f32) {
         match self {
-            Band::Any | Band::Mapped => (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M),
+            Band::Any | Band::Mapped | Band::Detached => {
+                (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M)
+            }
             Band::CityHouse => (BUILDING_FULL_RANGE_M, CITY_NEAR_RANGE_M),
             Band::CityBlock => (CITY_NEAR_RANGE_M, BUILDING_BLOCK_RANGE_M),
         }
@@ -527,6 +531,7 @@ enum Stage {
     /// Laying out the next found site.
     Layout,
     Frontages(Box<StreetFit>),
+    Infill(Box<super::suburbs::Infill>),
     Fit(Site, WaterFit),
     /// Seating site `next` (its field next).
     Field {
@@ -718,7 +723,7 @@ impl TileJob {
             Stage::Scan(_) => "scan",
             Stage::MappedNeighbours(_) => "mapped building footprints",
             Stage::Layout => "layout",
-            Stage::Frontages(..) => "street frontages",
+            Stage::Frontages(..) | Stage::Infill(..) => "street frontages",
             Stage::Fit(..) => "water",
             Stage::Field { .. } => "field",
             Stage::Seat(_) => "seat",
@@ -766,16 +771,33 @@ impl TileJob {
             },
             Stage::Layout => match self.found.pop() {
                 Some(site) => {
-                    let laid = regional_layout(&site, source.grid.spec.snapshot);
-                    if StreetFit::eligible(&site, &self.survey.streets)
+                    let age = source.grid.spec.snapshot;
+                    if let Some(d) = super::suburbs::district(&site)
                         && let Some(carry) = SiteCarry::new(&basis, &site)
                     {
-                        Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+                        Stage::Infill(Box::new(super::suburbs::Infill::new(
+                            d,
+                            site,
+                            &basis,
+                            &carry,
+                            &self.survey,
+                        )))
                     } else {
-                        Stage::Fit(site, WaterFit::new(&site, laid))
+                        let laid = regional_layout(&site, age);
+                        if StreetFit::eligible(&site, &self.survey.streets)
+                            && let Some(carry) = SiteCarry::new(&basis, &site)
+                        {
+                            Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+                        } else {
+                            Stage::Fit(site, WaterFit::new(&site, laid))
+                        }
                     }
                 }
                 None => Stage::Field { next: 0 },
+            },
+            Stage::Infill(mut job) => match job.step(BUILDINGS_PER_STEP / 4) {
+                Some(layout) => Stage::Fit(job.site, WaterFit::new(&job.site, layout)),
+                None => Stage::Infill(job),
             },
             Stage::Frontages(mut fit) => {
                 if fit.step(&self.survey, &basis, BUILDINGS_PER_STEP) {
@@ -835,14 +857,17 @@ impl TileJob {
                 // parish church, a ringed city's temple) has no box of its own, so it draws as
                 // any building does, out to the block range, not only as near as the houses.
                 let houses = laid.buildings.len();
-                let count = houses + laid.masses.len();
+                let structures = houses + laid.masses.len();
                 let city = matches!(site.origin, SiteOrigin::Fabric(_));
+                let detached = super::suburbs::district(site).is_some();
                 let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
                     if timefly_core::settlement::skyline::has_mapped_footprints(d));
                 let skyline = source.mapped_skyline.read().unwrap();
+                let count = structures + if detached { laid.paths.len() } else { 0 };
                 let end = (seat.next + BUILDINGS_PER_STEP).min(count);
-                for (b, band) in (seat.next..end)
+                for (b, band) in (seat.next..end.min(structures))
                     .map(|i| match i.checked_sub(houses) {
+                        None if detached => (&laid.buildings[i], Band::Detached),
                         None if city && !city_landmark(&laid.buildings[i]) => {
                             (&laid.buildings[i], Band::CityHouse)
                         }
@@ -866,6 +891,22 @@ impl TileJob {
                             );
                         }
                         self.buildings.push(placed);
+                    }
+                }
+                for i in seat.next.max(structures)..end {
+                    let path = &laid.paths[i - structures];
+                    let region = |p| seat.carry.point(&basis, p).map(DVec2::from);
+                    for pair in path.points.windows(2) {
+                        if let (Some(a), Some(b)) = (region(pair[0]), region(pair[1])) {
+                            super::roads::access_lane(
+                                source,
+                                &mut self.survey,
+                                &skyline.roofs,
+                                a,
+                                b,
+                                path.width_m,
+                            );
+                        }
                     }
                 }
                 seat.next = end;
@@ -1800,6 +1841,28 @@ mod mapped_neighbour_tests {
         job.inputs = super::super::survey::Inputs::with_modern_test_rows(&[(part_base_dm, 120)]);
         job.stage = Stage::MappedNeighbours(Vec::new());
         job
+    }
+
+    #[test]
+    fn suburban_access_cannot_cut_through_a_mapped_roof() {
+        let source = dry_source(0., 0.);
+        let mut survey = super::super::survey::Survey::default();
+        let a = DVec2::new(10., 30.);
+        let b = DVec2::new(32., 30.);
+        let mut roofs = SurveyGround::<f32>::default();
+        super::super::roads::access_lane(&source, &mut survey, &roofs, a, b, 6.);
+        assert_eq!(survey.chunks.len(), 1);
+        survey.chunks = Default::default();
+        roofs.insert_with(
+            [
+                DVec2::new(15., 25.),
+                DVec2::new(25., 25.),
+                DVec2::new(20., 35.),
+            ],
+            8.,
+        );
+        super::super::roads::access_lane(&source, &mut survey, &roofs, a, b, 6.);
+        assert!(survey.chunks.is_empty());
     }
 
     #[test]

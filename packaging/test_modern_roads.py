@@ -97,3 +97,28 @@ def test_shipped_district_roads_and_coverage():
             for y in range(top, bottom + 1):
                 assert (x, y) in tiles, district["id"]
         assert _nearby_street(index, lon, lat), district["id"]
+
+
+def test_fringe_grid_needs_length_and_perpendicular_support():
+    from bake_suburban_streets import _profile
+
+    bins = [0.0] * 180
+    bins[36] = 4000.0
+    assert _profile(bins) is None
+    bins[36] += 4000.0
+    assert _profile(bins) == (36, 100, 0)
+    bins[126] = 2000.0
+    assert _profile(bins) == (36, 100, 20)
+    assert _profile([100.0] * 180)[1] < 30
+
+
+def test_fringe_only_contains_survey_edges():
+    tiles = {(x, y) for x, y, _ in json.loads((DATA / "tiles.json").read_bytes())}
+    fringe = json.loads((DATA / "fringe.json").read_bytes())
+    assert fringe and len({(r[0], r[1]) for r in fringe}) == len(fringe)
+    for x, y, bearing, share, weaker in fringe:
+        assert (x, y) in tiles
+        assert any(
+            p not in tiles for p in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+        )
+        assert 0 <= bearing < 90 and 0 <= weaker <= share <= 100

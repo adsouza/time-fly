@@ -1148,6 +1148,11 @@ fn city_ground(xz: vec2<f32>, code: u32, inside_m: f32, footprint: f32) -> vec3<
         case 3u: { colour = SURFACE_STONE; stone_m = 0.7; }
         case 4u: { colour = SURFACE_MACADAM; }
         case 5u: { colour = SURFACE_PLASTER; }
+        case 6u: {
+            // A patchwork of yards under detached houses, without painted cross streets.
+            let bed = smoothstep(-0.45, 0.5, brush(xz, 38.0, 0x5ab1u));
+            colour = mix(METRO_STREET, SURFACE_PLANTING, 0.08 + 0.35 * bed);
+        }
         case 7u: {
             // Beds of shrubs and grass in the paving, softened as the pixel outgrows them.
             let bed = smoothstep(PLANTING_EDGE.x, PLANTING_EDGE.y, brush(xz, PLANTING_SCALE_M, 0x9ee7u));
@@ -1993,7 +1998,13 @@ fn paint(
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));
         var town_colour = town.rgb;
         if near > 0.0 {
-            let ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+            var ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
+            if (district.street_code & 0xfu) == 6u {
+                // Dry yards follow local sand. Feather the change to ordinary
+                // town ground where a residential district meets the centre.
+                let yard = mix(ground, c, 0.12 + 0.48 * surf.sand);
+                ground = mix(METRO_STREET, yard, smoothstep(0.0, 65.0, district.paved_inside_m));
+            }
             town_colour = mix(town_colour, ground, near);
         }
         c = mix(c, town_colour, town.a * (1.0 - max(settled, verge)) * sea_margin);

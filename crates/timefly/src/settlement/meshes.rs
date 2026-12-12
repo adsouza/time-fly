@@ -1508,6 +1508,25 @@ pub fn block_mesh() -> Mesh {
     b.mesh()
 }
 
+/// A porch house at aerial distances. Keep the gable silhouette and the block
+/// tier's shading and fade, dropping the porch, posts and openings.
+pub fn detached_mesh() -> Mesh {
+    let mut b = Builder::default();
+    gabled_into(
+        &mut b,
+        0.,
+        GABLED_EAVES,
+        TILE_THICK,
+        Openings::None,
+        Openings::None,
+        0.,
+    );
+    for colour in &mut b.colours {
+        colour[1] = 1.;
+    }
+    b.mesh()
+}
+
 /// A city street block's box (city fabric, the middle band): [`block_mesh`] with its top
 /// flagged [`Openings::CityBlock`], so the shader draws its houses' roofs and yards there.
 pub fn city_block_mesh() -> Mesh {

@@ -815,3 +815,20 @@ fn vijayanagars_field_holds_a_rect_for_each_bazaar_street() {
         );
     }
 }
+
+#[test]
+fn suburban_plans_are_present_only_and_preserve_dense_centres_and_special_plans() {
+    let dense = District {
+        core: 255,
+        ..full(Style::Metro)
+    };
+    assert!(!dense.suburban(Style::Metro, 2026., 300.));
+    assert!(dense.suburban(Style::Metro, 2026., 4000.));
+    assert!(full(Style::Grid).suburban(Style::Grid, 2026., 900.));
+    for style in [Style::Lagoon, Style::TempleTown, Style::Medina] {
+        assert!(!dense.suburban(style, 2026., 4000.));
+    }
+    for year in [1900., 1990., 2025., 2027.] {
+        assert!(!dense.suburban(Style::Metro, year, 4000.));
+    }
+}

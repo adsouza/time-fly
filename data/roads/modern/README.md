@@ -21,3 +21,11 @@ The [district audit](../../../docs/testing/metros/streets/districts.csv) measure
 ```sh
 uv run docs/testing/metros/streets/audit.py --districts docs/testing/metros/streets/districts.csv
 ```
+
+## Street layouts beyond coverage
+
+`fringe.json` summarises surface streets from the same packs. Each row gives the zoom 14 tile coordinates, dominant bearing clockwise from north modulo 90°, percentage of length within 10° of either axis, and percentage on the weaker axis. Only survey boundary tiles with at least 5 km of eligible streets contribute. Footpaths, bridges and tunnels carry no weight.
+
+In 2026, generated suburban houses face mapped streets. Beyond mapped coverage, the nearest qualifying edge tile within 15 km suggests a grid when at least 60% of street length follows the axes and at least 15% follows the weaker axis. Elsewhere the game uses winding roads and short branches. Those roads and lots are visual estimates. They are excluded from the source street index.
+
+Regenerate after changing the present-day street packs with `uv run packaging/bake_suburban_streets.py`.

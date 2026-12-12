@@ -525,6 +525,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         finishes: Vec::new(),
         forms: forms.clone(),
         city_block: block.clone(),
+        detached: block.clone(),
         block,
         platform,
         materials,
