@@ -4,6 +4,8 @@ The survey includes all 102 metros in the original list, plus Moscow and St. Pet
 
 In 1929 most metros have a city in approximately the right area, but only a minority have distinctive landmark geometry. Earlier coverage varies by place. The game moves some centres convincingly across time, leaves several historically attested ports and capitals without local settlement fabric, and starts a few archaeological sites too early. The individual flights and dated records below show which interpretation fits each place.
 
+The [correction report and matched flight replays](corrections/README.md) follow these findings through the game changes. The data and plates on this page preserve the original audit.
+
 ## What the flights reveal
 
 - **The 1929 HUD can give the wrong local history.** The Victoria Harbour flight labels the scene “Republic of China” on the southern Kowloon approach. Hong Kong Island and southern Kowloon were then under British administration. Johannesburg likewise shows dense urban development while the HUD describes “Bantu farmers” since 300 CE. The mining boom began in 1886 and the municipality gained city status in 1928. [Full-size Victoria Harbour flight](hong-kong-1929.jpg) · [Hong Kong Legislative Council](https://www.legco.gov.hk/research-publications/english/essentials-1617ise07-land-tenure-system-in-hong-kong.htm) · [Johannesburg Development Agency](https://www.jda.org.za/joburg-turns-125/)
