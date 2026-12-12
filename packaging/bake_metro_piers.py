@@ -34,6 +34,15 @@ PORTS = {
     "dubai-creek": (25.264, 55.3),
     "long-beach": (33.758, -118.196),
 }
+# Points on mapped waterfront streets (longitude, latitude). Select only the
+# connected dry polygon, including narrow quays the terrain grid cannot resolve.
+# Ilha das Cobras and the causeway to Ilha Fiscal, opposite Praça XV.
+ISLAND_STREETS = {
+    "rio-de-janeiro-1": (
+        (-43.1725627, -22.8982070),  # Southern quay on Ilha das Cobras
+        (-43.1664455, -22.8971224),  # Ilha Fiscal at the far end of the causeway
+    )
+}
 LAND_CLASSES = {"land", "island", "islet"}
 FRAMES_PER_PACK = 32
 YEAR = int(RELEASE[:4])
@@ -120,7 +129,7 @@ def _shore_parts(decks, land, lat, lon, reach_m=220):
         yield from _shore_chunks(geographic, sx, sy)
 
 
-def _shore(lat, lon, reach_m, features, decks):
+def _shore(lat, lon, reach_m, features, decks, *, island_streets=()):
     # Overture land is cut at the coast. Remove mapped basins and inland
     # water too, before any smoothing or widening for the terrain grid.
     # Longitude degrees get shorter poleward.
@@ -153,9 +162,21 @@ def _shore(lat, lon, reach_m, features, decks):
         sh.union_all([water[k] for k in sorted(water)]),
         grid_size=1e-7,
     )
-    pieces = sorted(
-        _shore_parts(decks, coast, lat, lon, reach_m), key=lambda p: p.bounds
-    )
+    pieces = []
+    for island_street in island_streets:
+        # This island has no pier entrance. Never buffer a road into water or
+        # accept a mainland polygon clipped by the survey window.
+        point = sh.Point(island_street)
+        island = next((g for g in sh.get_parts(coast) if g.contains(point)), None)
+        if island is None or not frame.buffer(-1e-6).contains(island):
+            raise ValueError(f"missing or clipped waterfront island at {island_street}")
+        pieces.extend(
+            _shore_chunks(island, 111320 * math.cos(math.radians(lat)), 110574)
+        )
+        if island.intersects(decks):
+            coast = coast.difference(island)
+    pieces.extend(_shore_parts(decks, coast, lat, lon, reach_m))
+    pieces.sort(key=lambda p: p.bounds)
     return pieces, {"land_ids": sorted(land), "water_ids": sorted(water)}
 
 
@@ -326,7 +347,14 @@ def _survey(folder, key, point, seen):
         piers,
         lat,
         lambda _: read(folder / "buildings.zst"),
-        partial(_shore, lat, lon, reach, features),
+        partial(
+            _shore,
+            lat,
+            lon,
+            reach,
+            features,
+            island_streets=ISLAND_STREETS.get(key, ()),
+        ),
     )
     stats["shore_reach_m"] = reach
     osm = {

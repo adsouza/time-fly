@@ -5,6 +5,7 @@ import json
 import struct
 from itertools import islice
 
+import pytest
 import shapely as sh
 import zstandard
 from bake_metro_piers import (
@@ -153,6 +154,8 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
         assert stats["buildings"] == sum(row[9] == 0 for row in rows)
         if site == "dar-es-salaam":
             _check_ferry_shores(rows)
+        if site == "rio-de-janeiro-1":
+            _check_rio_shores(rows)
         shapes = []
         for i, row in enumerate(rows):
             assert row[:3] == [i, 2026, 2027]
@@ -237,3 +240,52 @@ def _check_ferry_shores(rows):
         assert land.contains(sh.Point(point))
     # Open ferry water must remain clear of the shore overlay.
     assert land.disjoint(LineString([(392994000, -68205000), (392970000, -68230000)]))
+
+
+def _check_rio_shores(rows):
+    land = sh.union_all([_polygon(row) for row in rows if row[9] == 18])
+    # Street centrelines from the shipped 2026 road frames, in 1e-7 degrees.
+    # Follow the southern quay (297263010), the causeway around the bend
+    # and the road on Ilha Fiscal (152215220). Allow 10 cm for rounding.
+    street = LineString(
+        [
+            (-431737965, -228978018),
+            (-431713289, -228986122),
+            (-431678903, -228997093),
+            (-431678045, -228997142),
+            (-431677133, -228997044),
+            (-431676543, -228996549),
+            (-431676006, -228995907),
+            (-431668920, -228976832),
+            (-431667155, -228972039),
+            (-431666511, -228971841),
+            (-431659591, -228969765),
+            (-431660664, -228966751),
+            (-431667584, -228968579),
+            (-431666511, -228971841),
+        ]
+    )
+    assert land.buffer(10).covers(street)
+    # Neither the harbour off Praça XV nor the water inside the bend
+    # should acquire a land surface.
+    assert land.disjoint(
+        LineString([(-431739000, -228993000), (-431710000, -229000000)])
+    )
+    assert land.disjoint(
+        LineString([(-431706000, -228980000), (-431684000, -228988000)])
+    )
+
+
+def test_island_street_cannot_claim_open_water_or_the_clipped_mainland():
+    pier = box(-0.001, -0.0001, 0.0001, 0.0001)
+    land = {
+        "id": "mainland",
+        "subtype": "land",
+        "class": "land",
+        "geometry": box(0, -1, 1, 1).wkb_hex,
+    }
+    for point in [(-0.002, 0), (0.002, 0)]:
+        with pytest.raises(ValueError, match="missing or clipped"):
+            _shore(
+                0, 0, 220, {"land": [land], "water": []}, pier, island_streets=[point]
+            )
