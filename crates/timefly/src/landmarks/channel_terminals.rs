@@ -28,6 +28,7 @@ struct Portal {
 #[derive(Deserialize)]
 struct Terminal {
     tracks: Vec<Vec<Vec2>>,
+    aprons: Vec<[Vec2; 3]>,
     platforms: Vec<Platform>,
     halls: Vec<Hall>,
     portals: Vec<Portal>,
@@ -62,6 +63,22 @@ pub(crate) fn replaces_track(a: [f64; 2], b: [f64; 2], year: i32) -> bool {
     }
     let lat = (a[0] + b[0]) * 0.5;
     let lon = (a[1] + b[1]) * 0.5;
+    if (50.90..51.15).contains(&lat) && (1.10..1.84).contains(&lon) {
+        // Baked RailGlobe edges lack depth. These specific edges match OSM's buried bores
+        // between Castle Hill and Beussingue and the cut-and-cover portions of the yards.
+        static BURIED: LazyLock<Vec<[[i32; 2]; 2]>> = LazyLock::new(|| {
+            serde_json::from_str(include_str!(
+                "../../../../data/landmarks/sites/channel-buried-tracks.json"
+            ))
+            .expect("buried Channel Tunnel edges")
+        });
+        let mut key =
+            [a, b].map(|[lat, lon]| [(lon * 1e5).round() as i32, (lat * 1e5).round() as i32]);
+        key.sort_unstable();
+        if BURIED.binary_search(&key).is_ok() {
+            return true;
+        }
+    }
     let (name, clat, clon) = if (lat - 51.094).abs() < 0.009 && (lon - 1.129).abs() < 0.03 {
         ("folkestone", 51.094, 1.129)
     } else if (lat - 50.924).abs() < 0.016 && (lon - 1.8).abs() < 0.04 {
@@ -122,6 +139,51 @@ fn deck(m: &mut Model, a: Vec3, b: Vec3, width: f32, depth: f32) {
         );
     }
 }
+// Long mapped apron triangles must follow the same sampled terrain as the rails.
+fn apron(b: &mut Builder, p: [Vec2; 3], ground: &impl Fn(Vec2) -> f32) {
+    let mut longest = 0;
+    for i in 1..3 {
+        if p[i].distance_squared(p[(i + 1) % 3]) > p[longest].distance_squared(p[(longest + 1) % 3])
+        {
+            longest = i;
+        }
+    }
+    let [a, c, d] = [p[longest], p[(longest + 1) % 3], p[(longest + 2) % 3]];
+    if a.distance_squared(c) > 65. * 65. {
+        let mid = a.midpoint(c);
+        apron(b, [a, mid, d], ground);
+        apron(b, [mid, c, d], ground);
+    } else {
+        face(b, &p.map(|v| xyz(v, ground(v) - 0.12)), Vec3::Y);
+    }
+}
+fn hillside(m: &mut Model, name: &str, ground: &impl Fn(Vec2) -> f32) {
+    let s = timefly_core::landmarks::surveyed_mound::portal(name).expect("mapped portal ground");
+    let g = &s.grid;
+    let vertex = |i: usize, j: usize| {
+        let v = g.point(i, j);
+        let p = s.local(v.x, v.z);
+        xyz(p, ground(p) - 0.25 + v.y)
+    };
+    let mut turf = Builder::default();
+    for j in 0..g.rows - 1 {
+        for i in 0..g.cols - 1 {
+            let mid = (g.point(i, j) + g.point(i + 1, j + 1)) * 0.5;
+            if s.open_cut(mid.x, mid.z) {
+                continue;
+            }
+            let pts = [
+                vertex(i, j),
+                vertex(i + 1, j),
+                vertex(i + 1, j + 1),
+                vertex(i, j + 1),
+            ];
+            face(&mut turf, &pts[..3], Vec3::Y);
+            face(&mut turf, &[pts[0], pts[2], pts[3]], Vec3::Y);
+        }
+    }
+    m.part([99, 116, 73]).append_shifted(&turf, Vec3::ZERO);
+}
 pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let name = p.get("site")?.as_str()?;
     let site = terminal(name)?;
@@ -134,6 +196,11 @@ pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let mut beds = Builder::default();
     let mut rails = Builder::default();
     let mut paving = Builder::default();
+    if year >= 1994 {
+        for &triangle in &site.aprons {
+            apron(&mut paving, triangle, &ground);
+        }
+    }
     for lane in &site.platforms {
         strip(&mut paving, lane.a, lane.b, lane.width + 4., |v| {
             ground(v) + 0.10
@@ -232,6 +299,7 @@ pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
         );
     }
     if year >= 1991 {
+        hillside(&mut m, name, &ground);
         for portal in &site.portals {
             let d = portal.direction.normalize();
             let n = d.perp();
@@ -262,6 +330,10 @@ pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 xyz(back - n * 4.85, base + 7.4),
             ];
             face(m.part([39, 43, 40]), &pts, xyz(-d, 0.));
+            m.collide(
+                xyz(back, base + 3.7),
+                Vec3::new(n.x.abs() * 9.7 + 0.4, 7.4, n.y.abs() * 9.7 + 0.4),
+            );
         }
     }
     m.part(if year < 1994 {
@@ -293,6 +365,19 @@ mod tests {
             assert_eq!(terminal(site).unwrap().portals.len(), 2);
         }
     }
+    #[test]
+    fn buried_native_edges_end_at_both_open_portals() {
+        for (site, a, b) in [
+            ("folkestone", [51.09711, 1.15577], [51.10169, 1.18899]),
+            ("coquelles", [50.93166, 1.75644], [50.92273, 1.78037]),
+        ] {
+            let portal = timefly_core::landmarks::surveyed_mound::portal(site).unwrap();
+            assert!(portal.rise(portal.local(8., 0.)).is_none());
+            assert!(portal.rise(portal.local(8., 40.)).unwrap() > 8.);
+            assert!(replaces_track(a, b, 2026), "{site}");
+        }
+    }
+
     #[test]
     fn railway_tiles_only_yield_to_a_parallel_terminal_track() {
         let a = [51.095678, 1.129248];

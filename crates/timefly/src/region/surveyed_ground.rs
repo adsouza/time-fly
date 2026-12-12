@@ -69,29 +69,47 @@ pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
 /// the pad to seat at that height ([`seat_m`]).
 const SURVEYED_SEAT_M: f64 = 0.25;
 thread_local! {
-    static PLACEMENT:RefCell<Option<(RegionSpec,Option<Placed>)>>=const {RefCell::new(None)};
+    static PLACEMENT:RefCell<Option<(RegionSpec,Vec<Placed>)>>=const {RefCell::new(None)};
 }
 pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<f64> {
     PLACEMENT.with_borrow_mut(|cache| {
         if cache.as_ref().is_none_or(|(spec, _)| *spec != grid.spec) {
-            // Outside southwest England, the only cost is this check once per region.
-            static SITE: LazyLock<timefly_core::geo::RenderDir> = LazyLock::new(|| {
+            // Most scenes need only this once-per-region distance check.
+            static SITES: LazyLock<[timefly_core::geo::RenderDir; 3]> = LazyLock::new(|| {
                 use timefly_core::geo::{geo_to_render, latlon_to_geo};
-                geo_to_render(latlon_to_geo(51.41578, -1.85748))
+                [(51.41578, -1.85748), (51.094, 1.129), (50.924, 1.8)]
+                    .map(|(lat, lon)| geo_to_render(latlon_to_geo(lat, lon)))
             });
-            let near = grid.spec.center.0.distance_squared(SITE.0) < 0.04_f64.powi(2);
-            let mound = near
-                .then(|| {
-                    landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
-                        .into_iter()
-                        .find(|p| p.stage.model == "surveyed_mound")
-                })
-                .flatten();
-            *cache = Some((grid.spec, mound));
+            let near = SITES
+                .iter()
+                .any(|s| grid.spec.center.0.distance_squared(s.0) < 0.04_f64.powi(2));
+            let placements = if near {
+                landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
+                    .into_iter()
+                    .filter(|p| {
+                        p.stage.model == "surveyed_mound"
+                            || (p.stage.model == "channel_terminal" && p.stage.from >= 1991)
+                    })
+                    .collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
+            *cache = Some((grid.spec, placements));
         }
-        let p = cache.as_ref()?.1.as_ref()?;
-        let d = point - p.centre;
-        let h = surface(d.dot(p.axis) as f32, d.dot(p.axis.perp()) as f32)?;
-        Some(seat_m(grid, settings, p) + f64::from(h))
+        cache.as_ref()?.1.iter().find_map(|p| {
+            let d = point - p.centre;
+            let x = d.dot(p.axis) as f32;
+            let z = d.dot(p.axis.perp()) as f32;
+            if p.stage.model == "channel_terminal" {
+                let portal = timefly_core::landmarks::surveyed_mound::portal(
+                    p.stage.params.get("site")?.as_str()?,
+                )?;
+                let relief = portal.rise(bevy::math::Vec2::new(x, z))?;
+                let ground = drawn_ground_m(grid, settings, point.x, point.y, 0);
+                return Some(f64::from(ground + relief));
+            }
+            let h = surface(x, z)?;
+            Some(seat_m(grid, settings, p) + f64::from(h))
+        })
     })
 }
