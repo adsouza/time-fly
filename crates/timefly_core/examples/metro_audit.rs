@@ -97,8 +97,16 @@ fn mask_sample(epoch: &ghsl::Epoch, point: GeoDir) -> Value {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let metros: Vec<Metro> =
-        serde_json::from_str(include_str!("../../../docs/testing/metros/approaches.json"))?;
+    // A supplied fixture also requests site coordinates for aiming historical flights.
+    let fixture = std::env::args_os()
+        .nth(1)
+        .map(std::fs::read_to_string)
+        .transpose()?;
+    let metros: Vec<Metro> = serde_json::from_str(
+        fixture
+            .as_deref()
+            .unwrap_or(include_str!("../../../docs/testing/metros/approaches.json")),
+    )?;
     let ports: Ports = serde_json::from_str(include_str!("../../../data/culture/ports.json"))?;
     let mut out = BufWriter::new(std::io::stdout().lock());
     for m in &metros {
@@ -144,11 +152,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .iter()
                     .filter(|site| site.occupied(age))
                     .map(|site| {
-                        json!({
+                        let mut record = json!({
                             "name": site.name_at(age),
                             "area_ha": site.area_ha,
                             "pleiades": site.pleiades_id
-                        })
+                        });
+                        if fixture.is_some() {
+                            let (lat, lon) = timefly_core::geo::geo_to_latlon(site.centre);
+                            record["at"] = json!([lat, lon]);
+                            record["ohm"] = json!(site.ohm_id);
+                        }
+                        record
                     })
                     .collect();
                 let active_ports: Vec<_> = ports
