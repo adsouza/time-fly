@@ -51708,6 +51708,51 @@
       ]
     },
     {
+      "id": "toronto-skydome",
+      "rank": 115,
+      "group": "cn-tower",
+      "part_of": "cn-tower",
+      "name": "SkyDome",
+      "category": "Engineering",
+      "anchor": [
+        43.6415399,
+        -79.3891486
+      ],
+      "yaw_deg": 163.28,
+      "footprint": {
+        "rect": [
+          224,
+          220
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "stadium",
+          "params": {
+            "style": "dome",
+            "state": "standing",
+            "length_m": 221.9,
+            "width_m": 217.6,
+            "height_m": 86,
+            "outline_power": 2.67
+          },
+          "caption": "retractable roof closed",
+          "sources": [
+            "https://www.mlb.com/bluejays/ballpark/information/history (SkyDome opened June 3, 1989 with a retractable roof, renamed Rogers Centre in 2005).",
+            "https://www.openstreetmap.org/way/7969701 (OpenStreetMap contributors, ODbL, version 31 via Overture Maps buildings 2026-11-18.0, 85d3f0d4-b629-41ae-b0b4-dee28937732c, oriented envelope centre, bearing and dimensions, outline fitted to 41,528 square metres, 86 m height)."
+          ],
+          "from": 1989
+        }
+      ]
+    },
+    {
       "id": "coulee",
       "rank": 116,
       "group": "coulee",

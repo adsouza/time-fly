@@ -203,14 +203,24 @@ fn segments(lod: Lod) -> usize {
 }
 
 /// The generic stadium: `style`, `length_m`, `width_m`, `state` (`standing` or `ruined`), and
-/// `seed` for its seat colour and its ruin's breaks.
+/// `seed` for its seat colour and its ruin's breaks. Surveyed domes can specify their overall
+/// `height_m` and fit the outline to the mapped area with the superellipse's `outline_power`.
 pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let style = Style::of(text(params, "style")?)?;
     let length = num(params, "length_m")?;
     let width = num(params, "width_m")?;
     let ruined = text(params, "state") == Some("ruined");
     let seed = params.get("seed").and_then(Value::as_u64).unwrap_or(0) as u32;
-    let shape = style.shape(width);
+    let mut shape = style.shape(width);
+    let mut dome_top = shape.height + 3.0 + 0.14 * width;
+    if style == Style::Dome {
+        shape.power = num(params, "outline_power")
+            .unwrap_or(shape.power)
+            .clamp(2.0, 4.0);
+        dome_top = num(params, "height_m")
+            .unwrap_or(dome_top)
+            .max(shape.height + 3.0);
+    }
     let half = Vec2::new(length, width) / 2.0;
     let mut m = Model::default();
     let band = match style {
@@ -242,7 +252,7 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 floodlights(&mut m, half, &shape, lod);
             }
             Style::Canopy => ring_roof(&mut m, &band, &shape, lod),
-            Style::Dome => dome(&mut m, half, &shape, lod),
+            Style::Dome => dome(&mut m, half, &shape, dome_top, lod),
             Style::Circus => spina(&mut m, half, &shape, lod),
             Style::Amphitheatre => {}
         }
@@ -255,7 +265,7 @@ pub fn stadium(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             Quat::IDENTITY,
         );
     }
-    colliders(&mut m, style, &band, &shape, &heights, half);
+    colliders(&mut m, style, &band, &shape, &heights, half, dome_top);
     Some(m)
 }
 
@@ -732,7 +742,7 @@ fn ring_roof(m: &mut Model, band: &Band, shape: &Shape, lod: Lod) {
 }
 
 /// A shallow dome over the whole.
-fn dome(m: &mut Model, half: Vec2, shape: &Shape, lod: Lod) {
+fn dome(m: &mut Model, half: Vec2, shape: &Shape, top: f32, lod: Lod) {
     let n = segments(lod);
     let rings = match lod {
         Lod::Full => 6,
@@ -740,7 +750,7 @@ fn dome(m: &mut Model, half: Vec2, shape: &Shape, lod: Lod) {
         Lod::Far => 2,
     };
     let base = shape.height + 3.0;
-    let rise = 0.14 * 2.0 * half.y;
+    let rise = top - base;
     let point = |k: usize, r: usize| {
         let t = std::f32::consts::TAU * k as f32 / n as f32;
         let s = 1.0 - r as f32 / rings as f32;
@@ -844,7 +854,15 @@ fn spina(m: &mut Model, half: Vec2, shape: &Shape, lod: Lod) {
 
 /// Boxes round the band in a dozen stretches (each the box round its stretch of seats and
 /// wall), and over the whole for a dome; the circus's spina and gates.
-fn colliders(m: &mut Model, style: Style, band: &Band, shape: &Shape, heights: &[f32], half: Vec2) {
+fn colliders(
+    m: &mut Model,
+    style: Style,
+    band: &Band,
+    shape: &Shape,
+    heights: &[f32],
+    half: Vec2,
+    dome_top: f32,
+) {
     let stretches = 12usize;
     let spans = band.spans();
     for s in 0..stretches {
@@ -873,10 +891,9 @@ fn colliders(m: &mut Model, style: Style, band: &Band, shape: &Shape, heights: &
     }
     match style {
         Style::Dome => {
-            let top = shape.height + 3.0 + 0.14 * 2.0 * half.y;
             m.collide(
-                Vec3::new(0.0, top / 2.0, 0.0),
-                Vec3::new(2.0 * half.x, top, 2.0 * half.y),
+                Vec3::new(0.0, dome_top / 2.0, 0.0),
+                Vec3::new(2.0 * half.x, dome_top, 2.0 * half.y),
             );
         }
         Style::Circus => {
@@ -901,6 +918,39 @@ mod tests {
             .as_object()
             .unwrap()
             .clone()
+    }
+
+    #[test]
+    fn skydome_opens_beside_the_cn_tower_with_its_surveyed_roof() {
+        use timefly_core::deep_time::YearsBp;
+        use timefly_core::landmarks::{standing_at, table::shipped};
+
+        let site = shipped()
+            .entries
+            .iter()
+            .find(|e| e.id == "toronto-skydome")
+            .unwrap();
+        assert_eq!(site.part_of.as_deref(), Some("cn-tower"));
+        assert!(standing_at(site, YearsBp::of_year(1988)).is_none());
+        let stage = standing_at(site, YearsBp::of_year(1989)).unwrap();
+        for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+            let m = crate::landmarks::models::build(&stage.model, &stage.params, lod).unwrap();
+            let top = m.triangles().flatten().map(|p| p.y).fold(0.0, f32::max);
+            // The mapped outline rounds off the generic dome's 131 m corners.
+            let radius = m
+                .triangles()
+                .flatten()
+                .map(|p| p.x.hypot(p.z))
+                .fold(0.0, f32::max);
+            let hit = m
+                .colliders
+                .iter()
+                .map(|c| c.centre.y + c.half.y)
+                .fold(0.0, f32::max);
+            assert!((top - 86.0).abs() < 0.01);
+            assert!((hit - top).abs() < 0.01);
+            assert!((120.0..122.0).contains(&radius), "{lod:?} {radius}");
+        }
     }
 
     #[test]

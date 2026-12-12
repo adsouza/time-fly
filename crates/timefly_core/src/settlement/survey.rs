@@ -43,6 +43,20 @@ pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<
     });
     frames_in(&INDEX, lat, lon, dy, year)
 }
+
+/// Present-day Overture building bundles. Earlier snapshots need neither the
+/// index nor any frame payloads from this layer.
+pub fn nearby_modern_building_packs(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    if !(2026.0..2027.0).contains(&year) {
+        return vec![];
+    }
+    static BUILDINGS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("buildings/modern/index.json"))
+            .expect("modern building index")
+    });
+    frames_in(&BUILDINGS, lat, lon, dy, year)
+}
+
 fn frames_in(index: &[[f64; 6]], lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
     index
         .iter()

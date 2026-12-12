@@ -202,18 +202,8 @@ pub(super) fn layout(plan: u16, ij: [i32; 2], year: i32, centre: RenderDir) -> L
         let (e, n) = project(x + 10.);
         footprint.centre = [u, v];
         footprint.yaw += (v - n).atan2(e - u);
-        let height_m = b.height as f32;
-        let tower = height_m >= TOWER_M;
-        out.buildings.push(Building {
-            footprint,
-            height_m,
-            form: if tower { FORM_STEPPED } else { FORM_HOUSE },
-            material: if tower {
-                MATERIAL_MONUMENT
-            } else {
-                MATERIAL_BAKED_BRICK
-            },
-        });
+        out.buildings
+            .push(mapped_building(footprint, b.height as f32));
     }
     out
 }

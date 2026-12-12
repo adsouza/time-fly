@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from check_survey_bundles import LAYERS, check
+from check_survey_bundles import LAYERS, check, check_modern_buildings
 
 ASSETS = Path(__file__).resolve().parents[1] / "crates/timefly/assets"
 
@@ -11,15 +11,29 @@ def test_shipped_survey_bundles_match_their_indexes():
     check(ASSETS)
 
 
-def test_one_missing_industry_bundle_fails_staging(tmp_path):
+def test_modern_buildings_reject_wrong_layer_truncated_or_misindexed_packs(tmp_path):
+    bounds = [0, 0, 0, 0, 2026, 2027]
+    with pytest.raises(ValueError, match="invalid building pack header"):
+        check_modern_buildings(ASSETS / "modern-roads" / "0.rds", bounds)
+    source = ASSETS / "modern-buildings" / "0.ohb"
+    with pytest.raises(ValueError, match="bounds disagree"):
+        check_modern_buildings(source, bounds)
+    truncated = tmp_path / "0.ohb"
+    truncated.write_bytes(source.read_bytes()[:-1])
+    with pytest.raises(ValueError, match="invalid building pack lengths"):
+        check_modern_buildings(truncated, bounds)
+
+
+@pytest.mark.parametrize("layer", ["ohm-industry", "modern-buildings"])
+def test_one_missing_bundle_fails_staging(tmp_path, layer):
     for directory, _, _, _ in LAYERS:
-        if directory != "ohm-industry":
+        if directory != layer:
             (tmp_path / directory).symlink_to(ASSETS / directory, target_is_directory=True)
 
-    industry = tmp_path / "ohm-industry"
-    industry.mkdir()
-    for bundle in (ASSETS / industry.name).glob("*.ohb"):
+    staged = tmp_path / layer
+    staged.mkdir()
+    for bundle in (ASSETS / layer).glob("*.ohb"):
         if bundle.name != "0.ohb":
-            (industry / bundle.name).touch()
-    with pytest.raises(ValueError, match=r"ohm-industry: missing \['0\.ohb'\]"):
+            (staged / bundle.name).symlink_to(bundle)
+    with pytest.raises(ValueError, match=rf"{layer}: missing \['0\.ohb'\]"):
         check(tmp_path)

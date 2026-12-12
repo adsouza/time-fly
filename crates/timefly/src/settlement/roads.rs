@@ -167,7 +167,13 @@ impl Road {
                     if self.path == 0 && self.crossing == 0 {
                         Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
                     }
-                    let ground = Arc::make_mut(&mut survey.ground);
+                    // An elevated road's estimated width is not ground-level
+                    // evidence against a measured roof beside or under the bridge.
+                    let ground = Arc::make_mut(if self.crossing == 1 {
+                        &mut survey.generated_only
+                    } else {
+                        &mut survey.ground
+                    });
                     ground.insert([a + side, b - side, a - side]);
                     ground.insert([a + side, b + side, b - side]);
                     if let Some((a, b)) = clip(a, b, lo, hi) {
