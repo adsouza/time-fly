@@ -113,7 +113,7 @@ fn a_region_far_from_any_gorge_has_none() {
 
 #[test]
 fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
-    // gdw-63, packaging/bake_dam_gorges.py: the wall's anchor is the line's point at the dam.
+    // Kariba's original GDW riverbed sample is retained beside the surveyed crest crossing.
     let wall = [-16.52177, 28.76214];
     let upstream = [-16.52135, 28.76131];
     let downstream = [-16.51218, 28.77422];

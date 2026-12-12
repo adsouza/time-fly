@@ -304,6 +304,27 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "millau_viaduct" => super::modern_spans::millau(lod),
         "unity_statue" => super::modern_spans::unity(lod),
         "westminster" => super::engineering::westminster(params, lod),
+        "chrysler" => compact(super::city_towers::chrysler(lod, flag(params, "completed"))),
+        "petronas" => compact(super::city_towers::petronas(lod)),
+        "cn_tower" => compact(super::city_towers::cn(lod)),
+        "taipei_101" => compact(super::city_towers::taipei(lod)),
+        "tokyo_skytree" => compact(super::city_towers::skytree(lod)),
+        "daibutsu" => compact(super::modern_sites::daibutsu(
+            flag(params, "nara"),
+            num(params, "hall_width_m")?,
+            flag(params, "damaged"),
+            lod,
+        )),
+        "ponte_vecchio" => compact(super::modern_sites::ponte(
+            flag(params, "timber"),
+            flag(params, "corridor"),
+            lod,
+        )),
+        "neuschwanstein" => compact(super::modern_sites::castle(
+            params.get("year")?.as_i64()? as i32,
+            lod,
+        )),
+        "marina_bay_sands" => compact(super::modern_sites::sands(lod)),
         "reflector" => super::engineering::reflector(params, lod),
         "open_pit" => super::engineering::open_pit(params, lod),
         "national_mall" => super::engineering::mall(params, lod),
@@ -318,6 +339,12 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "surveyed_parts" => super::domes::surveyed_parts(params, lod),
         _ => None,
     }
+}
+
+/// Combine the repeated material colours of a compound into a single mesh per colour.
+fn compact(mut model: Model) -> Option<Model> {
+    model.batch_flat_parts();
+    (!model.parts.is_empty()).then_some(model)
 }
 
 /// A square pyramid (Giza): `base_m`, `height_m` (as it stands at this stage), `casing` one of

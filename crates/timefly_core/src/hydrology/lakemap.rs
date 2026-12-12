@@ -1169,6 +1169,12 @@ mod tests {
             Some(volta)
         );
         assert_eq!(lakes.filled_at(7.375, 0.225, 1963.0), None);
+        let renaissance = named("Grand Ethiopian Renaissance Reservoir");
+        assert_eq!(lakes.filled_at(11.125, 35.225, 2019.), None);
+        assert_eq!(
+            lakes.filled_at(11.125, 35.225, 2026.),
+            Some((renaissance, 640.))
+        );
         let mut ids: Vec<u32> = lakes.lakes().iter().map(|l| l.gdw_id).collect();
         ids.sort_unstable();
         ids.dedup();

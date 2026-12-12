@@ -106,9 +106,15 @@ def bake_reservoir_lakes(zip_path, out_path, table_path=TABLE) -> dict:
     """Bakes the table's reservoirs to ``out_path`` and returns a summary. Every reservoir must
     hold a cell."""
     rows = read_table(table_path)
-    found = gdw_features(zip_path, [r["gdw_id"] for r in rows])
+    found = gdw_features(zip_path, [r["gdw_id"] for r in rows if "outline_file" not in r])
     features = []
     for r in rows:
+        if "outline_file" in r:
+            # New impoundments may have a GDW barrier without a polygon.
+            source = Path(table_path).parent / r["outline_file"]
+            rings = json.loads(source.read_text(encoding="utf-8"))["rings"]
+            features.append(({}, [np.asarray(ring, dtype=float) for ring in rings]))
+            continue
         attrs, rings = found[r["gdw_id"]]
         year = int(float(attrs.get("YEAR_DAM", "-99")))
         if year != r["fill_year"]:
