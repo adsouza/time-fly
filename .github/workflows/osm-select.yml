@@ -1,0 +1,37 @@
+name: Select historical OSM geometry
+on:
+  push:
+    branches: [codex/osm-history]
+    paths: ['.github/workflows/osm-select.yml', 'packaging/select_dated_osm.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            packaging
+            tools/bake
+            data/osm
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y osmium-tool
+          gh run watch 49026040789 --exit-status -i 45
+          gh run download 49026040789 -n dated-osm
+          sha256sum dated.osm.pbf
+          uv run --project tools/bake --locked --with orjson python packaging/select_dated_osm.py dated.osm.pbf selected
+          cp attribution.txt selected
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selected-osm
+          path: selected/
+          compression-level: 0
+          retention-days: 3
