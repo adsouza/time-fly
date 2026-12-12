@@ -27,4 +27,5 @@ landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/ohm/index.json
 roads/historical/index.json
+roads/modern/index.json
 hydrology/ohm/waterways.bin

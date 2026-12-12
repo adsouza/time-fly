@@ -4,7 +4,7 @@ use std::{collections::HashMap, sync::Arc};
 use bevy::{math::DVec2, prelude::*};
 use serde::Deserialize;
 use timefly_core::{
-    geo::{geo_to_render, latlon_to_geo},
+    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
     terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
 };
 
@@ -66,8 +66,61 @@ fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, DVec2)> {
     (start < end).then(|| (a + start * d, a + end * d))
 }
 
+// Coordinates in the level-14 source tile grid. Split historical lines at the survey edge
+// before selecting contemporary geometry, including streets entering and leaving a tile.
+fn tile_position(lat: f64, lon: f64) -> DVec2 {
+    DVec2::new(
+        (lon + 180.) / 360. * 16384.,
+        (1. - lat.to_radians().tan().asinh() / std::f64::consts::PI) * 8192.,
+    )
+}
+fn surveyed(p: DVec2) -> bool {
+    static TILES: &[u8] = include_bytes!("../../../../data/roads/modern/coverage.bin");
+    let key = (p.x.floor() as u32) << 16 | p.y.floor() as u32;
+    TILES
+        .as_chunks::<4>()
+        .0
+        .binary_search_by_key(&key, |b| u32::from_le_bytes(*b))
+        .is_ok()
+}
+fn outside_modern(a: DVec2, b: DVec2, geo: &impl Fn(DVec2) -> DVec2) -> Vec<(DVec2, DVec2)> {
+    let start = geo(a);
+    let end = geo(b);
+    if start.floor() == end.floor() {
+        return if surveyed(start) {
+            vec![]
+        } else {
+            vec![(a, b)]
+        };
+    }
+    let d = end - start;
+    let mut ts = vec![0., 1.];
+    for i in 0..2 {
+        // A dateline crossing is outside all surveyed metro windows.
+        if d[i].abs() > 8192. {
+            return vec![(a, b)];
+        }
+        for k in start[i].min(end[i]).floor() as i32 + 1..=start[i].max(end[i]).floor() as i32 {
+            let t = (f64::from(k) - start[i]) / d[i];
+            if t > 0. && t < 1. {
+                ts.push(t);
+            }
+        }
+    }
+    ts.sort_unstable_by(f64::total_cmp);
+    ts.windows(2)
+        .filter(|t| t[0] < t[1] && !surveyed(start + d * ((t[0] + t[1]) * 0.5)))
+        .map(|t| (a.lerp(b, t[0]), a.lerp(b, t[1])))
+        .collect()
+}
 impl Road {
-    pub fn project(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+    pub fn project(
+        &self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        mask_modern: bool,
+    ) {
         if self.crossing == 2 || self.width <= 0. {
             return;
         }
@@ -98,36 +151,46 @@ impl Road {
                 && let Some((a, b)) = clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 && let Some(axis) = (b - a).try_normalize()
             {
-                let side = axis.perp() * (self.width * 0.5);
-                let ground = Arc::make_mut(&mut survey.ground);
-                ground.insert([a + side, b - side, a - side]);
-                ground.insert([a + side, b + side, b - side]);
-                if let Some((a, b)) = clip(a, b, lo, hi) {
-                    let steps = (a.distance(b) / 20.).ceil().max(1.) as usize;
-                    for j in 0..steps {
-                        let u = a.lerp(b, j as f64 / steps as f64);
-                        let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-                        let mid = (u + v) * 0.5;
-                        let depth = blended_surface_m(&source.grid, mid.x, mid.y)
-                            - blended_height_m(&source.grid, mid.x, mid.y);
-                        if depth > 1. && self.crossing == 0 {
-                            continue;
+                let segments = if mask_modern {
+                    outside_modern(a, b, &|p| {
+                        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(p.x, p.y)));
+                        tile_position(lat, lon)
+                    })
+                } else {
+                    vec![(a, b)]
+                };
+                for (a, b) in segments {
+                    let side = axis.perp() * (self.width * 0.5);
+                    let ground = Arc::make_mut(&mut survey.ground);
+                    ground.insert([a + side, b - side, a - side]);
+                    ground.insert([a + side, b + side, b - side]);
+                    if let Some((a, b)) = clip(a, b, lo, hi) {
+                        let steps = (a.distance(b) / 20.).ceil().max(1.) as usize;
+                        for j in 0..steps {
+                            let u = a.lerp(b, j as f64 / steps as f64);
+                            let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+                            let mid = (u + v) * 0.5;
+                            let depth = blended_surface_m(&source.grid, mid.x, mid.y)
+                                - blended_height_m(&source.grid, mid.x, mid.y);
+                            if depth > 1. && self.crossing == 0 {
+                                continue;
+                            }
+                            let corners = [u + side, v + side, v - side, u - side].map(|p| {
+                                let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+                                let height = match self.crossing {
+                                    1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
+                                    3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),
+                                    _ => h,
+                                };
+                                Vec3::new(p.x as f32, height + 0.23, p.y as f32)
+                            });
+                            let cell = (mid / CHUNK_M).floor().as_ivec2();
+                            Arc::make_mut(&mut survey.chunks)
+                                .entry((cell.x, cell.y))
+                                .or_default()
+                                .roads
+                                .push(Strip { corners, colour });
                         }
-                        let corners = [u + side, v + side, v - side, u - side].map(|p| {
-                            let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                            let height = match self.crossing {
-                                1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
-                                3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),
-                                _ => h,
-                            };
-                            Vec3::new(p.x as f32, height + 0.23, p.y as f32)
-                        });
-                        let cell = (mid / CHUNK_M).floor().as_ivec2();
-                        Arc::make_mut(&mut survey.chunks)
-                            .entry((cell.x, cell.y))
-                            .or_default()
-                            .roads
-                            .push(Strip { corners, colour });
                     }
                 }
             }

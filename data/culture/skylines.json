@@ -24,6 +24,8 @@
       "street_pitch_m": 80.45,
       "street_width_m": 18.3,
       "wide_street_width_m": 30.5,
+      "streets_v_m": [-4746.55, -4666.1, -4585.65, -4505.2, -4424.75, -4344.3, -4263.85, -4183.4, -4102.95, -4022.5, -3942.05, -3861.6, -3781.15, -3700.7, -3620.25, -3539.8, -3459.35, -3378.9, -3298.45, -3218.0, -3137.55, -3057.1, -2976.65, -2896.2, -2815.75, -2735.3, -2654.85, -2574.4, -2493.95, -2413.5, -2333.05, -2252.6, -2172.15, -2091.7, -2011.25, -1930.8, -1850.35, -1769.9, -1689.45, -1609.0, -1528.55, -1448.1, -1387.73, -1301.73, -1222.73, -1142.66, -1063.38, -983.77, -904.57, -825.13, -744.95, -643.6, -563.15, -482.7, -402.25, -321.8, -241.35, -160.9, -80.45, 0.0],
+      "streets_note": "Numbered cross-street lines retain the 59th Street reference and regular pitch outside the audited Midtown streets. Within the measured area their positions use the length-weighted mean of the named east and west OpenStreetMap centrelines projected onto the plan axis (December 2026).",
       "street_at_origin": 59,
       "wide_streets": [14, 23, 34, 42, 57, 72, 79, 86, 96, 106, 110, 116, 125, 135, 145, 155, 165, 181],
       "district_m": [830.0, 1025.0],

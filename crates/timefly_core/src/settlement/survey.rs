@@ -25,6 +25,16 @@ pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
     frames_in(&ROADS, lat, lon, dy, year)
 }
 
+pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    if !(2026.0..2027.0).contains(&year) {
+        return vec![];
+    }
+    static INDEX: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("roads/modern/index.json"))
+            .expect("modern street index")
+    });
+    frames_in(&INDEX, lat, lon, dy, year)
+}
 fn frames_in(index: &[[f64; 6]], lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
     index
         .iter()

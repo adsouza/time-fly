@@ -1,0 +1,23 @@
+{
+  "frames": 26991,
+  "lines": {
+    "bridleway": 201,
+    "busway": 2359,
+    "cycleway": 32375,
+    "footway": 1198047,
+    "minor": 809275,
+    "motorway": 23351,
+    "path": 59988,
+    "pedestrian": 23133,
+    "primary": 88849,
+    "raceway": 87,
+    "secondary": 88936,
+    "service": 658944,
+    "steps": 76231,
+    "tertiary": 84750,
+    "track": 4756,
+    "trunk": 27965
+  },
+  "source": "https://tiles.openfreemap.org/planet/20261122_124456_pt/14",
+  "tiles": 1947
+}

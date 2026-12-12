@@ -412,3 +412,7 @@ Castle Nick plan and remains: Historic England, National Heritage List entry 101
 Historical road and path geometry courtesy of OpenHistoricalMap contributors.
 Individual source, licence and attribution tags accompany the road packs.
 https://www.openhistoricalmap.org/copyright
+
+Modern metro roads: (c) OpenStreetMap contributors, ODbL. Source tiles from
+OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyright
+https://openfreemap.org/  https://openmaptiles.org/
