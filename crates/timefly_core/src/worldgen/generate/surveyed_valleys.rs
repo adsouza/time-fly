@@ -24,31 +24,31 @@ const SURVEYS: [Survey; 5] = [
     Survey {
         centre: [47.55756, 10.74951],
         step_m: 50.,
-        samples: include_bytes!("../../../../data/landmarks/sites/jugend-heights.bin"),
+        samples: include_bytes!("../../../../../data/landmarks/sites/jugend-heights.bin"),
         reservoir: None,
     },
     Survey {
         centre: [34.08849, 72.70088],
         step_m: 110.,
-        samples: include_bytes!("../../../../data/landmarks/sites/tarbela-valley.bin"),
+        samples: include_bytes!("../../../../../data/landmarks/sites/tarbela-valley.bin"),
         reservoir: Some(311),
     },
     Survey {
         centre: [11.21474, 35.09322],
         step_m: 105.,
-        samples: include_bytes!("../../../../data/landmarks/sites/renaissance-dam-valley.bin"),
+        samples: include_bytes!("../../../../../data/landmarks/sites/renaissance-dam-valley.bin"),
         reservoir: Some(40398),
     },
     Survey {
         centre: [47.95615, -118.9809],
         step_m: 90.,
-        samples: include_bytes!("../../../../data/landmarks/sites/coulee-valley.bin"),
+        samples: include_bytes!("../../../../../data/landmarks/sites/coulee-valley.bin"),
         reservoir: Some(105),
     },
     Survey {
         centre: [-16.52157, 28.76225],
         step_m: 80.,
-        samples: include_bytes!("../../../../data/landmarks/sites/kariba-valley.bin"),
+        samples: include_bytes!("../../../../../data/landmarks/sites/kariba-valley.bin"),
         reservoir: Some(63),
     },
 ];

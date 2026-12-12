@@ -38,7 +38,6 @@ pub const MAX_SHOULDER_M: f64 = 160.0;
 /// ([`super::gorges`]), the relief knobs and the analytic pads of the landmarks too small for
 /// the grid among its ground features.
 pub fn grade(grid: &mut RegionGrid, wet: Wet) {
-    super::surveyed_valleys::grade(grid);
     let works = Works::for_region(&grid.spec);
     grade_with(&mut grid.inner, &works);
     let pads = analytic_pads(&grid.inner, &works, wet);
