@@ -171,6 +171,31 @@ pub(super) fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
+        Factory => {
+            // Three northlight roof bays above a brick production hall. Each sloping
+            // roof is a closed wedge, with a steep clerestory face along its high edge.
+            b.hall(1., 0.56, 1.);
+            for i in 0..3 {
+                let x = -0.49 + i as f32 * 0.33;
+                let end = |z| {
+                    [
+                        Vec3::new(x, 0.55, z),
+                        Vec3::new(x + 0.32, 0.55, z),
+                        Vec3::new(x + 0.32, super::FACTORY_ROOF, z),
+                    ]
+                };
+                let [a, bottom, c] = end(-0.49);
+                let [d, e, f] = end(0.49);
+                b.polygon(&[c, bottom, a], Roof, false);
+                b.polygon(&[d, e, f], Roof, false);
+                b.polygon(&[a, bottom, e, d], Roof, false);
+                b.polygon(&[c, a, d, f], Roof, false);
+                b.openings = Openings::Curtain;
+                b.polygon(&[bottom, c, f, e], Wall, false);
+                b.openings = Openings::None;
+            }
+            b.drum(0.34, -0.35, 0.55, 1., 0.06, 0.045, Wall);
+        }
         Barn => {
             b.block([0.; 3], [0.86, 0.61, 0.84], Wall);
             b.hip([1., 1.], [0.98, 0.035], 0.59, 1., Roof);

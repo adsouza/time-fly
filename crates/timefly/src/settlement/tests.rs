@@ -967,6 +967,41 @@ fn regional_gates_leave_a_flight_path() {
 }
 
 #[test]
+fn a_fly_can_pass_above_the_factory_hall_beside_the_chimney() {
+    use timefly_core::settlement::{
+        Building, KitId, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
+    };
+    let b = super::tiles::PlacedBuilding {
+        building: Building {
+            footprint: OrientedRect {
+                centre: [7., -9.],
+                half: [10., 6.],
+                yaw: 0.55,
+            },
+            height_m: 12.,
+            form: Design::Factory.form(),
+            material: MATERIAL_BAKED_BRICK,
+        },
+        ground_m: 50.,
+        seed: 0,
+        kit: KitId(0),
+        mesh: super::meshes::regional_index(Design::Factory),
+        platform_base_m: None,
+        stone_platform: false,
+        temperate: true,
+        band: Band::Any,
+    };
+    let world = super::meshes::building_transform(&b.building, b.ground_m);
+    let blocked = |p| {
+        b.obstacles()
+            .any(|o| o.holds(world.transform_point(p).as_dvec3(), 0.))
+    };
+    assert!(blocked(Vec3::new(0., 0.4, 0.)));
+    assert!(!blocked(Vec3::new(0., 0.87, 0.)));
+    assert!(blocked(Vec3::new(0.34, 0.87, -0.35)));
+}
+
+#[test]
 fn regional_mesh_and_finish_indices_round_trip() {
     use super::{
         finishes::Finish,

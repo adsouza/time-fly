@@ -314,9 +314,18 @@ pub(super) struct Inputs {
 #[derive(Default, Clone, Debug)]
 pub(super) struct Survey {
     pub ground: Arc<SurveyGround>,
+    pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+}
+
+impl Survey {
+    pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {
+        [&self.ground, &self.factory_zones.area]
+            .into_iter()
+            .filter(|g| !g.is_empty())
+    }
 }
 
 #[derive(Clone, Default, Debug)]
@@ -347,7 +356,13 @@ impl Inputs {
         !self.frames.is_empty()
     }
     /// Project at most one batch per placement step, also on the browser main thread.
-    pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+    pub fn step(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        placed: &mut Vec<super::tiles::PlacedBuilding>,
+    ) {
         let Some((layer, frame)) = self.frames.last() else {
             return;
         };
@@ -383,12 +398,11 @@ impl Inputs {
         let centre_geo =
             render_to_geo(frame.local_to_dir(lo.x + rect.size_m / 2., lo.y + rect.size_m / 2.));
         let style = style_at(centre_geo, age, Tier::Village);
-        let family = source.kits.family(source.kits.kits.for_family(family_at(
-            centre_geo,
-            age,
-            Tier::Village,
-            style,
-        )));
+        let kit = source
+            .kits
+            .kits
+            .for_family(family_at(centre_geo, age, Tier::Village, style));
+        let family = source.kits.family(kit);
         for row in rows[self.next..end]
             .iter()
             .filter(|r| active(r.start, r.end, year))
@@ -425,9 +439,22 @@ impl Inputs {
                 6 => 10.,
                 _ => 4.,
             };
-            let w = if row.width > 0. { row.width / 2. } else { half };
+            let factory_point = point
+                && form == 12
+                && year >= super::industry::FACTORY_FROM_CE
+                && inactive == 0
+                && row.min_height == 0.;
+            let w = if row.width > 0. {
+                row.width / 2.
+            } else if factory_point {
+                10.
+            } else {
+                half
+            };
             let l = if row.length > 0. {
                 row.length / 2.
+            } else if factory_point {
+                6.
             } else {
                 half
             };
@@ -491,6 +518,7 @@ impl Inputs {
                         survey,
                         form,
                         inactive != 0,
+                        !point,
                         row.group,
                         &rings,
                         &flat,
@@ -511,6 +539,47 @@ impl Inputs {
                     Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
                 }
                 if !owns {
+                    continue;
+                }
+                if factory_point {
+                    use timefly_core::settlement::{
+                        Building, OrientedRect, architecture::Design, layout::MATERIAL_BAKED_BRICK,
+                    };
+                    let form = Design::Factory.form();
+                    let seed = (row.id ^ (row.id >> 32)) as u32;
+                    let climate = timefly_core::settlement::climate_at(
+                        &source.grid,
+                        age,
+                        anchor.x,
+                        anchor.y,
+                        seed,
+                    );
+                    let ground_m = flat
+                        .iter()
+                        .chain(std::iter::once(&anchor))
+                        .map(|p| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0))
+                        .fold(f32::INFINITY, f32::min)
+                        - super::tiles::BUILDING_EMBED_M;
+                    placed.push(super::tiles::PlacedBuilding {
+                        building: Building {
+                            form,
+                            material: MATERIAL_BAKED_BRICK,
+                            footprint: OrientedRect {
+                                centre: anchor.to_array(),
+                                half: [w, l],
+                                yaw: 0.,
+                            },
+                            height_m: if row.height > 0. { row.height } else { 12. },
+                        },
+                        ground_m,
+                        seed,
+                        kit,
+                        mesh: family.mesh(form, climate),
+                        platform_base_m: None,
+                        stone_platform: false,
+                        temperate: climate == timefly_core::settlement::Climate::Temperate,
+                        band: super::tiles::Band::Any,
+                    });
                     continue;
                 }
                 let material = if matches!(form, 3..=6) {

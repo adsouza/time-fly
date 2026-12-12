@@ -3,14 +3,66 @@ use bevy::{math::DVec2, prelude::*};
 use std::{collections::HashMap, sync::Arc};
 use timefly_core::{
     maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore},
+    settlement::{
+        Building,
+        architecture::Design,
+        layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK},
+        survey::SurveyGround,
+    },
     terrain::{blended_surface_m, drawn_ground_m},
 };
 
 use super::{
     survey::{CHUNK_M, Survey},
-    tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
+    tiles::{Band, SITE_REACH_M, SettlementSource, SettlementTileKey},
 };
 use crate::geometry::Builder;
+
+/// A sawtooth hall and stack stand for an industrial-era works. Older uses keep their dated forms.
+pub(super) const FACTORY_FROM_CE: f64 = 1800.;
+
+#[derive(Default, Clone, Debug)]
+pub(super) struct FactoryZones {
+    pub area: Arc<SurveyGround>,
+    boundary: Arc<SurveyGround>,
+}
+
+impl FactoryZones {
+    /// Use a complete city plot. An edge inside the rectangle also detects a courtyard
+    /// entirely enclosed by it. Internal triangulation and tile seams are not parcel edges.
+    pub fn fit(&self, b: Building, band: Band, urban: bool) -> Option<(Building, Band)> {
+        if !self.area.overlaps(&b.footprint) {
+            return Some((b, band));
+        }
+        if !urban
+            || band == Band::CityHouse
+            || !matches!(b.form, FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_SHELTER)
+            || super::tiles::city_landmark(&b)
+            || self.boundary.overlaps(&b.footprint)
+        {
+            return None;
+        }
+        // The city fabric supplies both individual houses and their block. Seat one
+        // production hall on the block and leave its loading yard around it.
+        let mut footprint = b.footprint;
+        if band == Band::CityBlock {
+            footprint.half = [
+                (footprint.half[0] * 0.8).min(32.),
+                (footprint.half[1] * 0.75).min(18.),
+            ];
+        }
+        let span = 2. * footprint.half[0].min(footprint.half[1]);
+        Some((
+            Building {
+                height_m: (span as f32 * 0.85).clamp(7., 22.),
+                material: MATERIAL_BAKED_BRICK,
+                form: Design::Factory.form(),
+                footprint,
+            },
+            Band::Any,
+        ))
+    }
+}
 
 #[derive(Clone, Debug)]
 pub(super) struct Surface {
@@ -89,6 +141,7 @@ pub(super) fn project(
     survey: &mut Survey,
     form: u8,
     inactive: bool,
+    mapped_area: bool,
     group: u64,
     rings: &[Vec<DVec2>],
     flat: &[DVec2],
@@ -129,10 +182,30 @@ pub(super) fn project(
         (15, _) => [122, 98, 72],
         _ => [145, 134, 116],
     };
+    let factory_zone = form == 8
+        && mapped_area
+        && !inactive
+        && source.grid.spec.snapshot.calendar_year() >= FACTORY_FROM_CE;
+    if factory_zone {
+        let boundary = Arc::make_mut(&mut survey.factory_zones.boundary);
+        for ring in rings {
+            for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+                if let Some((a, b)) = super::roads::clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+                {
+                    boundary.insert([a, b, b]);
+                }
+            }
+        }
+    }
     for t in triangles {
         let tri = t.map(|i| flat[i]);
         for local in clip(tri, lo - SITE_REACH_M, hi + SITE_REACH_M) {
-            Arc::make_mut(&mut survey.ground).insert(local);
+            let ground = if factory_zone {
+                &mut survey.factory_zones.area
+            } else {
+                &mut survey.ground
+            };
+            Arc::make_mut(ground).insert(local);
             if form == 15 {
                 Arc::make_mut(&mut survey.decks).insert(local);
             }
@@ -177,6 +250,60 @@ pub(super) fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_complete_urban_plots_inside_the_parcel_use_the_factory_kit() {
+        use timefly_core::settlement::{OrientedRect, layout::MATERIAL_MONUMENT};
+        let mut zones = FactoryZones::default();
+        let lo = DVec2::splat(-20.);
+        let hi = DVec2::splat(20.);
+        let ring = [lo, DVec2::new(hi.x, lo.y), hi, DVec2::new(lo.x, hi.y)];
+        let area = Arc::make_mut(&mut zones.area);
+        area.insert([ring[0], ring[1], ring[2]]);
+        area.insert([ring[0], ring[2], ring[3]]);
+        for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+            Arc::make_mut(&mut zones.boundary).insert([a, b, b]);
+        }
+        let plot = |x| Building {
+            form: FORM_HOUSE,
+            material: MATERIAL_BAKED_BRICK,
+            height_m: 5.,
+            footprint: OrientedRect {
+                centre: [x, 0.],
+                half: [7., 4.],
+                yaw: 0.2,
+            },
+        };
+        let (factory, band) = zones.fit(plot(0.), Band::CityBlock, true).unwrap();
+        assert_eq!(factory.form, Design::Factory.form());
+        assert_eq!(factory.footprint.centre, plot(0.).footprint.centre);
+        assert!(factory.footprint.half[0] < plot(0.).footprint.half[0]);
+        assert_eq!(band, Band::Any);
+        assert!(zones.fit(plot(19.), Band::CityBlock, true).is_none());
+        assert_eq!(
+            zones.fit(plot(40.), Band::CityHouse, true),
+            Some((plot(40.), Band::CityHouse))
+        );
+        assert!(zones.fit(plot(0.), Band::CityHouse, true).is_none());
+        assert!(zones.fit(plot(0.), Band::Any, false).is_none());
+        assert!(
+            zones
+                .fit(
+                    Building {
+                        material: MATERIAL_MONUMENT,
+                        ..plot(0.)
+                    },
+                    Band::Any,
+                    true
+                )
+                .is_none()
+        );
+        // A hole smaller than the footprint is missed by corner-only tests.
+        let a = DVec2::new(1., 1.);
+        let b = DVec2::new(1., 2.);
+        Arc::make_mut(&mut zones.boundary).insert([a, b, b]);
+        assert!(zones.fit(plot(0.), Band::CityBlock, true).is_none());
+    }
+
     #[test]
     fn a_long_quay_finds_the_bank_between_its_mapped_vertices() {
         use timefly_core::maritime::drawn::DrawnWater;
