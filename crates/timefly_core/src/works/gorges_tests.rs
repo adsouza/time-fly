@@ -112,10 +112,10 @@ fn a_region_far_from_any_gorge_has_none() {
 }
 
 #[test]
-fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
-    // Kariba's original GDW riverbed sample is retained beside the surveyed crest crossing.
-    let wall = [-16.52177, 28.76214];
-    let upstream = [-16.52135, 28.76131];
+fn the_zambezi_backs_up_at_the_surveyed_kariba_crest() {
+    // Test the surveyed crest and a point halfway along the reach directly upstream.
+    let wall = [-16.521242, 28.761148];
+    let upstream = [-16.520881, 28.760604];
     let downstream = [-16.51218, 28.77422];
     let s = spec(wall[0], wall[1], 1929);
     let before = records(&s);
@@ -124,7 +124,7 @@ fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
     assert!((ground(&before, dam, 520.) - 382.).abs() < 0.5);
     let up = local(&s, upstream);
     let (river, flow) = GroundFeature::gorge_water_at(&before, up[0], up[1]).unwrap();
-    assert!((river - 385.1).abs() < 0.5, "{river}");
+    assert!((river - 385.16).abs() < 0.5, "{river}");
     assert!(flow[0].hypot(flow[1]) > 0.5, "{flow:?}");
 
     let s = spec(wall[0], wall[1], 2026);
