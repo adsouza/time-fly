@@ -1,0 +1,27 @@
+{
+  "area_references": 420219,
+  "candidates": 439703,
+  "included": {
+    "jurisdiction": 69750,
+    "place": 122077
+  },
+  "merged": 0,
+  "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
+  "skipped": {
+    "arbitrary-date": 35684,
+    "empty-or-reversed": 6926,
+    "missing-or-invalid-polygon": 823,
+    "nested-polygon-member": 3906,
+    "open-or-linear-way": 30942,
+    "undated": 157310,
+    "unknown-closure": 2,
+    "unknown-start": 1909,
+    "unnamed-place": 7173,
+    "unresolved-date": 807,
+    "unsupported-early-start": 2,
+    "unsupported-licence": 1185,
+    "unsupported-member-licence": 1207
+  },
+  "snapshot": "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf",
+  "unique_area_frames": 89956
+}

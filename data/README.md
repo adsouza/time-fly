@@ -811,6 +811,10 @@ Bosporus, sill about 35 m): with today's terrain the pass lowers their nodes to 
 with the era's shift, so the Black Sea is sea at the present day and closed when the sea stood
 below the sill. Hand-made, like `lake_levels.json`; Task 11's Python reads it too.
 
+## Historical jurisdictions and place names
+
+The worldwide political survey records dated jurisdictions, overlapping claims and historical names with their original languages and source credits. [Bake, coverage and verification](culture/political/README.md)
+
 ## Dated industrial sites and ports
 
 The worldwide OHM industry survey adds dated mines, quarries, mills, factories and waterfronts to settlement tiles. The import guide includes the coverage audit, geometry and date rules, and source credits. [Industrial sites and ports](industry/ohm/README.md)

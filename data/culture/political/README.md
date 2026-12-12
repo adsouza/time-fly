@@ -1,0 +1,46 @@
+# Historical jurisdictions and place names
+
+This survey preserves the political geography and place names recorded by OpenHistoricalMap contributors. Each observation has an OHM element ID and dated interval. Multiple jurisdictions can cover the same location on the same date, including explicitly disputed claims. A gap yields no observation. This bake is available for integration with the globe and regional captions. [Worldwide audit](audit.json) · [Pinned planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf)
+
+Of 439,703 candidate elements, 69,750 jurisdictions and 122,077 place observations were included. All 191,827 retain their own identities, with zero merged records. The importer skipped 247,876 candidates, including 157,310 with no date evidence, 35,684 with arbitrary dates and 30,942 open or linear ways. The 420,219 polygon references share 89,956 distinct stored components. The survey and ledgers occupy 102,273,241 bytes (97.5 MiB).
+
+## Coverage and dates
+
+The worldwide scan selects place-tagged nodes, ways and relations, administrative, political, disputed and claim boundary ways and relations, and administrative-level relations. Named place nodes supply their mapped position. Areas retain their shells, holes, islands and an interior label point on their largest component. Jurisdictions require a reconstructible polygon. Explicit cultural boundaries supply no political jurisdiction. Open boundary segments alone cannot establish jurisdiction and nested relation shells are excluded. The audit counts eligible features and lists exclusion reasons. The skipped ledger identifies individual excluded candidates.
+
+Intervals use astronomical Gregorian years with inclusive starts and exclusive ends. Calendar precision and approximation markers remain in the source tags. Month-only observations use the start of the month for filtering. Approximate single dates use their nominal value. Uncertain EDTF ranges use the latest possible start and earliest possible end. A known start with no end runs to the end of the snapshot year. An end alone cannot establish when a name or jurisdiction began. A dated source or survey can support a single observation at its stated precision or supply the start of an interval with a documented end.
+
+Names retain their original script and language tags. For a selected date, read the active feature's language-specific name and fall back to its local name. Alternate and former names remain source evidence. An undated alias alone supplies no period of use. Distinct features keep their identities even when they share a Wikidata ID or identical geometry.
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `features.jsonl.gz` | One observation per line with OHM ID, kind, span, raw tags and longitude/latitude label point. Area observations also have a list of component indexes. |
+| `areas.jsonl.gz` | Component index in line order, starting at zero. Fields are block number, byte offset within the inflated block, polygon byte length, west, south, east and north. |
+| `blocks.jsonl.gz` | For each Zstandard block, the shard number, file offset and compressed length. |
+| `areas-*.bin` | Independent blocks of polygons in longitude/latitude with their interior rings. A D frame has a little-endian u32 ring count and u32 vertex count per ring, followed by signed i32 coordinate deltas in units of 10⁻⁷ degrees. Each ring starts with an absolute point and closes implicitly. The payload groups the four byte planes from low to high for longitude, then latitude. A W frame carries little-endian WKB for polygons with off-grid date-line intersections. |
+| `credits.jsonl.gz` | Original source and attribution tags for geometry members, keyed by the OHM IDs referenced in feature credits. |
+| `skipped.jsonl.gz` | OHM element ID and reason for each exclusion. |
+
+The importer assembles relation rings with osmium, splits date-line crossings and simplifies each polygon with topology preservation at 0.0005 degrees. Equal normalized component bytes share storage. An interior point is a label anchor, and polygon containment determines jurisdiction.
+
+## Verification cases
+
+| Location | Dates checked | Expected observations |
+| --- | --- | --- |
+| Leipzig and Cologne | 2 and 3 October 1990 | The two cities are on opposite sides of the East–West German border on 2 October. The unified German relation covers both on 3 October. [East Germany](https://www.openhistoricalmap.org/relation/2692241) · [West Germany](https://www.openhistoricalmap.org/relation/2743610) · [Germany](https://www.openhistoricalmap.org/relation/2692699) |
+| Saint Petersburg | August and October 1991 | The source switches from Ленинград (Leningrad) to Санкт-Петербург (Saint Petersburg) in September, recorded to the month. [Earlier name](https://www.openhistoricalmap.org/node/2094245997) · [Later name](https://www.openhistoricalmap.org/node/2094245996) |
+| 33.92° N, 103.26° W | 1–2 March 1836 and 27–28 December 1845 | Both Texas records cover this point during their shared interval. Both expire on the tagged end date. The joint claim retains its dispute flag and source note. [Republic of Texas](https://www.openhistoricalmap.org/relation/2692792) · [Joint Mexico–Texas claim](https://www.openhistoricalmap.org/relation/2693046) |
+| South Pacific, 45° S, 140° W | 1750 | The worldwide jurisdiction lookup returns an empty result. |
+
+## Reproduction
+
+Run from the repository root with the osmium CLI and uv installed. The baker checks the planet SHA-256 before extraction. The tests open the resulting files and query the German reunification, the Leningrad rename, the overlapping Mexico–Texas claim and an uncovered ocean location.
+
+```sh
+uv run packaging/bake_ohm_political.py planet-261211_0000.osm.pbf
+uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zstandard==0.25.0 python packaging/test_bake_ohm_political.py
+```
+
+Boundary geometry, historical names and original metadata are courtesy of OpenHistoricalMap contributors. Feature tags and associated credits retain the source-specific licences and attributions. Time Fly filters dates, assembles and simplifies polygons and chooses interior label points. [OpenHistoricalMap attribution and copyright](https://www.openhistoricalmap.org/copyright)
