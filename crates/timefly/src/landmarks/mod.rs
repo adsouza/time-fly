@@ -31,6 +31,7 @@ pub mod carvings;
 pub mod castles;
 pub mod causeways;
 pub mod colosseum;
+mod cultural_sites;
 pub mod dams;
 pub mod domes;
 pub mod doric;

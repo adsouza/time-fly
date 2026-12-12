@@ -90,3 +90,7 @@ For every landmark, at every stop in its life and in both directions:
 | 92 | FAST | 1991, Present | Northeast over the reflector rim | The 500 m concave dish has six suspension towers and a small focus cabin. |
 | 93 | Akosombo | 1929, 1991, Present | Northwest up the Volta | Lake Volta meets the rockfill crest. Find the generating hall and the spillway to its east. |
 | 94 | Itaipu | 1929, 1991, Present | Northwest across the Paraná | The stepped generating hall sits below the concrete main section. Follow the angled right wing toward the separate spillway. |
+
+#### Task 42 • Shanghai, Chambord, St Louis, Henan, Seattle, Dubai and Wiltshire
+
+Fly Shanghai at 1991 and Present to compare the foundation site with the 468 m mast, two large pink spheres and smaller pods. At Chambord compare the 1526 low round foundations with the finished keep, lantern and courtyard wings at 1776. Cross the open space beneath the Gateway Arch at 1991 and circle Seattle's three-legged Space Needle. Both sites are empty in 1929. The Spring Temple Buddha's upright figure, raised right palm and lotus throne first appear at Present. Fly over Burj Al Arab from Jumeirah Beach: open water in 1991 gives way to a curved bridge, an island and the 321 m hotel at Present. Silbury Hill should read as turf-covered chalk earthwork, roughly 160 m across and 30 m high, at the stops after about 2400 BCE.

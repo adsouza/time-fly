@@ -140,3 +140,5 @@ the modeled areas of surviving fabric and the turret spacing are schematic.
 
 The late north gate narrows in accordance with the excavated phase recorded in [Northumberland HER N6561](https://keystothepast.info/search-records/results-of-search/results-of-search-2/site-details/?PRN=N6561). The Castle Nick entry supplies its north gate and the adjoining milecastle.
 The other compounds in task 29 use dated parts in `sites/`, in local metres.
+
+**Task 42.** Shanghai, Chambord, the Gateway Arch, Spring Temple Buddha, the Space Needle, Burj Al Arab and Silbury Hill use schematic architecture from the sources in each entry. The Gateway Arch follows the weighted catenary with tapering triangular sections. Dubai's original island, later terrace and bridge follow OpenStreetMap contributors' geometry (ODbL, ways 10275924 and 10275944); the dated reclamation is also recorded in the hydrology table. The circular plan and flat summit of Silbury follow the surviving mound. Its prehistoric summit profile remains uncertain.

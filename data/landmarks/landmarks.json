@@ -2,6 +2,403 @@
   "version": 1,
   "entries": [
     {
+      "id": "oriental-pearl-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Oriental Pearl Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.23967,
+        121.49974
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          99,
+          99
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "pearl",
+            "year": 1991
+          },
+          "caption": "foundation works in Pudong",
+          "sources": [
+            "https://www.massivbau.uni-hannover.de/fileadmin/massivbau/Institut/Exkursionen/Brueckenbauexkursion2019_China/Exkursionsbericht_2019_english_doppelseitig.pdf (Leibniz University Hannover, China excursion report: three tubular columns and two large spheres).",
+            "https://orientalpearltowershanghai.com/oriental-pearl-tower-facts-and-figures/ (30 July 1991 groundbreaking, completion in 1994, 468 m mast). The 1991 footings are schematic."
+          ],
+          "from": 1991
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "pearl",
+            "year": 1994
+          },
+          "caption": "three concrete shafts and the pink observation spheres",
+          "sources": [
+            "https://www.massivbau.uni-hannover.de/fileadmin/massivbau/Institut/Exkursionen/Brueckenbauexkursion2019_China/Exkursionsbericht_2019_english_doppelseitig.pdf (Leibniz University Hannover, China excursion report: three tubular columns and two large spheres).",
+            "https://orientalpearltowershanghai.com/oriental-pearl-tower-facts-and-figures/ (30 July 1991 groundbreaking, completion in 1994, 468 m mast). The 1991 footings are schematic."
+          ],
+          "from": 1994
+        }
+      ]
+    },
+    {
+      "id": "chateau-de-chambord",
+      "rank": 125,
+      "group": "chateau-de-chambord",
+      "name": "Château de Chambord",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        47.61623,
+        1.51725
+      ],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [
+          168,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1519
+          },
+          "caption": "the square keep under construction",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1519
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1539
+          },
+          "caption": "keep, corner towers and central lantern",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1539
+        },
+        {
+          "state": "altered",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1685
+          },
+          "caption": "flanking wings and enclosed courtyard",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1685
+        }
+      ]
+    },
+    {
+      "id": "gateway-arch",
+      "rank": 126,
+      "group": "gateway-arch",
+      "name": "Gateway Arch",
+      "category": "Modern structures",
+      "anchor": [
+        38.62469,
+        -90.18478
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          199,
+          25
+        ],
+        "spots_m": [
+          [
+            -88,
+            0,
+            11
+          ],
+          [
+            88,
+            0,
+            11
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "arch",
+            "year": 1963
+          },
+          "caption": "stainless-steel legs rising beside the Mississippi",
+          "sources": [
+            "https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm (192 m width and height, triangular sections taper from 16.46 to 5.18 m).",
+            "https://www.nps.gov/jeff/learn/historyculture/arch-construction.htm (construction 1963–65)."
+          ],
+          "from": 1963
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "arch",
+            "year": 1965
+          },
+          "caption": "completed stainless-steel catenary",
+          "sources": [
+            "https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm (192 m width and height, triangular sections taper from 16.46 to 5.18 m).",
+            "https://www.nps.gov/jeff/learn/historyculture/arch-construction.htm (construction 1963–65)."
+          ],
+          "from": 1965
+        }
+      ]
+    },
+    {
+      "id": "spring-temple-buddha",
+      "rank": 127,
+      "group": "spring-temple-buddha",
+      "name": "Spring Temple Buddha",
+      "category": "Colossal statues",
+      "anchor": [
+        33.77515,
+        112.45128
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          73,
+          73
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "spring-buddha",
+            "year": 2008
+          },
+          "caption": "bronze Vairocana and the lotus throne",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spring_Temple_Buddha (completed in 2008, 108 m figure, 20 m lotus throne and 25 m pedestal)."
+          ],
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "space-needle",
+      "rank": 128,
+      "group": "space-needle",
+      "name": "Space Needle",
+      "category": "Modern structures",
+      "anchor": [
+        47.6205,
+        -122.34928
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "needle",
+            "year": 1962
+          },
+          "caption": "observation saucer above the Seattle fairgrounds",
+          "sources": [
+            "https://www.spaceneedle.com/facts-1 (1962 opening and 605 ft top).",
+            "https://www.spaceneedle.com/history (Century 21 Exposition, hourglass supports and circular observation deck)."
+          ],
+          "from": 1962
+        }
+      ]
+    },
+    {
+      "id": "burj-al-arab",
+      "rank": 129,
+      "group": "burj-al-arab",
+      "name": "Burj Al Arab",
+      "category": "Modern structures",
+      "anchor": [
+        25.1412,
+        55.1852
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          540,
+          540
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            85
+          ],
+          [
+            165,
+            145,
+            12
+          ],
+          [
+            230,
+            230,
+            12
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 1996
+          },
+          "caption": "reclaimed hotel island",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "from": 1996
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 1999
+          },
+          "caption": "sail hotel and bridge from Jumeirah Beach",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "from": 1999
+        },
+        {
+          "state": "altered",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 2016
+          },
+          "caption": "seaward leisure terrace added",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "from": 2016
+        }
+      ]
+    },
+    {
+      "id": "silbury-hill",
+      "rank": 130,
+      "group": "silbury-hill",
+      "name": "Silbury Hill",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        51.41572,
+        -1.85745
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          166,
+          166
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 155,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "silbury",
+            "year": -2400
+          },
+          "caption": "late Neolithic chalk and earth mound",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/description/ (over 30 m high and 160 m wide; original summit shape uncertain).",
+            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/ (mound assembled around 2400 BCE). Present turf profile represents the completed mound."
+          ],
+          "from": -2400
+        }
+      ]
+    },
+    {
       "id": "giza-khufu",
       "rank": 1,
       "group": "giza",
