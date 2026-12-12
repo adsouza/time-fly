@@ -1,0 +1,16 @@
+[
+  {
+    "city": "Jaipur",
+    "years": [1727, 1950],
+    "ring": [[26.9239,75.8022],[26.9328,75.8079],[26.9329,75.8310],[26.9245,75.8414],[26.9161,75.8393],[26.9124,75.8259],[26.9157,75.8159],[26.9188,75.8057]],
+    "basis": "Schematic old city from Chandpole across the palace and bazaar quarters to Surajpole and the southern gates. The population model can grow beyond this core.",
+    "source": "https://whc.unesco.org/en/list/1605/maps/"
+  },
+  {
+    "city": "Surat",
+    "years": [1853, 1950],
+    "ring": [[21.2006,72.8150],[21.2064,72.8234],[21.2090,72.8347],[21.2067,72.8400],[21.1960,72.8415],[21.1857,72.8368],[21.1840,72.8256],[21.1877,72.8150],[21.1911,72.8116],[21.1954,72.8191]],
+    "basis": "Schematic outer-city core east of the Tapi bend, including the castle riverfront, northern quarters and southern gates. The municipality used the outer enclosure from 1853. Later suburbs can grow beyond it.",
+    "source": "https://www.greentribunal.gov.in/sites/default/files/news_updates/Joint%20Report%20in%20OA%20No.81-2014%20%28page%20nos.1688-1852%29.pdf#page=29"
+  }
+]

@@ -641,6 +641,42 @@ fn uncovered(placed: &[CityFootprint], mut fp: CityFootprint) -> Option<CityFoot
     (fp.cells.iter().any(|&v| v > 0) || !fp.towers.is_empty()).then_some(fp)
 }
 
+/// Dated areas where the historical population preferentially fills the old city.
+/// They constrain growth in the same way as a wall interior without drawing a wall.
+fn historical_core(
+    city: &str,
+    year: f64,
+) -> Option<&'static crate::culture::regions::SphericalPolygon> {
+    use crate::culture::regions::SphericalPolygon;
+    #[derive(serde::Deserialize)]
+    struct Core {
+        city: String,
+        years: [i32; 2],
+        ring: Vec<(f64, f64)>,
+    }
+    type DatedCore = (String, std::ops::Range<f64>, SphericalPolygon);
+    static CORES: std::sync::LazyLock<Vec<DatedCore>> = std::sync::LazyLock::new(|| {
+        let cores: Vec<Core> = serde_json::from_str(include_str!(
+            "../../../../data/culture/cities/historical_cores.json"
+        ))
+        .expect("historical city cores");
+        cores
+            .into_iter()
+            .map(|c| {
+                (
+                    c.city,
+                    f64::from(c.years[0])..f64::from(c.years[1]),
+                    SphericalPolygon::new(&c.ring).expect("historical city ring"),
+                )
+            })
+            .collect()
+    });
+    CORES
+        .iter()
+        .find(|(name, years, _)| name == city && years.contains(&year))
+        .map(|(_, _, ring)| ring)
+}
+
 /// The footprint `city` of `people` lays at `age` over `grid`'s drawn ground ([`footprints`]),
 /// whatever the region's own age: a city wall's outline is the city it enclosed when built.
 pub fn footprint_of(
@@ -677,19 +713,32 @@ pub fn footprint_of(
         city: frame,
         half_extent_m,
     };
-    let inside = wall.and_then(|w| {
-        // The drawn water by cell, where a walled shore needs no wall.
-        let side = half * 2;
-        let water: Vec<bool> = (0..side * side)
-            .map(|k| {
-                let (x, z) = cell_centre(cell_m, half, k % side, k / side);
-                probe
-                    .local(frame.local_to_dir(x, z))
-                    .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
-            })
-            .collect();
-        super::walls::traced_interior(w, &frame, cell_m, half, reach_m, &water)
-    });
+    let inside = wall
+        .and_then(|w| {
+            // The drawn water by cell, where a walled shore needs no wall.
+            let side = half * 2;
+            let water: Vec<bool> = (0..side * side)
+                .map(|k| {
+                    let (x, z) = cell_centre(cell_m, half, k % side, k / side);
+                    probe
+                        .local(frame.local_to_dir(x, z))
+                        .is_some_and(|(rx, rz)| probe.wet_at(rx, rz))
+                })
+                .collect();
+            super::walls::traced_interior(w, &frame, cell_m, half, reach_m, &water)
+        })
+        .or_else(|| {
+            let core = historical_core(&city.name, age.calendar_year())?;
+            let side = half * 2;
+            Some(
+                (0..side * side)
+                    .map(|k| {
+                        let (x, z) = cell_centre(cell_m, half, k % side, k / side);
+                        core.contains(render_to_geo(frame.local_to_dir(x, z)))
+                    })
+                    .collect(),
+            )
+        });
     let ground = |x: f64, z: f64| probe.ground(x, z);
     let mut cells = if style == Style::Wards && inside.is_none() {
         rectangle(cell_m, half, wanted, ground)
@@ -1263,6 +1312,39 @@ mod tests {
         paint_landuse(&mut then, &fps);
         let park = texel(&then, 40.7812, -73.9665);
         assert!(share(&then, park, LANDUSE_BUILT) >= 0.46, "HYDE's in 1929");
+    }
+
+    #[test]
+    fn audited_city_cores_follow_their_dated_locations() {
+        use crate::geo::latlon_to_geo;
+        for (name, centre, exterior) in [
+            ("Jaipur", [26.9227, 75.823], [26.91962, 75.78781]),
+            ("Surat", [21.19594, 72.83023], [21.19752, 72.80241]),
+        ] {
+            let ring = historical_core(name, 1929.0).unwrap();
+            assert!(ring.contains(latlon_to_geo(centre[0], centre[1])), "{name}");
+            assert!(
+                !ring.contains(latlon_to_geo(exterior[0], exterior[1])),
+                "{name}"
+            );
+            assert!(historical_core(name, 2026.0).is_none());
+        }
+        let age = YearsBp::of_year(1526);
+        for (name, lat, lon) in [
+            ("Osaka", 34.685, 135.525),
+            ("Surabaya", -7.2302, 112.7429),
+            ("Munich", 48.13674, 11.57676),
+        ] {
+            let city = super::super::recorded::shipped_cities()
+                .iter()
+                .find(|c| c.name == name && c.years.contains(&1526.0))
+                .unwrap();
+            assert_eq!((city.lat_deg, city.lon_deg), (lat, lon));
+            assert!(
+                eligible_record(city, city.people_at(age).unwrap(), age),
+                "{name}"
+            );
+        }
     }
 
     #[test]
