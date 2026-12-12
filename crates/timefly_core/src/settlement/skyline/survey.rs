@@ -272,6 +272,16 @@ mod tests {
     }
 
     #[test]
+    fn pudong_survey_preserves_the_height_scale_and_dates() {
+        let near_taiping = |year| nearby(31.236098, 121.498918, year, 30.);
+        assert!(near_taiping(2026).contains(&238.));
+        assert!(near_taiping(1991).is_empty());
+        assert!(nearby(31.238837, 121.502518, 1991, 30.).contains(&9.));
+        // The Oriental Pearl is rendered by its dated landmark model.
+        assert!(nearby(31.2418925, 121.4952605, 2026, 15.).is_empty());
+    }
+
+    #[test]
     fn chicago_succeeding_towers_keep_their_occupations() {
         let at_morrison = |year| nearby(41.8816, -87.6307, year, 120.);
         assert!(at_morrison(1929).contains(&160.));

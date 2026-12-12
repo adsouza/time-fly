@@ -59,6 +59,265 @@
       ]
     },
     {
+      "id": "ifc-south",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai IFC South Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2385835,
+        121.4968158
+      ],
+      "yaw_deg": 178.2,
+      "footprint": {
+        "rect": [
+          51,
+          47
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "ifc-south"
+          },
+          "caption": "Shanghai IFC South Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/164968674 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www1.hkexnews.hk/listedco/listconews/sehk/2010/0317/ltn20100317007.pdf#page=146",
+            "https://www.skyscrapercenter.com/complex/167",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2009/1022/00016_657985/e110.pdf#page=31"
+          ],
+          "top_m": 249.9,
+          "from": 2009
+        }
+      ]
+    },
+    {
+      "id": "ifc-north",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai IFC North Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2390937,
+        121.4978002
+      ],
+      "yaw_deg": 116.7,
+      "footprint": {
+        "rect": [
+          54,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "ifc-north"
+          },
+          "caption": "Shanghai IFC North Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/423304682 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www1.hkexnews.hk/listedco/listconews/sehk/2010/0317/ltn20100317007.pdf#page=146",
+            "https://www.skyscrapercenter.com/shanghai/shanghai-ifc-north-tower/763",
+            "https://www.skyscrapercenter.com/complex/167"
+          ],
+          "top_m": 259.9,
+          "from": 2010
+        }
+      ]
+    },
+    {
+      "id": "aurora-plaza",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Aurora Plaza",
+      "category": "Modern structures",
+      "anchor": [
+        31.2365363,
+        121.4952674
+      ],
+      "yaw_deg": 5.5,
+      "footprint": {
+        "rect": [
+          57,
+          49
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "aurora-plaza"
+          },
+          "caption": "Aurora Plaza",
+          "sources": [
+            "https://www.openstreetmap.org/way/164970992 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www.skyscrapercenter.com/shanghai/aurora-plaza-pudong/2145",
+            "https://skyscraperpage.com/b9288/shanghai/aurora-plaza"
+          ],
+          "top_m": 185,
+          "from": 2003
+        }
+      ]
+    },
+    {
+      "id": "boc-pudong",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Bank of China Tower, Pudong",
+      "category": "Modern structures",
+      "anchor": [
+        31.2404767,
+        121.498959
+      ],
+      "yaw_deg": 34.3,
+      "footprint": {
+        "rect": [
+          57,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "boc-pudong"
+          },
+          "caption": "Bank of China Tower, Pudong",
+          "sources": [
+            "https://www.openstreetmap.org/way/164957792 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www.nikken.co.jp/en/projects/office/bank_of_china_tower_shanghai.html",
+            "https://www.skyscrapercenter.com/building/id/1164"
+          ],
+          "top_m": 226.1,
+          "from": 2000
+        }
+      ]
+    },
+    {
+      "id": "super-brand-mall",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Super Brand Mall",
+      "category": "Modern structures",
+      "anchor": [
+        31.2386995,
+        121.4947932
+      ],
+      "yaw_deg": 63.6,
+      "footprint": {
+        "rect": [
+          258,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "super-brand-mall"
+          },
+          "caption": "Super Brand Mall",
+          "sources": [
+            "https://www.openstreetmap.org/way/40779113 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://superbrandmall.com/en/about-us",
+            "https://www.scmp.com/article/329842/charoen-revives-construction-complete-one-stop-complex",
+            "The podium height is estimated from the documented storey count."
+          ],
+          "top_m": 40,
+          "from": 2002
+        }
+      ]
+    },
+    {
+      "id": "shanghai-convention-center",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai International Convention Center",
+      "category": "Modern structures",
+      "anchor": [
+        31.241497,
+        121.4924036
+      ],
+      "yaw_deg": 59.7,
+      "footprint": {
+        "rect": [
+          194,
+          117
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "shanghai-convention-center"
+          },
+          "caption": "Shanghai International Convention Center",
+          "sources": [
+            "https://www.openstreetmap.org/way/40778072 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://english.pudong.gov.cn/2017-07/19/c_84708.htm",
+            "https://www.shjx.org.cn/userfiles/files/20230704013828382811342.pdf#page=31",
+            "https://expo.sww.sh.gov.cn/browser/detail.jspx?code=402881e144722a710144762b4a07000c",
+            "The podium height is estimated from the documented storey count.",
+            "https://www.openstreetmap.org/way/164972685",
+            "https://www.openstreetmap.org/way/164972678"
+          ],
+          "top_m": 51,
+          "from": 1999
+        }
+      ]
+    },
+    {
       "id": "chateau-de-chambord",
       "rank": 125,
       "group": "chateau-de-chambord",

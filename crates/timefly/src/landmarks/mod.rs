@@ -61,6 +61,7 @@ pub mod pagan;
 pub mod park;
 pub mod parts;
 pub mod precincts;
+mod pudong_waterfront;
 pub mod redeemer;
 pub mod river_temples;
 pub mod shells;

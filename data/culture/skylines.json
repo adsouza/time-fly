@@ -215,6 +215,10 @@
   ],
   "surveys": [
     {
+      "id": "lujiazui",
+      "source": "osm-snapshot"
+    },
+    {
       "id": "chicago-loop",
       "origin": [
         41.883,
