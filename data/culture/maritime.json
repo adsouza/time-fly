@@ -4762,21 +4762,21 @@
       "id": "singapore-batavia-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
-      "water": {"kind": "sea_lane", "name": "Strait of Singapore to Batavia", "points": [[1.2, 103.85], [1.25, 104.1], [1.35, 104.6], [0.0, 105.3], [-2.45, 107.15], [-5.95, 106.85]], "note": "Representative sailing corridor for Strait of Singapore to Batavia."},
-      "era": ["1567 CE", "1900 CE"],
-      "calls": ["era: from the Ming lifting of the sea ban (1567), when licensed junks sailed for Sunda and Banten (Batavia from 1619), until steamers took the trade (1900, as on the other junk lanes)"],
+      "water": {"kind": "sea_lane", "name": "Strait of Singapore to the Ciliwung estuary", "points": [[1.2, 103.85], [1.25, 104.1], [1.35, 104.6], [0.0, 105.3], [-2.45, 107.15], [-5.95, 106.85]], "note": "Representative sailing corridor for Strait of Singapore to the Ciliwung estuary."},
+      "era": ["1513 CE", "1900 CE"],
+      "calls": ["Tomé Pires records junks and trade with Malacca at Calapa by 1513. Licensed trade expanded after 1567. The Java terminus became Jayakarta in 1527 and Batavia in 1619."],
       "traffic_per_100km": 0.2,
-      "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
+      "citations": ["Tomé Pires, Suma Oriental, c. 1512–1515, Sunda (Calapa). Bank Indonesia, Pariwisata dan Narasi Kota Tua, p. 114.", "Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
     },
     {
       "id": "hong-kong-manila-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
       "water": {"kind": "sea_lane", "name": "Pearl River approaches to Manila", "points": [[22.15, 114.25], [20.0, 117.0], [16.0, 119.5], [14.45, 120.3], [14.55, 120.85]], "note": "Representative sailing corridor for Pearl River approaches to Manila."},
-      "era": ["1571 CE", "1900 CE"],
-      "calls": ["era: from Spanish Manila's founding (1571), when the junk trade with China took off, until steamers took the trade (1900)"],
+      "era": ["1500 CE", "1900 CE"],
+      "calls": ["Late precolonial Pasig trade with China preceded the expansion under Spanish Manila in 1571. The course represents the approaches to both settlements."],
       "traffic_per_100km": 0.2,
-      "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
+      "citations": ["UNESCO, Colonial Urban Plan and Fortifications of the Walled City of Manila, https://whc.unesco.org/en/tentativelists/6715/", "Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
     },
     {
       "id": "nagasaki-junk",

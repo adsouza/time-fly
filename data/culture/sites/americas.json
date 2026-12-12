@@ -11,5 +11,8 @@
   {"name": "Garoga", "lat": 43.09, "lon": -74.55, "area_ha": 1.8, "phases": [[-1519.0, -1544.0]], "culture": "Haudenosaunee", "source": "wp-garoga;funk-kuhn2003"},
   {"name": "Onondaga", "lat": 42.97, "lon": -76.15, "area_ha": 2.5, "phases": [[-1719.0, -1778.0]], "culture": "Haudenosaunee", "source": "wp-onondaga-village;nps-van-schaick"},
   {"name": "Kanonwalohale", "lat": 43.078, "lon": -75.633, "area_ha": 2.5, "phases": [[-1699.0, -1779.0]], "culture": "Haudenosaunee", "source": "wp-oneida-castle"},
-  {"name": "Kanadaseaga", "lat": 42.885, "lon": -77.005, "area_ha": 2.8, "phases": [[-1753.0, -1778.0]], "culture": "Haudenosaunee", "source": "wp-kanadaseaga"}
+  {"name": "Kanadaseaga", "lat": 42.885, "lon": -77.005, "area_ha": 2.8, "phases": [[-1753.0, -1778.0]], "culture": "Haudenosaunee", "source": "wp-kanadaseaga"},
+  {"name": "Tequesta", "lat": 25.7698, "lon": -80.1904, "area_ha": 2, "years_ce": [[1513, 1763]], "source": "https://www.govinfo.gov/content/pkg/CZIC-qh90-75-f6-b5-1984-phase-i/html/CZIC-qh90-75-f6-b5-1984-phase-i.htm", "extent": "Estimated contact-period village at the north-bank Granada site at the Miami River mouth"},
+  {"name": "Curral del Rei", "lat": -19.926, "lon": -43.9339, "area_ha": 1, "years_ce": [[1707, 1890]], "source": "https://www.ipatrimonio.org/wp-content/uploads/2017/04/Ipatrimonio-Iphan-Processo-1115-T-84.pdf#page=55", "extent": "Estimated village around the early Boa Viagem chapel before renaming and the planned capital"},
+  {"name": "yile’qwud", "lat": 47.5614, "lon": -122.35, "area_ha": 1, "years_ce": [[1500, 1893]], "source": "https://www.duwamishtribe.org/history", "extent": "Estimated late village at the old river bend across from the present Duwamish Longhouse"}
 ]}
