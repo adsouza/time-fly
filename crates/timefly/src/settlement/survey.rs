@@ -345,7 +345,6 @@ impl SurveyPacks<'_, '_> {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
                 let prefix = if cfg!(target_arch = "wasm32")
-                    && option_env!("TIMEFLY_OSM_REVISION").is_some()
                     && matches!(layer, Layer::OsmBuildings | Layer::OsmRoads)
                 {
                     "osm://"
@@ -1183,6 +1182,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires the pinned OSM packs from packaging/fetch_osm_history.py"]
     fn dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals() {
         use timefly_core::settlement::survey::nearby_osm_packs;
         let at = |year| nearby_osm_packs(43.732, 7.421, 0.005, year);

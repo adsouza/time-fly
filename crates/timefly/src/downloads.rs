@@ -1,6 +1,7 @@
 //! Native tile fallback and shared verified download cache. Local files always win. Only
-//! paths from the compiled pins or their authenticated terrain manifest may
-//! reach Pages. A partial local bake from another generation stays local.
+//! paths from compiled pins or their authenticated terrain manifest can trigger
+//! a download. Building packs use the matching Git revision, including the
+//! dated OSM packs that are outside the Pages site.
 use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
 use bevy::{
     app::App,
@@ -16,13 +17,36 @@ use std::{
     collections::HashMap,
     io::{self, Read},
     path::{Path, PathBuf},
-    sync::OnceLock,
+    sync::{LazyLock, OnceLock},
     time::Duration,
 };
 use timefly_core::sha256::sha256_hex;
 
 pub(crate) const PAGES: &str = "https://tf.adsouza.net/assets/";
+pub(crate) const DATA_REVISION: Option<&str> = option_env!("TIMEFLY_DATA_REVISION");
 type Index = HashMap<PathBuf, FileEntry>;
+static BUILDINGS: LazyLock<Index> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/native_buildings.json"))
+        .expect("compiled building pins")
+});
+
+static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/osm/history/packs.json"))
+        .expect("compiled OSM survey pins")
+});
+
+fn asset_url(name: &str, revision: Option<&str>) -> Option<String> {
+    if name.starts_with("osm-") {
+        Some(format!("{}/{name}", crate::osm_assets()))
+    } else if name.ends_with(".ohb") {
+        let revision = revision?;
+        Some(format!(
+            "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/crates/timefly/assets/{name}"
+        ))
+    } else {
+        Some(format!("{PAGES}{name}"))
+    }
+}
 
 pub(crate) fn https_agent() -> ureq::Agent {
     ureq::Agent::config_builder()
@@ -104,6 +128,8 @@ impl TileReader {
             .pins
             .get_key_value(path)
             .or_else(|| self.terrain.get()?.get_key_value(path))
+            .or_else(|| BUILDINGS.get_key_value(path))
+            .or_else(|| OSM_PACKS.get_key_value(path))
         else {
             return Err(AssetReaderError::NotFound(path.into()));
         };
@@ -116,7 +142,9 @@ impl TileReader {
         blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
-                fetch(&agent, &format!("{PAGES}{name}"), pin.bytes)
+                let url = asset_url(&name, DATA_REVISION)
+                    .ok_or_else(|| AssetReaderError::NotFound(name.into()))?;
+                fetch(&agent, &url, pin.bytes)
             })
         })
         .await

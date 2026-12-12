@@ -49,7 +49,7 @@ fn main() {
     }
 
     // A shallow release checkout has HEAD. With history, use the last commit
-    // touching the table inputs, even when the executable has newer local edits.
+    // touching the tables or building pins, even with newer local code edits.
     if env::var("CARGO_CFG_TARGET_ARCH").as_deref() != Ok("wasm32") {
         let list = "../../data/fetched_tables.txt";
         println!("cargo:rerun-if-changed={list}");
@@ -60,12 +60,14 @@ fn main() {
             .filter(|s| !s.is_empty() && !s.starts_with('#'))
             .map(|s| format!("../../data/{s}"))
             .collect();
-        let mut args = vec!["log", "-1", "--format=%H", "--"];
+        let buildings = "../../data/native_buildings.json";
+        println!("cargo:rerun-if-changed={buildings}");
+        let mut args = vec!["log", "-1", "--format=%H", "--", buildings];
         args.extend(paths.iter().map(String::as_str));
         if let Some(revision) =
             git(&args).filter(|id| id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()))
         {
-            println!("cargo:rustc-env=TIMEFLY_TABLE_REVISION={revision}");
+            println!("cargo:rustc-env=TIMEFLY_DATA_REVISION={revision}");
         }
     }
 

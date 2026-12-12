@@ -262,6 +262,7 @@ jobs:
 
       - name: Stage install tree
         run: |
+          python3 packaging/fetch_osm_history.py crates/timefly/assets
           echo "baked globe from cache: ${{ steps.bake-cache.outputs.cache-hit == 'true' }}"
           echo "baked tiles from cache: ${{ steps.tiles-cache.outputs.cache-hit == 'true' }}"
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"

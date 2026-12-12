@@ -30,6 +30,10 @@ data/raw/
 crates/timefly/assets/data/
 # The web build's fetched tables, staged for the development runner (packaging/stage_tables.py).
 crates/timefly/assets/tables/
+# Optional full offline surveys fetched from adsouza/time-fly-data.
+/crates/timefly/assets/osm-buildings/
+/crates/timefly/assets/osm-roads/
+/data/osm/history/*/dates.jsonl.zst
 crates/timefly/assets/wgsl-dump/
 .superpowers/
 tools/bake/.venv/

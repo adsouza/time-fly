@@ -125,8 +125,6 @@ jobs:
         run: node --test tools/dev/test-webgpu-capture.mjs
 
       - name: Build the WebGPU app
-        env:
-          TIMEFLY_OSM_REVISION: ${{ github.sha }}
         run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 
       - name: Generate browser bindings
@@ -172,8 +170,7 @@ jobs:
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          # Dated OSM packs are served from the same Git revision, outside the 1 GB site.
-          python3 packaging/check_survey_bundles.py crates/timefly/assets
+          # Dated OSM packs stream from a pinned data repository outside the 1 GB site.
           rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate

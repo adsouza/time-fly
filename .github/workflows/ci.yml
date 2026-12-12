@@ -72,6 +72,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
+      surveys: ${{ steps.files.outputs.surveys }}
     steps:
       - id: files
         env:
@@ -80,10 +81,15 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           code=true
+          surveys=false
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then surveys=true; fi
           if [[ $GITHUB_EVENT_NAME == pull_request ]]; then
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
+            if grep -qE '^(data/(osm/history/|native_buildings.json)|crates/timefly/src/downloads|packaging/(fetch_osm_history.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+              surveys=true
+            fi
             if ! grep -vE '^docs/|\.md$' "$RUNNER_TEMP/files.txt"; then
               code=false
               echo "Docs and Markdown only: the test and lint jobs skip." \
@@ -91,6 +97,7 @@ jobs:
             fi
           fi
           echo "code=$code" >>"$GITHUB_OUTPUT"
+          echo "surveys=$surveys" >>"$GITHUB_OUTPUT"
 
   bake-tests:
     needs: changes
@@ -312,6 +319,14 @@ jobs:
 
       - name: Tests (${{ matrix.shard }})
         run: cargo test --locked --profile ci-test ${{ matrix.packages }} -- ${{ matrix.filter }}
+
+      - name: Check survey downloads, offline replay and historical dates
+        if: matrix.shard == 'lib' && needs.changes.outputs.surveys == 'true'
+        run: |
+          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact downloads::tests::buildings_then_offline
+          python3 packaging/fetch_osm_history.py crates/timefly/assets
+          python3 packaging/check_survey_bundles.py crates/timefly/assets
+          cargo test --locked --profile ci-test -p timefly --lib -- --ignored --exact settlement::survey::tests::dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals
 
       - name: Save incremental build state
         if: matrix.save && github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
