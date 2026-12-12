@@ -1,12 +1,12 @@
 import unittest
 
-from bake_ohm_roads import _dates, disjoint, licence_ok, road_style
+from bake_ohm_roads import _dates, _disjoint, _licence_ok, _road_style
 
 
 class RoadEvidence(unittest.TestCase):
     def test_disjoint_route_memberships_keep_the_gap(self):
         self.assertEqual(
-            disjoint([(1800, 1850), (1820, 1840), (1900, 1950)]),
+            _disjoint([(1800, 1850), (1820, 1840), (1900, 1950)]),
             [[1800, 1850], [1900, 1950]],
         )
 
@@ -16,11 +16,11 @@ class RoadEvidence(unittest.TestCase):
 
     def test_crossings_width_and_uncertainty(self):
         self.assertEqual(
-            road_style(
+            _road_style(
                 "footway", {"width": "2.5 m", "bridge": "yes", "conjectural": "yes"}
             ),
             [2.5, 0, 1, 1, 1],
         )
-        self.assertEqual(road_style("path", {"tunnel": "yes"})[2], 2)
-        self.assertEqual(road_style("track", {"ford": "yes"})[2], 3)
-        self.assertFalse(licence_ok({"license": "CC-BY-NC"}))
+        self.assertEqual(_road_style("path", {"tunnel": "yes"})[2], 2)
+        self.assertEqual(_road_style("track", {"ford": "yes"})[2], 3)
+        self.assertFalse(_licence_ok({"license": "CC-BY-NC"}))

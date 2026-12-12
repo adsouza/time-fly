@@ -19,6 +19,7 @@ from pathlib import Path
 import osmium
 import zstandard
 from bake_ohm_buildings import PROJECT, SHA256, SNAPSHOT, _dates, _encode
+from timefly_bake.log import traced
 
 DATA = PROJECT / "data/roads/historical"
 ASSETS = PROJECT / "crates/timefly/assets/historical-roads"
@@ -79,7 +80,7 @@ MEMBER_ROLES = {
 }
 
 
-def road_style(kind, tags):
+def _road_style(kind, tags):
     surface = tags.get("surface", "")
     width = WIDTHS.get(kind, 5 if kind.endswith("_link") else 6)
     try:
@@ -122,7 +123,7 @@ def road_style(kind, tags):
     return [width, tone, crossing, int(uncertain), int(kind in PATHS)]
 
 
-def licence_ok(tags):
+def _licence_ok(tags):
     value = tags.get("license", tags.get("licence", "CC0")).upper()
     return not any(s in value for s in ("-NC", "-ND", "NONCOMMERCIAL")) and any(
         s in value
@@ -141,7 +142,7 @@ def licence_ok(tags):
     )
 
 
-def disjoint(spans):
+def _disjoint(spans):
     result = []
     for a, b in sorted(spans):
         if result and a <= result[-1][1]:
@@ -151,6 +152,7 @@ def disjoint(spans):
     return result
 
 
+@traced
 def bundle_roads(frames, assets, data):
     # Only the bundle envelopes belong in the startup index. Each streamed frame carries
     # its own spatial and temporal envelope before its independently compressed geometry.
@@ -252,7 +254,7 @@ class RoadWriter:
         return bundle_roads(packed, assets, data)
 
 
-def highway(tags):
+def _highway(tags):
     return (
         tags.get("highway")
         or next((tags[k + ":highway"] for k in LIFE if k + ":highway" in tags), None)
@@ -260,6 +262,7 @@ def highway(tags):
     )
 
 
+@traced
 def bake(planet, temp):
     with planet.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != SHA256:
@@ -314,13 +317,13 @@ def bake(planet, temp):
             if not w.is_way():
                 continue
             t = dict(w.tags)
-            kind = highway(t)
+            kind = _highway(t)
             rels = parents.get(w.id, [])
             if not kind and not rels:
                 continue
             key = f"w{w.id}"
             reason = None
-            routes = [relations[i][0] for i in rels if licence_ok(relations[i][0])]
+            routes = [relations[i][0] for i in rels if _licence_ok(relations[i][0])]
             if not kind and routes:
                 kind = (
                     "path"
@@ -331,7 +334,7 @@ def bake(planet, temp):
                 reason = "unsupported-highway"
             elif t.get("area") == "yes":
                 reason = "area"
-            elif not licence_ok(t) or (rels and not routes and not highway(t)):
+            elif not _licence_ok(t) or (rels and not routes and not _highway(t)):
                 reason = "unresolved-licence"
             direct = _dates(t)
             spans = [] if isinstance(direct, str) else [direct]
@@ -362,10 +365,10 @@ def bake(planet, temp):
             if not valid or len(coords) < 2:
                 record(key, "skipped", "incomplete-geometry", t, rels)
                 continue
-            style = road_style(kind, t)
-            for span in disjoint(spans):
+            style = _road_style(kind, t)
+            for span in _disjoint(spans):
                 writer.line(w.id, span, style, coords)
-            used.update(i for i in rels if licence_ok(relations[i][0]))
+            used.update(i for i in rels if _licence_ok(relations[i][0]))
             record(key, "included", "way", t, rels)
         for rid, (tags, _) in relations.items():
             record(
