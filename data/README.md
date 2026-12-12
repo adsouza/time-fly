@@ -19,6 +19,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Gorges cut at dams (Black Canyon at the Hoover Dam; the reservoir table's canyon dams) | Water of [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; Copernicus GLO-30 and GLO-90 DEMs; Bureau of Reclamation river levels; Global Dam Watch v1.0; see [Gorges at dams](#gorges-at-dams) | ODbL 1.0, separate database (`hydrology/gorges.json`); GLO-30/GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA; Global Dam Watch CC BY 4.0 | Hand-run survey (Black Canyon), [dam gorges](../packaging/bake_dam_gorges.py) |
 | Simple dam walls (the reservoir table's canyon dams) | Global Dam Watch v1.0 (dam names, barrier points, lengths); Copernicus GLO-90 DEM (the wall's line, the gorge's floor); GRanD v1.3 fill years; see [Gorges at dams](#gorges-at-dams) | CC BY 4.0; GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the EU and ESA (`landmarks/dam_walls.json`) | [Dam gorges](../packaging/bake_dam_gorges.py) |
 | Building heights (chosen skylines) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Microsoft ML Buildings and USGS lidar heights via [Overture Maps](https://overturemaps.org) buildings theme, release 2026-11-18.0; plans in [`culture/skylines.json`](culture/skylines.json); Manhattan's 1929 and 1991 heights scaled by [NYC Open Data](https://opendata.cityofnewyork.us)'s Building Footprints; see [Skylines](#skylines) | ODbL 1.0, separate database (`culture/skylines/`) | [Skyline bake](../packaging/bake_skylines.py), [eras](../packaging/bake_skyline_eras.py) |
+| [Present-day metro buildings](#present-day-metro-buildings) | [Overture Maps buildings](https://docs.overturemaps.org/attribution/#buildings) 2026-11-18.0 and [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) | ODbL 1.0, separate database | [Metro bake](../packaging/bake_metro_buildings.py) |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Present-day estuary rendering | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via OpenFreeMap and OpenMapTiles, reviewed against ESA WorldCover 2021, HydroRIVERS v1 discharge | ODbL 1.0, separate asset | [Estuary bake](../tools/dev/hybrid/estuaries.py) |
 | Modern hybrid routing | [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers), Lehner & Grill (2013), plus curated courses | HydroSHEDS attribution terms | [Hybrid bake](../tools/dev/hybrid/README.md) |
@@ -399,6 +400,20 @@ stores land spans with endpoints at 20-arcsecond longitude precision. The
 lookup interpolates the shore between adjacent parallels. At runtime, relative sea-level changes can flood low land or expose
 shelves. River discharge and a direct ocean receiver distinguish estuary
 channels from tidal water on the continental lattice.
+
+## Present-day metro buildings
+
+The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
+footprints near the [metro approaches](../docs/testing/metros/approaches.json). It uses
+the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
+from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
+contributors and source licences. If the reported height and floor count are unavailable
+or implausible, the bake uses the 2018 mean net building height in the surrounding
+[GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE)
+cell (Pesaresi and Politis, European Commission Joint Research Centre), then a default.
+
+The [index and audit](buildings/modern/) and [streamed bundles](../crates/timefly/assets/modern-buildings/)
+form a separate database available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Skylines
 

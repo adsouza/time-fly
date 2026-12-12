@@ -1,4 +1,4 @@
-//! Stream OHM building packs intersecting a settlement tile. Placement and planting read
+//! Stream building and road packs intersecting a settlement tile. Placement and planting read
 //! the same roof triangles the renderer uses, including the gaps around courtyard wings.
 use std::{
     collections::{HashMap, HashSet},
@@ -29,6 +29,8 @@ use timefly_core::{
 
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
+
+mod modern;
 
 type Rings = Vec<Vec<[i32; 2]>>;
 #[derive(Deserialize)]
@@ -63,6 +65,7 @@ const FRAMES_PER_PACK: usize = 32;
 struct Frame {
     bounds: Option<[f64; 6]>,
     roads: std::sync::OnceLock<Vec<super::roads::Road>>,
+    modern: std::sync::OnceLock<Vec<modern::Wing>>,
     compressed: Vec<u8>,
     decoded: std::sync::OnceLock<Vec<Row>>,
 }
@@ -74,14 +77,17 @@ impl Frame {
     fn road_rows(&self) -> &[super::roads::Road] {
         self.roads.get_or_init(|| self.decode())
     }
+    fn inflate(&self) -> io::Result<Vec<u8>> {
+        let mut bytes = Vec::new();
+        ruzstd::decoding::StreamingDecoder::new(&self.compressed[..])
+            .map_err(io::Error::other)?
+            .read_to_end(&mut bytes)?;
+        Ok(bytes)
+    }
     fn decode<T: serde::de::DeserializeOwned>(&self) -> Vec<T> {
-        let result = (|| -> io::Result<_> {
-            let mut json = Vec::new();
-            ruzstd::decoding::StreamingDecoder::new(&self.compressed[..])
-                .map_err(io::Error::other)?
-                .read_to_end(&mut json)?;
-            Ok(serde_json::from_slice(&json)?)
-        })();
+        let result = self
+            .inflate()
+            .and_then(|bytes| Ok(serde_json::from_slice(&bytes)?));
         result.unwrap_or_else(|error| {
             error!(%error, "invalid survey frame");
             Vec::new()
@@ -116,8 +122,8 @@ impl AssetLoader for Loader {
 impl Pack {
     fn parse(bytes: &[u8]) -> io::Result<Self> {
         let bad = || io::Error::new(io::ErrorKind::InvalidData, "invalid OHM pack directory");
-        let roads = bytes.starts_with(b"TRD1");
-        let mut data = if roads { &bytes[4..] } else { bytes };
+        let bounded = bytes.starts_with(b"TRD1") || bytes.starts_with(b"TMB1");
+        let mut data = if bounded { &bytes[4..] } else { bytes };
         let count = u32::from_le_bytes(
             *data
                 .split_off(..4)
@@ -134,7 +140,7 @@ impl Pack {
             let frame = data
                 .split_off(..u32::from_le_bytes(*len) as usize)
                 .ok_or_else(bad)?;
-            let (bounds, frame) = if roads {
+            let (bounds, frame) = if bounded {
                 let (head, body) = frame.split_at_checked(32).ok_or_else(bad)?;
                 let mut b = [0.; 6];
                 for (i, entry) in head[..16].as_chunks::<4>().0.iter().enumerate() {
@@ -152,6 +158,7 @@ impl Pack {
                 compressed: frame.to_vec(),
                 decoded: default(),
                 roads: default(),
+                modern: default(),
             }));
         }
         if !data.is_empty() {
@@ -171,6 +178,7 @@ enum Layer {
     Industry,
     HistoricalRoads,
     ModernRoads,
+    ModernBuildings,
 }
 impl Layer {
     fn is_road(self) -> bool {
@@ -180,6 +188,7 @@ impl Layer {
         match self {
             Self::Industry => "ohm-industry",
             Self::Buildings => "ohm-buildings",
+            Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
             Self::HistoricalRoads => "historical-roads",
         }
@@ -233,6 +242,11 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
         timefly_core::settlement::survey::nearby_industry_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::Industry, id)),
+    );
+    frames.extend(
+        timefly_core::settlement::survey::nearby_modern_building_packs(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::ModernBuildings, id * FRAMES_PER_PACK)),
     );
     frames
 }
@@ -288,7 +302,7 @@ impl SurveyPacks<'_, '_> {
             .tiles
             .entry(key)
             .or_insert_with(|| needed(source, key));
-        let mut packs = Vec::with_capacity(ids.len());
+        let mut inputs = Inputs::default();
         let mut waiting = false;
         for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
@@ -300,16 +314,20 @@ impl SurveyPacks<'_, '_> {
                 ))
             });
             if let Some(pack) = assets.get(&*handle) {
-                if layer.is_road() {
+                if layer.is_road() || layer == Layer::ModernBuildings {
                     for frame in &pack.0 {
                         if frame.bounds.is_some_and(|b| {
                             timefly_core::settlement::survey::frame_covers(&b, lat, lon, dy, year)
                         }) {
-                            packs.push((layer, frame.clone()));
+                            if layer == Layer::ModernBuildings {
+                                inputs.modern.push(frame.clone());
+                            } else {
+                                inputs.frames.push((layer, frame.clone()));
+                            }
                         }
                     }
                 } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
-                    packs.push((layer, frame.clone()));
+                    inputs.frames.push((layer, frame.clone()));
                 }
             } else if !matches!(
                 server.get_load_state(handle.id()),
@@ -318,16 +336,15 @@ impl SurveyPacks<'_, '_> {
                 waiting = true;
             }
         }
-        (!waiting).then_some(Inputs {
-            frames: packs,
-            ..Default::default()
-        })
+        (!waiting).then_some(inputs)
     }
 }
 
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
     frames: Vec<(Layer, Arc<Frame>)>,
+    // Project only after OHM, streets and the existing skyline districts have first claim.
+    modern: Vec<Arc<Frame>>,
     next: usize,
     styles: HashMap<u64, (u8, u8)>,
 }
@@ -336,6 +353,8 @@ pub(super) struct Inputs {
 pub(super) struct Survey {
     pub streets: Arc<super::frontages::StreetFrontages>,
     pub ground: Arc<SurveyGround>,
+    // Reserve these for vegetation and generated lots, without displacing mapped skylines.
+    pub generated_only: Arc<SurveyGround>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -353,6 +372,14 @@ impl Survey {
     ) {
         let corners = rect.corners().map(DVec2::from);
         self.skyline_blocks.insert_outline(&corners);
+        self.paint_mapped_roof(corners, material);
+    }
+
+    pub(super) fn paint_mapped_roof(
+        &mut self,
+        corners: [DVec2; 4],
+        material: &super::kits::KitMaterial,
+    ) {
         let roof = tinted(material.roof.palette(), material.roof_tint);
         let raster = Arc::make_mut(&mut self.roofs);
         for tri in [[0, 1, 2], [0, 2, 3]] {
@@ -363,13 +390,14 @@ impl Survey {
     pub(super) fn finish_roof_paint(&mut self) {
         let raster = Arc::make_mut(&mut self.roofs);
         let skyline = std::mem::take(&mut self.skyline_blocks);
-        for (x, z) in self.blocks.covered_cells().chain(skyline.covered_cells()) {
+        let blocks = std::mem::take(&mut self.blocks);
+        for (x, z) in blocks.covered_cells().chain(skyline.covered_cells()) {
             raster.cover(x, z);
         }
     }
 
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {
-        [&self.ground, &self.factory_zones.area]
+        [&self.ground, &self.generated_only, &self.factory_zones.area]
             .into_iter()
             .filter(|g| !g.is_empty())
     }

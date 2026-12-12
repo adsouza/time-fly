@@ -1,18 +1,45 @@
-"""Verify the staged road, building and industry filenames against the native game's indexes."""
+"""Verify staged road, building and industry bundles against the game's indexes."""
 
 import json
+import struct
 import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
-# Roads index one bundle per entry. Building and industry bundles hold up to 32 frames
-# (FRAMES_PER_PACK in crates/timefly/src/settlement/survey.rs).
+# Roads and modern buildings index whole bundles. The OHM building and industry
+# indexes list individual frames (FRAMES_PER_PACK in crates/timefly/src/settlement/survey.rs).
+FRAMES_PER_PACK = 32
+BOUNDS = struct.Struct("<4i2d")
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
 LAYERS = (
     ("historical-roads", "roads/historical", "rds", 1),
     ("modern-roads", "roads/modern", "rds", 1),
-    ("ohm-buildings", "landmarks/ohm", "ohb", 32),
-    ("ohm-industry", "industry/ohm", "ohb", 32),
+    ("modern-buildings", "buildings/modern", "ohb", 1),
+    ("ohm-buildings", "landmarks/ohm", "ohb", FRAMES_PER_PACK),
+    ("ohm-industry", "industry/ohm", "ohb", FRAMES_PER_PACK),
 )
+
+
+def check_modern_buildings(path, expected_bounds):
+    # The startup table indexes whole packs. Verify the numbered pack covers that exact
+    # envelope so a stale pack at the right filename cannot silently hide its buildings.
+    data = path.read_bytes()
+    count = int.from_bytes(data[4:8], "little")
+    offset = 8 + 4 * count
+    if data[:4] != b"TMB1" or not 1 <= count <= FRAMES_PER_PACK or offset > len(data):
+        raise ValueError(f"{path}: invalid building pack header")
+    lengths = struct.unpack_from(f"<{count}I", data, 8)
+    if offset + sum(lengths) != len(data):
+        raise ValueError(f"{path}: invalid building pack lengths")
+    frames = []
+    for size in lengths:
+        if not data.startswith(ZSTD_MAGIC, offset + BOUNDS.size, offset + size):
+            raise ValueError(f"{path}: missing Zstandard frame after building bounds")
+        frames.append(BOUNDS.unpack_from(data, offset))
+        offset += size
+    west, south, east, north, start, end = zip(*frames)
+    if [min(west), min(south), max(east), max(north), min(start), max(end)] != expected_bounds:
+        raise ValueError(f"{path}: building bounds disagree with the index")
 
 
 def check(assets):
@@ -25,6 +52,9 @@ def check(assets):
             missing = sorted(expected - actual)
             extra = sorted(actual - expected)
             raise ValueError(f"{directory}: missing {missing}, unexpected {extra}")
+        if directory == "modern-buildings":
+            for number, bounds in enumerate(index):
+                check_modern_buildings(assets / directory / f"{number}.{extension}", bounds)
 
 
 if __name__ == "__main__":

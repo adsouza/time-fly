@@ -64,6 +64,23 @@ use crate::spatial::TileRect;
 
 /// A lot this tall (m) or taller is a tower.
 pub const TOWER_M: f32 = 45.0;
+
+/// A measured wing is solid, with its recorded dimensions. Both dated skyline
+/// districts and streamed present-day surveys use the same forms and materials.
+pub fn mapped_building(footprint: OrientedRect, height_m: f32) -> Building {
+    let tower = height_m >= TOWER_M;
+    Building {
+        footprint,
+        height_m,
+        form: if tower { FORM_STEPPED } else { FORM_HOUSE },
+        material: if tower {
+            MATERIAL_MONUMENT
+        } else {
+            MATERIAL_BAKED_BRICK
+        },
+    }
+}
+
 /// A block of flats up to this tall (m) is brick (the walk-ups, tenements and prewar apartment
 /// blocks, every building under a tower's height: owner, 2026-12-09, "brick for small ones &
 /// steel+glass for tall ones"), taller concrete and glass.

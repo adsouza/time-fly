@@ -22,14 +22,17 @@ on:
       - 'packaging/stage_climate.py'
       - 'packaging/stage_landuse.py'
       - 'packaging/stage_tables.py'
+      - 'packaging/check_survey_bundles.py'
       - 'data/fetched_tables.txt'
       - 'crates/timefly/src/tables.rs'
       - 'crates/timefly/assets/landuse/**'
       - 'crates/timefly/assets/railways/**'
       - 'crates/timefly/assets/ohm-buildings/**'
+      - 'crates/timefly/assets/modern-buildings/**'
       - 'crates/timefly/assets/historical-roads/**'
       - 'crates/timefly/assets/modern-roads/**'
       - 'data/landmarks/ohm/**'
+      - 'data/buildings/modern/**'
       - 'data/landuse/ohm/**'
       - 'data/industry/ohm/**'
       - 'crates/timefly/assets/ohm-industry/**'
@@ -172,11 +175,13 @@ jobs:
           cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
           cp data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} _site/assets/ohm-political/
           cp data/roads/modern/{audit.json,tiles.json} _site/assets/modern-roads/
+          cp data/buildings/modern/audit.json _site/assets/modern-buildings/
           cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
           cp data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} _site/assets/tables/hydrology/ohm/
           cp data/landuse/ohm/*json* _site/assets/tables/landuse/ohm/
           cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
+          python3 packaging/check_survey_bundles.py _site/assets
           python3 packaging/check_railways.py _site/assets/railways
           test ! -e _site/assets/data/climate/bake.log
 

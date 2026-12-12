@@ -246,19 +246,30 @@ Surveyed river centrelines
   The Arda and Maritsa centrelines use the Geofabrik Greece and Bulgaria extracts of
   2026-12-10, joined, clipped and simplified to 55 m. https://download.geofabrik.de/europe/
 
-Skyline building footprints and heights
-  (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright
-  Heights also from Microsoft ML Buildings (ODbL) and USGS 3DEP lidar (public domain).
-  Read from the Overture Maps Foundation buildings theme (release 2026-11-18.0).
-  https://overturemaps.org
-  The separate data/culture/skylines database is available under ODbL 1.0.
+Skyline and metro building footprints and heights
+  (c) OpenStreetMap contributors, Overture Maps Foundation, buildings release 2026-11-18.0.
+  https://www.openstreetmap.org/copyright
+  https://docs.overturemaps.org/attribution/#buildings
+  The skyline database (data/culture/skylines) and metro database (assets/modern-buildings
+  and its index in data/buildings/modern) are separate from the game and available under ODbL 1.0.
   https://opendatacommons.org/licenses/odbl/1-0/
+  Overture also draws on Microsoft's Global ML Building Footprints (ODbL) and USGS 3DEP
+  lidar (public domain). Its CC BY 4.0 sources include Esri Community Maps contributors,
+  Google Open Buildings, Qian Shi et al.'s East Asian buildings (2023) and Spain's
+  Instituto Geografico Nacional (derived from BTN 2024).
+  https://creativecommons.org/licenses/by/4.0/
+  https://doi.org/10.5281/zenodo.8174931
+  The theme includes data from the City of Vancouver, BC, Canada, under the Open
+  Government Licence - Vancouver. https://opendata.vancouver.ca/pages/licence/
+  For present-day metro approaches we fit oriented rectangles to mapped footprints.
+  Missing heights use floor counts, then the 2018 mean net building height of the
+  surrounding cell, then a default.
   Modern Manhattan, downtown San Francisco, South of Market and Barcelona's Eixample use
   rectangles fitted inside individual footprints, retaining mapped courtyards. Heights with
   no building or floor measurement use the local height cell or a default. Earlier layouts
   use aggregated heights. Chicago and Shenzhen also use oriented footprint rectangles and
   estimate missing heights from floors, 2018 neighbourhood heights or a default.
-  GHS-BUILT-H R2023A, European Commission Joint Research Centre, Pesaresi and Politis (2023).
+  GHS-BUILT-H R2023A, European Commission Joint Research Centre, Pesaresi and Politis.
   https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE
   Chicago construction dates and floor counts also use City of Chicago Building Footprints.
   https://data.cityofchicago.org/Buildings/Building-Footprints/syp8-uezg

@@ -85,7 +85,7 @@ impl Ground {
 }
 
 /// Whether region-local `(x, z)` lies under drawn water, and the water's level there.
-fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
+pub fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
     let level = blended_surface_m(grid, x, z);
     (level > blended_height_m(grid, x, z) + WET_M).then_some(level)
 }
