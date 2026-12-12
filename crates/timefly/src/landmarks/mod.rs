@@ -65,6 +65,7 @@ pub mod shells;
 pub mod sinhala;
 pub mod stadium;
 pub mod statues;
+mod stone_monuments;
 pub mod stones;
 pub mod temples;
 pub mod tibetan;

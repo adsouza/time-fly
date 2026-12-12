@@ -459,6 +459,971 @@
       ]
     },
     {
+      "id": "pantheon-rome",
+      "rank": 102,
+      "group": "pantheon-rome",
+      "name": "Pantheon",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.89861,
+        12.47687
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          83,
+          59
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -25,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "agrippa"
+          },
+          "caption": "Agrippa’s earlier temple, plan schematic",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 80,
+          "state": "ruined",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "burnt"
+          },
+          "caption": "earlier temple damaged by fire",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 125,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "hadrian"
+          },
+          "caption": "rotunda and open oculus behind the columned portico",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 609,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "church"
+          },
+          "caption": "Santa Maria ad Martyres",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notre-dame-paris",
+      "rank": 103,
+      "group": "notre-dame-paris",
+      "name": "Notre-Dame de Paris",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        48.852969,
+        2.349902
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          134,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1163,
+          "state": "begun",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "choir"
+          },
+          "caption": "choir and eastern foundations under construction",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "towers"
+          },
+          "caption": "twin west towers and medieval nave",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-western-facade/ (west towers completed in the mid-thirteenth century).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "medieval"
+          },
+          "caption": "cathedral with its first crossing spire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1792,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "spireless"
+          },
+          "caption": "crossing after the medieval spire was dismantled",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "viollet"
+          },
+          "caption": "Viollet-le-Duc’s lead-covered spire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "ruined",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "fire"
+          },
+          "caption": "roof and spire lost in the April fire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "reopened"
+          },
+          "caption": "reconstructed crossing spire and lead roof",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dome-of-the-rock",
+      "rank": 104,
+      "group": "dome-of-the-rock",
+      "name": "Dome of the Rock",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.778016,
+        35.235296
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "umayyad"
+          },
+          "caption": "Umayyad octagon and dome",
+          "sources": [
+            "https://www.islam.museum/en/building/dome-of-the-rock/ (seventh-century octagonal shrine and dome).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "ottoman"
+          },
+          "caption": "Ottoman tiled exterior",
+          "sources": [
+            "https://publications-cdn.acorjordan.org/wp-content/uploads/20250508235049/acor-newsletter-vol-21-1.pdf (exterior mosaic replaced with tiles during the sixteenth century).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "gold"
+          },
+          "caption": "modern gold-toned dome above the tiled octagon",
+          "sources": [
+            "https://www.britannica.com/topic/Dome-of-the-Rock (modern gold-coloured dome installed and later regilded).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carnac-menec",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac alignments",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.593151,
+        -3.080898
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          751,
+          133
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "menec",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293684 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carnac-toul-chignan",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Toul Chignan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.595002,
+        -3.074291
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          122,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "toul-chignan",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293687 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-kermario",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Kermario",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.597914,
+        -3.062808
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          846,
+          231
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "kermario",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293685 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-manio",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Manio",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.600882,
+        -3.056265
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          200,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "manio",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293686 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-kerlescan",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Kerlescan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.604363,
+        -3.048409
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          285,
+          167
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "kerlescan",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293611 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "newgrange",
+      "rank": 106,
+      "group": "newgrange",
+      "name": "Newgrange",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.694711,
+        -6.475544
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          93,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3200,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "cairn"
+          },
+          "caption": "passage tomb with a southeast entrance and kerbstones",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "overgrown"
+          },
+          "caption": "weathered cairn with a buried entrance",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "quartz"
+          },
+          "caption": "excavated cairn with reconstructed white quartz front",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "segovia-arcade-1",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 1",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.948781,
+        -4.118828
+      ],
+      "yaw_deg": 67.93,
+      "footprint": {
+        "rect": [
+          45.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 43.38,
+            "bays": 4,
+            "start_height": 4.0,
+            "end_height": 12.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-2",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 2",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.94848,
+        -4.118293
+      ],
+      "yaw_deg": 149.09,
+      "footprint": {
+        "rect": [
+          98.4,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 96.74,
+            "bays": 14,
+            "start_height": 12.0,
+            "end_height": 28.1,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-aqueduct",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Aqueduct of Segovia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.947737,
+        -4.117697
+      ],
+      "yaw_deg": 148.47,
+      "footprint": {
+        "rect": [
+          98.3,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 96.56,
+            "bays": 14,
+            "start_height": 28.1,
+            "end_height": 23.8,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "granite arches carrying the water channel",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        },
+        {
+          "from": 1520,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "statue",
+            "length": 96.56,
+            "bays": 14,
+            "start_height": 28.1,
+            "end_height": 23.8,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "niche at the Azoguejo crossing",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic).",
+            "https://azoguejo1520.com/ (public installation of statues of the Virgin and Saint Sebastian on 21 March 1520)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "segovia-arcade-4",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 4",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946919,
+        -4.117027
+      ],
+      "yaw_deg": 148.0,
+      "footprint": {
+        "rect": [
+          118.9,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 117.2,
+            "bays": 16,
+            "start_height": 23.8,
+            "end_height": 12.0,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-5",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 5",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946372,
+        -4.115092
+      ],
+      "yaw_deg": 94.85,
+      "footprint": {
+        "rect": [
+          265.4,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 263.74,
+            "bays": 32,
+            "start_height": 12.0,
+            "end_height": 9.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-6",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 6",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946035,
+        -4.112798
+      ],
+      "yaw_deg": 113.28,
+      "footprint": {
+        "rect": [
+          135.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 133.35,
+            "bays": 17,
+            "start_height": 9.0,
+            "end_height": 7.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-7",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 7",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.945609,
+        -4.111732
+      ],
+      "yaw_deg": 126.58,
+      "footprint": {
+        "rect": [
+          72.2,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 70.48,
+            "bays": 9,
+            "start_height": 7.0,
+            "end_height": 5.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-8",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 8",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.944925,
+        -4.110905
+      ],
+      "yaw_deg": 143.2,
+      "footprint": {
+        "rect": [
+          139.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 137.38,
+            "bays": 17,
+            "start_height": 5.0,
+            "end_height": 3.6,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
       "id": "giza-khufu",
       "rank": 1,
       "group": "giza",

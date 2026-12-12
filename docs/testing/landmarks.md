@@ -101,3 +101,15 @@ For every landmark, at every stop in its life and in both directions:
 | Great Mosque of Djenné | Face the three qibla towers from the market square east of the mosque. Compare the medieval, ruined and 1907 forms. |
 | Sacsayhuamán | Approach the terraces from the north and follow the zigzags along the north face. Compare the round summit tower with its low concentric foundations after quarrying. |
 | Prambanan | Look west across the east-facing Shiva temple. Compare the ruined court, the individual rebuilt tall temples and the outer shrine foundations. |
+
+### Rank 102–108 flight checks
+
+| Site | Flight check |
+|---|---|
+| Pantheon | Approach the portico from the north, pass between its granite columns and inspect the opening in the crown of the dome from above. |
+| Notre-Dame de Paris | Look east from the west front, then across the crossing. Check the shorter medieval spire, its nineteenth-century replacement, the open roof in 2019 and reconstruction in 2024. The western towers stand throughout the fire. |
+| Dome of the Rock | Circle the octagonal wall and its four entrance porches. Compare the mosaic, blue-tiled and modern golden-dome stages. |
+| Carnac | Follow the long axis of the Ménec rows toward the northeast, then visit the separate Kermario and Kerlescan groups. Fly low between the larger menhirs at the west ends. |
+| Newgrange | Fly northwest toward the southeast-facing passage. Compare the buried entrance and the modern white quartz wall, then lower the camera to the lintel and roofbox. |
+| Uffington White Horse | Look south across White Horse Hill from the northern slope, then aerially along the figure. Check the breaks between legs and body and the unpainted island inside the outline. |
+| Aqueduct of Segovia | Fly through the two levels of arches at Plaza del Azoguejo. Follow the channel east through its bends as the single arcades diminish toward the sand trap. |

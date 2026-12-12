@@ -431,3 +431,7 @@ https://www.openhistoricalmap.org/copyright
 Modern metro roads: (c) OpenStreetMap contributors, ODbL. Source tiles from
 OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyright
 https://openfreemap.org/  https://openmaptiles.org/
+
+Sultan Ahmed Mosque, Amrit Sarovar, Sacsayhuaman, Prambanan, Carnac,
+Uffington White Horse and Segovia survey geometry: (c) OpenStreetMap
+contributors, ODbL 1.0. https://www.openstreetmap.org/copyright

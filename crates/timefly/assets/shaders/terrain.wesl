@@ -826,18 +826,19 @@ struct Fields {
 // (0..1 each): x the paler ground of a stroke's line (its half-width going from cells.x at its
 // start to cells.y at its end) or a fill's triangle, softened over the pixel and scaled by the
 // mark's strength (cells.z); y a painted canal's water (cells.w 2, its half-width cells.x) and
-// z its quays' stone edges (cells.y wide past the water). A line thinner than the pixel shows
+// z its quays' stone edges (cells.y wide past the water), w exposed chalk (cells.w 3).
+// A line thinner than the pixel shows
 // as its share of it, so a figure or a canal fades rather than shimmers with range
 // (`crate::terrain::marks::covers_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
+fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let bucket = u32(b.y * n + b.x);
     var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
@@ -851,13 +852,13 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
     }
     let count = packed & 0xffffu;
     if count == 0u {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let start = packed >> 16u;
     let refs = subs + MARK_SUB_SLOTS;
     let marks = refs + MARK_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.05);
-    var cover = vec3<f32>(0.0);
+    var cover = vec4<f32>(0.0);
     var fill = 0.0;
     for (var k = 0u; k < count; k++) {
         let r = start + k;
@@ -895,7 +896,12 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
             // Adjacent triangles share the pixel at their common edge. Sum
             // their coverage up to one filled area, keeping strokes independent.
             let strength = bitcast<f32>(m.cells.z);
-            fill = min(strength, fill + strength * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+            let coverage = strength * clamp((aa - out) / (2.0 * aa), 0.0, 1.0);
+            if m.cells.w == 3u {
+                cover.w = min(1.0, cover.w + coverage);
+            } else {
+                fill = min(strength, fill + coverage);
+            }
         }
     }
     cover.x = max(cover.x, fill);
@@ -1933,6 +1939,7 @@ fn paint(
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
     }
+    c = mix(c, vec3<f32>(0.82, 0.82, 0.74), marks.w * (1.0 - snow));
     if marks.y + marks.z > 0.0 {
         // The water's sheen drifts on the scale of a few metres, darker under the far bank.
         let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);
