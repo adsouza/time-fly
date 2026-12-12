@@ -6,7 +6,7 @@ import struct
 import subprocess
 import zstandard
 
-from bake_osm_history import OSM, bake
+from bake_osm_history import OSM, _placeholder, bake
 from select_dated_osm import _candidate, _lifetime, _selection, select
 
 
@@ -24,6 +24,13 @@ def test_occupancy_uses_only_feature_dates_and_stops_before_present():
     assert _lifetime({"start_date": "C17", "end_date": "C19"}) == (1700, 1801)
     assert _lifetime({"start_date": "480 BC"}) == (-479, 2026)
     assert _lifetime({"start_date:edtf": "1800/1820"}) == (1820, 2026)
+
+
+def test_placeholder_years_do_not_put_modern_homes_in_antiquity():
+    for value in ["0", "0000", "1", "+50"]:
+        assert _placeholder({"start_date": value})
+    for value in ["0001", "0050", "1 BC", "C1", "1930"]:
+        assert not _placeholder({"start_date": value})
 
 
 def test_geographic_exclusions_respect_borders_and_keep_the_five_centres():

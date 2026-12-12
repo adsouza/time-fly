@@ -1,0 +1,33 @@
+{
+  "etag": "\"78aa6263db98168d51a861db921313cd-5743\"",
+  "records": {
+    "frames": 37223,
+    "included.Amsterdam": 36,
+    "included.LA-early": 1,
+    "included.LA-landmark": 5,
+    "included.Los Angeles": 23,
+    "included.NL-early": 43,
+    "included.NL-landmark": 30,
+    "included.Nijmegen": 5,
+    "included.world": 327413,
+    "packs": 1164,
+    "placeholder-year": 1
+  },
+  "selection": {
+    "roads.empty-or-reversed": 87,
+    "roads.missing-removal": 16168,
+    "roads.outside-selection": 1081,
+    "roads.present-or-future": 9890,
+    "roads.selected.Amsterdam": 36,
+    "roads.selected.LA-early": 1,
+    "roads.selected.LA-landmark": 5,
+    "roads.selected.Los Angeles": 23,
+    "roads.selected.NL-early": 43,
+    "roads.selected.NL-landmark": 30,
+    "roads.selected.Nijmegen": 5,
+    "roads.selected.world": 327414,
+    "roads.unresolved-date": 31781,
+    "roads.unsupported": 2118
+  },
+  "snapshot": "https://osm-planet-us-west-2.s3.us-west-2.amazonaws.com/planet/pbf/2026/planet-261207.osm.pbf"
+}

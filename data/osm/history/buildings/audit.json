@@ -1,0 +1,38 @@
+{
+  "etag": "\"78aa6263db98168d51a861db921313cd-5743\"",
+  "records": {
+    "frames": 83983,
+    "included.Amsterdam": 78277,
+    "included.LA-early": 7593,
+    "included.LA-landmark": 751,
+    "included.Los Angeles": 33177,
+    "included.NL-early": 29827,
+    "included.NL-landmark": 9328,
+    "included.Nijmegen": 13603,
+    "included.Rotterdam": 16832,
+    "included.Utrecht": 25208,
+    "included.world": 3257236,
+    "merged-outer": 81,
+    "packs": 2625,
+    "placeholder-year": 232,
+    "stages": 3471849
+  },
+  "selection": {
+    "buildings.empty-or-reversed": 1115,
+    "buildings.missing-removal": 16710,
+    "buildings.outside-selection": 13958616,
+    "buildings.present-or-future": 72625,
+    "buildings.selected.Amsterdam": 78281,
+    "buildings.selected.LA-early": 7593,
+    "buildings.selected.LA-landmark": 751,
+    "buildings.selected.Los Angeles": 33180,
+    "buildings.selected.NL-early": 29827,
+    "buildings.selected.NL-landmark": 9328,
+    "buildings.selected.Nijmegen": 13603,
+    "buildings.selected.Rotterdam": 16833,
+    "buildings.selected.Utrecht": 25208,
+    "buildings.selected.world": 3257541,
+    "buildings.unresolved-date": 53017
+  },
+  "snapshot": "https://osm-planet-us-west-2.s3.us-west-2.amazonaws.com/planet/pbf/2026/planet-261207.osm.pbf"
+}

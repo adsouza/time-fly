@@ -87,10 +87,22 @@ def _structure(key, span, tags, geom):
     ]
 
 
+def _placeholder(tags):
+    # Some bulk imports use zero, one or a signed age for modern homes.
+    # Require a padded calendar year for these ambiguous short values.
+    raw = tags.get("start_date", "").strip()
+    return raw in ("0000", "0", "1") or (
+        raw.startswith("+") and raw[1:].isdigit() and len(raw) < 5
+    )
+
+
 def _stage_records(path, db, ledger, stats):
     covered = defaultdict(list)
     db.execute("create table features(cell integer, id integer, data blob)")
     for choice, key, span, tags, geom, members in _read(path):
+        if _placeholder(tags):
+            stats["placeholder-year"] += 1
+            continue
         row = _structure(key, span, tags, geom)
         if row is None:
             stats["invalid-geometry"] += 1
@@ -162,6 +174,9 @@ def _roads(path, out, assets, temp, coords):
     writer = RoadWriter(temp)
     with _ledger(out / "dates.jsonl.zst") as ledger:
         for choice, key, span, t, geom, _ in _read(path):
+            if _placeholder(t):
+                stats["placeholder-year"] += 1
+                continue
             points = [[round(x * 1e7), round(y * 1e7)] for x, y in geom["coordinates"]]
             if len(set(map(tuple, points))) < 2:
                 stats["invalid-geometry"] += 1

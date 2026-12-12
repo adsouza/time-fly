@@ -26,7 +26,10 @@ def _countries(path):
         raise ValueError("unexpected Natural Earth release")
     for f in json.loads(raw)["features"]:
         p = f["properties"]
-        yield p["ADMIN"], shapely.geometry.shape(f["geometry"])
+        # The detailed Dutch polygon already excluded domestic records.
+        # Leave coastal or border discrepancies unassigned.
+        if p["ADM0_A3"] != "NLD":
+            yield p["ADMIN"], shapely.geometry.shape(f["geometry"])
 
 
 def _metros():
