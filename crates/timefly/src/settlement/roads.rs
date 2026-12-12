@@ -191,6 +191,7 @@ impl Road {
         key: SettlementTileKey,
         survey: &mut Survey,
         mask_modern: bool,
+        prior: Option<&timefly_core::settlement::survey::SurveyGround>,
     ) {
         if self.crossing == 2 || self.width <= 0. {
             return;
@@ -231,6 +232,17 @@ impl Road {
                     vec![(a, b)]
                 };
                 for (a, b) in segments {
+                    // A crossing is not a duplicate. Require the prior survey to
+                    // cover the centreline along the segment, in either direction.
+                    if prior.is_some_and(|ground| {
+                        !ground.is_empty()
+                            && [0.1, 0.5, 0.9].into_iter().all(|t| {
+                                let p = a.lerp(b, t);
+                                ground.near(p.x, p.y, 0.01)
+                            })
+                    }) {
+                        continue;
+                    }
                     let side = axis.perp() * (self.width * 0.5);
                     // Both road bakers classify pedestrian streets as streets (path == 0);
                     // footways, tracks and steps are paths. Bridges and tunnels do not

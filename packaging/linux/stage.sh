@@ -108,6 +108,10 @@ cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"
 mkdir -p "$lib/assets/modern-buildings"
 cp "$assets"/modern-buildings/*.ohb "$root/data/buildings/modern/audit.json" "$lib/assets/modern-buildings/"
+for layer in roads buildings; do
+  mkdir -p "$lib/assets/osm-$layer"
+  cp "$assets/osm-$layer/"* "$root/data/osm/history/$layer/audit.json" "$lib/assets/osm-$layer/"
+done
 mkdir -p "$lib/assets/historical-roads"
 cp "$assets"/historical-roads/*.rds "$lib/assets/historical-roads/"
 cp "$root/data/roads/historical/audit.json" "$root/data/roads/historical/sources.jsonl.gz" "$lib/assets/historical-roads/"

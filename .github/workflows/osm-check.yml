@@ -1,0 +1,46 @@
+name: Check the historical OSM reader
+on:
+  push:
+    branches: [codex/osm-history]
+    paths: ['.github/workflows/osm-check.yml', 'crates/timefly/src/settlement/survey.rs', 'data/osm/history/buildings/index.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [native, web]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev osmium-tool
+          rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ${{ matrix.check == 'native' && 'check' || 'lint' }}
+          save-if: false
+      - name: Exercise the importer on a small extract while the planet runs
+        if: hashFiles('data/osm/history/buildings/index.json') == ''
+        run: |
+          curl -fsSL --retry 3 https://download.geofabrik.de/europe/monaco-latest.osm.pbf -o sample.osm.pbf
+          osmium tags-filter sample.osm.pbf nwr/start_date nwr/start_date:edtf -o dated.osm.pbf
+          uv run --project tools/bake --locked --with orjson python packaging/select_dated_osm.py dated.osm.pbf selected
+          for name in roads buildings; do
+            uv run --project tools/bake --locked --with orjson python packaging/bake_osm_history.py "$name" selected . tmp
+          done
+      - if: matrix.check == 'native'
+        run: |
+          uv run --project tools/bake --locked python -m pytest -q packaging/test_bake_osm_history.py packaging/test_survey_bundles.py
+          cargo test --locked --profile ci-test -p timefly --lib settlement::survey::tests::
+      - if: matrix.check == 'web'
+        env:
+          TIMEFLY_OSM_REVISION: ${{ github.sha }}
+        run: |
+          cargo check --locked -p timefly --target wasm32-unknown-unknown
+          cargo clippy --locked -p timefly --lib -- -D warnings

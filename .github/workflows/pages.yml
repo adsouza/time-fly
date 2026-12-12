@@ -31,6 +31,8 @@ on:
       - 'crates/timefly/assets/modern-buildings/**'
       - 'crates/timefly/assets/historical-roads/**'
       - 'crates/timefly/assets/modern-roads/**'
+      - 'crates/timefly/assets/osm-*/**'
+      - 'data/osm/history/**'
       - 'data/landmarks/ohm/**'
       - 'data/buildings/modern/**'
       - 'data/landuse/ohm/**'
@@ -120,6 +122,8 @@ jobs:
         run: node --test tools/dev/test-webgpu-capture.mjs
 
       - name: Build the WebGPU app
+        env:
+          TIMEFLY_OSM_REVISION: ${{ github.sha }}
         run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 
       - name: Generate browser bindings
@@ -165,7 +169,9 @@ jobs:
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
+          # Dated OSM packs are served from the same Git revision, outside the 1 GB site.
+          python3 packaging/check_survey_bundles.py crates/timefly/assets
+          rsync -a --exclude=/osm-buildings/ --exclude=/osm-roads/ --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate
           python3 packaging/stage_landuse.py crates/timefly/assets/landuse _site/assets/landuse
@@ -185,7 +191,7 @@ jobs:
           cp data/landuse/ohm/*json* _site/assets/tables/landuse/ohm/
           cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
-          python3 packaging/check_survey_bundles.py _site/assets
+          python3 packaging/check_survey_bundles.py _site/assets --remote-osm
           uv run --script packaging/stage_railways.py crates/timefly/assets/railways _site/assets/railways
           python3 packaging/native_downloads.py _site/assets
           test ! -e _site/assets/data/climate/bake.log

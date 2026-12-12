@@ -263,6 +263,16 @@ pub fn app(
     if bench.is_none() && !args.background {
         downloads::register(&mut app);
     }
+    // The production web build streams the OSM packs from this build's
+    // immutable revision. Local web and packaged native builds use assets/.
+    #[cfg(target_arch = "wasm32")]
+    if let Some(revision) = option_env!("TIMEFLY_OSM_REVISION") {
+        use bevy::asset::{AssetApp, io::AssetSourceBuilder};
+        let url = format!(
+            "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/crates/timefly/assets"
+        );
+        app.register_asset_source("osm", AssetSourceBuilder::platform_default(&url, None));
+    }
     let plugins = DefaultPlugins
         .set(diagnostics::log_plugin())
         .set(WindowPlugin {

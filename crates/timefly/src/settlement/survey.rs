@@ -183,18 +183,25 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 enum Layer {
     Buildings,
     Industry,
+    OsmBuildings,
+    OsmRoads,
     HistoricalRoads,
     ModernRoads,
     ModernBuildings,
 }
 impl Layer {
     fn is_road(self) -> bool {
-        matches!(self, Self::HistoricalRoads | Self::ModernRoads)
+        matches!(
+            self,
+            Self::HistoricalRoads | Self::ModernRoads | Self::OsmRoads
+        )
     }
     fn directory(self) -> &'static str {
         match self {
             Self::Industry => "ohm-industry",
             Self::Buildings => "ohm-buildings",
+            Self::OsmBuildings => "osm-buildings",
+            Self::OsmRoads => "osm-roads",
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
             Self::HistoricalRoads => "historical-roads",
@@ -231,10 +238,23 @@ fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64
 }
 fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usize)> {
     let (lat, lon, dy, year) = neighbourhood(source, key);
-    let mut frames: Vec<_> = nearby_frames(lat, lon, dy, year)
+    // Inputs are consumed from the back. Resolve OHM first, then dated
+    // OSM buildings and roads against the occupied ground at this date.
+    let (buildings, roads) = timefly_core::settlement::survey::nearby_osm_packs(lat, lon, dy, year);
+    let mut frames: Vec<_> = roads
         .into_iter()
-        .map(|id| (Layer::Buildings, id))
+        .map(|id| (Layer::OsmRoads, id * FRAMES_PER_PACK))
         .collect();
+    frames.extend(
+        buildings
+            .into_iter()
+            .map(|id| (Layer::OsmBuildings, id * FRAMES_PER_PACK)),
+    );
+    frames.extend(
+        nearby_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::Buildings, id)),
+    );
     frames.extend(
         nearby_road_frames(lat, lon, dy, year)
             .into_iter()
@@ -314,14 +334,23 @@ impl SurveyPacks<'_, '_> {
         for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
+                let prefix = if cfg!(target_arch = "wasm32")
+                    && option_env!("TIMEFLY_OSM_REVISION").is_some()
+                    && matches!(layer, Layer::OsmBuildings | Layer::OsmRoads)
+                {
+                    "osm://"
+                } else {
+                    ""
+                };
                 server.load(format!(
-                    "{}/{bundle}.{}",
+                    "{prefix}{}/{bundle}.{}",
                     layer.directory(),
                     if !layer.is_road() { "ohb" } else { "rds" }
                 ))
             });
             if let Some(pack) = assets.get(&*handle) {
-                if layer.is_road() || layer == Layer::ModernBuildings {
+                if layer.is_road() || matches!(layer, Layer::ModernBuildings | Layer::OsmBuildings)
+                {
                     for frame in &pack.0 {
                         if frame.bounds.is_some_and(|b| {
                             timefly_core::settlement::survey::frame_covers(&b, lat, lon, dy, year)
@@ -354,6 +383,8 @@ pub(super) struct Inputs {
     modern: Vec<Arc<Frame>>,
     next: usize,
     styles: HashMap<u64, (u8, u8)>,
+    // Freeze the ground supplied by higher priority sources before adding OSM.
+    prior: Option<Arc<SurveyGround>>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -448,6 +479,9 @@ impl Inputs {
         let Some((layer, frame)) = self.frames.last() else {
             return;
         };
+        if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
+            self.prior = Some(survey.ground.clone());
+        }
         if layer.is_road() {
             let year = source.grid.spec.snapshot.calendar_year();
             let rows = frame.road_rows();
@@ -459,6 +493,7 @@ impl Inputs {
                         key,
                         survey,
                         *layer == Layer::HistoricalRoads && year >= 2026.,
+                        self.prior.as_deref(),
                     );
                 }
             }
@@ -597,6 +632,23 @@ impl Inputs {
                     .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
+                }
+                if *layer == Layer::OsmBuildings {
+                    let centre = (min + max) * 0.5;
+                    // Test interior samples, avoiding mere contact at shared walls.
+                    if source
+                        .works
+                        .overlaps_landmark(centre, DVec2::X, (max - min) * 0.5)
+                        || self.prior.as_ref().is_some_and(|g| {
+                            !g.is_empty()
+                                && triangles.iter().any(|t| {
+                                    let p = (flat[t[0]] + flat[t[1]] + flat[t[2]]) / 3.;
+                                    g.near(p.x, p.y, 0.01)
+                                })
+                        })
+                    {
+                        continue;
+                    }
                 }
                 if matches!(form, 7 | 8 | 13..=15) {
                     super::industry::project(
@@ -1064,6 +1116,38 @@ mod tests {
             None
         );
         assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
+    }
+
+    #[test]
+    fn dated_osm_adds_a_chapel_and_a_road_only_during_their_intervals() {
+        use timefly_core::settlement::survey::nearby_osm_packs;
+        let at = |year| nearby_osm_packs(43.732, 7.421, 0.005, year);
+        assert_eq!(at(2026.), (vec![], vec![]));
+        let (buildings, roads) = at(1991.);
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+        let load = |name: String| Pack::parse(&std::fs::read(assets.join(name)).unwrap()).unwrap();
+        // Monaco's Chapelle de la Miséricorde and the Serravalle tunnel.
+        assert!(buildings.into_iter().any(|id| {
+            let pack = load(format!("osm-buildings/{id}.ohb"));
+            pack.0.iter().any(|frame| {
+                frame.rows().iter().any(|row| {
+                    row.id == (1 << 48) + 196_838_577
+                        && !row.polygons.is_empty()
+                        && !active(row.start, row.end, 1638.)
+                        && active(row.start, row.end, 1776.)
+                })
+            })
+        }));
+        assert!(roads.into_iter().any(|id| {
+            let pack = load(format!("osm-roads/{id}.rds"));
+            pack.0.iter().any(|frame| {
+                frame.road_rows().iter().any(|row| {
+                    row.id == (1 << 48) + 372_365_257
+                        && !active(row.start, row.end, 1929.)
+                        && active(row.start, row.end, 1991.)
+                })
+            })
+        }));
     }
 
     #[test]

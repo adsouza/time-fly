@@ -27,6 +27,8 @@ landmarks/ohm/index.json
 buildings/modern/index.json
 roads/historical/index.json
 roads/modern/index.json
+osm/history/buildings/index.json
+osm/history/roads/index.json
 hydrology/ohm/waterways.bin
 industry/ohm/index.json
 landuse/ohm/polygons.bin
