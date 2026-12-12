@@ -19,6 +19,9 @@ const COPPER: Colour = [100, 134, 116];
 struct Plans {
     naples: Vec<Vec2>,
     causeway: Vec<Vec2>,
+    megaride: Vec<Vec2>,
+    natural_rock: Vec<Vec2>,
+    borgo: Vec<Vec<Vec2>>,
     prague: Vec<Vec2>,
 }
 static PLANS: LazyLock<Plans> = LazyLock::new(|| {
@@ -111,10 +114,22 @@ impl Hall {
 }
 fn naples(m: &mut Model, year: i32, lod: Lod) {
     let p = &PLANS.naples;
-    let centre = Vec2::new(33., 43.);
-    let shore: Vec<_> = p.iter().map(|&v| centre + (v - centre) * 1.075).collect();
-    prism(m.part([147, 129, 95]), &shore, -6., 3.2, false);
-    super::landscapes::solid_spans(&shore, -6., 3.2, &mut m.colliders);
+    // The castle standing on the tuff predates the built-up fishing waterfront.
+    let rock = &PLANS.natural_rock;
+    prism(m.part([147, 129, 95]), rock, -6., 3.2, true);
+    super::landscapes::solid_spans(rock, -6., 3.2, &mut m.colliders);
+    if year >= 1900 {
+        let quay = &PLANS.megaride;
+        prism(m.part([165, 153, 130]), quay, -5., 2.1, true);
+        super::landscapes::solid_spans(quay, -5., 2.1, &mut m.colliders);
+        let stucco = [[205, 186, 148], [189, 164, 138], [219, 200, 162]];
+        for (i, outline) in PLANS.borgo.iter().enumerate() {
+            let height = [8.4, 6.1, 10.7][i % 3];
+            prism(m.part(stucco[i % 3]), outline, 2.1, height, true);
+            prism(m.part([151, 111, 86]), outline, height, height + 0.35, true);
+            super::landscapes::solid_spans(outline, 2.1, height + 0.35, &mut m.colliders);
+        }
+    }
     let historic = if year < 1279 {
         p.iter().copied().filter(|v| v.y < 67.).collect::<Vec<_>>()
     } else {
@@ -577,6 +592,21 @@ mod tests {
             .iter()
             .any(|c| (p - c.centre).abs().cmple(c.half).all())
     }
+    #[test]
+    fn the_harbour_arm_and_borgo_appear_after_the_fishing_village_moves() {
+        let reach = |year| {
+            let mut m = Model::default();
+            naples(&mut m, year, Lod::Full);
+            m.triangles()
+                .flatten()
+                .map(|p| p.x)
+                .fold(f32::NEG_INFINITY, f32::max)
+        };
+        assert!(reach(1503) < 150.);
+        assert!(reach(1900) > 315.);
+        assert_eq!(PLANS.borgo.len(), 16);
+    }
+
     #[test]
     fn berlin_keeps_five_passages_and_dates_the_wall() {
         let before = model("berlin", 1776);

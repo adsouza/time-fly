@@ -2155,8 +2155,8 @@
       "yaw_deg": 90,
       "footprint": {
         "rect": [
-          275,
-          394
+          666,
+          466
         ],
         "spots_m": [
           [
@@ -2268,6 +2268,49 @@
             "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
           ],
           "from": 1503
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1900
+          },
+          "caption": "sea castle above Borgo Marinari and the Santa Lucia harbour arm",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75.",
+            "OpenStreetMap contributors, ODbL. Isolotto di Megaride way 183583375 includes the harbour arm and outer quay. Sixteen mapped waterfront building footprints give the present plan. Building heights and the pre-harbour rock margin are schematic.",
+            "https://www.istitutoeuroarabo.it/DM/santa-lucia-un-quartiere-napoletano-in-trasformazione-da-borgo-marinaro-a-luogo-di-loisir/ (Maria Sirago, Santa Lucia: nineteenth-century harbour construction, fishing village resettled on Megaride after the late-century redevelopment, rowing club founded 1893). The waterfront from circa 1900 uses the modern outline."
+          ],
+          "from": 1900,
+          "spots_m": [
+            [2, -23, 26],
+            [2, 9, 24],
+            [21, 38, 29],
+            [46, 64, 32],
+            [66, 95, 25],
+            [96, 136, 20],
+            [12, -88, 9],
+            [27, -154, 9],
+            [122, 104, 21],
+            [163, 155, 26],
+            [19, -34, 9],
+            [68, 9, 14],
+            [100, 18, 15],
+            [98, 56, 15],
+            [45, -23, 13],
+            [72, -33, 14],
+            [101, -22, 19],
+            [129, 146, 8],
+            [159, 190, 16],
+            [122, 158, 10],
+            [192, 196, 11],
+            [122, 174, 6],
+            [130, 183, 6],
+            [50, -13, 7]
+          ]
         }
       ]
     },
