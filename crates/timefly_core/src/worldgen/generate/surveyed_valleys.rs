@@ -11,14 +11,12 @@ use bevy_math::DVec2;
 use serde::Deserialize;
 use std::sync::LazyLock;
 
-const N: usize = 73;
 const METRES_PER_DEGREE: f64 = 111_195.;
-type Samples = [u8; N * N * 2];
 
 struct Survey {
     centre: [f64; 2],
     step_m: f64,
-    samples: &'static Samples,
+    samples: &'static [u8],
     /// Entry in the shipped reservoir table. Its fill year dates the modern valley.
     reservoir: Option<u32>,
 }
@@ -108,25 +106,30 @@ fn shore_records(
 }
 
 impl Survey {
+    fn side(&self) -> usize {
+        (self.samples.len() / 2).isqrt()
+    }
+
     fn half_m(&self) -> f64 {
-        self.step_m * (N / 2) as f64
+        self.step_m * (self.side() / 2) as f64
     }
 
     /// Bilinear surface elevation and weight of 2021 permanent-water samples. Reservoir
     /// files encode a wet cell with the bitwise complement of its integer elevation.
     fn sample(&self, east: f64, north: f64) -> (f64, f64) {
-        let coord = |v: f64| ((v + self.half_m()) / self.step_m).clamp(0., (N - 1) as f64);
+        let side = self.side();
+        let coord = |v: f64| ((v + self.half_m()) / self.step_m).clamp(0., (side - 1) as f64);
         let x = coord(east);
         let y = coord(north);
-        let i = (x.floor() as usize).min(N - 2);
-        let j = (y.floor() as usize).min(N - 2);
+        let i = (x.floor() as usize).min(side - 2);
+        let j = (y.floor() as usize).min(side - 2);
         let tx = x - i as f64;
         let ty = y - j as f64;
         let mut surface = 0.;
         let mut water = 0.;
         for (col, wx) in [(i, 1. - tx), (i + 1, tx)] {
             for (row, wy) in [(j, 1. - ty), (j + 1, ty)] {
-                let p = (row * N + col) * 2;
+                let p = (row * side + col) * 2;
                 let h = i16::from_le_bytes([self.samples[p], self.samples[p + 1]]);
                 let weight = wx * wy;
                 surface += weight * f64::from(if h < 0 { !h } else { h });
@@ -301,6 +304,18 @@ mod tests {
             assert_eq!(water(-100.), Some(lower), "downstream of {id}");
             assert_eq!(water(150.), Some(upper), "upstream of {id}");
         }
+    }
+
+    #[test]
+    fn lower_indus_remains_below_the_measured_tarbela_banks() {
+        let s = &SURVEYS[1];
+        for (east, north) in [(-3910_f64, 0_f64), (-3765., 2563.), (-183., -4277.)] {
+            assert!(s.half_m() - east.abs().max(north.abs()) > s.half_m() / 4.);
+            let (h, wet) = s.sample(east, north);
+            assert!(h > 405. && wet == 0.);
+        }
+        let (h, wet) = s.sample(-1974., -1728.);
+        assert!((h - 340.).abs() < 1. && wet > 0.99);
     }
 
     #[test]

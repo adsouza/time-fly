@@ -153,6 +153,22 @@ fn crag_lough_has_standing_water_beneath_the_sill() {
 }
 
 #[test]
+fn the_blue_nile_continues_round_the_bend_below_the_powerhouses() {
+    let point = [11.22022, 35.058846];
+    for year in [1991, 2026] {
+        let s = spec(point[0], point[1], year);
+        let cuts = records(&s);
+        let [x, z] = local(&s, point);
+        let (level, flow) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+        assert!((level - 499.1).abs() < 0.1 && flow != [0., 0.]);
+        if year == 2026 {
+            let [x, z] = local(&s, [11.22022, 35.0613]);
+            assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+        }
+    }
+}
+
+#[test]
 fn the_gardon_flows_below_the_aqueduct_at_roman_and_modern_stops() {
     // Local centre of the largest lower arch. The one-minute terrain draws this
     // point higher than the channel that carried water across the bridge (59 m).

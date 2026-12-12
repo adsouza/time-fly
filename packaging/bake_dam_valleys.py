@@ -6,7 +6,7 @@
 """Bake the small GLO-30 and ESA WorldCover valley surveys around landmark dams.
 
 Run with `uv run packaging/bake_dam_valleys.py`. Only TIFF blocks containing the samples are
-fetched. Each 73-square grid is row-major from the southwest, east/north tangent metres
+fetched. Each square grid is row-major from the southwest, east/north tangent metres
 about the landmark anchor, int16 metres above sea level, complemented on permanent water.
 Neuschwanstein retains its finer Bavarian DGM1 elevations and receives the same water mask.
 """
@@ -96,9 +96,10 @@ def _shore_bands(site, shore, grid, step, reservoir, level):
         polygon = Polygon([((x - lon) * lon_m, (y - lat) * 111_195) for x, y in ring])
         water = water.symmetric_difference(make_valid(polygon))
     # A tenth percentile of the lower river's water elevations, as in the dam gorge survey.
+    origin = grid.shape[0] // 2
     lower = []
     for row, col in zip(*np.where(grid < 0)):
-        sample = Point((col - 36) * step, (row - 36) * step)
+        sample = Point((col - origin) * step, (row - origin) * step)
         elevation = ~grid[row, col]
         if crest.distance(sample) < 1100 and not water.contains(sample) and elevation < level - 15:
             lower.append(elevation)
@@ -130,12 +131,14 @@ def main():
         lat, lon = sites[name]["anchor"]
         castle = name == "neuschwanstein"
         path = catalogue / "sites" / ("jugend-heights.bin" if castle else f"{name}-valley.bin")
-        heights = np.fromfile(path, dtype="<i2").reshape(73, 73) if castle else np.empty((73, 73), dtype="<i2")
+        side = 145 if name == "tarbela" else 73
+        origin = side // 2
+        heights = np.fromfile(path, dtype="<i2").reshape(side, side) if castle else np.empty((side, side), dtype="<i2")
         metres_lon = 111_195 * math.cos(math.radians(lat))
-        for row in range(73):
-            a = lat + (row - 36) * step / 111_195
-            for col in range(73):
-                b = lon + (col - 36) * step / metres_lon
+        for row in range(side):
+            a = lat + (row - origin) * step / 111_195
+            for col in range(side):
+                b = lon + (col - origin) * step / metres_lon
                 h = int(heights[row, col]) if castle else _height(a, b)
                 if h < 0:
                     h = ~h
