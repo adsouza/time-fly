@@ -34,7 +34,7 @@
     {"id": "abu-dhabi", "name": "Saadiyat Island, the Cultural District and the Mina Zayed channel", "bbox": [54.35, 24.49, 54.52, 24.61]},
     {"id": "doha-west-bay", "name": "Doha West Bay", "bbox": [51.48, 25.28, 51.58, 25.37]},
     {"id": "auckland", "name": "Auckland", "bbox": [174.71, -36.89, 174.82, -36.81]},
-    {"id": "manama", "name": "Manama", "bbox": [50.53, 26.19, 50.63, 26.28], "widen_channels": false},
+    {"id": "manama", "name": "Manama", "bbox": [50.53, 26.19, 50.63, 26.28], "widen_channels": false, "exclude": [[50.57519, 26.24524]]},
     {"id": "miami", "name": "Miami", "bbox": [-80.25, 25.72, -80.12, 25.83], "widen_channels": false},
     {"id": "benidorm", "name": "Benidorm", "bbox": [-0.17, 38.49, -0.06, 38.58]},
     {"id": "cartagena-bocagrande", "name": "Cartagena Bocagrande", "bbox": [-75.6, 10.36, -75.51, 10.45]},

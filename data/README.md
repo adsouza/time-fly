@@ -492,7 +492,9 @@ The metro skyline survey adds 19 harbour boxes around coastal districts where th
 shoreline placed buildings in the water. These include West Bay in Doha, central Auckland,
 Biscayne Bay in Miami, Manama and the Qiantang in Hangzhou. Hangzhou uses a seed in the
 river because its mouth lies outside the box. Miami and Manama keep narrow channels at their
-surveyed widths (`widen_channels` set to false) to retain waterfront buildings. As elsewhere,
+surveyed widths (`widen_channels` set to false) to retain waterfront buildings. The Manama
+box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The coastline
+and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
 
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
