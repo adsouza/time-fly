@@ -296,7 +296,7 @@ fn gorge_ground(xz: vec2<f32>, h: f32) -> f32 {
 // Crater::gorge_water_at: x > 0.5 where a gorge's water (kind -6) holds xz, then its level (y)
 // and flow (zw, m/s, region +x and +z): the water record whose segment lies nearest within its
 // band. Running down the segment where its level falls (`gorge_flow_mps`), still where level.
-// Dry water-mesh vertices may support a running stream within one triangle diagonal.
+// Dry water-mesh vertices may support the adjacent water surface within one triangle diagonal.
 // Fragments and CPU samples use its exact mapped band (zero vertex margin).
 fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
     var best = 1e30;
@@ -310,8 +310,7 @@ fn gorge_water(xz: vec2<f32>, vertex_margin: f32) -> vec4<f32> {
         let a = gorge_along(vent, shape, xz);
         let inside = a.x < shape.y;
         let g = abs(shape.z);
-        let margin = select(0.0, vertex_margin, g > GORGE_RUNNING_GRADE);
-        if a.x < shape.y + margin && ((inside && !covered) || (inside == covered && a.x < best)) {
+        if a.x < shape.y + vertex_margin && ((inside && !covered) || (inside == covered && a.x < best)) {
             best = a.x;
             covered = inside;
             var speed = 0.0;

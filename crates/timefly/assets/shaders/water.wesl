@@ -294,7 +294,7 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let w = water_at(params, local);
     let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
     var bounded = level;
-    // A running stream can be narrower than a patch triangle. Its dry vertex on the
+    // A channel can be narrower than a patch triangle, even on a level reach. Its dry vertex on the
     // hillside must sit at the channel level for the part of the triangle over the stream.
     // The exact per-fragment bank still clips the submerged part under the hillside.
     let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);

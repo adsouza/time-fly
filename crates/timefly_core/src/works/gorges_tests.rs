@@ -115,17 +115,17 @@ fn a_region_far_from_any_gorge_has_none() {
 #[test]
 fn the_zambezi_backs_up_at_the_surveyed_kariba_crest() {
     // Test the surveyed crest and a point halfway along the reach directly upstream.
-    let wall = [-16.521242, 28.761148];
-    let upstream = [-16.520881, 28.760604];
-    let downstream = [-16.51218, 28.77422];
+    let wall = [-16.522146, 28.761611];
+    let upstream = [-16.522644, 28.761202];
+    let downstream = [-16.51242, 28.774941];
     let s = spec(wall[0], wall[1], 1929);
     let before = records(&s);
     let dam = local(&s, wall);
     // The floor at the wall, under ground the 1' terrain draws far higher.
-    assert!((ground(&before, dam, 520.) - 382.).abs() < 0.5);
+    assert!((ground(&before, dam, 520.) - 385.).abs() < 0.5);
     let up = local(&s, upstream);
     let (river, flow) = GroundFeature::gorge_water_at(&before, up[0], up[1]).unwrap();
-    assert!((river - 385.16).abs() < 0.5, "{river}");
+    assert!((river - 388.05).abs() < 0.5, "{river}");
     assert!(flow[0].hypot(flow[1]) > 0.5, "{flow:?}");
 
     let s = spec(wall[0], wall[1], 2026);
@@ -135,7 +135,10 @@ fn the_zambezi_backs_up_at_the_surveyed_kariba_crest() {
     let (lake, flow) = GroundFeature::gorge_water_at(&after, up[0], up[1]).unwrap();
     assert_eq!((lake, flow), (483.5, [0., 0.]));
     let (river, _) = GroundFeature::gorge_water_at(&after, down[0], down[1]).unwrap();
-    assert!((river - 384.).abs() < 0.5, "{river}");
+    assert!((river - 385.).abs() < 0.5, "{river}");
+    let far = local(&s, [-16.487835, 28.812115]);
+    let (river, _) = GroundFeature::gorge_water_at(&after, far[0], far[1]).unwrap();
+    assert_eq!(river, 380.);
 }
 
 #[test]
