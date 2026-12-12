@@ -1,0 +1,55 @@
+capture,target,year_astronomical,eye_lat,eye_lon,heading,pitch,agl_m,matched_baseline,build,years_bp,camera_error_m,hydrology,fallback,buildings,cap_warning
+abuja-1-1929,Abuja National Mosque,1929,9.063331,7.50685,260.0,-27,800,abuja-1-1929,b1709069,97.0,0.0,True,False,3070,0
+hong-kong-1-1929,Victoria Harbour,1929,22.304389,114.17,180.0,-27,800,hong-kong-1-1929,b1709069,97.0,0.0,True,False,36885,0
+jaipur-1-1929,Hawa Mahal,1929,26.926398,75.842594,260.0,-27,800,jaipur-1-1929,b1709069,97.0,0.0,True,False,46882,0
+johannesburg-1-1929,Hillbrow Tower,1929,-26.174482,28.04115,150.0,-27,800,johannesburg-1-1929,b1709069,97.0,0.0,True,False,117891,1
+lahore-old-1929,Walled City of Lahore,1929,31.5779,74.315,0.0,-27,400,,b1709069,97.0,0.0,True,False,86543,1
+suleja-1929,Old Abuja,1929,9.16863,7.18028,0.0,-27,400,,b1709069,97.0,0.0,True,False,3916,0
+surat-1-1929,Surat Castle,1929,21.197519,72.802407,95.0,-27,800,surat-1-1929,b1709069,97.0,0.0,True,False,43216,0
+abuja-1-1776,Present centre (geographic control),1776,9.0528,7.49,0.0,-27,400,abuja-1-1776,b1709069,250.0,0.0,True,False,1857,0
+bandung-1-1776,Dayeuhkolot,1776,-7.0066444,107.6213889,0.0,-27,400,bandung-1-1776,b1709069,250.0,0.0,True,False,5817,0
+belo-horizonte-1-1776,Present centre (geographic control),1776,-19.9272,-43.94,0.0,-27,400,belo-horizonte-1-1776,b1709069,250.0,0.0,True,False,2034,0
+casablanca-1-1776,Present centre (geographic control),1776,33.5828,-7.62,0.0,-27,400,casablanca-1-1776,b1709069,250.0,0.0,True,False,19182,0
+curral-1776,Curral del Rei,1776,-19.9332,-43.9339,0.0,-27,400,,b1709069,250.0,0.0,True,False,1965,0
+duwamish-1776,yile’qwud,1776,47.5542,-122.35,0.0,-27,400,,b1709069,250.0,0.0,True,False,1514,0
+jaipur-1-1776,Jaipur,1776,26.91242,75.78781,0.0,-27,400,jaipur-1-1776,b1709069,250.0,0.0,True,False,21735,0
+labuhan-1776,Labuhan Deli,1776,3.7138,98.6728,0.0,-27,400,,b1709069,250.0,0.0,True,False,6469,0
+medan-1-1776,Present centre (geographic control),1776,3.5828,98.67,0.0,-27,400,medan-1-1776,b1709069,250.0,0.0,True,False,6589,0
+medina-1776,Dar al-Bayda,1776,33.593500000000006,-7.6193,0.0,-27,400,,b78b7131,250.0,0.0,True,False,18767,0
+mumbai-1-1776,Mahim,1776,19.0278,72.84,0.0,-27,400,mumbai-1-1776,b78b7131,250.0,0.0,True,False,20901,0
+seattle-1-1776,Duwamish River,1776,47.5772444,-122.3602778,0.0,-27,400,seattle-1-1776,b78b7131,250.0,0.0,True,False,1416,0
+shenzhen-2-1776,Shenzhen Market,1776,22.54058,114.11556,0.0,-27,400,shenzhen-2-1776,b78b7131,250.0,0.0,True,False,15312,0
+sydney-1-1776,Sydney Cove,1776,-33.8658111,151.2116667,0.0,-27,400,sydney-1-1776,b78b7131,250.0,0.0,True,False,4484,0
+sutanuti-1700,Sutanuti at Hatkhola,1700,22.5869,88.3538,0.0,-27,400,,b78b7131,326.0,0.0,True,False,24761,0
+ampel-1526,Ampel Denta,1526,-7.2374,112.7429,0.0,-27,400,,b78b7131,500.0,0.0,True,False,6788,0
+bengaluru-1-1526,"Begur, Bengaluru",1526,12.865147,77.632871,0.0,-27,400,bengaluru-1-1526,b78b7131,500.0,0.0,True,False,2766,0
+chennai-1-1526,Mylapore,1526,13.0296,80.2676,0.0,-27,400,chennai-1-1526,b78b7131,500.0,0.0,True,False,3001,0
+dhaka-1-1526,Old Dhaka,1526,23.6997444,90.4094444,0.0,-27,400,dhaka-1-1526,b1709069,500.0,0.0,True,False,11808,0
+futian-core-1526,Futian civic site,1526,22.535899999999998,114.0579,0.0,-27,400,,b78b7131,500.0,0.0,True,False,2928,0
+hyderabad-1-1526,Golkonda,1526,17.37579,78.402,0.0,-27,400,hyderabad-1-1526,b78b7131,500.0,0.0,True,False,5549,0
+ishiyama-1526,Ishiyama Honganji town,1526,34.677800000000005,135.525,0.0,-27,400,,b78b7131,500.0,0.0,True,False,14503,0
+jakarta-1-1526,Sunda Kelapa,1526,-6.131071,106.80861,0.0,-27,400,jakarta-1-1526,b1709069,500.0,0.0,True,False,6974,0
+keihanshin-1-1526,Present centre (geographic control),1526,34.6828,135.5,0.0,-27,400,keihanshin-1-1526,b78b7131,500.0,0.0,True,False,14849,0
+kolkata-1-1526,Kumortuli,1526,22.5928,88.3614,0.0,-27,400,kolkata-1-1526,b78b7131,500.0,0.0,True,False,12778,0
+manila-1-1526,"Tondo, Manila",1526,14.6098,120.967,0.0,-27,400,manila-1-1526,b78b7131,500.0,0.0,True,False,2608,0
+maynila-1526,Maynila,1526,14.587200000000001,120.9701,0.0,-27,400,,b78b7131,500.0,0.0,True,False,2729,0
+miami-1-1526,Miami River (Florida),1526,25.7633,-80.1851,0.0,-27,400,miami-1-1526,b78b7131,500.0,0.0,True,False,234,0
+moscow-1-1526,Moscow,1526,55.74502,37.61556,0.0,-27,400,moscow-1-1526,b78b7131,500.0,0.0,True,False,14446,0
+munich-1-1526,München,1526,48.129994,11.5754708,0.0,-27,400,munich-1-1526,99622ab4,500.0,0.0,True,False,4387,0
+narinda-1526,Narinda,1526,23.703899999999997,90.41815,0.0,-27,400,,b1709069,500.0,0.0,True,False,12305,0
+shenzhen-1-1526,Nantou,1526,22.539107,113.916456,0.0,-27,400,shenzhen-1-1526,99622ab4,500.0,0.0,True,False,2450,0
+st-petersburg-1-1526,Nevskoye Ustye,1526,59.9368,30.407,0.0,-27,400,st-petersburg-1-1526,99622ab4,500.0,0.0,True,False,4199,0
+surabaya-1-1526,Present centre (geographic control),1526,-7.2572,112.74,0.0,-27,400,surabaya-1-1526,99622ab4,500.0,0.0,True,False,7029,0
+temasek-1350,Temasek,1350,1.2872,103.8468,0.0,-27,400,,99622ab4,676.0,0.0,True,False,420,0
+lahore-1-1026,Walled City of Lahore,1026,31.5761333,74.3183333,0.0,-27,400,lahore-1-1026,99622ab4,1000.0,0.0,True,False,4456,0
+pune-1-1026,Present centre (geographic control),1026,18.5128,73.86,0.0,-27,400,pune-1-1026,99622ab4,1000.0,0.0,True,False,2866,0
+london-1-250,Londinium,250,51.5061,-0.089,0.0,-27,400,london-1-250,99622ab4,1776.0,0.0,True,False,5219,0
+london-1-26,Londinium,26,51.506135,-0.088949,0.0,-27,400,london-1-26,99622ab4,2000.0,0.0,True,False,2395,0
+izmir-1--6049,Yeşilova Höyük,-6049,38.4341218,27.2146769,0.0,-27,400,izmir-1--6049,99622ab4,8075.0,0.0,True,False,511,0
+izmir-1--9969,Yeşilova Höyük,-9969,38.4341218,27.2146769,0.0,-27,400,izmir-1--9969,99622ab4,11995.0,0.0,True,False,5,0
+ulucak--9969,Ulucak Höyük,-9969,38.45947625,27.35238676,0,-27,400,,b1709069,11995.0,0.0,True,False,0,0
+ulucak--6719,Ulucak Höyük,-6719,38.45947625,27.35238676,0,-27,400,,b1709069,8745.0,0.0,True,False,259,0
+mylapore-1526,Mylapore coastal quarter,1526,13.0311,80.2702,0,-27,125,,b1709069,500.0,0.0,True,False,2554,0
+sunda-landing-1526,Sunda Kelapa landing,1526,-6.1292,106.8084,0,-27,125,,b1709069,500.0,0.0,True,False,6222,0
+tondo-1526,Tondo north of the Pasig,1526,14.6141,120.967,0,-27,125,,b1709069,500.0,0.0,True,False,2561,0
+ghaznavid-1026,Ghaznavid Lahore,1026,31.5832,74.315,0,-27,125,,b1709069,1000.0,0.0,True,False,4615,0
