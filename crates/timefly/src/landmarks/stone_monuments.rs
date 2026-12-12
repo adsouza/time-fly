@@ -433,7 +433,13 @@ fn rock(m: &mut Model, phase: &str, lod: Lod) {
             let q = dir * 28.;
             let edge = dir.perp();
             for s in [-1., 1.] {
-                round(m, WHITE, q + edge * 2.7, &[(0.54, 0.), (0.48, 5.5)], 8);
+                round(
+                    m,
+                    WHITE,
+                    q + edge * (2.7 * s),
+                    &[(0.54, 0.), (0.48, 5.5)],
+                    8,
+                );
             }
             segment(m, PALE, q - edge * 3.4, q + edge * 3.4, 5.5, 6.5, 4.);
         }
