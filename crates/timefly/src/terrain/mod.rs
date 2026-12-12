@@ -1129,6 +1129,7 @@ fn update_patches(
                         &spec,
                     ),
                 ));
+                list.extend(timefly_core::landmarks::waterways::for_region(&spec).marks());
                 cached.mark_list = Some((spec, list));
             }
             let list = cached.mark_list.as_ref().map_or(&[][..], |(_, l)| &l[..]);

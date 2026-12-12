@@ -1,0 +1,65 @@
+{
+  "diversion_pairs": [
+    [
+      "w198817118",
+      "w198817114"
+    ],
+    [
+      "w198817119",
+      "w198817120"
+    ],
+    [
+      "w198817123",
+      "w198817124"
+    ],
+    [
+      "w198817128",
+      "w198817129"
+    ],
+    [
+      "w198817132",
+      "w198817133"
+    ],
+    [
+      "w198822926",
+      "w198822927"
+    ],
+    [
+      "w202002349",
+      "w202002348"
+    ],
+    [
+      "w202475560",
+      "w202475062"
+    ]
+  ],
+  "frames": 740,
+  "included": {
+    "canal": 2271,
+    "dam": 787,
+    "reservoir": 872,
+    "river": 2971,
+    "riverbank": 2904,
+    "stream": 20103,
+    "weir": 94
+  },
+  "merged": {
+    "curated-survey": 54,
+    "dated-member-ways": 14,
+    "identical-geometry": 13
+  },
+  "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
+  "skipped": {
+    "arbitrary-date": 337,
+    "empty-or-reversed": 530,
+    "no-usable-surface-geometry": 126,
+    "undated": 989062,
+    "underground": 3911,
+    "unknown-closure": 1,
+    "unknown-start": 5345,
+    "unresolved-date": 369,
+    "unresolved-season": 98,
+    "unsupported-licence": 4
+  },
+  "snapshot": "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
+}

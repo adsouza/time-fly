@@ -508,7 +508,13 @@ async fn trace_routes_sliced(
     checkpoint: &mut impl Checkpoint,
 ) -> Vec<ShownRoute> {
     let vessels = shipped_vessels();
+    if routes.routes.is_empty() {
+        return Vec::new();
+    }
     let chart = ice::Chart::new(grid);
+    let water = timefly_core::landmarks::waterways::for_region(&grid.spec);
+    use timefly_core::works::{Work, Works};
+    let barriers = Works::of(water.boat_barriers().cloned().map(Work::Canal));
     let mut shown = Vec::new();
     for (k, result) in &routes.routes {
         checkpoint.checkpoint().await;
@@ -572,6 +578,21 @@ async fn trace_routes_sliced(
         shown.extend(
             paths
                 .into_iter()
+                .flat_map(|path| {
+                    navigable_stretches(path, |a, b| {
+                        let leg = b - a;
+                        water.boat_area_blocks(a, b)
+                            || (!barriers.is_empty()
+                                && barriers.overlaps_canal(
+                                    (a + b) * 0.5,
+                                    leg.normalize_or(DVec2::X),
+                                    DVec2::new(
+                                        (leg.length() + v.hull.length_m) * 0.5,
+                                        v.hull.beam_m * 0.5,
+                                    ),
+                                ))
+                    })
+                })
                 .filter(|path| chart.safe(path, v.hull, side))
                 .map(|path| ShownRoute {
                     vessel: *k,
@@ -580,6 +601,39 @@ async fn trace_routes_sliced(
         );
     }
     shown
+}
+
+/// Keep usable stretches on both sides of a dated obstruction. Check whole legs so a
+/// narrow crest between two resampling points cannot be crossed.
+fn navigable_stretches(
+    path: DrawnPath,
+    mut blocked: impl FnMut(DVec2, DVec2) -> bool,
+) -> Vec<DrawnPath> {
+    let mut start = 0;
+    let mut parts = Vec::new();
+    let points = path.points();
+    let widths = path.half_width_m();
+    for (i, pair) in points.windows(2).enumerate() {
+        if blocked(pair[0], pair[1]) {
+            if start < i {
+                parts.push(DrawnPath::new(
+                    points[start..=i].to_vec(),
+                    widths[start..=i].to_vec(),
+                ));
+            }
+            start = i + 1;
+        }
+    }
+    if start == 0 {
+        return vec![path];
+    }
+    if points.len() - start >= 2 {
+        parts.push(DrawnPath::new(
+            points[start..].to_vec(),
+            widths[start..].to_vec(),
+        ));
+    }
+    parts
 }
 
 /// Despawns the boats on a change and builds the shown region's (module docs).
