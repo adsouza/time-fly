@@ -580,7 +580,8 @@ mod tests {
         {
             for stage in &e.stages {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {
-                    let m = build(&stage.params, lod).unwrap();
+                    let m = super::super::models::build(&stage.model, &stage.params, lod)
+                        .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, stage.model));
                     assert!(!m.colliders.is_empty(), "{}", e.id);
                     assert!(top(&m) > 0.);
                     assert!(m.triangles().flatten().all(Vec3::is_finite), "{}", e.id);
