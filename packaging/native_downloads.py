@@ -1,6 +1,6 @@
 """Pin the files without versioned URLs for native on-demand downloads.
 
-Run on a staged Pages or full Linux assets tree after check_railways.py.
+Run on a staged Pages or full Linux assets tree after stage_railways.py.
 Only the terrain manifest needs a pin: it authenticates every grid.
 """
 

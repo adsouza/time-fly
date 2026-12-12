@@ -21,7 +21,7 @@
 # /usr/bin -> /opt/time-fly.
 #
 # Usage: stage.sh BINARY ASSETS_DIR OUT_DIR    (OUT_DIR must not exist or be empty)
-# Requires bash, Python 3 and coreutils-style tools (checked on macOS too).
+# Requires bash, uv, Python 3 and coreutils-style tools (checked on macOS too).
 set -euo pipefail
 
 APP_ID=io.github.adsouza.TimeFly
@@ -125,10 +125,7 @@ cp "$assets"/ohm-buildings/*.ohb "$lib/assets/ohm-buildings/"
 cp "$root"/data/landmarks/ohm/*json* "$lib/assets/ohm-buildings/"
 python3 "$root/packaging/check_survey_bundles.py" "$lib/assets"
 
-mkdir -p "$lib/assets/railways"
-cp "$assets"/railways/*.rail "$assets/railways/index.bin" "$lib/assets/railways/"
-
-python3 "$root/packaging/check_railways.py" "$lib/assets/railways"
+uv run --script "$root/packaging/stage_railways.py" "$assets/railways" "$lib/assets/railways"
 
 # The Great Wall's course (`landmarks/wall_scene.rs`), a separate ODbL database.
 mkdir -p "$lib/assets/landmarks"
