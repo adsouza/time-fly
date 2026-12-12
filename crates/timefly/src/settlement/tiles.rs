@@ -26,8 +26,8 @@
 //!   no building of the old region or era survives; tiles no longer needed are despawned.
 //! - **Reporting.** [`SettlementsReady`] once each time every needed tile is placed after a change.
 
-use std::collections::HashMap;
-use std::sync::Arc;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use bevy::math::{DVec2, DVec3};
@@ -46,7 +46,7 @@ use timefly_core::settlement::{
     SiteOrigin, SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout,
     climate_at, first_farming, shipped_sites,
 };
-use timefly_core::settlement::{city, footprint};
+use timefly_core::settlement::{city, footprint, skyline, survey::SurveyGround};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
@@ -342,6 +342,7 @@ pub struct SettlementSource {
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
     city_footprints: Arc<Vec<footprint::CityFootprint>>,
+    mapped_skyline: Arc<RwLock<SkylineFootprints>>,
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
     pub landuse: LandUseSteps,
 }
@@ -370,11 +371,164 @@ impl SettlementSource {
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             city_footprints: footprint::region_footprints(&grid),
+            mapped_skyline: Default::default(),
             grid,
             settings,
             kits: shipped_kits(),
             documented: shipped_sites(),
         }
+    }
+}
+
+/// Shared by all tile jobs in this dated region. Only active source districts near a
+/// generated layout are projected; candidates later query the 64 m triangle index.
+#[derive(Default)]
+struct SkylineFootprints {
+    districts: HashSet<skyline::District>,
+    roofs: SurveyGround,
+}
+
+impl SkylineFootprints {
+    fn add(
+        &mut self,
+        district: skyline::District,
+        footprints: &[timefly_core::settlement::OrientedRect],
+    ) {
+        if self.districts.insert(district) {
+            for footprint in footprints {
+                let [a, b, c, d] = footprint.corners().map(DVec2::from);
+                self.roofs.insert([a, b, c]);
+                self.roofs.insert([a, c, d]);
+            }
+        }
+    }
+}
+
+impl SettlementSource {
+    fn mapped_neighbours(&self, key: SettlementTileKey) -> Vec<Site> {
+        let tile = key.rect();
+        // A generated lot and a source roof each can extend SITE_REACH_M from their
+        // own site. A district beyond the owner tile can therefore still meet this lot.
+        let reach = 2. * SITE_REACH_M;
+        let search = SiteTile {
+            min_m: tile.min_m.map(|v| v - reach),
+            size_m: tile.size_m + 2. * reach,
+        };
+        let nearby = skyline::sites_in(
+            &self.kits.kits,
+            &self.grid.spec.frame().basis(),
+            search,
+            self.grid.spec.snapshot,
+        );
+        let guard = self.mapped_skyline.read().unwrap();
+        nearby.into_iter()
+            .filter(|s| matches!(s.origin, SiteOrigin::Skyline(d) if skyline::has_mapped_footprints(d) && !guard.districts.contains(&d)))
+            .collect()
+    }
+
+    fn index_mapped_district(&self, site: &Site) {
+        let SiteOrigin::Skyline(district) = site.origin else {
+            return;
+        };
+        if self
+            .mapped_skyline
+            .read()
+            .unwrap()
+            .districts
+            .contains(&district)
+        {
+            return;
+        }
+        let basis = self.grid.spec.frame().basis();
+        let Some(carry) = SiteCarry::new(&basis, site) else {
+            return;
+        };
+        // Use the renderer's actual rectangle and rigid transform, including its angle
+        // correction for skewed street grids. This also preserves gaps between source wings.
+        let footprints = skyline::layout(district, site.centre)
+            .buildings
+            .iter()
+            .filter_map(|b| carry.building(&basis, b).map(|b| b.footprint))
+            .collect::<Vec<_>>();
+        self.mapped_skyline
+            .write()
+            .unwrap()
+            .add(district, &footprints);
+    }
+}
+
+#[cfg(test)]
+mod mapped_neighbour_tests {
+    use super::*;
+    use timefly_core::{
+        deep_time::YearsBp,
+        geo::{geo_to_render, latlon_to_geo},
+        region::grid::{Field, RegionSpec},
+    };
+
+    #[test]
+    fn a_generated_neighbours_final_position_yields_to_another_tiles_mapped_wing() {
+        let centre = geo_to_render(latlon_to_geo(40.754, -73.985));
+        let field = || Field::dry(3, 30_000., vec![30.; 9], vec![[0; 4]; 9]);
+        let source = SettlementSource::of(
+            Arc::new(RegionGrid {
+                spec: RegionSpec {
+                    inner_res: 3,
+                    apron_res: 3,
+                    ..RegionSpec::new(centre, YearsBp::of_year(2026), 1)
+                },
+                inner: field(),
+                apron: field(),
+                boulders: Vec::new(),
+            }),
+            LodSettings::region(),
+            Default::default(),
+            None,
+        );
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let basis = source.grid.spec.frame().basis();
+        let site = source
+            .mapped_neighbours(key)
+            .into_iter()
+            .find(|s| {
+                let (x, z) = basis.dir_to_local(s.centre).unwrap();
+                let distance = key.distance_m(DVec2::new(x, z));
+                distance > 0. && distance < SITE_REACH_M / 2.
+            })
+            .expect("active mapped Manhattan district across the owner tile edge");
+        let SiteOrigin::Skyline(d) = site.origin else {
+            unreachable!()
+        };
+        let local = skyline::layout(d, site.centre);
+        let placed = SiteCarry::new(&basis, &site)
+            .unwrap()
+            .building(&basis, &local.buildings[0])
+            .unwrap();
+        source.index_mapped_district(&site);
+        assert!(
+            source
+                .mapped_skyline
+                .read()
+                .unwrap()
+                .roofs
+                .overlaps(&placed.footprint)
+        );
+        let [x, z] = placed.footprint.centre;
+        assert!(
+            !source
+                .mapped_skyline
+                .read()
+                .unwrap()
+                .roofs
+                .near(x + SITE_REACH_M * 2., z, 3.)
+        );
+        // The same neighbor is ready when a second owner asks, without re-projecting it.
+        assert!(
+            !source
+                .mapped_neighbours(key)
+                .iter()
+                .any(|s| s.origin == site.origin)
+        );
     }
 }
 
@@ -444,6 +598,8 @@ pub struct TileJob {
 #[derive(Clone)]
 enum Stage {
     Scan(SiteScan),
+    /// Prepare one neighboring source district per step before seating any generated roofs.
+    MappedNeighbours(Vec<Site>),
     /// Laying out the next found site.
     Layout,
     Frontages(Box<StreetFit>),
@@ -494,6 +650,7 @@ impl TileJob {
         }
         match self.stage {
             Stage::Scan(_) => "scan",
+            Stage::MappedNeighbours(_) => "mapped building footprints",
             Stage::Layout => "layout",
             Stage::Frontages(..) => "street frontages",
             Stage::Fit(..) => "water",
@@ -517,11 +674,26 @@ impl TileJob {
                 if with_inputs(source, |inputs| scan.step(inputs)) {
                     self.found = scan.into_sites();
                     self.found.reverse();
-                    Stage::Layout
+                    let has_generated = self.found.iter().any(|s| {
+                        !matches!(s.origin,
+                        SiteOrigin::Skyline(d) if skyline::has_mapped_footprints(d))
+                    });
+                    if has_generated {
+                        Stage::MappedNeighbours(source.mapped_neighbours(self.key))
+                    } else {
+                        Stage::Layout
+                    }
                 } else {
                     Stage::Scan(scan)
                 }
             }
+            Stage::MappedNeighbours(mut sites) => match sites.pop() {
+                Some(site) => {
+                    source.index_mapped_district(&site);
+                    Stage::MappedNeighbours(sites)
+                }
+                None => Stage::Layout,
+            },
             Stage::Layout => match self.found.pop() {
                 Some(site) => {
                     let laid = regional_layout(&site, source.grid.spec.snapshot);
@@ -591,6 +763,7 @@ impl TileJob {
                 let city = matches!(site.origin, SiteOrigin::Fabric(_));
                 let mapped = matches!(site.origin, SiteOrigin::Skyline(d)
                     if timefly_core::settlement::skyline::has_mapped_footprints(d));
+                let skyline = source.mapped_skyline.read().unwrap();
                 let end = (seat.next + BUILDINGS_PER_STEP).min(count);
                 for (b, band) in (seat.next..end)
                     .map(|i| match i.checked_sub(houses) {
@@ -612,7 +785,8 @@ impl TileJob {
                         continue;
                     };
                     let f = &b.footprint;
-                    if (band != Band::Mapped && self.survey.blocks.overlaps(f))
+                    if (band != Band::Mapped
+                        && (skyline.roofs.overlaps(f) || self.survey.blocks.overlaps(f)))
                         || self.survey.ground.overlaps(f)
                         || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
                             source.works.reserved(x, z)
