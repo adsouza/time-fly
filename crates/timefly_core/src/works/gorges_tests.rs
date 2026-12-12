@@ -206,3 +206,21 @@ fn chambord_moat_dries_and_refills_while_the_cosson_flows() {
         assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
     }
 }
+
+#[test]
+fn surveyed_city_water_reaches_the_real_banks_and_leaves_the_old_channels_dry() {
+    for (real, old, expected) in [
+        ([52.51936, 13.378293], [52.516773, 13.377763], 30.79),
+        ([38.62469, -90.180195], [38.630792, -90.201349], 117.8),
+    ] {
+        let s = spec(real[0], real[1], 2026);
+        let cuts = records(&s);
+        let [x, z] = local(&s, real);
+        let (water, _) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+        assert!((water - expected).abs() < 0.1);
+        assert!(ground(&cuts, [x, z], expected + 10.) < water);
+        let [x, z] = local(&s, old);
+        assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+        assert_eq!(ground(&cuts, [x, z], expected + 10.), expected + 10.);
+    }
+}
