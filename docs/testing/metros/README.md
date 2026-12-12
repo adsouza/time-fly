@@ -2,6 +2,8 @@
 
 The original fixture covers the 101 requested metros outside London. The Moscow and St. Petersburg extension brings the total to 103 metros. It includes separate approaches to Futian and Luohu, San Francisco, Oakland and San Jose, and Osaka, Kyoto and Kobe. Each approach looks towards a named feature from 1.6 km away at 800 m above ground. Coordinates are latitude and longitude in degrees, headings are clockwise from north. Each target and open-space probe links to the geographic reference used to place it. These references establish location. A present-day feature can be absent at an earlier stop.
 
+The [historical metro survey](atlas/historical/README.md) includes London, the two Russian metros and the OpenHistoricalMap import. It covers all 53 playable stops.
+
 ## Reproduce a flight or audit
 
 From the repository root, with the native game assets installed, run:

@@ -1,0 +1,34 @@
+{
+  "id": "london",
+  "name": "London",
+  "search_km": 25,
+  "aliases": [],
+  "centres": [
+    {
+      "name": "London",
+      "feature": "City of London (Bank)",
+      "core": [
+        51.5133,
+        -0.089
+      ],
+      "target": [
+        51.5133,
+        -0.089
+      ],
+      "eye": [
+        51.49891,
+        -0.089
+      ],
+      "heading": 0,
+      "source": "https://en.wikipedia.org/wiki/Special:PermanentLink/1384633514",
+      "open_space": {
+        "name": "Trafalgar Square",
+        "at": [
+          51.50805556,
+          -0.12805556
+        ],
+        "source": "https://en.wikipedia.org/wiki/Special:PermanentLink/1389037380"
+      }
+    }
+  ]
+}

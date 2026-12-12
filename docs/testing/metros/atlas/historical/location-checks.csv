@@ -1,0 +1,24 @@
+centre,year,game_settlement,comparison_locality,reference_lat,reference_lon,separation_km,source
+London,750,Lundenwic,Covent Garden,51.5125,-0.1225,0.10,https://en.wikipedia.org/wiki/Special:PermanentLink/1385583130
+Rome,26,Roma,Roman Forum,41.8922,12.4852,0.02,https://en.wikipedia.org/wiki/Special:PermanentLink/1388851911
+Paris,26,Lutetia,Thermes de Cluny,48.85083333,2.34333333,0.54,https://en.wikipedia.org/wiki/Special:PermanentLink/1365476188
+Milan,26,Mediolanium,"Piazza del Duomo, Milan",45.46416667,9.19,0.16,https://en.wikipedia.org/wiki/Special:PermanentLink/1324039764
+Barcelona,26,Col. Barcino,Plaça Sant Jaume,41.3825,2.17694444,0.84,https://en.wikipedia.org/wiki/Special:PermanentLink/1361654451
+Munich,1526,München,Marienplatz,48.1373,11.5755,0.01,https://en.wikipedia.org/wiki/Special:PermanentLink/1381291974
+Moscow,1526,Moscow,Kremlin,55.75166667,37.61777778,0.15,https://en.wikipedia.org/wiki/Special:PermanentLink/1389071172
+Futian,1526,Nantou,Nantou (historic town),22.546307,113.916456,0.00,https://en.wikipedia.org/wiki/Special:PermanentLink/1381473335
+Hyderabad,1526,Golkonda,Golconda,17.38305556,78.40111111,0.09,https://en.wikipedia.org/wiki/Special:PermanentLink/1387687920
+Ha Noi,1026,Thăng Long,Imperial Citadel of Thăng Long,21.03944444,105.83722222,0.26,https://en.wikipedia.org/wiki/Special:PermanentLink/1389807597
+Tokyo,1776,Edo,Edo Castle,35.688324,139.754389,1.16,https://en.wikipedia.org/wiki/Special:PermanentLink/1374889497
+Seoul,1526,한성,Gyeongbokgung,37.579884,126.9768,1.19,https://en.wikipedia.org/wiki/Special:PermanentLink/1356452765
+Kyoto,1026,平安京,Heian Palace,35.01361111,135.74222222,1.19,https://en.wikipedia.org/wiki/Special:PermanentLink/1382796263
+Istanbul,1026,Constantinople,Hippodrome of Constantinople,41.00638889,28.97583333,0.16,https://en.wikipedia.org/wiki/Special:PermanentLink/1364835690
+Bangkok,1776,Thonburi,Thonburi Palace,13.7425,100.49,0.04,https://en.wikipedia.org/wiki/Special:PermanentLink/1352262449
+Cairo,1026,Fustat,Fustat,30.005,31.2375,0.32,https://en.wikipedia.org/wiki/Special:PermanentLink/1383765297
+Tehran,1026,Rayy,"Ray, Iran",35.5975,51.43444444,1.58,https://en.wikipedia.org/wiki/Special:PermanentLink/1378918368
+Jeddah,1526,Al-Balad,"Al-Balad, Jeddah",21.48333333,39.18333333,0.44,https://en.wikipedia.org/wiki/Special:PermanentLink/1385574640
+Delhi,1776,Delhi,Red Fort,28.65583333,77.24083333,1.13,https://en.wikipedia.org/wiki/Special:PermanentLink/1387746698
+Philly,1776,Philadelphia,Independence Hall,39.94888889,-75.15,1.22,https://en.wikipedia.org/wiki/Special:PermanentLink/1386849982
+Sao Paulo,1776,São Paulo de Piratininga,Pátio do Colégio,-23.548056,-46.6325,0.06,https://en.wikipedia.org/wiki/Special:PermanentLink/1387977373
+Cape Town,1776,Cape Town,Castle of Good Hope,-33.9259,18.4278,0.86,https://en.wikipedia.org/wiki/Special:PermanentLink/1390513228
+CDMX,1526,Ciudad de México,Templo Mayor,19.4333,-99.13278,0.07,https://en.wikipedia.org/wiki/Special:PermanentLink/1383427701
