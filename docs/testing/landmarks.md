@@ -91,6 +91,31 @@ For every landmark, at every stop in its life and in both directions:
 | 93 | Akosombo | 1929, 1991, Present | Northwest up the Volta | Lake Volta meets the rockfill crest. Find the generating hall and the spillway to its east. |
 | 94 | Itaipu | 1929, 1991, Present | Northwest across the Paraná | The stepped generating hall sits below the concrete main section. Follow the angled right wing toward the separate spillway. |
 
+### Rank 96–101 flight checks
+
+| Site | Flight check |
+|---|---|
+| Blue Mosque | Approach from the northwest over the fountain and courtyard. Count the six minarets and identify the central dome above four half domes. |
+| Qin mausoleum | Approach obliquely across the square earth mound. Compare its terraces and colour before and after weathering. |
+| Golden Temple | Follow the west causeway across the tank to the central island. Compare the stone and gilded upper stages. |
+| Great Mosque of Djenné | Face the three qibla towers from the market square east of the mosque. Compare the medieval, ruined and 1907 forms. |
+| Sacsayhuamán | Approach the terraces across the open Chukipampa esplanade and follow the zigzags along the north face. Compare the round summit tower with its low concentric foundations after quarrying. |
+| Prambanan | Look west across the east-facing Shiva temple. Compare the ruined court, the individual rebuilt tall temples and the outer shrine foundations. |
+
+### Rank 102–108 flight checks
+
+| Site | Flight check |
+|---|---|
+| Pantheon | Approach the portico from the north, pass between its granite columns and inspect the opening in the crown of the dome from above. |
+| Notre-Dame de Paris | Look east from the west front, then across the crossing. Check the shorter medieval spire, its nineteenth-century replacement, the open roof in 2019 and reconstruction in 2024. The western towers stand throughout the fire. |
+| Dome of the Rock | Circle the octagonal wall and its four entrance porches. Compare the mosaic, blue-tiled and modern golden-dome stages. |
+| Carnac | Follow the long axis of the Ménec rows toward the northeast, then visit the separate Kermario and Kerlescan groups. Fly low between the larger menhirs at the west ends. |
+| Newgrange | Fly northwest toward the southeast-facing passage. Compare the buried entrance and the modern white quartz wall, then lower the camera to the lintel and roofbox. In Present, follow the gravel approach into the circuit outside the kerbstones. The surrounding meadow stays open across the approach foreground. Check the pasture colour and grass texture against the adjoining surveyed fields. At low altitude, planted crop meshes follow the same field axis as the painted rows and stop within the surveyed boundary. At 1929 the visitor grounds are absent. |
+| Uffington White Horse | Look south across White Horse Hill from the northern slope, then aerially along the figure. Check the breaks between legs and body and the unpainted island inside the outline. |
+| Aqueduct of Segovia | Fly through the two levels of arches at Plaza del Azoguejo. Follow the channel east through its bends as the single arcades diminish toward the sand trap. |
+
+For the Sultanahmet street comparison use the Present aerial at 41.0062846, 28.9753899, heading 133°, pitch −45°, 135 m AGL. The mosque and marble court face southeast. The Hippodrome to the west stays open, with two obelisks and the Serpent Column. Compare the adjacent houses against the curving roads and the Arasta Bazaar row. At the 1776 stop the mosque precinct, Hippodrome and Ottoman complex stand before the modern footprint survey.
+
 ### P3 dams, skylines and temple courts
 
 | Rank | Landmark | Stops and flight |

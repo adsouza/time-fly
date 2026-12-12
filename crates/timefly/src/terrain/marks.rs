@@ -214,12 +214,21 @@ pub fn mark_slots_at(marks: &[Mark], middle: DVec2) -> Vec<PatchInstance> {
                 ],
                 morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
             },
-            Mark::Fill { a, b, c } => PatchInstance {
+            Mark::Fill { a, b, c } | Mark::Chalk { a, b, c } => PatchInstance {
                 cells: [
                     (c.x as f32).to_bits(),
                     (c.y as f32).to_bits(),
-                    FILL_STRENGTH.to_bits(),
-                    1,
+                    if matches!(marks[i], Mark::Chalk { .. }) {
+                        1.0f32
+                    } else {
+                        FILL_STRENGTH
+                    }
+                    .to_bits(),
+                    if matches!(marks[i], Mark::Chalk { .. }) {
+                        3
+                    } else {
+                        1
+                    },
                 ],
                 morph: [a.x as f32, a.y as f32, b.x as f32, b.y as f32],
             },
@@ -248,22 +257,22 @@ pub fn marked_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> f32
 /// reads them.
 #[cfg(test)]
 pub fn water_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 2] {
-    let [_, water, quay] = covers_at(slots, x, z, footprint);
+    let [_, water, quay, _] = covers_at(slots, x, z, footprint);
     [water, quay]
 }
 
-/// `ground_marks`'s three covers at `(x, z)`: paler ground, canal water, quay edge.
+/// Ground-mark coverage in shader order: paler ground, canal water, quay edge, chalk.
 #[cfg(test)]
-fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3] {
+fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 4] {
     let head = slots[0];
     if head.cells[0] == 0 {
-        return [0.0; 3];
+        return [0.0; 4];
     }
     let n = head.morph[3] as i64;
     let bx = ((x - head.morph[0]) / head.morph[2]).floor() as i64;
     let bz = ((z - head.morph[1]) / head.morph[2]).floor() as i64;
     if bx < 0 || bz < 0 || bx >= n || bz >= n {
-        return [0.0; 3];
+        return [0.0; 4];
     }
     let b = (bz * n + bx) as usize;
     let sub0 = 1 + MARK_BUCKET_SLOTS;
@@ -284,7 +293,7 @@ fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3
     let (start, count) = ((packed >> 16) as usize, (packed & 0xffff) as usize);
     let aa = (0.5 * footprint).max(0.05);
     let p = Vec2::new(x, z);
-    let mut cover = [0.0f32; 3];
+    let mut cover = [0.0f32; 4];
     let mut fill = 0.0f32;
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
@@ -324,6 +333,8 @@ fn covers_at(slots: &[PatchInstance], x: f32, z: f32, footprint: f32) -> [f32; 3
             };
         if m.cells[3] == 0 {
             cover[0] = cover[0].max(c);
+        } else if m.cells[3] == 3 {
+            cover[3] = (cover[3] + c).min(1.0);
         } else {
             fill = (fill + c).min(strength);
         }
@@ -340,6 +351,19 @@ use bevy::math::Vec2;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn chalk_and_subsoil_have_independent_coverage() {
+        let (a, b, c) = (DVec2::ZERO, DVec2::X * 20., DVec2::Y * 20.);
+        let chalk = mark_slots(&[Mark::Chalk { a, b, c }]);
+        assert_eq!(covers_at(&chalk, 3., 3., 0.5), [0., 0., 0., 1.]);
+        assert_eq!(covers_at(&chalk, 16., 16., 0.5), [0.; 4]);
+        let subsoil = mark_slots(&[Mark::Fill { a, b, c }]);
+        assert_eq!(
+            covers_at(&subsoil, 3., 3., 0.5),
+            [FILL_STRENGTH, 0., 0., 0.]
+        );
+    }
 
     #[test]
     fn an_empty_section_is_zeros() {

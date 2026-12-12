@@ -25,6 +25,8 @@ use crate::region::noise::{gradient_noise3, hash3};
 
 /// A parcel's nominal length and width (m).
 pub const PARCEL_M: [f32; 2] = [95.0, 56.0];
+/// Upper bound on a full parcel diagonal: hypot(95 × 1.4, 56 × 1.3) < 152 m.
+pub const MAX_PARCEL_DIAGONAL_M: f32 = 152.0;
 /// A block of parcels sharing one orientation (m).
 pub const PARCEL_BLOCK_M: f32 = 700.0;
 /// How far the block edges wander (m).
@@ -104,6 +106,20 @@ pub fn parcel_at(xz: [f32; 2]) -> Parcel {
 /// Long axis of the painted rows, in radians from +x toward +z.
 pub fn row_angle(block: [i32; 2]) -> f32 {
     unit_hash(block, SEED_ANGLE) * std::f32::consts::PI
+}
+
+/// Centre, unit long axis and half sizes of the regional field containing `xz`.
+pub fn footprint(xz: [f32; 2]) -> (bevy_math::DVec2, bevy_math::DVec2, bevy_math::DVec2) {
+    use bevy_math::Vec2;
+    let (parcel, _, size) = parcel_frame(xz);
+    let axis = Vec2::from_angle(row_angle(parcel.block));
+    let mid = (Vec2::from_array(parcel.cell.map(|i| i as f32)) + 0.5) * Vec2::from_array(size);
+    let centre = axis * mid.x + axis.perp() * mid.y;
+    (
+        centre.as_dvec2(),
+        axis.as_dvec2(),
+        Vec2::from_array(size).as_dvec2() * 0.5,
+    )
 }
 
 /// A row centre clear of the shader's tracks and hedges. Returns the parcel

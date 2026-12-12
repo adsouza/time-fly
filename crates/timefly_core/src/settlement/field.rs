@@ -120,6 +120,19 @@ impl SiteCarry {
         basis.dir_to_local(self.local.local_to_dir(p[0], p[1]))
     }
 
+    /// Store a surveyed street fit back in the site's layout so water checks, plant
+    /// clearings and the rendered building all use the same position and axes.
+    pub fn local_footprint(&self, basis: &FrameBasis, rect: &OrientedRect) -> Option<OrientedRect> {
+        let (x, z) = self
+            .local
+            .dir_to_local(basis.local_to_dir(rect.centre[0], rect.centre[1]))?;
+        Some(OrientedRect {
+            centre: [x, z],
+            yaw: rect.yaw - self.turn,
+            ..*rect
+        })
+    }
+
     /// The site's building `b` in the region's frame ([`SettlementField::buildings`]'s).
     pub fn building(&self, basis: &FrameBasis, b: &Building) -> Option<Building> {
         let centre = self.point(basis, b.footprint.centre)?;

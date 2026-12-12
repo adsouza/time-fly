@@ -37,6 +37,21 @@ Historical industrial sites and ports courtesy of OpenHistoricalMap contributors
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/industry/ohm
 
+Map-name script fallbacks are subsets of GNU Unifont and Unifont Upper 17.0.04,
+  copyright 1998-2026 Roman Czyborra, Paul Hardy and the Unifont contributors.
+  Additional historical glyphs are from Noto Sans Cuneiform, Noto Sans Egyptian
+  Hieroglyphs, Noto Serif Tangut (the Noto Project Authors), and HanaMinB
+  (the GlyphWiki Project). Distributed under the SIL Open Font License 1.1.
+  https://unifoundry.com/unifont/
+  https://github.com/adsouza/time-fly/blob/main/crates/timefly/fonts/OFL-Unifont.txt
+
+Historical political boundaries and place names courtesy of OpenHistoricalMap contributors.
+  Time Fly selects dated jurisdictions, displays documented claims and generalizes
+  outlines for globe flight. The source survey preserves original names, source IDs,
+  dates, licences and attributions, including geometry-member credits.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/culture/political
+
 Historical land-use polygons courtesy of OpenHistoricalMap contributors.
   Time Fly classifies and triangulates dated polygons in the 2026-12-11 planet.
   CC0 applies by default. Source and member credits and individual CC BY,
@@ -431,3 +446,11 @@ https://www.openhistoricalmap.org/copyright
 Modern metro roads: (c) OpenStreetMap contributors, ODbL. Source tiles from
 OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyright
 https://openfreemap.org/  https://openmaptiles.org/
+
+Sultan Ahmed Mosque, Amrit Sarovar, Sacsayhuaman, Prambanan, Carnac,
+Uffington White Horse and Segovia survey geometry: (c) OpenStreetMap
+contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Sultanahmet neighbourhood building footprints, paving and gardens:
+(c) OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright
+Haram al-Sharif upper platform, arcades and pavilion footprints:
+(c) OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/copyright

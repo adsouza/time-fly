@@ -20,9 +20,7 @@ use bevy::ui_widgets::{
     Slider, SliderDragState, SliderRange, SliderStep, SliderThumb, SliderValue, TrackClick,
     ValueChange,
 };
-use timefly_core::deep_time::{
-    PRESENT_YEAR_CE, YearsBp, format_years_bp, slider_to_years, years_to_slider,
-};
+use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
 
 use super::credits::CreditsOpen;
 use super::fonts::FontRole;
@@ -105,8 +103,40 @@ pub(super) fn slider_labels(age: YearsBp) -> (String, String) {
     if let Some(initial) = title.get_mut(..1) {
         initial.make_ascii_uppercase();
     }
-    let year = if age.0.round() <= 1000. {
-        format!("{} CE", PRESENT_YEAR_CE - age.0.round() as i32)
+    let year = if age.0 <= 1000. {
+        let ce = age.calendar_year();
+        let year = ce.floor() as i32;
+        if ce.fract() == 0. {
+            format!("{year} CE")
+        } else {
+            let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+            let days = if leap { 366.0 } else { 365.0 };
+            // Compare the same representable fractional-year endpoints as the survey.
+            let mut day = (ce.fract() * days).round() as i32;
+            if f64::from(year) + f64::from(day) / days > ce {
+                day -= 1;
+            }
+            let months = [
+                31,
+                if leap { 29 } else { 28 },
+                31,
+                30,
+                31,
+                30,
+                31,
+                31,
+                30,
+                31,
+                30,
+                31,
+            ];
+            let mut m = 0;
+            while day >= months[m] {
+                day -= months[m];
+                m += 1;
+            }
+            format!("{year}-{:02}-{:02} CE", m + 1, day + 1)
+        }
     } else {
         String::new()
     };
@@ -386,7 +416,13 @@ fn on_slider_change(
     let to = if value == widget_value_for(from) as f32 {
         from
     } else {
-        years_for(f64::from(value))
+        let raw = years_for(f64::from(value));
+        let whole = YearsBp(raw.0.round());
+        if raw.0 < 1001. && widget_value_for(whole) as f32 == value {
+            whole
+        } else {
+            raw
+        }
     };
     // A click on the track or a key on the focused slider is one change, logged at `info`
     // by its cause. (A drag's final value arrives after the widget clears `dragging`, while
@@ -600,6 +636,18 @@ mod tests {
         assert_eq!(
             font_of(&mut app, OLDEST_CAPTION),
             FontSource::Handle(FontRole::Ui.handle())
+        );
+    }
+
+    #[test]
+    fn fractional_historic_dates_agree_with_the_map() {
+        assert_eq!(
+            slider_labels(YearsBp(2026. - (1990. + 275. / 365.))).1,
+            "1990-10-03 CE"
+        );
+        assert_eq!(
+            slider_labels(YearsBp(2026. - (2000. + 59. / 366.))).1,
+            "2000-02-29 CE"
         );
     }
 

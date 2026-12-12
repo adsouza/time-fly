@@ -930,6 +930,12 @@ fn tour(
             }
         }
         Step::Settle => {
+            // A queued date change can start another transition after region entry.
+            // Restart the settle so the bug shot captures the flight HUD once it clears.
+            if tour.mode == (Mode::Bug { globe: false }) && !on_course {
+                tour.step = Step::WaitRegion;
+                return;
+            }
             if now - tour.since >= SETTLE_SECS && tour.mode == Mode::Time {
                 info!(agl_m = tour.agl_m, "region tour: timing frames");
                 tour.step = Step::Timing;

@@ -281,7 +281,11 @@ pub fn app(
         clusters::NoClusteringPlugin,
         time::TimePlugin,
         GlobeDataPlugin::default(),
-        (GlobePlugin, globe::dive_outline::DiveOutlinePlugin),
+        (
+            GlobePlugin,
+            globe::dive_outline::DiveOutlinePlugin,
+            globe::political::PoliticalMapPlugin,
+        ),
         // The pass and land use share the region plugin's tile index, frame cache and grid loader.
         (RegionPlugin, HydroPlugin, landuse::LandUsePlugin),
         (
@@ -326,6 +330,9 @@ pub fn app(
     };
     let target_fps = args.target_fps.unwrap_or(default_fps);
     let exit_when_done = !cfg!(target_arch = "wasm32");
+    app.world_mut()
+        .resource_mut::<globe::political::PoliticalMap>()
+        .language = args.map_language.clone().unwrap_or_else(|| "en".into());
     if args.night {
         app.insert_resource(sky::NightPreview);
     }
