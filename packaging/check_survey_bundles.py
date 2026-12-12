@@ -12,6 +12,8 @@ FRAMES_PER_PACK = 32
 BOUNDS = struct.Struct("<4i2d")
 ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
 LAYERS = (
+    ("osm-buildings", "osm/history/buildings", "ohb", 1),
+    ("osm-roads", "osm/history/roads", "rds", 1),
     ("historical-roads", "roads/historical", "rds", 1),
     ("modern-roads", "roads/modern", "rds", 1),
     ("modern-buildings", "buildings/modern", "ohb", 1),
@@ -22,12 +24,16 @@ LAYERS = (
 
 
 def check_modern_buildings(path, expected_bounds):
+    _bounded_pack(path, expected_bounds, b"TMB2")
+
+
+def _bounded_pack(path, expected_bounds, magic):
     # The startup table indexes whole packs. Verify the numbered pack covers that exact
     # envelope so a stale pack at the right filename cannot silently hide its buildings.
     data = path.read_bytes()
     count = int.from_bytes(data[4:8], "little")
     offset = 8 + 4 * count
-    if data[:4] != b"TMB2" or not 1 <= count <= FRAMES_PER_PACK or offset > len(data):
+    if data[:4] != magic or not 1 <= count <= FRAMES_PER_PACK or offset > len(data):
         raise ValueError(f"{path}: invalid building pack header")
     lengths = struct.unpack_from(f"<{count}I", data, 8)
     if offset + sum(lengths) != len(data):
@@ -43,8 +49,10 @@ def check_modern_buildings(path, expected_bounds):
         raise ValueError(f"{path}: building bounds disagree with the index")
 
 
-def check(assets):
+def check(assets, *, remote_osm=False):
     for directory, index_dir, extension, per_bundle in LAYERS:
+        if remote_osm and directory in ("osm-buildings", "osm-roads"):
+            continue
         index = json.loads((DATA / index_dir / "index.json").read_bytes())
         count = (len(index) + per_bundle - 1) // per_bundle
         expected = {f"{number}.{extension}" for number in range(count)}
@@ -53,10 +61,11 @@ def check(assets):
             missing = sorted(expected - actual)
             extra = sorted(actual - expected)
             raise ValueError(f"{directory}: missing {missing}, unexpected {extra}")
-        if directory == "modern-buildings":
+        if directory in ("modern-buildings", "osm-buildings", "osm-roads"):
             for number, bounds in enumerate(index):
-                check_modern_buildings(assets / directory / f"{number}.{extension}", bounds)
+                magic = b"TMB2" if directory == "modern-buildings" else b"TRD1"
+                _bounded_pack(assets / directory / f"{number}.{extension}", bounds, magic)
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]))
+    check(Path(sys.argv[1]), remote_osm="--remote-osm" in sys.argv[2:])

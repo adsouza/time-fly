@@ -40,18 +40,18 @@ The game remembers where you were flying, how high and which way, the time, and 
 
 The Linux packaging workflow produces full and slim versions of both the Debian package and the Flatpak.
 
-- **Full** includes the world tables, regional terrain and railways. Choose this for fully offline play, benchmarks and headless tools.
-- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits about 426 MB of installed data. First launch needs internet access for 30 world tables (about 71 MB). The game also downloads the terrain overview (about 12 MB) and fetches regional tiles and railways as you explore. Only the slim Flatpak has network permission.
+- **Full** includes the world tables, regional terrain, railways and building surveys. Choose this for fully offline play, benchmarks and headless tools.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits about 685 MB of installed data, including 399 MB of building surveys. First launch needs internet access for 33 world tables (about 72 MB). The game also downloads the terrain overview (about 10 MB) and fetches regional tiles, railways and nearby building packs as you explore. Only the slim Flatpak has network permission.
 
-The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. Tile requests can reveal which areas you visit.
+The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. Missing modern and OpenHistoricalMap buildings come from the matching game revision. Dated OpenStreetMap buildings and roads come from a pinned revision of [Time Fly Data](https://github.com/adsouza/time-fly-data). These requests can reveal which areas you visit.
 
-Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Missing terrain or railways give coarser terrain or no railways in that area. Clearing the tables cache on a slim install means the next launch needs internet access again.
+Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Without cached data, terrain can be coarser and local railways or surveyed buildings can be absent. Clearing the tables cache on a slim install means the next launch needs internet access again.
 
 ## Run from source
 
 Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 95 MB of local tiles.
 
-For desktop play with on-demand downloads, skip the `timefly-bake tiles` and `packaging/bake_railways.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a local web build or a complete offline installation, run all the commands.
+For desktop play with on-demand downloads, skip the `timefly-bake tiles`, `packaging/bake_railways.py` and `packaging/fetch_osm_history.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a complete offline installation, run all the commands. The OSM download adds about 247 MB of installed surveys. Web builds stream OSM packs directly and can skip that command.
 
 ```sh
 cd tools/bake
@@ -61,6 +61,7 @@ uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timef
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
 uv run --script packaging/bake_railways.py
+python3 packaging/fetch_osm_history.py crates/timefly/assets
 cargo run --locked -p timefly
 ```
 

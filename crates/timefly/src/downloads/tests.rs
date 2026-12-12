@@ -87,6 +87,67 @@ fn bundled_files_win_and_only_pinned_misses_can_use_the_cache() {
 }
 
 #[test]
+fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("cache");
+    let reader = TileReader::new(FileAssetReader::new(tmp.path()), Some(cache.clone()), false);
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    for layer in ["modern-buildings", "ohm-buildings"] {
+        let name = format!("{layer}/0.ohb");
+        let expected = &BUILDINGS[Path::new(&name)];
+        let bytes = fs::read(assets.join(&name)).unwrap();
+        assert_eq!(pin(&bytes), *expected);
+        assert_eq!(asset_url(&name, None), None);
+        assert_eq!(
+            asset_url(&name, Some("abc")).unwrap(),
+            format!(
+                "https://raw.githubusercontent.com/adsouza/time-fly/abc/crates/timefly/assets/{name}"
+            )
+        );
+        let file = cache.join(&expected.sha256);
+        assert!(read(&reader, &name).is_err());
+        cached_or_fetch(Some(&file), expected, || Ok(bytes.clone())).unwrap();
+        assert_eq!(read(&reader, &name).unwrap(), bytes);
+        fs::write(&file, b"bad").unwrap();
+        assert!(read(&reader, &name).is_err());
+        fs::create_dir(tmp.path().join(layer)).unwrap();
+        fs::write(tmp.path().join(&name), b"installed").unwrap();
+        assert_eq!(read(&reader, &name).unwrap(), b"installed");
+    }
+    for path in [
+        "osm-buildings/../0.ohb",
+        "osm-buildings/999999.ohb",
+        "modern-piers/0.ohb",
+    ] {
+        assert!(!BUILDINGS.contains_key(Path::new(path)));
+        assert!(!OSM_PACKS.contains_key(Path::new(path)));
+    }
+}
+
+#[test]
+#[ignore = "downloads one real pack per building survey at the compiled Git revision"]
+fn buildings_then_offline() {
+    let tmp = tempfile::tempdir().unwrap();
+    for online in [true, false] {
+        let reader = TileReader::new(
+            FileAssetReader::new(tmp.path()),
+            Some(tmp.path().join("cache")),
+            online,
+        );
+        for name in [
+            "modern-buildings/0.ohb",
+            "ohm-buildings/0.ohb",
+            "osm-buildings/0.ohb",
+            "osm-roads/0.rds",
+        ] {
+            let key = Path::new(name);
+            let expected = BUILDINGS.get(key).or_else(|| OSM_PACKS.get(key)).unwrap();
+            assert_eq!(&pin(&read(&reader, name).unwrap()), expected);
+        }
+    }
+}
+
+#[test]
 fn only_the_pinned_manifest_enables_its_generation() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path();

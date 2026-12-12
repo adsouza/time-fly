@@ -16,8 +16,6 @@ use std::{
 };
 use timefly_core::packed::{self, InstalledTables, Table, TableBatch};
 
-const REVISION: Option<&str> = option_env!("TIMEFLY_TABLE_REVISION");
-
 fn local_only(args: &LaunchArgs) -> bool {
     args.hydro_check.is_some()
         || args.bake_ridged_steps.is_some()
@@ -106,7 +104,7 @@ impl Sources {
         // Pages tracks main. If the deployed table has changed, a published
         // build can still recover its exact version from the source repository.
         let primary = load(&format!("{PAGES}tables/{}", table.path));
-        match (primary, REVISION) {
+        match (primary, downloads::DATA_REVISION) {
             (Err(_), Some(revision)) if self.agent.is_some() => load(&format!(
                 "https://raw.githubusercontent.com/adsouza/time-fly/{revision}/data/{}",
                 table.path

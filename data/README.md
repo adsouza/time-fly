@@ -415,6 +415,10 @@ lookup interpolates the shore between adjacent parallels. At runtime, relative s
 shelves. River discharge and a direct ocean receiver distinguish estuary
 channels from tidal water on the continental lattice.
 
+## Dated OpenStreetMap buildings and streets
+
+The [historical OSM supplement](osm/history/) adds time-bounded footprints and highways to the earlier flights. Its country and metro counts exclude the two selectively sampled areas, Los Angeles County and the European Netherlands.
+
 ## Present-day metro buildings
 
 The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building

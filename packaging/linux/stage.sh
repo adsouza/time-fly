@@ -103,11 +103,16 @@ n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/a
 python3 "$root/packaging/stage_tables.py" "$root/data" "$lib/assets/tables"
 
 # The game loads numbered road and survey bundles using its external indexes.
+python3 "$root/packaging/fetch_osm_history.py" --check "$assets"
 mkdir -p "$lib/assets/modern-roads"
 cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"
 mkdir -p "$lib/assets/modern-buildings"
 cp "$assets"/modern-buildings/*.ohb "$root/data/buildings/modern/audit.json" "$lib/assets/modern-buildings/"
+for layer in roads buildings; do
+  mkdir -p "$lib/assets/osm-$layer"
+  cp "$assets/osm-$layer/"* "$root/data/osm/history/$layer/audit.json" "$lib/assets/osm-$layer/"
+done
 mkdir -p "$lib/assets/historical-roads"
 cp "$assets"/historical-roads/*.rds "$lib/assets/historical-roads/"
 cp "$root/data/roads/historical/audit.json" "$root/data/roads/historical/sources.jsonl.gz" "$lib/assets/historical-roads/"

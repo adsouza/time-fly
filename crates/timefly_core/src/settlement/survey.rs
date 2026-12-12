@@ -45,6 +45,28 @@ pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> 
     frames_in(&ROADS, lat, lon, dy, year)
 }
 
+/// Dated OSM data fills gaps in the historical surveys. At Present the
+/// contemporary metro surveys have their own coverage and precedence rules.
+pub fn nearby_osm_packs(lat: f64, lon: f64, dy: f64, year: f64) -> (Vec<usize>, Vec<usize>) {
+    if year >= 2026. {
+        return (vec![], vec![]);
+    }
+    static BUILDINGS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!(
+            "osm/history/buildings/index.json"
+        ))
+        .expect("dated OSM building index")
+    });
+    static ROADS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("osm/history/roads/index.json"))
+            .expect("dated OSM road index")
+    });
+    (
+        frames_in(&BUILDINGS, lat, lon, dy, year),
+        frames_in(&ROADS, lat, lon, dy, year),
+    )
+}
+
 pub fn nearby_modern_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
     if !(2026.0..2027.0).contains(&year) {
         return vec![];

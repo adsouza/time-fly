@@ -3,12 +3,19 @@ from pathlib import Path
 import pytest
 
 from check_survey_bundles import LAYERS, check, check_modern_buildings
+from native_downloads import BUILDING_PINS, pins
+from fetch_osm_history import load_pins
 
 ASSETS = Path(__file__).resolve().parents[1] / "crates/timefly/assets"
 
 
 def test_shipped_survey_bundles_match_their_indexes():
-    check(ASSETS)
+    check(ASSETS, remote_osm=True)
+    assert load_pins()
+
+
+def test_bundled_buildings_match_the_native_download_pins():
+    assert pins(ASSETS, buildings=True) == BUILDING_PINS.read_text()
 
 
 def test_modern_buildings_reject_wrong_layer_truncated_or_misindexed_packs(tmp_path):
@@ -24,7 +31,9 @@ def test_modern_buildings_reject_wrong_layer_truncated_or_misindexed_packs(tmp_p
         check_modern_buildings(truncated, bounds)
 
 
-@pytest.mark.parametrize("layer", ["ohm-industry", "modern-buildings", "modern-piers"])
+@pytest.mark.parametrize(
+    "layer", ["ohm-industry", "modern-buildings", "modern-piers"]
+)
 def test_one_missing_bundle_fails_staging(tmp_path, layer):
     for directory, _, _, _ in LAYERS:
         if directory != layer:
@@ -36,4 +45,4 @@ def test_one_missing_bundle_fails_staging(tmp_path, layer):
         if bundle.name != "0.ohb":
             (staged / bundle.name).symlink_to(bundle)
     with pytest.raises(ValueError, match=rf"{layer}: missing \['0\.ohb'\]"):
-        check(tmp_path)
+        check(tmp_path, remote_osm=True)

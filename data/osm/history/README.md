@@ -1,0 +1,71 @@
+# Dated OpenStreetMap buildings and streets
+
+Time Fly supplements the historical surveys with [OpenStreetMap](https://www.openstreetmap.org/copyright) features from the [December 7, 2026 planet](https://planet.openstreetmap.org/pbf/planet-261207.osm.pbf). The [building audit](buildings/audit.json) and [road audit](roads/audit.json) give the selection counts and source pin. The map data and derived pack databases are © OpenStreetMap contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+Of the 3,471,832 included building records, 3,257,236 fall outside the two selective regions. Of the 327,556 roads and paths, 327,413 fall outside them. The extract excludes 232 building records and one road with placeholder years. A further 81 outer ways are covered by their parent multipolygons.
+
+## Scope
+
+The worldwide pass selects buildings, parts, building points, multipolygons, dated building assemblies and supported highway ways with an explicit `start_date` or `start_date:edtf`. An OSM route's inauguration does not establish the age of the streets on its itinerary. Survey dates, edit timestamps and imagery dates do not establish a start either.
+
+Two dense regions have a narrower selection. A feature's first exported vertex determines its region. The selection retains the following centres, early sites and features with an explicit historic or Wikidata tag.
+
+| Region | Centre radii | Additional starts through |
+| --- | --- | --- |
+| European Netherlands | Amsterdam 3.5 km, Rotterdam 2 km, Utrecht and Nijmegen 1.5 km each | 1776 |
+| Los Angeles County | Downtown flight target 4 km | 1900 |
+
+The [selection polygons](selection.json.gz) use the Dutch national land boundary from [Kadaster, Bestuurlijke Gebieden](https://api.pdok.nl/kadaster/brk-bestuurlijke-gebieden/ogc/v1/collections/landgebied/items?f=json) retrieved December 12, 2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and GEOID 06037 from the [US Census Bureau 2024 county boundaries](https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_500k.zip) at 1:500,000. Both are rounded to 0.0000001 degree. The boundaries are used only during selection.
+
+## Dates and overlap
+
+Intervals include the start and exclude the end. The parser retains a month or day as a fraction of the year and takes the inner bounds of supported ranges. A removed feature needs an end date. The baker rejects placeholder values such as `0000`, `0`, `1` and short positive offsets such as `+50`. Explicit four-digit years like `0001` are retained. We retain starts between the 1991 and 2026 stops for intermediate dates. The supplement ends at the start of 2026, when the modern surveys take over. The dates describe mapped features. A surviving footprint or street may have changed shape, material or height, and the present-day database misses many demolished structures.
+
+During the bake, a dated multipolygon supersedes its outer way for the years they overlap. In flight, the game projects dated OpenHistoricalMap geometry and industry first, then checks the new OSM geometry against that occupied ground. It skips building polygons with an occupied triangle centre and road segments covered at three points. These tests are approximate. A displaced duplicate can survive and a nearby structure can mask part of a real building. Named models retain priority.
+
+## Measuring coverage
+
+[Countries and territories](countries.csv) and [metro flight windows](metros.csv) count only features outside the two selective regions. They count dated building stages and highway ways before runtime overlap checks. A stage contributes to a year when active on January 1. The all column includes every stage or way, including those between playable dates. A way can be one short section of a much longer road.
+
+The country table uses the project's 1:50 million Natural Earth boundaries. Border and coast assignments are approximate. Unassigned points are counted separately. A metro includes the union of 5 × 5 km squares around every approach's eye, target and core. These counts use the first vertex, so long roads crossing a window from outside can be missed. They measure OSM evidence for the game, not the fraction of a historical city mapped.
+
+The columns prefixed with `ohm_buildings` count the existing OpenHistoricalMap building and landmark records using the same windows, dates and anchor test. The comparison below counts each metro once even when both sources cover it. Counts of individual features in the two sources can overlap.
+
+| Year | Metros with OHM records | Metros with OSM records | Metros with either | Metros gaining their first record |
+| --- | ---: | ---: | ---: | ---: |
+| 1776 | 33 | 46 | 48 | 15 |
+| 1929 | 56 | 82 | 84 | 28 |
+| 1991 | 62 | 89 | 91 | 29 |
+
+In 1991 the five leading countries account for 79% of geographically assigned OSM building records. Japan, the US outside Los Angeles County, Russia, Czechia and Germany have 1,061,104 between them. Another 21,954 records have no reliable country assignment at this map scale. Among the metro windows, Paris has 3,062 OSM building records, Singapore 2,452 and Dhaka 495. In the same year only 35 of 103 metro windows have a dated OSM road or path.
+
+## Reading the database
+
+Each index lists spatial and temporal envelopes for full packs. A TRD1 directory identifies up to 32 frames, each with its own bounds and a Zstandard payload of dated rows. The [building packs](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/osm-buildings/) have the same row format as historical roofs. The [road packs](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/osm-roads/) follow the historical road row format. Subtract 2⁴⁸ from the row ID to obtain the ledger key. The quotient on division by four is the OSM ID and remainders 0, 1 and 2 identify nodes, ways and relations. The [compressed date ledgers](https://github.com/adsouza/time-fly-data/tree/24d30322500086c96ced058f42df65768fe651ab/sources/) store the key followed by the original start, start EDTF, end and end EDTF tags.
+
+Full native packages include both pack directories. Slim packages include roads and download buildings as needed. The browser streams both layers from the [data repository](https://github.com/adsouza/time-fly-data) at the commit in [revision.txt](revision.txt). Native builds prefer installed assets and check cached and downloaded OSM data against the [pack sizes and SHA-256 hashes](packs.json). Modern and OHM buildings have [separate pins](../../native_buildings.json).
+
+For offline use, run `python3 packaging/fetch_osm_history.py crates/timefly/assets`. The script downloads the pinned archive and extracts only the verified packs. To publish a new bake, put both pack directories at the data repository root and the dates, indexes and audits under `sources/{buildings,roads}`. Update the revision and indexes here, then run `python3 packaging/fetch_osm_history.py --write-pins PATH_TO_BAKED_ASSETS`. Rebuild the other building pins with `python3 packaging/native_downloads.py --buildings --write crates/timefly/assets` when those surveys change.
+
+## Reproduction
+
+Use a Linux host with libosmium headers, zlib, osmium-tool, curl, uv and scratch space. Run from the repository root. The stream reads about 102 GB over the network, including overlapping ranges at object-type transitions. Each range requires the pinned S3 ETag. The reader selects relations, ways and then nodes so each pass knows which members to retain.
+
+```sh
+root="$PWD"
+work="$(mktemp -d)"
+(
+  cd "$work"
+  g++ -O3 -std=c++17 "$root/packaging/extract_dated_osm.cpp" -lz -pthread -o extract_dated_osm
+  OSMIUM_POOL_THREADS=4 python3 "$root/packaging/stream_dated_osm.py"
+  osmium cat nodes.osm.pbf ways.osm.pbf relations.osm.pbf -o dated.osm.pbf
+)
+uv run --project tools/bake --locked --with orjson python packaging/select_dated_osm.py "$work/dated.osm.pbf" "$work/selected"
+for layer in buildings roads; do
+  uv run --project tools/bake --locked --with orjson python packaging/bake_osm_history.py "$layer" "$work/selected" "$work/baked" "$work"
+done
+curl -fsSL https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson -o "$work/countries.json"
+uv run --project tools/bake --locked python packaging/osm_coverage.py "$work/countries.json" "$work"
+```
+
+The scratch directory contains the two CSVs and a baked tree with the packs, date ledgers, audits and indexes. The [focused tests](../../../packaging/test_bake_osm_history.py) exercise both streams and boundary selection.

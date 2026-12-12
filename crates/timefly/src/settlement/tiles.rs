@@ -1803,14 +1803,14 @@ mod mapped_neighbour_tests {
         let mut survey = super::super::survey::Survey::default();
         let road: super::super::roads::Road =
             serde_json::from_str("[42,2026,2027,4,1,0,0,0,[[1000,-1000],[4000,-1000]]]").unwrap();
-        road.project(&source, key, &mut survey, false);
+        road.project(&source, key, &mut survey, false, None);
         assert!(survey.chunks.is_empty());
         Arc::make_mut(&mut survey.shore).insert([
             DVec2::new(-10., -50.),
             DVec2::new(30., -50.),
             DVec2::new(30., 100.),
         ]);
-        road.project(&source, key, &mut survey, false);
+        road.project(&source, key, &mut survey, false, None);
         let strips = survey.chunks.values().flat_map(|c| &c.roads).count();
         assert!((1..7).contains(&strips));
     }

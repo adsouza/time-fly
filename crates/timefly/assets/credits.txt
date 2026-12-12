@@ -452,6 +452,12 @@ Hadrian's Wall course: numbered milecastle coordinates from Wikidata (CC0).
 Castle Nick outline and adjacent curtain: (c) OpenStreetMap contributors, ODbL 1.0.
 Castle Nick plan and remains: Historic England, National Heritage List entry 1010966.
 
+Dated OSM buildings, streets and paths (c) OpenStreetMap contributors.
+  https://www.openstreetmap.org/copyright
+  The osm-buildings and osm-roads databases and their indexes are available
+  under ODbL 1.0 at https://github.com/adsouza/time-fly-data
+  Map geometry and dates from the December 7, 2026 planet.
+
 Historical road and path geometry courtesy of OpenHistoricalMap contributors.
 Individual source, licence and attribution tags accompany the road packs.
 https://www.openhistoricalmap.org/copyright
