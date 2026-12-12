@@ -7,7 +7,8 @@ use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use timefly_core::{
     region::frame::FrameBasis,
     settlement::{
-        Building, Layout, Site, SiteCarry, SiteOrigin, Style, layout::OrientedRect,
+        Building, Layout, Site, SiteCarry, SiteOrigin, Style,
+        layout::{FORM_MOUND, FORM_PALISADE, FORM_SPHERE, OrientedRect},
         survey::SurveyGround,
     },
 };
@@ -148,6 +149,9 @@ impl StreetFit {
             && matches!(
                 site.style,
                 Style::Grid
+                    | Style::Packed
+                    | Style::Longhouses
+                    | Style::Tell
                     | Style::Modern
                     | Style::Metro
                     | Style::Colonial
@@ -188,7 +192,10 @@ impl StreetFit {
             } else {
                 self.houses[i - self.masses.len()]
             };
-            if !mass && super::tiles::city_landmark(&b) {
+            if !mass
+                && (super::tiles::city_landmark(&b)
+                    || matches!(b.form, FORM_MOUND | FORM_PALISADE | FORM_SPHERE))
+            {
                 self.layout.buildings.push(b);
                 continue;
             }

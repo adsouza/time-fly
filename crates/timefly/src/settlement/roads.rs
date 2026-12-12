@@ -161,8 +161,9 @@ impl Road {
                 };
                 for (a, b) in segments {
                     let side = axis.perp() * (self.width * 0.5);
-                    // Only dated, at-grade streets provide building frontages. Reserve
-                    // the ground for other drawn ways as before.
+                    // Both road bakers classify pedestrian streets as streets (path == 0);
+                    // footways, tracks and steps are paths. Bridges and tunnels do not
+                    // control the frontage of a building on the ground below.
                     if self.path == 0 && self.crossing == 0 {
                         Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
                     }
