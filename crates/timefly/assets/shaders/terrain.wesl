@@ -1804,6 +1804,7 @@ fn paint(
     // Its holes and uncovered neighbours keep the original sample.
     let surveyed_code = surveyed_land_at(xz);
     let surveyed = surveyed_code & 7u;
+    let mapped = surveyed_roof_cell(xz);
     if surveyed != 0u {
         land.y = 0.0;
         if surveyed != 5u { land.x = 0.0; }
@@ -1811,6 +1812,11 @@ fn paint(
         if surveyed == 1u && surf.flags.y < 0.5 {
             surf.flags.x = max(0.8, surf.flags.x);
         }
+    } else if mapped != 0u {
+        // Only coarse HYDE shares and generated farm strips yield to a dated building block.
+        // A mapped agricultural parcel, pasture, garden or plaza keeps its own land cover above.
+        lu = vec4<f32>(0.0, 0.0, lu.zw);
+        land.z = 0.0;
     }
     // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
     // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
@@ -1959,7 +1965,6 @@ fn paint(
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
-    let mapped = surveyed_roof_cell(xz);
     if mapped != 0u {
         // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
         // streets or yard patches inside the surveyed neighborhood. Outside urban land the

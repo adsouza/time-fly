@@ -3,7 +3,11 @@
 use std::collections::HashMap;
 
 use bevy::{asset::RenderAssetUsages, math::DVec2, prelude::*, render::storage::ShaderBuffer};
-use timefly_core::settlement::survey::MAPPED_CELL_M;
+use timefly_core::{
+    region::{grid::RegionGrid, land_cover::Cover},
+    settlement::survey::MAPPED_CELL_M,
+    vegetation::lattice::TileRect,
+};
 
 use super::{SettlementTiles, tiles::SettlementTileKey};
 use crate::terrain::{
@@ -32,6 +36,17 @@ impl RoofPages {
             .entry((x.div_euclid(PAGE), z.div_euclid(PAGE)))
             .or_insert_with(|| Box::new([0; (PAGE * PAGE) as usize]));
         &mut page[(z.rem_euclid(PAGE) * PAGE + x.rem_euclid(PAGE)) as usize]
+    }
+
+    fn excludes_generated_fields(&self, p: DVec2, cover: Option<Cover>) -> bool {
+        if cover.is_some() {
+            return false;
+        }
+        let cell = (p / MAPPED_CELL_M).floor().as_ivec2();
+        let page = (cell.x.div_euclid(PAGE), cell.y.div_euclid(PAGE));
+        self.pages.get(&page).is_some_and(|p| {
+            p[(cell.y.rem_euclid(PAGE) * PAGE + cell.x.rem_euclid(PAGE)) as usize] & MAPPED != 0
+        })
     }
 
     pub(super) fn cover(&mut self, x: i32, z: i32) {
@@ -68,6 +83,23 @@ impl RoofPages {
                 x = next;
             }
         }
+    }
+}
+
+impl SettlementTiles {
+    /// Regional crops and pumpkins read the same cells as the terrain's field paint. Roads,
+    /// point proxies and open countryside contribute no cells; dated land cover comes first.
+    pub(crate) fn mapped_block_excludes_farming(&self, grid: &RegionGrid, p: DVec2) -> bool {
+        if !self.grid().is_some_and(|g| std::ptr::eq(g.as_ref(), grid)) {
+            return false;
+        }
+        let cover = grid.surveyed_land().at(p.x, p.y);
+        super::tiles::reaching_tiles(TileRect {
+            min_m: p.to_array(),
+            size_m: 0.,
+        })
+        .filter_map(|k| self.shown.get(&k))
+        .any(|t| t.layout.survey.roofs.excludes_generated_fields(p, cover))
     }
 }
 
@@ -223,6 +255,17 @@ mod tests {
         assert_eq!(word(&rows, 0, 0) >> 16, (MAPPED | POOLED) >> 16 | 0xb52);
         assert_eq!(word(&rows, 19, 0), 0);
         assert_eq!(word(&rows, -50, 4), 0);
+    }
+
+    #[test]
+    fn dated_building_blocks_replace_only_inferred_farmland() {
+        let mut roofs = RoofPages::default();
+        roofs.cover(-1, 0);
+        let courtyard = DVec2::new(-7., 2.);
+        assert!(roofs.excludes_generated_fields(courtyard, None));
+        assert!(!roofs.excludes_generated_fields(courtyard, Some(Cover::Crops)));
+        assert!(!roofs.excludes_generated_fields(courtyard, Some(Cover::Open)));
+        assert!(!roofs.excludes_generated_fields(DVec2::new(1., 2.), None));
     }
 
     #[test]

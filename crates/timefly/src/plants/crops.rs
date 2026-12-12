@@ -237,7 +237,12 @@ fn attach(
                 if source == FieldSource::Terrace {
                     return rice_y;
                 }
-                if rice_y.is_some() {
+                if rice_y.is_some()
+                    || (source != FieldSource::Surveyed
+                        && settlements
+                            .as_ref()
+                            .is_some_and(|s| s.mapped_block_excludes_farming(g, q)))
+                {
                     return None;
                 }
                 if field

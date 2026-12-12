@@ -6,7 +6,7 @@ use crate::geometry::{Builder, coloured_mesh, oval, taper};
 use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
-    math::DVec3,
+    math::{DVec2, DVec3},
     prelude::*,
 };
 use std::f32::consts::{PI, TAU};
@@ -185,11 +185,18 @@ fn banana() -> Mesh {
     ])
 }
 
-fn site(view: &PlantView, p: &Plant) -> Option<(Fruit, DVec3)> {
+fn site(
+    view: &PlantView,
+    p: &Plant,
+    settlements: Option<&crate::settlement::SettlementTiles>,
+) -> Option<(Fruit, DVec3)> {
     let (x, z) = (p.local_m.x, p.local_m.z);
     let g = &view.grid;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(x, z)));
-    let kind = if pumpkin_range(g.spec.snapshot, lat, lon, p.biome) && cropland(g, x, z) {
+    let kind = if pumpkin_range(g.spec.snapshot, lat, lon, p.biome)
+        && cropland(g, x, z)
+        && !settlements.is_some_and(|s| s.mapped_block_excludes_farming(g, DVec2::new(x, z)))
+    {
         Pumpkin
     } else {
         tree_fruit(g.spec.snapshot, lat, lon, p.biome, p.local_m.y, p.seed)?
@@ -218,6 +225,7 @@ fn attach(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     tiles: Res<PlantTiles>,
+    settlements: Option<Res<crate::settlement::SettlementTiles>>,
     checked: Query<(), With<Checked>>,
     art: Res<Models>,
 ) {
@@ -251,7 +259,7 @@ fn attach(
                     && (p.local_m.xz() - centre).abs().max_element() < 5.
                     && seed_unit(p.seed, 33) < 0.055
             })
-            .filter_map(|p| site(&v, p).map(|(kind, at)| (p, kind, at)))
+            .filter_map(|p| site(&v, p, settlements.as_deref()).map(|(kind, at)| (p, kind, at)))
             .peekable();
         if candidates.peek().is_none() {
             commands.entity(tile.entity).insert(Checked);
