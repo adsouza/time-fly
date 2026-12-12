@@ -43,6 +43,7 @@ pub mod engineering;
 mod european_castles;
 pub mod gaudi;
 pub mod gorges;
+mod guggenheim;
 mod historic_sanctuaries;
 pub mod imperial;
 pub mod inca;

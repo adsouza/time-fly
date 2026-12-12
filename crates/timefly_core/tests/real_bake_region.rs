@@ -3868,6 +3868,31 @@ fn gallipoli_beach_crosses_sea_level_between_texel_centres() {
 
 #[test]
 #[ignore = "reads the real bake and climate"]
+fn saadiyat_joins_the_guggenheim_terrace() {
+    use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
+    let hydro = past_pass(0.0, true);
+    // Approach from the Gulf. The museum point is only about one terrain texel wide.
+    let (grid, frame, _) = region_grid_with_water(24.5468, 54.3951, 0.0, Some(&hydro), None);
+    let at = |lat, lon| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        let (x, z) = frame.basis().dir_to_local(dir).unwrap();
+        drawn_water_at(&grid, bevy_math::DVec2::new(x, z))
+    };
+    for i in 0..=8 {
+        let lat = 24.5392 - f64::from(i) * 0.0002;
+        assert_eq!(
+            at(lat, 54.39896),
+            DrawnWater::Dry,
+            "south approach at {lat}"
+        );
+    }
+    for (lat, lon) in [(24.54018, 54.393), (24.545, 54.39896), (24.542, 54.405)] {
+        assert_eq!(at(lat, lon), DrawnWater::Standing, "{lat}, {lon}");
+    }
+}
+
+#[test]
+#[ignore = "reads the real bake and climate"]
 fn sermermiut_stands_on_the_north_shore_in_1776() {
     use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
     use timefly_core::settlement::{Kits, SiteInputs, shipped_sites};

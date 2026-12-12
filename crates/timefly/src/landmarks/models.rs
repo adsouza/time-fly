@@ -334,6 +334,12 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
             lod,
         )),
         "marina_bay_sands" => compact(super::modern_sites::sands(lod)),
+        "guggenheim_ny" => compact(super::guggenheim::manhattan(
+            lod,
+            num(params, "annex_m")?,
+            flag(params, "lobby"),
+        )),
+        "guggenheim_abu_dhabi" => compact(super::guggenheim::abu_dhabi(lod)),
         "reflector" => super::engineering::reflector(params, lod),
         "open_pit" => super::engineering::open_pit(params, lod),
         "national_mall" => super::engineering::mall(params, lod),

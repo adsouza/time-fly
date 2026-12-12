@@ -1,7 +1,7 @@
 //! Three neighbouring Shanghai skyscrapers. Profiles use metres in the landmark frame.
 use super::castles::{block, round, taper};
 use super::models::{Lod, Model, text};
-use super::parts::{face, prism, triangulate, wire};
+use super::parts::{face, prism, prism_colliders, triangulate, wire};
 use bevy::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -43,29 +43,6 @@ fn cap(m: &mut Model, c: Colour, ring: &[Vec2], y: f32, normal: Vec3) {
             &[point(ring[a], y), point(ring[b], y), point(ring[d], y)],
             normal,
         );
-    }
-}
-
-/// Boxes follow the polygon's intersections with a row, preserving space at its corners.
-fn colliders(m: &mut Model, ring: &[Vec2], bottom: f32, top: f32) {
-    let min = ring.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
-    let max = ring.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max);
-    let depth = (max - min) / 8.;
-    for row in 0..8 {
-        let z = min + (row as f32 + 0.5) * depth;
-        let mut cuts = Vec::new();
-        for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
-            if (a.y > z) != (b.y > z) {
-                cuts.push(a.x + (b.x - a.x) * ((z - a.y) / (b.y - a.y)));
-            }
-        }
-        cuts.sort_by(f32::total_cmp);
-        for &[lo, hi] in cuts.as_chunks::<2>().0 {
-            m.collide(
-                Vec3::new((lo + hi) * 0.5, (bottom + top) * 0.5, z),
-                Vec3::new(hi - lo, top - bottom, depth),
-            );
-        }
     }
 }
 
@@ -139,7 +116,7 @@ fn shanghai(m: &mut Model, lod: Lod, frame: bool) {
         for i in 0..slices {
             let t = i as f32 / slices as f32;
             let u = (i + 1) as f32 / slices as f32;
-            colliders(
+            prism_colliders(
                 m,
                 &mix(&a, &b, (t + u) * 0.5),
                 y + (top - y) * t,
@@ -196,7 +173,7 @@ fn shanghai(m: &mut Model, lod: Lod, frame: bool) {
         for [a, b, c] in triangulate(&ring) {
             face(m.part(SILVER), &[rim[a], rim[b], rim[c]], Vec3::Y);
         }
-        colliders(m, &ring, 590., (lo + hi) * 0.5);
+        prism_colliders(m, &ring, 590., (lo + hi) * 0.5);
     }
 }
 
@@ -231,7 +208,7 @@ fn financial(m: &mut Model, lod: Lod, unfinished: bool) {
         }
         for i in 0..8 {
             let t = (i as f32 + 0.5) / 8.;
-            colliders(
+            prism_colliders(
                 m,
                 &mix(&a, &b, t),
                 y + (top - y) * i as f32 / 8.,
@@ -277,7 +254,7 @@ fn financial(m: &mut Model, lod: Lod, unfinished: bool) {
             470.,
         );
         for i in 0..8 {
-            colliders(
+            prism_colliders(
                 m,
                 &mix(&a, &b, (i as f32 + 0.5) / 8.),
                 430. + 5. * i as f32,
@@ -300,8 +277,8 @@ fn financial(m: &mut Model, lod: Lod, unfinished: bool) {
     );
     cap(m, DARK, &bridge, 470., Vec3::NEG_Y);
     cap(m, SILVER, &ridge, 492., Vec3::Y);
-    colliders(m, &bridge, 470., 480.);
-    colliders(m, &mix(&bridge, &ridge, 0.7), 480., 492.);
+    prism_colliders(m, &bridge, 470., 480.);
+    prism_colliders(m, &mix(&bridge, &ridge, 0.7), 480., 492.);
 }
 
 fn jin_mao(m: &mut Model, lod: Lod) {
@@ -309,7 +286,7 @@ fn jin_mao(m: &mut Model, lod: Lod) {
     let base = pts(&SURVEY.jin_base);
     let shaft = pts(&SURVEY.jin_shaft);
     prism(m.part(STEEL), &base, 0., 35., true);
-    colliders(m, &base, 0., 35.);
+    prism_colliders(m, &base, 0., 35.);
     // Diminishing pagoda setbacks, with horizontal floor bands and bright external ribs.
     let mut y = 35.;
     for (top, scale) in [
@@ -323,7 +300,7 @@ fn jin_mao(m: &mut Model, lod: Lod) {
     ] {
         let ring: Vec<_> = shaft.iter().map(|p| p * scale).collect();
         prism(m.part([121, 145, 151]), &ring, y, top, true);
-        colliders(m, &ring, y, top);
+        prism_colliders(m, &ring, y, top);
         let rim: Vec<_> = ring.iter().map(|p| p * 1.035).collect();
         prism(m.part(SILVER), &rim, top - 1.5, top, true);
         if lod != Lod::Far {

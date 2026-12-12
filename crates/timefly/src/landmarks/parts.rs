@@ -143,6 +143,39 @@ pub(super) fn prism(b: &mut Builder, outline: &[Vec2], y0: f32, y1: f32, bottom:
     }
 }
 
+/// Boxes follow the polygon's intersections with a row, preserving space at its corners.
+pub(super) fn prism_colliders(m: &mut super::models::Model, ring: &[Vec2], bottom: f32, top: f32) {
+    prism_colliders_in_rows(m, ring, bottom, top, 8);
+}
+
+pub(super) fn prism_colliders_in_rows(
+    m: &mut super::models::Model,
+    ring: &[Vec2],
+    bottom: f32,
+    top: f32,
+    rows: usize,
+) {
+    let min = ring.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
+    let max = ring.iter().map(|p| p.y).fold(f32::NEG_INFINITY, f32::max);
+    let depth = (max - min) / rows as f32;
+    for row in 0..rows {
+        let z = min + (row as f32 + 0.5) * depth;
+        let mut cuts = Vec::new();
+        for (&a, &b) in ring.iter().zip(ring.iter().cycle().skip(1)) {
+            if (a.y > z) != (b.y > z) {
+                cuts.push(a.x + (b.x - a.x) * ((z - a.y) / (b.y - a.y)));
+            }
+        }
+        cuts.sort_by(f32::total_cmp);
+        for &[lo, hi] in cuts.as_chunks::<2>().0 {
+            m.collide(
+                Vec3::new((lo + hi) * 0.5, (bottom + top) * 0.5, z),
+                Vec3::new(hi - lo, top - bottom, depth),
+            );
+        }
+    }
+}
+
 /// A solid of revolution about the vertical through `c` from a profile of `(radius, height)`
 /// pairs climbing from its foot: each band faces out along the profile's own normal; a foot or
 /// head of non-zero radius is capped flat.

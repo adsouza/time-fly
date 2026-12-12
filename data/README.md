@@ -472,6 +472,12 @@ Rotterdam box's man-made channels at Hoek van Holland and on Rozenburg follow th
 [TOP10NL water outlines](https://api.pdok.nl/brt/top10nl/ogc/v1/collections/waterdeel_vlak)
 in the made-land table.
 
+The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
+The Guggenheim headland joins the island to the south. For earlier stops the made-land
+outline runs across the base of that point. Its date and the old shore are approximate.
+[Terra et Aqua 116, conclusions](https://www.iadc-dredging.com/wp-content/uploads/2017/02/article-saadiyat-island-tourist-development-project-dredging-and-reclamation-works-in-an-ecologically-116-1.pdf#page=9)
+reports reclamation and breakwater construction in progress in September 2009.
+
 At Sermermiut the one-arcminute mask placed the historical village in Ilulissat Icefjord. A local box follows the surveyed coast around the valley mouth. The game uses this modern shore as an approximation for 1776. The archaeological survey maps the winter houses on the north bank. [Ilulissat Icefjord nomination, map of the Sermermiut valley](https://whc.unesco.org/uploads/nominations/1149.pdf#page=76)
 
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
@@ -505,6 +511,8 @@ over HTTPS, plus about 7 more for the five reclamation boxes and 10 for the IJss
 reaching south to 42.25 over Dorchester Bay and the Neponset, and Marina Bay's east to 103.99 and
 north to 1.34 along the East Coast, so their shores no longer fall within the box's blend over
 the coast mask's 1.85 km rows; the other fifteen are unchanged).
+With Abu Dhabi included, the 25 boxes occupy 1,967,048 bytes (2026-12-12, SHA-256
+`05a967d051ad2c3bc80d8b550597a1a1038de0c505f5a82c4c335037dbd503b8`).
 The shore is today's: piers and dredged channels stand at every stop, as Natural Earth's
 coastline does. Reclaimed land listed under [Made land](#made-land) is water before its year.
 

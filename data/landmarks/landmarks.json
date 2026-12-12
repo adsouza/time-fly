@@ -52877,6 +52877,92 @@
           "from": 2004
         }
       ]
+    },
+    {
+      "id": "guggenheim-new-york",
+      "rank": 144,
+      "group": "new-york",
+      "name": "Solomon R. Guggenheim Museum",
+      "category": "museum",
+      "anchor": [40.78301, -73.95889],
+      "yaw_deg": 29,
+      "footprint": { "rect": [62, 40] },
+      "ground": { "kind": "pad", "shoulder_m": 3 },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "guggenheim_ny",
+          "params": { "annex_m": 0 },
+          "caption": "Frank Lloyd Wright’s spiral opens on Fifth Avenue",
+          "sources": [
+            "https://data.cityofnewyork.us/d/5zhs-2jue (NYC Building Footprints, BIN 1046946, block position and alignment).",
+            "https://s3.amazonaws.com/NARAprodstorage/lz/electronic-records/rg-079/NPS_NY/05000443.pdf (National Register, section 7, 1959 building, 201 by 120 ft site, five turns, 95 ft dome, monitor, bridge and drive).",
+            "https://www.guggenheim.org/audio/track/description-of-the-contemplation-space-on-rotunda-level-6 (oculus nearly 60 ft across)."
+          ]
+        },
+        {
+          "from": 1968,
+          "state": "altered",
+          "model": "guggenheim_ny",
+          "params": { "annex_m": 16 },
+          "caption": "a four-storey annex stands behind the spiral",
+          "sources": [
+            "https://s3.amazonaws.com/NARAprodstorage/lz/electronic-records/rg-079/NPS_NY/05000443.pdf (section 7, Peters annex, height estimated from four storeys)."
+          ]
+        },
+        {
+          "from": 1978,
+          "state": "altered",
+          "model": "guggenheim_ny",
+          "params": { "annex_m": 16, "lobby": true },
+          "caption": "a glass entrance encloses the former drive",
+          "sources": [
+            "https://s3.amazonaws.com/NARAprodstorage/lz/electronic-records/rg-079/NPS_NY/05000443.pdf (section 7, drive enclosed in 1978, four-storey annex retained)."
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "guggenheim_ny",
+          "params": { "annex_m": 41.15, "lobby": true },
+          "caption": "the limestone tower rises behind Wright’s spiral",
+          "sources": [
+            "https://s3.amazonaws.com/NARAprodstorage/lz/electronic-records/rg-079/NPS_NY/05000443.pdf (section 7, 1992 Gwathmey Siegel addition, 32 ft wide and 135 ft tall)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guggenheim-abu-dhabi",
+      "rank": 145,
+      "group": "abu-dhabi",
+      "name": "Guggenheim Abu Dhabi",
+      "category": "museum",
+      "anchor": [24.54018, 54.39896],
+      "yaw_deg": 90,
+      "footprint": { "rect": [266, 330] },
+      "ground": { "kind": "fixed", "height_m": 0, "shoulder_m": 0 },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "guggenheim_abu_dhabi",
+          "params": {},
+          "caption": "Frank Gehry’s ten cones overlook the Gulf",
+          "sources": [
+            "https://www.guggenheim.org/press-release/guggenheim-abu-dhabi-opening-day (opened December 2026).",
+            "https://dct.gov.ae/en/what.we.do/culture/museums/guggenheimabudhabi.aspx (88 m high, water on three sides).",
+            "https://guggenheimabudhabi.ae/en/about/the-building (nine steel mesh cones and one of golden onyx and glass).",
+            "https://guggenheimabudhabi.ae/en/explore#floors (museum map, relative positions of galleries and cones, terrace and roof profiles estimated).",
+            "https://www.openstreetmap.org/way/363048787 (OpenStreetMap contributors, ODbL, centre and approximate extent on Saadiyat Island)."
+          ]
+        }
+      ]
     }
   ]
 }
