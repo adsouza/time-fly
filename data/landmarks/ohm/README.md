@@ -1,17 +1,17 @@
 # OpenHistoricalMap buildings and landmarks
 
-Time Fly streams dated buildings, building parts and architectural landmarks from the worldwide OpenHistoricalMap planet of December 11, 2026. The extract includes building and lifecycle tags, places of worship, mapped monuments, castles, forts, gates, towers, statues and related structures. The baker reads the entire planet, including member ways and nodes needed to assemble multipolygons and courtyards. The exact tag selection is in the baker. [Source planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Baker](../../../packaging/bake_ohm_buildings.py)
+Time Fly streams dated buildings, building parts and architectural landmarks from the worldwide OpenHistoricalMap planet of December 11, 2026. The extract includes building and lifecycle tags, places of worship, mapped monuments, castles, forts, gates, towers, statues and related structures. The baker reads the entire planet, including member ways and nodes needed to assemble multipolygons and courtyards. The exact tag selection is in the baker. [Source planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Baker](../../../packaging/bake_ohm_buildings.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 ## Worldwide import
 
 | Disposition | Source records |
 | --- | ---: |
-| Candidates | 2,738,668 |
-| Included as independent structures or stages | 2,659,087 |
+| Candidates | 2,738,629 |
+| Included as independent structures or stages | 2,659,070 |
 | Merged into a related structure | 997 |
-| Skipped | 78,584 |
+| Skipped | 78,562 |
 
-The most frequent skips are empty or reversed intervals, missing dates, and date expressions without usable bounds. Each reason has its own count in the audit and every skipped key is recorded in the skip ledger. The 346 downloadable packs contain 11,054 separately compressed geographic frames. The result includes 16,500 point stages and 6,545 footprints with courtyard holes. [Machine-readable counts](audit.json) · [Skipped features and reasons](skipped.jsonl.gz)
+The most frequent skips are empty or reversed intervals, missing dates, and date expressions without usable bounds. Each reason has its own count in the audit and every skipped key is recorded in the skip ledger. The 346 downloadable packs contain 11,049 separately compressed geographic frames. The result includes 16,496 point stages and 6,543 footprints with courtyard holes. [Machine-readable counts](audit.json) · [Skipped features and reasons](skipped.jsonl.gz)
 
 ## Reproduction
 

@@ -25,6 +25,8 @@ import shapely
 import zstandard
 from shapely.geometry import Point
 
+from ohm_testbeds import historical_extract, is_test_feature
+
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "tools/bake"))
 from timefly_bake.log import configure, traced  # noqa: E402
@@ -230,6 +232,8 @@ def _covers_point(poly, point):
 
 @traced
 def read_features(path):
+    # Preserve libosmium's area stream for genuine features. Repacking before
+    # with_areas() changes which relations arrive before their assembled area.
     rows, points = {}, {}
     centres = {
         m.ref
@@ -250,6 +254,8 @@ def read_features(path):
                     continue  # libosmium emits empty areas for broken member rings.
                 if poly.is_valid and not poly.is_empty:
                     f.polygon = poly
+            continue
+        if is_test_feature(f"{k}{obj.id}", obj.tags):
             continue
         t = dict(obj.tags)
         if k == "n" and obj.id in centres and obj.location.valid():
@@ -554,18 +560,7 @@ def bake(planet, out):
         tmp = Path(tmp)
         rows = read_features(compact_extract(planet, tmp))
         relations = tmp / "chronology.pbf"
-        subprocess.run(
-            [
-                "osmium",
-                "tags-filter",
-                "-R",
-                planet,
-                "r/type=chronology",
-                "-o",
-                relations,
-            ],
-            check=True,
-        )
+        historical_extract(planet, ["r/type=chronology"], relations, references=False)
         chronology = [
             [_token(m.type, m.ref) for m in o.members if m.type in TYPES]
             for o in osmium.FileProcessor(relations)

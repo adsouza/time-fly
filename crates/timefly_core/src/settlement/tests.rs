@@ -161,6 +161,7 @@ fn site_named(
         name: name.to_string(),
         centre: latlon_to_geo(lat, lon),
         area_ha: Some(area_ha),
+        ice_free_centre: false,
         pleiades_id: None,
         ohm_id: None,
         names: Vec::new(),
@@ -1267,6 +1268,32 @@ fn first_farming_reads_the_oldest_farming_entry_over_the_place() {
     assert_eq!(at(33.3, 44.4), Some(11025.0));
     // Mid South Atlantic: nothing.
     assert_eq!(at(-40.0, -20.0), None);
+}
+
+#[test]
+fn historical_markers_follow_the_documented_settlement_phases() {
+    // Count every source near each residential site, including the OHM handoff at Sisimiut.
+    let check = |lat, lon, occupied: &[i32], absent: &[i32]| {
+        let centre = geo_to_render(latlon_to_geo(lat, lon)).0;
+        for (&year, expected) in occupied
+            .iter()
+            .map(|y| (y, 1))
+            .chain(absent.iter().map(|y| (y, 0)))
+        {
+            let count = documented::historical_marker_sites(YearsBp::of_year(year))
+                .filter(|(point, _)| sites::angle_m(centre, geo_to_render(*point).0) < 300.)
+                .count();
+            assert_eq!(count, expected, "markers near {lat}, {lon} in {year}");
+        }
+    };
+    check(70.0053, -42.2951, &[], &[1776]); // Former ice-sheet test fixture.
+    check(69.2028, -51.1256, &[1200, 1737, 1776], &[1100, 1850]);
+    check(66.87742, -53.60855, &[1776], &[1800]);
+    check(66.9385, -53.6708, &[1764, 1776, 1949, 1950], &[1763]);
+    check(66.86987, -52.45323, &[1859, 1960], &[1776, 1961]);
+    check(-0.89134, 34.32611, &[1776], &[1900]);
+    check(20.73472, -156.96444, &[1776], &[1880]);
+    check(19.88798, -71.08025, &[1493, 1497], &[1498, 1776]);
 }
 
 #[test]

@@ -472,6 +472,8 @@ Rotterdam box's man-made channels at Hoek van Holland and on Rozenburg follow th
 [TOP10NL water outlines](https://api.pdok.nl/brt/top10nl/ogc/v1/collections/waterdeel_vlak)
 in the made-land table.
 
+At Sermermiut the one-arcminute mask placed the historical village in Ilulissat Icefjord. A local box follows the surveyed coast around the valley mouth. The game uses this modern shore as an approximation for 1776. The archaeological survey maps the winter houses on the north bank. [Ilulissat Icefjord nomination, map of the Sermermiut valley](https://whc.unesco.org/uploads/nominations/1149.pdf#page=76)
+
 Water is OSM's sea outside the coastline's land and every river, canal, dock or other water
 area joined to it inside the box; lakes, reservoirs and ponds that touch no sea stay land, as
 in Natural Earth's land, unless one of the box's `seeds` lies in the lake (the IJsselmeer's). Water and land narrower than 60 m are left out, and channels narrower
@@ -810,6 +812,32 @@ the table's levels; in past recent eras the map only caps open lakes.
 Bosporus, sill about 35 m): with today's terrain the pass lowers their nodes to the sill, moved
 with the era's shift, so the Black Sea is sea at the present day and closed when the sea stood
 below the sill. Hand-made, like `lake_levels.json`; Task 11's Python reads it too.
+
+## OpenHistoricalMap test features
+
+OpenHistoricalMap publishes map-rendering tests alongside historical records in its
+worldwide data. Test objects can have ordinary place tags, coordinates, populations
+and dates. For example, a cluster near 70.005° N, 42.295° W qualified for the
+1776 settlement layer and put a red dot on the Greenland ice sheet. Flying down
+revealed test roads and buildings at the same site. Some objects carry
+`testbed=yes`. Other objects, including the fictional town Townvilleopolis, have no such
+tag. [Why OpenHistoricalMap has a fictional city in Greenland](https://wiki.openstreetmap.org/wiki/OpenHistoricalMap/FAQ#Why_is_there_a_fake_city_in_Greenland%3F)
+
+Use the shared filter before assembling geometry, inheriting dates from relations
+or matching features to the historical catalogue. It excludes objects tagged
+`testbed=yes` and reviewed node, way and relation IDs, including tests outside
+Greenland such as Canada's Test City (changeset 185162) and copied Romanian
+buildings. [Shared filter](../packaging/ohm_testbeds.py) · [Reviewed IDs](ohm-test-features.ids)
+
+When refreshing a snapshot, trace suspicious features to their source tags,
+changeset and relation members. Record confirmed test objects by typed ID
+(for example, `n2096350253` for Townvilleopolis). Review members individually because
+a test route can reference a genuine road. A place name containing “Test” or
+proximity to a test site is only a clue. After rebuilding affected layers,
+check the removed IDs against the reviewed list and inspect a nearby genuine
+feature. The settlement regression checks both the empty Greenland test site
+and the coastal settlements Godthåb, Neu-Herrnhut and Qeqertarsuaq in 1776.
+[Regression tests](../packaging/test_ohm_testbeds.py)
 
 ## Historical jurisdictions and place names
 
@@ -1254,6 +1282,7 @@ only nearby tiles. The source snapshots were fetched December 5, 2026 (New York)
   inclusively and end year exclusively. Missing ends stay open until the modern
   layer takes over. Skip uncertain dates, other licences and underground, removed
   or construction states. Historical completeness varies across regions and years.
+  [OpenHistoricalMap test feature exclusions](#openhistoricalmap-test-features)
 
 Run from the repository root with uv and curl installed.
 
@@ -1273,8 +1302,8 @@ aggregate SHA-256 and compiled index before installing any tiles. Use
 update must review the new digest, index, counts and attribution together.
 
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
-The bake yielded 605 occupied 5-degree tiles, 3,145,993 modern edges and
-4,587,304 historical edges from 186,140 dated ways. Tile IDs count east from
+The bake yielded 603 occupied 5-degree tiles, 3,145,993 modern edges and
+4,587,278 historical edges from 186,138 dated ways. Tile IDs count east from
 180 W, then north from 90 S. Each file starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the

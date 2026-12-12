@@ -3866,6 +3866,49 @@ fn gallipoli_beach_crosses_sea_level_between_texel_centres() {
     );
 }
 
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn sermermiut_stands_on_the_north_shore_in_1776() {
+    use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
+    use timefly_core::settlement::{Kits, SiteInputs, shipped_sites};
+    let age = YearsBp::of_year(1776);
+    let ka = age.0 / 1000.0;
+    let hydro = past_pass(ka, true);
+    let (grid, frame, _) = region_grid_with_water(69.2028, -51.1256, age.0, Some(&hydro), None);
+    let site = shipped_sites()
+        .iter()
+        .find(|s| s.name == "Sermermiut")
+        .unwrap();
+    let inputs = SiteInputs {
+        grid: &grid,
+        hydro: Some(&hydro),
+        landuse: &|_| Default::default(),
+        kits: &Kits::single(),
+        documented: shipped_sites(),
+        first_farming: None,
+    };
+    let ground =
+        timefly_core::settlement::sites::ground_at(&inputs, geo_to_render(site.centre), 0., 0.);
+    let placed = timefly_core::settlement::sites::place_documented(&inputs, &frame.basis(), site);
+    assert!(
+        placed.is_some_and(|p| p.0.distance(geo_to_render(site.centre).0) < 1e-9),
+        "village displaced or missing on {ground:?}"
+    );
+    for (place, lat, lon, expected) in [
+        ("village", 69.2028, -51.1256, DrawnWater::Dry),
+        ("valley inland", 69.210, -51.120, DrawnWater::Dry),
+        ("open fjord", 69.195, -51.120, DrawnWater::Standing),
+    ] {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        let (x, z) = frame.basis().dir_to_local(dir).unwrap();
+        assert_eq!(
+            drawn_water_at(&grid, bevy_math::DVec2::new(x, z)),
+            expected,
+            "{place}"
+        );
+    }
+}
+
 /// The 2026-12-05 Bioko capture showed a strip of raised terrain separated from
 /// the island by a spurious channel. Cross the north coast from land to sea.
 #[test]

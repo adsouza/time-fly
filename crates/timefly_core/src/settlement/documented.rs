@@ -13,6 +13,8 @@ pub struct DocumentedSite {
     pub centre: GeoDir,
     /// Area reported for the site (ha), when known.
     pub area_ha: Option<f32>,
+    /// Excavated dwellings establish ice-free ground at the centre during these phases.
+    pub ice_free_centre: bool,
     pub pleiades_id: Option<u32>,
     /// Stable OHM identity shared by dated versions of the same settlement.
     pub ohm_id: Option<u64>,
@@ -159,6 +161,10 @@ pub fn sites_from_json(text: &str) -> Result<Vec<DocumentedSite>, SitesError> {
         out.push(DocumentedSite {
             centre: latlon_to_geo(lat, lon),
             area_ha: Some(area_ha),
+            ice_free_centre: match s.get("ice_free_centre") {
+                Some(value) => value.as_bool().ok_or_else(|| refuse("ice_free_centre"))?,
+                None => false,
+            },
             pleiades_id: None,
             ohm_id: None,
             names: Vec::new(),
@@ -224,6 +230,7 @@ fn catalogue() -> &'static Catalogue {
                 name: s.name,
                 centre: latlon_to_geo(s.lat, s.lon),
                 area_ha: s.area_ha,
+                ice_free_centre: false,
                 phases: s
                     .phases
                     .into_iter()
@@ -269,6 +276,34 @@ pub(super) fn mapped_settlements() -> &'static [super::ohm::DatedFootprint] {
 
 pub fn shipped_sites() -> &'static [DocumentedSite] {
     &catalogue().sites
+}
+
+/// Centres with settlement evidence at this instant, for the historical flight markers.
+/// OHM polygons live outside the point catalogue. Recorded population series can also
+/// supply a centre during years when the archaeological gazetteers have no entry.
+pub fn historical_centres(age: YearsBp) -> impl Iterator<Item = GeoDir> {
+    historical_marker_sites(age).map(|(centre, _)| centre)
+}
+
+/// Cartographic priority only: an ordinary site scores zero, a documented city at least
+/// one, and a city with a population record its population at the requested age.
+pub fn historical_marker_sites(age: YearsBp) -> impl Iterator<Item = (GeoDir, u32)> {
+    let year = age.calendar_year();
+    let points = shipped_sites()
+        .iter()
+        .filter(move |site| site.occupied(age))
+        .map(|site| (site.centre, u32::from(site.city())));
+    let footprints = mapped_settlements()
+        .iter()
+        .filter(move |fp| fp.start <= year && year < fp.end)
+        .map(|fp| (latlon_to_geo(fp.city.at[0], fp.city.at[1]), 0));
+    let cities = super::recorded::shipped_cities()
+        .iter()
+        .filter_map(move |city| {
+            let people = city.people_at(age)?;
+            (people >= 1.0).then_some((city.centre, people as u32))
+        });
+    points.chain(footprints).chain(cities)
 }
 
 /// Curated layouts have priority over the population-derived city footprints.

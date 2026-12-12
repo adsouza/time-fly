@@ -1,13 +1,13 @@
 {
-  "bytes": 9702042,
-  "candidates": 148824,
-  "frames": 3411,
+  "bytes": 9699953,
+  "candidates": 148774,
+  "frames": 3408,
   "included": {
-    "crops": 7421,
-    "forest": 2027,
-    "managed": 17419,
-    "open": 10942,
-    "urban": 58406
+    "crops": 7418,
+    "forest": 2018,
+    "managed": 17417,
+    "open": 10928,
+    "urban": 58397
   },
   "merged": {
     "crops": 1,
@@ -23,8 +23,8 @@
     "invalid-quantized-polygon": 3,
     "missing-or-invalid-polygon": 140,
     "no-polygon": 386,
-    "unclassified-land-use": 9502,
-    "undated": 35154,
+    "unclassified-land-use": 9499,
+    "undated": 35144,
     "unknown-closure": 5,
     "unknown-start": 1846,
     "unresolved-date": 685,

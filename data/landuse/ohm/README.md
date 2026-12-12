@@ -4,17 +4,17 @@ Dated OpenHistoricalMap polygons supply land cover within the 300 km flight regi
 
 ## Worldwide coverage
 
-Of 148,824 candidate elements, 96,215 contribute polygons during at least part of their lifetime, 181 reuse another observation throughout, and 52,428 are excluded. The compressed runtime table is 9,702,042 bytes. Native packages embed it. Web builds fetch it once with the other versioned data tables. Region generation inflates geographic frames whose bounds and dates intersect the flight and builds one index used by terrain shading, vegetation and settlement placement. [Worldwide audit](audit.json)
+Of 148,774 candidate elements, 96,178 contribute polygons during at least part of their lifetime, 181 reuse another observation throughout, and 52,415 are excluded. The compressed runtime table is 9,699,953 bytes. Native packages embed it. Web builds fetch it once with the other versioned data tables. Region generation inflates geographic frames whose bounds and dates intersect the flight and builds one index used by terrain shading, vegetation and settlement placement. [Worldwide audit](audit.json) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 | Cover | Included | Merged |
 | --- | ---: | ---: |
-| Woodland | 2,027 | 2 |
-| Growing crops | 7,421 | 1 |
-| Open ground and pasture | 10,942 | 83 |
-| Parks, gardens and cemeteries | 17,419 | 56 |
-| Built-up land | 58,406 | 39 |
+| Woodland | 2,018 | 2 |
+| Growing crops | 7,418 | 1 |
+| Open ground and pasture | 10,928 | 83 |
+| Parks, gardens and cemeteries | 17,417 | 56 |
+| Built-up land | 58,397 | 39 |
 
-The exclusion counts are 35,154 undated, 9,502 unclassified land use, 3,690 empty or reversed, 1,846 unknown start, 917 arbitrary date, 685 unresolved date, 386 no polygon, 140 missing or invalid polygon, 77 unsupported early start, 23 unsupported licence, 5 unknown closure, 3 invalid quantized polygon. The scan considers land-use and land-cover tags, woodland and open vegetation, park and recreation tags, and former land uses. Administrative boundaries and place names alone do not establish built-up ground. Reservoirs, rail infrastructure and ambiguous designations such as military or conservation land do not establish terrestrial cover either. Independently dated industrial surfaces, structures and waterways have their own surveys.
+The exclusion counts are 35,144 undated, 9,499 unclassified land use, 3,690 empty or reversed, 1,846 unknown start, 917 arbitrary date, 685 unresolved date, 386 no polygon, 140 missing or invalid polygon, 77 unsupported early start, 23 unsupported licence, 5 unknown closure, 3 invalid quantized polygon. The scan considers land-use and land-cover tags, woodland and open vegetation, park and recreation tags, and former land uses. Administrative boundaries and place names alone do not establish built-up ground. Reservoirs, rail infrastructure and ambiguous designations such as military or conservation land do not establish terrestrial cover either. Independently dated industrial surfaces, structures and waterways have their own surveys.
 
 Fields use the game's crop rows, open land uses its pasture paint, and woodland uses its canopy and tree placement. Parks, gardens and cemeteries use a schematic 65% open share where tree cover is unspecified. Urban parcels use city roofscape and allow procedural buildings. Open parcels exclude generated houses. Recorded building geometry, water, terrain suitability and the existing climate and era rules still govern the scene.
 

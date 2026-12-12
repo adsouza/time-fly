@@ -1,8 +1,8 @@
 {
-  "candidates": 2738668,
-  "exported": 2737506,
-  "included": 2659087,
-  "indexed_frames": 11054,
+  "candidates": 2738629,
+  "exported": 2737470,
+  "included": 2659070,
+  "indexed_frames": 11049,
   "merged": {
     "building-assembly": 145,
     "multipolygon-outer": 149,
@@ -14,12 +14,12 @@
   "skipped": {
     "arbitrary-date": 7134,
     "empty-or-reversed": 38219,
-    "missing-area-or-location": 970,
+    "missing-area-or-location": 967,
     "missing-removal-date": 9,
     "no-usable-assembly-members": 47,
     "ship": 8,
     "surface-marker": 124,
-    "undated": 15882,
+    "undated": 15863,
     "unknown-start": 5064,
     "unresolved-date": 11115,
     "unresolved-licence": 12

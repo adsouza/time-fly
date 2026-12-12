@@ -26,6 +26,7 @@ from shapely.geometry import LineString, Point, Polygon, box, shape
 
 from bake_ohm_buildings import SHA256, SNAPSHOT, _dates
 from bake_ohm_settlements import PROJECT, _encode
+from ohm_testbeds import historical_extract
 from timefly_bake.log import configure, traced
 
 DATA = PROJECT / "data/hydrology/ohm"
@@ -444,9 +445,7 @@ def bake(planet):
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         path = temp / "water.osm.pbf"
-        subprocess.run(
-            ["osmium", "tags-filter", planet, *FILTERS, "-o", path], check=True
-        )
+        historical_extract(planet, FILTERS, path)
         ids = temp / "ids"
         with (
             (temp / "excluded.jsonl.gz").open("wb") as raw,

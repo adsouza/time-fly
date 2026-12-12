@@ -1,16 +1,16 @@
 # Dated industrial sites and ports
 
-Time Fly uses the worldwide 2026-12-11 OpenHistoricalMap planet for mines, quarries, mills, factories, industrial yards, shipyards, ports, docks and piers. Coverage follows dated features recorded by contributors. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Worldwide audit](audit.json)
+Time Fly uses the worldwide 2026-12-11 OpenHistoricalMap planet for mines, quarries, mills, factories, industrial yards, shipyards, ports, docks and piers. Coverage follows dated features recorded by contributors. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Worldwide audit](audit.json) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 | Disposition | OHM elements |
 | --- | ---: |
-| Added geometry covering at least part of the documented lifetime | 7,745 |
+| Added geometry covering at least part of the documented lifetime | 7,741 |
 | Reused a surveyed building throughout the documented lifetime | 11,126 |
 | Reused a related industrial feature throughout | 15 |
-| Skipped | 7,424 |
-| Worldwide candidates | 26,310 |
+| Skipped | 7,423 |
+| Worldwide candidates | 26,305 |
 
-Of the skipped records, 5,435 were undated, 1,045 had empty or reversed intervals, 521 had unresolved dates, 326 had unknown starts, 85 had arbitrary dates, 10 had missing or invalid geometry and 2 had unsupported licences. The import links 2,267 records to sites. The audit also counts retained elements by use. One element can have multiple stages or use a surveyed building for just part of its lifetime. [Feature ledger](sources.jsonl.gz) · [Skip ledger](skipped.jsonl.gz)
+Of the skipped records, 5,434 were undated, 1,045 had empty or reversed intervals, 521 had unresolved dates, 326 had unknown starts, 85 had arbitrary dates, 10 had missing or invalid geometry and 2 had unsupported licences. The import links 2,267 records to sites. The audit also counts retained elements by use. One element can have multiple stages or use a surveyed building for just part of its lifetime. [Feature ledger](sources.jsonl.gz) · [Skip ledger](skipped.jsonl.gz)
 
 ## Time and identity
 
@@ -40,7 +40,7 @@ cargo test -p timefly_core --lib mapped_port_requires
 cargo test -p timefly --lib industrial_features_close
 ```
 
-The 46 geographic bundles contain 1,453 independently compressed frames. The index holds geographic and temporal bounds. Each source ledger row stores the feature key, site key, stages, matching intervals and target keys, and original OHM tags. Keys encode four times the OHM ID plus 0 for a node, 1 for a way or 2 for a relation. The member ledger records relation roles and tagged ways contributing geometry. [Source ledger](sources.jsonl.gz) · [Member ledger](members.jsonl.gz)
+The 46 geographic bundles contain 1,452 independently compressed frames. The index holds geographic and temporal bounds. Each source ledger row stores the feature key, site key, stages, matching intervals and target keys, and original OHM tags. Keys encode four times the OHM ID plus 0 for a node, 1 for a way or 2 for a relation. The member ledger records relation roles and tagged ways contributing geometry. [Source ledger](sources.jsonl.gz) · [Member ledger](members.jsonl.gz)
 
 Map data courtesy of OpenHistoricalMap contributors. The default dedication is CC0. The ledger retains individual licences, including Public Domain, CC BY, CC BY-SA and ODbL, and the original attribution for each adapted feature. Source and member credits ship with the data on Linux and the web. [OHM copyright](https://www.openhistoricalmap.org/copyright) · [CC BY](https://creativecommons.org/licenses/by/4.0/) · [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 

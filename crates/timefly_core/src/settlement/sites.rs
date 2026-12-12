@@ -444,18 +444,20 @@ pub fn place_documented(
     if inputs.grid.volcanic_at(x, z).excluded() {
         return None;
     }
-    let ok = |px: f64, pz: f64| {
+    let ok = |px: f64, pz: f64, ice_free: bool| {
         if inputs.grid.volcanic_at(px, pz).excluded() {
             return None;
         }
         let d = basis.local_to_dir(px, pz);
         let (slope, ice) = slope_and_ice(inputs.grid, px, pz);
         (slope <= MAX_SITE_SLOPE
-            && ice <= MAX_SITE_ICE
+            && (ice <= MAX_SITE_ICE || ice_free)
             && drawn_water(inputs.grid, px, pz).is_none())
         .then_some(d)
     };
-    if let Some(d) = ok(x, z) {
+    // The coarse ice fraction describes a whole cell. A surveyed dwelling locates its
+    // ice-free ground more precisely, only at the attested centre during occupation.
+    if let Some(d) = ok(x, z, site.ice_free_centre && site.occupied(inputs.age())) {
         return Some(if site.gazetteer() { dir } else { d });
     }
     let local = RegionFrame { center: dir }.basis();
@@ -467,9 +469,9 @@ pub fn place_documented(
             if site.gazetteer() {
                 let probe = local.local_to_dir(r * a.cos(), r * a.sin());
                 let (px, pz) = basis.dir_to_local(probe)?;
-                ok(px, pz).map(|_| probe)
+                ok(px, pz, false).map(|_| probe)
             } else {
-                ok(x + r * a.cos(), z + r * a.sin())
+                ok(x + r * a.cos(), z + r * a.sin(), false)
             }
         })
     })

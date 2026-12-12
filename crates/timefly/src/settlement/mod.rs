@@ -24,6 +24,7 @@ mod livestock;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
 mod frontages;
+mod markers;
 pub mod material;
 pub mod meshes;
 pub mod pools;
@@ -71,7 +72,10 @@ impl Plugin for SettlementPlugin {
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
-            .add_plugins(material::SettlementMaterialPlugin)
+            .add_plugins((
+                material::SettlementMaterialPlugin,
+                markers::SettlementMarkersPlugin,
+            ))
             .add_systems(
                 Startup,
                 (

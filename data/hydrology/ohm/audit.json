@@ -33,14 +33,14 @@
       "w202475062"
     ]
   ],
-  "frames": 740,
+  "frames": 739,
   "included": {
     "canal": 2271,
     "dam": 787,
     "reservoir": 872,
     "river": 2971,
-    "riverbank": 2904,
-    "stream": 20103,
+    "riverbank": 2902,
+    "stream": 20095,
     "weir": 94
   },
   "merged": {
@@ -53,7 +53,7 @@
     "arbitrary-date": 337,
     "empty-or-reversed": 530,
     "no-usable-surface-geometry": 126,
-    "undated": 989062,
+    "undated": 989051,
     "underground": 3911,
     "unknown-closure": 1,
     "unknown-start": 5345,

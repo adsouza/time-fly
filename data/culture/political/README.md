@@ -1,8 +1,8 @@
 # Historical jurisdictions and place names
 
-This survey preserves the political geography and place names recorded by OpenHistoricalMap contributors. Each observation has an OHM element ID and dated interval. Multiple jurisdictions can cover the same location on the same date, including explicitly disputed claims. A gap yields no observation. The game uses this survey for globe borders, settlement labels and regional flight captions. [Worldwide audit](audit.json) · [Pinned planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf)
+This survey preserves the political geography and place names recorded by OpenHistoricalMap contributors. Each observation has an OHM element ID and dated interval. Multiple jurisdictions can cover the same location on the same date, including explicitly disputed claims. A gap yields no observation. The game uses this survey for globe borders, settlement labels and regional flight captions. [Worldwide audit](audit.json) · [Pinned planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
-Of 439,703 candidate elements, 69,750 jurisdictions and 122,077 place observations were included. All 191,827 retain their own identities, with zero merged records. The importer skipped 247,876 candidates, including 157,310 with no date evidence, 35,684 with arbitrary dates and 30,942 open or linear ways. The 420,219 polygon references share 89,956 distinct stored components. The survey and ledgers occupy 102,273,241 bytes (97.5 MiB).
+Of 439,631 candidate elements, 69,729 jurisdictions and 122,050 place observations were included. All 191,779 retain their own identities, with zero merged records. The importer skipped 247,852 candidates, including 157,288 with no date evidence, 35,684 with arbitrary dates and 30,940 open or linear ways. The 420,194 polygon references share 89,934 distinct stored components. The survey and ledgers occupy 102,233,330 bytes (97.5 MiB).
 
 ## Coverage and dates
 

@@ -58,6 +58,7 @@ pub(super) fn load(sites: &mut Vec<DocumentedSite>) -> (Vec<DatedFootprint>, Ove
                 name,
                 centre: latlon_to_geo(lat, lon),
                 area_ha: None,
+                ice_free_centre: false,
                 ohm_id: Some(id),
                 pleiades_id: None,
                 culture: String::new(),

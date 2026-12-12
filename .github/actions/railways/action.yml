@@ -7,7 +7,7 @@ runs:
       id: tiles
       with:
         path: crates/timefly/assets/railways/*.rail
-        key: railway-tiles-${{ hashFiles('packaging/bake_railways.py', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
+        key: railway-tiles-${{ hashFiles('packaging/bake_railways.py', 'packaging/ohm_testbeds.py', 'data/ohm-test-features.ids', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
     - if: steps.tiles.outputs.cache-hit != 'true'
       shell: bash
       env:

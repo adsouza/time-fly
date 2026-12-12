@@ -1,22 +1,22 @@
 {
-  "candidates": 132474,
+  "candidates": 132442,
   "counts": {
     "arbitrary-date": 35016,
     "empty-or-reversed": 281,
-    "included": 74184,
-    "merged": 10856,
+    "included": 74171,
+    "merged": 10847,
     "no-settlement-centre-or-footprint": 458,
-    "undated": 9133,
-    "unidentified-settlement": 1913,
+    "undated": 9124,
+    "unidentified-settlement": 1912,
     "unknown-abandonment": 1,
     "unknown-start": 587,
     "unresolved-date": 32,
     "unresolved-licence": 12,
     "unverified-historical-location": 1
   },
-  "identities": 74870,
-  "mapped_phases": 734,
-  "placements": 84178,
+  "identities": 74857,
+  "mapped_phases": 733,
+  "placements": 84165,
   "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
   "snapshot": "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
 }

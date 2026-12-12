@@ -39,6 +39,8 @@ on:
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
       - 'packaging/bake_railways.py'
+      - 'packaging/ohm_testbeds.py'
+      - 'data/ohm-test-features.ids'
       - '.github/actions/railways/**'
   workflow_dispatch:
 

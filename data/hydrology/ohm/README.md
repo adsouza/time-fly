@@ -1,17 +1,17 @@
 # OpenHistoricalMap surface waterways
 
-Time Fly reads the December 11, 2026 worldwide OHM planet. The 3,625,420-byte water table ships with the native game and is fetched once at web startup. The 740 geographic frames decompress independently when a region and its calendar year intersect them. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Import script](../../../packaging/bake_ohm_waterways.py)
+Time Fly reads the December 11, 2026 worldwide OHM planet. The 3,624,855-byte water table ships with the native game and is fetched once at web startup. The 739 geographic frames decompress independently when a region and its calendar year intersect them. [Planet snapshot](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf) · [Import script](../../../packaging/bake_ohm_waterways.py) · [OpenHistoricalMap test feature exclusions](../../README.md#openhistoricalmap-test-features)
 
 ## Worldwide audit
 
 | Disposition | Source records |
 | --- | ---: |
-| Mapped features or dated stages | 30,002 |
+| Mapped features or dated stages | 29,992 |
 | Merged | 81 |
-| Skipped | 999,783 |
-| Candidates | 1,029,866 |
+| Skipped | 999,772 |
+| Candidates | 1,029,845 |
 
-The table contains 2,271 canals, 787 dams, 94 weirs, 872 reservoirs, 2,971 river centerlines, 20,103 streams and 2,904 bank or channel outlines. 54 records fall entirely within protected surveys, 14 relations are represented by their dated member ways, and 13 records duplicate geometry with the same class, width and dates. The largest exclusion is 989,062 undated records. Other exclusions include missing starts, uncertain closure, tunnels, unresolved seasonal flow, unusable geometry and unsupported licences. [Counts by reason and paired diversions](audit.json)
+The table contains 2,271 canals, 787 dams, 94 weirs, 872 reservoirs, 2,971 river centerlines, 20,095 streams and 2,902 bank or channel outlines. 54 records fall entirely within protected surveys, 14 relations are represented by their dated member ways, and 13 records duplicate geometry with the same class, width and dates. The largest exclusion is 989,051 undated records. Other exclusions include missing starts, uncertain closure, tunnels, unresolved seasonal flow, unusable geometry and unsupported licences. [Counts by reason and paired diversions](audit.json)
 
 ## Time and geometry
 
