@@ -1,0 +1,696 @@
+//! Stream OHM building packs intersecting a settlement tile. Placement and planting read
+//! the same roof triangles the renderer uses, including the gaps around courtyard wings.
+use std::{
+    collections::{HashMap, HashSet},
+    io::{self, Read},
+    sync::Arc,
+};
+
+use bevy::{
+    asset::{AssetLoader, LoadContext, io::Reader},
+    ecs::system::SystemParam,
+    math::DVec2,
+    prelude::*,
+};
+use serde::Deserialize;
+use timefly_core::{
+    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
+    settlement::{
+        Tier,
+        coverage::family_at,
+        styles::style_at,
+        survey::{SurveyGround, nearby_frames},
+    },
+    terrain::drawn_ground_m,
+};
+
+use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
+use crate::geometry::Builder;
+
+type Rings = Vec<Vec<[i32; 2]>>;
+#[derive(Deserialize)]
+struct Row {
+    id: u64,
+    start: f64,
+    end: f64,
+    lon: i32,
+    lat: i32,
+    polygons: Vec<Rings>,
+    caps: Vec<Vec<[usize; 3]>>,
+    height: f32,
+    min_height: f32,
+    form: u8,
+    _source: u32,
+    _part: u8,
+    width: f64,
+    length: f64,
+    #[serde(default)]
+    roof_shape: u8,
+    #[serde(default)]
+    roof_height: f32,
+}
+
+const FRAMES_PER_PACK: usize = 32;
+struct Frame {
+    compressed: Vec<u8>,
+    decoded: std::sync::OnceLock<Vec<Row>>,
+}
+
+impl Frame {
+    fn rows(&self) -> &[Row] {
+        self.decoded.get_or_init(|| {
+            fn decode(bytes: &[u8]) -> io::Result<Vec<Row>> {
+                let mut json = Vec::new();
+                ruzstd::decoding::StreamingDecoder::new(bytes)
+                    .map_err(io::Error::other)?
+                    .read_to_end(&mut json)?;
+                Ok(serde_json::from_slice(&json)?)
+            }
+            decode(&self.compressed).unwrap_or_else(|error| {
+                error!(%error,"invalid OHM building frame");
+                Vec::new()
+            })
+        })
+    }
+}
+
+#[derive(Asset, TypePath)]
+pub(super) struct Pack(Vec<Arc<Frame>>);
+#[derive(Default, TypePath)]
+pub(super) struct Loader;
+impl AssetLoader for Loader {
+    type Asset = Pack;
+    type Settings = ();
+    type Error = io::Error;
+    #[tracing::instrument(level = "debug", skip_all, err)]
+    async fn load(
+        &self,
+        reader: &mut dyn Reader,
+        _: &(),
+        _: &mut LoadContext<'_>,
+    ) -> io::Result<Pack> {
+        let mut bytes = Vec::new();
+        reader.read_to_end(&mut bytes).await?;
+        Pack::parse(&bytes)
+    }
+    fn extensions(&self) -> &[&str] {
+        &["ohb"]
+    }
+}
+
+impl Pack {
+    fn parse(bytes: &[u8]) -> io::Result<Self> {
+        let bad = || io::Error::new(io::ErrorKind::InvalidData, "invalid OHM pack directory");
+        let mut data = bytes;
+        let count = u32::from_le_bytes(
+            *data
+                .split_off(..4)
+                .ok_or_else(bad)?
+                .first_chunk::<4>()
+                .ok_or_else(bad)?,
+        ) as usize;
+        if !(1..=FRAMES_PER_PACK).contains(&count) {
+            return Err(bad());
+        }
+        let lengths = data.split_off(..4 * count).ok_or_else(bad)?;
+        let mut frames = Vec::with_capacity(count);
+        for len in lengths.as_chunks::<4>().0 {
+            let frame = data
+                .split_off(..u32::from_le_bytes(*len) as usize)
+                .ok_or_else(bad)?;
+            frames.push(Arc::new(Frame {
+                compressed: frame.to_vec(),
+                decoded: default(),
+            }));
+        }
+        if !data.is_empty() {
+            return Err(bad());
+        }
+        Ok(Pack(frames))
+    }
+}
+
+fn active(start: f64, end: f64, year: f64) -> bool {
+    start <= year && year < end
+}
+
+fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<usize> {
+    let rect = key.rect();
+    let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
+    let dir = source.grid.spec.frame().local_to_dir(mid.x, mid.y);
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    let year = source.grid.spec.snapshot.calendar_year();
+    // Circumscribe the tile plus the sites that can extend into its neighbours.
+    let dy = (rect.size_m / 2. + SITE_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
+    nearby_frames(lat, lon, dy, year)
+}
+
+#[derive(Default)]
+pub(super) struct PackCache {
+    generation: Option<u64>,
+    tiles: HashMap<SettlementTileKey, Vec<usize>>,
+    handles: HashMap<usize, Handle<Pack>>,
+}
+
+#[derive(SystemParam)]
+pub(super) struct SurveyPacks<'w, 's> {
+    assets: Option<Res<'w, Assets<Pack>>>,
+    server: Option<Res<'w, AssetServer>>,
+    cache: Local<'s, PackCache>,
+}
+
+impl SurveyPacks<'_, '_> {
+    pub fn clear(&mut self) {
+        *self.cache = default();
+    }
+    pub fn retain(&mut self, generation: u64, keys: &HashSet<SettlementTileKey>) {
+        if self.cache.generation != Some(generation) {
+            *self.cache = PackCache {
+                generation: Some(generation),
+                ..default()
+            };
+        } else if self.cache.tiles.keys().any(|k| !keys.contains(k)) {
+            self.cache.tiles.retain(|k, _| keys.contains(k));
+            let keep: HashSet<_> = self
+                .cache
+                .tiles
+                .values()
+                .flatten()
+                .map(|i| i / FRAMES_PER_PACK)
+                .collect();
+            self.cache.handles.retain(|i, _| keep.contains(i));
+        }
+    }
+
+    pub fn for_tile(
+        &mut self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+    ) -> Option<Inputs> {
+        let (Some(server), Some(assets)) = (&self.server, &self.assets) else {
+            return Some(Inputs::default());
+        };
+        let cache = &mut *self.cache;
+        let ids = cache
+            .tiles
+            .entry(key)
+            .or_insert_with(|| needed(source, key));
+        let mut packs = Vec::with_capacity(ids.len());
+        let mut waiting = false;
+        for &i in ids.iter() {
+            let bundle = i / FRAMES_PER_PACK;
+            let handle = cache
+                .handles
+                .entry(bundle)
+                .or_insert_with(|| server.load(format!("ohm-buildings/{bundle}.ohb")));
+            if let Some(pack) = assets.get(&*handle) {
+                if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
+                    packs.push(frame.clone());
+                }
+            } else if !matches!(
+                server.get_load_state(handle.id()),
+                Some(bevy::asset::LoadState::Failed(_))
+            ) {
+                waiting = true;
+            }
+        }
+        (!waiting).then_some(Inputs {
+            frames: packs,
+            next: 0,
+        })
+    }
+}
+
+#[derive(Clone, Default)]
+pub(super) struct Inputs {
+    frames: Vec<Arc<Frame>>,
+    next: usize,
+}
+
+#[derive(Default, Clone, Debug)]
+pub(super) struct Survey {
+    pub ground: Arc<SurveyGround>,
+    pub chunks: Arc<HashMap<(i32, i32), Vec<Solid>>>,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct Solid {
+    rings: Vec<Vec<DVec2>>,
+    triangles: Vec<[usize; 3]>,
+    base: f32,
+    top: f32,
+    ground_m: f32,
+    foundation_m: f32,
+    form: u8,
+    point: bool,
+    roof_shape: u8,
+    roof_rise: f32,
+    wall: [u8; 3],
+    roof: [u8; 3],
+}
+
+impl Inputs {
+    pub fn pending(&self) -> bool {
+        !self.frames.is_empty()
+    }
+    /// Project at most one batch per placement step, also on the browser main thread.
+    pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+        let Some(frame) = self.frames.last() else {
+            return;
+        };
+        let rows = frame.rows();
+        let end = (self.next + 64).min(rows.len());
+        let ground = Arc::make_mut(&mut survey.ground);
+        let chunks = Arc::make_mut(&mut survey.chunks);
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let frame = source.grid.spec.frame().basis();
+        let age = source.grid.spec.snapshot;
+        let year = age.calendar_year();
+        let centre_geo =
+            render_to_geo(frame.local_to_dir(lo.x + rect.size_m / 2., lo.y + rect.size_m / 2.));
+        let style = style_at(centre_geo, age, Tier::Village);
+        let family = source.kits.family(source.kits.kits.for_family(family_at(
+            centre_geo,
+            age,
+            Tier::Village,
+            style,
+        )));
+        for row in rows[self.next..end]
+            .iter()
+            .filter(|r| active(r.start, r.end, year))
+        {
+            let project = |delta: [i32; 2]| {
+                let geo = latlon_to_geo(
+                    (f64::from(row.lat) + f64::from(delta[1])) * 1e-7,
+                    (f64::from(row.lon) + f64::from(delta[0])) * 1e-7,
+                );
+                frame
+                    .dir_to_local(geo_to_render(geo))
+                    .map(|(x, z)| DVec2::new(x, z))
+            };
+            let Some(anchor) = project([0, 0]) else {
+                continue;
+            };
+            let point = row.polygons.is_empty();
+            let half = match row.form {
+                3 => 1.5,
+                4 => 3.,
+                5 => 6.,
+                6 => 10.,
+                _ => 4.,
+            };
+            let w = if row.width > 0. { row.width / 2. } else { half };
+            let l = if row.length > 0. {
+                row.length / 2.
+            } else {
+                half
+            };
+            // One quantization unit is at most 1.12 cm at the equator.
+            let reach = if point {
+                w.hypot(l)
+            } else {
+                row.polygons
+                    .iter()
+                    .flatten()
+                    .flatten()
+                    .map(|p| (f64::from(p[0]).abs() + f64::from(p[1]).abs()) * 0.0113)
+                    .fold(0., f64::max)
+            };
+            if key.distance_m(anchor) > SITE_REACH_M + reach {
+                continue;
+            }
+            let owns = anchor.cmpge(lo).all() && anchor.cmplt(hi).all();
+            // Curated models already occupy their landmark footprint.
+            if source
+                .works
+                .overlaps_landmark(anchor, DVec2::X, DVec2::splat(0.1))
+            {
+                continue;
+            }
+            for p in 0..row.polygons.len().max(1) {
+                let (rings, triangles) = if point {
+                    (
+                        vec![vec![
+                            anchor + DVec2::new(-w, -l),
+                            anchor + DVec2::new(w, -l),
+                            anchor + DVec2::new(w, l),
+                            anchor + DVec2::new(-w, l),
+                        ]],
+                        vec![[0, 1, 2], [0, 2, 3]],
+                    )
+                } else {
+                    let rings: Option<Vec<Vec<_>>> = row.polygons[p]
+                        .iter()
+                        .map(|r| r.iter().map(|&v| project(v)).collect())
+                        .collect();
+                    let Some(rings) = rings else { continue };
+                    (rings, row.caps[p].clone())
+                };
+                let flat: Vec<_> = rings.iter().flatten().copied().collect();
+                let min = flat
+                    .iter()
+                    .copied()
+                    .fold(DVec2::splat(f64::INFINITY), DVec2::min);
+                let max = flat
+                    .iter()
+                    .copied()
+                    .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
+                if min.cmpgt(hi + SITE_REACH_M).any() || max.cmplt(lo - SITE_REACH_M).any() {
+                    continue;
+                }
+                for t in &triangles {
+                    ground.insert(t.map(|i| flat[i]));
+                }
+                if !owns {
+                    continue;
+                }
+                let material = if matches!(row.form, 3..=6) {
+                    family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
+                } else {
+                    &family.materials[(row.id as usize / 4) % family.materials.len()]
+                };
+                let fallback = match row.form {
+                    1 => 2.,
+                    2 => 3.,
+                    3 => 6.,
+                    4 => 17.,
+                    5 => 12.,
+                    6 => 14.,
+                    _ => 5.,
+                };
+                let top = if row.height > row.min_height {
+                    row.height
+                } else {
+                    row.min_height + fallback
+                };
+                let roof_shape = match (row.roof_shape, point, row.form) {
+                    (0, true, 3..=4) => 4,
+                    (0, true, 5) => 2,
+                    (0, _, 0)
+                        if matches!(
+                            style,
+                            timefly_core::settlement::Style::Medieval
+                                | timefly_core::settlement::Style::Colonial
+                        ) =>
+                    {
+                        2
+                    }
+                    (shape, _, _) => shape,
+                };
+                let roof_rise = if row.roof_height > 0. {
+                    row.roof_height
+                } else {
+                    (top - row.min_height) * 0.25
+                };
+                let centre = (min + max) * 0.5;
+                let sample = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+                let base = sample(centre);
+                let foundation_m = if row.min_height > 0. {
+                    base + row.min_height
+                } else {
+                    flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
+                };
+                let cell = (anchor / CHUNK_M).floor().as_ivec2();
+                chunks.entry((cell.x, cell.y)).or_default().push(Solid {
+                    rings,
+                    triangles,
+                    base: row.min_height,
+                    top,
+                    ground_m: base,
+                    foundation_m,
+                    form: row.form,
+                    point,
+                    roof_shape,
+                    roof_rise: roof_rise.min((top - row.min_height) * 0.9),
+                    wall: tinted(material.wall.palette(), material.wall_tint),
+                    roof: tinted(material.roof.palette(), material.roof_tint),
+                });
+            }
+        }
+        self.next = end;
+        if self.next == rows.len() {
+            self.frames.pop();
+            self.next = 0;
+        }
+    }
+}
+
+pub(super) const CHUNK_M: f64 = 400.;
+fn tinted(colour: [u8; 3], tint: [f32; 3]) -> [u8; 3] {
+    std::array::from_fn(|i| (f32::from(colour[i]) * tint[i]).round().clamp(0., 255.) as u8)
+}
+
+fn convex_quad(points: &[Vec2]) -> bool {
+    let turns: [f32; 4] = std::array::from_fn(|i| {
+        (points[(i + 1) % 4] - points[i]).perp_dot(points[(i + 2) % 4] - points[(i + 1) % 4])
+    });
+    turns.iter().all(|&t| t > 0.) || turns.iter().all(|&t| t < 0.)
+}
+
+impl Solid {
+    fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+        let flat: Vec<_> = self
+            .rings
+            .iter()
+            .flatten()
+            .map(|p| (*p - origin).as_vec2())
+            .collect();
+        let centre = flat.iter().copied().sum::<Vec2>() / flat.len() as f32;
+        let vec3 = |v: Vec2, h: f32| Vec3::new(v.x, self.ground_m + h, v.y);
+        let taper = if self.point && self.form == 3 {
+            0.22
+        } else {
+            1.
+        };
+        let pitched = matches!(self.roof_shape, 2..=4)
+            && flat.len() == 4
+            && self.rings.len() == 1
+            && !matches!(self.form, 1 | 2)
+            && convex_quad(&flat);
+        let eaves = if pitched {
+            self.top - self.roof_rise
+        } else {
+            self.top
+        };
+        let top = |p: Vec2| vec3(centre + (p - centre) * taper, eaves);
+        let bottom = |p: Vec2| Vec3::new(p.x, self.foundation_m, p.y);
+        let walls = meshes.entry(self.wall).or_default();
+        let mut offset = 0;
+        for (r, ring) in self.rings.iter().enumerate() {
+            let slice = &flat[offset..offset + ring.len()];
+            let positive = slice
+                .iter()
+                .zip(slice.iter().cycle().skip(1))
+                .map(|(a, b)| a.perp_dot(*b))
+                .sum::<f32>()
+                > 0.;
+            for i in 0..slice.len() {
+                let (mut a, mut b) = (slice[i], slice[(i + 1) % slice.len()]);
+                if positive != (r == 0) {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                if self.form == 2 {
+                    // Open posts and beams distinguish a construction phase from a finished wall.
+                    let beam = ((self.top - self.base) * 0.035).clamp(0.12, 0.45);
+                    walls.prism(bottom(a), top(a), beam);
+                    walls.prism(top(a), top(b), beam);
+                    continue;
+                }
+                if self.form == 1 {
+                    let remnant = |p: Vec2| {
+                        let fraction = 0.45 + 0.55 * (p.x * 0.65 + p.y * 0.27).sin().abs();
+                        vec3(p, self.base + (self.top - self.base) * fraction)
+                    };
+                    walls.add(
+                        &[bottom(a), remnant(a), remnant(b), bottom(b)],
+                        &[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]],
+                    );
+                    continue;
+                }
+                walls.add(
+                    &[bottom(a), top(a), top(b), bottom(b)],
+                    &[[0, 1, 2], [0, 2, 3]],
+                );
+            }
+            offset += ring.len();
+        }
+        if matches!(self.form, 1 | 2) {
+            return;
+        }
+        let roof = meshes.entry(self.roof).or_default();
+        if pitched {
+            // Ridge endpoints sit above the midpoints of the two short edges. A hipped
+            // roof sets them back; a pyramid brings both to the centre.
+            let mut corners: [Vec2; 4] = flat[..].try_into().expect("quad roof");
+            if corners[0].distance_squared(corners[1]) > corners[1].distance_squared(corners[2]) {
+                corners.rotate_left(1);
+            }
+            let inset = match self.roof_shape {
+                4 => 1.,
+                3 => 0.4,
+                _ => 0.,
+            };
+            let ridge = |a: Vec2, b: Vec2| vec3(((a + b) * 0.5).lerp(centre, inset), self.top);
+            let [a, b, c, d] = corners;
+            let points = [top(a), top(b), top(c), top(d), ridge(a, b), ridge(c, d)];
+            for tri in [
+                [0, 1, 4],
+                [1, 2, 5],
+                [1, 5, 4],
+                [2, 3, 5],
+                [3, 0, 4],
+                [3, 4, 5],
+            ] {
+                let [a, mut b, mut c] = tri.map(|i| points[i]);
+                // Include the inward-wound gable end on either orientation of a mapped ring.
+                let normal = (b - a).cross(c - a);
+                if normal.y.abs() < 0.0001 {
+                    if normal.dot(a - vec3(centre, eaves)) < 0. {
+                        std::mem::swap(&mut b, &mut c);
+                    }
+                } else if normal.y < 0. {
+                    std::mem::swap(&mut b, &mut c);
+                }
+                roof.add(&[a, b, c], &[[0, 1, 2]]);
+            }
+        } else {
+            let points: Vec<_> = flat.iter().map(|&v| top(v)).collect();
+            for t in &self.triangles {
+                let [a, mut b, mut c] = t.map(|i| points[i]);
+                if (b - a).cross(c - a).y < 0. {
+                    std::mem::swap(&mut b, &mut c);
+                }
+                roof.add(&[a, b, c], &[[0, 1, 2]]);
+            }
+        }
+    }
+}
+
+/// Keep only the low-altitude neighbourhood resident on the GPU. Chunks share materials,
+/// follow their settlement tile on recentres, and disappear with it on a snapshot change.
+#[derive(Default)]
+pub(super) struct Drawn {
+    chunks: HashMap<(Entity, i32, i32), Entity>,
+    materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+}
+
+pub(super) fn draw(
+    mut commands: Commands,
+    tiles: Res<super::SettlementTiles>,
+    view: Option<Res<crate::plants::PlantView>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut drawn: Local<Drawn>,
+) {
+    let Some(view) = view else {
+        drawn.chunks.clear();
+        return;
+    };
+    let eye = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
+    let mut wanted = HashSet::new();
+    let mut queue = Vec::new();
+    for (key, tile) in tiles.shown() {
+        if key.distance_m(eye) > 3400. {
+            continue;
+        }
+        for (&(cx, cz), solids) in tile.layout.survey.chunks.iter() {
+            let origin = DVec2::new(f64::from(cx), f64::from(cz)) * CHUNK_M;
+            let dist = eye.distance(origin + CHUNK_M / 2.);
+            if dist > 3200. {
+                continue;
+            }
+            let id = (tile.entity, cx, cz);
+            wanted.insert(id);
+            if !drawn.chunks.contains_key(&id) {
+                queue.push((dist, id, origin, DVec2::from(key.rect().min_m), solids));
+            }
+        }
+    }
+    drawn.chunks.retain(|id, entity| {
+        if wanted.contains(id) {
+            true
+        } else {
+            commands.entity(*entity).try_despawn();
+            false
+        }
+    });
+    queue.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    for (dist, id, origin, tile_origin, solids) in queue.into_iter().take(3) {
+        let mut colours = HashMap::new();
+        for solid in solids {
+            solid.draw(origin, &mut colours)
+        }
+        let offset = origin - tile_origin;
+        let chunk = commands
+            .spawn((
+                Transform::from_xyz(
+                    offset.x as f32,
+                    -timefly_core::terrain::curvature_drop_m(dist) as f32,
+                    offset.y as f32,
+                ),
+                Visibility::Inherited,
+                ChildOf(id.0),
+            ))
+            .id();
+        for (colour, builder) in colours {
+            let material = drawn
+                .materials
+                .entry(colour)
+                .or_insert_with(|| materials.add(crate::landmarks::material(colour)));
+            commands.spawn((
+                Mesh3d(meshes.add(builder.mesh())),
+                MeshMaterial3d(material.clone()),
+                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+        }
+        drawn.chunks.insert(id, chunk);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn shipped_frames_select_the_courtyard_and_the_dated_point() {
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-buildings");
+        let cases = [
+            (47.6039244, -122.3307039, 1888., 8331253620, true),
+            (20.9664359, -89.623144, 1900., 11747018, false),
+        ];
+        for (lat, lon, year, id, point) in cases {
+            let mut found = false;
+            for i in nearby_frames(lat, lon, 0.001, year) {
+                let bytes =
+                    std::fs::read(assets.join(format!("{}.ohb", i / FRAMES_PER_PACK))).unwrap();
+                let pack = Pack::parse(&bytes).unwrap();
+                if let Some(row) = pack.0[i % FRAMES_PER_PACK]
+                    .rows()
+                    .iter()
+                    .find(|row| row.id == id)
+                {
+                    assert!(active(row.start, row.end, year));
+                    if point {
+                        assert!(row.polygons.is_empty());
+                        assert!(!active(row.start, row.end, 1890.));
+                    } else {
+                        assert!(row.polygons.iter().any(|poly| poly.len() > 1));
+                    }
+                    found = true;
+                    break;
+                }
+            }
+            assert!(found, "missing OHM feature {id}");
+        }
+        assert!(nearby_frames(0., -145., 0.04, 1500.).is_empty());
+    }
+
+    #[test]
+    fn replacement_changes_at_documented_boundary() {
+        assert!(active(1850., 1906.5, 1906.49));
+        assert!(!active(1850., 1906.5, 1906.5));
+        assert!(active(1906.5, 2027., 1906.5));
+    }
+}

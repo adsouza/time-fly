@@ -47,6 +47,7 @@ pub mod sites;
 pub mod skyline;
 pub mod south_asia;
 pub mod styles;
+pub mod survey;
 pub mod temple_town;
 pub mod walls;
 

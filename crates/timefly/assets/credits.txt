@@ -21,6 +21,15 @@ Documented settlements
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/culture/sites
 
+Historical buildings and landmarks courtesy of OpenHistoricalMap contributors.
+  Time Fly adapts the 2026-12-11 planet into dated footprint and point models.
+  Feature IDs in each pack link to OHM and to sources.jsonl.gz for the original
+  attribution and licence, including CC BY, CC BY-SA, ODbL and dl-de/by-2-0.
+  CC0 applies by default. National Library of Scotland material is reproduced
+  with its permission. Individual source terms apply to the adapted data.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/landmarks/ohm
+
 Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
 A 485-million-year history of Earth's surface temperature.
 https://github.com/EJJudd/PhanDA (CC BY 4.0)

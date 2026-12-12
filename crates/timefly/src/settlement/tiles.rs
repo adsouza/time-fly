@@ -303,6 +303,7 @@ impl PlacedBuilding {
 /// A placed tile: its sites and layouts (for the plants' reservation) and its buildings.
 #[derive(Clone, Debug, Default)]
 pub struct TileLayout {
+    pub(super) survey: super::survey::Survey,
     pub sites: Vec<(Site, Layout)>,
     pub buildings: Vec<PlacedBuilding>,
 }
@@ -407,6 +408,8 @@ fn with_inputs<R>(source: &SettlementSource, f: impl FnOnce(&SiteInputs) -> R) -
 /// or one site's field.
 #[derive(Clone)]
 pub struct TileJob {
+    inputs: super::survey::Inputs,
+    survey: super::survey::Survey,
     key: SettlementTileKey,
     stage: Stage,
     /// The sites found, last first (popped in the scan's order).
@@ -446,6 +449,8 @@ impl TileJob {
     pub fn new(source: &SettlementSource, key: SettlementTileKey) -> TileJob {
         let scan = with_inputs(source, |inputs| SiteScan::new(inputs, key.rect()));
         TileJob {
+            inputs: Default::default(),
+            survey: Default::default(),
             key,
             stage: Stage::Scan(scan),
             found: Vec::new(),
@@ -461,6 +466,9 @@ impl TileJob {
 
     /// What its next step does (for reports).
     pub fn stage(&self) -> &'static str {
+        if self.inputs.pending() {
+            return "OHM buildings";
+        }
         match self.stage {
             Stage::Scan(_) => "scan",
             Stage::Layout => "layout",
@@ -473,6 +481,10 @@ impl TileJob {
 
     /// One step; `true` once the tile is placed ([`TileJob::finish`]).
     pub fn step(&mut self, source: &SettlementSource) -> bool {
+        if self.inputs.pending() {
+            self.inputs.step(source, self.key, &mut self.survey);
+            return false;
+        }
         let basis = source.grid.spec.frame().basis();
         let stage = std::mem::replace(&mut self.stage, Stage::Done);
         self.stage = match stage {
@@ -550,9 +562,10 @@ impl TileJob {
                     .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
                 {
                     let f = &b.footprint;
-                    if std::iter::once(f.centre)
-                        .chain(f.corners())
-                        .any(|[x, z]| source.works.reserved(x, z) || source.works.in_precinct(x, z))
+                    if self.survey.ground.overlaps(f)
+                        || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
+                            source.works.reserved(x, z) || source.works.in_precinct(x, z)
+                        })
                         || source.works.overlaps_landmark(
                             DVec2::from(f.centre),
                             DVec2::new(f.yaw.cos(), -f.yaw.sin()),
@@ -637,6 +650,7 @@ impl TileJob {
     /// The placed tile (all of it once [`TileJob::step`] has said it is done).
     pub fn finish(self) -> TileLayout {
         TileLayout {
+            survey: self.survey,
             sites: self.sites,
             buildings: self.buildings,
         }
@@ -813,7 +827,8 @@ impl SettlementTiles {
         let (k0, k1) = reaching_range(rect);
         let mut any_sites = false;
         for key in tiles_in(k0, k1) {
-            any_sites |= !self.shown.get(&key)?.layout.sites.is_empty();
+            let layout = &self.shown.get(&key)?.layout;
+            any_sites |= !layout.sites.is_empty() || !layout.survey.ground.is_empty();
         }
         let lo = DVec2::from(rect.min_m);
         let works = source.works.touches(lo - 20.0, lo + rect.size_m + 20.0);
@@ -833,7 +848,13 @@ impl SettlementTiles {
             sites.extend(self.shown.get(&k)?.layout.sites.iter().cloned());
         }
         let basis = source.grid.spec.frame().basis();
-        let field = SettlementField::new(&basis, &sites);
+        let surveys = tiles_in(k0, k1)
+            .filter_map(|k| {
+                let ground = &self.shown.get(&k)?.layout.survey.ground;
+                (!ground.is_empty()).then(|| ground.clone())
+            })
+            .collect();
+        let field = SettlementField::new(&basis, &sites).with_surveys(surveys);
         let field = Arc::new(if works {
             field.with_works(source.works.clone())
         } else {
@@ -1172,12 +1193,17 @@ pub(super) fn stream_settlement_tiles(
     mut tiles: ResMut<SettlementTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut ready: MessageWriter<SettlementsReady>,
-    (landuse, wall): (Option<Res<LandUse>>, crate::landmarks::wall_scene::WallData),
+    (landuse, wall, mut packs): (
+        Option<Res<LandUse>>,
+        crate::landmarks::wall_scene::WallData,
+        super::survey::SurveyPacks,
+    ),
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
     let Some(view) = view else {
         tiles.awaiting = None;
+        packs.clear();
         if tiles.grid.is_some() {
             info!(
                 tiles = tiles.shown.len(),
@@ -1234,6 +1260,7 @@ pub(super) fn stream_settlement_tiles(
     let needed = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M));
     // Evict what is no longer needed (and its placement).
     let keep: std::collections::HashSet<SettlementTileKey> = needed.iter().map(|n| n.0).collect();
+    packs.retain(tiles.generation, &keep);
     let evicted: Vec<SettlementTileKey> = tiles
         .shown
         .keys()
@@ -1300,10 +1327,16 @@ pub(super) fn stream_settlement_tiles(
                     if !window.permits(spent, reserve) {
                         break 'tiles;
                     }
+                    if tiles.job.is_none() {
+                        let Some(inputs) = packs.for_tile(&source, *k) else {
+                            continue 'tiles;
+                        };
+                        let mut job = TileJob::new(&source, *k);
+                        job.inputs = inputs;
+                        tiles.job = Some((generation, job));
+                    }
                     stepped = true;
-                    let (_, job) = tiles
-                        .job
-                        .get_or_insert_with(|| (generation, TileJob::new(&source, *k)));
+                    let (_, job) = tiles.job.as_mut().expect("pending tile has a job");
                     let done = job.step(&source);
                     longest = longest.max(start.elapsed() - spent);
                     if done {
@@ -1322,10 +1355,17 @@ pub(super) fn stream_settlement_tiles(
                     break;
                 }
                 if pending(tiles, k) {
+                    let Some(inputs) = packs.for_tile(&source, *k) else {
+                        continue;
+                    };
                     let source = source.clone();
                     let key = *k;
-                    let task = AsyncComputeTaskPool::get()
-                        .spawn(async move { (generation, place_settlement_tile(&source, key)) });
+                    let task = AsyncComputeTaskPool::get().spawn(async move {
+                        let mut job = TileJob::new(&source, key);
+                        job.inputs = inputs;
+                        while !job.step(&source) {}
+                        (generation, job.finish())
+                    });
                     tiles.placing.insert(key, task);
                 }
             }

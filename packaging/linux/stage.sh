@@ -99,6 +99,9 @@ n_climate=$(python3 "$root/packaging/stage_climate.py" "$climate" "$lib/assets/d
 n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/assets/landuse")
 
 # The rail tile directory is compiled into the game. Stage its matching payloads.
+mkdir -p "$lib/assets/ohm-buildings"
+cp "$assets"/ohm-buildings/*.ohb "$lib/assets/ohm-buildings/"
+cp "$root"/data/landmarks/ohm/*json* "$lib/assets/ohm-buildings/"
 mkdir -p "$lib/assets/railways"
 cp "$assets"/railways/*.rail "$assets/railways/index.bin" "$lib/assets/railways/"
 

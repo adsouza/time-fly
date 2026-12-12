@@ -56,6 +56,7 @@ struct Segment {
 /// Settlements in a region: footprints and paths, region-local, bucketed.
 #[derive(Clone, Debug, Default)]
 pub struct SettlementField {
+    surveys: Vec<std::sync::Arc<super::survey::SurveyGround>>,
     farms: Vec<super::FieldPatch>,
     farm_buckets: HashMap<(i64, i64), Vec<usize>>,
     buildings: Vec<Building>,
@@ -133,6 +134,15 @@ impl SiteCarry {
 }
 
 impl SettlementField {
+    /// Add documented footprints that reach the vegetation tile.
+    pub fn with_surveys(
+        mut self,
+        surveys: Vec<std::sync::Arc<super::survey::SurveyGround>>,
+    ) -> Self {
+        self.surveys = surveys;
+        self
+    }
+
     /// The field of `sites` and their layouts in the region whose frame is `basis`: each site's
     /// tangent-frame layout carried onto the region's frame through its direction.
     pub fn new(basis: &FrameBasis, sites: &[(Site, Layout)]) -> SettlementField {
@@ -371,6 +381,9 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies in a footprint or on a path, or within
     /// [`RESERVE_MARGIN_M`] of one.
     pub fn reserved(&self, x: f64, z: f64) -> bool {
+        if self.surveys.iter().any(|s| s.near(x, z, RESERVE_MARGIN_M)) {
+            return true;
+        }
         if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
             return true;
         }
@@ -396,6 +409,9 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies in a site's clearing: within [`CLEARING_MARGIN_M`] of
     /// the bounds of its buildings, where trees were felled for timber, fuel and fields.
     pub fn cleared(&self, x: f64, z: f64) -> bool {
+        if self.surveys.iter().any(|s| s.near(x, z, 0.0)) {
+            return true;
+        }
         if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
             return true;
         }
@@ -409,6 +425,9 @@ impl SettlementField {
     /// [`CROWN_CLEARANCE_M`] of its clearing, or in a landmark's precinct of open ground (trees
     /// keep off this; shrubs only off the footprints; a wild precinct keeps its trees).
     pub fn in_crown_reach(&self, x: f64, z: f64) -> bool {
+        if self.surveys.iter().any(|s| s.near(x, z, CROWN_CLEARANCE_M)) {
+            return true;
+        }
         if self
             .works
             .as_ref()
