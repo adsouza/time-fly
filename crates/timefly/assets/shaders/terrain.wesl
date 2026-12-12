@@ -50,7 +50,7 @@ import package::terrain_cdlod::{
     TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
     cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
     grid_index_of, lit_height, origin_cells, strata_datum, strata_rock, strata_terrace,
-    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_shares, terrain_normal, to_local,
+    strata_wander, strata_wander_gradient, strata_weight, strata_zone, surveyed_land_at, surveyed_roof_cell, surveyed_shares, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -216,6 +216,9 @@ const TOWN_DISTRICT_M: f32 = 650.0;
 // The main streets along the districts' edges (m).
 const TOWN_MAIN_STREET_M: f32 = 14.0;
 // The built share at which the roofscape begins and is whole.
+// Horizontal reach of the OHM solid chunks (settlement::survey).
+const SURVEY_MESH_M: f32 = 3200.0;
+const SURVEY_CHUNK_M: f32 = 400.0;
 const TOWN_BUILT: vec2<f32> = vec2<f32>(0.18, 0.5);
 // Near the camera a city district's own houses stand (city fabric, near band) and the paint
 // lays its streets instead of roofs, giving way to the roofscape over this range (m) from the
@@ -1956,7 +1959,30 @@ fn paint(
     // A city's built-over ground: its roofscape (city fabric), outside the settlements' own
     // clearings, whose houses stand there themselves, and off a verge: a skyline's open ground
     // (Central Park), whose edge the land use's built cells straddle, is grass to its edge.
-    if lu.z > TOWN_BUILT.x - 0.12 {
+    let mapped = surveyed_roof_cell(xz);
+    if mapped != 0u {
+        // An OHM block's paved/earth substrate between real houses. Do not manufacture roofs,
+        // streets or yard patches inside the surveyed neighborhood. Outside urban land the
+        // regional ground and land cover remain visible in mapped courtyards.
+        let urban = smoothstep(TOWN_BUILT.x, TOWN_BUILT.y, lu.z);
+        c = mix(c, mix(TRACK, METRO_STREET, look.plants.w), urban * (1.0 - max(settled, verge)) * sea_margin);
+        let mask = mapped & 65535u;
+        if mask != 0u {
+            // Mesh chunks end at a horizontal 3.2 km measured to the chunk centre. Paint the
+            // same cap underneath across its 400 m diagonal, including at high altitude.
+            let range = distance(xz, to_local(params, params.camera.xz));
+            // Pooled, mapped skyline pieces retain a footprint when their entity is capped.
+            let diagonal = SURVEY_CHUNK_M * sqrt(2.0);
+            let fade = smoothstep(SURVEY_MESH_M - diagonal, SURVEY_MESH_M - 0.5 * diagonal, range);
+            let far = select(fade, 1.0, (mapped & 0x20000000u) != 0u);
+            let sub = vec2<u32>(floor(fract(xz / 12.0) * 4.0));
+            let roof_sample = f32((mask >> (sub.y * 4u + sub.x)) & 1u);
+            let coverage = mix(roof_sample, f32(countOneBits(mask)) / 16.0, smoothstep(2.0, 12.0, footprint));
+            let rgb = vec3<u32>((mapped >> 24u) & 15u, (mapped >> 20u) & 15u, (mapped >> 16u) & 15u);
+            let roof = pow(vec3<f32>(rgb) / 15.0, vec3<f32>(2.2));
+            c = mix(c, roof, far * coverage);
+        }
+    } else if lu.z > TOWN_BUILT.x - 0.12 {
         let town = town_at(xz, wander, lu.z, footprint, district);
         // Near the camera a city district's houses stand on its streets.
         let near = district.paved * (1.0 - smoothstep(TOWN_NEAR_M.x, TOWN_NEAR_M.y, camera_distance));

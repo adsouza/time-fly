@@ -341,9 +341,33 @@ pub(super) struct Survey {
     pub decks: Arc<SurveyGround>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+    pub roofs: Arc<super::mapped_roofs::RoofPages>,
+    skyline_blocks: timefly_core::settlement::survey::MappedBlocks,
 }
 
 impl Survey {
+    pub(super) fn paint_skyline_roof(
+        &mut self,
+        rect: &timefly_core::settlement::OrientedRect,
+        material: &super::kits::KitMaterial,
+    ) {
+        let corners = rect.corners().map(DVec2::from);
+        self.skyline_blocks.insert_outline(&corners);
+        let roof = tinted(material.roof.palette(), material.roof_tint);
+        let raster = Arc::make_mut(&mut self.roofs);
+        for tri in [[0, 1, 2], [0, 2, 3]] {
+            raster.triangle(tri.map(|i| corners[i]), roof, true);
+        }
+    }
+
+    pub(super) fn finish_roof_paint(&mut self) {
+        let raster = Arc::make_mut(&mut self.roofs);
+        let skyline = std::mem::take(&mut self.skyline_blocks);
+        for (x, z) in self.blocks.covered_cells().chain(skyline.covered_cells()) {
+            raster.cover(x, z);
+        }
+    }
+
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {
         [&self.ground, &self.factory_zones.area]
             .into_iter()
@@ -566,6 +590,11 @@ impl Inputs {
                 for t in &triangles {
                     Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
                 }
+                // A site can extend beyond its owner's tile. Every relevant job needs these
+                // real outlines; only their mesh is exclusive to the anchor's owning tile.
+                if !point && let Some(outer) = rings.first() {
+                    Arc::make_mut(&mut survey.blocks).insert_outline(outer);
+                }
                 if !owns {
                     continue;
                 }
@@ -590,11 +619,6 @@ impl Inputs {
                         - super::tiles::BUILDING_EMBED_M;
                     placed.push(super::tiles::PlacedBuilding {
                         building: Building {
-                // A site can extend beyond its owner's tile. Every relevant job needs these
-                // real outlines; only their mesh is exclusive to the anchor's owning tile.
-                if !point && let Some(outer) = rings.first() {
-                    Arc::make_mut(&mut survey.blocks).insert_outline(outer);
-                }
                             form,
                             material: MATERIAL_BAKED_BRICK,
                             footprint: OrientedRect {
@@ -666,6 +690,13 @@ impl Inputs {
                 } else {
                     flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
                 };
+                let roof = tinted(material.roof.palette(), material.roof_tint);
+                if !point {
+                    let raster = Arc::make_mut(&mut survey.roofs);
+                    for triangle in &triangles {
+                        raster.triangle(triangle.map(|i| flat[i]), roof, false);
+                    }
+                }
                 let cell = (anchor / CHUNK_M).floor().as_ivec2();
                 Arc::make_mut(&mut survey.chunks)
                     .entry((cell.x, cell.y))
@@ -687,7 +718,7 @@ impl Inputs {
                             (12, _, true) => [156, 98, 77],
                             _ => tinted(material.wall.palette(), material.wall_tint),
                         },
-                        roof: tinted(material.roof.palette(), material.roof_tint),
+                        roof,
                     });
             }
         }
@@ -700,6 +731,7 @@ impl Inputs {
 }
 
 pub(super) const CHUNK_M: f64 = 400.;
+pub(super) const MESH_RANGE_M: f64 = 3200.;
 fn tinted(colour: [u8; 3], tint: [f32; 3]) -> [u8; 3] {
     std::array::from_fn(|i| (f32::from(colour[i]) * tint[i]).round().clamp(0., 255.) as u8)
 }
@@ -907,13 +939,13 @@ pub(super) fn draw(
     let mut wanted = HashSet::new();
     let mut queue = Vec::new();
     for (key, tile) in tiles.shown() {
-        if key.distance_m(eye) > 3400. {
+        if key.distance_m(eye) > MESH_RANGE_M + CHUNK_M / 2. {
             continue;
         }
         for (&(cx, cz), solids) in tile.layout.survey.chunks.iter() {
             let origin = DVec2::new(f64::from(cx), f64::from(cz)) * CHUNK_M;
             let dist = eye.distance(origin + CHUNK_M / 2.);
-            if dist > 3200. {
+            if dist > MESH_RANGE_M {
                 continue;
             }
             let id = (tile.entity, cx, cz);

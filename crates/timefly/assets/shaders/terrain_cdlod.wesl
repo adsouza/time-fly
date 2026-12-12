@@ -54,6 +54,24 @@ struct TerrainParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
 
+// The active settlement tiles append sparse roof pages to the terrain feature buffer.
+// Each 12 m cell contains sixteen 3 m roof samples, RGB444 and a neighborhood bit.
+fn surveyed_roof_cell(xz: vec2<f32>) -> u32 {
+    let header = u32(volcanic_features[arrayLength(&volcanic_features) - 1u].x);
+    if header == 0u { return 0u; }
+    let bounds = vec4<i32>(volcanic_features[header]);
+    let cell = vec2<i32>(floor(xz / 12.0));
+    let page = vec2<i32>(floor(xz / 192.0));
+    let at = page - bounds.xy;
+    if any(at < vec2<i32>(0)) || any(at >= bounds.zw) { return 0u; }
+    let i = u32(at.y * bounds.z + at.x);
+    let start = u32(volcanic_features[header + 1u + i / 4u][i % 4u]);
+    if start == 0u { return 0u; }
+    let within = vec2<u32>(cell - 16 * page);
+    let j = within.y * 16u + within.x;
+    return bitcast<u32>(volcanic_features[start + j / 4u][j % 4u]);
+}
+
 // The rows of the records near xz (`volcanic_rows` in terrain/material.rs): its 8192 m bin,
 // then, in a non-empty bin, its 512 m sub-bin (both clamped, as the CPU bins them).
 // The records at xz: `[start, end)`, with the landmark pads last, from z on (`[start, z)` holds

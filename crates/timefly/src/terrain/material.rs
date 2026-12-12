@@ -397,6 +397,8 @@ pub fn feature_rows(grid: &timefly_core::region::grid::RegionGrid) -> Vec<[f32; 
         rows[0][3] = survey.len() as f32;
         rows.extend_from_slice(survey);
     }
+    // The final row locates the optional streamed roof atlas.
+    rows.push([0.; 4]);
     rows
 }
 
