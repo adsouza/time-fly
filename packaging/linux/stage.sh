@@ -5,6 +5,7 @@
 #   lib/time-fly/assets/data/globe/...       baked globe data (bake.log and other files left out)
 #   lib/time-fly/assets/data/tiles/...       baked region tiles: manifest, overview, listed tiles
 #   lib/time-fly/assets/data/climate/...     baked past climate: manifest and its 35 grids
+#   lib/time-fly/assets/tables/...           external world tables for offline startup
 #   lib/time-fly/assets/landuse/...          HYDE land use: manifest and its 27 steps
 #   bin/time-fly                             wrapper: exec <dir>/time-fly "$@"
 #   share/applications/io.github.adsouza.TimeFly.desktop
@@ -98,7 +99,10 @@ n_climate=$(python3 "$root/packaging/stage_climate.py" "$climate" "$lib/assets/d
 # them every region stays natural.
 n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/assets/landuse")
 
-# The game loads numbered road and survey bundles using its compiled indexes.
+# Stage the same required set that the browser loads. The slim variant omits it.
+python3 "$root/packaging/stage_tables.py" "$root/data" "$lib/assets/tables"
+
+# The game loads numbered road and survey bundles using its external indexes.
 mkdir -p "$lib/assets/modern-roads"
 cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"

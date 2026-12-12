@@ -98,6 +98,10 @@ bevy_internal = { version = "0.20", default-features = false, optional = true }
 # keeps its log in localStorage instead.
 tracing-appender = "0.2"
 directories = "6"
+async-lock = "3"
+blocking = "1"
+tempfile = "3"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 fd-lock = "4"
 opener = { version = "0.9", features = ["reveal"] }
 rfd = "0.18"
@@ -144,6 +148,8 @@ web-sys = { version = "0.3", features = [
 ] }
 
 [dev-dependencies]
+# Supply fixtures only for tests and examples, including integration tests.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 # Reads the UI fonts' cmaps in the glyph-coverage test (`ui::fonts`; already in the tree via
 # bevy's text stack).
 ttf-parser = "0.25"

@@ -1,4 +1,4 @@
-# Linux x86-64 test packages: a .deb and a single-file Flatpak bundle from one optimized build.
+# Linux x86-64 test packages: full and slim .deb and Flatpak variants from one optimized build.
 # Manual (workflow_dispatch) or on v* tags only, to save CI minutes. No secrets.
 #
 # Jobs: the `test` matrix runs in parallel with `build` (optimized binary: `dist`
@@ -200,15 +200,15 @@ jobs:
         run: |
           echo "profile: $PROFILE"
           cargo build --locked --profile "$PROFILE" -p timefly 2>&1 | tee ci-logs/cargo-build.txt
-          ls -l target/$PROFILE/timefly
-          readelf -p .comment target/$PROFILE/timefly | grep -iE 'lld|mold|GNU ld' || true
-          readelf -SW target/$PROFILE/timefly | grep -E ' \.(text|rodata|debug_[a-z]+) ' || true
+          ls -l "target/$PROFILE/timefly"
+          readelf -p .comment "target/$PROFILE/timefly" | grep -iE 'lld|mold|GNU ld' || true
+          readelf -SW "target/$PROFILE/timefly" | grep -E ' \.(text|rodata|debug_[a-z]+) ' || true
 
       - name: Smoke test the binary (headless probes, backtrace has file:line)
         run: |
           logs="$RUNNER_TEMP/probe-logs"
-          TIMEFLY_LOG_DIR="$logs" target/$PROFILE/timefly --diagnostics-probe=clean
-          if TIMEFLY_LOG_DIR="$logs" target/$PROFILE/timefly --diagnostics-probe=panic; then
+          TIMEFLY_LOG_DIR="$logs" "target/$PROFILE/timefly" --diagnostics-probe=clean
+          if TIMEFLY_LOG_DIR="$logs" "target/$PROFILE/timefly" --diagnostics-probe=panic; then
             echo "panic probe exited 0"; exit 1
           fi
           crash=$(find "$logs" -name crash.txt | head -1)
@@ -257,7 +257,7 @@ jobs:
       # loader's error otherwise.
       - name: Load the bake with the game's reader
         run: |
-          TIMEFLY_LOG_DIR="$RUNNER_TEMP/check-data-logs" target/$PROFILE/timefly \
+          TIMEFLY_LOG_DIR="$RUNNER_TEMP/check-data-logs" "target/$PROFILE/timefly" \
             --check-data=crates/timefly/assets/data/globe 2>&1 | tee ci-logs/check-data.txt
 
       - name: Stage install tree
@@ -265,7 +265,7 @@ jobs:
           echo "baked globe from cache: ${{ steps.bake-cache.outputs.cache-hit == 'true' }}"
           echo "baked tiles from cache: ${{ steps.tiles-cache.outputs.cache-hit == 'true' }}"
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
-          packaging/linux/stage.sh target/$PROFILE/timefly crates/timefly/assets staged
+          packaging/linux/stage.sh "target/$PROFILE/timefly" crates/timefly/assets staged
           find staged -path '*/frames/f0*' -prune -o -path '*/tiles/r*' -prune -o -print | sort
           test ! -e staged/lib/time-fly/assets/data/globe/bake.log
           test ! -e staged/lib/time-fly/assets/data/tiles/bake.log
@@ -278,9 +278,12 @@ jobs:
           desktop-file-validate staged/share/applications/io.github.adsouza.TimeFly.desktop
           appstreamcli validate --no-net staged/share/metainfo/io.github.adsouza.TimeFly.metainfo.xml
 
-      - name: Build .deb
+      - name: Build full and slim .deb packages
         run: |
           packaging/linux/build-deb.sh staged "${{ steps.meta.outputs.version }}" dist
+          packaging/linux/stage-slim.sh staged staged-slim
+          packaging/linux/build-deb.sh staged-slim "${{ steps.meta.outputs.version }}~slim" dist
+          du -sh staged staged-slim dist/*.deb
           # Tarred so the Flatpak job keeps file modes (artifacts do not).
           tar -C staged -czf dist/staged.tar.gz .
 
@@ -291,6 +294,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0 # already xz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: time-fly_${{ steps.meta.outputs.version }}~slim_amd64.deb
+          path: dist/time-fly_${{ steps.meta.outputs.version }}~slim_amd64.deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
 
       - uses: actions/upload-artifact@v7
         with:
@@ -315,6 +326,9 @@ jobs:
 
   flatpak:
     needs: [build, test]
+    strategy:
+      matrix:
+        suffix: ["", "-slim"]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     # The image matches the manifest's runtime branch and ships org.freedesktop.Platform and
@@ -325,7 +339,7 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
       options: --privileged
     env:
-      BUNDLE: time-fly-${{ needs.build.outputs.short_sha }}.flatpak
+      BUNDLE: time-fly-${{ needs.build.outputs.short_sha }}${{ matrix.suffix }}.flatpak
     steps:
       - uses: actions/checkout@v7
 
@@ -336,8 +350,15 @@ jobs:
 
       - name: Unpack staged tree
         run: |
-          mkdir -p packaging/flatpak/staged
-          tar -C packaging/flatpak/staged -xzf dist/staged.tar.gz
+          mkdir staged-full
+          tar -C staged-full -xzf dist/staged.tar.gz
+          if [[ '${{ matrix.suffix }}' == '-slim' ]]; then
+            packaging/linux/stage-slim.sh staged-full packaging/flatpak/staged
+            # Only the slim sandbox needs network access.
+            sed -i '/^finish-args:$/a\  - --share=network' packaging/flatpak/io.github.adsouza.TimeFly.yml
+          else
+            mv staged-full packaging/flatpak/staged
+          fi
           ls -l packaging/flatpak/staged/bin packaging/flatpak/staged/lib/time-fly
 
       - name: Build Flatpak bundle

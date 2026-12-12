@@ -1,8 +1,6 @@
-//! The large data tables listed in `data/fetched_tables.txt`. Native builds compile them in
-//! (`build.rs` deflates the JSON). The web build fetches them before the game starts and hands
-//! them in through [`TableBatch::publish`], which keeps them out of the wasm: GitHub Pages serves at most
-//! 100 MB per file, and a table can change without the wasm changing, so returning players
-//! download only what changed. Read a table with [`packed_text!`] or [`packed_bytes!`].
+//! Verified external tables shared by the desktop and web shells. The game
+//! publishes the whole set together before calling any consumer. Tests and
+//! standalone examples can also read their compile-time fixtures.
 
 /// A fetched table: its path under `data/`, its size and its SHA-256 (hex).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,7 +12,7 @@ pub struct Table {
 
 include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 
-/// The tables the web build fetches before the game starts, in `data/fetched_tables.txt`'s
+/// The tables the game loads before the game starts, in `data/fetched_tables.txt`'s
 /// order.
 pub fn fetched_tables() -> &'static [Table] {
     TABLES
@@ -100,61 +98,31 @@ pub fn installed_tables() -> Option<&'static InstalledTables> {
     INSTALLED.get()
 }
 
-/// Inflates a table that `build.rs` deflated.
-pub fn inflate_text(packed: &[u8]) -> String {
-    let bytes = miniz_oxide::inflate::decompress_to_vec(packed).expect("a packed table inflates");
-    String::from_utf8(bytes).expect("a packed table is UTF-8")
-}
-
-/// The bytes of the binary table `data/<table>` (one in `data/fetched_tables.txt`).
-#[cfg(not(target_arch = "wasm32"))]
-macro_rules! packed_bytes {
-    ($table:literal) => {
-        &include_bytes!(concat!(env!("OUT_DIR"), "/", $table, ".native"))[..]
-    };
-}
-#[cfg(target_arch = "wasm32")]
+/// Resolve once per call site. Some callers read the coast mask in a hot loop.
 macro_rules! packed_bytes {
     ($table:literal) => {{
-        // Found once per call site: some callers, like the coast mask, read in a hot loop.
         static AT: std::sync::OnceLock<&'static [u8]> = std::sync::OnceLock::new();
         *AT.get_or_init(|| {
-            $crate::packed::installed_tables()
-                .and_then(|tables| tables.get($table))
-                .expect("the web app starts with a complete table set")
+            if let Some(tables) = $crate::packed::installed_tables() {
+                return tables.get($table).expect("table in the build manifest");
+            }
+            #[cfg(all(feature = "test-tables", not(target_arch = "wasm32")))]
+            {
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/", $table))
+            }
+            #[cfg(not(all(feature = "test-tables", not(target_arch = "wasm32"))))]
+            panic!("the game starts with a complete table set")
         })
     }};
 }
 pub(crate) use packed_bytes;
 
-/// The text of the JSON table `data/<table>` (one in `data/fetched_tables.txt`), inflated on
-/// first use and kept.
-#[cfg(not(target_arch = "wasm32"))]
 macro_rules! packed_text {
     ($table:literal) => {{
-        static TEXT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-        TEXT.get_or_init(|| {
-            $crate::packed::inflate_text(include_bytes!(concat!(
-                env!("OUT_DIR"),
-                "/",
-                $table,
-                ".native"
-            )))
-        })
-        .as_str()
-    }};
-}
-#[cfg(target_arch = "wasm32")]
-macro_rules! packed_text {
-    ($table:literal) => {{
-        static AT: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
-        *AT.get_or_init(|| {
-            std::str::from_utf8(
-                $crate::packed::installed_tables()
-                    .and_then(|tables| tables.get($table))
-                    .expect("the web app starts with a complete table set"),
-            )
-            .expect("a fetched table is UTF-8")
+        static TEXT: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
+        *TEXT.get_or_init(|| {
+            std::str::from_utf8($crate::packed::packed_bytes!($table))
+                .expect("a JSON table is UTF-8")
         })
     }};
 }
@@ -177,7 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn a_packed_table_is_inflated_once() {
+    fn a_table_reuses_the_same_text() {
         let first: *const str = packed_text_of_regions();
         assert!(std::ptr::eq(first, packed_text_of_regions()));
     }

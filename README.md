@@ -36,9 +36,22 @@ The game remembers where you were flying, how high and which way, the time, and 
 - Drag with two fingers to fly sideways, climb (drag up), or descend (drag down). Descend from the globe to enter a region, or climb from a region to return to the globe.
 - Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot fast. A touch, click or key press takes over.
 
+## Desktop data and Linux packages
+
+The Linux packaging workflow produces full and slim versions of both the Debian package and the Flatpak.
+
+- **Full** includes the world tables, regional terrain and railways. Choose this for fully offline play, benchmarks and headless tools.
+- **Slim** (`~slim` in the Debian filename or `-slim.flatpak`) omits about 426 MB of installed data. First launch needs internet access for 30 world tables (about 71 MB). The game also downloads the terrain overview (about 12 MB) and fetches regional tiles and railways as you explore. Only the slim Flatpak has network permission.
+
+The desktop game checks installed files first. Missing world tables come from [the web game](https://tf.adsouza.net/) or, when a table has changed, the matching source revision on `raw.githubusercontent.com`. Every required table must match the build before play starts. Tile requests can reveal which areas you visit.
+
+Verified downloads are kept in the system cache under `time-fly/tables` and `time-fly/tiles` (normally under `~/.cache` on Linux). Set `TIMEFLY_OFFLINE=1` to use only installed and cached data. Missing terrain or railways give coarser terrain or no railways in that area. Clearing the tables cache on a slim install means the next launch needs internet access again.
+
 ## Run from source
 
 Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 95 MB of local tiles.
+
+For desktop play with on-demand downloads, skip the `timefly-bake tiles` and `packaging/bake_railways.py` commands. The globe and climate still need their local bakes. `cargo run` reads world tables straight from the checkout's `data/` directory. For a standalone offline binary, run `python3 packaging/stage_tables.py data PATH_TO_BINARY_DIR/assets/tables` from the matching checkout. For a local web build or a complete offline installation, run all the commands.
 
 ```sh
 cd tools/bake
@@ -60,7 +73,7 @@ cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
 
-The web build fetches its large data tables (`data/fetched_tables.txt`) at startup instead of compiling them in, so stage them again after a table changes.
+The web runner serves the staged tables listed in `data/fetched_tables.txt`. Stage them again after a table changes.
 
 The land-use data (HYDE 3.3) and the cultural tables are already committed, so they need no bake step.
 
