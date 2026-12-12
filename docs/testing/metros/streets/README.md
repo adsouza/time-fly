@@ -1,5 +1,7 @@
 # Street layouts across 104 metros
 
+This audit predates the [dated OpenStreetMap supplement](../../../../data/osm/history/). Its historical lengths measure the OpenHistoricalMap baseline. The newer survey counts dated OSM ways in larger flight windows, so the two measures have different units and extents.
+
 All 109 surveyed approaches and all 109 city-core windows now contain at least 1 km of mapped surface roads and paths at Present. Coverage at the same targets falls to 43 approaches in 1929, 19 in 1776 and three in 26 CE. The game uses contemporary streets only at Present. Earlier flights use the roads and paths that can be placed and dated from historical sources. The original 102 metros, Moscow and St. Petersburg are included, with separate approaches for component cities. [Results by approach](by-approach.csv) · [All 11,554 window-and-date measurements](catalogue.csv.gz)
 
 The [additional skyline districts](districts.csv) use 3 km × 3 km squares centred on the same coordinates as the building survey. All 91 squares have full tile coverage at Present. Their surface street lengths include service roads, pedestrian streets and bridges. They exclude tunnels, footpaths, tracks, steps and cycle paths. Measurements clip lines to each square and count coincident segments once. Songdo in Incheon contains 110.6 km of surface streets by this measure.

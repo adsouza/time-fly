@@ -2,6 +2,8 @@
 
 Time Fly supplements the historical surveys with [OpenStreetMap](https://www.openstreetmap.org/copyright) features from the [December 7, 2026 planet](https://planet.openstreetmap.org/pbf/planet-261207.osm.pbf). The [building audit](buildings/audit.json) and [road audit](roads/audit.json) give the selection counts and source pin. The map data and derived pack databases are © OpenStreetMap contributors, available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
+Of the 3,471,832 included building records, 3,257,236 fall outside the two selective regions. Of the 327,556 roads and paths, 327,413 fall outside them. The extract excludes 232 building records and one road with placeholder years. A further 81 outer ways are covered by their parent multipolygons.
+
 ## Scope
 
 The worldwide pass selects buildings, parts, building points, multipolygons, dated building assemblies and supported highway ways with an explicit `start_date` or `start_date:edtf`. An OSM route's inauguration does not establish the age of the streets on its itinerary. Survey dates, edit timestamps and imagery dates do not establish a start either.
@@ -26,6 +28,16 @@ During the bake, a dated multipolygon supersedes its outer way for the years the
 [Countries and territories](countries.csv) and [metro flight windows](metros.csv) count only features outside the two selective regions. They count dated building stages and highway ways before runtime overlap checks. A stage contributes to a year when active on January 1. The all column includes every stage or way, including those between playable dates. A way can be one short section of a much longer road.
 
 The country table uses the project's 1:50 million Natural Earth boundaries. Border and coast assignments are approximate. Unassigned points are counted separately. A metro includes the union of 5 × 5 km squares around every approach's eye, target and core. These counts use the first vertex, so long roads crossing a window from outside can be missed. They measure OSM evidence for the game, not the fraction of a historical city mapped.
+
+The columns prefixed with `ohm_buildings` count the existing OpenHistoricalMap building and landmark records using the same windows, dates and anchor test. The comparison below counts each metro once even when both sources cover it. Counts of individual features in the two sources can overlap.
+
+| Year | Metros with OHM records | Metros with OSM records | Metros with either | Metros gaining their first record |
+| --- | ---: | ---: | ---: | ---: |
+| 1776 | 33 | 46 | 48 | 15 |
+| 1929 | 56 | 82 | 84 | 28 |
+| 1991 | 62 | 89 | 91 | 29 |
+
+In 1991 the five leading countries account for 79% of geographically assigned OSM building records. Japan, the US outside Los Angeles County, Russia, Czechia and Germany have 1,061,104 between them. Another 21,954 records have no reliable country assignment at this map scale. Among the metro windows, Paris has 3,062 OSM building records, Singapore 2,452 and Dhaka 495. In the same year only 35 of 103 metro windows have a dated OSM road or path.
 
 ## Reading the database
 
