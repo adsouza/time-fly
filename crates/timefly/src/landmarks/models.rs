@@ -307,6 +307,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "forth_bridge" => super::modern_spans::forth(lod),
         "millau_viaduct" => super::modern_spans::millau(lod),
         "unity_statue" => super::modern_spans::unity(lod),
+        "lujiazui-tower" => super::lujiazui::tower(params, lod),
         "westminster" => super::engineering::westminster(params, lod),
         "reflector" => super::engineering::reflector(params, lod),
         "open_pit" => super::engineering::open_pit(params, lod),

@@ -46889,6 +46889,243 @@
       "part_of": "garzweiler-i"
     },
     {
+      "id": "shanghai-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2355547,
+        121.5012706
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          108,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "foundation"
+          },
+          "caption": "foundations for the new Shanghai Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 3.5,
+          "from": 2008
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "frame"
+          },
+          "caption": "the 580-metre structural frame before its crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 580,
+          "from": 2013
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "built"
+          },
+          "caption": "the twisting curtain wall and completed 632-metre crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 632,
+          "from": 2014
+        }
+      ]
+    },
+    {
+      "id": "shanghai-world-financial-center",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai World Financial Center",
+      "category": "Modern structures",
+      "anchor": [
+        31.2365768,
+        121.5030405
+      ],
+      "yaw_deg": 40.1,
+      "footprint": {
+        "rect": [
+          91,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "foundation"
+          },
+          "caption": "piles for the Shanghai World Financial Center",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1997
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "resumed"
+          },
+          "caption": "construction resumes after the pause at foundation level",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 11,
+          "from": 2003
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "frame"
+          },
+          "caption": "steel frame topped out above the trapezoidal aperture",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2007
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "built"
+          },
+          "caption": "completed observatory spanning the high trapezoidal opening",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "jin-mao-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Jin Mao Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2372508,
+        121.5014061
+      ],
+      "yaw_deg": 44.1,
+      "footprint": {
+        "rect": [
+          88,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "foundation"
+          },
+          "caption": "foundations for Jin Mao Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1994
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "built"
+          },
+          "caption": "stepped 88-storey tower with a pyramidal crown and spire",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 420.5,
+          "from": 1999
+        }
+      ]
+    },
+    {
       "id": "monks-mound",
       "rank": 49,
       "group": "cahokia",

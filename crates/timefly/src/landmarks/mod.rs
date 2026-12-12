@@ -49,6 +49,7 @@ pub mod kofun;
 pub mod landscapes;
 pub mod lattice;
 pub mod locks;
+mod lujiazui;
 pub mod mesoamerica;
 mod milecastle;
 pub mod moai;
