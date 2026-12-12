@@ -39,3 +39,22 @@ fn faces_turn_to_the_side_asked() {
     let p = b.positions();
     assert!((p[1] - p[0]).cross(p[2] - p[0]).y > 0.0);
 }
+
+#[test]
+fn draped_paving_clears_the_drawn_terrain_on_a_grade() {
+    let ground = |x: f32, z: f32| 12. + x * 0.08 - z * 0.02;
+    let buried_sample = |x, z| ground(x, z) - crate::landmarks::EMBED_M as f32;
+    let mut model = crate::landmarks::models::Model::default();
+    paved_surface(
+        &mut model,
+        [180, 170, 147],
+        [[0., 0.], [40., 0.], [0., 35.]],
+        0.13,
+        &buried_sample,
+    );
+    let tris: Vec<_> = model.triangles().collect();
+    assert!(tris.len() > 1);
+    for v in tris.into_iter().flatten() {
+        assert!((v.y - ground(v.x, v.z) - 0.13).abs() < 1e-5);
+    }
+}

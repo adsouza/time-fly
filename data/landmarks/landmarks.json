@@ -711,6 +711,21 @@
           160
         ]
       },
+      "precinct": {
+        "anchor": [
+          -13.50780,
+          -71.98202
+        ],
+        "rect": [
+          324,
+          79
+        ],
+        "yaw_deg": 97,
+        "sources": [
+          "https://transparencia.cultura.gob.pe/sites/default/files/transparencia/2024/10/resoluciones-ministeriales/rmndeg380-2024-mcanexopan2024-2030parte1.pdf (Chukipampa, the ceremonial esplanade between the Baluartes and the rock of Suchuna).",
+          "https://www.openstreetmap.org/way/1387394005 (paths across the open ground north of the zigzag walls)."
+        ]
+      },
       "ground": {
         "kind": "fixed",
         "height_m": 3520,

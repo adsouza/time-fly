@@ -239,6 +239,9 @@ pub(super) fn paved_surface(
     lift: f32,
     at: &impl Fn(f32, f32) -> f32,
 ) {
+    // Fixed landmarks sample ground below the surface by EMBED_M so their walls
+    // have buried feet. Surface finishes need their lift above the drawn ground.
+    let above_sample = super::EMBED_M as f32 + lift;
     let mut todo = vec![tri.map(Vec2::from_array)];
     while let Some([a, b, c]) = todo.pop() {
         let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
@@ -253,7 +256,7 @@ pub(super) fn paved_surface(
         } else {
             face(
                 m.part(colour),
-                &[a, b, c].map(|q| Vec3::new(q.x, at(q.x, q.y) + lift, q.y)),
+                &[a, b, c].map(|q| Vec3::new(q.x, at(q.x, q.y) + above_sample, q.y)),
                 Vec3::Y,
             );
         }

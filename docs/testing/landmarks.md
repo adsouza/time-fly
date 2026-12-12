@@ -99,7 +99,7 @@ For every landmark, at every stop in its life and in both directions:
 | Qin mausoleum | Approach obliquely across the square earth mound. Compare its terraces and colour before and after weathering. |
 | Golden Temple | Follow the west causeway across the tank to the central island. Compare the stone and gilded upper stages. |
 | Great Mosque of Djenné | Face the three qibla towers from the market square east of the mosque. Compare the medieval, ruined and 1907 forms. |
-| Sacsayhuamán | Approach the terraces from the north and follow the zigzags along the north face. Compare the round summit tower with its low concentric foundations after quarrying. |
+| Sacsayhuamán | Approach the terraces across the open Chukipampa esplanade and follow the zigzags along the north face. Compare the round summit tower with its low concentric foundations after quarrying. |
 | Prambanan | Look west across the east-facing Shiva temple. Compare the ruined court, the individual rebuilt tall temples and the outer shrine foundations. |
 
 ### Rank 102–108 flight checks

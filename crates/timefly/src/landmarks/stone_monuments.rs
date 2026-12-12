@@ -751,14 +751,13 @@ static NEWGRANGE_GROUNDS: std::sync::LazyLock<NewgrangeGrounds> = std::sync::Laz
 fn newgrange_grounds(m: &mut Model, grid: Option<&GroundGrid>) {
     let plan = &*NEWGRANGE_GROUNDS;
     let at = |x: f32, z: f32| grid.map_or(0., |g| g.at(x, z));
-    // Ground-grid samples sit EMBED_M below the rendered terrain. Both surfaces
-    // must clear it, otherwise the procedural agricultural tracks show through.
+    // The turf and gravel share edges and a finish height across the hillside.
     for (triangles, colour) in [
         (&plan.turf, [109, 132, 74]),
         (&plan.gravel, [177, 166, 144]),
     ] {
         for &tri in triangles {
-            super::parts::paved_surface(m, colour, tri, 0.52, &at);
+            super::parts::paved_surface(m, colour, tri, 0.22, &at);
         }
     }
     let [a, b, c, d] = plan.shelter.map(Vec2::from_array);
