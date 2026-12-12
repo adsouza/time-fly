@@ -122,7 +122,7 @@ impl AssetLoader for Loader {
 impl Pack {
     fn parse(bytes: &[u8]) -> io::Result<Self> {
         let bad = || io::Error::new(io::ErrorKind::InvalidData, "invalid OHM pack directory");
-        let bounded = bytes.starts_with(b"TRD1") || bytes.starts_with(b"TMB1");
+        let bounded = bytes.starts_with(b"TRD1") || bytes.starts_with(b"TMB2");
         let mut data = if bounded { &bytes[4..] } else { bytes };
         let count = u32::from_le_bytes(
             *data
@@ -343,7 +343,7 @@ impl SurveyPacks<'_, '_> {
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
     frames: Vec<(Layer, Arc<Frame>)>,
-    // Project only after OHM, streets and the existing skyline districts have first claim.
+    // Project only after OHM, streets and existing skyline roofs are indexed.
     modern: Vec<Arc<Frame>>,
     next: usize,
     styles: HashMap<u64, (u8, u8)>,

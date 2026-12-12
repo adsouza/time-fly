@@ -743,6 +743,24 @@ mod harbour_tests {
     use crate::geo::{geo_to_render, latlon_to_geo};
 
     #[test]
+    fn mapped_skyline_sites_are_on_land_beside_open_water() {
+        // Overture part centres that the one-arcminute shoreline put offshore.
+        // Pair each with a point in the adjacent water to catch overfilling.
+        for (place, (lat, lon), (sea_lat, sea_lon)) in [
+            ("Doha West Bay", (25.31386, 51.52128), (25.312, 51.531)),
+            ("Auckland", (-36.84847, 174.76218), (-36.834, 174.763)),
+            ("Miami", (25.76311, -80.1904), (25.762, -80.173)),
+            ("Manama", (26.23747, 50.5728), (26.26, 50.5728)),
+            ("Bahrain Bay", (26.24524, 50.57519), (26.247, 50.584)),
+            ("Hangzhou", (30.24418, 120.20556), (30.2449, 120.2207)),
+            ("Colombo", (6.91593, 79.84771), (6.91593, 79.82)),
+        ] {
+            assert!(land_at(lat, lon), "water at {place} tower");
+            assert!(!land_at(sea_lat, sea_lon), "land offshore at {place}");
+        }
+    }
+
+    #[test]
     fn saadiyat_guggenheim_headland_joins_the_island_after_reclamation() {
         let lon = 54.39896;
         assert!(land_metres(24.54018, lon, 1991.0) < 0.0);

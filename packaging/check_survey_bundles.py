@@ -26,7 +26,7 @@ def check_modern_buildings(path, expected_bounds):
     data = path.read_bytes()
     count = int.from_bytes(data[4:8], "little")
     offset = 8 + 4 * count
-    if data[:4] != b"TMB1" or not 1 <= count <= FRAMES_PER_PACK or offset > len(data):
+    if data[:4] != b"TMB2" or not 1 <= count <= FRAMES_PER_PACK or offset > len(data):
         raise ValueError(f"{path}: invalid building pack header")
     lengths = struct.unpack_from(f"<{count}I", data, 8)
     if offset + sum(lengths) != len(data):

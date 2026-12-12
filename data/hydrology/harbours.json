@@ -31,6 +31,25 @@
     {"id": "neva-delta", "name": "The Neva, its delta islands and the Okhta confluence", "bbox": [30.201, 59.905, 30.46, 59.99], "seeds": [[30.317, 59.9463], [30.4015, 59.943]]},
     {"id": "naples", "name": "Megaride and the Naples waterfront", "bbox": [14.217, 40.806, 14.278, 40.851], "min_water_m": 16},
     {"id": "sermermiut", "name": "Sermermiut valley on the north shore of Ilulissat Icefjord", "bbox": [-51.18, 69.177, -51.068, 69.227]},
-    {"id": "abu-dhabi", "name": "Saadiyat Island, the Cultural District and the Mina Zayed channel", "bbox": [54.35, 24.49, 54.52, 24.61]}
+    {"id": "abu-dhabi", "name": "Saadiyat Island, the Cultural District and the Mina Zayed channel", "bbox": [54.35, 24.49, 54.52, 24.61]},
+    {"id": "doha-west-bay", "name": "Doha West Bay", "bbox": [51.48, 25.28, 51.58, 25.37]},
+    {"id": "auckland", "name": "Auckland", "bbox": [174.71, -36.89, 174.82, -36.81]},
+    {"id": "manama", "name": "Manama", "bbox": [50.53, 26.19, 50.63, 26.28], "widen_channels": false, "exclude": [[50.57519, 26.24524]]},
+    {"id": "miami", "name": "Miami", "bbox": [-80.25, 25.72, -80.12, 25.83], "widen_channels": false},
+    {"id": "benidorm", "name": "Benidorm", "bbox": [-0.17, 38.49, -0.06, 38.58]},
+    {"id": "cartagena-bocagrande", "name": "Cartagena Bocagrande", "bbox": [-75.6, 10.36, -75.51, 10.45]},
+    {"id": "colombo", "name": "Colombo", "bbox": [79.8, 6.88, 79.89, 6.97]},
+    {"id": "copenhagen", "name": "Copenhagen", "bbox": [12.5, 55.63, 12.64, 55.72]},
+    {"id": "dar-es-salaam", "name": "Dar es Salaam", "bbox": [39.25, -6.86, 39.33, -6.77]},
+    {"id": "hangzhou", "name": "Hangzhou", "bbox": [120.16, 30.2, 120.26, 30.29], "seeds": [[120.2207, 30.2449]]},
+    {"id": "incheon-songdo", "name": "Incheon Songdo", "bbox": [126.59, 37.35, 126.7, 37.44]},
+    {"id": "kuwait-city", "name": "Kuwait City", "bbox": [47.94, 29.33, 48.03, 29.42]},
+    {"id": "macau", "name": "Macau", "bbox": [113.5, 22.15, 113.6, 22.23]},
+    {"id": "recife", "name": "Recife", "bbox": [-34.93, -8.11, -34.8, -8.01]},
+    {"id": "algiers", "name": "Algiers", "bbox": [3.0, 36.73, 3.14, 36.84]},
+    {"id": "salvador-bahia-pituba", "name": "Salvador Bahia Pituba", "bbox": [-38.5, -13.04, -38.42, -12.95]},
+    {"id": "lisbon", "name": "Lisbon", "bbox": [-9.2, 38.67, -9.09, 38.76]},
+    {"id": "san-diego", "name": "San Diego", "bbox": [-117.21, 32.67, -117.11, 32.76]},
+    {"id": "izmir", "name": "İzmir", "bbox": [27.05, 38.37, 27.21, 38.48]}
   ]
 }

@@ -3,6 +3,7 @@
 import json
 import math
 from collections import Counter
+from functools import cache
 from pathlib import Path
 
 
@@ -25,19 +26,30 @@ def _get_json(url, **params):
     return response.json()
 
 
-def _footprints(bbox):
-    collection = _get_json(f"https://stac.overturemaps.org/{RELEASE}/buildings/building/collection.json")
+@cache
+def _stac(url):
+    # Many windows share the same release, collection and Parquet objects.
+    return _get_json(url)
+
+
+def _footprints(bbox, kind="building"):
+    collection = _stac(f"https://stac.overturemaps.org/{RELEASE}/buildings/{kind}/collection.json")
     links = [link["href"] for link in collection["links"] if link["rel"] == "item"]
     w, s, e, n = bbox
     files = []
-    for bounds, link in zip(collection["extent"]["spatial"]["bbox"][1:], links, strict=True):
+    # A single-file layer (e.g. building_part) has no separate summary extent.
+    boxes = collection["extent"]["spatial"]["bbox"]
+    for bounds, link in zip(boxes[1:] if len(boxes) > 1 else boxes, links, strict=True):
         a, b, c, d = bounds
         if a < e and b < n and c > w and d > s:
-            item = _get_json(link)
+            item = _stac(link)
             if item["bbox"] != bounds:
                 raise ValueError(f"STAC extent mismatch for {link}")
             files.append(item["assets"]["aws"]["href"].split(".com/")[1])
-    rows = fetch("buildings", "building", bbox, ["id", "geometry", "height", "num_floors"], files)
+    fields = ["id", "geometry", "height", "num_floors"]
+    if kind == "building_part":
+        fields.extend(["building_id", "min_height", "min_floor"])
+    rows = fetch("buildings", kind, bbox, fields, files) if files else []
     for row in rows:
         row["geometry"] = row["geometry"].hex()
     return rows

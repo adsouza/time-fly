@@ -246,7 +246,7 @@ Surveyed river centrelines
   The Arda and Maritsa centrelines use the Geofabrik Greece and Bulgaria extracts of
   2026-12-10, joined, clipped and simplified to 55 m. https://download.geofabrik.de/europe/
 
-Skyline and metro building footprints and heights
+Skyline and metro footprints and heights for buildings and building parts
   (c) OpenStreetMap contributors, Overture Maps Foundation, buildings release 2026-11-18.0.
   https://www.openstreetmap.org/copyright
   https://docs.overturemaps.org/attribution/#buildings
