@@ -269,6 +269,10 @@ def read_features(path):
             k in license_tag for k in ("CC0", "PUBLIC DOMAIN", "CC-BY", "CC BY", "ODBL")
         ):
             f.reason = "unresolved-licence"
+        elif f.id == _token("n", 2094799854):
+            # The 1410 attestation of the name does not locate a village at the
+            # modern Civic Centre. Dongmen and Nantou have independent records.
+            f.reason = "unverified-historical-location"
         elif isinstance(span, str):
             f.reason = span
         elif f.point is None:
@@ -276,6 +280,10 @@ def read_features(path):
         elif f.kind == "boundary" and f.tags.get("place"):
             f.reason = "nonsettlement-boundary"
         else:
+            # This Wikidata-linked point is the new capital. The date on the raw
+            # feature belongs to the separate emirate seat at present-day Suleja.
+            if f.id == _token("n", 2150919736):
+                span = (max(span[0], 1979), span[1])
             f.span = span
     return rows
 

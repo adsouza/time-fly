@@ -1,4 +1,6 @@
 {"version": 1, "sites": [
+  {"name": "Abuja", "lat": 9.17583, "lon": 7.18028, "area_ha": 1, "years_ce": [[1829, 1979]], "source": "https://nigerstate.gov.ng/suleja-emirate/", "extent": "Representative nucleus of the emirate seat at Suleja; full extent uncertain"},
+  {"name": "Suleja", "lat": 9.17583, "lon": 7.18028, "area_ha": 1, "years_ce": [[1979, 2027]], "source": "https://nigerstate.gov.ng/suleja-emirate/", "extent": "Same emirate seat after the February 1979 name transfer"},
   {"name": "Eko", "lat": 6.46512, "lon": 3.39038, "area_ha": 1, "years_ce": [[1700, 1800]], "source": "lagos-quarters", "extent": "Estimated Iga quarter at the northwestern end of Lagos Island"},
   {"name": "At-Turaif", "lat": 24.73413, "lon": 46.57247, "area_ha": 3, "years_ce": [[1727, 1818]], "source": "unesco-diriyah", "extent": "Estimated occupied capital precinct within the later 28.78 ha heritage property"},
   {"name": "Al-Balad", "lat": 21.4839, "lon": 39.1875, "area_ha": 3, "years_ce": [[650, 1700]], "source": "unesco-jeddah", "extent": "Estimated trading quarter inside the historical town; later tower houses have their own chronology"}
