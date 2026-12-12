@@ -84,9 +84,9 @@ pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: f64) -
 const CELL_M: f64 = 64.0;
 
 #[derive(Clone, Default, Debug)]
-pub struct SurveyGround {
+pub struct SurveyGround<T = ()> {
     cells: HashMap<(i32, i32), Vec<usize>>,
-    triangles: Vec<[DVec2; 3]>,
+    triangles: Vec<([DVec2; 3], T)>,
 }
 
 fn cells(lo: DVec2, hi: DVec2) -> impl Iterator<Item = (i32, i32)> {
@@ -97,8 +97,16 @@ fn cells(lo: DVec2, hi: DVec2) -> impl Iterator<Item = (i32, i32)> {
 
 impl SurveyGround {
     pub fn insert(&mut self, t: [DVec2; 3]) {
+        self.insert_with(t, ());
+    }
+}
+
+impl<T> SurveyGround<T> {
+    /// Skyline districts retain the top elevation of each triangle. Ordinary
+    /// ground reservations use the same index with a zero-sized payload.
+    pub fn insert_with(&mut self, t: [DVec2; 3], value: T) {
         let id = self.triangles.len();
-        self.triangles.push(t);
+        self.triangles.push((t, value));
         for key in cells(t[0].min(t[1]).min(t[2]), t[0].max(t[1]).max(t[2])) {
             self.cells.entry(key).or_default().push(id);
         }
@@ -109,38 +117,41 @@ impl SurveyGround {
     }
 
     pub fn overlaps(&self, rect: &OrientedRect) -> bool {
-        if self.is_empty() {
-            return false;
-        }
+        !self.is_empty() && self.overlapping(rect).next().is_some()
+    }
+
+    // A triangle spanning several cells can appear more than once.
+    fn overlapping(&self, rect: &OrientedRect) -> impl Iterator<Item = &T> {
         let corners = rect.corners().map(DVec2::from);
+        let (s, c) = rect.yaw.sin_cos();
         let lo = corners
             .into_iter()
             .fold(DVec2::splat(f64::INFINITY), DVec2::min);
         let hi = corners
             .into_iter()
             .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
-        cells(lo, hi).any(|key| {
-            self.cells.get(&key).is_some_and(|ids| {
-                ids.iter().any(|&i| {
-                    let t = self.triangles[i];
-                    let (s, c) = rect.yaw.sin_cos();
-                    let axes = [
-                        DVec2::new(c, -s),
-                        DVec2::new(s, c),
-                        (t[1] - t[0]).perp(),
-                        (t[2] - t[1]).perp(),
-                        (t[0] - t[2]).perp(),
-                    ];
-                    axes.iter().all(|axis| {
+        cells(lo, hi)
+            .filter_map(move |key| self.cells.get(&key))
+            .flatten()
+            .filter_map(move |&i| {
+                let (t, value) = &self.triangles[i];
+                let axes = [
+                    DVec2::new(c, -s),
+                    DVec2::new(s, c),
+                    (t[1] - t[0]).perp(),
+                    (t[2] - t[1]).perp(),
+                    (t[0] - t[2]).perp(),
+                ];
+                axes.iter()
+                    .all(|axis| {
                         let p = t.map(|v| v.dot(*axis));
                         let q = corners.map(|v| v.dot(*axis));
                         let min = |a: &[f64]| a.iter().copied().fold(f64::INFINITY, f64::min);
                         let max = |a: &[f64]| a.iter().copied().fold(f64::NEG_INFINITY, f64::max);
                         min(&p) <= max(&q) && min(&q) <= max(&p)
                     })
-                })
+                    .then_some(value)
             })
-        })
     }
 
     pub fn near(&self, x: f64, z: f64, radius: f64) -> bool {
@@ -149,6 +160,16 @@ impl SurveyGround {
             half: [radius; 2],
             yaw: 0.0,
         })
+    }
+}
+
+impl SurveyGround<f32> {
+    /// Highest active skyline surface intersecting a proposed building part.
+    pub fn roof_height(&self, rect: &OrientedRect) -> Option<f32> {
+        if self.is_empty() {
+            return None;
+        }
+        self.overlapping(rect).copied().max_by(f32::total_cmp)
     }
 }
 
@@ -385,6 +406,18 @@ mod tests {
         );
         assert!(!blocks.overlaps(&lot(47., 45., [2., 2.], 0.)));
         assert!(blocks.overlaps(&lot(30., 3., [1., 20.], 0.3)));
+    }
+
+    #[test]
+    fn skyline_height_uses_the_tallest_intersection_and_ignores_nearby_roofs() {
+        let mut roofs = SurveyGround::default();
+        let at = |x| [[x, 0.], [x + 10., 0.], [x + 10., 10.]].map(DVec2::from);
+        roofs.insert_with(at(60.), 22.);
+        roofs.insert_with(at(60.), 8.);
+        roofs.insert_with(at(74.), 90.);
+        assert_eq!(roofs.roof_height(&lot(65., 3., [3., 1.], 0.2)), Some(22.));
+        assert_eq!(roofs.roof_height(&lot(72., 3., [0.5; 2], 0.)), None);
+        assert_eq!(roofs.roof_height(&lot(72., 3., [8., 1.], 0.)), Some(90.));
     }
 
     #[test]

@@ -28,7 +28,8 @@ Water narrower than MIN_WIDTH_M, and land narrower (a pier, a breakwater, an isl
 out: the region's texels are about 293 m apart, and a creek a texel never lands on would only
 speckle the land with the sea's colour where one does. Water from there up to DRAWN_WIDTH_M
 wide (the Thames through London, 250 to 300 m) is widened toward it about its middle, by at most
-WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. A
+WIDEN_M: narrower, the texels fall on it only here and there and draw it as a string of pools. Set
+`widen_channels` to false to retain the surveyed banks beside dense waterfront buildings. A
 box's `min_water_m` leaves out more of its narrow water: Venice's canals (the Grand Canal 30 to
 90 m) are drawn at their true width as canals (`packaging/bake_venice.py`), not widened into a
 string of round pools over the islands. A box's `painted_canals` (a reach id prefix) leaves out
@@ -59,7 +60,7 @@ from scipy import ndimage
 _BAKE = str(Path(__file__).resolve().parents[1] / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
-from timefly_bake.log import configure, traced
+from timefly_bake.log import configure, traced  # noqa: E402
 
 STEP_M = 8.0
 # Water and land narrower than this (m) are left out.
@@ -310,7 +311,9 @@ def bake_box(box, release, cell, cache=None):
     dx = dy * math.cos(lat)
     if "painted_canals" in box:
         wet = clear_painted(wet, painted_corridor(box["painted_canals"], frame), transform, dx, dy)
-    wet = widen_narrow(open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M)), dx, dy)
+    wet = open_narrow(wet, dx, dy, box.get("min_water_m", MIN_WIDTH_M))
+    if box.get("widen_channels", True):
+        wet = widen_narrow(wet, dx, dy)
     to_water = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
     to_land = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
     half = 0.5 * min(dx, dy)

@@ -404,7 +404,8 @@ channels from tidal water on the continental lattice.
 ## Present-day metro buildings
 
 The [metro bake](../packaging/bake_metro_buildings.py) fits oriented rectangles to building
-footprints near the [metro approaches](../docs/testing/metros/approaches.json). It uses
+and building-part footprints near the [metro approaches](../docs/testing/metros/approaches.json)
+and in [additional skyline districts](buildings/modern/districts.json). It uses
 the [Overture Maps Foundation buildings theme](https://docs.overturemaps.org/attribution/#buildings)
 from release 2026-11-18.0. The [credits](../crates/timefly/assets/credits.txt) list the
 contributors and source licences. If the reported height and floor count are unavailable
@@ -486,6 +487,15 @@ trace the Delta Works through the Veerse Meer, Grevelingenmeer and Oosterschelde
 Rotterdam box's man-made channels at Hoek van Holland and on Rozenburg follow the dated
 [TOP10NL water outlines](https://api.pdok.nl/brt/top10nl/ogc/v1/collections/waterdeel_vlak)
 in the made-land table.
+
+The metro skyline survey adds 19 harbour boxes around coastal districts where the coarse
+shoreline placed buildings in the water. These include West Bay in Doha, central Auckland,
+Biscayne Bay in Miami, Manama and the Qiantang in Hangzhou. Hangzhou uses a seed in the
+river because its mouth lies outside the box. Miami and Manama keep narrow channels at their
+surveyed widths (`widen_channels` set to false) to retain waterfront buildings. The Manama
+box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The coastline
+and channel outlines still supply the surrounding water. As elsewhere,
+the shore approximates earlier dates wherever the made-land table lacks a dated outline.
 
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land

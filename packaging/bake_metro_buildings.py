@@ -5,6 +5,7 @@
 """Streamable present-day building surveys for the metro flight fixture."""
 
 import argparse
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -25,6 +26,8 @@ from timefly_bake.log import traced
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "docs/testing/metros"
 MARGIN_M = 2500
+DISTRICT_MARGIN_M = 1500
+PART = 0x8000
 METRES = math.pi * 6371000 / 180
 
 
@@ -43,6 +46,19 @@ def windows():
                 dx = dy / math.cos(math.radians(abs(lat) + dy))
                 boxes.append((lon - dx, lat - dy, lon + dx, lat + dy))
             yield f"{metro['id']}-{i}", centre, boxes
+
+    # Existing approaches always own the overlap, even when a new centre
+    # lies close to an older window (La Défense and central Paris).
+    districts = json.loads((ROOT / "data/buildings/modern/districts.json").read_bytes())
+    for district in districts:
+        lat, lon = district["center"]
+        dy = DISTRICT_MARGIN_M / METRES
+        dx = dy / math.cos(math.radians(lat))
+        yield (
+            "district-" + district["id"],
+            dict(target=district["center"]),
+            [(lon - dx, lat - dy, lon + dx, lat + dy)],
+        )
 
 
 @traced
@@ -79,12 +95,11 @@ def location(cache, window):
 def inputs(cache, window):
     from bake_skyline_surveys import _footprints, _height_grid
 
-    key = window[0]
     folder, bbox = location(cache, window)
     folder.mkdir(exist_ok=True, parents=True)
     cached(folder / "buildings.zst", lambda: _footprints(bbox))
     cached(folder / "heights.zst", lambda: _height_grid(bbox))
-    print(key, "ready", flush=True)
+    cached(folder / "parts.zst", lambda: _footprints(bbox, "building_part"))
     return folder
 
 
@@ -98,6 +113,7 @@ RECORD = np.dtype(
         ("b", "<u2"),
         ("bearing", "<u2"),
         ("height", "<u2"),
+        ("base", "<u2"),
     ]
 )
 YEAR = int(RELEASE[:4])
@@ -124,8 +140,8 @@ def heights(rows, lon, lat, grid):
 
 
 @traced
-def proxies(raw, grid, boxes, previous):
-    # One record per GERS ID. Only earlier windows that actually overlap can own
+def proxies(raw, grid, boxes, previous, *, parts=()):
+    # One owner per parent GERS ID. Only overlapping earlier windows can own
     # the same centroid. Keep the first in fixture order regardless of fetch order.
     rows = {row["id"]: row for row in raw if row["id"] not in NAMED}
     shapes = shapely.from_wkb([bytes.fromhex(row["geometry"]) for row in rows.values()])
@@ -148,8 +164,23 @@ def proxies(raw, grid, boxes, previous):
     )
     if not keep.any():
         raise ValueError("empty survey window")
-    g = shapely.transform(shapes[keep], lambda xy: (xy - origin) * scale)
-    rect = shapely.minimum_rotated_rectangle(g)
+    selected = np.array(list(rows.values()), dtype=object)[keep]
+    h, counts = heights(selected, lon[keep], lat[keep], grid)
+    output = _rectangles(shapes[keep], h, origin, scale)
+    if not parts:
+        return output, counts, len(selected)
+    parents = {part["building_id"] for part in parts}
+    related = {
+        row["id"]: (i, row) for i, row in enumerate(selected) if row["id"] in parents
+    }
+    records, counts = _with_parts(output, counts, related, parts, boxes, grid)
+    return records, counts, len(selected)
+
+
+def _rectangles(shapes, h, origin, scale):
+    g = shapely.transform(shapes, lambda xy: (xy - origin) * scale)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rect = shapely.minimum_rotated_rectangle(g)
     xy = shapely.get_coordinates(rect).reshape(-1, 5, 2)
     edges = np.diff(xy[:, :3], axis=1)
     length = np.linalg.norm(edges, axis=2)
@@ -159,13 +190,10 @@ def proxies(raw, grid, boxes, previous):
         * (0.5 * np.sqrt(shapely.area(g) / shapely.area(rect)))[:, None]
     )
     bearing = np.degrees(np.arctan2(longest[:, 0], longest[:, 1]))
-    h, counts = heights(
-        np.array(list(rows.values()), dtype=object)[keep], lon[keep], lat[keep], grid
-    )
-    points = centre[keep]
-    outside = ~shapely.covers(shapes[keep], points)
-    points[outside] = shapely.point_on_surface(shapes[keep][outside])
-    output = np.empty(len(g), dtype=RECORD)
+    points = shapely.centroid(shapes)
+    outside = ~shapely.covers(shapes, points)
+    points[outside] = shapely.point_on_surface(shapes[outside])
+    output = np.zeros(len(g), dtype=RECORD)
     output["lon"] = np.rint(shapely.get_x(points) * 1e7)
     output["lat"] = np.rint(shapely.get_y(points) * 1e7)
     if not np.all((half > 0) & (half < 6553.5)):
@@ -173,7 +201,140 @@ def proxies(raw, grid, boxes, previous):
     output["a"], output["b"] = np.maximum(1, np.rint(half * 10)).T
     output["bearing"] = np.rint(bearing * 10) % 1800
     output["height"] = np.maximum(1, np.rint(h * 10))
-    return output, counts
+    return output
+
+
+def _part_height(row):
+    # Overture height is the top above ground, not the thickness of the slab.
+    # A floor estimate is only useful if it reaches above the recorded base.
+    top = row["height"]
+    source = "part_height"
+    if top is None:
+        top = (row["num_floors"] or 0) * FLOORS_M
+        source = "part_floors"
+    bottom = row["min_height"]
+    if bottom is None:
+        bottom = (row.get("min_floor") or 0) * FLOORS_M
+    if not 0 <= bottom < top <= 900 or round(bottom * 10) >= round(top * 10):
+        return None
+    return bottom, top, source
+
+
+def _with_parts(output, counts, related, parts, boxes, grid):
+    # Match by GERS, never by proximity. The parent owns the complete stack,
+    # including intersecting parts whose own centres lie in a different window.
+    groups = defaultdict(dict)
+    for row in parts:
+        parent = row["building_id"]
+        if parent in related and _part_height(row):
+            groups[parent][row["id"]] = row
+    if not groups:
+        return output, counts
+
+    origin = np.mean(np.array(boxes).reshape(-1, 2), axis=0)
+    scale = METRES * np.array([math.cos(math.radians(origin[1])), 1.0])
+    retained = np.ones(len(output), dtype=bool)
+    pieces, levels, sources, replaced = [], [], [], []
+    totals = Counter(counts)
+    for parent, group in sorted(groups.items()):
+        i, building = related[parent]
+        outline = shapely.from_wkb(bytes.fromhex(building["geometry"]))
+        if not outline.is_valid:
+            outline = shapely.make_valid(outline)
+        if outline.geom_type == "MultiPolygon":
+            outline = max(outline.geoms, key=lambda p: p.area)
+        candidates = []
+        floor_tops = {}
+        for _, row in sorted(group.items()):
+            shape = shapely.from_wkb(bytes.fromhex(row["geometry"]))
+            if not shape.is_valid:
+                shape = shapely.make_valid(shape)
+            for poly in shapely.get_parts(shape):
+                # Preserve even narrow pinnacles. Reject slivers and detached
+                # shapes, and never stretch a small part over the entire parent.
+                if (
+                    poly.geom_type == "Polygon"
+                    and poly.area * scale.prod() >= 0.1
+                    and poly.intersects(outline)
+                ):
+                    candidates.append((poly, row))
+                    floors = row["num_floors"]
+                    if floors and floors > 0 and row["height"]:
+                        floor_tops[floors] = max(
+                            floor_tops.get(floors, 0), row["height"]
+                        )
+        usable = []
+        for poly, row in candidates:
+            base, top, source = _part_height(row)
+            if source == "part_floors":
+                # Use the nearest surveyed section with at least as many
+                # floors. A 38-storey wing shouldn't overtop a measured 39th.
+                floors = row["num_floors"]
+                ref = min((n for n in floor_tops if n >= floors), default=None)
+                if ref:
+                    metres = floor_tops[ref] / ref
+                    top = metres * floors
+                    if row["min_height"] is None:
+                        base = (row.get("min_floor") or 0) * metres
+                    if round(top * 10) <= round(base * 10):
+                        continue
+            usable.append((poly, base, top, source))
+        if not usable:
+            continue
+        # A few annotated low annexes should not demote a known high-rise.
+        reported = building["height"] or 0
+        if 0 < reported <= 900:
+            measured = [p[2] for p in usable if p[3] == "part_height"]
+            if not measured or reported > max(measured) + 1:
+                continue
+            # Estimated floors must not overrule a surveyed top.
+            usable = [
+                p for p in usable if p[3] == "part_height" or p[2] <= max(measured)
+            ]
+        ground = [p for p, base, _, _ in usable if base == 0]
+        cover = shapely.union_all(ground).intersection(outline).area if ground else 0
+        if cover < 0.85 * outline.area:
+            # Incomplete floor plan. Retain a low podium, bounded by the first
+            # mapped roof or elevated floor. Never use a tower top for its base.
+            first = min(base or top for _, base, top, _ in usable)
+            base_h = min(output["height"][i] * 0.1, first, DEFAULT_HEIGHT_M)
+            if not ground:
+                base_h = first
+            if round(base_h * 10) > 0:
+                pieces.append(outline)
+                levels.append((0, base_h))
+                sources.append("podium")
+        for poly, base, top, source in usable:
+            pieces.append(poly)
+            levels.append((base, top))
+            sources.append(source)
+        replaced.append((building, outline.centroid))
+        retained[i] = False
+    if not replaced:
+        return output, counts
+
+    # Remove the old parent from its original height-source category.
+    buildings, pts = zip(*replaced)
+    _, old = heights(buildings, shapely.get_x(pts), shapely.get_y(pts), grid)
+    totals.subtract(old)
+    bottom, top = np.array(levels).T
+    wings = _rectangles(np.array(pieces), top, origin, scale)
+    wings["base"] = np.rint(bottom * 10).astype(np.uint16) | PART
+    # Several source IDs can describe coincident solids. A shorter one at
+    # the same base is wholly hidden. Keep distinct floors of a stack.
+    unique = {}
+    for i, (lon, lat, a, b, bearing, top_dm, base_dm) in enumerate(wings.tolist()):
+        key = lon, lat, a, b, bearing, base_dm
+        prior = unique.get(key)
+        if (
+            prior is None
+            or top_dm > wings["height"][prior]
+            or (top_dm == wings["height"][prior] and sources[i] == "part_height")
+        ):
+            unique[key] = i
+    keep = list(unique.values())
+    totals.update(sources[i] for i in keep)
+    return np.concatenate((output[retained], wings[keep])), dict(totals)
 
 
 @traced
@@ -232,7 +393,7 @@ def bundles(records):
                 struct.pack("<4i2d", *bounds(frame)) + compress(encode(frame))
             )
         header = struct.pack(
-            f"<4sI{len(frames)}I", b"TMB1", len(frames), *map(len, frames)
+            f"<4sI{len(frames)}I", b"TMB2", len(frames), *map(len, frames)
         )
         yield bounds(group), header + b"".join(frames)
 
@@ -242,25 +403,43 @@ def read(path):
     return json.loads(zstandard.ZstdDecompressor().decompress(path.read_bytes()))
 
 
-@traced
-def bake(window, folder, previous):
-    key, _, boxes = window
-    records, counts = proxies(
-        read(folder / "buildings.zst"), read(folder / "heights.zst"), boxes, previous
+def _prepare(window, prior, cache):
+    _, _, boxes = window
+    folder = inputs(cache, window)
+    parts = read(folder / "parts.zst")
+    return proxies(
+        read(folder / "buildings.zst"),
+        read(folder / "heights.zst"),
+        boxes,
+        prior,
+        parts=parts,
     )
-    packs = list(bundles(records))
-    print(key, len(records), sum(len(p) for _, p in packs), counts, flush=True)
-    return packs, counts
+
+
+def _jobs():
+    prior = []
+    for window in windows():
+        boxes = window[2]
+        overlaps = [
+            (w, s, e, n)
+            for w, s, e, n in prior
+            if any(
+                w <= right and s <= top and e >= left and n >= bottom
+                for left, bottom, right, top in boxes
+            )
+        ]
+        yield window, overlaps
+        prior.extend(boxes)
 
 
 @traced
-def run(cache, jobs):
-    routes = list(windows())
+def run(cache, jobs, discard_inputs=False):
     index = []
     audit = dict(
         overture=RELEASE,
         height_grid="GHS-BUILT-H ANBH 2018 R2023A",
         margin_m=MARGIN_M,
+        district_margin_m=DISTRICT_MARGIN_M,
         named_exclusions=sorted(NAMED),
         approaches={},
     )
@@ -268,41 +447,42 @@ def run(cache, jobs):
     tables = ROOT / "data/buildings/modern"
     with (
         ThreadPoolExecutor(jobs) as pool,
-        tempfile.TemporaryDirectory(dir=cache) as staging,
+        tempfile.TemporaryDirectory(dir=cache) as tmp,
     ):
-        staging = Path(staging)
-        folders = [pool.submit(inputs, cache, window) for window in routes]
-        prior = []
-        tasks = []
-        for window, folder in zip(routes, folders):
-            boxes = window[2]
-            overlaps = [
-                (w, s, e, n)
-                for w, s, e, n in prior
-                if any(
-                    w <= right and s <= top and e >= left and n >= bottom
-                    for left, bottom, right, top in boxes
-                )
-            ]
-            tasks.append(pool.submit(bake, window, folder.result(), overlaps))
-            prior.extend(boxes)
-        for (key, _, _), task in zip(routes, tasks):
-            packs, sources = task.result()
+        staging = Path(tmp)
+
+        def process(job):
+            window, overlaps = job
+            key = window[0]
+            if discard_inputs:
+                with tempfile.TemporaryDirectory(dir=cache) as scratch:
+                    rows, counts, buildings = _prepare(window, overlaps, Path(scratch))
+            else:
+                rows, counts, buildings = _prepare(window, overlaps, cache)
+            packs = list(bundles(rows))
+            print(key, len(rows), sum(len(blob) for _, blob in packs), flush=True)
+            return key, packs, counts, buildings
+
+        for key, packs, sources, buildings in pool.map(process, _jobs()):
             audit["approaches"][key] = dict(
-                first_pack=len(index), packs=len(packs), heights=sources
+                first_pack=len(index),
+                packs=len(packs),
+                buildings=buildings,
+                heights=sources,
             )
             for box, blob in packs:
                 (staging / f"{len(index)}.ohb").write_bytes(blob)
                 index.append(box)
-        audit["buildings"] = sum(
+        audit["buildings"] = sum(a["buildings"] for a in audit["approaches"].values())
+        audit["records"] = sum(
             sum(a["heights"].values()) for a in audit["approaches"].values()
         )
         audit["bytes"] = sum(p.stat().st_size for p in staging.iterdir())
         print(
             len(index),
             "packs",
-            audit["buildings"],
-            "buildings",
+            audit["records"],
+            "records",
             audit["bytes"],
             "bytes",
         )
@@ -324,6 +504,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument(
+        "--discard-inputs",
+        action="store_true",
+        help="Use temporary per-job input caches, discarding each after processing",
+    )
     args = parser.parse_args()
     args.cache.mkdir(exist_ok=True, parents=True)
-    run(args.cache, args.jobs)
+    run(args.cache, args.jobs, args.discard_inputs)
