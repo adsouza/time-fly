@@ -291,7 +291,8 @@ pub(super) fn install_settlement_tiles(
             .unwrap_or_default();
         let n = layout.buildings.len();
         let field = match &tiles.grid {
-            Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites),
+            Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites)
+                .with_surveys(vec![layout.survey.ground.clone()]),
             None => SettlementField::default(),
         };
         tiles.forget_fields_reading(key);

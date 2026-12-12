@@ -29,6 +29,10 @@ Changes to dates in the catalog, and undated stages given a stand-in year, are l
 
 Sources are facts with citations; the table itself is the project's own compilation.
 
+## OpenHistoricalMap buildings
+
+Dated footprints, building parts and point landmarks stream into settlement tiles worldwide. The import guide records the source pin, temporal and spatial rules, audit and flight examples. [OHM buildings](ohm/README.md)
+
 ## Surveyed sites
 
 `sites/` holds a site's surveyed geometry when it is too large for a stage's `params`, named by

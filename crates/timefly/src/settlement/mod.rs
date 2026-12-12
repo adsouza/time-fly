@@ -25,6 +25,7 @@ pub use livestock::sheet as livestock_sheet;
 pub mod material;
 pub mod meshes;
 pub mod pools;
+mod survey;
 pub mod textures;
 pub mod tiles;
 
@@ -59,7 +60,15 @@ pub struct SettlementPlugin;
 
 impl Plugin for SettlementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(material::SettlementMaterialPlugin)
+        app.init_asset::<survey::Pack>()
+            .init_asset_loader::<survey::Loader>()
+            .add_systems(
+                PostUpdate,
+                survey::draw
+                    .after(SettlementTileSystems)
+                    .before(RenderOriginSystems),
+            )
+            .add_plugins(material::SettlementMaterialPlugin)
             .add_systems(
                 Startup,
                 (

@@ -1,0 +1,28 @@
+{
+  "candidates": 2738668,
+  "exported": 2737506,
+  "included": 2659087,
+  "indexed_frames": 11054,
+  "merged": {
+    "building-assembly": 145,
+    "multipolygon-outer": 149,
+    "outline-covered-by-parts": 618,
+    "point-in-footprint": 85
+  },
+  "packs": 346,
+  "sha256": "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793",
+  "skipped": {
+    "arbitrary-date": 7134,
+    "empty-or-reversed": 38219,
+    "missing-area-or-location": 970,
+    "missing-removal-date": 9,
+    "no-usable-assembly-members": 47,
+    "ship": 8,
+    "surface-marker": 124,
+    "undated": 15882,
+    "unknown-start": 5064,
+    "unresolved-date": 11115,
+    "unresolved-licence": 12
+  },
+  "snapshot": "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
+}

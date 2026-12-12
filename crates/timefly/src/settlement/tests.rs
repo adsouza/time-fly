@@ -129,8 +129,18 @@ fn count<C: Component>(app: &mut App) -> usize {
 fn tiles_fill_nearest_first_and_report_once() {
     let grid = plain();
     let mut app = app(unbounded());
+    // Exercise the normal geographic pack lookup in a populated region with no OHM
+    // building evidence for this year. Its Indus layouts still fill and reserve the tile.
+    app.init_asset::<survey::Pack>()
+        .init_asset_loader::<survey::Loader>();
     look_from(&mut app, &grid, 0.0, 0.0);
     let order = settle(&mut app, 60);
+    assert!(
+        app.world()
+            .resource::<SettlementTiles>()
+            .shown()
+            .all(|(_, tile)| tile.layout.survey.ground.is_empty())
+    );
     let camera = DVec2::ZERO;
     let needed = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M));
     assert_eq!(order.len(), needed.len());

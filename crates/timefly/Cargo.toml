@@ -19,6 +19,7 @@ default = ["system-spans"]
 system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
 
 [dependencies]
+ruzstd = "0.9"
 timefly_flow = { path = "../timefly_flow" }
 half = "2"
 # `system_clipboard`: the Copy buttons and the selectable error messages write to the OS
@@ -147,7 +148,6 @@ web-sys = { version = "0.3", features = [
 # bevy's text stack).
 ttf-parser = "0.25"
 # Writes a deliberately broken `.tfplates` in the data-loading failure tests.
-ruzstd = "0.9"
 # The fly camera's clearance property test (already a timefly_core dev-dependency).
 proptest = "1.12"
 # Validates the composed WESL shaders on the CPU (`tests/shader_compile.rs`): the same naga as
