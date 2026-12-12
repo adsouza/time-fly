@@ -1,0 +1,34 @@
+name: Extract dated OpenStreetMap geometry
+on:
+  push:
+    branches: [codex/osm-history]
+    paths: ['packaging/extract_dated_osm.cpp', 'packaging/stream_dated_osm.py', '.github/workflows/osm-extract.yml']
+permissions:
+  contents: read
+jobs:
+  planet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: packaging
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libosmium2-dev osmium-tool
+          g++ -O3 -std=c++17 packaging/extract_dated_osm.cpp -lz -pthread -o extract_dated_osm
+      - run: |
+          OSMIUM_POOL_THREADS=4 python3 packaging/stream_dated_osm.py
+          osmium cat nodes.osm.pbf ways.osm.pbf relations.osm.pbf -o dated.osm.pbf
+          osmium fileinfo -e dated.osm.pbf
+          sha256sum dated.osm.pbf
+          echo 'Map data © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright. Extract of planet-261207.osm.pbf.' > attribution.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dated-osm
+          path: |
+            dated.osm.pbf
+            attribution.txt
+          compression-level: 0
+          retention-days: 3
