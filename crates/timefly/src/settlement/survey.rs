@@ -182,8 +182,8 @@ impl Layer {
         }
     }
 }
-// Names and positions in OHM need not match the curated landmark. The imported keys encode
-// an OHM way ID as id * 4 + 1. Shanghai's source footprint sits 536 m northwest of the tower.
+// A tower polygon’s first vertex can fall outside the curated base, as it does in Shanghai.
+// The imported keys encode an OHM way ID as id * 4 + 1.
 fn curated_tower(layer: Layer, key: u64) -> Option<&'static str> {
     if layer != Layer::Buildings {
         return None;
