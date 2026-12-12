@@ -683,7 +683,7 @@ The same code builds for both targets. The main differences are:
   adapter.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them.
-- **Bake tool tests** use `pytest` under `tools/bake/tests` (run by `linux-package.yml`).
+- **Bake tool tests** run `pytest` over `tools/bake/tests` and `packaging` in required PR CI and the Linux package workflow. Both fetch the pinned city and Natural Earth inputs for the table reproducibility tests.
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
   `ui_tour`, `plant_sheet` and `coastline_diagnostic`. `town_draws` counts the draw calls a dense
   town adds under the web renderer's limits.
