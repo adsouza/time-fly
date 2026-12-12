@@ -152,6 +152,14 @@ fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
         let outside = Fly::new(neighbour, ce(year), true).texts_over(20.0);
         assert!(outside.iter().any(|s| s.contains(regional)), "{outside:?}");
     }
+    for (centre, local, regional) in [
+        ((-6.131071, 106.80861), "Kingdom of Sunda", "Majapahit"),
+        ((23.6997444, 90.4094444), "Bengal Sultanate", "Mughals"),
+    ] {
+        let texts = Fly::new(centre, ce(1526.), true).texts_over(20.);
+        assert!(texts[0].starts_with(local), "{texts:?}");
+        assert!(!texts.iter().any(|s| s.contains(regional)), "{texts:?}");
+    }
     let cove = Fly::new((-33.8658, 151.2117), ce(1776.), true).texts_over(15.);
     assert!(cove[0].contains("Warrane"), "{cove:?}");
     for (place, year) in [
