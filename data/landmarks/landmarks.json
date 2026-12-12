@@ -1102,8 +1102,9 @@
         ]
       },
       "ground": {
-        "kind": "pad",
-        "shoulder_m": 8
+        "kind": "fixed",
+        "height_m": 742,
+        "shoulder_m": 0
       },
       "tier": 2,
       "kind": "schematic",
@@ -1170,9 +1171,10 @@
         ]
       },
       "ground": {
-        "kind": "fixed",
-        "height_m": 743,
-        "shoulder_m": 0
+        "kind": "pad",
+        "height_m": 742,
+        "shoulder_m": 4,
+        "walled": true
       },
       "tier": 2,
       "kind": "schematic",
@@ -1183,13 +1185,13 @@
           "model": "stone_monument",
           "params": {
             "site": "rock-square",
-            "phase": "early",
-            "ground_step_m": 9
+            "phase": "early"
           },
           "caption": "upper platform and Dome of the Chain",
           "sources": [
             "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
-            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square)."
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square).",
+            "https://etana.org/sites/default/files/coretexts/14511.pdf#page=57 (Jerusalem topographic survey: central platform averages 2434–2435 feet, approximately 742 m above sea level)."
           ]
         },
         {
@@ -1198,13 +1200,13 @@
           "model": "stone_monument",
           "params": {
             "site": "rock-square",
-            "phase": "arcades",
-            "ground_step_m": 9
+            "phase": "arcades"
           },
           "caption": "arcaded stairheads and domed pavilions",
           "sources": [
             "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
-            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square)."
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square).",
+            "https://etana.org/sites/default/files/coretexts/14511.pdf#page=57 (Jerusalem topographic survey: central platform averages 2434–2435 feet, approximately 742 m above sea level)."
           ]
         }
       ],
