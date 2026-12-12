@@ -89,5 +89,6 @@
   {"id": "warsaw", "name": "Warsaw", "center": [52.231, 21.001]},
   {"id": "wuhan", "name": "Wuhan", "center": [30.589, 114.288]},
   {"id": "xi-an", "name": "Xi'an", "center": [34.26, 108.947]},
-  {"id": "zurich", "name": "Zurich", "center": [47.378, 8.533]}
+  {"id": "zurich", "name": "Zurich", "center": [47.378, 8.533]},
+  {"id": "yokohama", "name": "Yokohama", "center": [35.452, 139.636]}
 ]

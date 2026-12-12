@@ -919,8 +919,9 @@ Overture pier IDs to versioned OpenStreetMap records and lists the contributing
 land, water and building IDs.
 
 The bake checks 109 city approaches, including the 2,500 m windows around
-each flight's target, core and eye. It also checks 91 skyline districts and
-six additional port areas with a 1,700 m half-width. Each mapped pier belongs
+each flight's target, core and eye. It also checks 92 skyline districts and
+five additional port areas with a 1,700 m half-width. Yokohama’s pier window
+remains centred on the port, east of the building survey centre. Each mapped pier belongs
 to one area even where windows overlap. The five original waterfronts keep
 priority. Of the 206 areas, 55 supplied no unique line or polygon.
 
