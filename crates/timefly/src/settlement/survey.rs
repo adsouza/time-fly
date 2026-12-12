@@ -1192,14 +1192,16 @@ mod tests {
     }
 
     #[test]
-    fn modern_piers_only_load_in_the_three_present_day_harbours() {
+    fn modern_piers_only_load_in_the_five_present_day_harbours() {
         use timefly_core::settlement::survey::nearby_pier_frames;
         let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
-        assert_eq!(pack.0.len(), 3);
+        assert_eq!(pack.0.len(), 5);
         for (i, lat, lon, decks, buildings) in [
             (0, 25.324, 51.541, 12, 0),
             (1, 32.716, -117.175, 31, 7),
             (2, -6.826, 39.295, 7, 0),
+            (3, -36.84, 174.765, 102, 3),
+            (4, 29.39, 47.98, 5, 0),
         ] {
             assert_eq!(nearby_pier_frames(lat, lon, 0.001, 2026.), vec![i]);
             for year in [1900., 2025., 2027.] {

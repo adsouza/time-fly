@@ -882,8 +882,8 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 ## Modern waterfront piers
 
-The 2026 view streams a separate pier survey in Doha West Bay, San Diego
-and Dar es Salaam. Run `uv run --script packaging/bake_metro_piers.py` to
+The 2026 view streams a separate pier survey in Doha West Bay, San Diego,
+Dar es Salaam, Auckland and Kuwait City. Run `uv run --script packaging/bake_metro_piers.py` to
 rebuild it. The input is [Overture Maps](https://docs.overturemaps.org/attribution/)
 release 2026-11-18.0, © OpenStreetMap contributors and Overture Maps Foundation,
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
@@ -895,6 +895,8 @@ accompany the [compressed geometry](../crates/timefly/assets/modern-piers/0.ohb)
 | Doha West Bay | 16 | 6 | 12 | 0 |
 | San Diego | 21 | 37 | 31 | 7 |
 | Dar es Salaam | 7 | 0 | 7 | 0 |
+| Auckland | 120 | 1 | 102 | 3 |
+| Kuwait City | 1 | 17 | 5 | 0 |
 
 The bake searches 1,700 m either side of each district centre for infrastructure
 classified as a pier. It keeps whole polygons, estimates a four-metre width for
@@ -905,7 +907,7 @@ reserve space for ships and building placement without changing the coastline.
 Only building polygons of at least 36 m² fully covered by surveyed pier areas
 are drawn on the decks. Estimated widths never establish building support.
 The bake uses reported heights, then floors at 3.6 m each, then a four-metre
-fallback where both are missing. One San Diego building uses the fallback.
+fallback where both are missing. One San Diego building and three in Auckland use the fallback.
 These present-day records do not establish construction dates or port activity.
 Earlier years retain their dated OHM features.
 

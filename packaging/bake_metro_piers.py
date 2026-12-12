@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["osmium==4.4.0", "shapely==2.2.0", "numpy", "zstandard==0.25.0", "requests", "fsspec", "aiohttp", "pyarrow", "rasterio"]
 # ///
-"""Bake the three 2026 waterfront pilots as a separate Overture pier survey."""
+"""Bake the five 2026 waterfront pilots as a separate Overture pier survey."""
 
 import json
 import math
@@ -17,7 +17,7 @@ from bake_ohm_industry import _geometry
 from bake_skylines import RELEASE, fetch
 from timefly_bake.log import configure, traced
 
-SITES = ("doha-west-bay", "san-diego", "dar-es-salaam")
+SITES = ("doha-west-bay", "san-diego", "dar-es-salaam", "auckland", "kuwait-city")
 YEAR = int(RELEASE[:4])
 MARGIN_M = 1700  # Include approaches just beyond the 1,500 m skyline half-width.
 

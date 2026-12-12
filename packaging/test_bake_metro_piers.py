@@ -35,16 +35,16 @@ def test_only_area_evidence_supports_roofs_and_holes_remain_open():
     assert len(rows[0][5][0]) == 2
 
 
-def test_three_shipped_pier_surveys_match_audit_and_caps():
+def test_five_shipped_pier_surveys_match_audit_and_caps():
     audit = json.loads((PROJECT / "data/industry/modern/audit.json").read_bytes())
     data = (PROJECT / "crates/timefly/assets/modern-piers/0.ohb").read_bytes()
-    count, *lengths = struct.unpack_from("<4I", data)
-    assert count == 3
-    offset = 16
+    count, *lengths = struct.unpack_from("<6I", data)
+    assert count == 5
+    offset = 24
     for (site, stats), length, expected in zip(
         audit["sites"].items(),
         lengths,
-        [(16, 6, 0), (21, 37, 7), (7, 0, 0)],
+        [(16, 6, 0), (21, 37, 7), (7, 0, 0), (120, 1, 3), (1, 17, 0)],
         strict=True,
     ):
         assert (
