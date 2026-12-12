@@ -219,13 +219,13 @@ fn restore_terrain(data: &mut [u8], width: usize) {
     for block in data.chunks_mut(TERRAIN_BLOCK * 4) {
         let n = block.len() / 4;
         planes[..block.len()].copy_from_slice(block);
-        for (i, pixel) in block.chunks_exact_mut(4).enumerate() {
-            pixel.copy_from_slice(&[
+        for (i, pixel) in block.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            *pixel = [
                 planes[i],
                 planes[n + i],
                 planes[2 * n + i],
                 planes[3 * n + i],
-            ]);
+            ];
         }
     }
     // The horizontal prefix of the residuals is the difference from the
@@ -234,8 +234,8 @@ fn restore_terrain(data: &mut [u8], width: usize) {
     for start in (0..data.len()).step_by(stride) {
         let (above, rest) = data.split_at_mut(start);
         let mut prefix = [0u16; 2];
-        for (i, bytes) in rest[..stride].chunks_exact_mut(2).enumerate() {
-            let z = u16::from_le_bytes([bytes[0], bytes[1]]);
+        for (i, bytes) in rest[..stride].as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            let z = u16::from_le_bytes(*bytes);
             let delta = (z >> 1) ^ (z & 1).wrapping_neg();
             let sum = &mut prefix[i % 2];
             *sum = sum.wrapping_add(delta);
@@ -245,7 +245,7 @@ fn restore_terrain(data: &mut [u8], width: usize) {
                 let k = start - stride + 2 * i;
                 u16::from_le_bytes([above[k], above[k + 1]])
             };
-            bytes.copy_from_slice(&sum.wrapping_add(north).to_le_bytes());
+            *bytes = sum.wrapping_add(north).to_le_bytes();
         }
     }
 }
@@ -529,7 +529,12 @@ mod tests {
         data[0] = 2;
         data[2 * TERRAIN_BLOCK] = 1;
         restore_terrain(&mut data, 257);
-        assert!(data.chunks_exact(4).all(|v| v == [1, 0, 255, 255]));
+        assert!(
+            data.as_chunks::<4>()
+                .0
+                .iter()
+                .all(|&v| v == [1, 0, 255, 255])
+        );
     }
 
     #[test]
