@@ -76,7 +76,10 @@ impl Plugin for CaptionUiPlugin {
             .init_resource::<FlyPlace>()
             .add_systems(Startup, spawn_caption)
             // After the worlds write the fly's place (`Update`).
-            .add_systems(PostUpdate, update_caption);
+            .add_systems(
+                PostUpdate,
+                update_caption.after(crate::globe::political::PoliticalCaptionUpdate),
+            );
     }
 }
 
@@ -98,6 +101,7 @@ fn spawn_caption(mut commands: Commands) {
         ))
         .with_child((
             CaptionLineText,
+            BackgroundColor(Color::NONE),
             Text::new(""),
             FontRole::Narrative.text_font(CAPTION_FONT_PX),
             TextColor(TEXT_COLOR.with_alpha(0.0)),
@@ -122,6 +126,7 @@ type BusyLine = (
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn update_caption(
     place: Res<FlyPlace>,
+    geography: Option<Res<crate::globe::political::FlightCaption>>,
     clock: Res<LoadClock>,
     notices: Option<Res<NavigationNotices>>,
     mut entered: MessageReader<RegionEntered>,
@@ -130,17 +135,25 @@ fn update_caption(
     mut captions: ResMut<Captions>,
     controls: Query<(&Node, &ComputedNode, &bevy::ui::ComputedUiRenderTargetInfo), Controls>,
     mut node: Query<(&mut Node, &ComputedNode), With<CaptionLine>>,
-    mut text: Query<(&mut Text, &mut TextColor), With<CaptionLineText>>,
+    mut text: Query<
+        (
+            &mut Text,
+            &mut TextColor,
+            &mut TextFont,
+            &mut BackgroundColor,
+        ),
+        With<CaptionLineText>,
+    >,
     wall: crate::landmarks::wall_scene::WallData,
 ) {
     let moves = entered.read().count() + left.read().count();
     captions.stay = captions.stay.wrapping_add(moves as u32);
     let now_s = clock.elapsed_s;
 
+    let busy =
+        notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
     if let Some(place) = place.0 {
         let age = YearsBp(place.era_years);
-        let busy =
-            notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
         let stay = captions.stay;
         let state = captions
             .state
@@ -181,7 +194,21 @@ fn update_caption(
         .showing
         .as_ref()
         .map_or(0.0, |(_, start)| caption_alpha(now_s - start));
-    let shown = captions.showing.is_some();
+    let region = geography
+        .as_ref()
+        .filter(|g| {
+            !busy
+                && !g.jurisdictions.is_empty()
+                && place.0.is_some_and(|p| p.world == ShotWorld::Region)
+        })
+        .map(|g| g.jurisdictions.as_str());
+    let line = captions
+        .showing
+        .as_ref()
+        .map(|(s, _)| s.as_str())
+        .or(region);
+    let geographic = captions.showing.is_none() && region.is_some();
+    let shown = line.is_some();
     if let Ok((mut node, layout)) = node.single_mut() {
         let top = match controls.single() {
             Ok((style, strip, target))
@@ -206,11 +233,24 @@ fn update_caption(
             node.display = display;
         }
     }
-    if let (Ok((mut t, mut color)), Some((line, _))) = (text.single_mut(), &captions.showing) {
-        if t.0 != *line {
-            t.0.clone_from(line);
+    if let (Ok((mut t, mut color, mut font, mut back)), Some(line)) = (text.single_mut(), line) {
+        if geographic != (back.0 != Color::NONE) {
+            *font = if geographic {
+                super::fonts::map_font(16.)
+            } else {
+                FontRole::Narrative.text_font(CAPTION_FONT_PX)
+            };
+            back.0 = if geographic {
+                super::HUD_READOUT_COLOR
+            } else {
+                Color::NONE
+            };
         }
-        let want = TEXT_COLOR.with_alpha(alpha);
+        if t.0 != line {
+            t.0.clear();
+            t.0.push_str(line);
+        }
+        let want = TEXT_COLOR.with_alpha(if geographic { 1. } else { alpha });
         if color.0 != want {
             color.0 = want;
         }

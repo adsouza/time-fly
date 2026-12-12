@@ -1,6 +1,6 @@
 # Historical jurisdictions and place names
 
-This survey preserves the political geography and place names recorded by OpenHistoricalMap contributors. Each observation has an OHM element ID and dated interval. Multiple jurisdictions can cover the same location on the same date, including explicitly disputed claims. A gap yields no observation. This bake is available for integration with the globe and regional captions. [Worldwide audit](audit.json) · [Pinned planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf)
+This survey preserves the political geography and place names recorded by OpenHistoricalMap contributors. Each observation has an OHM element ID and dated interval. Multiple jurisdictions can cover the same location on the same date, including explicitly disputed claims. A gap yields no observation. The game uses this survey for globe borders, settlement labels and regional flight captions. [Worldwide audit](audit.json) · [Pinned planet](https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf)
 
 Of 439,703 candidate elements, 69,750 jurisdictions and 122,077 place observations were included. All 191,827 retain their own identities, with zero merged records. The importer skipped 247,876 candidates, including 157,310 with no date evidence, 35,684 with arbitrary dates and 30,942 open or linear ways. The 420,219 polygon references share 89,956 distinct stored components. The survey and ledgers occupy 102,273,241 bytes (97.5 MiB).
 
@@ -25,6 +25,16 @@ Names retain their original script and language tags. For a selected date, read 
 
 The importer assembles relation rings with osmium, splits date-line crossings and simplifies each polygon with topology preservation at 0.0005 degrees. Equal normalized component bytes share storage. An interior point is a label anchor, and polygon containment determines jurisdiction.
 
+## In flight
+
+The globe draws sovereign borders in gold and disputed outlines in amber. Below 2,500 km it also shows subdivisions through OHM administrative level 4 and allows up to six city labels. Above that altitude it shows up to three. Globe lines follow the source rings simplified at 0.08°. Components narrower than 0.025° in both dimensions are omitted from the overview.
+
+Regional captions use the survey geometry, including holes and small islands. The game loads the 10° tile under the fly and uses polygon containment to select the jurisdiction. Near a settlement it looks up the dated place name. When a city and its administrative area share an identity and the source records a rename, both displays use the name attested on the selected date. Documented competing claims remain visible. In gaps, the existing settlement and regional caption behavior takes over.
+
+Names default to English. Use `--map-language=ru` on desktop or `?map-language=ru` on the web to request another language. The lookup tries the requested language tag, its parent language and finally the local name.
+
+The `crates/timefly/assets/ohm-political` directory holds the globe overview and 446 caption tiles. `cells.json` indexes tile numbers and their date ranges. The game can skip a tile request for uncovered locations or dates. [In-game examples](../../../docs/testing/settlements/ohm-political.jpg)
+
 ## Verification cases
 
 | Location | Dates checked | Expected observations |
@@ -40,6 +50,8 @@ Run from the repository root with the osmium CLI and uv installed. The baker che
 
 ```sh
 uv run packaging/bake_ohm_political.py planet-261211_0000.osm.pbf
+uv run packaging/bake_political_map.py
+uv run tools/fonts/subset_map_names.py
 uv run --with osmium==4.4.0 --with shapely==2.2.0 --with numpy==2.5.5 --with zstandard==0.25.0 python packaging/test_bake_ohm_political.py
 ```
 

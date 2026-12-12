@@ -1,0 +1,559 @@
+//! Dated OHM jurisdictions and place names, independent of cultural chronology.
+//! The flight loads one ten-degree caption tile, while the globe uses uncut survey rings.
+use serde::Deserialize;
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::{self, Read};
+
+type Names = BTreeMap<String, String>;
+type Bounds = [f64; 4];
+pub type Ring = Vec<[i32; 2]>;
+
+// OHM endpoints resolve at most to Gregorian days. Reconstruct the fractional
+// year from its day so a JSON decoder's last-bit rounding cannot delay a border
+// change at the precise date selected by the game.
+fn calendar_date<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+    let date = f64::deserialize(d)?;
+    let year = date.floor() as i32;
+    let leap = year.rem_euclid(4) == 0 && (year.rem_euclid(100) != 0 || year.rem_euclid(400) == 0);
+    let days = if leap { 366.0 } else { 365.0 };
+    Ok(f64::from(year) + ((date - f64::from(year)) * days).round() / days)
+}
+
+#[derive(Deserialize)]
+struct Jurisdiction {
+    #[serde(deserialize_with = "calendar_date")]
+    start: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    end: f64,
+    level: u16,
+    disputed: bool,
+    approximate: bool,
+    names: Names,
+    _source_id: String,
+    #[serde(default)]
+    claimants: String,
+    #[serde(default)]
+    history: Vec<NamePeriod>,
+}
+
+#[derive(Deserialize)]
+struct NamePeriod {
+    #[serde(deserialize_with = "calendar_date")]
+    start: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    end: f64,
+    names: Names,
+    approximate: bool,
+}
+
+impl Jurisdiction {
+    fn name_at(&self, year: f64, lang: &str) -> Option<(&str, bool)> {
+        if self.history.is_empty() {
+            return Some((name(&self.names, lang)?, self.approximate));
+        }
+        let phase = self
+            .history
+            .iter()
+            .find(|r| r.start <= year && year < r.end)?;
+        Some((
+            name(&phase.names, lang)?,
+            self.approximate || phase.approximate,
+        ))
+    }
+}
+
+#[derive(Deserialize)]
+struct PlaceName {
+    lon: f64,
+    lat: f64,
+    radius_km: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    start: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    end: f64,
+    names: Names,
+    approximate: bool,
+    _source_id: String,
+}
+
+#[derive(Deserialize)]
+struct Area {
+    bounds: Bounds,
+    owners: Vec<usize>,
+}
+
+fn invalid() -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, "invalid political survey pack")
+}
+
+fn integer(bytes: &mut &[u8]) -> io::Result<u32> {
+    Ok(u32::from_le_bytes(
+        *bytes
+            .split_off(..4)
+            .ok_or_else(invalid)?
+            .first_chunk()
+            .ok_or_else(invalid)?,
+    ))
+}
+
+struct Pack<H> {
+    header: H,
+    polygons: Vec<Vec<Ring>>,
+}
+
+fn unpack<H: serde::de::DeserializeOwned>(bytes: &[u8]) -> io::Result<Pack<H>> {
+    let mut raw = Vec::new();
+    ruzstd::decoding::StreamingDecoder::new(bytes)
+        .map_err(io::Error::other)?
+        .read_to_end(&mut raw)?;
+    let mut body = raw.as_slice();
+    let n = integer(&mut body)? as usize;
+    let header = serde_json::from_slice(body.split_off(..n).ok_or_else(invalid)?)?;
+    let mut polygons = Vec::new();
+    while !body.is_empty() {
+        let count = integer(&mut body)?;
+        let mut rings = Vec::new();
+        for _ in 0..count {
+            let n = integer(&mut body)? as usize;
+            let slice = body
+                .split_off(..n.checked_mul(8).ok_or_else(invalid)?)
+                .ok_or_else(invalid)?;
+            let mut xy = [0i32; 2];
+            let ring = slice
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .map(|pair| {
+                    for (v, b) in xy.iter_mut().zip(pair.as_chunks::<4>().0) {
+                        *v = v.wrapping_add(i32::from_le_bytes(*b));
+                    }
+                    xy
+                })
+                .collect();
+            rings.push(ring);
+        }
+        polygons.push(rings);
+    }
+    Ok(Pack { header, polygons })
+}
+
+/// Canonical longitude and cell at either side of the date line.
+pub fn cell(lon: f64, lat: f64) -> (u16, u16) {
+    let x = ((lon + 180.).rem_euclid(360.) / 10.).floor() as u16;
+    let y = ((lat + 90.) / 10.).floor().clamp(0., 17.) as u16;
+    (x, y)
+}
+
+fn name<'a>(names: &'a Names, lang: &str) -> Option<&'a str> {
+    let mut tag = lang;
+    loop {
+        if let Some((_, value)) = names
+            .get_key_value(tag)
+            .or_else(|| names.iter().find(|(k, _)| k.eq_ignore_ascii_case(tag)))
+            && !value.is_empty()
+        {
+            return Some(value);
+        }
+        let Some((parent, _)) = tag.rsplit_once('-') else {
+            break;
+        };
+        tag = parent;
+    }
+    names.get("").filter(|n| !n.is_empty()).map(String::as_str)
+}
+
+fn labelled(s: &str, approximate: bool, disputed: bool) -> String {
+    match (approximate, disputed) {
+        (true, true) => format!("{s} (disputed, approximate date)"),
+        (false, true) => format!("{s} (disputed)"),
+        (true, false) => format!("{s} (approximate date)"),
+        _ => s.to_owned(),
+    }
+}
+
+fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
+    let (x, y) = (lon * 1e7, lat * 1e7);
+    let mut inside = false;
+    for ring in rings {
+        let Some(last) = ring.last() else { continue };
+        let [mut u, mut v] = last.map(f64::from);
+        for [a, b] in ring.iter().map(|p| p.map(f64::from)) {
+            let side = (x - u) * (b - v) - (y - v) * (a - u);
+            if side.abs() < 1e-5 && x >= a.min(u) && x <= a.max(u) && y >= b.min(v) && y <= b.max(v)
+            {
+                return true;
+            }
+            if (v > y) != (b > y) && x < u + (a - u) * (y - v) / (b - v) {
+                inside = !inside;
+            }
+            (u, v) = (a, b);
+        }
+    }
+    inside
+}
+
+pub struct CaptionTile {
+    jurisdictions: Vec<Jurisdiction>,
+    places: Vec<PlaceName>,
+    areas: Vec<Area>,
+    polygons: Vec<Vec<Ring>>,
+}
+
+#[derive(Default)]
+pub struct LocationCaption {
+    pub place: Option<String>,
+    pub jurisdictions: Vec<String>,
+}
+
+impl CaptionTile {
+    pub fn decode(bytes: &[u8]) -> io::Result<Self> {
+        let Pack {
+            header: (jurisdictions, places, areas),
+            polygons,
+        } = unpack::<(Vec<Jurisdiction>, Vec<PlaceName>, Vec<Area>)>(bytes)?;
+        if areas.len() != polygons.len()
+            || areas
+                .iter()
+                .flat_map(|a| &a.owners)
+                .any(|&i| i >= jurisdictions.len())
+        {
+            return Err(invalid());
+        }
+        Ok(Self {
+            jurisdictions,
+            places,
+            areas,
+            polygons,
+        })
+    }
+
+    /// Select the closest attested name within its settlement radius. Keep peer
+    /// sovereign observations and explicit competing claims; show a local division when close.
+    pub fn at(&self, lon: f64, lat: f64, year: f64, lang: &str, local: bool) -> LocationCaption {
+        let lon = (lon + 180.).rem_euclid(360.) - 180.;
+        let mut hits = BTreeSet::new();
+        for (area, rings) in self.areas.iter().zip(&self.polygons) {
+            let [w, s, e, n] = area.bounds;
+            if w > lon || lon > e || s > lat || lat > n {
+                continue;
+            }
+            let mut live = area
+                .owners
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    let r = &self.jurisdictions[i];
+                    r.start <= year && year < r.end
+                })
+                .peekable();
+            if live.peek().is_some() && within(rings, lon, lat) {
+                hits.extend(live);
+            }
+        }
+        let named: Vec<_> = hits
+            .iter()
+            .filter_map(|&i| {
+                let r = &self.jurisdictions[i];
+                Some((r, r.name_at(year, lang)?))
+            })
+            .collect();
+        let levels = named
+            .iter()
+            .filter_map(|(r, _)| (r.level > 0 && !r.disputed).then_some(r.level));
+        let top = levels.clone().min();
+        let lowest = levels.max();
+        let mut labels: Vec<_> = named
+            .into_iter()
+            .filter(|(r, _)| {
+                r.disputed
+                    || top.is_none()
+                    || r.level == 2
+                    || Some(r.level) == top
+                    || local && Some(r.level) == lowest
+            })
+            .map(|(r, (n, approximate))| {
+                (
+                    r.disputed,
+                    std::cmp::Reverse(r.level),
+                    if r.claimants.is_empty() {
+                        labelled(n, approximate, r.disputed)
+                    } else {
+                        format!(
+                            "{} (claimed by {})",
+                            labelled(n, approximate, false),
+                            r.claimants
+                        )
+                    },
+                )
+            })
+            .collect();
+        labels.sort();
+        let place = self
+            .places
+            .iter()
+            .filter(|p| p.start <= year && year < p.end)
+            .filter_map(|p| {
+                let dx = ((p.lon - lon + 180.).rem_euclid(360.) - 180.) * lat.to_radians().cos();
+                let km = dx.hypot(p.lat - lat) * 111.195;
+                (km <= p.radius_km).then_some((km, p))
+            })
+            .min_by(|(a, _), (b, _)| a.total_cmp(b))
+            .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
+        let mut jurisdictions = Vec::new();
+        for (_, _, label) in labels {
+            if place.as_ref() != Some(&label) && !jurisdictions.contains(&label) {
+                jurisdictions.push(label);
+            }
+        }
+        LocationCaption {
+            place,
+            jurisdictions,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct BoundaryDate {
+    #[serde(deserialize_with = "calendar_date")]
+    start: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    end: f64,
+    level: u16,
+    disputed: bool,
+}
+
+#[derive(Deserialize)]
+pub struct MapCity {
+    pub lon: f64,
+    pub lat: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    start: f64,
+    #[serde(deserialize_with = "calendar_date")]
+    end: f64,
+    pub city: bool,
+    pub population: u64,
+    names: Names,
+    approximate: bool,
+}
+
+impl MapCity {
+    pub fn label(&self, lang: &str) -> Option<String> {
+        Some(labelled(name(&self.names, lang)?, self.approximate, false))
+    }
+}
+
+/// Geographic outlines use 10⁻⁵ degrees. Components and interior rings remain independent.
+pub struct GlobeBorders {
+    dates: Vec<BoundaryDate>,
+    pub cities: Vec<MapCity>,
+    areas: Vec<Area>,
+    pub polygons: Vec<Vec<Ring>>,
+    changes: Vec<f64>,
+}
+
+#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq)]
+pub enum BorderStyle {
+    Division,
+    Sovereign,
+    Disputed,
+}
+
+impl GlobeBorders {
+    pub fn decode(bytes: &[u8]) -> io::Result<Self> {
+        let Pack {
+            header: (dates, areas, cities),
+            polygons,
+        } = unpack::<(Vec<BoundaryDate>, Vec<Area>, Vec<MapCity>)>(bytes)?;
+        if areas.len() != polygons.len()
+            || areas
+                .iter()
+                .flat_map(|a| &a.owners)
+                .any(|&i| i >= dates.len())
+        {
+            return Err(invalid());
+        }
+        let mut changes: Vec<_> = dates
+            .iter()
+            .flat_map(|d| [d.start, d.end])
+            .chain(cities.iter().flat_map(|p| [p.start, p.end]))
+            .collect();
+        changes.sort_by(f64::total_cmp);
+        changes.dedup();
+        Ok(Self {
+            dates,
+            areas,
+            polygons,
+            changes,
+            cities,
+        })
+    }
+
+    /// Geometry is constant between adjacent source endpoints.
+    pub fn epoch(&self, year: f64) -> usize {
+        self.changes.partition_point(|&t| t <= year)
+    }
+
+    pub fn active_cities(
+        &self,
+        year: f64,
+        detail: bool,
+    ) -> impl Iterator<Item = (usize, &MapCity)> {
+        self.cities
+            .iter()
+            .enumerate()
+            .filter(move |(_, p)| p.start <= year && year < p.end && (p.city || detail))
+    }
+
+    pub fn active(
+        &self,
+        year: f64,
+        detail: bool,
+    ) -> impl Iterator<Item = (usize, BorderStyle)> + '_ {
+        self.areas.iter().enumerate().filter_map(move |(i, a)| {
+            let active = a.owners.iter().map(|&k| &self.dates[k]).filter(|d| {
+                d.start <= year
+                    && year < d.end
+                    && (d.disputed || d.level <= if detail { 4 } else { 2 })
+            });
+            let style = active
+                .map(|d| {
+                    if d.disputed {
+                        BorderStyle::Disputed
+                    } else if d.level <= 2 {
+                        BorderStyle::Sovereign
+                    } else {
+                        BorderStyle::Division
+                    }
+                })
+                .max()?;
+            Some((i, style))
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn german_tile() -> CaptionTile {
+        CaptionTile::decode(include_bytes!(
+            "../../../timefly/assets/ohm-political/19-14.opm"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn leipzig_changes_jurisdiction_on_the_reunification_date() {
+        let tile = german_tile();
+        let day = 1990.0 + 275.0 / 365.0;
+        let before = tile.at(12.37, 51.34, day - 1.0 / 365.0, "en", false);
+        let after = tile.at(12.37, 51.34, day, "en", false);
+        assert!(
+            before.jurisdictions.iter().any(|s| s == "East Germany"),
+            "{:?}",
+            before.jurisdictions
+        );
+        assert!(
+            after.jurisdictions.iter().any(|s| s == "Germany"),
+            "{:?}",
+            after.jurisdictions
+        );
+        assert!(!after.jurisdictions.contains(&"East Germany".to_owned()));
+    }
+
+    #[test]
+    fn renamed_city_uses_active_source_and_requested_language() {
+        let tile = CaptionTile::decode(include_bytes!(
+            "../../../timefly/assets/ohm-political/21-14.opm"
+        ))
+        .unwrap();
+        let old = tile.at(30.33291, 59.93446, 1991.6, "en", true);
+        assert!(
+            !old.jurisdictions.iter().any(|s| s == "Saint Petersburg"),
+            "{:?}",
+            old.jurisdictions
+        );
+        assert!(old.jurisdictions.contains(&"Soviet Union".to_string()));
+        assert_eq!(
+            tile.at(30.33291, 59.93446, 1991.6, "en", true)
+                .place
+                .as_deref(),
+            Some("Leningrad")
+        );
+        assert_eq!(
+            tile.at(30.35385, 59.93180, 1991.8, "en", true)
+                .place
+                .as_deref(),
+            Some("Saint Petersburg")
+        );
+        assert_eq!(
+            tile.at(30.35385, 59.93180, 1991.8, "ru", true)
+                .place
+                .as_deref(),
+            Some("Санкт-Петербург")
+        );
+    }
+
+    #[test]
+    fn competing_claims_retain_their_separate_intervals() {
+        let tile = CaptionTile::decode(include_bytes!(
+            "../../../timefly/assets/ohm-political/7-12.opm"
+        ))
+        .unwrap();
+        let labels = |y| tile.at(-103.26, 33.92, y, "en", false).jurisdictions;
+        for (year, expected) in [
+            (1836. + 60. / 366., false),  // March 1
+            (1836. + 61. / 366., true),   // March 2
+            (1845. + 360. / 365., true),  // December 27
+            (1845. + 361. / 365., false), // December 28
+        ] {
+            let active = labels(year);
+            assert_eq!(
+                active.contains(&"Joint Mexico-Texas Claim (disputed)".to_string()),
+                expected,
+                "{year}: {active:?}"
+            );
+            assert_eq!(
+                active.contains(&"Republic of Texas".to_string()),
+                expected,
+                "{year}: {active:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn holes_edges_and_date_line_cells() {
+        let ring = |a, b| vec![[a, a], [b, a], [b, b], [a, b]];
+        let rings = vec![ring(0, 10000000), ring(2500000, 7500000)];
+        assert!(within(&rings, 0.1, 0.5));
+        assert!(!within(&rings, 0.5, 0.5));
+        assert!(within(&rings, 0.25, 0.5));
+        assert!(!within(&rings, 1.5, 0.5));
+        assert_eq!(cell(180., 90.), cell(-180., 90.));
+        assert!(
+            german_tile()
+                .at(12.37, 51.34, -1e6, "en", true)
+                .jurisdictions
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn globe_uses_dated_levels_and_attested_city_names() {
+        let map = GlobeBorders::decode(include_bytes!(
+            "../../../timefly/assets/ohm-political/globe.opg"
+        ))
+        .unwrap();
+        assert_eq!(map.active(-1e6, true).count(), 0);
+        let wide = map.active(1990., false).count();
+        assert!(wide > 0 && map.active(1990., true).count() > wide);
+        for (y, expected) in [(1991.6, "Leningrad"), (1991.8, "Saint Petersburg")] {
+            assert!(
+                map.active_cities(y, false)
+                    .any(|(_, p)| (p.lon - 30.34).abs() < 0.02
+                        && (p.lat - 59.93).abs() < 0.02
+                        && p.label("en").as_deref() == Some(expected))
+            );
+        }
+    }
+}

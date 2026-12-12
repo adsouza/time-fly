@@ -18,6 +18,8 @@ use crate::diagnostics::ProbeMode;
 /// What the game was asked to do at launch.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LaunchArgs {
+    /// Requested historical map name language (web: `?map-language=de`).
+    pub map_language: Option<String>,
     /// Hidden `--diagnostics-probe=<mode>` (web: `?diagnostics-probe=<mode>`).
     pub diagnostics_probe: Option<ProbeMode>,
     /// `--scrub-bench` (web: `?scrub-bench`): run the automated scrub benchmark and report.
@@ -171,6 +173,7 @@ const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
 const NO_DUNES_FLAG: &str = "--no-dunes";
 const NEW_FLIGHT_FLAG: &str = "--new-flight";
+const MAP_LANGUAGE_FLAG: &str = "--map-language";
 const NOISE_FLAG: &str = "--noise";
 const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
@@ -320,6 +323,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         let Some(flag) = [
             PROBE_FLAG,
             NOISE_FLAG,
+            MAP_LANGUAGE_FLAG,
             RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
             WINDOW_FLAG,
@@ -339,6 +343,12 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         let accepted = value.as_deref().is_some_and(|v| {
             match flag {
                 PROBE_FLAG => ProbeMode::parse(v).map(|m| parsed.diagnostics_probe = Some(m)),
+                MAP_LANGUAGE_FLAG => (!v.is_empty()
+                    && v.len() <= 35
+                    && v.split('-').all(|part| {
+                        !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric())
+                    }))
+                .then(|| parsed.map_language = Some(v.to_owned())),
                 NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
                 RENDER_SCALE_FLAG => {
                     RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
@@ -409,6 +419,21 @@ pub fn percent_decode(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn historical_name_language_on_native_and_web() {
+        assert_eq!(
+            parse_launch_args(args(&["--map-language=zh-Hant"]))
+                .map_language
+                .as_deref(),
+            Some("zh-Hant")
+        );
+        assert_eq!(
+            parse_query_args("?map-language=ru").map_language.as_deref(),
+            Some("ru")
+        );
+        assert!(parse_query_args("?map-language=").map_language.is_none());
+    }
 
     #[test]
     fn night_preview_is_opt_in_on_native_and_web() {

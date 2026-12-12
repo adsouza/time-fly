@@ -106,6 +106,26 @@ fn entering_a_region_at_850_ce_on_the_ecuador_coast_shows_the_mantenos_once() {
 }
 
 #[test]
+fn geographic_line_yields_to_chronology_then_clears_in_a_gap() {
+    use crate::globe::political::FlightCaption;
+
+    let mut app = app();
+    app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
+    app.insert_resource(FlightCaption {
+        jurisdictions: "Survey jurisdiction".to_string(),
+        ..default()
+    });
+    app.world_mut().write_message(entered());
+    let seen = appearances(&frames(&mut app, 30.0));
+    assert!(seen.iter().any(|line| line.contains("Manteños")));
+    assert_eq!(seen.last().map(String::as_str), Some("Survey jurisdiction"));
+
+    app.insert_resource(FlightCaption::default());
+    app.update();
+    assert_eq!(line(&mut app), None);
+}
+
+#[test]
 fn a_hop_cancels_a_caption_in_flight() {
     let mut app = app();
     app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));

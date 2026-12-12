@@ -105,6 +105,9 @@ cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$l
 mkdir -p "$lib/assets/historical-roads"
 cp "$assets"/historical-roads/*.rds "$lib/assets/historical-roads/"
 cp "$root/data/roads/historical/audit.json" "$root/data/roads/historical/sources.jsonl.gz" "$lib/assets/historical-roads/"
+mkdir -p "$lib/assets/ohm-political"
+cp "$assets"/ohm-political/* "$lib/assets/ohm-political/"
+cp "$root"/data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} "$lib/assets/ohm-political/"
 mkdir -p "$lib/assets/ohm-landuse"
 cp "$root"/data/landuse/ohm/{sources.jsonl.gz,members.jsonl.gz,skipped.jsonl.gz,audit.json} "$lib/assets/ohm-landuse/"
 mkdir -p "$lib/assets/ohm-waterways"
@@ -163,6 +166,7 @@ HEAD
   cat "$root/LICENSE"
 } >"$doc/copyright"
 chmod 0644 "$doc/copyright"
+install -m 0644 "$root"/crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} "$doc/"
 install -m 644 "$root/data/hydrology/attribution/gshhg/COPYING" "$doc/GSHHG-COPYING"
 install -m 644 "$root/data/hydrology/attribution/gshhg/COPYING.LESSER" "$doc/GSHHG-COPYING.LESSER"
 
