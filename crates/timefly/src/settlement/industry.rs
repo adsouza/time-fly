@@ -68,7 +68,7 @@ impl FactoryZones {
             return Some((b, band));
         }
         if !urban
-            || band == Band::CityHouse
+            || matches!(band, Band::CityHouse | Band::Detached)
             || !matches!(b.form, FORM_HOUSE | FORM_COURTYARD_HOUSE | FORM_SHELTER)
             || super::tiles::city_landmark(&b)
             || self.boundary.overlaps(&b.footprint)

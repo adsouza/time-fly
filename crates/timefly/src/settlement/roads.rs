@@ -93,6 +93,57 @@ pub(super) struct Strip {
     colour: [u8; 3],
 }
 
+/// Short conjectural access roads, already split at the survey boundary and
+/// water-fitted. They never feed the measured street index or displace a roof.
+pub(super) fn access_lane(
+    source: &SettlementSource,
+    survey: &mut Survey,
+    skyline: &timefly_core::settlement::survey::SurveyGround<f32>,
+    a: DVec2,
+    b: DVec2,
+    width: f64,
+) {
+    let Some(axis) = (b - a).try_normalize() else {
+        return;
+    };
+    let mid = (a + b) * 0.5;
+    let side = axis.perp() * width * 0.5;
+    let road = timefly_core::settlement::OrientedRect {
+        centre: mid.to_array(),
+        yaw: (-axis.y).atan2(axis.x),
+        half: [a.distance(b) * 0.5, width * 0.5],
+    };
+    if survey.ground.overlaps(&road)
+        || survey.generated_only.overlaps(&road)
+        || survey.blocks.overlaps(&road)
+        || skyline.overlaps(&road)
+        || [a, b, mid].into_iter().any(|p| {
+            source.works.reserved(p.x, p.y)
+                || source.works.in_precinct(p.x, p.y)
+                || source
+                    .grid
+                    .surveyed_land()
+                    .at(p.x, p.y)
+                    .is_some_and(|c| c != timefly_core::region::land_cover::Cover::Urban)
+        })
+    {
+        return;
+    }
+    let corners = [a + side, b + side, b - side, a - side].map(|p| {
+        let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        Vec3::new(p.x as f32, h + 0.18, p.y as f32)
+    });
+    let cell = (mid / CHUNK_M).floor().as_ivec2();
+    Arc::make_mut(&mut survey.chunks)
+        .entry((cell.x, cell.y))
+        .or_default()
+        .roads
+        .push(Strip {
+            corners,
+            colour: [127, 121, 111],
+        });
+}
+
 impl Strip {
     pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
         let p = self
@@ -127,13 +178,13 @@ pub(super) fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, D
 
 // Coordinates in the level-14 source tile grid. Split historical lines at the survey edge
 // before selecting contemporary geometry, including streets entering and leaving a tile.
-fn tile_position(lat: f64, lon: f64) -> DVec2 {
+pub(super) fn tile_position(lat: f64, lon: f64) -> DVec2 {
     DVec2::new(
         (lon + 180.) / 360. * 16384.,
         (1. - lat.to_radians().tan().asinh() / std::f64::consts::PI) * 8192.,
     )
 }
-fn surveyed(p: DVec2) -> bool {
+pub(super) fn surveyed(p: DVec2) -> bool {
     static TILES: &[u8] = include_bytes!("../../../../data/roads/modern/coverage.bin");
     let key = (p.x.floor() as u32) << 16 | p.y.floor() as u32;
     TILES

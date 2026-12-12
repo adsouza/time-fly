@@ -66,6 +66,7 @@ pub struct SettlementAssets {
     pub block: Handle<Mesh>,
     /// A city street block's box ([`city_block_mesh`]).
     pub city_block: Handle<Mesh>,
+    pub detached: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
@@ -95,6 +96,7 @@ pub(super) fn load_settlement_assets(
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
         city_block: meshes.add(city_block_mesh()),
+        detached: meshes.add(super::meshes::detached_mesh()),
         platform: meshes.add(platform_mesh()),
         finishes: Finish::ALL
             .into_iter()
@@ -158,6 +160,8 @@ pub fn spawn_building(
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
     let (mesh, range) = if block && b.band == Band::CityBlock {
         (assets.city_block.clone(), block_range)
+    } else if block && b.band == Band::Detached {
+        (assets.detached.clone(), block_range)
     } else if block {
         (assets.block.clone(), block_range)
     } else {

@@ -47,6 +47,25 @@ impl StreetFrontages {
         }
     }
 
+    /// Surface streets in the district, once per segment even across index cells.
+    pub(super) fn nearby(
+        &self,
+        centre: DVec2,
+        radius: f64,
+    ) -> impl Iterator<Item = (DVec2, DVec2, f64)> + '_ {
+        let mut ids: Vec<_> = cells(centre - radius, centre + radius)
+            .filter_map(|key| self.cells.get(&key))
+            .flatten()
+            .copied()
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids.into_iter().map(|i| {
+            let s = self.streets[i];
+            (s.a, s.b, s.half)
+        })
+    }
+
     /// A corner can have two eligible frontages. Pick the nearest one with room for
     /// the whole footprint after its turn and setback. Preserve the source side of the street.
     fn fit(

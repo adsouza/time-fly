@@ -117,6 +117,8 @@ pub enum Surface {
     Macadam = 4,
     /// Lime plaster: the Mesoamerican plaza and causeway.
     Plaster = 5,
+    /// Ground between detached houses. Street strips have their own geometry.
+    Garden = 6,
     /// A green street: pale paving with planting beds where the cars have gone (Barcelona's
     /// superblocks and green axes, [`super::skyline`]).
     Greenway = 7,
@@ -170,6 +172,15 @@ impl Surface {
 pub const STREET_OVER: u32 = 1 << 16;
 
 impl District {
+    /// In the Present snapshot, leave compact centres and authored plans alone.
+    /// GHSL built fraction often saturates even kilometres outside downtown,
+    /// so combine it with distance from the recorded city centre.
+    fn suburban(&self, style: Style, year: f64, distance: f64) -> bool {
+        (2026.0..2027.0).contains(&year)
+            && matches!(style, Style::Metro | Style::Modern | Style::Grid)
+            && (self.core < 160 || distance > 1200.)
+    }
+
     /// Its side (m).
     pub fn side_m(&self) -> f64 {
         f64::from(self.cell_m) * f64::from(DISTRICT_CELLS)
@@ -496,7 +507,14 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
             let Some(turn) = turn_at(fp, centre) else {
                 continue;
             };
-            let (main, lanes) = surfaces(fp.style, age.calendar_year());
+            let [u, v] = district_local(fp, ab);
+            let (style, main, lanes) =
+                if district.suburban(fp.style, age.calendar_year(), u.hypot(v)) {
+                    (Style::Metro, Surface::Garden, Surface::Garden)
+                } else {
+                    let (main, lanes) = surfaces(fp.style, age.calendar_year());
+                    (fp.style, main, lanes)
+                };
             let district = District {
                 turn,
                 main,
@@ -506,20 +524,19 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 port: port == Some(ab),
                 ..district
             };
-            let family =
-                super::coverage::family_at(render_to_geo(centre), age, Tier::Town, fp.style);
+            let family = super::coverage::family_at(render_to_geo(centre), age, Tier::Town, style);
             out.push(Site {
                 origin: SiteOrigin::Fabric(district),
                 tier: Tier::Town,
                 kit: inputs.kits.for_family(family),
                 centre,
                 seed: hash3([ab[0], ab[1], fp.seed as i32], SEED),
-                buildings: district.houses_wanted(fp.style).round() as u32,
+                buildings: district.houses_wanted(style).round() as u32,
                 city: false,
                 farming: false,
                 platform_top_m: None,
                 setting: Setting::OPEN,
-                style: fp.style,
+                style,
                 room_m: None,
             });
         }

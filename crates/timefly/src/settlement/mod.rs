@@ -30,6 +30,7 @@ pub mod material;
 pub mod meshes;
 pub mod pools;
 mod roads;
+mod suburbs;
 mod survey;
 pub mod textures;
 pub mod tiles;
