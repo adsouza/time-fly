@@ -153,7 +153,7 @@ def _disjoint(spans):
 
 
 @traced
-def bundle_roads(frames, assets, data):
+def bundle_roads(frames, assets, data, *, extension="rds"):
     # Only the bundle envelopes belong in the startup index. Each streamed frame carries
     # its own spatial and temporal envelope before its independently compressed geometry.
     def morton(entry):
@@ -183,9 +183,9 @@ def bundle_roads(frames, assets, data):
             + struct.pack("<I", len(blobs))
             + struct.pack(f"<{len(blobs)}I", *map(len, blobs))
         )
-        (assets / f"{offset // 32}.rds").write_bytes(header + b"".join(blobs))
+        (assets / f"{offset // 32}.{extension}").write_bytes(header + b"".join(blobs))
     (data / "index.json").write_bytes(_encode(index) + b"\n")
-    for old in assets.glob("*.rds"):
+    for old in assets.glob(f"*.{extension}"):
         if int(old.stem) >= len(index):
             old.unlink()
     return len(frames)

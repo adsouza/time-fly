@@ -1,4 +1,5 @@
 """Select dated OSM structures and highways, preserving full geometry for the bake."""
+
 import argparse
 from collections import Counter
 from functools import lru_cache
@@ -18,6 +19,7 @@ try:
     from orjson import loads, dumps
 except ImportError:
     from bake_ohm_buildings import _encode as dumps
+
     loads = json.loads
 
 DATA = PROJECT / "data/osm/history"
@@ -29,10 +31,18 @@ CORES = {
     "Nijmegen": (51.846, 5.865, 1.5),
     "Los Angeles": (34.051, -118.2542, 4.0),
 }
-BUILDINGS = ("building", "building:part", "removed:building", *(f"{v}:building" for v in LIFE))
-REMOVED = tuple(f"{v}:{kind}" for kind, values in (
-    ("building", (*LIFE, "removed")), ("highway", ROAD_LIFE)
-) for v in values if v not in ("ruins", "construction"))
+BUILDINGS = (
+    "building",
+    "building:part",
+    "removed:building",
+    *(f"{v}:building" for v in LIFE),
+)
+REMOVED = tuple(
+    f"{v}:{kind}"
+    for kind, values in (("building", (*LIFE, "removed")), ("highway", ROAD_LIFE))
+    for v in values
+    if v not in ("ruins", "construction")
+)
 
 
 @lru_cache(maxsize=65536)
@@ -59,9 +69,14 @@ def _lifetime(t):
     if not end and not t.get("end_date:edtf") and any(k in t for k in REMOVED):
         return "missing-removal"
     # Do not let survey, imagery, import or edit timestamps substitute for a start.
-    result = _span(_date(t.get("start_date", ""), True), _date(end, False),
-                   t.get("start_date:edtf", ""), t.get("end_date:edtf", ""),
-                   t.get("start_date:fixme", ""), t.get("end_date:fixme", ""))
+    result = _span(
+        _date(t.get("start_date", ""), True),
+        _date(end, False),
+        t.get("start_date:edtf", ""),
+        t.get("end_date:edtf", ""),
+        t.get("start_date:fixme", ""),
+        t.get("end_date:fixme", ""),
+    )
     if isinstance(result, str):
         return result
     a, b = result
@@ -94,9 +109,11 @@ def _selection(x, y, tags, start):
     if region == "world":
         return region
     for city, (lat, lon, km) in CORES.items():
-        if abs(y - lat) <= km / 111.195 and math.hypot(
-            (x - lon) * math.cos(math.radians(lat)), y - lat
-        ) * 111.195 <= km:
+        if (
+            abs(y - lat) <= km / 111.195
+            and math.hypot((x - lon) * math.cos(math.radians(lat)), y - lat) * 111.195
+            <= km
+        ):
             return city
     if start <= (1776 if region == "NL" else 1900):
         return region + "-early"
@@ -144,6 +161,7 @@ def _members(path):
     # Assemble tagged building relations. Multipolygon outer ways retain their
     # own dates only outside the lifetime of the assembled relation.
     import osmium
+
     parents, outers = {}, {}
     for r in osmium.FileProcessor(path, osmium.osm.RELATION):
         tags = dict(r.tags)
@@ -153,8 +171,11 @@ def _members(path):
                     key = "building:part" if m.role == "part" else "building"
                     parents[m.ref] = {key: "yes", **tags}
         elif tags.get("type") == "multipolygon":
-            outers[r.id] = [_token("w", m.ref) for m in r.members
-                             if m.type == "w" and m.role in ("", "outer")]
+            outers[r.id] = [
+                _token("w", m.ref)
+                for m in r.members
+                if m.type == "w" and m.role in ("", "outer")
+            ]
     return parents, outers
 
 
@@ -162,11 +183,26 @@ def select(path, out):
     out.mkdir(parents=True, exist_ok=True)
     parents, outers = _members(path)
     stats = Counter()
-    cmd = ["osmium", "export", "-i", "sparse_mem_array", "-a", "type,id", "-f", "geojsonseq", path]
-    compressor = zstandard.ZstdCompressor(level=3)
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc, \
-         compressor.stream_writer((out / "buildings.zst").open("wb")) as buildings, \
-         compressor.stream_writer((out / "roads.zst").open("wb")) as roads:
+    cmd = [
+        "osmium",
+        "export",
+        "-i",
+        "sparse_mem_array",
+        "-a",
+        "type,id",
+        "-f",
+        "geojsonseq",
+        path,
+    ]
+    with (
+        subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc,
+        zstandard.ZstdCompressor(level=3).stream_writer(
+            (out / "buildings.zst").open("wb")
+        ) as buildings,
+        zstandard.ZstdCompressor(level=3).stream_writer(
+            (out / "roads.zst").open("wb")
+        ) as roads,
+    ):
         for n, line in enumerate(proc.stdout, 1):
             if n % 2_000_000 == 0:
                 print(n, stats.most_common(6), flush=True)
@@ -178,7 +214,9 @@ def select(path, out):
                 dest.write(dumps([choice, key, span, t, geom, members]) + b"\n")
         if proc.wait():
             raise RuntimeError("osmium export failed")
-    (out / "selection.json").write_text(json.dumps(stats, indent=2, sort_keys=True) + "\n")
+    (out / "selection.json").write_text(
+        json.dumps(stats, indent=2, sort_keys=True) + "\n"
+    )
     print(stats)
 
 
