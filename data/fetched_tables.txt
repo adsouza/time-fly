@@ -26,3 +26,4 @@ landmarks/landmarks.json
 landmarks/sites/landscapes.json
 landmarks/stadiums.json
 landmarks/ohm/index.json
+roads/historical/index.json

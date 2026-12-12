@@ -19,7 +19,7 @@ use timefly_core::{
         Tier,
         coverage::family_at,
         styles::style_at,
-        survey::{SurveyGround, nearby_frames},
+        survey::{SurveyGround, nearby_frames, nearby_road_frames},
     },
     terrain::drawn_ground_m,
 };
@@ -52,24 +52,30 @@ struct Row {
 
 const FRAMES_PER_PACK: usize = 32;
 struct Frame {
+    bounds: Option<[f64; 6]>,
+    roads: std::sync::OnceLock<Vec<super::roads::Road>>,
     compressed: Vec<u8>,
     decoded: std::sync::OnceLock<Vec<Row>>,
 }
 
 impl Frame {
     fn rows(&self) -> &[Row] {
-        self.decoded.get_or_init(|| {
-            fn decode(bytes: &[u8]) -> io::Result<Vec<Row>> {
-                let mut json = Vec::new();
-                ruzstd::decoding::StreamingDecoder::new(bytes)
-                    .map_err(io::Error::other)?
-                    .read_to_end(&mut json)?;
-                Ok(serde_json::from_slice(&json)?)
-            }
-            decode(&self.compressed).unwrap_or_else(|error| {
-                error!(%error,"invalid OHM building frame");
-                Vec::new()
-            })
+        self.decoded.get_or_init(|| self.decode())
+    }
+    fn road_rows(&self) -> &[super::roads::Road] {
+        self.roads.get_or_init(|| self.decode())
+    }
+    fn decode<T: serde::de::DeserializeOwned>(&self) -> Vec<T> {
+        let result = (|| -> io::Result<_> {
+            let mut json = Vec::new();
+            ruzstd::decoding::StreamingDecoder::new(&self.compressed[..])
+                .map_err(io::Error::other)?
+                .read_to_end(&mut json)?;
+            Ok(serde_json::from_slice(&json)?)
+        })();
+        result.unwrap_or_else(|error| {
+            error!(%error, "invalid survey frame");
+            Vec::new()
         })
     }
 }
@@ -94,14 +100,15 @@ impl AssetLoader for Loader {
         Pack::parse(&bytes)
     }
     fn extensions(&self) -> &[&str] {
-        &["ohb"]
+        &["ohb", "rds"]
     }
 }
 
 impl Pack {
     fn parse(bytes: &[u8]) -> io::Result<Self> {
         let bad = || io::Error::new(io::ErrorKind::InvalidData, "invalid OHM pack directory");
-        let mut data = bytes;
+        let roads = bytes.starts_with(b"TRD1");
+        let mut data = if roads { &bytes[4..] } else { bytes };
         let count = u32::from_le_bytes(
             *data
                 .split_off(..4)
@@ -118,9 +125,24 @@ impl Pack {
             let frame = data
                 .split_off(..u32::from_le_bytes(*len) as usize)
                 .ok_or_else(bad)?;
+            let (bounds, frame) = if roads {
+                let (head, body) = frame.split_at_checked(32).ok_or_else(bad)?;
+                let mut b = [0.; 6];
+                for (i, entry) in head[..16].as_chunks::<4>().0.iter().enumerate() {
+                    b[i] = f64::from(i32::from_le_bytes(*entry));
+                }
+                for (i, entry) in head[16..].as_chunks::<8>().0.iter().enumerate() {
+                    b[4 + i] = f64::from_le_bytes(*entry);
+                }
+                (Some(b), body)
+            } else {
+                (None, frame)
+            };
             frames.push(Arc::new(Frame {
+                bounds,
                 compressed: frame.to_vec(),
                 decoded: default(),
+                roads: default(),
             }));
         }
         if !data.is_empty() {
@@ -134,7 +156,20 @@ fn active(start: f64, end: f64, year: f64) -> bool {
     start <= year && year < end
 }
 
-fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<usize> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum Layer {
+    Buildings,
+    HistoricalRoads,
+}
+impl Layer {
+    fn directory(self) -> &'static str {
+        match self {
+            Self::Buildings => "ohm-buildings",
+            Self::HistoricalRoads => "historical-roads",
+        }
+    }
+}
+fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, f64) {
     let rect = key.rect();
     let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
     let dir = source.grid.spec.frame().local_to_dir(mid.x, mid.y);
@@ -142,14 +177,27 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<usize> {
     let year = source.grid.spec.snapshot.calendar_year();
     // Circumscribe the tile plus the sites that can extend into its neighbours.
     let dy = (rect.size_m / 2. + SITE_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
-    nearby_frames(lat, lon, dy, year)
+    (lat, lon, dy, year)
+}
+fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usize)> {
+    let (lat, lon, dy, year) = neighbourhood(source, key);
+    let mut frames: Vec<_> = nearby_frames(lat, lon, dy, year)
+        .into_iter()
+        .map(|id| (Layer::Buildings, id))
+        .collect();
+    frames.extend(
+        nearby_road_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::HistoricalRoads, id * FRAMES_PER_PACK)),
+    );
+    frames
 }
 
 #[derive(Default)]
 pub(super) struct PackCache {
     generation: Option<u64>,
-    tiles: HashMap<SettlementTileKey, Vec<usize>>,
-    handles: HashMap<usize, Handle<Pack>>,
+    tiles: HashMap<SettlementTileKey, Vec<(Layer, usize)>>,
+    handles: HashMap<(Layer, usize), Handle<Pack>>,
 }
 
 #[derive(SystemParam)]
@@ -176,7 +224,7 @@ impl SurveyPacks<'_, '_> {
                 .tiles
                 .values()
                 .flatten()
-                .map(|i| i / FRAMES_PER_PACK)
+                .map(|&(layer, i)| (layer, i / FRAMES_PER_PACK))
                 .collect();
             self.cache.handles.retain(|i, _| keep.contains(i));
         }
@@ -190,6 +238,7 @@ impl SurveyPacks<'_, '_> {
         let (Some(server), Some(assets)) = (&self.server, &self.assets) else {
             return Some(Inputs::default());
         };
+        let (lat, lon, dy, year) = neighbourhood(source, key);
         let cache = &mut *self.cache;
         let ids = cache
             .tiles
@@ -197,15 +246,30 @@ impl SurveyPacks<'_, '_> {
             .or_insert_with(|| needed(source, key));
         let mut packs = Vec::with_capacity(ids.len());
         let mut waiting = false;
-        for &i in ids.iter() {
+        for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
-            let handle = cache
-                .handles
-                .entry(bundle)
-                .or_insert_with(|| server.load(format!("ohm-buildings/{bundle}.ohb")));
+            let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
+                server.load(format!(
+                    "{}/{bundle}.{}",
+                    layer.directory(),
+                    if layer == Layer::Buildings {
+                        "ohb"
+                    } else {
+                        "rds"
+                    }
+                ))
+            });
             if let Some(pack) = assets.get(&*handle) {
-                if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
-                    packs.push(frame.clone());
+                if layer != Layer::Buildings {
+                    for frame in &pack.0 {
+                        if frame.bounds.is_some_and(|b| {
+                            timefly_core::settlement::survey::frame_covers(&b, lat, lon, dy, year)
+                        }) {
+                            packs.push((layer, frame.clone()));
+                        }
+                    }
+                } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
+                    packs.push((layer, frame.clone()));
                 }
             } else if !matches!(
                 server.get_load_state(handle.id()),
@@ -223,14 +287,20 @@ impl SurveyPacks<'_, '_> {
 
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
-    frames: Vec<Arc<Frame>>,
+    frames: Vec<(Layer, Arc<Frame>)>,
     next: usize,
 }
 
 #[derive(Default, Clone, Debug)]
 pub(super) struct Survey {
     pub ground: Arc<SurveyGround>,
-    pub chunks: Arc<HashMap<(i32, i32), Vec<Solid>>>,
+    pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+}
+
+#[derive(Clone, Default, Debug)]
+pub(super) struct Chunk {
+    buildings: Vec<Solid>,
+    pub(super) roads: Vec<super::roads::Strip>,
 }
 
 #[derive(Clone, Debug)]
@@ -255,9 +325,25 @@ impl Inputs {
     }
     /// Project at most one batch per placement step, also on the browser main thread.
     pub fn step(&mut self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
-        let Some(frame) = self.frames.last() else {
+        let Some((layer, frame)) = self.frames.last() else {
             return;
         };
+        if *layer != Layer::Buildings {
+            let year = source.grid.spec.snapshot.calendar_year();
+            let rows = frame.road_rows();
+            let end = (self.next + 64).min(rows.len());
+            for road in &rows[self.next..end] {
+                if active(road.start, road.end, year) {
+                    road.project(source, key, survey);
+                }
+            }
+            self.next = end;
+            if end == rows.len() {
+                self.frames.pop();
+                self.next = 0;
+            }
+            return;
+        }
         let rows = frame.rows();
         let end = (self.next + 64).min(rows.len());
         let ground = Arc::make_mut(&mut survey.ground);
@@ -413,20 +499,24 @@ impl Inputs {
                     flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
                 };
                 let cell = (anchor / CHUNK_M).floor().as_ivec2();
-                chunks.entry((cell.x, cell.y)).or_default().push(Solid {
-                    rings,
-                    triangles,
-                    base: row.min_height,
-                    top,
-                    ground_m: base,
-                    foundation_m,
-                    form: row.form,
-                    point,
-                    roof_shape,
-                    roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-                    wall: tinted(material.wall.palette(), material.wall_tint),
-                    roof: tinted(material.roof.palette(), material.roof_tint),
-                });
+                chunks
+                    .entry((cell.x, cell.y))
+                    .or_default()
+                    .buildings
+                    .push(Solid {
+                        rings,
+                        triangles,
+                        base: row.min_height,
+                        top,
+                        ground_m: base,
+                        foundation_m,
+                        form: row.form,
+                        point,
+                        roof_shape,
+                        roof_rise: roof_rise.min((top - row.min_height) * 0.9),
+                        wall: tinted(material.wall.palette(), material.wall_tint),
+                        roof: tinted(material.roof.palette(), material.roof_tint),
+                    });
             }
         }
         self.next = end;
@@ -619,7 +709,10 @@ pub(super) fn draw(
     queue.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
     for (dist, id, origin, tile_origin, solids) in queue.into_iter().take(3) {
         let mut colours = HashMap::new();
-        for solid in solids {
+        for road in &solids.roads {
+            road.draw(origin, &mut colours);
+        }
+        for solid in &solids.buildings {
             solid.draw(origin, &mut colours)
         }
         let offset = origin - tile_origin;
@@ -685,6 +778,39 @@ mod tests {
             assert!(found, "missing OHM feature {id}");
         }
         assert!(nearby_frames(0., -145., 0.04, 1500.).is_empty());
+    }
+
+    #[test]
+    fn shipped_road_intervals_keep_realignments_and_footpaths_separate() {
+        let assets =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/historical-roads");
+        for (lat, lon, year, id, expected) in [
+            (51.5157, -0.129, 1961., 199895443, true),
+            (51.5157, -0.129, 1963., 199895443, false),
+            (51.5157, -0.129, 1963., 198179345, true),
+            (51.51346, -0.11847, 1900., 198543608, true),
+            (51.51346, -0.11847, 1906., 198543608, false),
+            (40.639427, -74.143184, 1929., 198409602, false),
+            (40.639427, -74.143184, 1935., 198409602, true),
+        ] {
+            let found = nearby_road_frames(lat, lon, 0.002, year)
+                .into_iter()
+                .any(|i| {
+                    let bytes = std::fs::read(assets.join(format!("{i}.rds"))).unwrap();
+                    let pack = Pack::parse(&bytes).unwrap();
+                    pack.0.iter().any(|f| {
+                        f.bounds.is_some_and(|b| {
+                            timefly_core::settlement::survey::frame_covers(
+                                &b, lat, lon, 0.002, year,
+                            )
+                        }) && f
+                            .road_rows()
+                            .iter()
+                            .any(|r| r.id == id && active(r.start, r.end, year))
+                    })
+                });
+            assert_eq!(found, expected, "OHM way {id}, year {year}");
+        }
     }
 
     #[test]

@@ -25,6 +25,7 @@ pub use livestock::sheet as livestock_sheet;
 pub mod material;
 pub mod meshes;
 pub mod pools;
+mod roads;
 mod survey;
 pub mod textures;
 pub mod tiles;

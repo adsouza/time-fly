@@ -1,0 +1,157 @@
+//! Dated road centrelines share the settlement stream and its ground reservations.
+use std::{collections::HashMap, sync::Arc};
+
+use bevy::{math::DVec2, prelude::*};
+use serde::Deserialize;
+use timefly_core::{
+    geo::{geo_to_render, latlon_to_geo},
+    terrain::{blended_height_m, blended_surface_m, drawn_ground_m},
+};
+
+use super::{
+    survey::{CHUNK_M, Survey},
+    tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
+};
+use crate::geometry::Builder;
+
+#[derive(Deserialize)]
+pub(super) struct Road {
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub id: u64,
+    pub start: f64,
+    pub end: f64,
+    width: f64,
+    surface: u8,
+    crossing: u8,
+    conjectural: u8,
+    path: u8,
+    points: Vec<[i32; 2]>,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct Strip {
+    corners: [Vec3; 4],
+    colour: [u8; 3],
+}
+
+impl Strip {
+    pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+        let p = self
+            .corners
+            .map(|v| v - Vec3::new(origin.x as f32, 0., origin.y as f32));
+        meshes
+            .entry(self.colour)
+            .or_default()
+            .add(&p, &[[0, 1, 2], [0, 2, 3]]);
+    }
+}
+
+/// Clip the centreline before tessellation. Half-open ownership keeps a road on a tile
+/// boundary in exactly one mesh; an adjacent tile can still reserve its travelled width.
+fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, DVec2)> {
+    let d = b - a;
+    let (mut start, mut end) = (0_f64, 1_f64);
+    for i in 0..2 {
+        if d[i].abs() < 1e-9 {
+            if a[i] < lo[i] || a[i] >= hi[i] {
+                return None;
+            }
+        } else {
+            let p = (lo[i] - a[i]) / d[i];
+            let q = (hi[i] - a[i]) / d[i];
+            start = start.max(p.min(q));
+            end = end.min(p.max(q));
+        }
+    }
+    (start < end).then(|| (a + start * d, a + end * d))
+}
+
+impl Road {
+    pub fn project(&self, source: &SettlementSource, key: SettlementTileKey, survey: &mut Survey) {
+        if self.crossing == 2 || self.width <= 0. {
+            return;
+        }
+        let basis = source.grid.spec.frame().basis();
+        let local = |p: [i32; 2]| {
+            let dir = geo_to_render(latlon_to_geo(
+                f64::from(p[1]) * 1e-7,
+                f64::from(p[0]) * 1e-7,
+            ));
+            basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
+        };
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let colour = match (self.surface, self.path, self.conjectural) {
+            (_, _, 1) => [153, 136, 105],
+            (1, _, _) => [91, 91, 89],
+            (2, _, _) => [147, 140, 128],
+            (3, _, _) => [156, 147, 129],
+            (4, _, _) | (_, 1, _) => [159, 134, 104],
+            _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
+            _ => [120, 116, 111],
+        };
+        let mut prev = None;
+        for &point in &self.points {
+            let next = local(point);
+            if let (Some(a), Some(b)) = (prev, next)
+                && let Some((a, b)) = clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+                && let Some(axis) = (b - a).try_normalize()
+            {
+                let side = axis.perp() * (self.width * 0.5);
+                let ground = Arc::make_mut(&mut survey.ground);
+                ground.insert([a + side, b - side, a - side]);
+                ground.insert([a + side, b + side, b - side]);
+                if let Some((a, b)) = clip(a, b, lo, hi) {
+                    let steps = (a.distance(b) / 20.).ceil().max(1.) as usize;
+                    for j in 0..steps {
+                        let u = a.lerp(b, j as f64 / steps as f64);
+                        let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+                        let mid = (u + v) * 0.5;
+                        let depth = blended_surface_m(&source.grid, mid.x, mid.y)
+                            - blended_height_m(&source.grid, mid.x, mid.y);
+                        if depth > 1. && self.crossing == 0 {
+                            continue;
+                        }
+                        let corners = [u + side, v + side, v - side, u - side].map(|p| {
+                            let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+                            let height = match self.crossing {
+                                1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
+                                3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),
+                                _ => h,
+                            };
+                            Vec3::new(p.x as f32, height + 0.23, p.y as f32)
+                        });
+                        let cell = (mid / CHUNK_M).floor().as_ivec2();
+                        Arc::make_mut(&mut survey.chunks)
+                            .entry((cell.x, cell.y))
+                            .or_default()
+                            .roads
+                            .push(Strip { corners, colour });
+                    }
+                }
+            }
+            prev = next;
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_way_crossing_the_tile_edge_has_two_contiguous_halves() {
+        let (a, b) = (DVec2::new(-2., 5.), DVec2::new(22., 5.));
+        let l = clip(a, b, DVec2::ZERO, DVec2::splat(10.)).unwrap();
+        let r = clip(a, b, DVec2::new(10., 0.), DVec2::new(20., 10.)).unwrap();
+        assert!(l.1.distance(r.0) < 1e-8);
+        assert!(
+            clip(
+                DVec2::splat(10.),
+                DVec2::new(10., 0.),
+                DVec2::ZERO,
+                DVec2::splat(10.)
+            )
+            .is_none()
+        );
+    }
+}
