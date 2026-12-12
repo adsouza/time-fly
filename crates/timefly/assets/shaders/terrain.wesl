@@ -1171,6 +1171,26 @@ fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
     return (width / w) * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist));
 }
 
+// A mapped field is already one parcel. Its boundary and cover come from the
+// survey tree; only actual arable fields carry rows, parallel to their long axis.
+fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
+    var out: Fields;
+    let tint = f32(code >> 11u) / 255.0;
+    out.weight = FIELD_STRENGTH;
+    out.cover = 0.0;
+    out.colour = mix(ground, PASTURE, 0.60) * (0.92 + 0.16 * tint);
+    if (code & 7u) == 2u {
+        let angle = f32(((code >> 3u) & 255u) - 1u) * (PI / 180.0);
+        let across = dot(xz, vec2<f32>(-sin(angle), cos(angle)));
+        let rows = sin(across * (2.0 * PI / CROP_ROW_M)) * octave_weight(footprint, CROP_ROW_M);
+        out.tilled = select(0.0, 1.0, tint < 0.25);
+        let crop = select(select(RIPE_CROP, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
+        out.colour = crop * (1.0 + 0.12 * rows);
+    }
+    out.colour *= 1.0 + 0.09 * weighted_brush(xz, 38.0, 0x6d33u, footprint, 1.0);
+    return out;
+}
+
 // The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
 // of its hue). Rows and the parcels' edges fade as the pixel footprint (m) outgrows them; far
 // enough out, a parcel's colour fades toward the shares' mean, so the farmed land keeps its tone
@@ -1734,7 +1754,8 @@ fn paint(
     }
     // The dated boundary is sampled at the fragment, after HYDE and city-edge warping.
     // Its holes and uncovered neighbours keep the original sample.
-    let surveyed = surveyed_land_at(xz);
+    let surveyed_code = surveyed_land_at(xz);
+    let surveyed = surveyed_code & 7u;
     if surveyed != 0u {
         land.y = 0.0;
         if surveyed != 5u { land.x = 0.0; }
@@ -1751,7 +1772,12 @@ fn paint(
     if (volcanic_at(params, xz) & 32u) != 0u {
         lu = vec4<f32>(0.0);
     }
-    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
+    var farm: Fields;
+    if (surveyed_code >> 3u) != 0u {
+        farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
+    } else {
+        farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
+    }
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.

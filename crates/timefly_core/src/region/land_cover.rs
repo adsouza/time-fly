@@ -65,7 +65,8 @@ impl Survey {
                 let edge = |a: Vec2, b: Vec2| (b - a).perp_dot(p - a);
                 let (u, v, w) = (edge(a, b), edge(b, c), edge(c, a));
                 if u.min(v).min(w) >= 0. || u.max(v).max(w) <= 0. {
-                    kind = code as u8;
+                    // High bits may identify one surveyed field and its row axis.
+                    kind = (code as u32 & 7) as u8;
                     rank = k;
                 }
             }

@@ -737,7 +737,6 @@ fn newgrange(m: &mut Model, phase: &str, lod: Lod) {
 /// The traced meadow has a separate perimeter from the archaeological footprint.
 #[derive(serde::Deserialize)]
 struct NewgrangeGrounds {
-    turf: Vec<[[f32; 2]; 3]>,
     gravel: Vec<[[f32; 2]; 3]>,
     shelter: [[f32; 2]; 4],
 }
@@ -751,14 +750,10 @@ static NEWGRANGE_GROUNDS: std::sync::LazyLock<NewgrangeGrounds> = std::sync::Laz
 fn newgrange_grounds(m: &mut Model, grid: Option<&GroundGrid>) {
     let plan = &*NEWGRANGE_GROUNDS;
     let at = |x: f32, z: f32| grid.map_or(0., |g| g.at(x, z));
-    // The turf and gravel share edges and a finish height across the hillside.
-    for (triangles, colour) in [
-        (&plan.turf, [109, 132, 74]),
-        (&plan.gravel, [177, 166, 144]),
-    ] {
-        for &tri in triangles {
-            super::parts::paved_surface(m, colour, tri, 0.22, &at);
-        }
+    // The meadow is a dated land-cover polygon in the terrain. Only the path
+    // and shelter sit above that shaded grass, at their mapped locations.
+    for &tri in &plan.gravel {
+        super::parts::paved_surface(m, [177, 166, 144], tri, 0.22, &at);
     }
     let [a, b, c, d] = plan.shelter.map(Vec2::from_array);
     let mid = (a + b + c + d) * 0.25;
@@ -949,14 +944,12 @@ mod tests {
         // Surveyed waypoints on the access lane, front spur and kerb circuit.
         for p in [[7.6, 92.9], [40.8, 14.9], [-46.3, -7.4]] {
             assert!(covered(&plan.gravel, p));
-            assert!(!covered(&plan.turf, p));
         }
         for p in [[70., 0.], [80., 50.]] {
-            assert!(covered(&plan.turf, p));
             assert!(!covered(&plan.gravel, p));
         }
         for p in [[0., 0.], [-60., 80.]] {
-            assert!(!covered(&plan.turf, p) && !covered(&plan.gravel, p));
+            assert!(!covered(&plan.gravel, p));
         }
     }
 
