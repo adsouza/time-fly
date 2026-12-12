@@ -207,11 +207,7 @@ pub(super) fn layout(plan: u16, ij: [i32; 2], year: i32, centre: RenderDir) -> L
         out.buildings.push(Building {
             footprint,
             height_m,
-            form: if tower {
-                FORM_STEPPED
-            } else {
-                FORM_COURTYARD_HOUSE
-            },
+            form: if tower { FORM_STEPPED } else { FORM_HOUSE },
             material: if tower {
                 MATERIAL_MONUMENT
             } else {

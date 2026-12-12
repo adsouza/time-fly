@@ -49,7 +49,8 @@ A plan may also give:
   Written as `<id>-<year>.json` beside today's; packaging/bake_skyline_eras.py bakes the rest.
 
 CACHE_DIR, if given, keeps the fetched buildings between runs; IDS, if given, bakes only those
-plans (comma-separated).
+plans (comma-separated). With --footprints-only, use the existing mask and cached building
+rows to update only today's oriented footprints; this path performs no downloads.
 """
 
 import base64
@@ -159,14 +160,19 @@ class Frame:
         """(n, 2) lon/lat degrees to (n, 2) u, v metres."""
         la, lo = np.radians(lonlat[:, 1]), np.radians(lonlat[:, 0])
         d = np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
-        cos = d @ self.c
+        cos = np.einsum("ij,j->i", d, self.c)
         t = d - np.outer(cos, self.c)
         sin = np.linalg.norm(t, axis=1)
         k = np.where(sin > 1e-15, np.arctan2(sin, cos) * EARTH_RADIUS_M / np.maximum(sin, 1e-15), 0.0)
-        x, y = (t @ self.east) * k, (t @ self.north) * k
+        x, y = np.einsum("ij,j->i", t, self.east) * k, np.einsum("ij,j->i", t, self.north) * k
         if self.skewed:
-            return np.c_[x, y] @ self.inv.T
-        return np.c_[x * self.co - y * self.s, x * self.s + y * self.co]
+            uv = np.c_[self.inv[0, 0] * x + self.inv[0, 1] * y,
+                       self.inv[1, 0] * x + self.inv[1, 1] * y]
+        else:
+            uv = np.c_[x * self.co - y * self.s, x * self.s + y * self.co]
+        # SIMD tail lanes can round a ring’s repeated start/end differently. Micrometre
+        # rounding keeps polygon rings closed in GEOS while preserving survey precision.
+        return np.round(uv, 6)
 
     def lonlat(self, u, v):
         """The plan's point (u, v) metres as (lon, lat) degrees."""
@@ -195,8 +201,7 @@ def division_land(plan, want=None):
     raise SystemExit(f"{plan['id']}: no land area named {want['name']}")
 
 
-@traced
-def bake(plan, cache):
+def _buildings(plan, cache):
     path = cache and pathlib.Path(cache) / f"{plan['id']}-buildings.json"
     if path and path.exists():
         rows = json.loads(path.read_text())
@@ -215,6 +220,150 @@ def bake(plan, cache):
         if path:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(rows))
+    return rows
+
+
+def _pieces(geometry):
+    """Flat list of polygon components, including output of make_valid or a clip."""
+    if geometry.is_empty:
+        return
+    if geometry.geom_type == "Polygon":
+        yield geometry
+    elif hasattr(geometry, "geoms"):
+        for part in geometry.geoms:
+            yield from _pieces(part)
+
+
+def _inscribed(part, depth=0):
+    """Bounded axis-aligned rectangles in an already rotated polygon, leaving its holes open."""
+    xmin, ymin, xmax, ymax = part.bounds
+    w, h = xmax - xmin, ymax - ymin
+    if min(w, h) < 0.5:
+        return
+    # Near-rectangular sources keep one lot. For an L-shaped or ring-shaped building, split
+    # along the long axis at an interior corner, then fit each wing on its own.
+    if depth < 3 and part.area < 0.89 * w * h and max(w, h) > 4:
+        axis = int(h > w)
+        lo, hi = (ymin, ymax) if axis else (xmin, xmax)
+        centre = (lo + hi) / 2
+        verts = shapely.get_coordinates(part)[:, axis]
+        choices = verts[(verts > lo + 0.18 * (hi - lo)) & (verts < hi - 0.18 * (hi - lo))]
+        split = float(choices[np.argmin(abs(choices - centre))]) if len(choices) else centre
+        slabs = ([xmin, ymin, xmax, split], [xmin, split, xmax, ymax]) if axis else (
+            [xmin, ymin, split, ymax], [split, ymin, xmax, ymax])
+        for bounds in slabs:
+            for piece in _pieces(part.intersection(shapely.box(*bounds))):
+                yield from _inscribed(piece, depth + 1)
+        return
+    cx, cy = (xmin + xmax) / 2, (ymin + ymax) / 2
+    if not part.covers(shapely.Point(cx, cy)):
+        p = part.representative_point()
+        cx, cy = p.x, p.y
+    hx, hy = min(cx - xmin, xmax - cx), min(cy - ymin, ymax - cy)
+    def contained(scale):
+        box = shapely.box(cx - hx * scale, cy - hy * scale, cx + hx * scale, cy + hy * scale)
+        # GEOS can report coverage for a coextensive bounding box over a clipped concavity.
+        return box.area <= part.area and part.covers(box)
+    scale = 1.0
+    if not contained(1.0):
+        lo, hi = 0.0, 1.0
+        for _ in range(9):
+            mid = (lo + hi) / 2
+            if contained(mid):
+                lo = mid
+            else:
+                hi = mid
+        scale = lo
+    if min(hx, hy) * scale >= 0.25:
+        yield cx, cy, hx * scale, hy * scale
+
+
+def _mapped_rects(poly):
+    # Older GEOS versions test zero-length edges of a closed ring internally.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        envelope = poly.minimum_rotated_rectangle
+    if envelope.geom_type != "Polygon":
+        return
+    corners = np.array(envelope.exterior.coords)
+    dx, dy = corners[1] - corners[0]
+    yaw = round(math.degrees(math.atan2(dy, dx)) * 10) % 1800
+    # Fit using the same quantized orientation shipped to the client.
+    angle = math.radians(yaw / 10)
+    c, s = math.cos(angle), math.sin(angle)
+    local = shapely.transform(poly, lambda xy: np.c_[xy[:, 0] * c + xy[:, 1] * s,
+                                                      xy[:, 1] * c - xy[:, 0] * s])
+    for x, y, hx, hy in _inscribed(local):
+        # The centre rounds by at most 0.071 m. Inset both sides so geometry stays within
+        # the recorded parcel, including courtyard holes, after decimetre quantization.
+        a, b = math.floor(10 * (hx - 0.08)), math.floor(10 * (hy - 0.08))
+        if min(a, b) > 0:
+            yield round(10 * (x * c - y * s)), round(10 * (x * s + y * c)), a, b, yaw
+
+
+def _mask_polygon(cells, u0, v0, step):
+    """The checked-in Barcelona street-alignment mask, in horizontal runs of occupied cells."""
+    strips = []
+    for j, row in enumerate(cells[:, :, 0]):
+        changes = np.flatnonzero(np.diff(np.r_[False, row > 0, False]))
+        for start, stop in changes.reshape(-1, 2):
+            strips.append(shapely.box(u0 + start * step, v0 + j * step,
+                                      u0 + stop * step, v0 + (j + 1) * step))
+    return shapely.union_all(strips)
+
+
+def _mapped_footprints(plan, today, rows):
+    import struct
+
+    frame = Frame(*plan["origin"], plan["yaw_deg"], plan.get("skew_deg", 0))
+    step, u0, v0 = today["cell_m"], today["u0_m"], today["v0_m"]
+    cells = np.frombuffer(base64.b64decode(today["cells"]), np.uint8).reshape(today["rows"], today["columns"], 4)
+    clip = shapely.Polygon(plan["clip_m"]) if "clip_m" in plan else None
+    if "mask" in plan:
+        region = _mask_polygon(cells, u0, v0, step)
+        clip = clip.intersection(region) if clip is not None else region
+    opened = [shapely.box(p["u_m"][0], p["v_m"][0], p["u_m"][1], p["v_m"][1]) for p in plan.get("open", [])]
+    exclusion = shapely.union_all(opened) if opened else None
+    if clip is not None:
+        shapely.prepare(clip)
+    if exclusion is not None:
+        shapely.prepare(exclusion)
+    rectangles = []
+    buildings = 0
+    for row in rows:
+        g = shapely.transform(shapely.from_wkb(row["wkb"]), frame.uv)
+        if g.is_empty:
+            continue
+        if not g.is_valid:
+            g = shapely.make_valid(g)
+        if clip is not None and not clip.covers(g):
+            if not clip.intersects(g):
+                continue
+            g = g.intersection(clip)
+        if exclusion is not None and exclusion.intersects(g):
+            g = g.difference(exclusion)
+        if g.is_empty:
+            continue
+        x, y = g.centroid.coords[0]
+        i, j = math.floor((x - u0) / step), math.floor((y - v0) / step)
+        h = row["h"]
+        if not h or not math.isfinite(h) or h <= 0:
+            h = 2 * int(cells[j, i, 1]) if 0 <= j < len(cells) and 0 <= i < len(cells[j]) else 0
+            h = h or DEFAULT_HEIGHT_M
+        hd = round(10 * h)
+        if not 0 < hd <= 65535:
+            raise ValueError(f"{plan['id']}: unrepresentable height {h}")
+        start = len(rectangles)
+        for poly in _pieces(g):
+            rectangles.extend((*rect, hd) for rect in _mapped_rects(poly))
+        buildings += len(rectangles) != start
+    rectangles.sort()
+    packed = b"".join(struct.pack("<iiHHHH", *r) for r in rectangles)
+    return {"year": int(RELEASE[:4]), "buildings": buildings, "rectangles_dm": base64.b64encode(packed).decode()}
+
+
+@traced
+def bake(plan, cache):
+    rows = _buildings(plan, cache)
     frame = Frame(*plan["origin"], plan["yaw_deg"], plan.get("skew_deg", 0.0))
     cell = plan["cell_m"]
     clip = shapely.Polygon(plan["clip_m"]) if "clip_m" in plan else None
@@ -282,7 +431,7 @@ def bake(plan, cache):
         out = np.ascontiguousarray(out[j0:j1, i0:i1])
         u0, v0 = float(u0 + i0 * cell), float(v0 + j0 * cell)
         rows_n, cols = int(j1 - j0), int(i1 - i0)
-    return {
+    today = {
         "id": plan["id"],
         "release": RELEASE,
         "buildings": len(a),
@@ -293,6 +442,8 @@ def bake(plan, cache):
         "rows": rows_n,
         "cells": base64.b64encode(out.tobytes()).decode(),
     }
+    today["footprints"] = _mapped_footprints(plan, today, rows)
+    return today
 
 
 def _plan_lines(plan, key, pitch_key, lo, hi):
@@ -383,17 +534,28 @@ def era_from_today(plan, era, today, cache):
                 u, v = today["u0_m"] + (ii + 0.5) * cell, today["v0_m"] + (jj + 0.5) * cell
                 if not land.contains(shapely.Point(frame.lonlat(u, v))):
                     cells[jj, ii] = 0
-    return {**today, "id": f"{plan['id']}-{era['year']}", "cells": base64.b64encode(cells.tobytes()).decode()}
+    summary = {k: v for k, v in today.items() if k != "footprints"}
+    return {**summary, "id": f"{plan['id']}-{era['year']}", "cells": base64.b64encode(cells.tobytes()).decode()}
 
 
 @traced
-def main(config_path, out_dir, cache=None, ids=None):
+def main(config_path, out_dir, cache=None, ids=None, footprints_only=False):
     config = json.loads(pathlib.Path(config_path).read_text())
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     only = set(ids.split(",")) if ids else None
     for plan in config["skylines"]:
         if only is not None and plan["id"] not in only:
+            continue
+        if footprints_only:
+            source = pathlib.Path(cache) / (plan["id"] + "-buildings.json")
+            path = out / (plan["id"] + ".json")
+            baked = json.loads(path.read_text())
+            if baked["release"] != RELEASE:
+                raise ValueError(f"{path}: a different source release")
+            baked["footprints"] = _mapped_footprints(plan, baked, json.loads(source.read_text()))
+            path.write_text(json.dumps(baked, indent=1) + "\n")
+            print(plan["id"], baked["footprints"]["buildings"], "mapped buildings", flush=True)
             continue
         baked = bake(plan, cache)
         (out / f"{plan['id']}.json").write_text(json.dumps(baked, indent=1) + "\n")
@@ -403,6 +565,9 @@ def main(config_path, out_dir, cache=None, ids=None):
                 then = era_from_today(plan, era, baked, cache)
                 (out / f"{then['id']}.json").write_text(json.dumps(then, indent=1) + "\n")
                 print(f"{then['id']}: today's cells to {era['cap_m']} m")
+
+    if footprints_only:
+        return
 
     from bake_skyline_surveys import bake_survey
 
@@ -418,4 +583,8 @@ def main(config_path, out_dir, cache=None, ids=None):
 
 if __name__ == "__main__":
     configure(None)
-    main(*sys.argv[1:])
+    args = sys.argv[1:]
+    footprints_only = "--footprints-only" in args
+    if footprints_only:
+        args.remove("--footprints-only")
+    main(*args, footprints_only=footprints_only)

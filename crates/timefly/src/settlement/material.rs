@@ -4,7 +4,7 @@
 //! - **Textures.** The kit textures' two arrays ([`super::textures::kit_texture_arrays`]),
 //!   shared by every kit; the look ([`SettlementLook`]) maps each of the kit's materials and
 //!   parts (wall, roof) to a layer and a tint.
-//! - **The tag** ([`building_tag`]): `temperate << 31 | material << 24 | seed & 0xFF_FFFF`. The seed shifts the
+//! - **The tag** ([`building_tag`]): `temperate << 31 | mapped << 30 | material << 24 | seed & 0xFF_FFFF`. The seed shifts the
 //!   texture's offset and weathers the colour a little, so neighbours differ.
 //! - **The block tier.** The box mesh (its `COLOR.g` 1) draws each material's roof in its mean
 //!   colour ([`SettlementLook::means`]): the texture's mean times the tint, so the switch at
@@ -30,7 +30,7 @@ pub type SettlementMaterial = ExtendedMaterial<StandardMaterial, SettlementExten
 
 /// A building's material and seed as its mesh tag (`settlement.wesl`).
 pub fn building_tag(material: u16, seed: u32, temperate: bool) -> u32 {
-    u32::from(temperate) << 31 | u32::from(material.min(127)) << 24 | seed & 0xFF_FFFF
+    u32::from(temperate) << 31 | u32::from(material.min(63)) << 24 | seed & 0xFF_FFFF
 }
 
 /// A city street block's seed (its tag's low 24 bits; `settlement.wesl`'s `city_roofs`): its
@@ -54,7 +54,7 @@ pub struct SettlementLook {
     pub params: Vec4,
     /// The block tier's cap ([`super::pools::cap_look`]): x the rank (m) at which the cap
     /// hides boxes, 0 while it doesn't bind; y the share of it over which the boxes thin out
-    /// before it; z the height (m) up to which a box ranks by distance alone.
+    /// before it; z the height (m) up to which a box ranks by distance alone; w the mapped boxes’ cap rank.
     pub cap: Vec4,
 }
 
@@ -186,7 +186,7 @@ mod tests {
     fn the_tag_packs_material_and_seed() {
         assert_eq!(building_tag(2, 0x1234_5678, false), 0x0234_5678);
         assert_eq!(building_tag(2, 0x1234_5678, true), 0x8234_5678);
-        assert_eq!(building_tag(300, 1, false) >> 24, 127);
+        assert_eq!(building_tag(300, 1, false) >> 24, 63);
     }
 
     /// The block tier's colour is the texture's mean (its palette entry) times the tint.

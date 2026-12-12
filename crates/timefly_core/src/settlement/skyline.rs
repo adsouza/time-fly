@@ -16,7 +16,10 @@
 //! - **Blocks:** between the plan's avenue lines (past either end, more at a set pitch) and its
 //!   numbered streets (a set pitch from the origin's street, wide streets wider). A block is cut
 //!   across into lots, narrower where the bake says towers stand.
-//! - **Heights** come from the bake (`packaging/bake_skylines.py`): each 100 m cell's share
+//! - **Present-day buildings:** each surveyed source polygon contributes oriented, inscribed
+//!   building pieces at its recorded location and height. Holes stay open, including the
+//!   courtyards of the Eixample. Earlier years retain the period layouts described below.
+//! - **Historical heights** come from the bake (`packaging/bake_skylines.py`): each 100 m cell's share
 //!   under buildings and its footprint-weighted median, 90th-percentile and highest height. A
 //!   lot draws its height between the median and the 90th percentile, now and then up to the
 //!   highest. A lot in a cell buildings barely cover (the water, piers, parks, highways) stays
@@ -39,13 +42,16 @@
 //! Like every layout it reads no ground: the shell seats each building, the water fit leaves out
 //! those in drawn water (never the whole district), and landmarks' footprints keep their ground.
 
+mod mapped;
 mod survey;
+
+use std::borrow::Cow;
 
 use std::sync::OnceLock;
 
 use super::layout::{
-    Building, FORM_COURTYARD_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout, MATERIAL_BAKED_BRICK,
-    MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
+    Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, Layout,
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED, OrientedRect,
 };
 use super::perimeter;
 use super::sites::seed_unit_at;
@@ -169,6 +175,7 @@ pub struct Skyline {
     columns: usize,
     rows: usize,
     cells: Vec<[u8; 4]>,
+    mapped: Option<mapped::Mapped>,
     /// Its districts holding any lot, by `ij`.
     districts: Vec<[i32; 2]>,
     /// Its blocks' seed salt (from its id).
@@ -250,13 +257,18 @@ impl Skyline {
     }
 
     /// The baked cell holding `(u, v)`, where the bake has one.
-    pub fn cell(&self, u: f64, v: f64) -> Option<Cell> {
+    fn cell_index(&self, u: f64, v: f64) -> Option<usize> {
         let i = ((u - self.grid_origin_m[0]) / self.cell_m).floor();
         let j = ((v - self.grid_origin_m[1]) / self.cell_m).floor();
         if i < 0.0 || j < 0.0 || i >= self.columns as f64 || j >= self.rows as f64 {
             return None;
         }
-        let [cover, h50, h90, hmax] = self.cells[j as usize * self.columns + i as usize];
+        Some(j as usize * self.columns + i as usize)
+    }
+
+    /// The coverage and height statistics of the cell at this point.
+    pub fn cell(&self, u: f64, v: f64) -> Option<Cell> {
+        let [cover, h50, h90, hmax] = self.cells[self.cell_index(u, v)?];
         Some(Cell {
             cover: f32::from(cover) / 250.0,
             h50: 2.0 * f32::from(h50),
@@ -298,6 +310,13 @@ impl Skyline {
             && v <= bottom + self.rows as f64 * self.cell_m + reach
     }
 
+    fn built_cell(&self, u: f64, v: f64) -> bool {
+        self.cell_index(u, v).is_some_and(|i| {
+            self.mapped.as_ref().is_some_and(|m| m.occupies(i))
+                || f32::from(self.cells[i][0]) / 250. >= MIN_COVER
+        })
+    }
+
     /// Whether `(u, v)` lies on or within [`CLAIM_M`] of a built cell or the open ground.
     pub fn claims(&self, u: f64, v: f64) -> bool {
         if self.in_open(u, v, CLAIM_M) {
@@ -309,11 +328,10 @@ impl Skyline {
         }
         (-k..=k).any(|dj| {
             (-k..=k).any(|di| {
-                self.cell(
+                self.built_cell(
                     u + f64::from(di) * self.cell_m,
                     v + f64::from(dj) * self.cell_m,
                 )
-                .is_some_and(|c| c.cover >= MIN_COVER)
             })
         })
     }
@@ -347,8 +365,7 @@ impl Skyline {
             (-k..=k).any(|di| {
                 let cu = gu + (i0 + f64::from(di) + 0.5) * self.cell_m;
                 let cv = gv + (j0 + f64::from(dj) + 0.5) * self.cell_m;
-                (cu - u).hypot(cv - v) <= reach
-                    && self.cell(cu, cv).is_some_and(|c| c.cover >= MIN_COVER)
+                (cu - u).hypot(cv - v) <= reach && self.built_cell(cu, cv)
             })
         })
     }
@@ -472,6 +489,20 @@ impl Skyline {
     /// Block `b`'s buildings, in the plan's frame: footprints as `(centre (u, v), half (u, v))`
     /// with their heights, forms and materials.
     pub fn block_buildings(&self, b: &Block) -> Vec<PlanBuilding> {
+        if let Some(mapped) = &self.mapped {
+            let [i0, j0] = self.district_of(b.u[0], b.v[0]);
+            let [i1, j1] = self.district_of(b.u[1], b.v[1]);
+            return (i0..=i1)
+                .flat_map(|i| (j0..=j1).map(move |j| [i, j]))
+                .filter_map(|ij| mapped.groups.get(&ij))
+                .flatten()
+                .filter(|p| {
+                    (b.u[0]..b.u[1]).contains(&p.centre[0])
+                        && (b.v[0]..b.v[1]).contains(&p.centre[1])
+                })
+                .copied()
+                .collect();
+        }
         if let Some(p) = &self.perimeter {
             return self.perimeter_buildings(b, p);
         }
@@ -639,6 +670,18 @@ impl Skyline {
         out
     }
 
+    fn district_buildings(&self, ij: [i32; 2]) -> Cow<'_, [PlanBuilding]> {
+        if let Some(mapped) = &self.mapped {
+            return Cow::Borrowed(mapped.groups.get(&ij).map_or(&[], Vec::as_slice));
+        }
+        Cow::Owned(
+            self.blocks(ij)
+                .iter()
+                .flat_map(|b| self.block_buildings(b))
+                .collect(),
+        )
+    }
+
     /// Its districts that hold a lot.
     pub fn districts(&self) -> &[[i32; 2]] {
         &self.districts
@@ -657,13 +700,11 @@ impl Skyline {
     pub fn cleared(&self, ij: [i32; 2]) -> Option<[[f64; 2]; 2]> {
         let mut lo = [f64::INFINITY; 2];
         let mut hi = [f64::NEG_INFINITY; 2];
-        for block in self.blocks(ij) {
-            for b in self.block_buildings(&block) {
-                for c in b.corners() {
-                    for k in 0..2 {
-                        lo[k] = lo[k].min(c[k]);
-                        hi[k] = hi[k].max(c[k]);
-                    }
+        for b in self.district_buildings(ij).iter() {
+            for c in b.corners() {
+                for k in 0..2 {
+                    lo[k] = lo[k].min(c[k]);
+                    hi[k] = hi[k].max(c[k]);
                 }
             }
         }
@@ -736,7 +777,13 @@ fn b64(text: &str) -> Option<Vec<u8>> {
 pub fn skyline_from_json(plan: &serde_json::Value, baked: &str) -> Result<Skyline, SkylineError> {
     let id = plan["id"].as_str().unwrap_or("?").to_string();
     let mut s = parsed(plan, baked, &id)?;
-    s.districts = s.lot_districts();
+    s.districts = match &s.mapped {
+        Some(mapped) => {
+            s.from = YearsBp(s.from.0.min(YearsBp::of_year(mapped.year).0));
+            mapped.groups.keys().copied().collect()
+        }
+        None => s.lot_districts(),
+    };
     Ok(s)
 }
 
@@ -981,7 +1028,7 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         &street_widths_m,
         perimeter.as_ref().map_or(0.0, |p| p.chamfer_m),
     )?;
-    Ok(Skyline {
+    let mut skyline = Skyline {
         name: plan["name"].as_str().unwrap_or(&id).to_string(),
         from,
         until: None,
@@ -1042,12 +1089,17 @@ fn parsed(plan: &serde_json::Value, baked: &str, baked_id: &str) -> Result<Skyli
         columns,
         rows,
         cells: bytes.as_chunks::<4>().0.to_vec(),
+        mapped: None,
         districts: Vec::new(),
         salt: id
             .bytes()
             .fold(SEED, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193)),
         id: baked_id.to_string(),
-    })
+    };
+    if let Some(data) = baked.get("footprints") {
+        skyline.mapped = Some(mapped::Mapped::parse(data, &skyline)?);
+    }
+    Ok(skyline)
 }
 
 impl Skyline {
@@ -1096,16 +1148,44 @@ pub fn shipped() -> &'static [Skyline] {
             .iter()
             .flat_map(|p| {
                 let id = p["id"].as_str().expect("an id");
-                let now = skyline_from_json(p, baked(id)).expect("a shipped skyline");
+                let mut now = skyline_from_json(p, baked(id)).expect("a shipped skyline");
+                // A present survey gives no construction dates. Between the last dated
+                // reconstruction and its release, retain the original statistical layout.
+                let mapped = now.mapped.take();
+                let preceding = mapped.as_ref().and_then(|_| {
+                    let start =
+                        YearsBp::of_year(p["from_year"].as_i64().expect("plan start") as i32);
+                    if start.0 <= now.from.0 {
+                        return None;
+                    }
+                    let mut prior = now.clone();
+                    prior.districts = prior.lot_districts();
+                    prior.from = start;
+                    prior.until = Some(now.from);
+                    prior.id = format!("{id}-before-survey");
+                    prior.era = true;
+                    Some(prior)
+                });
+                now.mapped = mapped;
                 let eras = p["eras"].as_array().into_iter().flatten().map(move |e| {
                     let year = e["year"].as_i64().expect("an era's year");
                     era_from_json(p, e, baked(&format!("{id}-{year}")))
                         .expect("a shipped skyline era")
                 });
-                std::iter::once(now).chain(eras)
+                std::iter::once(now).chain(eras).chain(preceding)
             })
             .collect()
     })
+}
+
+/// The site's buildings stand at measured footprints rather than statistical lots.
+pub fn has_mapped_footprints(d: District) -> bool {
+    match d {
+        District::Grid { plan, .. } => shipped()
+            .get(usize::from(plan))
+            .is_some_and(|s| s.mapped.is_some()),
+        District::Survey { .. } => true,
+    }
 }
 
 /// Whether a lattice site at `d` stands down for a skyline standing at `age`
@@ -1303,37 +1383,44 @@ pub fn layout(d: District, centre: RenderDir) -> Layout {
     let to_local = |u: f64, v: f64| local.dir_to_local(s.dir(u, v));
     let rendered = s.perimeter.as_ref().is_some_and(|p| p.rendered);
     let mut out = Layout::default();
-    for block in s.blocks(ij) {
-        for b in s.block_buildings(&block) {
-            let [u, v] = b.centre;
-            let (Some(c), Some(e)) = (to_local(u, v), to_local(u + 10.0, v)) else {
-                continue;
-            };
-            out.buildings.push(Building {
-                footprint: OrientedRect {
-                    centre: [c.0, c.1],
-                    half: b.half,
-                    yaw: (-(e.1 - c.1)).atan2(e.0 - c.0) + b.yaw,
-                },
-                height_m: b.height_m,
-                form: if b.yard {
-                    FORM_SHELTER
-                } else if b.tower {
-                    FORM_STEPPED
-                } else {
-                    FORM_COURTYARD_HOUSE
-                },
-                material: if b.yard {
-                    MATERIAL_REED
-                } else if b.tower || b.height_m > BRICK_M {
-                    MATERIAL_MONUMENT
-                } else if rendered {
-                    MATERIAL_MUD_BRICK
-                } else {
-                    MATERIAL_BAKED_BRICK
-                },
-            });
-        }
+    for b in s.district_buildings(ij).iter() {
+        let [u, v] = b.centre;
+        let Some(c) = to_local(u, v) else { continue };
+        let (axis, half, offset) = if s.mapped.is_some() {
+            let (sin, cos) = b.yaw.sin_cos();
+            ([cos, sin], mapped::orthogonal_half(s, *b), 0.)
+        } else {
+            ([1., 0.], b.half, b.yaw)
+        };
+        let Some(e) = to_local(u + 10. * axis[0], v + 10. * axis[1]) else {
+            continue;
+        };
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: [c.0, c.1],
+                half,
+                yaw: (c.1 - e.1).atan2(e.0 - c.0) + offset,
+            },
+            height_m: b.height_m,
+            form: if b.yard {
+                FORM_SHELTER
+            } else if b.tower {
+                FORM_STEPPED
+            } else if s.mapped.is_some() {
+                FORM_HOUSE
+            } else {
+                FORM_COURTYARD_HOUSE
+            },
+            material: if b.yard {
+                MATERIAL_REED
+            } else if b.tower || b.height_m > BRICK_M {
+                MATERIAL_MONUMENT
+            } else if rendered {
+                MATERIAL_MUD_BRICK
+            } else {
+                MATERIAL_BAKED_BRICK
+            },
+        });
     }
     out
 }
@@ -1354,6 +1441,7 @@ mod tests {
     fn skyline_claims_reach_past_the_grid_and_include_outlying_open_ground() {
         for template in [manhattan(), eixample()] {
             let mut plan = template.clone();
+            plan.mapped = None;
             plan.grid_origin_m = [0.0, 0.0];
             plan.cell_m = 120.0;
             plan.columns = 1;
@@ -1379,9 +1467,10 @@ mod tests {
         s.districts()
             .iter()
             .flat_map(|&ij| {
-                s.blocks(ij)
+                s.district_buildings(ij)
+                    .into_owned()
                     .into_iter()
-                    .flat_map(move |b| s.block_buildings(&b).into_iter().map(move |pb| (ij, pb)))
+                    .map(move |pb| (ij, pb))
             })
             .collect()
     }
@@ -1430,19 +1519,25 @@ mod tests {
     }
 
     #[test]
-    fn manhattan_is_built_within_the_settlement_budgets() {
+    fn the_manhattan_footprints_cover_the_island_in_local_districts() {
         let b = all();
         let towers = b.iter().filter(|(_, b)| b.tower).count();
-        // The native block cap is 20,000 and the full cap 6,000 (shell `SettlementSettings`).
-        assert!((4_000..12_000).contains(&b.len()), "{}", b.len());
+        // Each district can stream independently; the full city exceeds the native block pool.
+        assert!(b.len() > 46_000);
+        assert!(
+            manhattan()
+                .districts()
+                .iter()
+                .all(|&d| manhattan().district_buildings(d).len() < 4_000)
+        );
         assert!(
             towers > 1_000 && towers < b.len() / 2,
             "{towers} of {}",
             b.len()
         );
         for (_, b) in &b {
-            assert!(b.height_m >= MIN_HEIGHT_M && b.height_m <= 510.0, "{b:?}");
-            assert!(b.half[0] > 5.0 && b.half[1] > 5.0, "{b:?}");
+            assert!(b.height_m > 0. && b.height_m <= 510.0, "{b:?}");
+            assert!(b.half[0] > 0.0 && b.half[1] > 0.0, "{b:?}");
         }
     }
 
@@ -1474,10 +1569,9 @@ mod tests {
         let [[u0, u1], [v0, v1]] = s.open[0];
         assert!(u1 - u0 > 800.0 && v1 - v0 > 4_000.0);
         for (_, b) in all() {
-            let [u, v] = b.centre;
-            let [hu, hv] = b.half;
-            let apart = u + hu < u0 || u - hu > u1 || v + hv < v0 || v - hv > v1;
-            assert!(apart, "{b:?} stands in the park");
+            for [u, v] in b.corners() {
+                assert!(!s.in_open(u, v, 0.), "{b:?} stands in the park");
+            }
         }
         // The Great Lawn is open; the buildings across Fifth Avenue are not.
         let lawn = s.uv(at(40.7813, -73.9665)).unwrap();
@@ -1575,17 +1669,20 @@ mod tests {
             .unwrap();
         let centre = s.district_centre(ij);
         let l = layout(District::Grid { plan: 0, ij }, centre);
-        let n: usize = s
-            .blocks(ij)
-            .iter()
-            .map(|b| s.block_buildings(b).len())
-            .sum();
-        assert_eq!(l.buildings.len(), n);
-        // Footprints turn with the grid: 29 degrees east of north is yaw -29 degrees off east.
-        for b in &l.buildings {
-            let off = (b.footprint.yaw + 29f64.to_radians()).abs();
-            assert!(off < 0.01, "{}", b.footprint.yaw.to_degrees());
-            assert!(b.footprint.centre[0].hypot(b.footprint.centre[1]) < 1_000.0);
+        let measured = s.district_buildings(ij);
+        assert_eq!(l.buildings.len(), measured.len());
+        let local = RegionFrame { center: centre }.basis();
+        for (drawn, b) in l.buildings.iter().zip(measured.iter()) {
+            let [u, v] = b.centre;
+            let (x, z) = local.dir_to_local(s.dir(u, v)).unwrap();
+            let (sin, cos) = b.yaw.sin_cos();
+            let (ex, ez) = local
+                .dir_to_local(s.dir(u + 10. * cos, v + 10. * sin))
+                .unwrap();
+            assert!((drawn.footprint.yaw - (z - ez).atan2(ex - x)).abs() < 1e-6);
+            assert_eq!(drawn.footprint.centre, [x, z]);
+            assert_eq!(drawn.height_m, b.height_m);
+            assert_eq!(drawn.form, if b.tower { FORM_STEPPED } else { FORM_HOUSE });
         }
     }
 
@@ -1667,12 +1764,48 @@ mod tests {
         shipped().iter().find(|s| s.id == id).expect("the plan")
     }
 
+    #[test]
+    fn the_four_modern_plans_exchange_statistical_lots_for_mapped_buildings_in_2026() {
+        for id in [
+            "manhattan",
+            "san-francisco",
+            "san-francisco-soma",
+            "barcelona-eixample",
+        ] {
+            let current = plan(id);
+            let before = plan(&format!("{id}-before-survey"));
+            let mapped = |which: &Skyline| {
+                let index = shipped().iter().position(|s| s.id == which.id).unwrap();
+                has_mapped_footprints(District::Grid {
+                    plan: index as u16,
+                    ij: which.districts[0],
+                })
+            };
+            assert!(
+                before.standing(YearsBp::of_year(2025))
+                    && !current.standing(YearsBp::of_year(2025))
+            );
+            assert!(
+                current.standing(YearsBp::of_year(2026))
+                    && !before.standing(YearsBp::of_year(2026))
+            );
+            assert!(mapped(current) && !mapped(before));
+        }
+        // The pinned source rows are individual tower footprints, including their own heights.
+        for (id, lat, lon, h) in [
+            ("san-francisco", 37.7952, -122.4028, 260.),
+            ("san-francisco", 37.7920, -122.4036, 226.),
+            ("san-francisco-soma", 37.7897, -122.3969, 326.),
+        ] {
+            assert_eq!(tallest_in(plan(id), lat, lon, 25.), h);
+        }
+    }
+
     /// Every building of a plan.
     fn buildings(s: &Skyline) -> Vec<PlanBuilding> {
         s.districts()
             .iter()
-            .flat_map(|&ij| s.blocks(ij))
-            .flat_map(|b| s.block_buildings(&b))
+            .flat_map(|&ij| s.district_buildings(ij).into_owned())
             .collect()
     }
 
@@ -1710,7 +1843,7 @@ mod tests {
         for s in [north, soma] {
             let b = buildings(s);
             let towers = b.iter().filter(|b| b.tower).count();
-            assert!((200..3_000).contains(&b.len()), "{}: {}", s.id, b.len());
+            assert!(b.len() >= 2_200, "{}: {}", s.id, b.len());
             assert!(
                 towers > 20 && towers < b.len() / 2,
                 "{}: {towers} of {}",
@@ -1726,8 +1859,7 @@ mod tests {
         let soma = plan("san-francisco-soma");
         for (own, other) in [(north, soma), (soma, north)] {
             for b in buildings(own) {
-                for (su, sv) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-                    let (u, v) = (b.centre[0] + su * b.half[0], b.centre[1] + sv * b.half[1]);
+                for [u, v] in b.corners() {
                     assert!(own.in_clip(u, v), "{} {b:?}", own.id);
                     let [ou, ov] = other.uv(own.dir(u, v)).unwrap();
                     assert!(!other.in_clip(ou, ov), "{} {b:?} in {}", own.id, other.id);
@@ -1813,30 +1945,27 @@ mod tests {
     }
 
     #[test]
-    fn the_eixample_is_built_within_the_settlement_budgets() {
-        let b = buildings(eixample());
-        let yards = b.iter().filter(|b| b.yard).count();
-        let towers = b.iter().filter(|b| b.tower).count();
-        assert!((8_000..20_000).contains(&b.len()), "{}", b.len());
-        // Most courtyards are built over; a few towers stand by the sea and at Glòries.
+    fn modern_eixample_uses_mapped_facades_and_heights() {
+        let s = eixample();
+        let rows = buildings(s);
+        assert!(rows.len() > 16_000);
         assert!(
-            yards > 300 && yards < b.len() / 10,
-            "{yards} of {}",
-            b.len()
+            s.districts()
+                .iter()
+                .all(|&d| s.district_buildings(d).len() < 4_000)
         );
-        assert!(towers < b.len() / 50, "{towers} of {}", b.len());
-        let mut h: Vec<f32> = b.iter().filter(|b| !b.yard).map(|b| b.height_m).collect();
-        h.sort_by(f32::total_cmp);
-        let median = h[h.len() / 2];
-        assert!((16.0..=28.0).contains(&median), "{median}");
-        for b in &b {
-            assert!(b.half[0] >= 2.0 && b.half[1] >= 2.0, "{b:?}");
-        }
+        assert!(
+            rows.iter()
+                .all(|b| b.height_m > 0. && b.half[0] > 0. && b.half[1] > 0. && !b.yard)
+        );
+        let mut heights: Vec<_> = rows.iter().map(|b| b.height_m).collect();
+        heights.sort_by(f32::total_cmp);
+        assert!((16.0..=28.0).contains(&heights[heights.len() / 2]));
     }
 
     #[test]
-    fn eixample_blocks_keep_their_chamfers_and_courtyards() {
-        let s = eixample();
+    fn historical_eixample_blocks_keep_their_chamfers_and_courtyards() {
+        let s = plan("barcelona-eixample-before-survey");
         let p = s.perimeter.as_ref().unwrap();
         let mut turned = 0;
         for (block, b) in with_blocks(s) {
@@ -1884,8 +2013,8 @@ mod tests {
     }
 
     #[test]
-    fn the_old_roads_cut_through_the_eixample_blocks() {
-        let s = eixample();
+    fn the_old_roads_cut_through_the_historical_eixample_blocks() {
+        let s = plan("barcelona-eixample-before-survey");
         let all = buildings(s);
         for cut in &s.cuts {
             let mut fronting = 0;

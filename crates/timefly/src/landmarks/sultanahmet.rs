@@ -74,9 +74,6 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         if !modern && !b.historic {
             continue;
         }
-        if lod == Lod::Far && b.boxes.len() < 4 {
-            continue;
-        }
         let mut lo = f32::INFINITY;
         let mut high = f32::NEG_INFINITY;
         for [x, z] in &b.rings[0] {
@@ -105,11 +102,13 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 &cap.map(|[x, z, rise]| Vec3::new(x, top + rise, z)),
                 Vec3::Y,
             );
-            face(
-                m.part(WALLS[b.tone]),
-                &cap.map(|[x, z, _]| Vec3::new(x, at(x, z) - 0.4, z)),
-                Vec3::NEG_Y,
-            );
+            if lod != Lod::Far {
+                face(
+                    m.part(WALLS[b.tone]),
+                    &cap.map(|[x, z, _]| Vec3::new(x, at(x, z) - 0.4, z)),
+                    Vec3::NEG_Y,
+                );
+            }
         }
         for &[x, z, length, width, rise] in &b.boxes {
             let top = top + rise;
@@ -192,6 +191,32 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn far_views_keep_every_roof_mapped_for_the_active_stage() {
+        let plan: Plan = serde_json::from_str(include_str!(
+            "../../assets/landmarks/sultanahmet-footprints.json"
+        ))
+        .unwrap();
+        for (phase, modern) in [("survey", true), ("complex", false)] {
+            let mut params = Map::new();
+            params.insert("phase".to_owned(), Value::from(phase));
+            let model = build(&params, Lod::Far).unwrap();
+            let drawn = model
+                .meshes()
+                .into_iter()
+                .filter(|(colour, _)| ROOFS.contains(colour))
+                .map(|(_, mesh)| mesh.count_vertices() / 3)
+                .sum::<usize>();
+            let surveyed = plan
+                .buildings
+                .iter()
+                .filter(|b| modern || b.historic)
+                .map(|b| b.caps.len())
+                .sum::<usize>();
+            assert_eq!(drawn, surveyed, "{phase}");
+        }
+    }
+
     #[test]
     fn the_modern_survey_keeps_the_square_open_and_the_market_along_its_street() {
         let plan: Plan = serde_json::from_str(include_str!(

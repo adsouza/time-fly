@@ -120,12 +120,17 @@ const BASE_MESHES: [&str; 23] = [
     "pueblo_court",
 ];
 
-pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
-    let mut names = [""; BASE_MESHES.len() + Design::ALL.len()];
+/// A solid measured wing with windows on every storey. The source footprint defines its yard.
+pub(super) const LOW_RISE_MESH: u16 = (BASE_MESHES.len() + Design::ALL.len()) as u16;
+
+pub const MESHES: [&str; LOW_RISE_MESH as usize + 1] = {
+    let mut names = [""; LOW_RISE_MESH as usize + 1];
     let mut i = 0;
     while i < names.len() {
         names[i] = if i < BASE_MESHES.len() {
             BASE_MESHES[i]
+        } else if i == LOW_RISE_MESH as usize {
+            "low_rise"
         } else {
             Design::ALL[i - BASE_MESHES.len()].name()
         };
@@ -1474,6 +1479,18 @@ pub fn form_meshes() -> Vec<Mesh> {
         pueblo_court(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
+    let mut low_rise = Builder {
+        openings: Openings::Flats,
+        ..Default::default()
+    };
+    low_rise.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, 0.5),
+        Part::Wall,
+        Part::Roof,
+        false,
+    );
+    shapes.push(low_rise.mesh());
     shapes
 }
 
@@ -1729,6 +1746,14 @@ mod tests {
                 Openings::None
             };
             assert_eq!(code, expected as u8, "tower: {n:?} at {r}");
+        }
+        let low_rise = mesh("low_rise");
+        assert!(!has_courtyard(LOW_RISE_MESH));
+        assert_eq!(triangles(low_rise).len(), 12);
+        for (n, _, code, _) in faces(low_rise) {
+            if n.y.abs() < 0.5 {
+                assert_eq!(code, Openings::Flats as u8);
+            }
         }
         for (n, _, code, _) in faces(mesh("flats")) {
             let wall = n.y.abs() < 0.5;

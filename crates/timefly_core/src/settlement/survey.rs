@@ -138,9 +138,241 @@ impl SurveyGround {
     }
 }
 
+/// The local grid used to find short spaces enclosed by mapped buildings. Frame bounds,
+/// roads and point proxies never seed this grid.
+pub const MAPPED_CELL_M: f64 = 12.;
+/// A supporting roof edge may lie three cells away on a cardinal ray or two diagonally.
+pub const MAPPED_SUPPORT_M: f64 = 3. * MAPPED_CELL_M;
+const OBSERVED: u16 = 1 << 8;
+const EDGE: u16 = 1 << 9;
+const RAYS: [(i32, i32); 8] = [
+    (1, 0),
+    (1, 1),
+    (0, 1),
+    (-1, 1),
+    (-1, 0),
+    (-1, -1),
+    (0, -1),
+    (1, -1),
+];
+
+fn mapped_cell(p: DVec2) -> (i32, i32) {
+    let c = (p / MAPPED_CELL_M).floor().as_ivec2();
+    (c.x, c.y)
+}
+
+fn bracketed(mask: u16) -> bool {
+    // At least two different axes must see a roof edge on *both* sides. A single
+    // frontage or the empty land outside the last row of mapped houses stays available.
+    ((mask & (mask >> 4)) & 15).count_ones() >= 2
+}
+
+/// Building-only coverage. Real outer rings include their own enclosed courtyards, while
+/// the physical ground/planting reservation continues to use the triangulated roof with holes.
+#[derive(Clone, Debug, Default)]
+pub struct MappedBlocks {
+    outlines: Vec<Box<[DVec2]>>,
+    outline_cells: HashMap<(i32, i32), Vec<usize>>,
+    support: HashMap<(i32, i32), u16>,
+}
+
+impl MappedBlocks {
+    /// Call only for an active, located building polygon, before its tile ownership test.
+    pub fn insert_outline(&mut self, ring: &[DVec2]) {
+        if ring.len() < 3 {
+            return;
+        }
+        let lo = ring.iter().copied().fold(ring[0], DVec2::min);
+        let hi = ring.iter().copied().fold(ring[0], DVec2::max);
+        for c in cells(lo, hi) {
+            self.outline_cells
+                .entry(c)
+                .or_default()
+                .push(self.outlines.len());
+        }
+        self.outlines.push(ring.into());
+
+        let edges = || {
+            ring.iter()
+                .copied()
+                .zip(ring.iter().copied().cycle().skip(1))
+        };
+        for (a, b) in edges() {
+            // Sub-cell samples also register thin wings which miss every cell centre.
+            let n = ((b - a).abs().max_element() / (MAPPED_CELL_M * 0.5)).ceil() as usize;
+            for j in 0..n {
+                self.mark_edge(mapped_cell(a.lerp(b, j as f64 / n as f64)));
+            }
+        }
+        let mut crossings = Vec::new();
+        for cz in mapped_cell(lo).1..=mapped_cell(hi).1 {
+            let z = (f64::from(cz) + 0.5) * MAPPED_CELL_M;
+            crossings.clear();
+            for (a, b) in edges().filter(|(a, b)| (a.y > z) != (b.y > z)) {
+                crossings.push(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y));
+            }
+            crossings.sort_unstable_by(f64::total_cmp);
+            for &[left, right] in crossings.as_chunks::<2>().0 {
+                let first = (left / MAPPED_CELL_M - 0.5).ceil() as i32;
+                let last = (right / MAPPED_CELL_M - 0.5).floor() as i32;
+                for cx in first..=last {
+                    *self.support.entry((cx, cz)).or_default() |= OBSERVED;
+                }
+            }
+        }
+    }
+
+    fn mark_edge(&mut self, (x, z): (i32, i32)) {
+        let mask = self.support.entry((x, z)).or_default();
+        if *mask & EDGE != 0 {
+            return;
+        }
+        *mask |= OBSERVED | EDGE;
+        for (i, (dx, dz)) in RAYS.into_iter().enumerate() {
+            let steps = if dx == 0 || dz == 0 { 3 } else { 2 };
+            for step in 1..=steps {
+                *self
+                    .support
+                    .entry((x + dx * step, z + dz * step))
+                    .or_default() |= 1 << i;
+            }
+        }
+    }
+
+    /// The regional terrain painter samples bounded coverage at its own resolution.
+    pub fn contains(&self, point: DVec2) -> bool {
+        self.support
+            .get(&mapped_cell(point))
+            .is_some_and(|&m| m & OBSERVED != 0 || bracketed(m))
+    }
+
+    pub fn covered_cells(&self) -> impl Iterator<Item = (i32, i32)> + '_ {
+        self.support
+            .iter()
+            .filter_map(|(&c, &m)| (m & OBSERVED != 0 || bracketed(m)).then_some(c))
+    }
+
+    /// Both near lots and far masses test their whole oriented footprint. Isolated roofs
+    /// use their precise outline; the inferred cells apply only between surrounding outlines.
+    pub fn overlaps(&self, rect: &OrientedRect) -> bool {
+        if self.outlines.is_empty() {
+            return false;
+        }
+        let corners = rect.corners().map(DVec2::from);
+        let lo = corners.into_iter().fold(corners[0], DVec2::min);
+        let hi = corners.into_iter().fold(corners[0], DVec2::max);
+        if cells(lo, hi).any(|key| {
+            self.outline_cells.get(&key).is_some_and(|ids| {
+                ids.iter()
+                    .any(|&i| outline_overlaps(rect, &self.outlines[i]))
+            })
+        }) {
+            return true;
+        }
+        let (x0, z0) = mapped_cell(lo);
+        let (x1, z1) = mapped_cell(hi);
+        let h = MAPPED_CELL_M / 2.;
+        let (s, c) = rect.yaw.sin_cos();
+        let projection = h * (s.abs() + c.abs());
+        (x0..=x1).any(|x| {
+            (z0..=z1).any(|z| {
+                if !self.support.get(&(x, z)).is_some_and(|&m| bracketed(m)) {
+                    return false;
+                }
+                // The grid bounds above already cover the two grid axes of the SAT.
+                let [u, v] = rect.to_local(
+                    (f64::from(x) + 0.5) * MAPPED_CELL_M,
+                    (f64::from(z) + 0.5) * MAPPED_CELL_M,
+                );
+                u.abs() <= rect.half[0] + projection && v.abs() <= rect.half[1] + projection
+            })
+        })
+    }
+}
+
+fn outline_overlaps(rect: &OrientedRect, ring: &[DVec2]) -> bool {
+    let local = |p: DVec2| DVec2::from(rect.to_local(p.x, p.y));
+    let half = DVec2::from(rect.half);
+    let mut inside = false;
+    let mut a = local(ring[ring.len() - 1]);
+    for &p in ring {
+        let b = local(p);
+        // Segment versus local rectangle: both rectangle axes and the edge normal.
+        if a.min(b).cmple(half).all() && a.max(b).cmpge(-half).all() {
+            let d = b - a;
+            if a.perp_dot(d).abs() <= half.x * d.y.abs() + half.y * d.x.abs() {
+                return true;
+            }
+        }
+        if (a.y > 0.) != (b.y > 0.) && a.x - a.y * (b.x - a.x) / (b.y - a.y) > 0. {
+            inside = !inside;
+        }
+        a = b;
+    }
+    inside
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn lot(x: f64, z: f64, half: [f64; 2], yaw: f64) -> OrientedRect {
+        OrientedRect {
+            centre: [x, z],
+            half,
+            yaw,
+        }
+    }
+
+    fn outline(x: f64, z: f64) -> [DVec2; 4] {
+        lot(x, z, [3., 3.], 0.).corners().map(DVec2::from)
+    }
+
+    #[test]
+    fn bracketed_houses_reserve_interiors_for_near_lots_and_distant_masses() {
+        // Four small buildings around an open square, straddling the zero tile boundary.
+        let mut blocks = MappedBlocks::default();
+        for (x, z) in [(-18., 6.), (30., 6.), (6., -18.), (6., 30.)] {
+            blocks.insert_outline(&outline(x, z));
+        }
+        assert!(blocks.contains(DVec2::new(6., 6.)));
+        assert!(blocks.covered_cells().any(|c| c == (0, 0)));
+        assert!(blocks.overlaps(&lot(6., 6., [2., 2.], 0.4)));
+        // The corner of a larger rotated mass enters the supported cell.
+        assert!(blocks.overlaps(&lot(12., 14., [12., 2.], -0.7)));
+        assert!(!blocks.overlaps(&lot(74., 6., [3., 2.], 0.3)));
+    }
+
+    #[test]
+    fn an_open_frontage_and_an_isolated_outline_leave_unmapped_lots_available() {
+        let mut blocks = MappedBlocks::default();
+        for x in [-18., 6., 30.] {
+            blocks.insert_outline(&outline(x, 6.));
+        }
+        assert!(!blocks.overlaps(&lot(6., 29., [2., 2.], 0.2)));
+        assert!(!blocks.overlaps(&lot(18., 6., [2., 2.], 0.)));
+        // Cell coverage may be coarse for paint. The exact roof edge governs a solitary lot.
+        assert!(blocks.overlaps(&lot(30., 6., [1., 1.], 0.)));
+        assert!(!blocks.overlaps(&lot(34.5, 6., [1., 1.], 0.)));
+    }
+
+    #[test]
+    fn a_concave_outer_ring_preserves_its_shape_while_reserving_a_crossing_mass() {
+        let mut blocks = MappedBlocks::default();
+        blocks.insert_outline(
+            &[
+                [0., 0.],
+                [60., 0.],
+                [60., 6.],
+                [6., 6.],
+                [6., 60.],
+                [0., 60.],
+            ]
+            .map(DVec2::from),
+        );
+        assert!(!blocks.overlaps(&lot(47., 45., [2., 2.], 0.)));
+        assert!(blocks.overlaps(&lot(30., 3., [1., 20.], 0.3)));
+    }
+
     #[test]
     fn narrow_wings_cross_cells_without_filling_the_courtyard() {
         let mut ground = SurveyGround::default();

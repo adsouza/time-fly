@@ -21,6 +21,7 @@ mod industry;
 mod kites;
 pub mod kits;
 mod livestock;
+mod mapped_roofs;
 /// Every farm animal in each coat and pose (the `animal_sheet` example).
 pub use livestock::sheet as livestock_sheet;
 mod frontages;
@@ -68,7 +69,7 @@ impl Plugin for SettlementPlugin {
             .init_asset_loader::<survey::Loader>()
             .add_systems(
                 PostUpdate,
-                survey::draw
+                (survey::draw, mapped_roofs::paint)
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )

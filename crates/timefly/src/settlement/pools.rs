@@ -148,7 +148,11 @@ pub fn spawn_building(
     let (full_range, block_range) = tier_ranges(b.band);
     let mut transform = building_transform(&b.building, b.ground_m);
     transform.translation -= anchor.as_vec3();
-    let tag = MeshTag::new(building_tag(b.building.material.0, b.seed, b.temperate));
+    let tagged = |material, temperate| {
+        let tag = building_tag(material, b.seed, temperate);
+        MeshTag::new(tag | (u32::from(b.band == Band::Mapped) << 30))
+    };
+    let tag = tagged(b.building.material.0, b.temperate);
     let finish = Design::from_form(b.building.form)
         .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
@@ -180,7 +184,7 @@ pub fn spawn_building(
         // A stone-faced platform is walled in the kit's baked brick (the Tairona's terraces,
         // the Diquís cobble-faced mounds).
         let tag = if b.stone_platform {
-            MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed, false))
+            tagged(MATERIAL_BAKED_BRICK.0, false)
         } else {
             tag
         };
@@ -366,16 +370,23 @@ pub(super) fn fade_blocks_at_cap(
     state: Res<CapState>,
     assets: Option<Res<SettlementAssets>>,
     mut materials: ResMut<Assets<SettlementMaterial>>,
-    mut written: Local<Option<f32>>,
+    mut written: Local<[Option<f32>; 2]>,
 ) {
     let Some(assets) = assets else {
         return;
     };
-    if !cap_fade_moved(*written, state.block_cap) {
+    let current = [state.block_cap, state.mapped_block_cap];
+    if !current
+        .into_iter()
+        .zip(*written)
+        .any(|(new, old)| cap_fade_moved(old, new))
+    {
         return;
     }
-    *written = state.block_cap;
-    let cap = cap_look(state.block_cap);
+    *written = current;
+    let mut cap = cap_look(state.block_cap.or(state.mapped_block_cap));
+    cap.x = state.block_cap.unwrap_or(0.);
+    cap.w = state.mapped_block_cap.unwrap_or(0.);
     for handle in assets.materials.iter().chain(&assets.finishes) {
         if let Some(mut material) = materials.get_mut(handle) {
             material.extension.look.cap = cap;
@@ -403,6 +414,37 @@ pub fn cap_distance(distances: &mut [f32], cap: usize) -> f32 {
     *nth
 }
 
+/// Per-tier distances, separated so a source-backed building takes a slot before inferred
+/// infill at any eligible distance. Each group retains its own distance/apparent-size ranking.
+#[derive(Default)]
+struct SourceDistances {
+    mapped: Vec<f32>,
+    generated: Vec<f32>,
+}
+impl SourceDistances {
+    fn clear(&mut self) {
+        self.mapped.clear();
+        self.generated.clear();
+    }
+    fn push(&mut self, band: Band, rank: f32) {
+        if band == Band::Mapped {
+            self.mapped.push(rank);
+        } else {
+            self.generated.push(rank);
+        }
+    }
+    fn limits(&mut self, budget: usize) -> [f32; 2] {
+        let remaining = budget.saturating_sub(self.mapped.len());
+        [
+            cap_distance(&mut self.generated, remaining),
+            cap_distance(&mut self.mapped, budget),
+        ]
+    }
+    fn len(&self) -> usize {
+        self.mapped.len() + self.generated.len()
+    }
+}
+
 /// Where the caps were last applied, and whether they have warned in this region.
 #[derive(Resource, Default)]
 pub(super) struct CapState {
@@ -414,13 +456,14 @@ pub(super) struct CapState {
     pending: bool,
     /// Scratch lists kept between frames: the buildings' distances in each tier's band and the
     /// spawns wanted.
-    full_d: Vec<f32>,
-    block_d: Vec<f32>,
-    spawns: Vec<(f32, SettlementTileKey, usize, bool)>,
+    full_d: SourceDistances,
+    block_d: SourceDistances,
+    spawns: Vec<(bool, f32, SettlementTileKey, usize, bool)>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
     /// The block tier's cap rank (m) while it binds ([`fade_blocks_at_cap`]).
     pub(super) block_cap: Option<f32>,
+    mapped_block_cap: Option<f32>,
 }
 
 /// Spawns the entities of the buildings drawn in each tier (within its reach and its cap, the
@@ -484,18 +527,19 @@ pub(super) fn apply_caps(
         for b in &t.layout.buildings {
             let d = far(b);
             if d < full_reach && b.band.full() {
-                full_d.push(d);
+                full_d.push(b.band, d);
             }
             let (inner, outer) = block_reach(b.band);
             if d < outer && d > inner {
-                block_d.push(block_rank(d, b.building.height_m));
+                block_d.push(b.band, block_rank(d, b.building.height_m));
             }
         }
     }
-    let full_cap = cap_distance(&mut full_d, settings.full_cap);
-    let block_cap = cap_distance(&mut block_d, settings.block_cap);
-    state.block_cap = block_cap.is_finite().then_some(block_cap);
-    if (full_cap.is_finite() || block_cap.is_finite()) && !state.warned {
+    let full_cap = full_d.limits(settings.full_cap);
+    let block_cap = block_d.limits(settings.block_cap);
+    state.block_cap = block_cap[0].is_finite().then_some(block_cap[0]);
+    state.mapped_block_cap = block_cap[1].is_finite().then_some(block_cap[1]);
+    if full_cap.into_iter().chain(block_cap).any(f32::is_finite) && !state.warned {
         state.warned = true;
         state.warnings += 1;
         warn!(
@@ -503,7 +547,7 @@ pub(super) fn apply_caps(
             blocks = block_d.len(),
             full_cap = settings.full_cap,
             block_cap = settings.block_cap,
-            "settlement caps bind: the farthest buildings are hidden"
+            "settlement caps bind: mapped buildings have priority within each tier"
         );
     }
     // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
@@ -512,9 +556,10 @@ pub(super) fn apply_caps(
     let tiers = |band: Band| {
         let (inner, outer) = block_reach(band);
         let full_outer = if band.full() { full_reach } else { 0.0 };
+        let source = usize::from(band == Band::Mapped);
         [
-            (false, 0.0f32, full_outer, full_cap),
-            (true, inner, outer, block_cap),
+            (false, 0.0f32, full_outer, full_cap[source]),
+            (true, inner, outer, block_cap[source]),
         ]
     };
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
@@ -556,16 +601,16 @@ pub(super) fn apply_caps(
                             *v = want;
                         }
                     }
-                    None if wanted => spawns.push((rank, *key, k, block)),
+                    None if wanted => spawns.push((b.band != Band::Mapped, rank, *key, k, block)),
                     None => {}
                 }
             }
         }
     }
-    spawns.sort_by(|a, b| a.0.total_cmp(&b.0));
+    spawns.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
     state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
     spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
-    for &(_, key, k, block) in &spawns {
+    for &(_, _, key, k, block) in &spawns {
         let Some(t) = tiles.shown.get_mut(&key) else {
             continue;
         };
@@ -604,6 +649,20 @@ pub(super) fn apply_caps(
 #[cfg(test)]
 mod cap_tests {
     use super::*;
+
+    #[test]
+    fn bounded_tiers_admit_mapped_buildings_before_nearer_infill() {
+        let mut distances = SourceDistances::default();
+        for rank in [1., 2., 3.] {
+            distances.push(Band::Any, rank);
+        }
+        for rank in [200., 300.] {
+            distances.push(Band::Mapped, rank);
+        }
+        assert_eq!(distances.limits(3), [2., f32::INFINITY]);
+        assert_eq!(distances.limits(1), [1., 300.]);
+        assert_eq!(distances.limits(0), [1., 200.]);
+    }
 
     #[test]
     fn the_block_cap_keeps_far_towers_before_near_houses() {

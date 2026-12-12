@@ -19,7 +19,10 @@ use timefly_core::{
         Tier,
         coverage::family_at,
         styles::style_at,
-        survey::{SurveyGround, nearby_frames, nearby_road_frames},
+        survey::{
+            MAPPED_CELL_M, MAPPED_SUPPORT_M, MappedBlocks, SurveyGround, nearby_frames,
+            nearby_road_frames,
+        },
     },
     terrain::drawn_ground_m,
 };
@@ -197,6 +200,9 @@ fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
     }
 }
 
+// Neighboring outlines beyond the furthest generated lot may still be evidence for its block.
+const SURVEY_REACH_M: f64 = SITE_REACH_M + MAPPED_SUPPORT_M + MAPPED_CELL_M;
+
 fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, f64) {
     let rect = key.rect();
     let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
@@ -204,7 +210,7 @@ fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64
     let (lat, lon) = geo_to_latlon(render_to_geo(dir));
     let year = source.grid.spec.snapshot.calendar_year();
     // Circumscribe the tile plus the sites that can extend into its neighbours.
-    let dy = (rect.size_m / 2. + SITE_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
+    let dy = (rect.size_m / 2. + SURVEY_REACH_M + 80.) * std::f64::consts::SQRT_2 / 110_000.;
     (lat, lon, dy, year)
 }
 fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usize)> {
@@ -330,13 +336,38 @@ pub(super) struct Inputs {
 pub(super) struct Survey {
     pub streets: Arc<super::frontages::StreetFrontages>,
     pub ground: Arc<SurveyGround>,
+    pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
+    pub roofs: Arc<super::mapped_roofs::RoofPages>,
+    skyline_blocks: timefly_core::settlement::survey::MappedBlocks,
 }
 
 impl Survey {
+    pub(super) fn paint_skyline_roof(
+        &mut self,
+        rect: &timefly_core::settlement::OrientedRect,
+        material: &super::kits::KitMaterial,
+    ) {
+        let corners = rect.corners().map(DVec2::from);
+        self.skyline_blocks.insert_outline(&corners);
+        let roof = tinted(material.roof.palette(), material.roof_tint);
+        let raster = Arc::make_mut(&mut self.roofs);
+        for tri in [[0, 1, 2], [0, 2, 3]] {
+            raster.triangle(tri.map(|i| corners[i]), roof, true);
+        }
+    }
+
+    pub(super) fn finish_roof_paint(&mut self) {
+        let raster = Arc::make_mut(&mut self.roofs);
+        let skyline = std::mem::take(&mut self.skyline_blocks);
+        for (x, z) in self.blocks.covered_cells().chain(skyline.covered_cells()) {
+            raster.cover(x, z);
+        }
+    }
+
     pub fn reservations(&self) -> impl Iterator<Item = &Arc<SurveyGround>> {
         [&self.ground, &self.factory_zones.area]
             .into_iter()
@@ -490,7 +521,7 @@ impl Inputs {
                     .map(|p| (f64::from(p[0]).abs() + f64::from(p[1]).abs()) * 0.0113)
                     .fold(0., f64::max)
             };
-            if key.distance_m(anchor) > SITE_REACH_M + reach {
+            if key.distance_m(anchor) > SURVEY_REACH_M + reach {
                 continue;
             }
             let owns = anchor.cmpge(lo).all() && anchor.cmplt(hi).all();
@@ -529,7 +560,7 @@ impl Inputs {
                     .iter()
                     .copied()
                     .fold(DVec2::splat(f64::NEG_INFINITY), DVec2::max);
-                if min.cmpgt(hi + SITE_REACH_M).any() || max.cmplt(lo - SITE_REACH_M).any() {
+                if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
                 }
                 if matches!(form, 7 | 8 | 13..=15) {
@@ -558,6 +589,11 @@ impl Inputs {
                 }
                 for t in &triangles {
                     Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
+                }
+                // A site can extend beyond its owner's tile. Every relevant job needs these
+                // real outlines; only their mesh is exclusive to the anchor's owning tile.
+                if !point && let Some(outer) = rings.first() {
+                    Arc::make_mut(&mut survey.blocks).insert_outline(outer);
                 }
                 if !owns {
                     continue;
@@ -654,6 +690,13 @@ impl Inputs {
                 } else {
                     flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
                 };
+                let roof = tinted(material.roof.palette(), material.roof_tint);
+                if !point {
+                    let raster = Arc::make_mut(&mut survey.roofs);
+                    for triangle in &triangles {
+                        raster.triangle(triangle.map(|i| flat[i]), roof, false);
+                    }
+                }
                 let cell = (anchor / CHUNK_M).floor().as_ivec2();
                 Arc::make_mut(&mut survey.chunks)
                     .entry((cell.x, cell.y))
@@ -675,7 +718,7 @@ impl Inputs {
                             (12, _, true) => [156, 98, 77],
                             _ => tinted(material.wall.palette(), material.wall_tint),
                         },
-                        roof: tinted(material.roof.palette(), material.roof_tint),
+                        roof,
                     });
             }
         }
@@ -688,6 +731,7 @@ impl Inputs {
 }
 
 pub(super) const CHUNK_M: f64 = 400.;
+pub(super) const MESH_RANGE_M: f64 = 3200.;
 fn tinted(colour: [u8; 3], tint: [f32; 3]) -> [u8; 3] {
     std::array::from_fn(|i| (f32::from(colour[i]) * tint[i]).round().clamp(0., 255.) as u8)
 }
@@ -895,13 +939,13 @@ pub(super) fn draw(
     let mut wanted = HashSet::new();
     let mut queue = Vec::new();
     for (key, tile) in tiles.shown() {
-        if key.distance_m(eye) > 3400. {
+        if key.distance_m(eye) > MESH_RANGE_M + CHUNK_M / 2. {
             continue;
         }
         for (&(cx, cz), solids) in tile.layout.survey.chunks.iter() {
             let origin = DVec2::new(f64::from(cx), f64::from(cz)) * CHUNK_M;
             let dist = eye.distance(origin + CHUNK_M / 2.);
-            if dist > 3200. {
+            if dist > MESH_RANGE_M {
                 continue;
             }
             let id = (tile.entity, cx, cz);
@@ -1010,7 +1054,32 @@ mod tests {
                         assert!(row.polygons.is_empty());
                         assert!(!active(row.start, row.end, 1890.));
                     } else {
-                        assert!(row.polygons.iter().any(|poly| poly.len() > 1));
+                        let rings = &row.polygons[0];
+                        assert!(rings.len() > 1);
+                        // The documented Mérida courtyard has no roof or physical obstacle.
+                        // Its surrounding building still excludes arbitrary houses inside it.
+                        let metres = |p: &[i32; 2]| {
+                            DVec2::new(
+                                f64::from(p[0]) * 0.011132 * lat.to_radians().cos(),
+                                f64::from(p[1]) * 0.011132,
+                            )
+                        };
+                        let flat: Vec<_> = rings.iter().flatten().map(metres).collect();
+                        let yard =
+                            rings[1].iter().map(metres).sum::<DVec2>() / rings[1].len() as f64;
+                        let mut roofs = SurveyGround::default();
+                        for t in &row.caps[0] {
+                            roofs.insert(t.map(|v| flat[v]));
+                        }
+                        assert!(!roofs.near(yard.x, yard.y, 2.));
+                        let mut blocks = MappedBlocks::default();
+                        blocks.insert_outline(&flat[..rings[0].len()]);
+                        assert!(blocks.overlaps(&timefly_core::settlement::OrientedRect {
+                            centre: yard.to_array(),
+                            half: [2.; 2],
+                            yaw: 0.4
+                        }));
+                        assert!(!active(row.start, row.end, 1876.));
                     }
                     found = true;
                     break;
