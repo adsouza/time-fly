@@ -11,7 +11,8 @@ use std::sync::LazyLock;
 /// three on 2026-12-10 (Castel dell'Ovo 132, Prague Castle 133, the Brandenburg Gate 134).
 /// The six American archaeological sites in #440 occupy ranks 135–140, followed by Jericho’s tower.
 /// Peter and Paul Cathedral and its surrounding fortress on the Neva occupy ranks 142–143.
-pub const MAX_RANK: u32 = 143;
+/// The Guggenheim museums in Manhattan and Abu Dhabi occupy ranks 144–145.
+pub const MAX_RANK: u32 = 145;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

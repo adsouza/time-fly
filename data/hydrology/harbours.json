@@ -30,6 +30,7 @@
     {"id": "lagos-island", "name": "Lagos Island, the Iddo channel and the lagoon at Isale Eko", "bbox": [3.359, 6.435, 3.425, 6.50], "seeds": [[3.388, 6.473]]},
     {"id": "neva-delta", "name": "The Neva, its delta islands and the Okhta confluence", "bbox": [30.201, 59.905, 30.46, 59.99], "seeds": [[30.317, 59.9463], [30.4015, 59.943]]},
     {"id": "naples", "name": "Megaride and the Naples waterfront", "bbox": [14.217, 40.806, 14.278, 40.851], "min_water_m": 16},
-    {"id": "sermermiut", "name": "Sermermiut valley on the north shore of Ilulissat Icefjord", "bbox": [-51.18, 69.177, -51.068, 69.227]}
+    {"id": "sermermiut", "name": "Sermermiut valley on the north shore of Ilulissat Icefjord", "bbox": [-51.18, 69.177, -51.068, 69.227]},
+    {"id": "abu-dhabi", "name": "Saadiyat Island, the Cultural District and the Mina Zayed channel", "bbox": [54.35, 24.49, 54.52, 24.61]}
   ]
 }

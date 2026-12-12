@@ -742,6 +742,22 @@ mod harbour_tests {
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
 
+    #[test]
+    fn saadiyat_guggenheim_headland_joins_the_island_after_reclamation() {
+        let lon = 54.39896;
+        assert!(land_metres(24.54018, lon, 1991.0) < 0.0);
+        assert!(land_metres(24.5375, lon, 1991.0) > 0.0);
+        // Walk south from the museum onto Saadiyat.
+        for i in 0..=14 {
+            let lat = 24.54018 - f64::from(i) * 0.0002;
+            assert!(land_at(lat, lon), "water at {lat}, {lon}");
+        }
+        // Channel to the west, open Gulf and the inlet to the east.
+        for (lat, lon) in [(24.54018, 54.395), (24.544, lon), (24.54018, 54.404)] {
+            assert!(!land_at(lat, lon), "land at {lat}, {lon}");
+        }
+    }
+
     /// Lower Manhattan's waterfront by date ([`super::super::made_land`]): the East River shore on
     /// Pearl Street until 1730, Water Street until 1780, Front Street until 1800; the Hudson
     /// shore on Greenwich Street until the 19th century's fill out to West Street, and Battery

@@ -30,6 +30,7 @@ RUN=(
   "timefly_core real_bake_region the_indus_in_2260_bce_has_villages_above_the_floodplain"
   "timefly_core real_bake_region harappan_towns_stand_by_their_rivers"
   "timefly_core real_bake_region ancient_towns_build_at_their_archaeological_sites"
+  "timefly_core real_bake_region saadiyat_joins_the_guggenheim_terrace"
   "timefly_core real_bake_region sermermiut_stands_on_the_north_shore_in_1776"
   "timefly_core real_bake_region metro_chronology_places_districts_at_the_occupied_site"
   "timefly_core real_bake_region chittagong_has_a_riverside_market_in_1526"

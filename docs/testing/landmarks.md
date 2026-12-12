@@ -167,3 +167,10 @@ For the P3 dam valleys, approach from below the wall and cross the crest. The re
 | 132 | Castel dell’Ovo, Naples | Circle the walls from the Bay of Naples, with the causeway reaching the shore north of Megaride. In 1026 the islet predates the Norman castle. By 1526 its medieval defences have been rebuilt with lower towers and post-1503 artillery terraces. At 1929 and Present, cross the enclosed harbour east of the castle and follow the low houses of Borgo Marinari out to the quay. |
 | 133 | Prague Castle and St. Vitus | Fly the ridge from St George’s to the Old Royal Palace and St. Vitus. Compare the unfinished western end at 1526 and 1776 with the cathedral’s twin west spires and longer nave in 1929. |
 | 134 | Brandenburg Gate, Berlin | Compare the low customs gate in 1776 with the Doric gate and Quadriga at 1929. Fly through the central opening and side passages at 1991. Pariser Platz stays dry; the Spree bends more than 330 m north of the gate. The adjacent Wall stood from 1961 until the crossing reopened in 1989 and the barriers came down in 1990. |
+
+### Guggenheim museums
+
+| Rank | Site and flight centre | Stops and flight |
+|---|---|---|
+| 144 | Manhattan, 40.78301, -73.95889 | Look east across Fifth Avenue from Central Park. Compare the block in 1929, the spiral and low annex in 1991 and the taller limestone annex at Present. Fly over the glazed dome and follow the ribbon windows down to the entrance canopy. |
+| 145 | Saadiyat Island, 24.54018, 54.39896 | Approach from the west at Present. Check that the point joins Saadiyat to the south with water on the other three sides. Skim the seawall, enter the broad western cone and climb above the galleries to see the golden cone among nine silver ones. Return to 1991 to check that the museum and its reclaimed point disappear. |
