@@ -4,6 +4,8 @@ The original fixture covers the 101 requested metros outside London. The Moscow 
 
 The [historical metro survey](atlas/historical/README.md) includes London, the two Russian metros and the OpenHistoricalMap import. It covers all 53 playable stops.
 
+The [street-layout audit](streets/README.md) measures the mapped road geometry at the same 109 approaches and city cores across all 53 stops. It includes paired 1929 and present-day street maps and matched flights.
+
 ## Reproduce a flight or audit
 
 From the repository root, with the native game assets installed, run:

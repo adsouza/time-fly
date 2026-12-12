@@ -1,0 +1,9 @@
+district,year,reference,reference_m,aligned_within_12m_pct,aligned_within_25m_pct
+manhattan,2026,OpenStreetMap,6266.2,100.0,100.0
+manhattan,1929,OpenHistoricalMap,3845.4,100.0,100.0
+manhattan,1991,OpenHistoricalMap,3845.4,100.0,100.0
+san-francisco,2026,OpenStreetMap,6542.7,100.0,100.0
+san-francisco-soma,2026,OpenStreetMap,7715.9,100.0,100.0
+barcelona-eixample,2026,OpenStreetMap,8401.7,100.0,100.0
+barcelona-eixample,1929,OpenHistoricalMap,785.8,100.0,100.0
+barcelona-eixample,1991,OpenHistoricalMap,785.8,100.0,100.0
