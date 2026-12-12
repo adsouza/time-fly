@@ -313,6 +313,45 @@ fn early_london_caption(geo: GeoDir, age: YearsBp) -> Option<&'static str> {
     })
 }
 
+/// A local arrival and the broad chronology polygon it supersedes on this approach.
+fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static str)> {
+    if let Some(text) = early_london_caption(geo, age) {
+        return Some((text, "frangistan"));
+    }
+    let year = age.calendar_year();
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    // Only the central harbour and its two shores. The island and southern
+    // Kowloon were ceded separately, in August 1842 and October 1860.
+    if (114.14..=114.195).contains(&lon) && (22.265..=22.325).contains(&lat) {
+        let cession = if lat < 22.29 {
+            1842.0 + 240.0 / 365.0
+        } else {
+            1860.0 + 297.0 / 366.0
+        };
+        if year >= cession && year < 1997.0 + 181.0 / 365.0 {
+            let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
+                "Japanese occupation · Hong Kong"
+            } else {
+                "British Hong Kong · Victoria Harbour"
+            };
+            return Some((text, "china"));
+        }
+    }
+    if (1886.0..1950.0).contains(&year)
+        && (-26.215..=-26.17).contains(&lat)
+        && (28.025..=28.067).contains(&lon)
+    {
+        return Some(("Johannesburg · Witwatersrand goldfields", "southern-africa"));
+    }
+    if (1518.0..1687.0).contains(&year)
+        && (17.37..=17.393).contains(&lat)
+        && (78.392..=78.413).contains(&lon)
+    {
+        return Some(("Qutb Shahi sultanate · Golkonda", "south-india"));
+    }
+    None
+}
+
 /// The captions eligible now, in the order they should show.
 fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let CaptionInput {
@@ -323,8 +362,8 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         age,
         ..
     } = *input;
-    let local = early_london_caption(geo, age);
-    let relevant = |id| local.is_none() || chron.get(id).polygon != "frangistan";
+    let local = local_arrival(geo, age);
+    let relevant = |id| local.is_none_or(|(_, polygon)| chron.get(id).polygon != polygon);
     let mut here = entries_here(chron, regions, geo);
     here.retain(|&id| relevant(id));
     let mut out: Vec<Caption> = Vec::new();
@@ -368,7 +407,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 text,
             });
         }
-        if let Some(text) = local {
+        if let Some((text, _)) = local {
             out.push(Caption {
                 subject: Subject::Place(text),
                 wording: Wording::Arrival,

@@ -131,6 +131,12 @@ def compile_place(place, periods, reviewed, descriptions=None):
         return [], "outside settlement classification"
     if pid in CURATED:
         return [], "curated: " + CURATED[pid]
+    # Local occupation dates take precedence over the full regional period vocabulary.
+    # The numeric bounds use astronomical years, inclusive at both ends.
+    if pid == 79574:
+        periods = {**periods, "roman": (47, 300), "late-antique": (300, 409)}
+    elif pid == 116850368:
+        periods = {**periods, "neolithic-eastern-med": (1 - 6500, 1 - 5700)}
     precision = {
         f["id"]: f["properties"]["location_precision"] for f in place["features"]
     }
