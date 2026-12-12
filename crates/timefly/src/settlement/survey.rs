@@ -979,7 +979,10 @@ mod tests {
             curated_building(Layer::Buildings, 198_757_934 * 4 + 1),
             Some("aurora-plaza")
         );
-        assert_eq!(curated_building(Layer::Buildings, 198_552_979 * 4 + 1), None);
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_552_979 * 4 + 1),
+            None
+        );
         assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
     }
 
