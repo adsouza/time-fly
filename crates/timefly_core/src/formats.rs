@@ -209,10 +209,53 @@ fn add(a: usize, b: usize) -> Result<usize, FormatError> {
         .ok_or(FormatError::Invalid("size overflow"))
 }
 
+// TFGRID02 uses four byte planes per block of two-channel f16 texels.
+// Keep the scratch bounded even for the global overview. Prediction runs
+// across block boundaries, so restore row order before undoing differences.
+const TERRAIN_BLOCK: usize = 1 << 17;
+
+fn restore_terrain(data: &mut [u8], width: usize) {
+    let mut planes = vec![0; data.len().min(TERRAIN_BLOCK * 4)];
+    for block in data.chunks_mut(TERRAIN_BLOCK * 4) {
+        let n = block.len() / 4;
+        planes[..block.len()].copy_from_slice(block);
+        for (i, pixel) in block.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+            *pixel = [
+                planes[i],
+                planes[n + i],
+                planes[2 * n + i],
+                planes[3 * n + i],
+            ];
+        }
+    }
+    // The horizontal prefix of the residuals is the difference from the
+    // preceding row. Add that row's restored words, wrapping modulo 65536.
+    let stride = width * 4;
+    for start in (0..data.len()).step_by(stride) {
+        let (above, rest) = data.split_at_mut(start);
+        let mut prefix = [0u16; 2];
+        for (i, bytes) in rest[..stride].as_chunks_mut::<2>().0.iter_mut().enumerate() {
+            let z = u16::from_le_bytes(*bytes);
+            let delta = (z >> 1) ^ (z & 1).wrapping_neg();
+            let sum = &mut prefix[i % 2];
+            *sum = sum.wrapping_add(delta);
+            let north = if start == 0 {
+                0
+            } else {
+                let k = start - stride + 2 * i;
+                u16::from_le_bytes([above[k], above[k + 1]])
+            };
+            *bytes = sum.wrapping_add(north).to_le_bytes();
+        }
+    }
+}
+
 /// Reads a `.tfgrid` file.
 #[instrument(level = "debug", skip_all, fields(len = bytes.len()), err)]
 pub fn read_tfgrid(bytes: &[u8]) -> Result<Grid, FormatError> {
-    let (head, payload) = split(bytes, b"TFGRID01", 16)?;
+    let terrain = bytes.starts_with(b"TFGRID02");
+    let magic = if terrain { b"TFGRID02" } else { b"TFGRID01" };
+    let (head, payload) = split(bytes, magic, 16)?;
     let kind = match head[0] {
         0 => GridKind::Cube,
         1 => GridKind::LatLon,
@@ -239,7 +282,13 @@ pub fn read_tfgrid(bytes: &[u8]) -> Result<Grid, FormatError> {
     let faces = if kind == GridKind::Cube { 6 } else { 1 };
     let texels = mul(mul(faces, height as usize)?, width as usize)?;
     let expected = mul(mul(texels, usize::from(channels))?, dtype.size())?;
-    let data = decompress(payload, expected)?;
+    if terrain && (kind != GridKind::LatLon || dtype != DType::F16 || channels != 2) {
+        return Err(FormatError::Invalid("invalid terrain grid layout"));
+    }
+    let mut data = decompress(payload, expected)?;
+    if terrain {
+        restore_terrain(&mut data, width as usize);
+    }
     Ok(Grid {
         kind,
         dtype,
@@ -442,6 +491,50 @@ mod tests {
         o[6] = n_entries;
         o[5] = last_cell_start;
         o
+    }
+
+    #[test]
+    fn terrain_planes_restore_raw_words() {
+        // Same fixture as test_terrain_planes_match_rust_fixture in the baker.
+        let head = [1, 0, 2, 0, 3, 0, 0, 0, 2, 0, 0, 0];
+        let planes = [
+            0, 255, 1, 253, 4, 252, 0, 255, 0, 255, 0, 119, 1, 4, 255, 2, 7, 4, 0, 248, 247, 0,
+            248, 112,
+        ];
+        let file = frame(b"TFGRID02", &head, &planes);
+        let words = [
+            0u16, 65535, 32768, 31745, 32767, 1, 32769, 0, 3, 65534, 0x3c00, 0xbc00,
+        ];
+        assert_eq!(
+            read_tfgrid(&file).unwrap().data,
+            words
+                .into_iter()
+                .flat_map(u16::to_le_bytes)
+                .collect::<Vec<_>>()
+        );
+        for (at, value) in [(8, 0), (9, 1), (10, 1), (11, 1), (12, 0)] {
+            let mut bad = file.clone();
+            bad[at] = value;
+            assert!(read_tfgrid(&bad).is_err());
+        }
+        assert!(read_tfgrid(&frame(b"TFGRID02", &head, &planes[..23])).is_err());
+        assert!(read_tfgrid(&file[..file.len() - 1]).is_err());
+    }
+
+    #[test]
+    fn terrain_prediction_continues_across_partial_rows_and_plane_blocks() {
+        // A single impulse reconstructs a constant grid, including the last
+        // short block that starts part-way through a row.
+        let mut data = vec![0; 4 * 513 * 257];
+        data[0] = 2;
+        data[2 * TERRAIN_BLOCK] = 1;
+        restore_terrain(&mut data, 257);
+        assert!(
+            data.as_chunks::<4>()
+                .0
+                .iter()
+                .all(|&v| v == [1, 0, 255, 255])
+        );
     }
 
     #[test]
