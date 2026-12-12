@@ -137,6 +137,8 @@ def compile_place(place, periods, reviewed, descriptions=None):
         periods = {**periods, "roman": (47, 300), "late-antique": (300, 409)}
     elif pid == 116850368:
         periods = {**periods, "neolithic-eastern-med": (1 - 6500, 1 - 5700)}
+    elif pid == 934825975:
+        periods = {**periods, "neolithic-eastern-med": (1 - 6850, 1 - 5670)}
     precision = {
         f["id"]: f["properties"]["location_precision"] for f in place["features"]
     }

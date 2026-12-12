@@ -4353,7 +4353,11 @@ fn pleiades_keeps_calendar_boundaries_names_and_reoccupation_gaps() {
 #[test]
 fn metro_audit_occupations_change_at_the_local_evidence_boundaries() {
     let sites = shipped_sites();
-    for (id, start, last) in [(79574, 47, 409), (116850368, 1 - 6500, 1 - 5700)] {
+    for (id, start, last) in [
+        (79574, 47, 409),
+        (116850368, 1 - 6500, 1 - 5700),
+        (934825975, 1 - 6850, 1 - 5670),
+    ] {
         let site = sites.iter().find(|s| s.pleiades_id == Some(id)).unwrap();
         for (year, expected) in [
             (start - 1, false),
