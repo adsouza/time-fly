@@ -114,6 +114,18 @@ fn outside_modern(a: DVec2, b: DVec2, geo: &impl Fn(DVec2) -> DVec2) -> Vec<(DVe
         .collect()
 }
 impl Road {
+    fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, side: DVec2, year: f64) {
+        // A path can lead inside a building or pass under an overhang. Estimated
+        // path and bridge widths should still keep generated lots and trees clear.
+        let ground = Arc::make_mut(if year >= 2026. && (self.path != 0 || self.crossing == 1) {
+            &mut survey.generated_only
+        } else {
+            &mut survey.ground
+        });
+        ground.insert([a + side, b - side, a - side]);
+        ground.insert([a + side, b + side, b - side]);
+    }
+
     pub fn project(
         &self,
         source: &SettlementSource,
@@ -167,15 +179,13 @@ impl Road {
                     if self.path == 0 && self.crossing == 0 {
                         Arc::make_mut(&mut survey.streets).insert(self.id, a, b, self.width * 0.5);
                     }
-                    // An elevated road's estimated width is not ground-level
-                    // evidence against a measured roof beside or under the bridge.
-                    let ground = Arc::make_mut(if self.crossing == 1 {
-                        &mut survey.generated_only
-                    } else {
-                        &mut survey.ground
-                    });
-                    ground.insert([a + side, b - side, a - side]);
-                    ground.insert([a + side, b + side, b - side]);
+                    self.reserve(
+                        survey,
+                        a,
+                        b,
+                        side,
+                        source.grid.spec.snapshot.calendar_year(),
+                    );
                     if let Some((a, b)) = clip(a, b, lo, hi) {
                         let steps = (a.distance(b) / 20.).ceil().max(1.) as usize;
                         for j in 0..steps {
@@ -213,6 +223,32 @@ impl Road {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn paths_and_bridges_leave_present_day_mapped_roofs_in_place() {
+        let reserve = |path, crossing, year| {
+            let mut survey = Survey::default();
+            let road = Road {
+                id: 1,
+                start: 1900.,
+                end: 2027.,
+                width: 2.,
+                surface: 1,
+                crossing,
+                conjectural: 0,
+                path,
+                points: vec![],
+            };
+            road.reserve(&mut survey, DVec2::ZERO, DVec2::X * 10., DVec2::Y, year);
+            assert!(survey.reservations().any(|ground| ground.near(5., 0., 0.1)));
+            survey.ground.near(5., 0., 0.1)
+        };
+        assert!(!reserve(1, 0, 2026.));
+        assert!(!reserve(0, 1, 2026.));
+        assert!(reserve(0, 0, 2026.));
+        assert!(reserve(1, 0, 1991.));
+    }
+
     #[test]
     fn a_way_crossing_the_tile_edge_has_two_contiguous_halves() {
         let (a, b) = (DVec2::new(-2., 5.), DVec2::new(22., 5.));

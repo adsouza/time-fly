@@ -569,10 +569,8 @@ impl Placement {
         let family = source.kits.family(self.kit);
         let (b, band) = if band == Band::Mapped {
             (b, band)
-        } else if let Some(fitted) = survey.factory_zones.fit(b, band, self.urban) {
-            fitted
         } else {
-            return None;
+            survey.factory_zones.fit(b, band, self.urban)?
         };
         let f = &b.footprint;
         if (band != Band::Mapped
