@@ -24,13 +24,31 @@ pub(super) const FACTORY_FROM_CE: f64 = 1800.;
 /// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
 pub(super) const PIER_SHORE: u8 = 18;
 
-/// Sink dry edges into the terrain so that roads and buildings remain visible.
-/// The region's ocean surface is zero in its local height system.
-fn shore_height(ground: f32, wet: bool) -> f32 {
-    if wet {
-        (-ground * 0.5).clamp(-0.15, 0.15)
+// Water pulls its depth a metre toward the eye (water.wesl). Carry
+// surveyed land just below deck height across the last wet triangle.
+// Dry triangles never rise above existing roads or buildings.
+const SHORE_HEIGHT_M: f32 = 1.35;
+
+#[derive(Debug, PartialEq, Eq)]
+enum ShoreFace {
+    Dry,
+    Refine,
+    Draw,
+}
+
+fn shore_face(
+    wet: [bool; 3],
+    longest_squared: f64,
+    wet_centre: impl FnOnce() -> bool,
+) -> ShoreFace {
+    if !wet.contains(&true) && !wet_centre() {
+        ShoreFace::Dry
+    } else if wet.contains(&false) && longest_squared > 5. * 5. {
+        // Limit overlap onto dry ground at the join without subdividing
+        // the entire surveyed waterfront into five-metre triangles.
+        ShoreFace::Refine
     } else {
-        ground.min(0.) - 0.15
+        ShoreFace::Draw
     }
 }
 
@@ -244,23 +262,32 @@ pub(super) fn project(
                 continue;
             }
             let centre = (a + b + c) / 3.;
-            if !pier_shore && form != 15 && water(centre).1 > 0.5 {
+            if pier_shore {
+                let wet = face.map(|p| water(p).1 > 0.);
+                match shore_face(wet, u.distance_squared(v), || water(centre).1 > 0.) {
+                    ShoreFace::Dry => continue,
+                    ShoreFace::Refine => {
+                        let mid = (u + v) * 0.5;
+                        faces.extend([[u, mid, w], [mid, v, w]]);
+                        continue;
+                    }
+                    ShoreFace::Draw => {}
+                }
+            } else if form != 15 && water(centre).1 > 0.5 {
                 continue;
             }
             let face = face.map(|p| {
+                if pier_shore {
+                    return Vec3::new(p.x as f32, SHORE_HEIGHT_M, p.y as f32);
+                }
                 let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                let h = if pier_shore {
-                    shore_height(ground, water(p).1 > 0.)
-                } else if form == 15 {
+                let h = if form == 15 {
                     ground.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.
                 } else {
                     ground + 0.38
                 };
                 Vec3::new(p.x as f32, h, p.y as f32)
             });
-            if pier_shore && face.iter().all(|v| v.y <= 0.) {
-                continue;
-            }
             let cell = (centre / CHUNK_M).floor().as_ivec2();
             Arc::make_mut(&mut survey.chunks)
                 .entry((cell.x, cell.y))
@@ -273,17 +300,18 @@ pub(super) fn project(
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
-    fn mapped_land_joins_the_waterline_without_burying_dry_streets() {
-        assert!(super::shore_height(-3., false) < -3.);
-        assert_eq!(super::shore_height(0., true), 0.);
-        assert!(super::shore_height(0.01, false) < 0.);
-        assert!(super::shore_height(20., false) < 0.);
-        assert!(super::shore_height(-0.1, true) > 0.);
-        assert_eq!(super::shore_height(-30., true), 0.15);
+    fn pier_land_skips_dry_streets_and_refines_only_the_join() {
+        assert_eq!(shore_face([false; 3], 400., || false), ShoreFace::Dry);
+        assert_eq!(shore_face([false; 3], 400., || true), ShoreFace::Refine);
+        assert_eq!(shore_face([true; 3], 400., || true), ShoreFace::Draw);
+        let mixed = [true, false, false];
+        assert_eq!(shore_face(mixed, 26., || false), ShoreFace::Refine);
+        assert_eq!(shore_face(mixed, 25., || false), ShoreFace::Draw);
     }
 
-    use super::*;
     #[test]
     fn only_complete_urban_plots_inside_the_parcel_use_the_factory_kit() {
         use timefly_core::settlement::{OrientedRect, layout::MATERIAL_MONUMENT};

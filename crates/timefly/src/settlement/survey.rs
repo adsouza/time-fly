@@ -620,13 +620,7 @@ impl Inputs {
                         }
                     }
                     if owns {
-                        let solid = Solid::pier(
-                            rings,
-                            triangles,
-                            deck,
-                            row.height,
-                            source.grid.spec.sea_level_anomaly_m as f32,
-                        );
+                        let solid = Solid::pier(rings, triangles, deck, row.height);
                         let cell = (anchor / CHUNK_M).floor().as_ivec2();
                         Arc::make_mut(&mut survey.chunks)
                             .entry((cell.x, cell.y))
@@ -821,21 +815,17 @@ fn convex_quad(points: &[Vec2]) -> bool {
 impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
-    fn pier(
-        rings: Vec<Vec<DVec2>>,
-        triangles: Vec<[usize; 3]>,
-        deck: bool,
-        height: f32,
-        sea: f32,
-    ) -> Self {
+    fn pier(rings: Vec<Vec<DVec2>>, triangles: Vec<[usize; 3]>, deck: bool, height: f32) -> Self {
         let freeboard = 1.5;
         Self {
             rings,
             triangles,
             base: if deck { 0. } else { freeboard },
             top: if deck { freeboard } else { freeboard + height },
-            ground_m: sea,
-            foundation_m: sea + if deck { -0.25 } else { freeboard },
+            // Terrain already accounts for sea-level changes. Ocean water
+            // is always at local y = 0 (worldgen::generate::water).
+            ground_m: 0.,
+            foundation_m: if deck { -0.25 } else { freeboard },
             form: if deck { 15 } else { 0 },
             point: false,
             roof_shape: 0,
@@ -1226,11 +1216,10 @@ mod tests {
 
     #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
-        let sea = 0.25;
-        let deck = Solid::pier(vec![], vec![], true, 0., sea);
-        let terminal = Solid::pier(vec![], vec![], false, 12., sea);
-        assert!(deck.foundation_m < sea);
-        assert!(terminal.foundation_m > sea);
+        let deck = Solid::pier(vec![], vec![], true, 0.);
+        let terminal = Solid::pier(vec![], vec![], false, 12.);
+        assert!(deck.foundation_m < 0.);
+        assert_eq!(deck.ground_m + deck.top, 1.5);
         assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
         assert_eq!(terminal.top - terminal.base, 12.);
     }
