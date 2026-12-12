@@ -256,11 +256,11 @@ Skyline and metro building footprints and heights
   Overture also draws on Microsoft's Global ML Building Footprints (ODbL) and USGS 3DEP
   lidar (public domain). Its CC BY 4.0 sources include Esri Community Maps contributors,
   Google Open Buildings, Qian Shi et al.'s East Asian buildings (2023) and Spain's
-  Instituto Geográfico Nacional (derived from BTN 2024).
+  Instituto Geografico Nacional (derived from BTN 2024).
   https://creativecommons.org/licenses/by/4.0/
   https://doi.org/10.5281/zenodo.8174931
   The theme includes data from the City of Vancouver, BC, Canada, under the Open
-  Government Licence – Vancouver. https://opendata.vancouver.ca/pages/licence/
+  Government Licence - Vancouver. https://opendata.vancouver.ca/pages/licence/
   For present-day metro approaches we fit oriented rectangles to mapped footprints.
   Missing heights use floor counts, then the 2018 mean net building height of the
   surrounding cell, then a default.
