@@ -1,6 +1,12 @@
 {
   "notes": "Each phase selects the original population observations within its half-open calendar range and limits extrapolation to those years. A null bound is open. drop_years removes individual observations. grow_from_start uses the existing 2,000-person model floor at the phase start and grows to the first observation. historical_at locates the pre-1950 urban districts while the source coordinates anchor the modern GHSL grid. add_pop supplies dated estimates described by the individual history.",
   "histories": [
+    {
+      "city": "Merida",
+      "country": "Mexico",
+      "why": "Centre the historical city on the Plaza Grande. The colonial plaza occupied the site of the principal mound of T’Hó, and the 1899 city plan shows the surrounding urban blocks. Keep the source coordinate for the modern satellite surveys. https://sitiosymonumentos.cultura.gob.mx/monumentos-inmuebles-de-propiedad-federal/san-ildefonso-catedral-y-cap-el-divino-maestro/ https://miradaferroviaria.cultura.gob.mx/files/banners/mf_45_04_estaciones%20%281%29.pdf#page=5",
+      "phases": [{"years": [null, null], "historical_at": [20.9672, -89.6236]}]
+    },
     {"city": "Lahore", "country": "Pakistan", "why": "Place the historical population beside the old walled city. The first estimate dates to 1100. A small documented quarter represents the preceding Ghaznavid interval, beginning in 1021. The modern survey retains the original coordinate. https://doam.gov.pk/public/sites/6502 https://lahore.punjab.gov.pk/node/68", "phases": [{"years": [1021, null], "historical_at": [31.5851, 74.3150]}]},
     {
       "city": "Colchester", "country": "United Kingdom",

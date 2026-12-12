@@ -1359,6 +1359,7 @@ fn fez_adds_the_royal_town_in_1276() {
 #[test]
 fn historical_cities_occupy_their_dated_centres() {
     for (lat, lon, year, name) in [
+        (20.9664, -89.6231, 1900, "Merida"),
         (25.699, 32.642, -1339, "Waset"),
         (34.0643, -4.9734, 808, "Fez"),
         (13.335, 103.974, 850, "Hariharalaya"),
