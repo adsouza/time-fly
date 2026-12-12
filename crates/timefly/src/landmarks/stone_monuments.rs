@@ -52,12 +52,14 @@ fn roof(m: &mut Model, c: Colour, x: [f32; 2], width: f32, eaves: f32, ridge: f3
             Vec2::new(width * 0.5, eaves),
         ],
     );
+    let strip = width / 10.;
     for i in 0..10 {
-        let z = ((i as f32 + 0.5) / 10. - 0.5) * width;
+        // The two central strips must share the ridge even after f32 rounding.
+        let z = (i as f32 - 4.5) * strip;
         let top = eaves + (ridge - eaves) * (1. - (2. * z / width).abs());
         m.collide(
             Vec3::new((x[0] + x[1]) * 0.5, (top + eaves) * 0.5, z),
-            Vec3::new(x[1] - x[0], top - eaves, width / 10.),
+            Vec3::new(x[1] - x[0], top - eaves, strip),
         );
     }
 }

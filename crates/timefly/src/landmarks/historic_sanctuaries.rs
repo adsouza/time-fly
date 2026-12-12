@@ -1,6 +1,6 @@
 //! Ottoman, Sikh, Sudano-Sahelian, Inca and Javanese sanctuaries and the Qin burial mound.
 use super::castles::{Colour, GOLD, PALE, WHITE, block, round, segment, taper};
-use super::models::{Lod, Model, jitter, text};
+use super::models::{GROUND_TOP_M, Lod, Model, jitter, text};
 use super::pagan::GroundGrid;
 use super::parts::{face, prism};
 use bevy::prelude::*;
@@ -717,12 +717,13 @@ fn prambanan(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
     for pos in plan.outer {
         let p = Vec2::from_array(pos);
         let h = if phase == "mataram" { 5.8 } else { 1.4 };
+        let plinth = (h * 0.38_f32).max(GROUND_TOP_M + 0.10);
         taper(
             m,
             ANDESITE,
             p,
             0.,
-            h * 0.38,
+            plinth,
             Vec2::splat(6.1),
             Vec2::splat(5.8),
         );
@@ -730,7 +731,7 @@ fn prambanan(m: &mut Model, phase: &str, lod: Lod) -> Option<()> {
             m,
             ANDESITE,
             p,
-            h * 0.38,
+            plinth,
             h,
             Vec2::splat(4.7),
             Vec2::splat(1.4),
