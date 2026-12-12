@@ -733,6 +733,52 @@ fn newgrange(m: &mut Model, phase: &str, lod: Lod) {
     }
 }
 
+/// The visitor enclosure and access routes follow the drawn terrain outside the cairn.
+/// The traced meadow has a separate perimeter from the archaeological footprint.
+#[derive(serde::Deserialize)]
+struct NewgrangeGrounds {
+    turf: Vec<[[f32; 2]; 3]>,
+    gravel: Vec<[[f32; 2]; 3]>,
+    shelter: [[f32; 2]; 4],
+}
+static NEWGRANGE_GROUNDS: std::sync::LazyLock<NewgrangeGrounds> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../assets/landmarks/newgrange-grounds.json"
+    ))
+    .expect("surveyed Newgrange grounds parse")
+});
+
+fn newgrange_grounds(m: &mut Model, grid: Option<&GroundGrid>) {
+    let plan = &*NEWGRANGE_GROUNDS;
+    let at = |x: f32, z: f32| grid.map_or(0., |g| g.at(x, z));
+    // Ground-grid samples sit EMBED_M below the rendered terrain. Both surfaces
+    // must clear it, otherwise the procedural agricultural tracks show through.
+    for (triangles, colour) in [
+        (&plan.turf, [109, 132, 74]),
+        (&plan.gravel, [177, 166, 144]),
+    ] {
+        for &tri in triangles {
+            super::parts::paved_surface(m, colour, tri, 0.52, &at);
+        }
+    }
+    let [a, b, c, d] = plan.shelter.map(Vec2::from_array);
+    let mid = (a + b + c + d) * 0.25;
+    let ground = at(mid.x, mid.y);
+    let left = (a + d) * 0.5;
+    let right = (b + c) * 0.5;
+    let width = a.distance(d);
+    segment(m, [94, 110, 78], left, right, ground, ground + 2.8, width);
+    segment(
+        m,
+        [77, 89, 75],
+        left,
+        right,
+        ground + 2.8,
+        ground + 3.2,
+        width + 0.4,
+    );
+}
+
 fn arcade(m: &mut Model, x: f32, bay: f32, lower: f32, top: f32, depth: f32, lod: Lod) {
     let h = top - lower;
     let r = (bay * 0.41).min(h * 0.62);
@@ -853,6 +899,7 @@ pub fn build(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "rock-square" => rock_square(&mut m, phase, lod, grid.as_ref()),
         "carnac" => menhirs(&mut m, params, lod, grid.as_ref())?,
         "newgrange" => newgrange(&mut m, phase, lod),
+        "newgrange-grounds" => newgrange_grounds(&mut m, grid.as_ref()),
         "segovia" => segovia(&mut m, params, lod, grid.as_ref())?,
         _ => return None,
     }
@@ -886,6 +933,31 @@ mod tests {
             assert_eq!(hit(&m, Vec3::new(6., 75., 0.)), roof_present);
             assert_eq!(hit(&m, Vec3::new(-25., 37., 0.)), roof_present);
             assert!(hit(&m, Vec3::new(-55.6, 67., 12.9)));
+        }
+    }
+
+    #[test]
+    fn newgrange_visitor_gravel_follows_the_surveyed_meadow_paths() {
+        let covered = |tris: &[[[f32; 2]; 3]], point: [f32; 2]| {
+            let p = Vec2::from_array(point);
+            tris.iter().any(|t| {
+                let [a, b, c] = t.map(Vec2::from_array);
+                let signs = [(a, b), (b, c), (c, a)].map(|(a, b)| (b - a).perp_dot(p - a));
+                signs.iter().all(|s| *s >= -0.001) || signs.iter().all(|s| *s <= 0.001)
+            })
+        };
+        let plan = &*NEWGRANGE_GROUNDS;
+        // Surveyed waypoints on the access lane, front spur and kerb circuit.
+        for p in [[7.6, 92.9], [40.8, 14.9], [-46.3, -7.4]] {
+            assert!(covered(&plan.gravel, p));
+            assert!(!covered(&plan.turf, p));
+        }
+        for p in [[70., 0.], [80., 50.]] {
+            assert!(covered(&plan.turf, p));
+            assert!(!covered(&plan.gravel, p));
+        }
+        for p in [[0., 0.], [-60., 80.]] {
+            assert!(!covered(&plan.turf, p) && !covered(&plan.gravel, p));
         }
     }
 

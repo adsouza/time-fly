@@ -1483,6 +1483,307 @@
       ]
     },
     {
+      "id": "newgrange-visitor-grounds",
+      "rank": 106,
+      "group": "newgrange",
+      "name": "Newgrange visitor grounds",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.694711,
+        -6.475544
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          274,
+          302
+        ],
+        "spots_m": [
+          [
+            -50,
+            0,
+            10.0
+          ],
+          [
+            -50,
+            20,
+            10.0
+          ],
+          [
+            -50,
+            40,
+            10.0
+          ],
+          [
+            -30,
+            -60,
+            10.0
+          ],
+          [
+            -30,
+            -40,
+            10.0
+          ],
+          [
+            -30,
+            -20,
+            10.0
+          ],
+          [
+            -30,
+            0,
+            10.0
+          ],
+          [
+            -30,
+            20,
+            10.0
+          ],
+          [
+            -30,
+            40,
+            10.0
+          ],
+          [
+            -30,
+            60,
+            10.0
+          ],
+          [
+            -10,
+            -60,
+            10.0
+          ],
+          [
+            -10,
+            -40,
+            10.0
+          ],
+          [
+            -10,
+            -20,
+            10.0
+          ],
+          [
+            -10,
+            0,
+            10.0
+          ],
+          [
+            -10,
+            20,
+            10.0
+          ],
+          [
+            -10,
+            40,
+            10.0
+          ],
+          [
+            -10,
+            60,
+            10.0
+          ],
+          [
+            -10,
+            80,
+            10.0
+          ],
+          [
+            10,
+            -60,
+            10.0
+          ],
+          [
+            10,
+            -40,
+            10.0
+          ],
+          [
+            10,
+            -20,
+            10.0
+          ],
+          [
+            10,
+            0,
+            10.0
+          ],
+          [
+            10,
+            20,
+            10.0
+          ],
+          [
+            10,
+            40,
+            10.0
+          ],
+          [
+            10,
+            60,
+            10.0
+          ],
+          [
+            10,
+            80,
+            10.0
+          ],
+          [
+            30,
+            -40,
+            10.0
+          ],
+          [
+            30,
+            -20,
+            10.0
+          ],
+          [
+            30,
+            0,
+            10.0
+          ],
+          [
+            30,
+            20,
+            10.0
+          ],
+          [
+            30,
+            40,
+            10.0
+          ],
+          [
+            30,
+            60,
+            10.0
+          ],
+          [
+            30,
+            80,
+            10.0
+          ],
+          [
+            30,
+            100,
+            10.0
+          ],
+          [
+            50,
+            -40,
+            10.0
+          ],
+          [
+            50,
+            -20,
+            10.0
+          ],
+          [
+            50,
+            0,
+            10.0
+          ],
+          [
+            50,
+            20,
+            10.0
+          ],
+          [
+            50,
+            40,
+            10.0
+          ],
+          [
+            50,
+            60,
+            10.0
+          ],
+          [
+            50,
+            80,
+            10.0
+          ],
+          [
+            50,
+            100,
+            10.0
+          ],
+          [
+            50,
+            120,
+            10.0
+          ],
+          [
+            70,
+            -20,
+            10.0
+          ],
+          [
+            70,
+            0,
+            10.0
+          ],
+          [
+            70,
+            20,
+            10.0
+          ],
+          [
+            70,
+            40,
+            10.0
+          ],
+          [
+            70,
+            60,
+            10.0
+          ],
+          [
+            90,
+            -20,
+            10.0
+          ],
+          [
+            90,
+            0,
+            10.0
+          ],
+          [
+            90,
+            20,
+            10.0
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange-grounds",
+            "phase": "access",
+            "ground_step_m": 5
+          },
+          "caption": "visitor meadow, gravel walkway and shelter",
+          "sources": [
+            "https://www.openstreetmap.org/relation/15408281 (Newgrange meadow with the central archaeological enclosure).",
+            "https://www.openstreetmap.org/way/263669807 (gravel path around the mound, mapped February 2014, connected to footways 25696155 and 25696156).",
+            "https://heritageireland.ie/assets/uploads/2020/11/bru-na-boinne-chamber-tour-social-guide.pdf (guided approach, gravel circuit, green shelter and entrance steps)."
+          ]
+        }
+      ],
+      "part_of": "newgrange"
+    },
+    {
       "id": "segovia-arcade-1",
       "rank": 108,
       "group": "segovia",
