@@ -887,7 +887,8 @@ Dar es Salaam, Auckland and Kuwait City. Run `uv run --script packaging/bake_met
 rebuild it. The input is [Overture Maps](https://docs.overturemaps.org/attribution/)
 release 2026-11-18.0, © OpenStreetMap contributors and Overture Maps Foundation,
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-The [source IDs](industry/modern/audit.json) and [frame bounds](industry/modern/index.json)
+The [Overture IDs and versioned OpenStreetMap references](industry/modern/audit.json)
+and [frame bounds](industry/modern/index.json)
 accompany the [compressed geometry](../crates/timefly/assets/modern-piers/0.ohb).
 
 | Waterfront | Mapped areas | Mapped lines | Merged decks | Supported buildings |
@@ -902,7 +903,17 @@ The bake searches 1,700 m either side of each district centre for infrastructure
 classified as a pier. It keeps whole polygons, estimates a four-metre width for
 centrelines and merges adjoining surfaces, preserving holes. Decks sit 1.5 m
 above sea level. Both width and freeboard are rendering assumptions. Decks
-reserve space for ships and building placement without changing the coastline.
+exclude moorings and other buildings without changing the coastline.
+
+All 226 pier features in this release come from OpenStreetMap through Overture.
+The harbour bake widens narrow channels, and a single terrain cell can
+span an entire headland. To keep landings attached, the renderer adds low
+surfaces at 0.45 m above sea level behind the piers. They follow Overture
+land minus mapped water within 220 m of where a pier meets the coast.
+Disconnected land and free-standing pontoons create no new connections.
+The bake splits long quays into pieces up to 400 m across for streaming.
+The surfaces exclude moorings, leave dry buildings in place and do not
+alter the terrain grid or authorize buildings over water.
 
 Only building polygons of at least 36 m² fully covered by surveyed pier areas
 are drawn on the decks. Estimated widths never establish building support.

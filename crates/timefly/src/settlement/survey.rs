@@ -605,15 +605,18 @@ impl Inputs {
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
                 }
-                // A pier is a deck above the water, never a change to the shore.
+                // Surveyed land behind a pier can be narrower than a terrain texel.
+                // Its low surface excludes boats but leaves dry buildings in place.
                 // Only full building outlines covered by measured decks are in
                 // this layer. Other buildings still pass the ordinary water test.
                 if *layer == Layer::ModernPiers {
-                    let deck = form == 15;
+                    let shore = row.form == PIER_SHORE;
                     for t in &triangles {
                         let face = t.map(|i| flat[i]);
-                        Arc::make_mut(&mut survey.ground).insert(face);
-                        if deck {
+                        if !shore {
+                            Arc::make_mut(&mut survey.ground).insert(face);
+                        }
+                        if shore || row.form == 15 {
                             Arc::make_mut(&mut survey.decks).insert(face);
                         }
                     }
@@ -621,7 +624,7 @@ impl Inputs {
                         let solid = Solid::pier(
                             rings,
                             triangles,
-                            deck,
+                            row.form,
                             row.height,
                             source.grid.spec.sea_level_anomaly_m as f32,
                         );
@@ -814,30 +817,49 @@ fn convex_quad(points: &[Vec2]) -> bool {
     turns.iter().all(|&t| t > 0.) || turns.iter().all(|&t| t < 0.)
 }
 
+// Form local to the modern pier pack. A shore is neither a deck nor a building.
+const PIER_SHORE: u8 = 18;
+
 impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
     fn pier(
         rings: Vec<Vec<DVec2>>,
         triangles: Vec<[usize; 3]>,
-        deck: bool,
+        form: u8,
         height: f32,
         sea: f32,
     ) -> Self {
         let freeboard = 1.5;
+        let surface = matches!(form, 15 | PIER_SHORE);
+        let shore = form == PIER_SHORE;
         Self {
             rings,
             triangles,
-            base: if deck { 0. } else { freeboard },
-            top: if deck { freeboard } else { freeboard + height },
+            base: if surface { 0. } else { freeboard },
+            top: if shore {
+                0.45
+            } else if surface {
+                freeboard
+            } else {
+                freeboard + height
+            },
             ground_m: sea,
-            foundation_m: sea + if deck { -0.25 } else { freeboard },
-            form: if deck { 15 } else { 0 },
+            foundation_m: sea + if surface { -0.25 } else { freeboard },
+            form,
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
-            wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
-            roof: if deck {
+            wall: if shore {
+                [126, 108, 76]
+            } else if surface {
+                [84, 79, 73]
+            } else {
+                [193, 185, 165]
+            },
+            roof: if shore {
+                [183, 156, 105]
+            } else if surface {
                 [157, 149, 134]
             } else {
                 [202, 204, 197]
@@ -1208,12 +1230,13 @@ mod tests {
                 assert!(nearby_pier_frames(lat, lon, 0.001, year).is_empty());
             }
             let rows = pack.0[i].rows();
-            assert_eq!(rows.len(), decks + buildings);
+            let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
+            assert_eq!(rows.len(), decks + buildings + shores);
             assert_eq!(rows.iter().filter(|r| r.form == 15).count(), decks);
             assert!(rows.iter().all(|r| !r.polygons.is_empty()
                 && active(r.start, r.end, 2026.)
                 && !active(r.start, r.end, 2025.)
-                && (r.form == 15 || (r.form == 0 && r.height > 0.))));
+                && (matches!(r.form, 15 | PIER_SHORE) || (r.form == 0 && r.height > 0.))));
         }
         assert!(nearby_pier_frames(0., 0., 0.1, 2026.).is_empty());
     }
@@ -1221,8 +1244,10 @@ mod tests {
     #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
         let sea = 0.25;
-        let deck = Solid::pier(vec![], vec![], true, 0., sea);
-        let terminal = Solid::pier(vec![], vec![], false, 12., sea);
+        let deck = Solid::pier(vec![], vec![], 15, 0., sea);
+        let shore = Solid::pier(vec![], vec![], PIER_SHORE, 0., sea);
+        assert!(shore.foundation_m < sea && shore.top > 0. && shore.top < deck.top);
+        let terminal = Solid::pier(vec![], vec![], 0, 12., sea);
         assert!(deck.foundation_m < sea);
         assert!(terminal.foundation_m > sea);
         assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
