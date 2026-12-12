@@ -753,7 +753,7 @@ impl TileJob {
                     // Each measured wing is already solid. A kit's porch or courtyard house
                     // would cut a second courtyard or add a porch outside that footprint.
                     let mesh = if band == Band::Mapped && b.form == FORM_HOUSE {
-                        super::meshes::form_index(FORM_HOUSE) as u16
+                        super::meshes::LOW_RISE_MESH
                     } else {
                         family.mesh(b.form, seat.climate)
                     };
@@ -1130,7 +1130,7 @@ fn tiles_in(
 }
 
 /// The settlement tiles whose sites can reach `rect` (within [`SITE_REACH_M`] of it).
-fn reaching_tiles(
+pub(super) fn reaching_tiles(
     rect: timefly_core::vegetation::lattice::TileRect,
 ) -> impl Iterator<Item = SettlementTileKey> {
     let (k0, k1) = reaching_range(rect);
