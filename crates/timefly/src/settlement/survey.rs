@@ -184,12 +184,14 @@ impl Layer {
 }
 // A tower polygon’s first vertex can fall outside the curated base, as it does in Shanghai.
 // The imported keys encode an OHM way ID as id * 4 + 1.
-fn curated_tower(layer: Layer, key: u64) -> Option<&'static str> {
+fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
     if layer != Layer::Buildings {
         return None;
     }
     match key {
         795_031_717 => Some("oriental-pearl-tower"),
+        795_031_733 => Some("shanghai-convention-center"),
+        795_031_737 => Some("aurora-plaza"),
         794_211_921 => Some("space-needle"),
         _ => None,
     }
@@ -424,7 +426,7 @@ impl Inputs {
                 self.styles.insert(row.id, (row.form, row.inactive));
                 continue;
             }
-            if curated_tower(*layer, row.id)
+            if curated_building(*layer, row.id)
                 .is_some_and(|id| source.works.landmarks().any(|p| p.entry.id == id))
             {
                 continue;
@@ -960,17 +962,25 @@ pub(super) fn draw(
 mod tests {
     use super::*;
     #[test]
-    fn only_matching_ohm_building_identities_yield_to_curated_towers() {
+    fn only_matching_ohm_building_identities_yield_to_curated_buildings() {
         assert_eq!(
-            curated_tower(Layer::Buildings, 198_757_929 * 4 + 1),
+            curated_building(Layer::Buildings, 198_757_929 * 4 + 1),
             Some("oriental-pearl-tower")
         );
         assert_eq!(
-            curated_tower(Layer::Buildings, 198_552_980 * 4 + 1),
+            curated_building(Layer::Buildings, 198_552_980 * 4 + 1),
             Some("space-needle")
         );
-        assert_eq!(curated_tower(Layer::Buildings, 198_552_979 * 4 + 1), None);
-        assert_eq!(curated_tower(Layer::Industry, 198_757_929 * 4 + 1), None);
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_757_933 * 4 + 1),
+            Some("shanghai-convention-center")
+        );
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_757_934 * 4 + 1),
+            Some("aurora-plaza")
+        );
+        assert_eq!(curated_building(Layer::Buildings, 198_552_979 * 4 + 1), None);
+        assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
     }
 
     #[test]
