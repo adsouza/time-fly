@@ -3,6 +3,190 @@
   "histories": [
     {"city": "Lahore", "country": "Pakistan", "why": "Place the historical population beside the old walled city. The first estimate dates to 1100. A small documented quarter represents the preceding Ghaznavid interval, beginning in 1021. The modern survey retains the original coordinate. https://doam.gov.pk/public/sites/6502 https://lahore.punjab.gov.pk/node/68", "phases": [{"years": [1021, null], "historical_at": [31.5851, 74.3150]}]},
     {
+      "city": "Colchester", "country": "United Kingdom",
+      "why": "The 1861 census appendix gives these borough populations on consistent boundaries. The first survey takes over from the documented borough. https://upload.wikimedia.org/wikipedia/commons/1/17/Census_of_England_and_Wales_for_the_year_1861_-_population_tables_%28IA_b24751261_0003%29.pdf#page=124",
+      "add_pop": [[1801, 11520], [1811, 12541], [1821, 14016], [1831, 16167], [1841, 17790], [1851, 19413], [1861, 23809]],
+      "phases": [{"years": [1801, null], "occupation": {"from": 1801}, "source": ["chandler1987", "england-wales-census-1861"]}]
+    },
+    {
+      "city": "Thebes", "country": "Egypt",
+      "why": "The New Kingdom residential city grew on the east bank. Keep the last large observation to the Assyrian sack in 663 BCE. The subsequent population is unresolved and is represented by dated settlement quarters. https://egymonuments.gov.eg/world-heritage/ancient-thebes-and-its-necropolis/",
+      "phases": [
+        {"years": [-2054, -662], "historical_at": [25.699, 32.642], "occupation": {"from": -2054, "interpolate_gaps": true, "until": -662}, "name": "Waset", "other": [], "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Fez", "country": "Morocco",
+      "why": "Bound the Idrisid settlement by its foundation and keep population growth centred on Fès el-Bali. Fès el-Jedid adds a western centre of urban growth in 1276. Both centres share the city-wide population observations. At the medieval peak, 200,000 residents across roughly 220 ha imply about 900 per hectare. Use this density as a layout approximation for the historic medina. https://whc.unesco.org/en/list/0170/maps/ https://whc.unesco.org/en/list/170",
+      "phases": [
+        {"years": [789, null], "historical_at": [34.0643, -4.9734], "occupation": {"from": 789, "interpolate_gaps": true, "people_per_ha": 900, "secondary_centre": {"from": 1276, "at": [34.0581, -4.9945]}}, "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Angkor", "country": "Cambodia",
+      "why": "Roluos represents Hariharalaya, Phnom Bakheng the first Yasodharapura, and the Bayon the later Angkor Thom. The 1431 boundary ends the capital series. Occupation around Angkor Wat continued after the court moved. https://whc.unesco.org/en/list/668/maps/ https://cisark.mcfa.gov.kh/Documentation/Glaize_M.%2C%20Guide%20%28trad.%20anglaise%29.pdf#page=61 https://apsaraauthority.gov.kh/wp-content/uploads/2021/08/Tourism-Development-plan_Siem-Reap-Angkor-2020-2030.pdf#page=19 https://pmc.ncbi.nlm.nih.gov/articles/PMC6589680/",
+      "phases": [
+        {"years": [802, 1431], "name": "Angkor Thom", "other": ["Angkor"], "former_names": [{"name": "Hariharalaya", "until": 889}, {"name": "Yasodharapura", "until": 1181}], "historical_at": [13.4433, 103.8594], "occupation": {"from": 802, "interpolate_gaps": true, "until": 1431}, "earlier_centres": [{"until": 889, "at": [13.335, 103.974]}, {"until": 1181, "at": [13.4237, 103.856]}], "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Varanasi", "country": "India",
+      "why": "Keep the early observations on the Rajghat mound. The 650 shift to the later riverfront is approximate. Interpolate only within the attested urban sequence. https://artsandculture.google.com/story/YAWBDb4tRZf9IA",
+      "phases": [
+        {"years": [-799, null], "historical_at": [25.3108, 83.011], "occupation": {"from": -799, "interpolate_gaps": true}, "former_names": [{"name": "Kāśī", "until": 650}], "earlier_centres": [{"until": 650, "at": [25.326, 83.034]}], "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Sidon", "country": "Lebanon",
+      "why": "Bronze and Iron Age Sidon occupied the coastal tell. Approximate early layouts of 5–25 ha grow toward Chandler’s Persian observation. Hanson2016_1345 gives 66 ha for Roman Sidon. The 13,200-person layout equivalent persists to the late antique earthquake. Medieval and Ottoman records use the named harbor settlement. https://www.oeaw.ac.at/oeai/medien/newsarchiv/news-detail/nineteen-years-of-excavation-on-sidons-college-site https://www.sciencedirect.com/science/article/pii/S1296207405000397 https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[-2899, 1000], [-1199, 5000], [200, 13200], [551, 13200]],
+      "phases": [
+        {"years": [-2899, 552], "historical_at": [33.5603, 35.3713], "occupation": {"from": -2899, "interpolate_gaps": true, "until": 552}, "source": ["chandler1987", "sidon-urban-area"]}
+      ]
+    },
+    {
+      "city": "Axum", "country": "Ethiopia",
+      "why": "Model the royal settlement around the monumental quarter from the first to eighth centuries. Early, peak and late estimates of 20, 100 and 25 occupied hectares are schematic. Keep the independent Chandler medieval series in its own phase. https://whc.unesco.org/en/list/15 https://www.cambridge.org/core/books/abs/foundations-of-an-african-civilisation/urbanism-architecture-and-nonfunerary-monuments/019C528DA0145331736264251BC6AC7D",
+      "add_pop": [[1, 4000], [350, 20000], [550, 20000], [800, 5000]],
+      "phases": [
+        {"years": [1, 801], "historical_at": [14.1318, 38.7186], "occupation": {"from": 1, "interpolate_gaps": true, "until": 801}, "name": "Aksum", "other": [], "source": ["aksum-urban-area"]},
+        {"years": [1000, null], "historical_at": [14.129, 38.718], "occupation": {"from": 1000, "interpolate_gaps": true}, "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Cholula", "country": "Mexico",
+      "why": "The Early Formative occupation and subsequent Classic city preceded the Chandler series. Model a modest 5 ha start, about 150 built hectares at the Classic peak and a reduced 50 ha after its decline. The total archaeological landscape is larger. Align the early centre with the Great Pyramid and later growth with San Pedro. https://www.inah.gob.mx/zonas/zona-arqueologica-de-cholula",
+      "add_pop": [[-649, 750], [400, 22500], [650, 22500], [850, 7500]],
+      "phases": [
+        {"years": [-649, null], "historical_at": [19.064, -98.307], "occupation": {"from": -649, "interpolate_gaps": true}, "earlier_centres": [{"until": 900, "at": [19.0574, -98.3019]}], "source": ["chandler1987", "cholula-urban-area"]}
+      ]
+    },
+    {
+      "city": "Ankara", "country": "Turkey",
+      "why": "Keep the early observation and Roman Ancyra at Ulus. Hanson2016_411 measures a 115 ha urban grid. The 200 CE layout equivalent is 23,000. Medieval contraction and Ottoman occupation remain at the castle and bazaar. https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1946-ankara-augustus-tapinagi/1946/4 https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[200, 23000], [649, 12000], [650, 12000]],
+      "phases": [
+        {"years": [-199, 650], "historical_at": [39.942, 32.859], "occupation": {"from": -199, "interpolate_gaps": true, "until": 650, "style": "hippodamian"}, "name": "Ancyra", "other": [], "grow_from_start": true, "source": ["chandler1987", "modelski2003", "ancyra-urban-area"]},
+        {"years": [650, null], "historical_at": [39.9386, 32.862], "occupation": {"from": 650, "interpolate_gaps": true}, "former_names": [{"name": "Ankyra", "until": 1073}, {"name": "Angora", "until": 1923}], "source": ["chandler1987", "modelski2003", "ancyra-urban-area"]}
+      ]
+    },
+    {
+      "city": "Medina", "country": "Saudi Arabia",
+      "why": "The 620 observation belongs to the oasis of Yathrib. Anchor the Islamic town at the Prophet’s Mosque from the Hijra in 622, and keep a city between the dated Islamic population observations. https://academic.oup.com/reference/62361/reference-article-abstract/554578072?login=false",
+      "add_pop": [[622, 15000]],
+      "phases": [
+        {"years": [520, 622], "historical_at": [24.49, 39.603], "occupation": {"from": 520, "interpolate_gaps": true, "until": 622}, "name": "Yathrib", "other": [], "grow_from_start": true},
+        {"years": [622, null], "historical_at": [24.468, 39.611], "occupation": {"from": 622, "interpolate_gaps": true}, "source": ["chandler1987", "medina-occupation"]}
+      ]
+    },
+    {
+      "city": "Multan", "country": "Pakistan",
+      "why": "The OHM point cites the modern city and supplies a 3000 BCE date without archaeological substantiation. The seventh-century description of the temple city supports a settlement at the fort. The 4,000-person initial layout is schematic and later observations anchor growth. https://multan.punjab.gov.pk/history_mtn https://www.nihcr.edu.pk/Downloads/PDF%20Books/Pakistan%20Its%20Ancient%20Hindu%20Temples%20and%20Shrines.pdf#page=101",
+      "add_pop": [[630, 4000]],
+      "phases": [
+        {"years": [630, null], "historical_at": [30.1988, 71.4718], "occupation": {"from": 630, "interpolate_gaps": true}, "source": ["chandler1987", "modelski2003", "multan-occupation"]}
+      ]
+    },
+    {
+      "city": "Kandahar", "country": "Afghanistan",
+      "why": "Medieval Old Kandahar stood on the Qaytul ridge. Nāderābād took over in 1738 southeast of the old site. Use 1756 for the new city, following Iranica; other accounts give 1753–54. Earlier centres and the modern satellite record are separate. https://www.iranicaonline.org/articles/kandahar-pre-islamic-monuments-and-remains/ https://www.iranicaonline.org/articles/kandahar-from-the-mongol-invasion-through-the-safavid-era/ https://www.getty.edu/vow/TGNFullDisplay?subjectid=8712003",
+      "add_pop": [[900, 3000], [1500, 12000]],
+      "phases": [
+        {"years": [900, null], "historical_at": [31.621, 65.71], "occupation": {"from": 900, "interpolate_gaps": true}, "former_names": [{"name": "Old Kandahar", "until": 1738}, {"name": "Nāderābād", "until": 1756}], "earlier_centres": [{"until": 1738, "at": [31.601, 65.659]}, {"until": 1756, "at": [31.596, 65.704]}], "source": ["chandler1987", "kandahar-occupation"]}
+      ]
+    },
+    {
+      "city": "Bukhara", "country": "Uzbekistan",
+      "why": "Keep the conquest-year observation as the pre-sack value at 1219. A schematic reduction to one fifth in 1220 expresses destruction; retain the independently recorded recovery to 70,000 by 1250. The early citadel and shahristan precede the large medieval city. https://whc.unesco.org/en/list/602/ https://www.iranicaonline.org/articles/bukhara-iii/",
+      "add_pop": [[-549, 1000], [400, 4500], [1219, 70000], [1220, 14000]],
+      "drop_years": [1220],
+      "phases": [
+        {"years": [-549, null], "historical_at": [39.775, 64.415], "occupation": {"from": -549, "interpolate_gaps": true}, "earlier_centres": [{"until": 750, "at": [39.7779, 64.4107]}], "source": ["chandler1987", "modelski2003", "bukhara-occupation"]}
+      ]
+    },
+    {
+      "city": "Anuradhapura", "country": "Sri Lanka",
+      "why": "The first millennium BCE citadel and monastic capital belong north of the modern town. Use 377 BCE as the conventional start of the capital phase. The final 100,000 estimate ends at the invasion in 993. https://whc.unesco.org/en/list/200/ https://refubium.fu-berlin.de/bitstream/handle/fub188/11383/Dissertation_Wagalawatta_2016.pdf?isAllowed=y&sequence=1#page=105",
+      "phases": [
+        {"years": [-376, 993], "historical_at": [8.355, 80.399], "occupation": {"from": -376, "interpolate_gaps": true, "until": 993}, "grow_from_start": true}
+      ]
+    },
+    {
+      "city": "Ao", "country": "China",
+      "why": "Separate the excavated Shang city from the much later railway city. The sources debate the ancient names Bo and Ao. Late Shang dates and the handoff to the regional town are approximate. Liu records 81,360 in 1928 and 95,482 in 1930, and Wang et al. report 164,000 in 1949. https://academic.oup.com/edited-volume/34296/chapter-abstract/290747870 https://www.cambridge.org/core/journals/early-china/article/2-the-shang-city-at-zhengzhou-and-related-problems/CC79184977EE1B2D6143C9EB03FA9720 https://ir.library.osaka-u.ac.jp/repo/ouka/all/13724/dp2009-1liuhui.pdf#page=10 https://discovery.ucl.ac.uk/id/eprint/10053957/3/Wang_XW_JT_Cities%20Profile_Zhengzhou_Revision%202.pdf",
+      "add_pop": [[-1599, 8000], [-1300, 18000], [1920, 50000], [1928, 81360], [1930, 95482], [1934, 124377], [1949, 164000]],
+      "phases": [
+        {"years": [-1599, -1299], "historical_at": [34.751, 113.681], "occupation": {"from": -1599, "interpolate_gaps": true, "until": -1299}, "name": "Zhengzhou Shang City", "other": ["Bo?", "Ao?"], "source": ["chandler1987", "modelski2003", "zhengzhou-shang-urban-area"]},
+        {"years": [1870, null], "historical_at": [34.749, 113.664], "occupation": {"from": 1870, "interpolate_gaps": true}, "name": "Zhengzhou", "other": [], "grow_from_start": true, "source": ["chandler1987", "modelski2003", "zhengzhou-surveys"]}
+      ]
+    },
+    {
+      "city": "Lisbon", "country": "Portugal",
+      "why": "Hanson2016_1089 gives 48 walled hectares for Olisipo. Centre the 9,600-person Roman layout near the theatre. Preserve the existing early medieval observations through the threshold change. Use the Islamic name from the eighth century to 1147. https://www.visitportugal.com/en/content/museu-de-lisboa-teatro-romano https://onlinelibrary.wiley.com/doi/10.1002/ajpa.24343 https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[-137, 3000], [200, 9600], [599, 5000]],
+      "phases": [
+        {"years": [-137, 600], "historical_at": [38.7108, -9.1319], "occupation": {"from": -137, "interpolate_gaps": true, "until": 600, "style": "hippodamian"}, "name": "Olisipo", "other": [], "source": ["olisipo-urban-area"]},
+        {"years": [600, null], "historical_at": [38.713, -9.133], "occupation": {"from": 600, "interpolate_gaps": true}, "former_names": [{"name": "Olisipo", "until": 714}, {"name": "al-Ushbuna", "until": 1147}]}
+      ]
+    },
+    {
+      "city": "Bobastro", "country": "Spain",
+      "why": "The fortress and refuge stood at Mesas de Villaverde near Ardales. Bound occupation by the revolt and surrender in 928. Chandler’s 900 observation remains attached to Bobastro. https://rutasarqueologicas.malaga.eu/malaga-fenicia/ https://www.juntadeandalucia.es/organismos/culturapatrimoniohistoricoydeporte/areas/cultura/bienes-culturales/catalogo-pha/consulta/detalle/003787004315.html",
+      "phases": [
+        {"years": [880, 929], "historical_at": [36.897, -4.774], "occupation": {"from": 880, "interpolate_gaps": true, "until": 929}, "grow_from_start": true, "lat": 36.897, "lon": -4.774}
+      ]
+    },
+    {
+      "city": "Malaga", "country": "Spain",
+      "why": "Retain the mapped Phoenician Malaka until 218 BCE. Hanson2016_351 gives 25 walled hectares for the Roman town. Give Islamic Mālaqa and later Málaga a continuous occupation at the Alcazaba and harbour. https://rutasarqueologicas.malaga.eu/malaga-fenicia/ https://www.juntadeandalucia.es/organismos/culturapatrimoniohistoricoydeporte/areas/cultura/bienes-culturales/catalogo-pha/consulta/detalle/003787004315.html https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[-218, 2500], [200, 5000], [714, 2500], [715, 2500]],
+      "phases": [
+        {"years": [-218, 715], "historical_at": [36.7208, -4.4165], "occupation": {"from": -218, "interpolate_gaps": true, "until": 715, "style": "hippodamian"}, "name": "Malaca", "other": [], "source": ["malaca-urban-area"]},
+        {"years": [715, null], "historical_at": [36.721, -4.4178], "occupation": {"from": 715, "interpolate_gaps": true}, "former_names": [{"name": "Mālaqa", "until": 1487}], "source": ["chandler1987", "malaca-urban-area"]}
+      ]
+    },
+    {
+      "city": "Sofia", "country": "Bulgaria",
+      "why": "Use the excavated centre at Serdika station. Hanson2016_1387 gives 84 inhabited hectares, modelled at 200 people per hectare. Early Byzantine contraction and medieval recovery use schematic anchors. https://www.sofiahistorymuseum.bg/en/chain-offices/serdica-ancient-cultural-and-communicative-complex https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[46, 3000], [250, 16800], [550, 11000], [808, 4000], [809, 4000]],
+      "phases": [
+        {"years": [46, 809], "historical_at": [42.697, 23.322], "occupation": {"from": 46, "interpolate_gaps": true, "until": 809, "style": "hippodamian"}, "name": "Serdica", "other": [], "source": ["serdica-urban-area"]},
+        {"years": [809, null], "historical_at": [42.697, 23.322], "occupation": {"from": 809, "interpolate_gaps": true}, "former_names": [{"name": "Sredets", "until": 1376}], "source": ["chandler1987", "serdica-urban-area"]}
+      ]
+    },
+    {
+      "city": "Belgrade", "country": "Serbia",
+      "why": "Hanson2016_1225 gives 28 inhabited hectares at Roman Singidunum. The late antique town contracted; the evidence for occupation after the early seventh-century destruction is uncertain. Begin the named medieval city in 878 at the fortress and keep districts below the general threshold. https://www.serbia.travel/en/belgrade-fortress/ https://oxrep.web.ox.ac.uk/cities-database",
+      "add_pop": [[86, 2000], [200, 5600], [629, 2000], [878, 1500], [1404, 12000]],
+      "phases": [
+        {"years": [86, 630], "historical_at": [44.8236, 20.4503], "occupation": {"from": 86, "interpolate_gaps": true, "until": 630, "style": "castrum"}, "name": "Singidunum", "other": [], "source": ["singidunum-urban-area"]},
+        {"years": [878, null], "historical_at": [44.8214, 20.4522], "occupation": {"from": 878, "interpolate_gaps": true}, "source": ["chandler1987", "modelski2003", "singidunum-urban-area"]}
+      ]
+    },
+    {
+      "city": "Diyarbakir", "country": "Turkey",
+      "why": "Keep historical observations in the fortified city. Name changes follow the late antique Amida, Islamic Amid, Ottoman Diyarbekir and the municipal change of 1937. The schematic 349 anchor represents the late Roman city. https://whc.unesco.org/en/list/1488 https://www.diyarbakir.bel.tr/en/corporate/about-the-municipality/history",
+      "add_pop": [[349, 8000]],
+      "phases": [
+        {"years": [349, null], "historical_at": [37.913, 40.235], "occupation": {"from": 349, "interpolate_gaps": true, "wall": "diyarbakir"}, "name": "Diyarbakır", "other": [], "former_names": [{"name": "Amida", "until": 639}, {"name": "Amid", "until": 1515}, {"name": "Diyarbekir", "until": 1937}], "source": ["chandler1987", "amida-occupation"]}
+      ]
+    },
+    {
+      "city": "Bo", "country": "China",
+      "why": "Place the early Shang walled settlement at Shixianggou. Xibo or Western Bo is a proposed identification. Approximate its excavated early Shang occupation, separate from Erlitou southwest of the site. https://en.chinaculture.org/library/2008-02/15/content_33609.htm https://escholarship.org/content/qt9df4w6kn/qt9df4w6kn.pdf#page=76",
+      "add_pop": [[-1450, 24000], [-1300, 5000]],
+      "phases": [
+        {"years": [-1599, -1299], "historical_at": [34.719, 112.765], "occupation": {"from": -1599, "interpolate_gaps": true, "until": -1299}, "name": "Yanshi Shang City", "other": ["Xibo?", "Western Bo?"], "source": ["modelski2003", "yanshi-occupation"]}
+      ]
+    },
+    {
+      "city": "Hanoi", "country": "Vietnam",
+      "why": "Preserve the 1010–1250 royal precinct. Use the period names of the subsequent capital and change to Hà Nội in 1831. Handovers follow the Vietnamese government’s historical name chronology. https://whc.unesco.org/en/list/1328 https://thanglong.chinhphu.vn/english/the-changing-names-of-ha-noi-110137.htm",
+      "phases": [
+        {"years": [1250, null], "historical_at": [21.0347, 105.8432], "occupation": {"from": 1250, "interpolate_gaps": true}, "former_names": [{"name": "Thăng Long", "until": 1397}, {"name": "Đông Đô", "until": 1407}, {"name": "Đông Quan", "until": 1428}, {"name": "Đông Kinh", "until": 1788}, {"name": "Bắc Thành", "until": 1802}, {"name": "Thăng Long", "until": 1831}, {"name": "Hà Nội", "until": 1950}]}
+      ]
+    },
+    {
       "city": "Beirut", "country": "Lebanon",
       "why": "The Roman colony grew west of the Bronze Age tell. Cemetery limits give a maximum extent at least 1.2 by 0.8 km. The population equivalents below model a smaller early colony and a mature occupied area of roughly 75 ha at 200 people/ha within that bounding box. The 550 anchor holds that reconstruction up to the earthquake in 551. The archaeological site table covers both earlier Beirut and the smaller port after 551. The Ottoman series uses rounded estimates for 1800, 1830 and 1863 from Essays on the Economic History of the Middle East. https://www.academia.edu/397438/From_Metropolis_to_Ribat_Some_Recent_Work_on_Beirut_at_the_End_of_Antiquity https://www.cambridge.org/core/journals/antiquaries-journal/article/abs/archaeology-of-beirut-a-report-on-work-in-the-insula-of-the-house-of-the-fountains/96AE11100A09265B732C57074FFAFEC7 https://ndl.ethernet.edu.et/bitstream/123456789/55974/1/179.pdf.pdf#page=44",
       "add_pop": [[-14,4000],[200,15000],[550,15000],[1800,6000],[1830,9000],[1863,60000]],
@@ -46,7 +230,6 @@
     ]},
     {"city": "Tokyo", "country": "Japan", "why": "Tokugawa Ieyasu established his seat at Edo Castle in 1590. Place the old town between the castle and Nihonbashi. The older fifteenth-century castle precinct is dated independently. The name Tokyo dates to 1868. https://www.env.go.jp/garden/kokyogaien/english/former_edo_castle.html", "phases": [{"years": [1590, null], "historical_at": [35.6845, 139.7663], "former_name": {"name": "Edo", "until": 1868}, "grow_from_start": true}]},
     {"city": "Bangkok", "country": "Thailand", "why": "The Chakri capital moved to the east bank in 1782. Earlier Thonburi was centred on the former palace across the Chao Phraya. Model its royal precinct separately. https://www.unesco.org/en/articles/thailands-forgotten-palace", "phases": [{"years": [1782, null], "historical_at": [13.7525, 100.4938], "grow_from_start": true}]},
-    {"city": "Hanoi", "country": "Vietnam", "why": "Centre the population observations at the historic city adjoining the Thang Long citadel. The preceding royal precinct grew on an older fortress after the 1010 transfer from Hoa Lu. The first population observation is in 1350. https://whc.unesco.org/en/list/1328/ https://visithanoi.hanoi.gov.vn/hanoi-heritage/the-imperial-citadel-of-thang-long-a-13-century-historical-legacy", "phases": [{"years": [1250, null], "historical_at": [21.0347, 105.8432], "occupation": {"from": 1250}}]},
     {"city": "Ho Chi Minh", "country": "Vietnam", "why": "The 1698 administrative foundation and urban growth at Ben Nghe precede the first 1850 population estimate. Recentre the historic town by the old citadel and Saigon River. The present name dates from July 1976. https://qhkt.hochiminhcity.gov.vn/luoc-su-qua-trinh-quy-hoach-tp.html https://hdnd.hochiminhcity.gov.vn/tin-tuc/tin-tong-hop/vi-sao-sai-gon-gia-dinh-duoc-doi-ten-thanh-tp-ho-chi-minh", "phases": [{"years": [1698, null], "historical_at": [10.7797, 106.7034], "former_name": {"name": "Saigon", "until": 1976}, "grow_from_start": true, "occupation": {"from": 1698}}]},
     {"city": "Shanghai", "country": "China", "why": "Modelski’s digitised Shangqi (alias Shanghi, certainty 3) shares Chandler’s Shanghai point. The three BCE figures belong to Shangqiu in Henan (Taylor, International Handbook of Globalization and World Cities, table 2.2). Use the approximate excavated City Song site for that series and end the capital phase at the conquest in 286 BCE. https://www.bu.edu/asianarc/files/2010/12/MurowchickCohen2001GreatCityShang.pdf https://mapcarta.com/W592567605 — The Shanghai Pu market had a wine-tax office by 1077, before Shanghai Town was established there in 1267. Model its growth at the later walled city, east of the separate Huating county seat, to the first 1554 observation. https://www.ccphistory.org.cn/shds/shhm/content/824dea22-ebcd-4fa6-ad15-881df569892f.html https://www.shanghai.gov.cn/english2019/pdf/2018-ShanghaiBasicFacts.pdf https://mapcarta.com/Shanghai/Old_City", "phases": [
       {"years":[null,-285], "name":"City Song", "other":["Shangqiu","Shangqi"], "lat":34.367, "lon":115.599, "certainty":3, "source":["modelski2003"]},

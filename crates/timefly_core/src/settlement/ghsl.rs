@@ -23,7 +23,7 @@ pub const LATER_EPOCH_FROM_CE: f64 = 2005.0;
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModernCity {
     pub name: String,
-    /// Its point in `cities.json` or `modern_anchors.json`, as `[lat, lon]` (degrees).
+    /// Its recorded, regional or metro anchor, as `[lat, lon]` (degrees).
     pub at: [f64; 2],
     pub cell_m: f64,
     pub half: u32,
@@ -188,6 +188,32 @@ mod tests {
         assert!(epoch_for(1929.0).is_none());
         assert_eq!(epoch_for(1991.0).map(|e| e.year), Some(1990));
         assert_eq!(epoch_for(2026.0).map(|e| e.year), Some(2020));
+    }
+
+    #[test]
+    fn regional_towns_have_independently_named_satellite_grids() {
+        for epoch in [epoch_for(1991.).unwrap(), epoch_for(2026.).unwrap()] {
+            for name in [
+                "Anuradhapura",
+                "Byblos",
+                "Hebron",
+                "Kerch",
+                "Sidon",
+                "Siem Reap",
+                "Yanshi",
+                "Zadar",
+                "Zhengzhou",
+                "Diyarbakır",
+            ] {
+                assert_eq!(
+                    epoch.cities.iter().filter(|c| c.name == name).count(),
+                    1,
+                    "{name} in {}",
+                    epoch.year
+                );
+            }
+            assert!(epoch.cities.iter().all(|c| c.name != "Ao"));
+        }
     }
 
     #[test]

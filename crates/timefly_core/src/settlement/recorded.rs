@@ -42,6 +42,10 @@ pub struct Occupation {
     pub until: Option<i32>,
     pub style: Option<super::Style>,
     pub wall: Option<String>,
+    /// A surveyed urban extent can justify a density different from the regional norm.
+    pub people_per_ha: Option<f64>,
+    /// The year a second urban centre began sharing this city's population.
+    pub secondary_centre: Option<SecondaryCentre>,
     /// A dated population estimate still needs to clear the era's cutoff. The older
     /// occupation records explicitly reconstruct a town even during its smaller phases.
     #[serde(default)]
@@ -49,6 +53,13 @@ pub struct Occupation {
     /// Independent historical evidence places the town here between sparse observations.
     #[serde(default)]
     pub interpolate_gaps: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecondaryCentre {
+    pub from: i32,
+    pub at: [f64; 2],
 }
 
 /// A historical display name and the calendar-year instant it gave way to the next.
@@ -218,6 +229,19 @@ pub fn cities_from_json(text: &str) -> Result<Vec<RecordedCity>, CitiesError> {
             .transpose()
             .map_err(|_| refuse("occupation"))?;
         if let Some(o) = &occupation {
+            if o.people_per_ha.is_some_and(|v| !v.is_finite() || v < 1.0) {
+                return Err(refuse("invalid occupation density"));
+            }
+            if let Some(core) = &o.secondary_centre {
+                let [lat, lon] = core.at;
+                if !(-90.0..=90.0).contains(&lat)
+                    || !(-180.0..=180.0).contains(&lon)
+                    || core.from < o.from
+                    || o.until.is_some_and(|end| core.from >= end)
+                {
+                    return Err(refuse("invalid secondary centre"));
+                }
+            }
             years.start = years.start.max(f64::from(o.from));
             if let Some(end) = o.until {
                 years.end = years.end.min(f64::from(end));

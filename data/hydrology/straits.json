@@ -160,6 +160,28 @@
       ],
       "source": "The Yenisei's Krasnoyarsk Reservoir from the Minusinsk basin (Abakan) towards the Krasnoyarsk Dam, 388 km long and at most 15 km wide, its surface at 243 m: Wikipedia, 'Krasnoyarsk Reservoir' (en.wikipedia.org/wiki/Krasnoyarsk_Reservoir, read 2026-11-26). Course: Natural Earth 1:10m Rivers + lake centerlines v5.1.2, the Verkhniy Yenisey's lake centreline (left out of the table with the other lake centrelines), simplified to 1 km. Levels: the lowest ETOPO 2022 60 arc-second cell within 2' of each point (NOAA NCEI 2022, doi:10.25921/fd45-gt74), their running minimum downstream: 241.0 m to 232.0 m.",
       "note": "ETOPO's mean within 5' of the reservoir stands 26-168 m above its surface, so the 10 km lattice closes the valley: without the gorge the Minusinsk basin fills to 235 m and spills west to the Chulym, and the Yenisei reaches the sea by the Ob (rivers Task 11d reality check). Natural Earth's river course resumes at its end."
+    },
+    {
+      "name": "Iskar Gorge",
+      "kind": "gorge",
+      "points": [
+        [42.7333, 23.4, 516.0],
+        [42.7833, 23.3667, 509.0],
+        [42.8167, 23.3667, 509.0],
+        [42.8667, 23.3667, 509.0],
+        [42.9667, 23.35, 509.0],
+        [43.0167, 23.35, 509.0],
+        [43.0833, 23.3833, 509.0],
+        [43.0833, 23.4833, 466.25],
+        [43.0833, 23.5667, 388.25],
+        [43.1667, 23.6333, 322.25],
+        [43.1333, 23.6833, 307.5],
+        [43.15, 23.6833, 274.5],
+        [43.15, 23.7167, 243.625],
+        [43.15, 23.75, 243.625]
+      ],
+      "source": "The Iskar drains the Sofia Valley north through Novi Iskar and Svoge to Lyutibrod and Mezdra. https://bgd.bg/REVIEW_BGS/REVIEW_BGD_2020_3/PDF/78_Sinnyovsky_GeoSci_2020.pdf https://geologica-balcanica.eu/journal/53/3/pp.-3-11 Routing levels use the lowest ETOPO 2022 one-minute sample within two cells of each valley waypoint, capped at the upstream level. https://doi.org/10.25921/fd45-gt74",
+      "note": "The 10 km lattice closes this outlet and fills the basin over Roman Serdica."
     }
   ]
 }

@@ -1335,6 +1335,83 @@ fn beirut_and_plovdiv_hand_off_between_sites_and_recorded_districts() {
     }
 }
 
+#[test]
+fn fez_adds_the_royal_town_in_1276() {
+    let medina = dir(34.0643, -4.9734);
+    let royal_town = dir(34.0581, -4.9945);
+    for (year, built) in [(1275, false), (1276, true)] {
+        let grid = grid_at_age(
+            medina,
+            BiomeClass::HotDesert,
+            0,
+            |_| 400.,
+            YearsBp::of_year(year),
+        );
+        let cities = footprint::region_footprints(&grid);
+        let fez = cities.iter().find(|c| c.name == "Fez").unwrap();
+        assert!(fez.built_over_local(0., 0.));
+        let (x, z) = fez.frame.dir_to_local(royal_town).unwrap();
+        assert_eq!(fez.built_over_local(x, z), built, "{year}");
+    }
+}
+
+/// Dates where a point, a distant city, or a gap used to replace the local settlement.
+#[test]
+fn historical_cities_occupy_their_dated_centres() {
+    for (lat, lon, year, name) in [
+        (25.699, 32.642, -1339, "Waset"),
+        (34.0643, -4.9734, 808, "Fez"),
+        (13.335, 103.974, 850, "Hariharalaya"),
+        (13.4237, 103.856, 1000, "Yasodharapura"),
+        (13.4433, 103.8594, 1300, "Angkor Thom"),
+        (25.326, 83.034, -419, "Kāśī"),
+        (33.56, 35.371, 1200, "Sidon"),
+        (14.1318, 38.7186, 390, "Aksum"),
+        (19.0574, -98.3019, 600, "Cholula"),
+        (16.133, -97.609, 1450, "Yucu Dzaa"),
+        (39.942, 32.859, 200, "Ancyra"),
+        (31.5047, 34.4643, -419, "Gaza"),
+        (31.5241, 35.1002, -1619, "Hebron"),
+        (24.49, 39.603, 600, "Yathrib"),
+        (30.1988, 71.4718, 640, "Multan"),
+        (39.775, 64.415, 1220, "Bukhara"),
+        (8.3444, 80.3975, 1026, "Anuradhapura sacred city"),
+        (34.749, 113.664, 1929, "Zhengzhou"),
+        (44.1156, 15.2254, 200, "Iader"),
+        (38.713, -9.133, 1100, "al-Ushbuna"),
+        (36.721, -4.4178, 940, "Mālaqa"),
+        (42.697, 23.322, 250, "Serdica"),
+        (44.8214, 20.4522, 1400, "Belgrade"),
+        (37.913, 40.235, 1526, "Diyarbekir"),
+        (34.719, 112.765, -1599, "Yanshi Shang City"),
+        (31.596, 65.704, 1750, "Nāderābād"),
+        (34.1208, 35.6468, 1200, "Gibelet"),
+        (36.1914, 44.0092, -599, "Arbela"),
+        (45.3506, 36.4683, -419, "Panticapaeum"),
+        (32.1245, 20.0643, -199, "Berenice"),
+        (51.891, 0.899, 390, "Camulodunum"),
+        (21.037, 105.8385, 900, "Đại La"),
+    ] {
+        let age = YearsBp::of_year(year);
+        let centre = geo_to_render(latlon_to_geo(lat, lon)).0;
+        let near = |p| sites::angle_m(centre, geo_to_render(p).0) < 800.;
+        let sites = shipped_sites()
+            .iter()
+            .filter(|s| near(s.centre) && s.occupied(age) && s.name_at(age) == name)
+            .count();
+        let cities = recorded::shipped_cities()
+            .iter()
+            .filter(|c| {
+                near(c.centre)
+                    && c.name_in(age.calendar_year()) == name
+                    && c.people_at(age)
+                        .is_some_and(|n| footprint::eligible_record(c, n, age))
+            })
+            .count();
+        assert_eq!(sites + cities, 1, "{name} in {year}");
+    }
+}
+
 /// The shipped table parses, and its cities are the ones D7 names.
 #[test]
 fn the_shipped_site_table_parses() {

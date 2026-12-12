@@ -3114,7 +3114,7 @@ mod tests {
         };
         let later = names(4285.0);
         let earlier = names(4635.0);
-        assert_eq!((later.len(), earlier.len()), (17, 9));
+        assert_eq!((later.len(), earlier.len()), (21, 13));
         assert!(later.contains(&"Beirut tell") && !earlier.contains(&"Beirut tell"));
         assert!(later.contains(&"Lothal") && !earlier.contains(&"Lothal"));
         assert!(earlier.contains(&"Kot Diji") && !later.contains(&"Kot Diji"));

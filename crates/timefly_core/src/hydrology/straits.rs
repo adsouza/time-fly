@@ -162,7 +162,7 @@ mod tests {
     #[test]
     fn the_shipped_straits_parse_and_run_node_to_node() {
         let straits = shipped_straits();
-        assert_eq!(straits.len(), 6);
+        assert_eq!(straits.len(), 7);
         let bosporus = &straits[0];
         assert_eq!(
             (bosporus.name.as_str(), bosporus.sill_m),

@@ -32,7 +32,7 @@
 //! out those in drawn water, never the whole district. Lattice sites already keep
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
-use super::footprint::{CELL_M, CityFootprint, density_per_ha, region_footprints};
+use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
@@ -81,7 +81,7 @@ pub struct District {
     /// The turn (radians) from the site's own frame to the city's: the city's east, as the
     /// site's frame sees it, is `(cos, −sin)` of it (an [`OrientedRect`]'s yaw).
     pub turn: f32,
-    /// The city's people per built hectare ([`density_per_ha`]).
+    /// The city's people per built hectare ([`super::footprint::density_per_ha`]).
     pub per_ha: f32,
     /// Its streets' surfaces ([`surfaces`]): the main streets' and the lanes'.
     pub main: Surface,
@@ -561,7 +561,7 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     core: (core / built) as u8,
                     cell_m: fp.cell_m as f32,
                     turn: 0.0,
-                    per_ha: density_per_ha(fp.style) as f32,
+                    per_ha: fp.people_per_ha as f32,
                     main: Surface::Earth,
                     lanes: Surface::Earth,
                     temple: None,

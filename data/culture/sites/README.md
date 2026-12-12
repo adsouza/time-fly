@@ -143,15 +143,15 @@ uv run --project tools/bake --frozen timefly-bake sites --pleiades /tmp/pleiades
 | Examined | 41,480 |
 | Outside settlement classification | 27,805 |
 | Candidates | 13,675 |
-| Imported identities | 11,339 |
-| Merged into a curated site or another Pleiades identity | 21 |
-| Skipped candidates | 2,315 |
+| Imported identities | 11,314 |
+| Merged into a curated site or another Pleiades identity | 45 |
+| Skipped candidates | 2,316 |
 
-There are 11,449 placement rows because some sites have different locations in
+There are 11,424 placement rows because some sites have different locations in
 different periods. The audit lists the IDs of every merged or skipped candidate by
 reason. Of the skips, 793 have rough or absent geometry, 540 have only a modern proxy,
 425 have unmatched features, 342 lack matched date evidence, and 169 lack a direct
-location. One Sembel point conflicts with the described location near Asmara. The
+location. One Sembel point conflicts with the described location near Asmara. Ad Ansam has an uncertain location and its proxy falls inside Roman Colchester. The
 remaining 45 have multiple exclusion reasons.
 [Machine-readable audit](pleiades-audit.json)
 
@@ -223,6 +223,8 @@ The game tests the inclusive start and exclusive end at the resolution supplied 
 Map data courtesy of OpenHistoricalMap contributors. The default dedication is CC0. Individual source and licence tags, including CC BY, CC BY-SA and ODbL exceptions, remain in the ledger. Those terms apply to the corresponding adapted data. The baker selects, reconciles and rasterizes these features. National Library of Scotland material is reproduced with its permission. [OHM copyright and acknowledgements](https://www.openhistoricalmap.org/copyright) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
 [Six in-game captures](../../../docs/testing/settlements/ohm-flights.jpg) show Kazimierz in 1338 and 1350, All Pines in 1940 and 1970, and Oretum in 200 and 680. The Kazimierz and All Pines pairs use the same camera position. The Oretum pair follows the occupied centre from Pleiades to OHM.
+
+[Historical centres](historical_centres.json) supplies dated locations and areas for excavated sites, fortified towns and surviving quarters between population observations. Each row links the evidence and identifies approximate extents. Sites can move between phases, as at Euesperides and Berenice. The separate western settlements at Thebes and the satellite towns of Gaza retain their own records.
 
 ### Metro audit corrections
 

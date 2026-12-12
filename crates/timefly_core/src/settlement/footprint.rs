@@ -42,7 +42,7 @@ use super::sites::seed_unit_at;
 use super::styles::style_at;
 use super::{Style, Tier};
 use crate::deep_time::YearsBp;
-use crate::geo::{RenderDir, geo_to_render, render_to_geo};
+use crate::geo::{RenderDir, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::region::frame::{FrameBasis, RegionFrame};
 use crate::region::grid::{
     LANDUSE_BUILT, LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE, LANDUSE_UNKNOWN,
@@ -108,6 +108,8 @@ pub fn density_per_ha(style: Style) -> f64 {
 pub struct CityFootprint {
     pub name: String,
     pub people: f64,
+    /// Occupants per hectare used for both growth and the district house count.
+    pub people_per_ha: f64,
     pub style: Style,
     /// The city's own frame (east and north at its recorded point).
     pub frame: FrameBasis,
@@ -304,6 +306,7 @@ fn grow(
     cells_wanted: usize,
     seed: u32,
     inside: Option<&[bool]>,
+    secondary: Option<(f64, f64)>,
     mut ground: impl FnMut(f64, f64) -> Ground,
 ) -> Vec<u8> {
     let side = half * 2;
@@ -329,6 +332,15 @@ fn grow(
         let k = (j * side + i) as usize;
         cost[k] = 0.0;
         heap.push(Reverse((0u64, k)));
+    }
+    if let Some((x, z)) = secondary {
+        let i = (x / cell_m + f64::from(half)).floor() as i32;
+        let j = (z / cell_m + f64::from(half)).floor() as i32;
+        if (0..side as i32).contains(&i) && (0..side as i32).contains(&j) {
+            let k = j as usize * side as usize + i as usize;
+            cost[k] = 0.0;
+            heap.push(Reverse((0u64, k)));
+        }
     }
     let mut done = vec![false; n];
     while let Some(Reverse((_, k))) = heap.pop() {
@@ -603,6 +615,7 @@ fn mapped_footprint(
     Some(CityFootprint {
         name: c.name.clone(),
         people: hectares * density_per_ha(style),
+        people_per_ha: density_per_ha(style),
         style,
         frame,
         seed: ohm_id.map_or_else(|| seed_of(&c.name, c.at[0], c.at[1]), super::ohm::seed),
@@ -692,7 +705,12 @@ pub fn footprint_of(
         .as_ref()
         .and_then(|o| o.style)
         .unwrap_or_else(|| style_at(city.centre, age, Tier::Town));
-    let hectares = people / density_per_ha(style);
+    let people_per_ha = city
+        .occupation
+        .as_ref()
+        .and_then(|o| o.people_per_ha)
+        .unwrap_or_else(|| density_per_ha(style));
+    let hectares = people / people_per_ha;
     let cell_m = cell_m_for(hectares);
     let wanted = (hectares * 1e4 / (cell_m * cell_m)).ceil().max(1.0) as usize;
     let radius_m = (wanted as f64 / std::f64::consts::PI).sqrt() * cell_m;
@@ -700,13 +718,21 @@ pub fn footprint_of(
     // what it encloses before it spills past it.
     let wall = super::walls::traced_standing_for(city, age.calendar_year());
     let reach_m = wall.map_or(0.0, |w| super::walls::traced_reach_m(city, w));
-    let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4)
-        .max((reach_m / cell_m).ceil() as u32 + 2)
-        .min((MAX_REACH_M / cell_m) as u32);
     let frame = RegionFrame {
         center: geo_to_render(city.centre),
     }
     .basis();
+    let secondary = city
+        .occupation
+        .as_ref()
+        .and_then(|o| o.secondary_centre.as_ref())
+        .filter(|core| age.calendar_year() >= f64::from(core.from))
+        .and_then(|core| frame.dir_to_local(geo_to_render(latlon_to_geo(core.at[0], core.at[1]))));
+    let reach_m = secondary.map_or(reach_m, |(x, z)| reach_m.max(x.hypot(z) + radius_m));
+    let half = ((radius_m * 2.5 / cell_m).ceil() as u32 + 4)
+        .max((reach_m / cell_m).ceil() as u32 + 2)
+        .min((MAX_REACH_M / cell_m) as u32);
+
     let probe = Probe {
         grid,
         region,
@@ -740,7 +766,7 @@ pub fn footprint_of(
             )
         });
     let ground = |x: f64, z: f64| probe.ground(x, z);
-    let mut cells = if style == Style::Wards && inside.is_none() {
+    let mut cells = if style == Style::Wards && inside.is_none() && secondary.is_none() {
         rectangle(cell_m, half, wanted, ground)
     } else {
         grow(
@@ -749,6 +775,7 @@ pub fn footprint_of(
             wanted,
             city_seed(city),
             inside.as_deref(),
+            secondary,
             ground,
         )
     };
@@ -769,6 +796,7 @@ pub fn footprint_of(
     CityFootprint {
         name: city.name_in(age.calendar_year()).to_owned(),
         people,
+        people_per_ha,
         style,
         frame,
         seed: city_seed(city),
@@ -1349,7 +1377,7 @@ mod tests {
 
     #[test]
     fn growth_on_open_ground_takes_its_area_round_the_centre() {
-        let cells = grow(CELL_M, 40, 1_000, 7, None, flat);
+        let cells = grow(CELL_M, 40, 1_000, 7, None, None, flat);
         let built = cells.iter().filter(|c| **c > 0).count();
         assert_eq!(built, 1_000);
         // Round-ish: nothing farther than twice the disc's radius.
@@ -1366,6 +1394,14 @@ mod tests {
     }
 
     #[test]
+    fn two_centres_share_the_same_occupied_area() {
+        let cells = grow(100.0, 40, 80, 7, None, Some((-1900.0, 600.0)), flat);
+        assert_eq!(cells.iter().filter(|c| **c > 0).count(), 80);
+        assert!(cells[40 * 80 + 40] > 0);
+        assert!(cells[46 * 80 + 21] > 0);
+    }
+
+    #[test]
     fn growth_crosses_a_river_but_never_builds_on_it() {
         // A river 300 m wide running north–south through the centre.
         let river = |x: f64, _z: f64| {
@@ -1378,7 +1414,7 @@ mod tests {
                 }
             }
         };
-        let cells = grow(CELL_M, 40, 800, 3, None, river);
+        let cells = grow(CELL_M, 40, 800, 3, None, None, river);
         let mut east = 0;
         let mut west = 0;
         for (k, &c) in cells.iter().enumerate() {
@@ -1409,7 +1445,7 @@ mod tests {
                 }
             }
         };
-        let cells = grow(CELL_M, 60, 600, 5, None, shore);
+        let cells = grow(CELL_M, 60, 600, 5, None, None, shore);
         let (mut wide, mut deep) = (0.0f64, 0.0f64);
         for (k, &c) in cells.iter().enumerate() {
             if c > 0 {
@@ -1427,7 +1463,7 @@ mod tests {
             slope: if x > 500.0 { 0.4 } else { 0.0 },
             bank: false,
         };
-        let cells = grow(CELL_M, 40, 400, 1, None, hill);
+        let cells = grow(CELL_M, 40, 400, 1, None, None, hill);
         for (k, &c) in cells.iter().enumerate() {
             if c > 0 {
                 let (x, _) = cell_centre(CELL_M, 40, k as u32 % 80, k as u32 / 80);

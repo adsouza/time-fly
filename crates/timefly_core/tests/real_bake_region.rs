@@ -1755,6 +1755,10 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
         ("Jerusalem", 31.77668, 35.23416, 70, true),
         ("Aelia Capitolina", 31.77668, 35.23416, 150, true),
         ("Jerusalem", 31.77668, 35.23416, 1538, true),
+        ("Waset", 25.699, 32.642, -1339, true),
+        ("Aksum", 14.1318, 38.7186, 390, true),
+        ("Yucu Dzaa", 16.133, -97.609, 1450, true),
+        ("Mālaqa", 36.721, -4.4178, 940, true),
         ("Berytus", 33.8969, 35.5037, 390, true),
         ("Berytus", 33.8969, 35.5037, 551, false),
         ("Beirut", 33.8969, 35.5052, 1929, true),
@@ -1792,6 +1796,18 @@ fn metro_chronology_places_districts_at_the_occupied_site() {
             assert!(!fabric::districts(fp).is_empty(), "{name} in {year}");
         }
     }
+    // A closed Iskar Gorge on the coarse lattice used to flood the Roman centre.
+    let age = YearsBp::of_year(250);
+    with_real_region(42.697, 23.322, age.myr(), |hydro, field, spec| {
+        use timefly_core::worldgen::generate::RegionPrep;
+        let grid = RegionPrep::new(spec, field, Some(hydro), None)
+            .finish()
+            .finish();
+        let footprints = footprint::region_footprints(&grid);
+        let serdica = footprints.iter().find(|p| p.name == "Serdica").unwrap();
+        assert!(serdica.built_over_local(0., 0.));
+        assert!(!fabric::districts(serdica).is_empty());
+    });
 }
 
 /// Both a documented coastal town and the harbour district of a recorded city
