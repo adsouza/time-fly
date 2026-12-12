@@ -488,6 +488,13 @@ Rotterdam box's man-made channels at Hoek van Holland and on Rozenburg follow th
 [TOP10NL water outlines](https://api.pdok.nl/brt/top10nl/ogc/v1/collections/waterdeel_vlak)
 in the made-land table.
 
+The metro skyline survey adds 19 harbour boxes around coastal districts where the coarse
+shoreline placed buildings in the water. These include West Bay in Doha, central Auckland,
+Biscayne Bay in Miami, Manama and the Qiantang in Hangzhou. Hangzhou uses a seed in the
+river because its mouth lies outside the box. Miami and Manama keep narrow channels at their
+surveyed widths (`widen_channels` set to false) to retain waterfront buildings. As elsewhere,
+the shore approximates earlier dates wherever the made-land table lacks a dated outline.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.
