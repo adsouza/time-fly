@@ -1291,6 +1291,13 @@ mod harbour_tests {
     }
 
     #[test]
+    fn marina_bay_has_water_up_to_the_sands_waterfront() {
+        let (bay, _) = harbours::shore_m(1.2842, 103.8565).unwrap();
+        let (hotel, _) = harbours::shore_m(1.28373, 103.86067).unwrap();
+        assert!(bay < -100. && hotel > 100., "{bay} {hotel}");
+    }
+
+    #[test]
     fn singapores_fill_is_sea_before_it_was_made() {
         let water = |lat: f64, lon: f64, year: f64| {
             surveyed_water(geo_to_render(latlon_to_geo(lat, lon)), year)

@@ -115,6 +115,31 @@ For every landmark, at every stop in its life and in both directions:
 | Aqueduct of Segovia | Fly through the two levels of arches at Plaza del Azoguejo. Follow the channel east through its bends as the single arcades diminish toward the sand trap. |
 
 For the Sultanahmet street comparison use the Present aerial at 41.0062846, 28.9753899, heading 133°, pitch −45°, 135 m AGL. The mosque and marble court face southeast. The Hippodrome to the west stays open, with two obelisks and the Serpent Column. Compare the adjacent houses against the curving roads and the Arasta Bazaar row. At the 1776 stop the mosque precinct, Hippodrome and Ottoman complex stand before the modern footprint survey.
+
+### P3 dams, skylines and temple courts
+
+| Rank | Landmark | Stops and flight |
+|---:|---|---|
+| 109 | Tarbela | Follow the Indus upstream in 1929, then in 1991 across the stepped rock-fill face and the reservoir. The first impoundment began in 1974. |
+| 110 | Grand Ethiopian Renaissance Dam | Fly east up the Blue Nile in 1991 and Present. At Present the concrete dam and powerhouses stand below the impounded arm, which opens into the wider reservoir. |
+| 111 | Chrysler Building | Approach northwest from the East River. The 1929 stop shows the newly raised spire with construction staging at the shoulders. In 1991 and Present the steel crown has triangular windows and eagles. |
+| 112 | Kamakura | Face north across Kōtoku-in. The bronze casting began in 1252 in a timber hall. From 1498 the seated Amida appears outdoors. The figure and vanished hall are schematic. |
+| 113 | Petronas Towers | Compare 1991 and Present. Fly between the eight-pointed towers below the 170 m double-deck skybridge, then climb above their paired pinnacles. |
+| 114 | Great Buddha of Nara | Approach from the south. Compare the wide hall in 1026 and 1526 with its narrower Edo-period replacement from 1709. The 1180 and 1567 fires leave a damaged figure in the open. |
+| 115 | CN Tower | Fly northwest from Lake Ontario in 1929 and 1991. Follow a concrete fin up past the main pod and the separate SkyPod to the antenna. |
+| 116 | Grand Coulee | Approach from the downstream northwest. In 1929 follow the Columbia past the future site. In 1991 the third powerhouse and angled forebay extend the straight main dam. |
+| 117 | Ponte Vecchio | The earlier timber crossing stands in 1026. In 1526 fly through each of the three low masonry arches and between the shops above. In 1776 the Vasari Corridor follows the east shops. |
+| 118 | Kariba | Fly southwest down the arch from the tailwater. The Zambezi runs through the site in 1929. Lake Kariba stands behind the arched concrete crest in 1991. |
+| 119 | Neuschwanstein | Compare the earlier castle remnants in 1776 and the finished castle in 1929 and Present. Circle from the Pöllat Gorge past the limestone Palas, bower, square tower and red gatehouse. The earlier ruins are schematic. |
+| 120 | Marina Bay Sands | Approach from the bay. In 1929 the site is offshore. In 1991 it is reclaimed ground. At Present three hotel slabs support a roof garden extending beyond the northern tower. |
+| 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in 30 minutes and its 32 cabins stay level. The cantilever frame stays fixed. |
+| 122 | Tokyo Tower and Tokyo Skytree | Compare 1929, 1991 and Present at each location. In 1991 only the orange-and-white Tokyo Tower stands. At Present Skytree also rises in Sumida with two distinct observation decks. |
+| 123 | Taipei 101 | Look north across Xinyi in 1991 and Present. At Present count the eight flared sections and follow them up to the slender spire. |
+
+At the modern dam approaches, compare the headwater with the downstream toe at Tarbela, the Renaissance Dam, Grand Coulee and Kariba. Follow the surveyed shore past each end of the crest and look back along the tailrace. In Florence the old bridge joins its riverfront quays. In Kamakura the seated Buddha stands inside its open court. Approach Neuschwanstein from the Pöllat to see the castle ridge rising above the valley. In Singapore look across the open water of Marina Bay toward the three hotel slabs and their roof garden.
+
+For the P3 dam valleys, approach from below the wall and cross the crest. The reservoir should meet the upstream side. The lower channel should remain visible without a high sheet of water under the downstream powerhouse. At Neuschwanstein, look northwest across the Pöllat toward the castle. Check that the castle and the lower ridge remain dry and that the water stays on the gorge floor.
+
 #### Tasks 42, 43 and 43b • Flight checks
 
 | Rank | Site | Stops and flight |

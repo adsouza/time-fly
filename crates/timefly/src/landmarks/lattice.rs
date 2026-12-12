@@ -36,6 +36,7 @@ const ANTENNA_RED: [u8; 3] = [184, 60, 48];
 /// the 2024 Olympics.
 fn paint(name: &str) -> Option<([u8; 3], [u8; 3], usize)> {
     Some(match name {
+        "aviation_orange" => ([219, 91, 47], [229, 227, 214], 1),
         "venetian_red" => ([138, 56, 40], [138, 56, 40], 1),
         "ochre_brown" => ([142, 96, 56], [142, 96, 56], 1),
         "graded_yellow" => ([178, 118, 46], [224, 198, 122], 5),
@@ -121,6 +122,7 @@ struct Tower {
     built: f32,
     staging: bool,
     paint: ([u8; 3], [u8; 3], usize),
+    aviation_bands: Option<u8>,
 }
 
 impl Tower {
@@ -139,6 +141,10 @@ impl Tower {
                 .map_or(Some(f32::INFINITY), |v| v.as_f64().map(|x| x as f32))?,
             staging: params.get("staging").map_or(Some(false), Value::as_bool)?,
             paint: paint(text(params, "paint")?)?,
+            aviation_bands: params
+                .get("aviation_bands")
+                .and_then(Value::as_u64)
+                .and_then(|n| u8::try_from(n).ok()),
             outer,
             leg,
             top,
@@ -205,6 +211,12 @@ impl Tower {
     /// The paint at height `y`, stepped into the tones' bands.
     fn colour(&self, y: f32) -> [u8; 3] {
         let (base, top, tones) = self.paint;
+        if let Some(count) = self.aviation_bands
+            && y > 150.
+        {
+            let band = ((y - 150.) / (333. - 150.) * f32::from(count)) as u32;
+            return if band.is_multiple_of(2) { top } else { base };
+        }
         if tones <= 1 {
             return base;
         }

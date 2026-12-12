@@ -61,6 +61,8 @@ struct Dam {
     height: f32,
     width: f32,
     style: Style,
+    /// Spillway gate limits along the curved crest, in metres from its first point.
+    gate_chainage: Option<[f32; 2]>,
     /// How far (m) the faces reach plumb below the riverbed.
     footing: f32,
     /// A masonry dam's stone.
@@ -140,9 +142,19 @@ impl Dam {
                 })
                 .collect::<Option<_>>()?,
         };
+        let gate_chainage = if params.contains_key("gate_chainage_m") {
+            Some(pair(params, "gate_chainage_m")?)
+        } else {
+            None
+        };
         let ok = crest.len() >= 2
             && crest.iter().all(|p| p.is_finite())
             && crest.windows(2).all(|w| (w[1] - w[0]).length() > 1.0)
+            && gate_chainage.is_none_or(|[lo, hi]| {
+                lo >= 0.
+                    && hi > lo
+                    && hi <= crest.windows(2).map(|v| v[0].distance(v[1])).sum::<f32>()
+            })
             && height > 0.0
             && width > 0.0
             && footing.is_finite()
@@ -157,6 +169,7 @@ impl Dam {
             };
         ok.then_some(Dam {
             crest,
+            gate_chainage,
             height,
             width,
             style,
@@ -383,7 +396,7 @@ fn sluice_gates(m: &mut Model, d: &Dam, frames: &[(Vec2, Vec2)], [count, w, gh, 
         return;
     }
     let total = d.length();
-    let (from, to) = (0.1 * total, 0.9 * total);
+    let [from, to] = d.gate_chainage.unwrap_or([0.1 * total, 0.9 * total]);
     // Where along the crest each gate's centre lies, and the crest's frame there.
     let mut seg = 0;
     let mut before = 0.0;
