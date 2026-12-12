@@ -256,6 +256,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "pyramid" => pyramid(params, lod),
         "channel_terminal" => super::channel_terminals::build(params, lod),
         "european_monument" => super::european_castles::build(params, lod),
+        "surveyed_mound" => super::surveyed_mound::build(params, lod),
         "cultural_site" => super::cultural_sites::build(params, lod),
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),

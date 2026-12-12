@@ -91,14 +91,18 @@ For every landmark, at every stop in its life and in both directions:
 | 93 | Akosombo | 1929, 1991, Present | Northwest up the Volta | Lake Volta meets the rockfill crest. Find the generating hall and the spillway to its east. |
 | 94 | Itaipu | 1929, 1991, Present | Northwest across the Paraná | The stepped generating hall sits below the concrete main section. Follow the angled right wing toward the separate spillway. |
 
-#### Task 42 • Shanghai, Chambord, St Louis, Henan, Seattle, Dubai and Wiltshire
+#### Tasks 42, 43 and 43b • Flight checks
 
-Fly Shanghai at 1991 and Present to compare the foundation site with the 468 m mast, two large pink spheres and smaller pods. At Chambord compare the 1526 low round foundations with the finished keep, lantern and courtyard wings at 1776. Cross the open space beneath the Gateway Arch at 1991 and circle Seattle's three-legged Space Needle. Both sites are empty in 1929. The Spring Temple Buddha's upright figure, raised right palm and lotus throne first appear at Present. Fly over Burj Al Arab from Jumeirah Beach: open water in 1991 gives way to a curved bridge, an island and the 321 m hotel at Present. Silbury Hill should read as turf-covered chalk earthwork, roughly 160 m across and 30 m high, at the stops after about 2400 BCE.
-
-#### Task 43 • Channel Tunnel terminals
-
-At both Folkestone and Coquelles, compare 1929 farmland, the 1991 graded loading yards and ramp bridges, and Present's operating platforms, rail fans and terminal buildings. At Folkestone follow the surface spur to the two Castle Hill tunnel mouths east of the yard. The loop enters the ground beneath Newington. At Coquelles the long open turning loop curves around the northeast end of the yard; the two Beussingue portals lie southwest of the loading platforms. The French maintenance sheds and the surface approaches distinguish the two ends.
-
-#### Task 43b • Naples, Prague and Berlin
-
-Approach Castel dell’Ovo from the bay and circle the walls on Megaride. The causeway meets the mainland north of the castle. Compare the Norman keep and Angevin high towers with the low, thicker Aragonese artillery works. The 1526 stop includes the works following the 1503 siege. At Prague Castle follow the ridge above the Vltava past St George’s church, the royal palace and St. Vitus. Compare the unfinished west end at 1526 and 1776 with the twin west spires at 1929. At Berlin inspect the low customs gate in 1776, then fly through one of the five passages beneath the Quadriga in 1929 and 1991. The adjacent Wall belongs to 1961–1989 and has been removed by the 1991 stop.
+| Rank | Site | Stops and flight |
+|---|---|---|
+| 124 | Oriental Pearl Tower, Shanghai | Compare the low 1991 footings with the pink lower and upper spheres and the 468 m mast at Present. Circle from the Huangpu. |
+| 125 | Château de Chambord | Cross the low keep under construction in 1526, then approach the completed central lantern, corner roofs and enclosed courtyard from the northwest at 1776. |
+| 126 | Gateway Arch, St Louis | Compare the empty riverbank in 1929 with the completed arch at 1991. Fly between the legs, then cross the crown to see the tapered triangular steel skin. |
+| 127 | Spring Temple Buddha, Henan | At 1991 the hillside is empty. At Present approach from the south to distinguish the raised right palm, extended left hand, lotus throne and tall pedestal. |
+| 128 | Space Needle, Seattle | Compare the empty fairground site at 1929 with the observation saucer in 1991. Bank below the deck to see its three curved supports. |
+| 129 | Burj Al Arab, Dubai | Follow the route offshore from Jumeirah Beach at 1991 and Present. The curved bridge, hotel island, sail, helipad and sea terrace appear at Present. |
+| 130 | Silbury Hill, Wiltshire | Compare the valley before 2400 BCE with the completed turf mound at later stops. Fly up each side and over the summit. The surveyed slope runs from the 149 m ODN ditch to 187.5 m at the crown. |
+| 131 | Channel Tunnel terminals | Compare 1929, the 1991 construction yards and the operating platforms at Present on **both** sides. At Folkestone follow the Newington loop to the Castle Hill portals east of the yard. At Coquelles compare the open northeast loop, loading platforms, maintenance sheds and two Beussingue portals southwest of the yard. |
+| 132 | Castel dell’Ovo, Naples | Circle the walls from the Bay of Naples, with the causeway reaching the shore north of Megaride. At 1526 the Norman keep and tall Angevin towers have given way to the lower Aragonese defences and post-1503 artillery terraces. Compare earlier medieval stops. |
+| 133 | Prague Castle and St. Vitus | Fly the ridge from St George’s to the Old Royal Palace and St. Vitus. Compare the unfinished western end at 1526 and 1776 with the cathedral’s twin west spires and longer nave in 1929. |
+| 134 | Brandenburg Gate, Berlin | Compare the low customs gate in 1776 with the Doric gate and Quadriga at 1929. Fly through the central opening and side passages at 1991. The adjacent Wall stood from 1961 until the crossing reopened in 1989 and the barriers came down in 1990. |

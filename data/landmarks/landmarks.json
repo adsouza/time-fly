@@ -364,27 +364,27 @@
       "name": "Silbury Hill",
       "category": "Ancient and medieval monuments",
       "anchor": [
-        51.41572,
-        -1.85745
+        51.41578,
+        -1.85748
       ],
       "yaw_deg": 90,
       "footprint": {
         "rect": [
-          166,
-          166
+          200,
+          200
         ]
       },
       "ground": {
         "kind": "pad",
-        "height_m": 155,
+        "height_m": 148.8,
         "shoulder_m": 30
       },
       "tier": 2,
-      "kind": "schematic",
+      "kind": "surveyed",
       "stages": [
         {
           "state": "built",
-          "model": "cultural_site",
+          "model": "surveyed_mound",
           "params": {
             "site": "silbury",
             "year": -2400
@@ -392,7 +392,7 @@
           "caption": "late Neolithic chalk and earth mound",
           "sources": [
             "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/description/ (over 30 m high and 160 m wide; original summit shape uncertain).",
-            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/ (mound assembled around 2400 BCE). Present turf profile represents the completed mound."
+            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/ (mound assembled around 2400 BCE). Present turf profile represents the completed mound. Environment Agency 1 m LiDAR Composite DTM, Ordnance Datum Newlyn, OGL 3.0: https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc (sampled at 4 m, ditch near 148.8 m and summit 187.53 m)."
           ],
           "from": -2400
         }

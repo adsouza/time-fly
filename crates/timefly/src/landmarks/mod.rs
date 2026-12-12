@@ -68,6 +68,7 @@ pub mod sinhala;
 pub mod stadium;
 pub mod statues;
 pub mod stones;
+pub(crate) mod surveyed_mound;
 pub mod temples;
 pub mod tibetan;
 pub mod towers;

@@ -30,7 +30,6 @@ pub(super) fn build(p: &Map<String, Value>, lod: Lod) -> Option<Model> {
         "spring-buddha" => buddha(&mut m, n),
         "needle" => needle(&mut m, n),
         "burj" => burj(&mut m, year, n),
-        "silbury" => silbury(&mut m, n),
         _ => return None,
     }
     m.batch_flat_parts();
@@ -426,24 +425,6 @@ fn buddha(m: &mut Model, n: usize) {
     );
 }
 
-fn silbury(m: &mut Model, n: usize) {
-    course(
-        m,
-        [106, 130, 72],
-        Vec2::ZERO,
-        &[
-            (80., -0.4),
-            (79., 1.),
-            (63., 9.7),
-            (44., 20.8),
-            (29., 28.7),
-            (18., 30.3),
-            (12., 30.5),
-        ],
-        n * 2,
-    );
-}
-
 #[derive(serde::Deserialize)]
 struct HotelIsland {
     shore: Vec<[f32; 2]>,
@@ -592,7 +573,7 @@ mod tests {
         for e in table::shipped()
             .entries
             .iter()
-            .filter(|e| (124..=130).contains(&e.rank))
+            .filter(|e| (124..=129).contains(&e.rank))
         {
             for stage in &e.stages {
                 for lod in [Lod::Full, Lod::Mid, Lod::Far] {

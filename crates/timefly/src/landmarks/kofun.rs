@@ -72,17 +72,17 @@ struct Stage {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Grid {
-    origin_m: [f32; 2],
-    step_m: f32,
-    cols: usize,
-    rows: usize,
+pub(super) struct Grid {
+    pub(super) origin_m: [f32; 2],
+    pub(super) step_m: f32,
+    pub(super) cols: usize,
+    pub(super) rows: usize,
     /// Row by row along `z`, in decimetres over the water.
     heights_dm: Vec<i32>,
 }
 
 impl Grid {
-    fn at(&self, i: usize, j: usize) -> f32 {
+    pub(super) fn at(&self, i: usize, j: usize) -> f32 {
         self.heights_dm[j * self.cols + i] as f32 / 10.0
     }
 
@@ -136,7 +136,7 @@ fn unit(seed: u32, k: u32) -> f32 {
 
 /// The mound: the grid's cells, every `every`th sample, each in its finish's colour for a slope
 /// or a terrace. Cells wholly under the water are left out.
-fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], every: usize) {
+pub(super) fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], every: usize) {
     let mut slopes = Builder::default();
     let mut levels = Builder::default();
     let mut j = 0;
