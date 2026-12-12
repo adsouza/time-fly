@@ -9,7 +9,7 @@ use timefly_core::{
         layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK},
         survey::SurveyGround,
     },
-    terrain::{blended_surface_m, drawn_ground_m},
+    terrain::{blended_surface_m, drawn_ground_m, swash::swash_crest_m},
 };
 
 use super::{
@@ -262,8 +262,10 @@ pub(super) fn project(
             }
             let centre = (a + b + c) / 3.;
             if pier_shore {
-                let wet = face.map(|p| water(p).1 > 0.);
-                match shore_face(wet, u.distance_squared(v), || water(centre).1 > 0.) {
+                // Water can wash over the resting shoreline. Cover its full
+                // reach on surveyed land so a wave cannot cut off a pier.
+                let covered = |p: DVec2| swash_crest_m(&source.grid, p.x, p.y) > 0.;
+                match shore_face(face.map(covered), u.distance_squared(v), || covered(centre)) {
                     ShoreFace::Dry => continue,
                     ShoreFace::Refine => {
                         let mid = (u + v) * 0.5;
