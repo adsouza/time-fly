@@ -183,6 +183,7 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 enum Layer {
     Buildings,
     Industry,
+    ModernPiers,
     HistoricalRoads,
     ModernRoads,
     ModernBuildings,
@@ -194,6 +195,7 @@ impl Layer {
     fn directory(self) -> &'static str {
         match self {
             Self::Industry => "ohm-industry",
+            Self::ModernPiers => "modern-piers",
             Self::Buildings => "ohm-buildings",
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
@@ -249,6 +251,11 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
         timefly_core::settlement::survey::nearby_industry_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::Industry, id)),
+    );
+    frames.extend(
+        timefly_core::settlement::survey::nearby_pier_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::ModernPiers, id)),
     );
     frames.extend(
         timefly_core::settlement::survey::nearby_modern_building_packs(lat, lon, dy, year)
@@ -598,6 +605,35 @@ impl Inputs {
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
                 }
+                // A pier is a deck above the water, never a change to the shore.
+                // Only full building outlines covered by measured decks are in
+                // this layer. Other buildings still pass the ordinary water test.
+                if *layer == Layer::ModernPiers {
+                    let deck = form == 15;
+                    for t in &triangles {
+                        let face = t.map(|i| flat[i]);
+                        Arc::make_mut(&mut survey.ground).insert(face);
+                        if deck {
+                            Arc::make_mut(&mut survey.decks).insert(face);
+                        }
+                    }
+                    if owns {
+                        let solid = Solid::pier(
+                            rings,
+                            triangles,
+                            deck,
+                            row.height,
+                            source.grid.spec.sea_level_anomaly_m as f32,
+                        );
+                        let cell = (anchor / CHUNK_M).floor().as_ivec2();
+                        Arc::make_mut(&mut survey.chunks)
+                            .entry((cell.x, cell.y))
+                            .or_default()
+                            .buildings
+                            .push(solid);
+                    }
+                    continue;
+                }
                 if matches!(form, 7 | 8 | 13..=15) {
                     super::industry::project(
                         source,
@@ -779,6 +815,36 @@ fn convex_quad(points: &[Vec2]) -> bool {
 }
 
 impl Solid {
+    /// A common freeboard keeps joined deck fingers and attached structures
+    /// level even where the terrain grid smooths a narrow pier into open sea.
+    fn pier(
+        rings: Vec<Vec<DVec2>>,
+        triangles: Vec<[usize; 3]>,
+        deck: bool,
+        height: f32,
+        sea: f32,
+    ) -> Self {
+        let freeboard = 1.5;
+        Self {
+            rings,
+            triangles,
+            base: if deck { 0. } else { freeboard },
+            top: if deck { freeboard } else { freeboard + height },
+            ground_m: sea,
+            foundation_m: sea + if deck { -0.25 } else { freeboard },
+            form: if deck { 15 } else { 0 },
+            point: false,
+            roof_shape: 0,
+            roof_rise: 0.,
+            wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
+            roof: if deck {
+                [157, 149, 134]
+            } else {
+                [202, 204, 197]
+            },
+        }
+    }
+
     fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
         let flat: Vec<_> = self
             .rings
