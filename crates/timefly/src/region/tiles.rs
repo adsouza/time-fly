@@ -2,9 +2,9 @@
 //! decoded tiles.
 //!
 //! Every tile and the overview load through the asset server with the same relative path on
-//! every platform (under the manifest’s generation directory for version 2): bundled files on desktop, fetched from the
-//! Pages site on the web. The loader checks each file's size and SHA-256 against the manifest
-//! ([`FileEntry::settings`]).
+//! every platform (under the manifest’s generation directory for version 2). Desktop play
+//! can fetch missing tiles from the web game's host. The loader checks size and SHA-256
+//! against the manifest ([`FileEntry::settings`]).
 
 use std::collections::HashMap;
 use std::fmt;

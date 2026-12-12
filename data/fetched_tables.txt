@@ -1,7 +1,5 @@
-# The compiled-in data tables that the web build fetches at startup instead
-# (crates/timefly_core/build.rs, packaging/stage_tables.py), so the wasm stays small and a
-# table can change without the wasm changing. Native builds compile them in, JSON deflated.
-# One path under data/ per line.
+# Required desktop and web tables, validated before startup. Desktop packages
+# can bundle these under assets/tables or fetch them. One path under data/ per line.
 hydrology/rivers_hybrid.json
 hydrology/rivers_today.json
 hydrology/made_land.json

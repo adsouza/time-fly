@@ -41,6 +41,8 @@ on:
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
+      - 'packaging/native_downloads.py'
+      - 'data/native_downloads.json'
       - 'packaging/bake_railways.py'
       - 'packaging/ohm_testbeds.py'
       - 'data/ohm-test-features.ids'
@@ -183,6 +185,7 @@ jobs:
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_survey_bundles.py _site/assets
           python3 packaging/check_railways.py _site/assets/railways
+          python3 packaging/native_downloads.py _site/assets
           test ! -e _site/assets/data/climate/bake.log
 
       # GitHub Pages: at most 1 GB per site and 100 MB per file.

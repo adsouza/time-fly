@@ -3,12 +3,14 @@ name = "timefly_core"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+# Tests and examples invoke pure core APIs directly without starting the game.
+test-tables = []
+
 [dependencies]
 bevy_math = "0.20"
 ruzstd = "0.9"
 futures-lite = "2"
-# Inflates the tables build.rs packs (`packed`); already in the tree under Bevy's png.
-miniz_oxide = "0.8"
 half = "2"
 # For `#[instrument]` on coarse entry points only (spec §20); no log statements in bodies.
 tracing = "0.1"
@@ -18,7 +20,8 @@ serde_json = "1"
 
 [build-dependencies]
 serde_json = "1"
-miniz_oxide = "0.8"
 
 [dev-dependencies]
+# Supply fixtures only for tests and examples, including integration tests.
+timefly_core = { path = ".", features = ["test-tables"] }
 proptest = "1.12"

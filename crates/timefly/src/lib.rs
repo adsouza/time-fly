@@ -20,6 +20,8 @@ pub mod clusters;
 pub mod creature;
 pub mod data;
 pub mod diagnostics;
+#[cfg(not(target_arch = "wasm32"))]
+mod downloads;
 pub mod flight_input;
 pub mod fly_camera;
 pub mod geometry;
@@ -248,6 +250,19 @@ pub fn app(
         }
         app.insert_resource(window_memory::PendingWindowRestore(geometry));
     }
+    let default_fps = if cfg!(target_arch = "wasm32") {
+        timefly_core::render_scale::WEB_TARGET_FPS
+    } else {
+        timefly_core::render_scale::NATIVE_TARGET_FPS
+    };
+    let target_fps = args.target_fps.unwrap_or(default_fps);
+    let exit_when_done = !cfg!(target_arch = "wasm32");
+    let bench = chosen_bench(&args, target_fps, exit_when_done);
+    // Benchmarks and headless tools must measure only the supplied bake.
+    #[cfg(not(target_arch = "wasm32"))]
+    if bench.is_none() && !args.background {
+        downloads::register(&mut app);
+    }
     let plugins = DefaultPlugins
         .set(diagnostics::log_plugin())
         .set(WindowPlugin {
@@ -323,13 +338,6 @@ pub fn app(
     if let Some(path) = remembered {
         app.add_plugins(window_memory::WindowMemoryPlugin { path });
     }
-    let default_fps = if cfg!(target_arch = "wasm32") {
-        timefly_core::render_scale::WEB_TARGET_FPS
-    } else {
-        timefly_core::render_scale::NATIVE_TARGET_FPS
-    };
-    let target_fps = args.target_fps.unwrap_or(default_fps);
-    let exit_when_done = !cfg!(target_arch = "wasm32");
     app.world_mut()
         .resource_mut::<globe::political::PoliticalMap>()
         .language = args.map_language.clone().unwrap_or_else(|| "en".into());
@@ -340,7 +348,6 @@ pub fn app(
     app.insert_resource(terrain::TerrainOptions {
         dunes: !args.no_dunes,
     });
-    let bench = chosen_bench(&args, target_fps, exit_when_done);
     // `--noise` pins the terrain's noise simplification in play and every bench; a repro of a
     // bug shot pins the shot's own reduction unless `--noise` was given.
     let noise = match &shot {

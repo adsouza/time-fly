@@ -13,7 +13,21 @@ pub enum StorageError {
     #[error("browser storage refused the write")]
     WriteDenied,
 }
-/// Every native write goes through here, so its failure logs once at this seam (spec §20).
+/// A download can race another process filling the same cache. Give each writer
+/// its own temporary file on the destination filesystem, then publish atomically.
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", skip_all, fields(len = bytes.len()), err(level = "warn"))]
+pub(crate) fn cache_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    use std::io::Write;
+    let dir = path.parent().expect("cache file has a parent");
+    std::fs::create_dir_all(dir)?;
+    let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
+    tmp.write_all(bytes)?;
+    tmp.persist(path)?;
+    Ok(())
+}
+
+/// Replace native state, logging failures once at this seam (spec §20).
 #[tracing::instrument(level = "debug", skip(bytes), fields(len = bytes.len()), err(level = "warn"))]
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(parent) = path.parent() {

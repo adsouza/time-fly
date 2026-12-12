@@ -33,7 +33,7 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
                                                                    └─ climate/  (past climate grids, 0–120 ka)
                                                                             │
 HYDE 3.3 (owner's machine) ──timefly-bake landuse──▶ crates/timefly/assets/landuse/ (committed)
-data/culture/ (committed tables, compiled in) ─────────────────────────────┤
+data/culture/ (committed, pinned per build)   ─────────────────────────────┤
                                                                             │
                                          timefly (Bevy shell) ◀── loads ────┘
                                                   │ calls
@@ -54,7 +54,7 @@ data/culture/ (committed tables, compiled in) ───────────�
 | `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
 | `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
 | `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
-| `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
+| `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and committed tables used by the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
 | `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
 | `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
@@ -70,7 +70,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `timefly_flow::navigate::step_nav`, a pure function of one frame's inputs, and
   `region::navigate` is the shell around it.
   For example, an opaque hop placement requests a throttle reset. The shell applies it to
-  the input resources before placing the fly. The core can cache immutable, compiled-in data:
+  the input resources before placing the fly. The core can cache immutable, build-pinned data:
   `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
   of the clock, caller and order of queries.
 - **Deterministic memos.** Apart from those `OnceLock`s, the core holds no locks, cells or
@@ -105,7 +105,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   (`diagnostics::aspects`), so call sites don't log by hand. Navigation phase changes
   (`NavPhaseChanged`), region outcomes, slider drags (`SliderDragged`) and time changes (with
   their `TimeChangeCause`) all log this way. Asset loaders and file writes carry
-  `#[instrument(err)]` at their seam (`storage::replace` for every native write). The
+  `#[instrument(err)]` at their seam (`storage::replace` for state and `storage::cache_file` for downloads). The
   architecture check enforces all three: every `Message` type registers through
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
   instrumented, and file writes outside `storage`, diagnostics and the headless tools sit in an
@@ -144,7 +144,7 @@ may not import presentation.
 | Layer | Modules |
 |---|---|
 | State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
-| Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
+| Adapters | asset loaders, `downloads`, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
 | Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
 | Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
 
@@ -290,8 +290,8 @@ bake tool, are in `geo` and `cube`.
 ### People: culture, land use, settlements and boats
 
 Milestone 5 (plan: `docs/superpowers/plans/2026-12-02-milestone-5.md`, design sections D1–D8)
-adds four contexts to the core. Each is pure and reads committed tables compiled in with
-`include_str!`, so a place and an age always give the same answer on every region that covers it.
+adds four contexts to the core. Each is pure and reads committed tables pinned by the build,
+so a place and an age always give the same answer on every region that covers it.
 
 - **Culture** (`timefly_core::culture`): the chronology (`data/culture/chronology.json`, baked by
   `timefly-bake chronology` from the owner's `civilizations.csv` and the reviewed `mapping.json`),
@@ -321,7 +321,7 @@ adds four contexts to the core. Each is pure and reads committed tables compiled
 ### Nature, works and landforms
 
 Later work in M5 and the start of M6 add more pure contexts on the same pattern: committed
-tables, compiled in, and answers that depend only on the place and the age.
+tables and answers that depend only on the place and the age.
 
 - **Fauna** (`timefly_core::fauna`): which land animal turns up at a place and date. Where and
   when each lived is in `data/ecology/animals.json`; the code keeps how often each turns up.
@@ -363,8 +363,8 @@ The bake tool is documented in detail in [`data/README.md`](data/README.md). In 
 | `timefly-bake` | `assets/data/globe/` | Globe frames (ICE-6G_C and PaleoDEMs), plate rotations, footprints, sea level, `manifest.json`. |
 | `timefly-bake tiles` | `assets/data/tiles/` | 2,592 present-day 5° tiles (ETOPO 2022 elevation and Köppen-Geiger climate class) plus an overview, for region terrain. |
 | `timefly-bake climate` | `assets/data/climate/` | Past temperature and rainfall grids (Beyer et al. 2020) for 0 to 120 ka, read with HTTP range requests. |
-| `timefly-bake lakemap`, `rivers-today` | `data/hydrology/` | Present-day lakes and river courses, committed and compiled into the game. |
-| `timefly-bake chronology`, `regions`, `arrival`, `sites` | `data/culture/` | The chronology, culture regions, human arrival table and documented sites, committed and compiled into the game. |
+| `timefly-bake lakemap`, `rivers-today` | `data/hydrology/` | Present-day lakes and river courses, committed and pinned by the build. |
+| `timefly-bake chronology`, `regions`, `arrival`, `sites` | `data/culture/` | The chronology, culture regions, human arrival table and documented sites, committed and pinned by the build. |
 | `timefly-bake landuse`, `landuse-kk09` | `assets/landuse/` | HYDE 3.3 land-use steps with the KK09 clearing floor. Run on the owner's machine from HYDE files fetched in a browser; the output is committed. |
 
 The binary formats (`.tfgrid`, `.tfrot`, `.tfplates`) are each a small header plus one zstd frame.
@@ -373,8 +373,7 @@ The Python writers are in `tools/bake/timefly_bake/formats.py` and the Rust read
 decompression). Baked payloads carry their SHA-256 in the file name, and a manifest written last
 selects the active set, so an interrupted bake never leaves a half-updated globe.
 
-The files in `data/hydrology/` are compiled into the binary with `include_str!` and
-`include_bytes!`. Some are hand-made tables (lake levels, straits, the climate table). The lake map
+Large hydrology tables load at startup and smaller files are compiled in. Some are hand-made tables (lake levels, straits, the climate table). The lake map
 and today's rivers come from the bake tool, and `ridged_steps.bin` comes from the game's own hidden
 `--bake-ridged-steps` mode, which reads the baked tiles.
 
@@ -657,12 +656,32 @@ The same code builds for both targets. The main differences are:
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
   assets.
-- **Data tables on the web.** The large tables in `data/fetched_tables.txt` (rivers, GHSL city
-  outlines, coast and harbour masks, landmarks and others) stay out of the wasm: native builds
-  compile them in (JSON deflated by `timefly_core`'s `build.rs`), and the web build fetches them
-  from `assets/tables/` before the game starts (`tables`), checks each against the size and
-  SHA-256 it was built with, and installs them into the core (`packed::install`). This keeps the
-  wasm under Pages' 100 MB per file, and a table edit doesn't change the wasm.
+- **Native tile downloads.** During play, `downloads` wraps Bevy's file reader before the asset
+  plugin starts. Only missing files listed in `data/native_downloads.json` (railways and the
+  terrain manifest) or in the matching terrain manifest (overview and regional grids) can use
+  the cache or HTTPS. Six concurrent workers share a connection pool. Downloads and cache reads
+  are size-limited and checked against SHA-256. Each cache entry is named by digest and published
+  by atomic rename. Existing local files always go through the game's normal loaders.
+  Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
+  bypass the wrapper. The full Linux packages ship every payload, and the slim packages omit
+  the grids and rail files. Only the slim Flatpak adds network permission.
+  Pages and slim package staging check the pins. After an intentional dataset update, verify
+  the new railway bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`
+  and regenerate pins with `python3 packaging/native_downloads.py crates/timefly/assets --write`.
+  To smoke-test the deployed data with a temporary cache, run
+  `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
+- **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.
+  The core build script records each path, byte count and SHA-256. The shell supplies bytes
+  to `packed::TableBatch`, which verifies them and publishes the complete set atomically.
+  Tests and examples that call core APIs without a game session have fixtures through the
+  dev-only `test-tables` feature. The core does no filesystem or network I/O.
+  The browser fetches `assets/tables/` at startup. On desktop, Cargo runs prefer the source
+  checkout's `data/` and full packages supply `assets/tables/` beside the executable.
+  For missing files, `tables::native` checks the digest cache, then Pages, then the source
+  repository at the last Git revision touching the tables when known. Only verified downloads
+  enter the cache. Tools and benchmarks read local files only. Offline play can use cached files.
+  Run `cargo test --locked -p timefly --lib tables::native::tests::cold_start_then_offline -- --ignored`
+  to exercise a fresh cache, an offline restart and repair of a corrupt entry.
 
 ## Testing
 

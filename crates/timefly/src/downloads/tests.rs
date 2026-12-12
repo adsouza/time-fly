@@ -1,0 +1,142 @@
+use super::*;
+use std::fs;
+
+fn pin(bytes: &[u8]) -> FileEntry {
+    FileEntry {
+        bytes: bytes.len() as u64,
+        sha256: sha256_hex(bytes),
+    }
+}
+
+fn read(reader: &TileReader, name: &str) -> Result<Vec<u8>, AssetReaderError> {
+    bevy::tasks::block_on(async {
+        let mut file = reader.read(Path::new(name)).await?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes).await?;
+        Ok(bytes)
+    })
+}
+
+#[test]
+fn pins_match_the_compiled_railway_index() {
+    let pins: Index =
+        serde_json::from_str(include_str!("../../../../data/native_downloads.json")).unwrap();
+    let index = include_bytes!("../../assets/railways/index.bin");
+    assert_eq!(pins.len(), 1 + index.iter().filter(|&&b| b != 0).count());
+    assert!(pins.contains_key(Path::new(TILE_MANIFEST_PATH)));
+    for (id, &used) in index.iter().enumerate() {
+        assert_eq!(
+            pins.contains_key(Path::new(&format!("railways/{id}.rail"))),
+            used != 0
+        );
+    }
+    for entry in pins.values() {
+        assert!(entry.bytes > 0);
+        assert_eq!(entry.sha256.len(), 64);
+        assert!(entry.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
+    }
+}
+
+#[test]
+fn only_verified_bytes_are_published_and_corrupt_cache_is_repaired() {
+    let tmp = tempfile::tempdir().unwrap();
+    let file = tmp.path().join("cache/blob");
+    let expected = pin(b"right");
+    let load = |data: &[u8]| cached_or_fetch(Some(&file), &expected, || Ok(data.to_vec()));
+    assert!(load(b"wrong").is_err());
+    assert!(load(b"shorter or longer").is_err());
+    assert!(!file.exists());
+    assert_eq!(load(b"right").unwrap(), b"right");
+    assert_eq!(
+        cached_or_fetch(Some(&file), &expected, || panic!("cache hit")).unwrap(),
+        b"right"
+    );
+    fs::write(&file, b"wrong").unwrap();
+    assert_eq!(load(b"right").unwrap(), b"right");
+    assert_eq!(fs::read(&file).unwrap(), b"right");
+    assert_eq!(fs::read_dir(file.parent().unwrap()).unwrap().count(), 1);
+    // Even an unwritable cache (parent is a file) does not block play.
+    assert!(cached_or_fetch(Some(&file.join("bad")), &expected, || Ok(b"right".to_vec())).is_ok());
+}
+
+#[test]
+fn bundled_files_win_and_only_pinned_misses_can_use_the_cache() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut reader = TileReader::new(FileAssetReader::new(root), Some(root.into()), false);
+    let rail = "railways/525.rail";
+    reader.pins.insert(rail.into(), pin(b"cached"));
+    fs::write(root.join(sha256_hex(b"cached")), b"cached").unwrap();
+    assert_eq!(read(&reader, rail).unwrap(), b"cached");
+    fs::create_dir(root.join("railways")).unwrap();
+    fs::write(root.join(rail), b"local").unwrap();
+    assert_eq!(read(&reader, rail).unwrap(), b"local");
+    for name in [
+        "railways/0.rail",
+        "railways/../525.rail",
+        "data/globe/manifest.json",
+        "data/climate/manifest.json",
+        "shaders/a.wgsl",
+        TILE_MANIFEST_PATH,
+    ] {
+        assert!(matches!(
+            read(&reader, name),
+            Err(AssetReaderError::NotFound(_))
+        ));
+    }
+}
+
+#[test]
+fn only_the_pinned_manifest_enables_its_generation() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut reader = TileReader::new(FileAssetReader::new(root), Some(root.into()), false);
+    let id = "a".repeat(64);
+    let manifest = format!(
+        r#"{{"version":2,"generation":"{id}","tile_deg":5,"samples":301,
+        "overview":{{"bytes":4,"sha256":"{}"}},
+        "tiles":[{{"row":1,"col":2,"bytes":4,"sha256":"{}"}}]}}"#,
+        sha256_hex(b"grid"),
+        sha256_hex(b"tile")
+    );
+    reader
+        .pins
+        .insert(TILE_MANIFEST_PATH.into(), pin(manifest.as_bytes()));
+    fs::create_dir_all(root.join("data/tiles")).unwrap();
+    let local = root.join(TILE_MANIFEST_PATH);
+    fs::write(&local, format!("{manifest} ")).unwrap();
+    fs::write(root.join(sha256_hex(b"grid")), b"grid").unwrap();
+    fs::write(root.join(sha256_hex(b"tile")), b"tile").unwrap();
+    let tile = format!("data/tiles/{id}/r01c02.tfgrid");
+    read(&reader, TILE_MANIFEST_PATH).unwrap();
+    assert!(read(&reader, &tile).is_err());
+    fs::write(&local, manifest).unwrap();
+    read(&reader, TILE_MANIFEST_PATH).unwrap();
+    assert_eq!(read(&reader, &tile).unwrap(), b"tile");
+    assert_eq!(
+        read(&reader, &format!("data/tiles/{id}/overview.tfgrid")).unwrap(),
+        b"grid"
+    );
+    assert!(read(&reader, "data/tiles/r01c02.tfgrid").is_err());
+    assert!(read(&reader, &tile.replace(&id, &"b".repeat(64))).is_err());
+}
+
+#[test]
+#[ignore = "downloads production assets from GitHub Pages"]
+fn pages_then_offline() {
+    let tmp = tempfile::tempdir().unwrap();
+    for online in [true, false] {
+        let reader = TileReader::new(
+            FileAssetReader::new(tmp.path()),
+            Some(tmp.path().join("cache")),
+            online,
+        );
+        let manifest = TileManifest::parse(&read(&reader, TILE_MANIFEST_PATH).unwrap()).unwrap();
+        for name in [OVERVIEW_PATH, &tile_path(0, 0)] {
+            let bytes = read(&reader, &manifest.payload_path(name)).unwrap();
+            timefly_core::formats::read_tfgrid(&bytes).unwrap();
+        }
+        let rail = read(&reader, "railways/525.rail").unwrap();
+        assert_eq!(pin(&rail), reader.pins[Path::new("railways/525.rail")]);
+    }
+}
