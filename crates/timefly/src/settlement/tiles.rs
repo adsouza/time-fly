@@ -457,81 +457,6 @@ impl SettlementSource {
     }
 }
 
-#[cfg(test)]
-mod mapped_neighbour_tests {
-    use super::*;
-    use timefly_core::{
-        deep_time::YearsBp,
-        geo::{geo_to_render, latlon_to_geo},
-        region::grid::{Field, RegionSpec},
-    };
-
-    #[test]
-    fn a_generated_neighbours_final_position_yields_to_another_tiles_mapped_wing() {
-        let centre = geo_to_render(latlon_to_geo(40.754, -73.985));
-        let field = || Field::dry(3, 30_000., vec![30.; 9], vec![[0; 4]; 9]);
-        let source = SettlementSource::of(
-            Arc::new(RegionGrid {
-                spec: RegionSpec {
-                    inner_res: 3,
-                    apron_res: 3,
-                    ..RegionSpec::new(centre, YearsBp::of_year(2026), 1)
-                },
-                inner: field(),
-                apron: field(),
-                boulders: Vec::new(),
-            }),
-            LodSettings::region(),
-            Default::default(),
-            None,
-        );
-        let key = SettlementTileKey { ix: 0, iz: 0 };
-        let basis = source.grid.spec.frame().basis();
-        let site = source
-            .mapped_neighbours(key)
-            .into_iter()
-            .find(|s| {
-                let (x, z) = basis.dir_to_local(s.centre).unwrap();
-                let distance = key.distance_m(DVec2::new(x, z));
-                distance > 0. && distance < SITE_REACH_M / 2.
-            })
-            .expect("active mapped Manhattan district across the owner tile edge");
-        let SiteOrigin::Skyline(d) = site.origin else {
-            unreachable!()
-        };
-        let local = skyline::layout(d, site.centre);
-        let placed = SiteCarry::new(&basis, &site)
-            .unwrap()
-            .building(&basis, &local.buildings[0])
-            .unwrap();
-        source.index_mapped_district(&site);
-        assert!(
-            source
-                .mapped_skyline
-                .read()
-                .unwrap()
-                .roofs
-                .overlaps(&placed.footprint)
-        );
-        let [x, z] = placed.footprint.centre;
-        assert!(
-            !source
-                .mapped_skyline
-                .read()
-                .unwrap()
-                .roofs
-                .near(x + SITE_REACH_M * 2., z, 3.)
-        );
-        // The same neighbor is ready when a second owner asks, without re-projecting it.
-        assert!(
-            !source
-                .mapped_neighbours(key)
-                .iter()
-                .any(|s| s.origin == site.origin)
-        );
-    }
-}
-
 /// A hash of a building's place, its seed (the texture's offset and weathering).
 fn building_seed(b: &Building) -> u32 {
     let q = |v: f64| (v * 10.0).round() as i64 as u64;
@@ -1682,4 +1607,79 @@ pub fn tier_ranges(
             use_aabb: false,
         },
     )
+}
+
+#[cfg(test)]
+mod mapped_neighbour_tests {
+    use super::*;
+    use timefly_core::{
+        deep_time::YearsBp,
+        geo::{geo_to_render, latlon_to_geo},
+        region::grid::{Field, RegionSpec},
+    };
+
+    #[test]
+    fn a_generated_neighbours_final_position_yields_to_another_tiles_mapped_wing() {
+        let centre = geo_to_render(latlon_to_geo(40.754, -73.985));
+        let field = || Field::dry(3, 30_000., vec![30.; 9], vec![[0; 4]; 9]);
+        let source = SettlementSource::of(
+            Arc::new(RegionGrid {
+                spec: RegionSpec {
+                    inner_res: 3,
+                    apron_res: 3,
+                    ..RegionSpec::new(centre, YearsBp::of_year(2026), 1)
+                },
+                inner: field(),
+                apron: field(),
+                boulders: Vec::new(),
+            }),
+            LodSettings::region(),
+            Default::default(),
+            None,
+        );
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let basis = source.grid.spec.frame().basis();
+        let site = source
+            .mapped_neighbours(key)
+            .into_iter()
+            .find(|s| {
+                let (x, z) = basis.dir_to_local(s.centre).unwrap();
+                let distance = key.distance_m(DVec2::new(x, z));
+                distance > 0. && distance < SITE_REACH_M / 2.
+            })
+            .expect("active mapped Manhattan district across the owner tile edge");
+        let SiteOrigin::Skyline(d) = site.origin else {
+            unreachable!()
+        };
+        let local = skyline::layout(d, site.centre);
+        let placed = SiteCarry::new(&basis, &site)
+            .unwrap()
+            .building(&basis, &local.buildings[0])
+            .unwrap();
+        source.index_mapped_district(&site);
+        assert!(
+            source
+                .mapped_skyline
+                .read()
+                .unwrap()
+                .roofs
+                .overlaps(&placed.footprint)
+        );
+        let [x, z] = placed.footprint.centre;
+        assert!(
+            !source
+                .mapped_skyline
+                .read()
+                .unwrap()
+                .roofs
+                .near(x + SITE_REACH_M * 2., z, 3.)
+        );
+        // The same neighbor is ready when a second owner asks, without re-projecting it.
+        assert!(
+            !source
+                .mapped_neighbours(key)
+                .iter()
+                .any(|s| s.origin == site.origin)
+        );
+    }
 }
