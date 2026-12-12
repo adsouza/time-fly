@@ -14,24 +14,39 @@ static INDEX: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
 
 /// Frames that can cover a latitude band of radius `dy` and its enclosing longitude band.
 pub fn nearby_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    frames_in(&INDEX, lat, lon, dy, year)
+}
+
+pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    static ROADS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))
+            .expect("dated roads index")
+    });
+    frames_in(&ROADS, lat, lon, dy, year)
+}
+
+fn frames_in(index: &[[f64; 6]], lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    index
+        .iter()
+        .enumerate()
+        .filter_map(|(i, b)| frame_covers(b, lat, lon, dy, year).then_some(i))
+        .collect()
+}
+
+pub fn frame_covers(bounds: &[f64; 6], lat: f64, lon: f64, dy: f64, year: f64) -> bool {
     let dx = if lat.abs() + dy >= 90. {
         180.
     } else {
         dy / (lat.abs() + dy).to_radians().cos()
     };
-    INDEX
-        .iter()
-        .enumerate()
-        .filter_map(|(i, &[x0, y0, x1, y1, a, b])| {
-            ((a <= year && year < b)
-                && y0 * 1e-7 <= lat + dy
-                && y1 * 1e-7 >= lat - dy
-                && [-360., 0., 360.]
-                    .iter()
-                    .any(|off| x0 * 1e-7 <= lon + off + dx && x1 * 1e-7 >= lon + off - dx))
-            .then_some(i)
-        })
-        .collect()
+    let [x0, y0, x1, y1, a, b] = *bounds;
+    a <= year
+        && year < b
+        && y0 * 1e-7 <= lat + dy
+        && y1 * 1e-7 >= lat - dy
+        && [-360., 0., 360.]
+            .into_iter()
+            .any(|off| x0 * 1e-7 <= lon + off + dx && x1 * 1e-7 >= lon + off - dx)
 }
 
 const CELL_M: f64 = 64.0;
