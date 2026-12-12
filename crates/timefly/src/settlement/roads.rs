@@ -279,8 +279,10 @@ impl Road {
                             }
                             let corners = [u + side, v + side, v - side, u - side].map(|p| {
                                 let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                                let h = if near_shore && shore.near(p.x, p.y, 5.) {
-                                    h.max(super::industry::SHORE_HEIGHT_M)
+                                let h = if near_shore {
+                                    shore
+                                        .height_near(p.x, p.y, 5.)
+                                        .map_or(h, |grade| h.max(grade))
                                 } else {
                                     h
                                 };

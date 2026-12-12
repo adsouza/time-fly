@@ -515,6 +515,12 @@ box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The c
 and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
 
+The pier survey adds eight boxes for Yokohama, Cape Town, Rio de Janeiro,
+Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These
+retain surveyed channel widths. A coarse shoreline can otherwise put a harbour
+on dry ground, hiding even large mapped decks. These boxes also apply to
+earlier years, subject to the dated made-land corrections.
+
 The Abu Dhabi box restores Saadiyat Island's western shore and the channel off Mina Zayed.
 The Guggenheim headland joins the island to the south. For earlier stops the made-land
 outline runs across the base of that point. Its date and the old shore are approximate.
@@ -900,31 +906,34 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 ## Modern waterfront piers
 
-The 2026 view streams a separate pier survey in Doha West Bay, San Diego,
-Dar es Salaam, Auckland and Kuwait City. Run `uv run --script packaging/bake_metro_piers.py` to
-rebuild it. The input is [Overture Maps](https://docs.overturemaps.org/attribution/)
-release 2026-11-18.0, © OpenStreetMap contributors and Overture Maps Foundation,
-[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-The [Overture IDs and versioned OpenStreetMap references](industry/modern/audit.json)
-and [frame bounds](industry/modern/index.json)
-accompany the [compressed geometry](../crates/timefly/assets/modern-piers/0.ohb).
+The 2026 view streams 5,252 decks and 606 buildings across 151 survey areas.
+Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
+[compressed geometry](../crates/timefly/assets/modern-piers/) from
+[Overture Maps](https://docs.overturemaps.org/attribution/) release 2026-11-18.0,
+© OpenStreetMap contributors and Overture Maps Foundation,
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The cache holds local
+inputs keyed by release and survey bounds. The [audit](industry/modern/audit.json)
+lists the areas in [frame order](industry/modern/index.json). Each line in the
+[compressed source ledger](industry/modern/sources.jsonl.gz) links one area's
+Overture pier IDs to versioned OpenStreetMap records and lists the contributing
+land, water and building IDs.
 
-| Waterfront | Mapped areas | Mapped lines | Merged decks | Supported buildings |
-| --- | ---: | ---: | ---: | ---: |
-| Doha West Bay | 16 | 6 | 12 | 0 |
-| San Diego | 21 | 37 | 31 | 7 |
-| Dar es Salaam | 7 | 0 | 7 | 0 |
-| Auckland | 120 | 1 | 102 | 3 |
-| Kuwait City | 1 | 17 | 5 | 0 |
+The bake checks 109 city approaches, including the 2,500 m windows around
+each flight's target, core and eye. It also checks 91 skyline districts and
+six additional port areas with a 1,700 m half-width. Each mapped pier belongs
+to one area even where windows overlap. The five original waterfronts keep
+priority. Of the 206 areas, 55 supplied no unique line or polygon.
 
-The bake searches 1,700 m either side of each district centre for infrastructure
-classified as a pier. It keeps whole polygons, estimates a four-metre width for
-centrelines and merges adjoining surfaces, preserving holes. Decks sit 2.25 m
-above sea level. Both width and freeboard are rendering assumptions. Decks
-exclude moorings and other buildings without changing the coastline.
+The 10,739 OpenStreetMap pier features comprise 3,559 area features and 7,180
+centrelines. The bake keeps whole polygons, estimates a four-metre width for
+lines and merges adjoining surfaces, preserving holes. It records 37 points
+without inferring outlines. A deck uses the deepest wet sample among its
+vertices and triangle centres. It sits 2.25 m above that local water level,
+including on lakes and rivers. A deck with no resolved water stays hidden.
+Both width and freeboard are rendering assumptions. Decks exclude moorings
+and other buildings without changing the terrain.
 
-All 226 pier features in this release come from OpenStreetMap through Overture.
-The harbour bake widens narrow channels, and a single terrain cell can
+The harbour bake can widen narrow channels, and a single terrain cell can
 span an entire headland. To keep landings attached, the renderer adds low
 surfaces 2 m above the water. It skips triangles beyond the reach of
 waves and subdivides the join with dry terrain to edges of at most 5 m.
@@ -941,7 +950,8 @@ Generated lots retain the ordinary water checks.
 Only building polygons of at least 36 m² fully covered by surveyed pier areas
 are drawn on the decks. Estimated widths never establish building support.
 The bake uses reported heights, then floors at 3.6 m each, then a four-metre
-fallback where both are missing. One San Diego building and three in Auckland use the fallback.
+fallback where both are missing. The deck and its supported buildings share a
+water level, even when the renderer loads them in separate batches.
 These present-day records do not establish construction dates or port activity.
 Earlier years retain their dated OHM features.
 

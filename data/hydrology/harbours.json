@@ -50,6 +50,14 @@
     {"id": "salvador-bahia-pituba", "name": "Salvador Bahia Pituba", "bbox": [-38.5, -13.04, -38.42, -12.95]},
     {"id": "lisbon", "name": "Lisbon", "bbox": [-9.2, 38.67, -9.09, 38.76]},
     {"id": "san-diego", "name": "San Diego", "bbox": [-117.21, 32.67, -117.11, 32.76]},
-    {"id": "izmir", "name": "İzmir", "bbox": [27.05, 38.37, 27.21, 38.48]}
+    {"id": "izmir", "name": "İzmir", "bbox": [27.05, 38.37, 27.21, 38.48]},
+    {"id": "yokohama", "name": "Yokohama harbour", "bbox": [139.58, 35.39, 139.7, 35.52], "widen_channels": false},
+    {"id": "cape-town", "name": "Cape Town and Table Bay", "bbox": [18.35, -33.97, 18.51, -33.84], "widen_channels": false},
+    {"id": "rio-de-janeiro", "name": "Rio de Janeiro and Guanabara Bay", "bbox": [-43.25, -22.99, -43.08, -22.82], "widen_channels": false},
+    {"id": "los-angeles-harbour", "name": "Los Angeles and Long Beach harbours", "bbox": [-118.33, 33.67, -118.13, 33.82], "widen_channels": false},
+    {"id": "durban", "name": "Durban Bay", "bbox": [30.96, -29.95, 31.11, -29.8], "widen_channels": false},
+    {"id": "vancouver", "name": "Vancouver harbour and False Creek", "bbox": [-123.21, 49.21, -123.02, 49.36], "widen_channels": false},
+    {"id": "honolulu", "name": "Honolulu and Waikiki", "bbox": [-157.96, 21.23, -157.75, 21.37], "widen_channels": false},
+    {"id": "barcelona", "name": "Barcelona harbour", "bbox": [2.11, 41.3, 2.26, 41.44], "widen_channels": false}
   ]
 }

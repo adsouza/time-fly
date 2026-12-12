@@ -198,6 +198,15 @@ impl<T> SurveyGround<T> {
 }
 
 impl SurveyGround<f32> {
+    /// Highest indexed elevation in a square around a sample.
+    pub fn height_near(&self, x: f64, z: f64, radius: f64) -> Option<f32> {
+        self.roof_height(&OrientedRect {
+            centre: [x, z],
+            half: [radius; 2],
+            yaw: 0.,
+        })
+    }
+
     /// Highest active skyline surface intersecting a proposed building part.
     pub fn roof_height(&self, rect: &OrientedRect) -> Option<f32> {
         if self.is_empty() {

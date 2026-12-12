@@ -947,6 +947,27 @@ mod harbour_tests {
         }
     }
 
+    #[test]
+    fn surveyed_pier_waterfronts_have_an_open_approach_and_a_dry_bank() {
+        for (place, approach, bank) in [
+            ("Yokohama", (35.455, 139.65), (35.446, 139.64)),
+            ("Cape Town", (-33.90, 18.43), (-33.92, 18.42)),
+            ("Rio", (-22.90, -43.17), (-22.903, -43.18)),
+            ("Los Angeles", (33.710, -118.245), (33.755, -118.285)),
+            ("Vancouver", (49.295, -123.117), (49.28, -123.12)),
+            ("Durban", (-29.877, 31.02), (-29.855, 31.02)),
+            ("Honolulu", (21.278, -157.85), (21.29, -157.83)),
+            ("Barcelona", (41.37, 2.205), (41.385, 2.17)),
+        ] {
+            for ((lat, lon), wet) in [(approach, true), (bank, false)] {
+                let (_, weight) = harbours::shore_m(lat, lon).expect(place);
+                assert_eq!(weight, 1., "{place}");
+                let point = geo_to_render(latlon_to_geo(lat, lon));
+                assert_eq!(surveyed_water(point, TODAY_CE), wet, "{place} {lat},{lon}");
+            }
+        }
+    }
+
     /// Dubai's islands are sea before they were built ([`super::super::made_land`]): the Palm
     /// Jumeirah (2006), the Palm Jebel Ali and The World (2008), the Deira Islands (2015),
     /// Bluewaters Island (2018).

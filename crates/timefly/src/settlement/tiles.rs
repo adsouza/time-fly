@@ -606,8 +606,11 @@ impl Placement {
         }
         let ground_at = |[x, z]: [f64; 2]| {
             let ground = drawn_ground_m(&source.grid, &source.settings, x, z, 0);
-            if band == Band::Mapped && survey.shore.near(x, z, 0.) {
-                ground.max(super::industry::SHORE_HEIGHT_M)
+            if band == Band::Mapped {
+                survey
+                    .shore
+                    .height_near(x, z, 0.)
+                    .map_or(ground, |h| ground.max(h))
             } else {
                 ground
             }
@@ -618,8 +621,11 @@ impl Placement {
             .fold((f32::MAX, f32::MIN), |(lo, hi), h| (lo.min(h), hi.max(h)));
         // A measured wing straddling the join needs its roof above both
         // surfaces. Only extend the wall down to the dry side of the join.
-        let grade = if band == Band::Mapped && survey.shore.overlaps(f) {
-            ground.max(super::industry::SHORE_HEIGHT_M)
+        let grade = if band == Band::Mapped {
+            survey
+                .shore
+                .roof_height(f)
+                .map_or(ground, |h| ground.max(h))
         } else {
             ground
         };
@@ -1805,11 +1811,14 @@ mod mapped_neighbour_tests {
             serde_json::from_str("[42,2026,2027,4,1,0,0,0,[[1000,-1000],[4000,-1000]]]").unwrap();
         road.project(&source, key, &mut survey, false, None);
         assert!(survey.chunks.is_empty());
-        Arc::make_mut(&mut survey.shore).insert([
-            DVec2::new(-10., -50.),
-            DVec2::new(30., -50.),
-            DVec2::new(30., 100.),
-        ]);
+        Arc::make_mut(&mut survey.shore).insert_with(
+            [
+                DVec2::new(-10., -50.),
+                DVec2::new(30., -50.),
+                DVec2::new(30., 100.),
+            ],
+            2.,
+        );
         road.project(&source, key, &mut survey, false, None);
         let strips = survey.chunks.values().flat_map(|c| &c.roads).count();
         assert!((1..7).contains(&strips));
@@ -1823,14 +1832,17 @@ mod mapped_neighbour_tests {
         assert!(water.buildings.is_empty());
         for base in [None, Some(50)] {
             let mut job = modern_job(&source, 0, base);
-            Arc::make_mut(&mut job.survey.shore).insert([
-                DVec2::new(-1000., -1000.),
-                DVec2::new(1000., -1000.),
-                DVec2::new(0., 1000.),
-            ]);
+            Arc::make_mut(&mut job.survey.shore).insert_with(
+                [
+                    DVec2::new(-1000., -1000.),
+                    DVec2::new(1000., -1000.),
+                    DVec2::new(0., 1000.),
+                ],
+                77.,
+            );
             job.step(&source);
             let placed = job.buildings[0];
-            let grade = super::super::industry::SHORE_HEIGHT_M;
+            let grade = 77.;
             let bottom = base.map_or(-BUILDING_EMBED_M, |_| 5.);
             assert!((placed.ground_m - (grade + bottom)).abs() < 1e-4);
             assert!((placed.ground_m + placed.building.height_m - (grade + 12.)).abs() < 1e-4);
