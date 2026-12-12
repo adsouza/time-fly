@@ -27,7 +27,7 @@ The importer assembles relation rings with osmium, splits date-line crossings an
 
 ## In flight
 
-The globe draws sovereign borders in gold and disputed outlines in amber. Below 2,500 km it also shows subdivisions through OHM administrative level 4 and allows up to six city labels. Above that altitude it shows up to three. Globe lines follow the source rings simplified at 0.08°. Components narrower than 0.025° in both dimensions are omitted from the overview.
+Globe borders start hidden. Press `B` over the globe to toggle them for the current flight session. The globe draws sovereign borders in gold and disputed outlines in amber. Below 2,500 km it also shows subdivisions through OHM administrative level 4 and allows up to six city labels. Above that altitude it shows up to three. Globe lines follow the source rings simplified at 0.08°. Components narrower than 0.025° in both dimensions are omitted from the overview. [Globe with borders off and on](../../../docs/testing/settlements/ohm-border-toggle.jpg)
 
 Regional captions use the survey geometry, including holes and small islands. The game loads the 10° tile under the fly and uses polygon containment to select the jurisdiction. Near a settlement it looks up the dated place name. When a city and its administrative area share an identity and the source records a rename, both displays use the name attested on the selected date. Documented competing claims remain visible. In gaps, the existing settlement and regional caption behavior takes over.
 

@@ -2,6 +2,7 @@
 use bevy::{
     asset::{AssetLoader, LoadContext, io::Reader},
     camera::visibility::RenderLayers,
+    input::keyboard::Key,
     prelude::*,
 };
 use std::{io, sync::LazyLock};
@@ -78,6 +79,7 @@ impl AssetLoader for BorderLoader {
 #[derive(Resource, Default)]
 pub(crate) struct PoliticalMap {
     pub(crate) language: String,
+    show_borders: bool,
     tile: Option<((u16, u16), Handle<Tile>)>,
     globe: Option<Handle<Borders>>,
 }
@@ -150,6 +152,7 @@ impl Plugin for PoliticalMapPlugin {
             .init_resource::<FlightCaption>()
             .init_resource::<DrawnMap>()
             .add_systems(Startup, spawn_labels)
+            .add_systems(Update, toggle_borders)
             .add_systems(
                 PostUpdate,
                 (
@@ -160,6 +163,16 @@ impl Plugin for PoliticalMapPlugin {
                 )
                     .chain(),
             );
+    }
+}
+
+fn toggle_borders(keys: Res<ButtonInput<Key>>, fly: Res<FlyPlace>, mut map: ResMut<PoliticalMap>) {
+    if fly.0.is_some_and(|p| p.world == ShotWorld::Globe)
+        && keys
+            .get_just_pressed()
+            .any(|key| matches!(key, Key::Character(ch) if ch.eq_ignore_ascii_case("b")))
+    {
+        map.show_borders = !map.show_borders;
     }
 }
 
@@ -191,6 +204,7 @@ fn request_map(place: Res<FlyPlace>, server: Res<AssetServer>, mut map: ResMut<P
 struct DrawnMap {
     key: Option<(usize, bool, bool, u32)>,
     lines: Option<Entity>,
+    show_borders: bool,
     active: Vec<(usize, BorderStyle)>,
     cities: Vec<(usize, Vec3)>,
 }
@@ -239,23 +253,31 @@ fn build_lines(
         overview.is_some(),
         exaggeration.to_bits(),
     );
-    if drawn.key == Some(key) {
+    let same_view = drawn.key == Some(key);
+    if same_view && drawn.show_borders == map.show_borders {
         return;
     }
     let same_surface = drawn
         .key
         .is_some_and(|old| old.2 == key.2 && old.3 == key.3);
     drawn.key = Some(key);
+    drawn.show_borders = map.show_borders;
     let mut ground = TileSet::new();
     if let Some(grid) = overview {
         let _ = ground.set_overview(grid.clone());
     }
-    drawn.cities = survey
-        .0
-        .active_cities(year, detail)
-        .map(|(i, p)| (i, surface(p.lon, p.lat, &ground, exaggeration)))
-        .collect();
-    let active: Vec<_> = survey.0.active(year, detail).collect();
+    if !same_view {
+        drawn.cities = survey
+            .0
+            .active_cities(year, detail)
+            .map(|(i, p)| (i, surface(p.lon, p.lat, &ground, exaggeration)))
+            .collect();
+    }
+    let active = if map.show_borders {
+        survey.0.active(year, detail).collect()
+    } else {
+        Vec::new()
+    };
     if same_surface && drawn.active == active {
         return;
     }
@@ -443,5 +465,65 @@ fn position_labels(
         } else {
             vis.set_if_neq(Visibility::Hidden);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::application::position::Place;
+
+    #[test]
+    fn borders_start_hidden_and_b_toggles_only_the_linework() {
+        let mut app = App::new();
+        let mut surveys = Assets::<Borders>::default();
+        let atlas = surveys.add(Borders(
+            GlobeBorders::decode(include_bytes!("../../assets/ohm-political/globe.opg")).unwrap(),
+        ));
+        app.insert_resource(surveys)
+            .init_resource::<Assets<GizmoAsset>>()
+            .init_resource::<ButtonInput<Key>>()
+            .init_resource::<DrawnMap>()
+            .insert_resource(PoliticalMap {
+                globe: Some(atlas),
+                ..default()
+            })
+            .insert_resource(FlyPlace(Some(Place {
+                world: ShotWorld::Globe,
+                lat_deg: 51.34,
+                lon_deg: 12.37,
+                altitude_m: 1_400_000.,
+                heading_deg: 0.,
+                look_pitch_deg: 0.,
+                era_years: 36.,
+            })))
+            .add_systems(Update, toggle_borders)
+            .add_systems(PostUpdate, build_lines);
+        app.update();
+        let view = app.world().resource::<DrawnMap>();
+        assert!(view.lines.is_none());
+        let cities = view.cities.clone();
+        assert!(!cities.is_empty());
+
+        let key = Key::Character("b".into());
+        let press = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<ButtonInput<Key>>()
+                .press(key.clone());
+            app.update();
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<Key>>();
+            keys.clear();
+            keys.release(key.clone());
+        };
+        press(&mut app);
+        let enabled = app.world().resource::<DrawnMap>().lines.unwrap();
+        assert!(app.world().get::<Gizmo>(enabled).is_some());
+        app.update();
+        assert_eq!(app.world().resource::<DrawnMap>().lines, Some(enabled));
+        press(&mut app);
+        let view = app.world().resource::<DrawnMap>();
+        assert!(view.lines.is_none());
+        assert!(app.world().get_entity(enabled).is_err());
+        assert_eq!(view.cities, cities);
     }
 }
