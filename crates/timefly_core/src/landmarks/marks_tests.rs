@@ -58,8 +58,8 @@ fn the_marks_stand_from_their_date_in_a_nazca_region() {
     assert!(fills > 20, "{fills}");
     // Before they were drawn, none.
     assert!(for_region(&spec(CONDOR[0], CONDOR[1], -1000)).is_empty());
-    // Far away, none.
-    assert!(for_region(&spec(51.18, -1.83, 2026)).is_empty());
+    // The southern Pacific lies outside the footprint of every mark.
+    assert!(for_region(&spec(-32.0, -125.0, 2026)).is_empty());
     // Fills are wound one way, and every mark is a few metres to a few kilometres long.
     for m in &now {
         let (lo, hi) = m.bounds();
