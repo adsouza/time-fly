@@ -76,14 +76,17 @@ fn radial(angle: f32, r: f32, h: f32) -> Vec3 {
 }
 
 fn pearl(m: &mut Model, year: i32, n: usize) {
-    course(m, STONE, Vec2::ZERO, &[(44., 0.), (43., 3.0), (33., 5.)], n);
     if year < 1994 {
+        // The raised base belongs to the completed tower. At groundbreaking the
+        // three exposed pile caps stand on a shallow construction apron.
+        course(m, [151, 137, 116], Vec2::ZERO, &[(43., 0.), (41., 0.85)], n);
         for i in 0..3 {
             let c = radial(i as f32 * TAU / 3., 13., 0.);
             course(m, [137, 134, 123], c.xz(), &[(8., 0.), (8., 4.5)], n / 2);
         }
         return;
     }
+    course(m, STONE, Vec2::ZERO, &[(44., 0.), (43., 3.0), (33., 5.)], n);
     for i in 0..3 {
         let a = i as f32 * TAU / 3.;
         beam(m, WHITE, radial(a, 44., 1.), radial(a, 13., 91.), 5.8, 5.2);
