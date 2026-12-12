@@ -156,6 +156,8 @@ const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // soil, young and ripe crops, pasture, the track. The layout is written twice: here and in
 // `timefly_core::landuse::parcels`, whose `farmed` keeps the trees off farmed parcels.
 const PARCEL_M = vec2<f32>(95.0, 56.0);
+// Upper bound on a full parcel diagonal (parcels::MAX_PARCEL_DIAGONAL_M).
+const MAX_PARCEL_DIAGONAL_M: f32 = 152.0;
 const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
@@ -674,6 +676,8 @@ struct SettlementLand {
     // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
     // no field track crosses it.
     open: f32,
+    // References in this bucket, populated only within a parcel diagonal of an open landmark.
+    parcel_refs: vec2<u32>,
     // A city district's paved ground (cells.w 3): how much, its street code
     // (`fabric::Surface::code`) and how far inside its square's edge (m).
     paved: f32,
@@ -766,6 +770,9 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 land.cover.x = max(land.cover.x, fade);
                 if rect.cells.w == 1u {
                     land.open = max(land.open, fade);
+                    if dist <= MAX_PARCEL_DIAGONAL_M {
+                        land.parcel_refs = vec2<u32>(start, count);
+                    }
                 }
             }
         } else {
@@ -826,18 +833,19 @@ struct Fields {
 // (0..1 each): x the paler ground of a stroke's line (its half-width going from cells.x at its
 // start to cells.y at its end) or a fill's triangle, softened over the pixel and scaled by the
 // mark's strength (cells.z); y a painted canal's water (cells.w 2, its half-width cells.x) and
-// z its quays' stone edges (cells.y wide past the water). A line thinner than the pixel shows
+// z its quays' stone edges (cells.y wide past the water), w exposed chalk (cells.w 3).
+// A line thinner than the pixel shows
 // as its share of it, so a figure or a canal fades rather than shimmers with range
 // (`crate::terrain::marks::covers_at` mirrors it).
-fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
+fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec4<f32> {
     let head = terrain.patches[MARK_SLOT];
     if head.cells.x == 0u {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let bucket = u32(b.y * n + b.x);
     var packed = terrain.patches[MARK_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
@@ -851,13 +859,13 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
     }
     let count = packed & 0xffffu;
     if count == 0u {
-        return vec3<f32>(0.0);
+        return vec4<f32>(0.0);
     }
     let start = packed >> 16u;
     let refs = subs + MARK_SUB_SLOTS;
     let marks = refs + MARK_REF_SLOTS;
     let aa = max(0.5 * footprint, 0.05);
-    var cover = vec3<f32>(0.0);
+    var cover = vec4<f32>(0.0);
     var fill = 0.0;
     for (var k = 0u; k < count; k++) {
         let r = start + k;
@@ -895,7 +903,12 @@ fn ground_marks(xz: vec2<f32>, footprint: f32) -> vec3<f32> {
             // Adjacent triangles share the pixel at their common edge. Sum
             // their coverage up to one filled area, keeping strokes independent.
             let strength = bitcast<f32>(m.cells.z);
-            fill = min(strength, fill + strength * clamp((aa - out) / (2.0 * aa), 0.0, 1.0));
+            let coverage = strength * clamp((aa - out) / (2.0 * aa), 0.0, 1.0);
+            if m.cells.w == 3u {
+                cover.w = min(1.0, cover.w + coverage);
+            } else {
+                fill = min(strength, fill + coverage);
+            }
         }
     }
     cover.x = max(cover.x, fill);
@@ -1165,6 +1178,51 @@ fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
     return (width / w) * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist));
 }
 
+// Check both pairs of separating axes. A parcel touching the grounds becomes meadow
+// all the way to its own field edges. The clearing itself keeps its original footprint.
+fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let side = vec2<f32>(-axis.y, axis.x);
+    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
+        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
+        let rect = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        if rect.cells.w != 1u { continue; }
+        let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
+        let across = vec2<f32>(-along.y, along.x);
+        let d = centre - rect.morph.xy;
+        let h = rect.morph.zw;
+        let c = abs(dot(axis, along));
+        let s = abs(dot(axis, across));
+        if abs(dot(d, along)) <= h.x + dot(half_size, vec2<f32>(c, s))
+            && abs(dot(d, across)) <= h.y + dot(half_size, vec2<f32>(s, c))
+            && abs(dot(d, axis)) <= half_size.x + dot(h, vec2<f32>(c, s))
+            && abs(dot(d, side)) <= half_size.y + dot(h, vec2<f32>(s, c)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// A mapped field is already one parcel. Its boundary and cover come from the
+// survey tree; only actual arable fields carry rows, parallel to their long axis.
+fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
+    var out: Fields;
+    let tint = f32(code >> 11u) / 255.0;
+    out.weight = FIELD_STRENGTH;
+    out.cover = 0.0;
+    out.colour = mix(ground, PASTURE, 0.60) * (0.92 + 0.16 * tint);
+    if (code & 7u) == 2u {
+        let angle = f32(((code >> 3u) & 255u) - 1u) * (PI / 180.0);
+        let across = dot(xz, vec2<f32>(-sin(angle), cos(angle)));
+        let rows = sin(across * (2.0 * PI / CROP_ROW_M)) * octave_weight(footprint, CROP_ROW_M);
+        out.tilled = select(0.0, 1.0, tint < 0.25);
+        let crop = select(select(RIPE_CROP, YOUNG_CROP, tint < 0.66), TILLED_SOIL, tint < 0.25);
+        out.colour = crop * (1.0 + 0.12 * rows);
+    }
+    out.colour *= 1.0 + 0.09 * weighted_brush(xz, 38.0, 0x6d33u, footprint, 1.0);
+    return out;
+}
+
 // The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
 // of its hue). Rows and the parcels' edges fade as the pixel footprint (m) outgrows them; far
 // enough out, a parcel's colour fades toward the shares' mean, so the farmed land keeps its tone
@@ -1178,6 +1236,7 @@ fn fields_at(
     ground: vec3<f32>,
     footprint: f32,
     strip: vec3<f32>,
+    parcel_refs: vec2<u32>,
 ) -> Fields {
     var out: Fields;
     out.colour = ground;
@@ -1203,6 +1262,18 @@ fn fields_at(
     );
     let parcel = vec2<i32>(floor(q / size));
     let h = parcel_hash(parcel + block * 4096);
+    var reserved_parcel = false;
+    if parcel_refs.y > 0u && strip.y <= 0.0 {
+        let mid = (vec2<f32>(parcel) + 0.5) * size;
+        let centre = axis * mid.x + vec2<f32>(-axis.y, axis.x) * mid.y;
+        reserved_parcel = parcel_meets_landmark(centre, axis, size * 0.5, parcel_refs);
+        if reserved_parcel && h < crop + pasture {
+            out.colour = mix(ground, PASTURE, 0.7);
+            out.weight = FIELD_STRENGTH;
+            out.cover = 0.0;
+            return out;
+        }
+    }
     var key = parcel + block * 4096;
     if strip.y > 0.0 {
         key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
@@ -1244,7 +1315,7 @@ fn fields_at(
     // The track along the block's edge, wherever there is farming, faded below a pixel or so.
     let bf = fract(b) * PARCEL_BLOCK_M;
     let track_dist = min(min(bf.x, PARCEL_BLOCK_M - bf.x), min(bf.y, PARCEL_BLOCK_M - bf.y));
-    let track = select(1.0, 0.0, strip.y > 0.0) * (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
+    let track = select(1.0, 0.0, strip.y > 0.0 || reserved_parcel) * (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
         * octave_weight(footprint, TRACK_M) * smoothstep(0.02, 0.15, crop + pasture);
     out.colour = mix(colour, TRACK, track);
     out.weight = mix(weight, FIELD_STRENGTH, track);
@@ -1728,7 +1799,8 @@ fn paint(
     }
     // The dated boundary is sampled at the fragment, after HYDE and city-edge warping.
     // Its holes and uncovered neighbours keep the original sample.
-    let surveyed = surveyed_land_at(xz);
+    let surveyed_code = surveyed_land_at(xz);
+    let surveyed = surveyed_code & 7u;
     if surveyed != 0u {
         land.y = 0.0;
         if surveyed != 5u { land.x = 0.0; }
@@ -1745,7 +1817,14 @@ fn paint(
     if (volcanic_at(params, xz) & 32u) != 0u {
         lu = vec4<f32>(0.0);
     }
-    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
+    var farm: Fields;
+    if (surveyed_code >> 3u) != 0u {
+        farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
+    } else {
+        farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip,
+            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u));
+
+    }
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
@@ -1933,6 +2012,7 @@ fn paint(
         let grey = vec3<f32>(dot(c, vec3<f32>(0.3, 0.59, 0.11)));
         c = mix(c, mix(c, grey, MARK_GREY) * MARK_LIFT, mark);
     }
+    c = mix(c, vec3<f32>(0.82, 0.82, 0.74), marks.w * (1.0 - snow));
     if marks.y + marks.z > 0.0 {
         // The water's sheen drifts on the scale of a few metres, darker under the far bank.
         let sheen = 0.88 + 0.24 * brush(xz, 9.0, 0xca7a1u);

@@ -50,6 +50,7 @@ use timefly_core::settlement::{city, footprint};
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
+use super::frontages::StreetFit;
 use super::kits::{KitTable, shipped_kits};
 use super::meshes::{COURTYARD_SHARE, has_courtyard, height_scale};
 use super::{
@@ -443,6 +444,7 @@ enum Stage {
     Scan(SiteScan),
     /// Laying out the next found site.
     Layout,
+    Frontages(Box<StreetFit>),
     Fit(Site, WaterFit),
     /// Seating site `next` (its field next).
     Field {
@@ -491,6 +493,7 @@ impl TileJob {
         match self.stage {
             Stage::Scan(_) => "scan",
             Stage::Layout => "layout",
+            Stage::Frontages(..) => "street frontages",
             Stage::Fit(..) => "water",
             Stage::Field { .. } => "field",
             Stage::Seat(_) => "seat",
@@ -520,10 +523,29 @@ impl TileJob {
             Stage::Layout => match self.found.pop() {
                 Some(site) => {
                     let laid = regional_layout(&site, source.grid.spec.snapshot);
-                    Stage::Fit(site, WaterFit::new(&site, laid))
+                    if StreetFit::eligible(&site, &self.survey.streets)
+                        && let Some(carry) = SiteCarry::new(&basis, &site)
+                    {
+                        Stage::Frontages(Box::new(StreetFit::new(site, laid, carry)))
+                    } else {
+                        Stage::Fit(site, WaterFit::new(&site, laid))
+                    }
                 }
                 None => Stage::Field { next: 0 },
             },
+            Stage::Frontages(mut fit) => {
+                if fit.step(
+                    &self.survey.streets,
+                    &self.survey.ground,
+                    &basis,
+                    BUILDINGS_PER_STEP,
+                ) {
+                    let StreetFit { site, layout, .. } = *fit;
+                    Stage::Fit(site, WaterFit::new(&site, layout))
+                } else {
+                    Stage::Frontages(fit)
+                }
+            }
             Stage::Fit(site, mut fit) => {
                 match with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP)) {
                     Some(fitted) => {
@@ -684,7 +706,9 @@ impl TileJob {
     }
 
     /// The placed tile (all of it once [`TileJob::step`] has said it is done).
-    pub fn finish(self) -> TileLayout {
+    pub fn finish(mut self) -> TileLayout {
+        // Street bearings are needed only while laying out the tile; reservations persist.
+        self.survey.streets = Default::default();
         TileLayout {
             survey: self.survey,
             sites: self.sites,

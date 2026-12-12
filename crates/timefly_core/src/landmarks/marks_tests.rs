@@ -58,8 +58,8 @@ fn the_marks_stand_from_their_date_in_a_nazca_region() {
     assert!(fills > 20, "{fills}");
     // Before they were drawn, none.
     assert!(for_region(&spec(CONDOR[0], CONDOR[1], -1000)).is_empty());
-    // Far away, none.
-    assert!(for_region(&spec(51.18, -1.83, 2026)).is_empty());
+    // The southern Pacific lies outside the footprint of every mark.
+    assert!(for_region(&spec(-32.0, -125.0, 2026)).is_empty());
     // Fills are wound one way, and every mark is a few metres to a few kilometres long.
     for m in &now {
         let (lo, hi) = m.bounds();
@@ -254,4 +254,15 @@ fn the_atacama_giant_is_a_dated_ground_fill() {
     assert!(marks.len() > 80);
     assert!(marks.iter().all(|m| matches!(m, Mark::Fill { .. })));
     assert_eq!(near(at, YearsBp::of_year(1526), 90.).unwrap().0.rank, 63);
+}
+
+#[test]
+fn uffington_has_dated_chalk_and_open_turf_around_the_figure() {
+    let at = [51.57792, -1.56690];
+    assert!(for_region(&spec(at[0], at[1], -2000)).is_empty());
+    let s = spec(at[0], at[1], 526);
+    let marks = for_region(&s);
+    assert!(marks.len() > 100 && marks.iter().all(|m| matches!(m, Mark::Chalk { .. })));
+    assert_eq!(open_areas(&s).len(), 1);
+    assert_eq!(near(at, YearsBp::of_year(526), 120.).unwrap().0.rank, 107);
 }

@@ -2665,6 +2665,2446 @@
       ]
     },
     {
+      "id": "shanghai-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2355547,
+        121.5012706
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          108,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "foundation"
+          },
+          "caption": "foundations for the new Shanghai Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 3.5,
+          "from": 2008
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "frame"
+          },
+          "caption": "the 580-metre structural frame before its crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 580,
+          "from": 2013
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "built"
+          },
+          "caption": "the twisting curtain wall and completed 632-metre crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 632,
+          "from": 2014
+        }
+      ]
+    },
+    {
+      "id": "shanghai-world-financial-center",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai World Financial Center",
+      "category": "Modern structures",
+      "anchor": [
+        31.2365768,
+        121.5030405
+      ],
+      "yaw_deg": 40.1,
+      "footprint": {
+        "rect": [
+          91,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "foundation"
+          },
+          "caption": "piles for the Shanghai World Financial Center",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1997
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "resumed"
+          },
+          "caption": "construction resumes after the pause at foundation level",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 11,
+          "from": 2003
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "frame"
+          },
+          "caption": "steel frame topped out above the trapezoidal aperture",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2007
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "built"
+          },
+          "caption": "completed observatory spanning the high trapezoidal opening",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "jin-mao-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Jin Mao Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2372508,
+        121.5014061
+      ],
+      "yaw_deg": 44.1,
+      "footprint": {
+        "rect": [
+          88,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "foundation"
+          },
+          "caption": "foundations for Jin Mao Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1994
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "built"
+          },
+          "caption": "stepped 88-storey tower with a pyramidal crown and spire",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 420.5,
+          "from": 1999
+        }
+      ]
+    },
+    {
+      "id": "sultan-ahmed-mosque",
+      "rank": 96,
+      "group": "sultan-ahmed-mosque",
+      "name": "Blue Mosque",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.00544,
+        28.97659
+      ],
+      "yaw_deg": 133.8,
+      "footprint": {
+        "rect": [
+          127,
+          83
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sultan-ahmed-mosque",
+            "phase": "foundation"
+          },
+          "caption": "prayer hall and court under construction",
+          "sources": [
+            "https://next.archnet.org/sites/2026 (construction 1609–1617, cascading domes, court and six minarets).",
+            "https://www.openstreetmap.org/relation/18055570 (footprint beside Hagia Sophia, six mapped minaret positions).",
+            "https://sultanahmetbluemosque.org/en/architecture (arcaded court and fountain)."
+          ]
+        },
+        {
+          "from": 1617,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sultan-ahmed-mosque",
+            "phase": "complete"
+          },
+          "caption": "central dome, four half-domes and six minarets",
+          "sources": [
+            "https://next.archnet.org/sites/2026 (construction 1609–1617, cascading domes, court and six minarets).",
+            "https://www.openstreetmap.org/relation/18055570 (footprint beside Hagia Sophia, six mapped minaret positions).",
+            "https://sultanahmetbluemosque.org/en/architecture (arcaded court and fountain)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sultanahmet-surroundings",
+      "rank": 96,
+      "group": "sultan-ahmed-mosque",
+      "name": "Sultanahmet Square and precinct",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.00544,
+        28.97659
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          550,
+          520
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 34,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 1617,
+          "state": "built",
+          "model": "sultanahmet_precinct",
+          "params": {
+            "site": "sultanahmet-surroundings",
+            "phase": "complex",
+            "ground_step_m": 12.0
+          },
+          "caption": "Ottoman precinct, Arasta and Hippodrome",
+          "sources": [
+            "https://next.archnet.org/publications/1521 (Ottoman complex plan identifies the bazaar, mausoleum, madrasa and pavilion and the neighbouring Hippodrome)."
+          ],
+          "spots_m": [
+            [-171, 10, 8.0],
+            [-160, -1, 8.0],
+            [-160, 10, 8.0],
+            [-160, 21, 8.0],
+            [-149, -23, 8.0],
+            [-149, -12, 8.0],
+            [-149, -1, 8.0],
+            [-149, 10, 8.0],
+            [-149, 21, 8.0],
+            [-138, -34, 8.0],
+            [-138, -23, 8.0],
+            [-138, -12, 8.0],
+            [-138, -1, 8.0],
+            [-138, 10, 8.0],
+            [-138, 21, 8.0],
+            [-127, -45, 8.0],
+            [-127, -34, 8.0],
+            [-127, -23, 8.0],
+            [-127, -12, 8.0],
+            [-127, -1, 8.0],
+            [-127, 10, 8.0],
+            [-116, -67, 8.0],
+            [-116, -56, 8.0],
+            [-116, -45, 8.0],
+            [-116, -34, 8.0],
+            [-116, -23, 8.0],
+            [-116, -12, 8.0],
+            [-105, -78, 8.0],
+            [-105, -67, 8.0],
+            [-105, -56, 8.0],
+            [-105, -45, 8.0],
+            [-105, -34, 8.0],
+            [-105, -23, 8.0],
+            [-94, -89, 8.0],
+            [-94, -78, 8.0],
+            [-94, -67, 8.0],
+            [-94, -56, 8.0],
+            [-94, -45, 8.0],
+            [-94, -34, 8.0],
+            [-94, -1, 8.0],
+            [-83, -111, 8.0],
+            [-83, -100, 8.0],
+            [-83, -89, 8.0],
+            [-83, -78, 8.0],
+            [-83, -67, 8.0],
+            [-83, -56, 8.0],
+            [-83, -12, 8.0],
+            [-83, -1, 8.0],
+            [-83, 10, 8.0],
+            [-72, -122, 8.0],
+            [-72, -111, 8.0],
+            [-72, -100, 8.0],
+            [-72, -89, 8.0],
+            [-72, -78, 8.0],
+            [-72, -67, 8.0],
+            [-72, -34, 8.0],
+            [-72, -23, 8.0],
+            [-72, -12, 8.0],
+            [-72, -1, 8.0],
+            [-72, 10, 8.0],
+            [-72, 21, 8.0],
+            [-61, -133, 8.0],
+            [-61, -122, 8.0],
+            [-61, -111, 8.0],
+            [-61, -100, 8.0],
+            [-61, -89, 8.0],
+            [-61, -78, 8.0],
+            [-61, -45, 8.0],
+            [-61, -34, 8.0],
+            [-61, -23, 8.0],
+            [-61, 10, 8.0],
+            [-61, 21, 8.0],
+            [-61, 32, 8.0],
+            [-50, -144, 8.0],
+            [-50, -133, 8.0],
+            [-50, -122, 8.0],
+            [-50, -111, 8.0],
+            [-50, -100, 8.0],
+            [-50, -89, 8.0],
+            [-50, -56, 8.0],
+            [-50, -45, 8.0],
+            [-50, -34, 8.0],
+            [-50, 21, 8.0],
+            [-50, 32, 8.0],
+            [-39, -166, 8.0],
+            [-39, -155, 8.0],
+            [-39, -144, 8.0],
+            [-39, -133, 8.0],
+            [-39, -122, 8.0],
+            [-39, -111, 8.0],
+            [-39, -78, 8.0],
+            [-39, -67, 8.0],
+            [-39, -56, 8.0],
+            [-39, -45, 8.0],
+            [-39, 21, 8.0],
+            [-39, 32, 8.0],
+            [-39, 43, 8.0],
+            [-28, -177, 8.0],
+            [-28, -166, 8.0],
+            [-28, -155, 8.0],
+            [-28, -144, 8.0],
+            [-28, -133, 8.0],
+            [-28, -122, 8.0],
+            [-28, -89, 8.0],
+            [-28, -78, 8.0],
+            [-28, -67, 8.0],
+            [-28, -56, 8.0],
+            [-28, 32, 8.0],
+            [-28, 43, 8.0],
+            [-28, 54, 8.0],
+            [-17, -188, 8.0],
+            [-17, -177, 8.0],
+            [-17, -166, 8.0],
+            [-17, -155, 8.0],
+            [-17, -144, 8.0],
+            [-17, -133, 8.0],
+            [-17, -100, 8.0],
+            [-17, -89, 8.0],
+            [-17, -78, 8.0],
+            [-17, -67, 8.0],
+            [-17, 43, 8.0],
+            [-17, 54, 8.0],
+            [-17, 65, 8.0],
+            [-6, -210, 8.0],
+            [-6, -199, 8.0],
+            [-6, -188, 8.0],
+            [-6, -177, 8.0],
+            [-6, -166, 8.0],
+            [-6, -155, 8.0],
+            [-6, -122, 8.0],
+            [-6, -111, 8.0],
+            [-6, -100, 8.0],
+            [-6, -89, 8.0],
+            [-6, -78, 8.0],
+            [-6, 54, 8.0],
+            [-6, 65, 8.0],
+            [-6, 76, 8.0],
+            [5, -221, 8.0],
+            [5, -210, 8.0],
+            [5, -199, 8.0],
+            [5, -188, 8.0],
+            [5, -177, 8.0],
+            [5, -166, 8.0],
+            [5, -133, 8.0],
+            [5, -122, 8.0],
+            [5, -111, 8.0],
+            [5, -100, 8.0],
+            [5, -89, 8.0],
+            [5, -78, 8.0],
+            [5, -67, 8.0],
+            [5, 65, 8.0],
+            [5, 76, 8.0],
+            [16, -232, 8.0],
+            [16, -221, 8.0],
+            [16, -210, 8.0],
+            [16, -199, 8.0],
+            [16, -188, 8.0],
+            [16, -177, 8.0],
+            [16, -133, 8.0],
+            [16, -122, 8.0],
+            [16, -111, 8.0],
+            [16, -100, 8.0],
+            [16, -89, 8.0],
+            [16, -78, 8.0],
+            [16, -67, 8.0],
+            [16, -56, 8.0],
+            [16, 76, 8.0],
+            [16, 87, 8.0],
+            [27, -254, 8.0],
+            [27, -243, 8.0],
+            [27, -232, 8.0],
+            [27, -221, 8.0],
+            [27, -210, 8.0],
+            [27, -199, 8.0],
+            [27, -144, 8.0],
+            [27, -133, 8.0],
+            [27, -122, 8.0],
+            [27, -111, 8.0],
+            [27, -100, 8.0],
+            [27, -89, 8.0],
+            [27, -78, 8.0],
+            [27, -67, 8.0],
+            [27, -56, 8.0],
+            [27, -45, 8.0],
+            [38, -254, 8.0],
+            [38, -243, 8.0],
+            [38, -232, 8.0],
+            [38, -221, 8.0],
+            [38, -210, 8.0],
+            [38, -177, 8.0],
+            [38, -166, 8.0],
+            [38, -155, 8.0],
+            [38, -144, 8.0],
+            [38, -133, 8.0],
+            [38, -122, 8.0],
+            [38, -111, 8.0],
+            [38, -100, 8.0],
+            [38, -89, 8.0],
+            [38, -78, 8.0],
+            [38, -67, 8.0],
+            [38, -56, 8.0],
+            [38, -45, 8.0],
+            [38, -34, 8.0],
+            [49, -254, 8.0],
+            [49, -243, 8.0],
+            [49, -232, 8.0],
+            [49, -221, 8.0],
+            [49, -177, 8.0],
+            [49, -166, 8.0],
+            [49, -155, 8.0],
+            [49, -144, 8.0],
+            [49, -133, 8.0],
+            [49, -122, 8.0],
+            [49, -111, 8.0],
+            [49, -100, 8.0],
+            [49, -89, 8.0],
+            [49, -78, 8.0],
+            [49, -67, 8.0],
+            [49, -56, 8.0],
+            [49, -45, 8.0],
+            [49, -34, 8.0],
+            [60, -254, 8.0],
+            [60, -243, 8.0],
+            [60, -177, 8.0],
+            [60, -166, 8.0],
+            [60, -155, 8.0],
+            [60, -144, 8.0],
+            [60, -133, 8.0],
+            [60, -122, 8.0],
+            [60, -111, 8.0],
+            [60, -100, 8.0],
+            [60, -89, 8.0],
+            [60, -78, 8.0],
+            [60, -67, 8.0],
+            [60, -56, 8.0],
+            [60, -45, 8.0],
+            [60, -34, 8.0],
+            [71, -254, 8.0],
+            [71, -166, 8.0],
+            [71, -155, 8.0],
+            [71, -144, 8.0],
+            [71, -133, 8.0],
+            [71, -122, 8.0],
+            [71, -111, 8.0],
+            [71, -100, 8.0],
+            [71, -89, 8.0],
+            [71, -78, 8.0],
+            [71, -67, 8.0],
+            [71, -56, 8.0],
+            [71, -45, 8.0],
+            [71, -34, 8.0],
+            [71, -23, 8.0],
+            [71, 10, 8.0],
+            [82, -155, 8.0],
+            [82, -144, 8.0],
+            [82, -133, 8.0],
+            [82, -122, 8.0],
+            [82, -111, 8.0],
+            [82, -100, 8.0],
+            [82, -89, 8.0],
+            [82, -78, 8.0],
+            [82, -67, 8.0],
+            [82, -56, 8.0],
+            [82, -45, 8.0],
+            [82, -34, 8.0],
+            [82, -23, 8.0],
+            [82, -12, 8.0],
+            [82, -1, 8.0],
+            [93, -144, 8.0],
+            [93, -133, 8.0],
+            [93, -122, 8.0],
+            [93, -111, 8.0],
+            [93, -100, 8.0],
+            [93, -89, 8.0],
+            [93, -78, 8.0],
+            [93, -67, 8.0],
+            [93, -56, 8.0],
+            [93, -45, 8.0],
+            [93, -34, 8.0],
+            [93, -23, 8.0],
+            [93, -12, 8.0],
+            [93, -1, 8.0],
+            [93, 10, 8.0],
+            [104, -144, 8.0],
+            [104, -133, 8.0],
+            [104, -122, 8.0],
+            [104, -111, 8.0],
+            [104, -100, 8.0],
+            [104, -89, 8.0],
+            [104, -78, 8.0],
+            [104, -67, 8.0],
+            [104, -56, 8.0],
+            [104, -45, 8.0],
+            [104, -34, 8.0],
+            [104, -23, 8.0],
+            [104, -12, 8.0],
+            [104, -1, 8.0],
+            [115, -133, 8.0],
+            [115, -122, 8.0],
+            [115, -111, 8.0],
+            [115, -100, 8.0],
+            [115, -89, 8.0],
+            [115, -78, 8.0],
+            [115, -67, 8.0],
+            [115, -56, 8.0],
+            [115, -45, 8.0],
+            [115, -34, 8.0],
+            [115, -23, 8.0],
+            [126, -122, 8.0],
+            [126, -111, 8.0],
+            [126, -100, 8.0],
+            [126, -89, 8.0],
+            [126, -78, 8.0],
+            [126, -67, 8.0],
+            [126, -56, 8.0],
+            [126, -45, 8.0],
+            [126, -34, 8.0],
+            [137, -111, 8.0],
+            [137, -100, 8.0],
+            [137, -89, 8.0],
+            [137, -78, 8.0],
+            [137, -67, 8.0],
+            [137, -56, 8.0],
+            [137, -45, 8.0],
+            [137, -34, 8.0],
+            [137, -23, 8.0],
+            [148, -100, 8.0],
+            [148, -89, 8.0],
+            [148, -78, 8.0],
+            [148, -67, 8.0],
+            [148, -56, 8.0],
+            [148, -45, 8.0],
+            [148, -34, 8.0],
+            [148, -23, 8.0],
+            [148, -12, 8.0],
+            [159, -67, 8.0],
+            [159, -56, 8.0],
+            [159, -45, 8.0],
+            [159, -34, 8.0],
+            [159, -12, 8.0],
+            [159, -1, 8.0],
+            [170, -45, 8.0],
+            [170, -23, 8.0],
+            [170, -12, 8.0],
+            [181, -23, 8.0]
+          ]
+        },
+        {
+          "from": 2026,
+          "state": "altered",
+          "model": "sultanahmet_precinct",
+          "params": {
+            "site": "sultanahmet-surroundings",
+            "phase": "survey",
+            "ground_step_m": 12.0
+          },
+          "caption": "mapped buildings, pedestrian square and gardens around Sultanahmet",
+          "sources": [
+            "https://www.openstreetmap.org/#map=18/41.00544/28.97659 (December 2026 OpenStreetMap footprint survey and courtyards. Heights and roofs are schematic where untagged)."
+          ]
+        }
+      ],
+      "part_of": "sultan-ahmed-mosque"
+    },
+    {
+      "id": "qin-mausoleum",
+      "rank": 97,
+      "group": "qin-mausoleum",
+      "name": "Mausoleum of the First Qin Emperor",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.381381,
+        109.253828
+      ],
+      "yaw_deg": 357,
+      "footprint": {
+        "rect": [
+          372,
+          360
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 55
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -246,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "earthworks"
+          },
+          "caption": "rammed-earth mound under construction",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        },
+        {
+          "from": -210,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "mound"
+          },
+          "caption": "imperial burial beneath the earthen mound",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        },
+        {
+          "from": 1,
+          "state": "altered",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "weathered"
+          },
+          "caption": "weathered grass-covered imperial mound",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harmandir-sahib",
+      "rank": 98,
+      "group": "harmandir-sahib",
+      "name": "Golden Temple of Amritsar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.619979,
+        74.876516
+      ],
+      "yaw_deg": 123,
+      "footprint": {
+        "rect": [
+          182,
+          184
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1586,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "tank"
+          },
+          "caption": "Amrit Sarovar before the central shrine",
+          "sources": [
+            "https://sgpc.net/the-city-amritsar/ (the sacred tank at Amritsar, 1586).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1604,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "stone"
+          },
+          "caption": "central shrine and causeway in the Amrit Sarovar",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1762,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "wreck"
+          },
+          "caption": "shrine destroyed and pool breached",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "rebuilt"
+          },
+          "caption": "rebuilt Harmandir Sahib",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway).",
+              "https://whc.unesco.org/en/tentativelists/1858/ (Darshini Deori, causeway and parikrama around the sacred tank)."
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "gold"
+          },
+          "caption": "gilded upper storey and lotus dome",
+          "sources": [
+            "https://sgpc.net/the-city-amritsar/ (gilding under Ranjit Singh around 1830).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway).",
+              "https://whc.unesco.org/en/tentativelists/1858/ (Darshini Deori, causeway and parikrama around the sacred tank)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-mosque-djenne",
+      "rank": 99,
+      "group": "great-mosque-djenne",
+      "name": "Great Mosque of Djenné",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        13.9051,
+        -4.55543
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          80,
+          83
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "early"
+          },
+          "caption": "medieval congregational mosque, form conjectural",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "ruin"
+          },
+          "caption": "ruined earlier mosque on the market square",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "banco"
+          },
+          "caption": "three eastern towers and projecting timber toron",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sacsayhuaman",
+      "rank": 100,
+      "group": "sacsayhuaman",
+      "name": "Sacsayhuamán",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -13.50865,
+        -71.98202
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          449,
+          160
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          -13.50780,
+          -71.98202
+        ],
+        "rect": [
+          324,
+          79
+        ],
+        "yaw_deg": 97,
+        "sources": [
+          "https://transparencia.cultura.gob.pe/sites/default/files/transparencia/2024/10/resoluciones-ministeriales/rmndeg380-2024-mcanexopan2024-2030parte1.pdf (Chukipampa, the ceremonial esplanade between the Baluartes and the rock of Suchuna).",
+          "https://www.openstreetmap.org/way/1387394005 (paths across the open ground north of the zigzag walls)."
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 3520,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sacsayhuaman",
+            "phase": "inca",
+            "ground_step_m": 15
+          },
+          "caption": "three zigzag terraces and Muyuqmarka tower",
+          "sources": [
+            "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=904 (Inca complex with zigzag limestone terraces and towers).",
+            "https://www.openstreetmap.org/relation/13393131 (surveyed retaining lines; intermediate terrace interpolated).",
+            "https://www.openstreetmap.org/way/480267375 (circular Muyuqmarka foundation)."
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sacsayhuaman",
+            "phase": "quarried",
+            "ground_step_m": 15
+          },
+          "caption": "quarried upper works and surviving polygonal walls",
+          "sources": [
+            "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=904 (Inca complex with zigzag limestone terraces and towers).",
+            "https://www.openstreetmap.org/relation/13393131 (surveyed retaining lines; intermediate terrace interpolated).",
+            "https://www.openstreetmap.org/way/480267375 (circular Muyuqmarka foundation)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prambanan",
+      "rank": 101,
+      "group": "prambanan",
+      "name": "Prambanan Temple Compounds",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -7.75201,
+        110.49141
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          258,
+          258
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 856,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "mataram"
+          },
+          "caption": "Shiva sanctuary and its surrounding temples",
+          "sources": [
+            "https://whc.unesco.org/en/list/642/ (ninth-century sanctuary with three gods’ temples, their three vehicle temples and concentric outer courts).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "ruin"
+          },
+          "caption": "ruined and fallen shrines after abandonment",
+          "sources": [
+            "https://whc.unesco.org/en/list/642/ (ninth-century sanctuary with three gods’ temples, their three vehicle temples and concentric outer courts).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "shiva"
+          },
+          "caption": "reassembled Shiva temple",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "brahma"
+          },
+          "caption": "Shiva and Brahma temples restored",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "vishnu"
+          },
+          "caption": "three restored major temples",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "main"
+          },
+          "caption": "restored inner court and surviving subsidiary rows",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantheon-rome",
+      "rank": 102,
+      "group": "pantheon-rome",
+      "name": "Pantheon",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.89861,
+        12.47687
+      ],
+      "yaw_deg": 4,
+      "footprint": {
+        "rect": [
+          83,
+          59
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -25,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "agrippa"
+          },
+          "caption": "Agrippa’s earlier temple, plan schematic",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 80,
+          "state": "ruined",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "burnt"
+          },
+          "caption": "earlier temple damaged by fire",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 125,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "hadrian"
+          },
+          "caption": "rotunda and open oculus behind the columned portico",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        },
+        {
+          "from": 609,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "pantheon-rome",
+            "phase": "church"
+          },
+          "caption": "Santa Maria ad Martyres",
+          "sources": [
+            "https://direzionemuseiroma.cultura.gov.it/en/pantheon/historical-background/ (Agrippa’s earlier building, fire, Hadrianic reconstruction and 609 consecration).",
+            "https://www.openstreetmap.org/relation/3374342 (rotunda and north portico)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notre-dame-paris",
+      "rank": 103,
+      "group": "notre-dame-paris",
+      "name": "Notre-Dame de Paris",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        48.852969,
+        2.349902
+      ],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [
+          134,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1163,
+          "state": "begun",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "choir"
+          },
+          "caption": "choir and eastern foundations under construction",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "towers"
+          },
+          "caption": "twin west towers and medieval nave",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-western-facade/ (west towers completed in the mid-thirteenth century).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "medieval"
+          },
+          "caption": "cathedral with its first crossing spire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1792,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "spireless"
+          },
+          "caption": "crossing after the medieval spire was dismantled",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 1859,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "viollet"
+          },
+          "caption": "Viollet-le-Duc’s lead-covered spire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/architecture/the-spire/ (medieval spire, removal and nineteenth-century replacement).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "ruined",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "fire"
+          },
+          "caption": "roof and spire lost in the April fire",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        },
+        {
+          "from": 2024,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "notre-dame-paris",
+            "phase": "reopened"
+          },
+          "caption": "reconstructed crossing spire and lead roof",
+          "sources": [
+            "https://www.notredamedeparis.fr/en/understand/history/ (construction from 1163, 2019 roof fire and 2024 reopening).",
+            "https://www.openstreetmap.org/way/201611261 (Île de la Cité footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dome-of-the-rock",
+      "rank": 104,
+      "group": "dome-of-the-rock",
+      "name": "Dome of the Rock",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.778016,
+        35.235296
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          64,
+          64
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 742,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "umayyad"
+          },
+          "caption": "Umayyad octagon and dome",
+          "sources": [
+            "https://www.islam.museum/en/building/dome-of-the-rock/ (seventh-century octagonal shrine and dome).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        },
+        {
+          "from": 1560,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "ottoman"
+          },
+          "caption": "Ottoman tiled exterior",
+          "sources": [
+            "https://publications-cdn.acorjordan.org/wp-content/uploads/20250508235049/acor-newsletter-vol-21-1.pdf (exterior mosaic replaced with tiles during the sixteenth century).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "dome-of-the-rock",
+            "phase": "gold"
+          },
+          "caption": "modern gold-toned dome above the tiled octagon",
+          "sources": [
+            "https://www.britannica.com/topic/Dome-of-the-Rock (modern gold-coloured dome installed and later regilded).",
+            "https://www.openstreetmap.org/way/4709536 (octagonal sanctuary footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rock-square",
+      "rank": 104,
+      "group": "dome-of-the-rock",
+      "name": "Upper platform of the Haram al-Sharif",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.7782151,
+        35.2353549
+      ],
+      "yaw_deg": 3,
+      "footprint": {
+        "rect": [
+          191,
+          170
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 742,
+        "shoulder_m": 4,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "rock-square",
+            "phase": "early"
+          },
+          "caption": "upper platform and Dome of the Chain",
+          "sources": [
+            "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square).",
+            "https://etana.org/sites/default/files/coretexts/14511.pdf#page=57 (Jerusalem topographic survey: central platform averages 2434–2435 feet, approximately 742 m above sea level)."
+          ]
+        },
+        {
+          "from": 1517,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "rock-square",
+            "phase": "arcades"
+          },
+          "caption": "arcaded stairheads and domed pavilions",
+          "sources": [
+            "https://www.archnet.org/sites/4348 (raised platform, eight flights of stairs and arcaded stairheads; the Umayyad Dome of the Chain is east of the main sanctuary).",
+            "https://www.openstreetmap.org/way/137725307 (surveyed retaining-wall outline of the raised Stone Square).",
+            "https://etana.org/sites/default/files/coretexts/14511.pdf#page=57 (Jerusalem topographic survey: central platform averages 2434–2435 feet, approximately 742 m above sea level)."
+          ]
+        }
+      ],
+      "part_of": "dome-of-the-rock"
+    },
+    {
+      "id": "carnac-menec",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac alignments",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.593151,
+        -3.080898
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          751,
+          133
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "menec",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293684 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carnac-toul-chignan",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Toul Chignan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.595002,
+        -3.074291
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          122,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "toul-chignan",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293687 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-kermario",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Kermario",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.597914,
+        -3.062808
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          846,
+          231
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "kermario",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293685 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-manio",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Manio",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.600882,
+        -3.056265
+      ],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [
+          200,
+          66
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "manio",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293686 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "carnac-kerlescan",
+      "rank": 105,
+      "group": "carnac",
+      "name": "Carnac – Kerlescan",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        47.604363,
+        -3.048409
+      ],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [
+          285,
+          167
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 25,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -4000,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "carnac",
+            "phase": "rows",
+            "field": "kerlescan",
+            "ground_step_m": 30
+          },
+          "caption": "Neolithic granite alignments",
+          "sources": [
+            "https://www.menhirs-carnac.fr/en/discover/history-of-the-carnac-alignments (Neolithic alignments, periods of damage and modern re-erection).",
+            "https://www.openstreetmap.org/relation/7293611 (alignment boundaries and mapped menhirs; sizes schematic)."
+          ]
+        }
+      ],
+      "part_of": "carnac-menec"
+    },
+    {
+      "id": "newgrange",
+      "rank": 106,
+      "group": "newgrange",
+      "name": "Newgrange",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.694711,
+        -6.475544
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          93,
+          92
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -3200,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "cairn"
+          },
+          "caption": "passage tomb with a southeast entrance and kerbstones",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        },
+        {
+          "from": -2000,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "overgrown"
+          },
+          "caption": "weathered cairn with a buried entrance",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        },
+        {
+          "from": 1975,
+          "state": "restored",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange",
+            "phase": "quartz"
+          },
+          "caption": "excavated cairn with reconstructed white quartz front",
+          "sources": [
+            "https://www.worldheritageireland.ie/wp-content/uploads/2022/08/Education-Pack-for-Senior-Cycle-History-of-Art-Bru.pdf (passage tomb c. 3200 BCE, 97 kerbstones, winter solstice and reconstruction).",
+            "https://www.openstreetmap.org/way/25696157 (cairn footprint)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newgrange-visitor-grounds",
+      "rank": 106,
+      "group": "newgrange",
+      "name": "Newgrange visitor grounds",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        53.694711,
+        -6.475544
+      ],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [
+          274,
+          302
+        ],
+        "spots_m": [
+          [
+            -50,
+            0,
+            10.0
+          ],
+          [
+            -50,
+            20,
+            10.0
+          ],
+          [
+            -50,
+            40,
+            10.0
+          ],
+          [
+            -30,
+            -60,
+            10.0
+          ],
+          [
+            -30,
+            -40,
+            10.0
+          ],
+          [
+            -30,
+            -20,
+            10.0
+          ],
+          [
+            -30,
+            0,
+            10.0
+          ],
+          [
+            -30,
+            20,
+            10.0
+          ],
+          [
+            -30,
+            40,
+            10.0
+          ],
+          [
+            -30,
+            60,
+            10.0
+          ],
+          [
+            -10,
+            -60,
+            10.0
+          ],
+          [
+            -10,
+            -40,
+            10.0
+          ],
+          [
+            -10,
+            -20,
+            10.0
+          ],
+          [
+            -10,
+            0,
+            10.0
+          ],
+          [
+            -10,
+            20,
+            10.0
+          ],
+          [
+            -10,
+            40,
+            10.0
+          ],
+          [
+            -10,
+            60,
+            10.0
+          ],
+          [
+            -10,
+            80,
+            10.0
+          ],
+          [
+            10,
+            -60,
+            10.0
+          ],
+          [
+            10,
+            -40,
+            10.0
+          ],
+          [
+            10,
+            -20,
+            10.0
+          ],
+          [
+            10,
+            0,
+            10.0
+          ],
+          [
+            10,
+            20,
+            10.0
+          ],
+          [
+            10,
+            40,
+            10.0
+          ],
+          [
+            10,
+            60,
+            10.0
+          ],
+          [
+            10,
+            80,
+            10.0
+          ],
+          [
+            30,
+            -40,
+            10.0
+          ],
+          [
+            30,
+            -20,
+            10.0
+          ],
+          [
+            30,
+            0,
+            10.0
+          ],
+          [
+            30,
+            20,
+            10.0
+          ],
+          [
+            30,
+            40,
+            10.0
+          ],
+          [
+            30,
+            60,
+            10.0
+          ],
+          [
+            30,
+            80,
+            10.0
+          ],
+          [
+            30,
+            100,
+            10.0
+          ],
+          [
+            50,
+            -40,
+            10.0
+          ],
+          [
+            50,
+            -20,
+            10.0
+          ],
+          [
+            50,
+            0,
+            10.0
+          ],
+          [
+            50,
+            20,
+            10.0
+          ],
+          [
+            50,
+            40,
+            10.0
+          ],
+          [
+            50,
+            60,
+            10.0
+          ],
+          [
+            50,
+            80,
+            10.0
+          ],
+          [
+            50,
+            100,
+            10.0
+          ],
+          [
+            50,
+            120,
+            10.0
+          ],
+          [
+            70,
+            -20,
+            10.0
+          ],
+          [
+            70,
+            0,
+            10.0
+          ],
+          [
+            70,
+            20,
+            10.0
+          ],
+          [
+            70,
+            40,
+            10.0
+          ],
+          [
+            70,
+            60,
+            10.0
+          ],
+          [
+            90,
+            -20,
+            10.0
+          ],
+          [
+            90,
+            0,
+            10.0
+          ],
+          [
+            90,
+            20,
+            10.0
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "newgrange-grounds",
+            "phase": "access",
+            "ground_step_m": 5
+          },
+          "caption": "visitor meadow, gravel walkway and shelter",
+          "sources": [
+            "https://www.openstreetmap.org/relation/15408281 (Newgrange meadow with the central archaeological enclosure).",
+            "https://www.openstreetmap.org/way/263669807 (gravel path around the mound, mapped February 2014, connected to footways 25696155 and 25696156).",
+            "https://heritageireland.ie/assets/uploads/2020/11/bru-na-boinne-chamber-tour-social-guide.pdf (guided approach, gravel circuit, green shelter and entrance steps)."
+          ]
+        }
+      ],
+      "part_of": "newgrange"
+    },
+    {
+      "id": "segovia-arcade-1",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 1",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.948781,
+        -4.118828
+      ],
+      "yaw_deg": 67.93,
+      "footprint": {
+        "rect": [
+          45.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 43.38,
+            "bays": 4,
+            "start_height": 4.0,
+            "end_height": 12.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-2",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 2",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.94848,
+        -4.118293
+      ],
+      "yaw_deg": 149.09,
+      "footprint": {
+        "rect": [
+          98.4,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 96.74,
+            "bays": 14,
+            "start_height": 12.0,
+            "end_height": 28.1,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-aqueduct",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Aqueduct of Segovia",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.947737,
+        -4.117697
+      ],
+      "yaw_deg": 148.47,
+      "footprint": {
+        "rect": [
+          98.3,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 96.56,
+            "bays": 14,
+            "start_height": 28.1,
+            "end_height": 23.8,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "granite arches carrying the water channel",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        },
+        {
+          "from": 1520,
+          "state": "altered",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "statue",
+            "length": 96.56,
+            "bays": 14,
+            "start_height": 28.1,
+            "end_height": 23.8,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "niche at the Azoguejo crossing",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic).",
+            "https://azoguejo1520.com/ (public installation of statues of the Virgin and Saint Sebastian on 21 March 1520)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "segovia-arcade-4",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 4",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946919,
+        -4.117027
+      ],
+      "yaw_deg": 148.0,
+      "footprint": {
+        "rect": [
+          118.9,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 117.2,
+            "bays": 16,
+            "start_height": 23.8,
+            "end_height": 12.0,
+            "ground_step_m": 18,
+            "orders": 2
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-5",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 5",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946372,
+        -4.115092
+      ],
+      "yaw_deg": 94.85,
+      "footprint": {
+        "rect": [
+          265.4,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 263.74,
+            "bays": 32,
+            "start_height": 12.0,
+            "end_height": 9.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-6",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 6",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.946035,
+        -4.112798
+      ],
+      "yaw_deg": 113.28,
+      "footprint": {
+        "rect": [
+          135.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 133.35,
+            "bays": 17,
+            "start_height": 9.0,
+            "end_height": 7.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-7",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 7",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.945609,
+        -4.111732
+      ],
+      "yaw_deg": 126.58,
+      "footprint": {
+        "rect": [
+          72.2,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 70.48,
+            "bays": 9,
+            "start_height": 7.0,
+            "end_height": 5.0,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
+      "id": "segovia-arcade-8",
+      "rank": 108,
+      "group": "segovia",
+      "name": "Segovia aqueduct – arcade 8",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        40.944925,
+        -4.110905
+      ],
+      "yaw_deg": 143.2,
+      "footprint": {
+        "rect": [
+          139.1,
+          6
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 1000,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 110,
+          "state": "built",
+          "model": "stone_monument",
+          "params": {
+            "site": "segovia",
+            "phase": "roman",
+            "length": 137.38,
+            "bays": 17,
+            "start_height": 5.0,
+            "end_height": 3.6,
+            "ground_step_m": 18,
+            "orders": 1
+          },
+          "caption": "above-ground channel and granite arches",
+          "sources": [
+            "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct (early second-century arcade, two arcaded tiers, maximum height 28.1 m).",
+            "https://www.openstreetmap.org/way/503134835 (mapped arcade alignment, bay spacing and intermediate heights schematic)."
+          ]
+        }
+      ],
+      "part_of": "segovia-aqueduct"
+    },
+    {
       "id": "giza-khufu",
       "rank": 1,
       "group": "giza",
@@ -46930,243 +49370,6 @@
         }
       ],
       "part_of": "garzweiler-i"
-    },
-    {
-      "id": "shanghai-tower",
-      "rank": 124,
-      "group": "oriental-pearl-tower",
-      "name": "Shanghai Tower",
-      "category": "Modern structures",
-      "anchor": [
-        31.2355547,
-        121.5012706
-      ],
-      "yaw_deg": 0,
-      "footprint": {
-        "rect": [
-          108,
-          108
-        ]
-      },
-      "ground": {
-        "kind": "pad",
-        "shoulder_m": 8
-      },
-      "tier": 2,
-      "kind": "surveyed",
-      "stages": [
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "shanghai",
-            "phase": "foundation"
-          },
-          "caption": "foundations for the new Shanghai Tower",
-          "sources": [
-            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://en.shanghaitower.com/ProjectIntroduction.html",
-            "https://www.skyscrapercenter.com/building/shanghaitower/56",
-            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
-            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
-            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
-          ],
-          "top_m": 3.5,
-          "from": 2008
-        },
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "shanghai",
-            "phase": "frame"
-          },
-          "caption": "the 580-metre structural frame before its crown",
-          "sources": [
-            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://en.shanghaitower.com/ProjectIntroduction.html",
-            "https://www.skyscrapercenter.com/building/shanghaitower/56",
-            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
-            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
-            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
-          ],
-          "top_m": 580,
-          "from": 2013
-        },
-        {
-          "state": "built",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "shanghai",
-            "phase": "built"
-          },
-          "caption": "the twisting curtain wall and completed 632-metre crown",
-          "sources": [
-            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://en.shanghaitower.com/ProjectIntroduction.html",
-            "https://www.skyscrapercenter.com/building/shanghaitower/56",
-            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
-            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
-            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
-          ],
-          "top_m": 632,
-          "from": 2014
-        }
-      ]
-    },
-    {
-      "id": "shanghai-world-financial-center",
-      "rank": 124,
-      "group": "oriental-pearl-tower",
-      "name": "Shanghai World Financial Center",
-      "category": "Modern structures",
-      "anchor": [
-        31.2365768,
-        121.5030405
-      ],
-      "yaw_deg": 40.1,
-      "footprint": {
-        "rect": [
-          91,
-          90
-        ]
-      },
-      "ground": {
-        "kind": "pad",
-        "shoulder_m": 8
-      },
-      "tier": 2,
-      "kind": "surveyed",
-      "stages": [
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "swfc",
-            "phase": "foundation"
-          },
-          "caption": "piles for the Shanghai World Financial Center",
-          "sources": [
-            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.mori.co.jp/en/projects/swfc/",
-            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
-            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
-          ],
-          "top_m": 3.5,
-          "from": 1997
-        },
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "swfc",
-            "phase": "resumed"
-          },
-          "caption": "construction resumes after the pause at foundation level",
-          "sources": [
-            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.mori.co.jp/en/projects/swfc/",
-            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
-            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
-          ],
-          "top_m": 11,
-          "from": 2003
-        },
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "swfc",
-            "phase": "frame"
-          },
-          "caption": "steel frame topped out above the trapezoidal aperture",
-          "sources": [
-            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.mori.co.jp/en/projects/swfc/",
-            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
-            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
-          ],
-          "top_m": 492,
-          "from": 2007
-        },
-        {
-          "state": "built",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "swfc",
-            "phase": "built"
-          },
-          "caption": "completed observatory spanning the high trapezoidal opening",
-          "sources": [
-            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.mori.co.jp/en/projects/swfc/",
-            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
-            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
-          ],
-          "top_m": 492,
-          "from": 2008
-        }
-      ]
-    },
-    {
-      "id": "jin-mao-tower",
-      "rank": 124,
-      "group": "oriental-pearl-tower",
-      "name": "Jin Mao Tower",
-      "category": "Modern structures",
-      "anchor": [
-        31.2372508,
-        121.5014061
-      ],
-      "yaw_deg": 44.1,
-      "footprint": {
-        "rect": [
-          88,
-          86
-        ]
-      },
-      "ground": {
-        "kind": "pad",
-        "shoulder_m": 8
-      },
-      "tier": 2,
-      "kind": "surveyed",
-      "stages": [
-        {
-          "state": "begun",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "jin-mao",
-            "phase": "foundation"
-          },
-          "caption": "foundations for Jin Mao Tower",
-          "sources": [
-            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.som.com/projects/jin-mao-tower/",
-            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
-            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
-          ],
-          "top_m": 3.5,
-          "from": 1994
-        },
-        {
-          "state": "built",
-          "model": "lujiazui-tower",
-          "params": {
-            "site": "jin-mao",
-            "phase": "built"
-          },
-          "caption": "stepped 88-storey tower with a pyramidal crown and spire",
-          "sources": [
-            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
-            "https://www.som.com/projects/jin-mao-tower/",
-            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
-            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
-          ],
-          "top_m": 420.5,
-          "from": 1999
-        }
-      ]
     },
     {
       "id": "monks-mound",
