@@ -564,6 +564,19 @@ jobs:
           test "$(find crates/timefly/assets/data/climate -name 'bio_*.tfgrid' | wc -l)" -eq 35
           du -sh crates/timefly/assets/data/*
 
+      - name: Verify native terrain manifest pin
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, json
+          from pathlib import Path
+
+          path = "data/tiles/manifest.json"
+          manifest = (Path("crates/timefly/assets") / path).read_bytes()
+          pin = json.loads(Path("data/native_downloads.json").read_text())[path]
+          if len(manifest) != pin["bytes"] or hashlib.sha256(manifest).hexdigest() != pin["sha256"]:
+              raise SystemExit("Terrain manifest changed. Verify the bake and update the pin with packaging/native_downloads.py --write on staged assets.")
+          PYTHON
+
       - name: Save baked globe
         if: steps.globe.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
