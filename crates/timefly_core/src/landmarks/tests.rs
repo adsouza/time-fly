@@ -605,6 +605,23 @@ fn the_castles_and_imperial_halls_change_at_their_construction_dates() {
 }
 
 #[test]
+fn every_p3_rank_has_a_present_day_landmark_or_terrain_mark() {
+    let structures = table::shipped()
+        .entries
+        .iter()
+        .filter(|entry| standing_at(entry, YearsBp(0.0)).is_some())
+        .map(|entry| entry.rank);
+    let terrain_marks = super::marks::table()
+        .sites
+        .iter()
+        .filter(|site| site.stands(crate::deep_time::PRESENT_YEAR_CE))
+        .map(|site| site.rank);
+    let present: std::collections::BTreeSet<_> = structures.chain(terrain_marks).collect();
+    let missing: Vec<_> = (96..=134).filter(|rank| !present.contains(rank)).collect();
+    assert!(missing.is_empty(), "missing P3 ranks {missing:?}");
+}
+
+#[test]
 fn jerusalems_shrine_and_stairheads_share_the_single_raised_platform() {
     let plaza = entry("rock-square");
     let shrine = entry("dome-of-the-rock");

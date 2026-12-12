@@ -326,7 +326,7 @@ landmarks on.
 
 ## Progress
 
-Updated 2026-12-11. Every P1 and P2 rank is built. Tasks 28–37 cover all 51 P2 ranks, from Meroë (45) through The World (95).
+Updated 2026-12-12. All 134 ranks in the Phase A–D plan are built. Tasks 38–43b cover the 39 P3 ranks from the Blue Mosque (96) through the Brandenburg Gate (134).
 The Built column of the owner's ranked catalog doc ticks each rank as it reaches main.
 
 | Task | Ranks | Merged |
@@ -362,6 +362,13 @@ The Built column of the owner's ranked catalog doc ticks each rank as it reaches
 | 35 | 79–83 | Arecibo, National Mall, Kansai, Mir, Arc de Triomphe #453 |
 | 36 | 85–87, 95 | Bingham Canyon, Westminster, Garzweiler, The World #453 |
 | 37 | 88–94 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu #453 |
+| 38 | 96–101 | Blue Mosque, Qin mausoleum, Golden Temple, Great Mosque of Djenné, Sacsayhuamán, Prambanan #502 |
+| 39 | 102–108 | Pantheon, Notre-Dame, Dome of the Rock, Carnac, Newgrange, Uffington White Horse, Segovia aqueduct #502 |
+| 40 | 109–115 | Tarbela, Grand Ethiopian Renaissance Dam, Chrysler Building, Kamakura, Petronas Towers, Nara, CN Tower #504 |
+| 41 | 116–123 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye, Tokyo Tower and Skytree, Taipei 101 #504 |
+| 42 | 124–130 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury Hill #503 |
+| 43 | 131 | Channel Tunnel terminals and surface rail approaches at Folkestone and Coquelles #503 |
+| 43b | 132–134 | Castel dell’Ovo, Prague Castle with St. Vitus Cathedral, Brandenburg Gate #503 |
 
 **Checkpoint B (2026-12-10):** 38 shots, forward and back through 1526, 1776, 1929, 1991 and
 the present. Every landmark showed its stage, and nothing jumped between passes. Findings and
