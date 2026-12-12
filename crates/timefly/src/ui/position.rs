@@ -105,7 +105,13 @@ impl Plugin for PositionOverlayPlugin {
     fn build(&self, app: &mut App) {
         crate::application::position::install(app);
         app.add_systems(Startup, spawn_position.after(spawn_altitude))
-            .add_systems(PostUpdate, (update_readout, update_rose));
+            .add_systems(
+                PostUpdate,
+                (
+                    update_readout.after(crate::globe::political::PoliticalCaptionUpdate),
+                    update_rose,
+                ),
+            );
     }
 }
 
@@ -141,8 +147,14 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
             Name::new("Position readout"),
             PositionText,
             Visibility::Hidden,
-            readout_text(14.0, TEXT_COLOR),
-            hud_readout_node(),
+            Text::default(),
+            super::fonts::map_font(14.),
+            TextColor(TEXT_COLOR),
+            Pickable::IGNORE,
+            Node {
+                max_width: vw(55.),
+                ..hud_readout_node()
+            },
             BackgroundColor(HUD_READOUT_COLOR),
         ))
         .id();
@@ -206,11 +218,16 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
 }
 
 /// Refreshes the readout twice a second, rebuilding its text in a reused buffer.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "flight readout and its optional surveys"
+)]
 fn update_readout(
     place: Res<FlyPlace>,
     time: Res<Time<Real>>,
     globe: Option<Res<crate::data::GlobeData>>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
+    geo: Option<Res<crate::globe::political::FlightCaption>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
     mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
@@ -231,13 +248,26 @@ fn update_readout(
         |g| YearsBp(place.era_years).myr() > g.timeline.bridge_myr().0,
     );
     write_frame_readout(&mut scratch, &place, past);
-    if place.world == ShotWorld::Region
-        && let Some(name) = settlements
+    let fallback = || {
+        settlements
             .as_ref()
+            .filter(|_| place.world == ShotWorld::Region)
             .and_then(|s| s.settlement_name_near(&place))
+    };
+    if let Some(name) = geo
+        .as_ref()
+        .and_then(|g| g.place.as_deref())
+        .or_else(fallback)
     {
         scratch.push_str(" · ");
         scratch.push_str(name);
+    }
+    if place.world == ShotWorld::Globe
+        && let Some(g) = geo
+        && !g.jurisdictions.is_empty()
+    {
+        scratch.push('\n');
+        scratch.push_str(&g.jurisdictions);
     }
     set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
@@ -406,7 +436,9 @@ mod tests {
             .iter(world)
             .map(|f| f.font.clone())
             .collect();
-        assert_eq!(fonts, vec![FontSource::Handle(FontRole::Ui.handle()); 2]);
+        assert_eq!(fonts.len(), 2);
+        assert!(fonts.contains(&FontSource::Handle(FontRole::Ui.handle())));
+        assert!(fonts.contains(&super::super::fonts::map_font(14.).font));
     }
 
     #[test]

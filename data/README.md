@@ -813,7 +813,7 @@ below the sill. Hand-made, like `lake_levels.json`; Task 11's Python reads it to
 
 ## Historical jurisdictions and place names
 
-The worldwide political survey records dated jurisdictions, overlapping claims and historical names with their original languages and source credits. [Bake, coverage and verification](culture/political/README.md)
+The globe and regional flight captions use the worldwide political survey for dated borders, overlapping claims and historical place names in their recorded languages. [Bake, coverage and verification](culture/political/README.md)
 
 ## Dated industrial sites and ports
 

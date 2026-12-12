@@ -33,6 +33,8 @@ on:
       - 'data/landuse/ohm/**'
       - 'data/industry/ohm/**'
       - 'crates/timefly/assets/ohm-industry/**'
+      - 'crates/timefly/assets/ohm-political/**'
+      - 'data/culture/political/**'
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
@@ -165,6 +167,8 @@ jobs:
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
+          cp crates/timefly/fonts/{OFL-Unifont.txt,OFL-Noto.txt,LICENSE-HanaMin.txt} _site/assets/ohm-political/
+          cp data/culture/political/{features.jsonl.gz,credits.jsonl.gz,audit.json} _site/assets/ohm-political/
           cp data/roads/modern/{audit.json,tiles.json} _site/assets/modern-roads/
           cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
           cp data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} _site/assets/tables/hydrology/ohm/

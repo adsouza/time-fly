@@ -46,6 +46,45 @@ const UI_BOLD: Handle<Font> = uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a01
 const READOUT: Handle<Font> = uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a02");
 const NARRATIVE: Handle<Font> = uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a03");
 
+const MAP_FACES: [(Handle<Font>, &[u8]); 6] = [
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a04"),
+        include_bytes!("../../fonts/Map-unifont.subset.otf"),
+    ),
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a05"),
+        include_bytes!("../../fonts/Map-unifont_upper.subset.otf"),
+    ),
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a06"),
+        include_bytes!("../../fonts/Map-Cuneiform.subset.ttf"),
+    ),
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a07"),
+        include_bytes!("../../fonts/Map-Egyptian.subset.ttf"),
+    ),
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a08"),
+        include_bytes!("../../fonts/Map-Tangut.subset.ttf"),
+    ),
+    (
+        uuid_handle!("7b0d6c1e-52a4-4d51-9a53-1f3c8d0e6a09"),
+        include_bytes!("../../fonts/Map-Han.subset.ttf"),
+    ),
+];
+
+/// Use the UI face first and the survey's script coverage for remaining glyphs.
+pub(crate) fn map_font(size: f32) -> TextFont {
+    let fonts = std::iter::once(FontRole::Ui.handle())
+        .chain(MAP_FACES.iter().map(|(id, _)| id.clone()))
+        .map(FontSource::Handle)
+        .collect();
+    TextFont {
+        font: FontSource::List(fonts),
+        ..TextFont::from_font_size(size)
+    }
+}
+
 /// What a text is for, which decides its font (see the module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum FontRole {
@@ -103,6 +142,11 @@ pub struct UiFontsPlugin;
 impl Plugin for UiFontsPlugin {
     fn build(&self, app: &mut App) {
         let mut fonts = app.world_mut().resource_mut::<Assets<Font>>();
+        for (id, bytes) in MAP_FACES {
+            fonts
+                .insert(id.id(), Font::from_bytes(bytes.to_vec()))
+                .expect("fixed geographic font handle");
+        }
         for role in FontRole::ALL {
             let id: AssetId<Font> = role.handle().id();
             fonts
@@ -522,6 +566,18 @@ mod tests {
         assert!(widths(FontRole::Ui).len() > 5, "{:?}", widths(FontRole::Ui));
     }
 
+    #[test]
+    fn map_fallbacks_cover_local_and_historical_scripts() {
+        // The font bake checks the complete multilingual ledger. Exercise the shipped faces too.
+        let faces: Vec<_> = MAP_FACES
+            .iter()
+            .map(|(_, bytes)| Face::parse(bytes, 0).unwrap())
+            .collect();
+        for ch in "Ленинград東京بغداد𒆠𓊖𗂧𨷶".chars() {
+            assert!(faces.iter().any(|f| f.glyph_index(ch).is_some()), "{ch}");
+        }
+    }
+
     /// The files that spawn `Text`: a new one must add its strings to [`drawn`].
     #[test]
     fn the_files_that_spawn_text_are_all_in_the_coverage_list() {
@@ -574,6 +630,7 @@ mod tests {
             [
                 "bench/banner.rs",
                 "diagnostics/notice.rs",
+                "globe/political.rs",
                 "ui/altitude.rs",
                 "ui/bug_shot.rs",
                 "ui/caption.rs",

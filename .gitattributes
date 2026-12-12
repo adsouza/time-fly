@@ -9,5 +9,7 @@ data/hydrology/* -text
 *.tfgrid binary
 *.tfrot binary
 *.tfplates binary
+*.opm binary
+*.opg binary
 *.bin binary
 crates/timefly/tests/assets/** -text

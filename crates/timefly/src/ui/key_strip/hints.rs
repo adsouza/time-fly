@@ -57,6 +57,7 @@ const STRAFE: Hint = hint(&[Word("Shift"), Arrows([Left, Right])], "Strafe");
 const STOP: Hint = hint(&[Word("Space")], "Stop");
 const LOOK: Hint = hint(&[Word("Drag")], "Look");
 const FLY_TO: Hint = hint(&[Word("2×Click")], "Fly to");
+const BORDERS: Hint = hint(&[Word("B")], "Borders");
 const SCROLL: Hint = hint(&[Word("Scroll")], "Climb");
 /// `Backspace` (`crate::region::navigate::LEAVE_KEY`), which Mac keyboards print `Delete`.
 const LEAVE_MAC: Hint = hint(&[Word("Del")], "Leave");
@@ -84,6 +85,8 @@ pub fn hints(kind: InputKind, world: World, mac: bool) -> Vec<Hint> {
             ];
             if world == World::Region {
                 row.push(if mac { LEAVE_MAC } else { LEAVE_OTHER });
+            } else {
+                row.push(BORDERS);
             }
             row
         }
@@ -113,7 +116,8 @@ mod tests {
         assert_eq!(
             words(&row),
             [
-                "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb"
+                "Turn", "Pitch", "Cruise", "Climb", "Strafe", "Stop", "Look", "Fly to", "Climb",
+                "Borders"
             ]
         );
         let chips: Vec<&[Chip]> = row.iter().map(|h| h.chips).collect();
@@ -129,6 +133,7 @@ mod tests {
                 &[Chip::Word("Drag")],
                 &[Chip::Word("2×Click")],
                 &[Chip::Word("Scroll")],
+                &[Chip::Word("B")],
             ]
         );
     }
@@ -145,9 +150,10 @@ mod tests {
         );
         assert_eq!(row[3].chips, [Chip::Word("Ctrl"), Chip::Arrows([Up, Down])]);
         assert_eq!(row[9].chips, [Chip::Word("Bksp")]);
-        // Off a Mac the globe row is the region row without Leave.
+        // The last hint follows the active world.
         let globe = hints(InputKind::Keyboard, World::Globe, false);
-        assert_eq!(globe[..], row[..9]);
+        assert_eq!(globe[..9], row[..9]);
+        assert_eq!(globe[9], BORDERS);
     }
 
     #[test]
@@ -156,7 +162,10 @@ mod tests {
         assert_eq!(row.len(), 10);
         assert_eq!(row[3].chips[0], Chip::Word("Opt"));
         assert_eq!(chips_of(&row, "Leave"), [&[Chip::Word("Del")][..]]);
-        assert_eq!(row[..9], hints(InputKind::Keyboard, World::Globe, true)[..]);
+        assert_eq!(
+            row[..9],
+            hints(InputKind::Keyboard, World::Globe, true)[..9]
+        );
     }
 
     #[test]

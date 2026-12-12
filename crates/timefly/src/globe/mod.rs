@@ -14,6 +14,7 @@ pub mod capture;
 pub mod dive_outline;
 pub mod material;
 pub mod mesh;
+pub mod political;
 
 use std::sync::{Arc, Mutex};
 
