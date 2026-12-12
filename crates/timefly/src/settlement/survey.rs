@@ -27,6 +27,7 @@ use timefly_core::{
     terrain::drawn_ground_m,
 };
 
+use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 
@@ -183,6 +184,7 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 enum Layer {
     Buildings,
     Industry,
+    ModernPiers,
     HistoricalRoads,
     ModernRoads,
     ModernBuildings,
@@ -194,6 +196,7 @@ impl Layer {
     fn directory(self) -> &'static str {
         match self {
             Self::Industry => "ohm-industry",
+            Self::ModernPiers => "modern-piers",
             Self::Buildings => "ohm-buildings",
             Self::ModernBuildings => "modern-buildings",
             Self::ModernRoads => "modern-roads",
@@ -249,6 +252,13 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
         timefly_core::settlement::survey::nearby_industry_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::Industry, id)),
+    );
+    // Inputs::step consumes frames from the back. Project the surveyed
+    // shoreline before roads sample their grade.
+    frames.extend(
+        timefly_core::settlement::survey::nearby_pier_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::ModernPiers, id)),
     );
     frames.extend(
         timefly_core::settlement::survey::nearby_modern_building_packs(lat, lon, dy, year)
@@ -365,6 +375,8 @@ pub(super) struct Survey {
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
+    // Only the rendered land triangles, never the deck or its bounding box.
+    pub shore: Arc<SurveyGround>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
     pub roofs: Arc<super::mapped_roofs::RoofPages>,
@@ -598,7 +610,33 @@ impl Inputs {
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
                 }
-                if matches!(form, 7 | 8 | 13..=15) {
+                // Surveyed land behind a pier can be narrower than a terrain texel.
+                // Its low surface excludes boats but leaves dry buildings in place.
+                // Only full building outlines covered by measured decks are in
+                // this layer. Other buildings still pass the ordinary water test.
+                if *layer == Layer::ModernPiers && row.form != PIER_SHORE {
+                    let deck = row.form == 15;
+                    for t in &triangles {
+                        let face = t.map(|i| flat[i]);
+                        Arc::make_mut(&mut survey.ground).insert(face);
+                        if deck {
+                            Arc::make_mut(&mut survey.decks).insert(face);
+                        }
+                    }
+                    if owns {
+                        let solid = Solid::pier(rings, triangles, deck, row.height);
+                        let cell = (anchor / CHUNK_M).floor().as_ivec2();
+                        Arc::make_mut(&mut survey.chunks)
+                            .entry((cell.x, cell.y))
+                            .or_default()
+                            .buildings
+                            .push(solid);
+                    }
+                    continue;
+                }
+                if matches!(form, 7 | 8 | 13..=15)
+                    || (*layer == Layer::ModernPiers && form == PIER_SHORE)
+                {
                     super::industry::project(
                         source,
                         key,
@@ -779,6 +817,32 @@ fn convex_quad(points: &[Vec2]) -> bool {
 }
 
 impl Solid {
+    /// A common freeboard keeps joined deck fingers and attached structures
+    /// level even where the terrain grid smooths a narrow pier into open sea.
+    fn pier(rings: Vec<Vec<DVec2>>, triangles: Vec<[usize; 3]>, deck: bool, height: f32) -> Self {
+        let freeboard = SHORE_HEIGHT_M + 0.25;
+        Self {
+            rings,
+            triangles,
+            base: if deck { 0. } else { freeboard },
+            top: if deck { freeboard } else { freeboard + height },
+            // Terrain already accounts for sea-level changes. Ocean water
+            // is always at local y = 0 (worldgen::generate::water).
+            ground_m: 0.,
+            foundation_m: if deck { -0.25 } else { freeboard },
+            form: if deck { 15 } else { 0 },
+            point: false,
+            roof_shape: 0,
+            roof_rise: 0.,
+            wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
+            roof: if deck {
+                [157, 149, 134]
+            } else {
+                [202, 204, 197]
+            },
+        }
+    }
+
     fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
         let flat: Vec<_> = self
             .rings
@@ -1123,6 +1187,46 @@ mod tests {
             assert!(found, "missing OHM feature {id}");
         }
         assert!(nearby_frames(0., -145., 0.04, 1500.).is_empty());
+    }
+
+    #[test]
+    fn modern_piers_only_load_in_the_five_present_day_harbours() {
+        use timefly_core::settlement::survey::nearby_pier_frames;
+        let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
+        assert_eq!(pack.0.len(), 5);
+        for (i, lat, lon, decks, buildings) in [
+            (0, 25.324, 51.541, 12, 0),
+            (1, 32.716, -117.175, 31, 7),
+            (2, -6.826, 39.295, 7, 0),
+            (3, -36.84, 174.765, 102, 3),
+            (4, 29.39, 47.98, 5, 0),
+        ] {
+            assert_eq!(nearby_pier_frames(lat, lon, 0.001, 2026.), vec![i]);
+            for year in [1900., 2025., 2027.] {
+                assert!(nearby_pier_frames(lat, lon, 0.001, year).is_empty());
+            }
+            let rows = pack.0[i].rows();
+            let shores = rows.iter().filter(|r| r.form == PIER_SHORE).count();
+            assert!(shores > 0);
+            assert_eq!(rows.len(), decks + buildings + shores);
+            assert_eq!(rows.iter().filter(|r| r.form == 15).count(), decks);
+            assert!(rows.iter().all(|r| !r.polygons.is_empty()
+                && active(r.start, r.end, 2026.)
+                && !active(r.start, r.end, 2025.)
+                && (matches!(r.form, 15 | PIER_SHORE) || (r.form == 0 && r.height > 0.))));
+        }
+        assert!(nearby_pier_frames(0., 0., 0.1, 2026.).is_empty());
+    }
+
+    #[test]
+    fn modern_deck_and_terminal_share_a_level_above_the_water() {
+        let deck = Solid::pier(vec![], vec![], true, 0.);
+        let terminal = Solid::pier(vec![], vec![], false, 12.);
+        assert!(deck.foundation_m < 0.);
+        assert!(SHORE_HEIGHT_M > crate::water::water_pull_m(1000., 1.));
+        assert!(deck.ground_m + deck.top > SHORE_HEIGHT_M);
+        assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
+        assert_eq!(terminal.top - terminal.base, 12.);
     }
 
     #[test]
