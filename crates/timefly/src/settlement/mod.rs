@@ -147,6 +147,8 @@ fn add_settlement_systems(app: &mut App) {
         )
         .add_systems(
             PostUpdate,
-            tiles::paint_clearings.after(SettlementTileSystems),
+            tiles::paint_clearings
+                .after(SettlementTileSystems)
+                .before(PlantTileSystems),
         );
 }

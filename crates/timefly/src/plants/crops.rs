@@ -147,6 +147,7 @@ fn attach(
     models: Res<Models>,
     art: Res<PlantAssets>,
     settlements: Option<Res<crate::settlement::SettlementTiles>>,
+    clearings: Option<Res<crate::terrain::clearings::TerrainClearings>>,
 ) {
     let Some(v) = view else { return };
     let g = &v.grid;
@@ -170,6 +171,14 @@ fn attach(
         if centre.distance(v.camera_local_m.xz()) > 32. {
             continue;
         }
+        // Restrict row checks to grounds within reach of a parcel crossing this tile.
+        let reach = f64::from(timefly_core::landuse::parcels::MAX_PARCEL_DIAGONAL_M) + rect.size_m;
+        let grounds: Vec<_> = clearings
+            .iter()
+            .flat_map(|c| c.rects.iter().take(c.wandering))
+            .copied()
+            .filter(|r| r.contains(centre.x, centre.y, reach))
+            .collect();
         let ground = |p: DVec2| drawn_ground_m(g, &v.settings, p.x, p.y, 0);
         if (f64::from(ground(centre)) - v.camera_local_m.y).abs() > 32. {
             continue;
@@ -193,6 +202,16 @@ fn attach(
                          key,
                          ripe: bool,
                          source: FieldSource| {
+            if source == FieldSource::Regional
+                && !grounds.is_empty()
+                && g.surveyed_land().at(p.x, p.y).is_none()
+                && crate::terrain::clearings::parcel_meets_landmark(
+                    p.as_vec2().to_array(),
+                    &grounds,
+                )
+            {
+                return;
+            }
             let Some(crop) = choose(YearsBp(age), lat, lon, unit_hash(key, 0xa7cc91)) else {
                 return;
             };

@@ -156,6 +156,8 @@ const RIPARIAN_DESERT_GONE: f32 = 0.4;
 // soil, young and ripe crops, pasture, the track. The layout is written twice: here and in
 // `timefly_core::landuse::parcels`, whose `farmed` keeps the trees off farmed parcels.
 const PARCEL_M = vec2<f32>(95.0, 56.0);
+// Upper bound on a full parcel diagonal (parcels::MAX_PARCEL_DIAGONAL_M).
+const MAX_PARCEL_DIAGONAL_M: f32 = 152.0;
 const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
@@ -674,6 +676,8 @@ struct SettlementLand {
     // A landmark's clearing (cells.w 1: a pad, a precinct, the open ground round a ground mark):
     // no field track crosses it.
     open: f32,
+    // References in this bucket, populated only within a parcel diagonal of an open landmark.
+    parcel_refs: vec2<u32>,
     // A city district's paved ground (cells.w 3): how much, its street code
     // (`fabric::Surface::code`) and how far inside its square's edge (m).
     paved: f32,
@@ -766,6 +770,9 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
                 land.cover.x = max(land.cover.x, fade);
                 if rect.cells.w == 1u {
                     land.open = max(land.open, fade);
+                    if dist <= MAX_PARCEL_DIAGONAL_M {
+                        land.parcel_refs = vec2<u32>(start, count);
+                    }
                 }
             }
         } else {
@@ -1171,6 +1178,31 @@ fn aa_line(dist: f32, width: f32, footprint: f32) -> f32 {
     return (width / w) * (1.0 - smoothstep(0.5 * w - 0.5 * footprint, 0.5 * w + 0.5 * footprint, dist));
 }
 
+// Check both pairs of separating axes. A parcel touching the grounds becomes meadow
+// all the way to its own field edges. The clearing itself keeps its original footprint.
+fn parcel_meets_landmark(centre: vec2<f32>, axis: vec2<f32>, half_size: vec2<f32>, bucket: vec2<u32>) -> bool {
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let side = vec2<f32>(-axis.y, axis.x);
+    for (var k = bucket.x; k < bucket.x + bucket.y; k++) {
+        let i = terrain.patches[refs + k / 4u].cells[k % 4u];
+        let rect = terrain.patches[refs + CLEARING_REF_SLOTS + i];
+        if rect.cells.w != 1u { continue; }
+        let along = vec2<f32>(bitcast<f32>(rect.cells.x), -bitcast<f32>(rect.cells.y));
+        let across = vec2<f32>(-along.y, along.x);
+        let d = centre - rect.morph.xy;
+        let h = rect.morph.zw;
+        let c = abs(dot(axis, along));
+        let s = abs(dot(axis, across));
+        if abs(dot(d, along)) <= h.x + dot(half_size, vec2<f32>(c, s))
+            && abs(dot(d, across)) <= h.y + dot(half_size, vec2<f32>(s, c))
+            && abs(dot(d, axis)) <= half_size.x + dot(h, vec2<f32>(c, s))
+            && abs(dot(d, side)) <= half_size.y + dot(h, vec2<f32>(s, c)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // A mapped field is already one parcel. Its boundary and cover come from the
 // survey tree; only actual arable fields carry rows, parallel to their long axis.
 fn mapped_field(xz: vec2<f32>, code: u32, ground: vec3<f32>, footprint: f32) -> Fields {
@@ -1204,6 +1236,7 @@ fn fields_at(
     ground: vec3<f32>,
     footprint: f32,
     strip: vec3<f32>,
+    parcel_refs: vec2<u32>,
 ) -> Fields {
     var out: Fields;
     out.colour = ground;
@@ -1229,6 +1262,18 @@ fn fields_at(
     );
     let parcel = vec2<i32>(floor(q / size));
     let h = parcel_hash(parcel + block * 4096);
+    var reserved_parcel = false;
+    if parcel_refs.y > 0u && strip.y <= 0.0 {
+        let mid = (vec2<f32>(parcel) + 0.5) * size;
+        let centre = axis * mid.x + vec2<f32>(-axis.y, axis.x) * mid.y;
+        reserved_parcel = parcel_meets_landmark(centre, axis, size * 0.5, parcel_refs);
+        if reserved_parcel && h < crop + pasture {
+            out.colour = mix(ground, PASTURE, 0.7);
+            out.weight = FIELD_STRENGTH;
+            out.cover = 0.0;
+            return out;
+        }
+    }
     var key = parcel + block * 4096;
     if strip.y > 0.0 {
         key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
@@ -1270,7 +1315,7 @@ fn fields_at(
     // The track along the block's edge, wherever there is farming, faded below a pixel or so.
     let bf = fract(b) * PARCEL_BLOCK_M;
     let track_dist = min(min(bf.x, PARCEL_BLOCK_M - bf.x), min(bf.y, PARCEL_BLOCK_M - bf.y));
-    let track = select(1.0, 0.0, strip.y > 0.0) * (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
+    let track = select(1.0, 0.0, strip.y > 0.0 || reserved_parcel) * (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
         * octave_weight(footprint, TRACK_M) * smoothstep(0.02, 0.15, crop + pasture);
     out.colour = mix(colour, TRACK, track);
     out.weight = mix(weight, FIELD_STRENGTH, track);
@@ -1776,7 +1821,9 @@ fn paint(
     if (surveyed_code >> 3u) != 0u {
         farm = mapped_field(xz, surveyed_code, surf.ground, footprint);
     } else {
-        farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
+        farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip,
+            select(vec2<u32>(0u), district.parcel_refs, surveyed == 0u));
+
     }
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back

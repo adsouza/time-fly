@@ -174,7 +174,7 @@ impl Work {
 
 /// Whether two rectangles, each `(centre, unit axis of its first side, half sizes)`, overlap
 /// (separating axes).
-fn rects_overlap(a: (DVec2, DVec2, DVec2), b: (DVec2, DVec2, DVec2)) -> bool {
+pub fn rects_overlap(a: (DVec2, DVec2, DVec2), b: (DVec2, DVec2, DVec2)) -> bool {
     let d = b.0 - a.0;
     let reach = |(_, axis, half): (DVec2, DVec2, DVec2), n: DVec2| {
         half.x * axis.dot(n).abs() + half.y * axis.perp().dot(n).abs()
