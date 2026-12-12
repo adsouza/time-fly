@@ -113,3 +113,5 @@ For every landmark, at every stop in its life and in both directions:
 | Newgrange | Fly northwest toward the southeast-facing passage. Compare the buried entrance and the modern white quartz wall, then lower the camera to the lintel and roofbox. |
 | Uffington White Horse | Look south across White Horse Hill from the northern slope, then aerially along the figure. Check the breaks between legs and body and the unpainted island inside the outline. |
 | Aqueduct of Segovia | Fly through the two levels of arches at Plaza del Azoguejo. Follow the channel east through its bends as the single arcades diminish toward the sand trap. |
+
+For the Sultanahmet street comparison use the Present aerial at 41.0062846, 28.9753899, heading 133°, pitch −45°, 135 m AGL. The mosque and marble court face southeast. The Hippodrome to the west stays open, with two obelisks and the Serpent Column. Compare the adjacent houses against the curving roads and the Arasta Bazaar row. At the 1776 stop the mosque precinct, Hippodrome and Ottoman complex stand before the modern footprint survey.

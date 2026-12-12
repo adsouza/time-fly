@@ -67,6 +67,7 @@ pub mod stadium;
 pub mod statues;
 mod stone_monuments;
 pub mod stones;
+mod sultanahmet;
 pub mod temples;
 pub mod tibetan;
 pub mod towers;
