@@ -324,6 +324,7 @@ def bake_box(box, release, cell, cache=None):
     return w, s, cols, rows, q
 
 
+@traced
 def include_mapped_water(grid, west, south, cell, rings):
     """Add surveyed water disconnected from the sea by a barrage; retain other shores."""
     rows, cols = grid.shape
