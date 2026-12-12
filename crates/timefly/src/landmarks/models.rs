@@ -271,6 +271,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "footprint_blocks" => super::blocks::footprint_blocks(params, lod),
         "shell_house" => super::shells::shell_house(params, lod),
         "park" => super::park::park(params, lod),
+        super::london_eye::MODEL => Some(super::london_eye::build(lod)),
         "lattice_tower" => super::lattice::lattice_tower(params, lod),
         "abbey_mount" => super::abbey::abbey_mount(params, lod),
         "causeway" => super::causeways::causeway(params, lod),

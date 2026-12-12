@@ -46,6 +46,7 @@ pub mod kofun;
 pub mod landscapes;
 pub mod lattice;
 pub mod locks;
+mod london_eye;
 pub mod mesoamerica;
 mod milecastle;
 pub mod moai;
@@ -109,7 +110,9 @@ impl Plugin for LandmarksPlugin {
             .add_systems(Startup, wall_scene::load_wall)
             .add_systems(
                 Update,
-                (sync, wall_scene::sync).chain().after(TerrainSceneSystems),
+                (sync, london_eye::animate, wall_scene::sync)
+                    .chain()
+                    .after(TerrainSceneSystems),
             );
     }
 }
@@ -139,6 +142,7 @@ struct Scene {
     shown: Vec<Shown>,
     meshes: HashMap<(usize, Lod), ColourMeshes>,
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
 }
 
 /// The lowest drawn ground (m) under `p`'s footprint, less [`EMBED_M`]: its centre, corners
@@ -260,6 +264,10 @@ pub fn material([r, g, b]: [u8; 3]) -> StandardMaterial {
 }
 
 fn model_of(p: &Placed, lod: Lod, extra: &Map<String, Value>) -> Option<Model> {
+    // Moving meshes are installed separately so the supports stay attached to the bank.
+    if p.stage.model == london_eye::MODEL {
+        return Some(london_eye::frame(lod));
+    }
     if extra.is_empty() {
         return models::build(&p.stage.model, &p.stage.params, lod);
     }
@@ -324,6 +332,26 @@ pub fn injected(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn spawn_meshes(
+    commands: &mut Commands,
+    parent: Entity,
+    parts: &ColourMeshes,
+    colours: &mut HashMap<[u8; 3], Handle<StandardMaterial>>,
+    materials: &mut Assets<StandardMaterial>,
+) {
+    for (colour, mesh) in parts {
+        let look = colours
+            .entry(*colour)
+            .or_insert_with(|| materials.add(material(*colour)));
+        commands.spawn((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(look.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+            ChildOf(parent),
+        ));
+    }
+}
+
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -331,6 +359,7 @@ fn sync(
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<Scene>,
     mut obstacles_out: ResMut<LandmarkObstacles>,
+    time: Res<Time<Virtual>>,
 ) {
     let s = &mut *state;
     let current = scene.as_ref().map(|v| Arc::downgrade(&v.grid));
@@ -396,18 +425,29 @@ fn sync(
                 {
                     commands.entity(e).insert(surface);
                 }
-                for (colour, mesh) in parts.iter() {
-                    let look = s
-                        .materials
-                        .entry(*colour)
-                        .or_insert_with(|| materials.add(material(*colour)))
-                        .clone();
-                    commands.spawn((
-                        Mesh3d(mesh.clone()),
-                        MeshMaterial3d(look),
-                        RenderLayers::layer(TERRAIN_LAYER),
-                        ChildOf(e),
-                    ));
+                spawn_meshes(&mut commands, e, parts, &mut s.materials, &mut materials);
+                if p.stage.model == london_eye::MODEL {
+                    let moving = s
+                        .eye_parts
+                        .entry(lod)
+                        .or_insert_with(|| london_eye::moving_parts(lod, &mut meshes));
+                    for (motion, parts) in moving.iter() {
+                        let piece = commands
+                            .spawn((
+                                *motion,
+                                Transform::default(),
+                                Visibility::default(),
+                                ChildOf(e),
+                            ))
+                            .id();
+                        spawn_meshes(
+                            &mut commands,
+                            piece,
+                            parts,
+                            &mut s.materials,
+                            &mut materials,
+                        );
+                    }
                 }
                 shown.drawn = Some((lod, e));
             }
@@ -437,6 +477,10 @@ fn sync(
             obstacles_out
                 .0
                 .extend(obstacles(p, shown.base_m, &shown.colliders));
+            if p.stage.model == london_eye::MODEL {
+                let pods = london_eye::pod_colliders(london_eye::phase(time.elapsed_secs_f64()));
+                obstacles_out.0.extend(obstacles(p, shown.base_m, &pods));
+            }
         }
     }
 }
