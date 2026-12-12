@@ -80,6 +80,7 @@ pub mod lakefit;
 pub mod landuse;
 mod lattice;
 pub mod rivers;
+mod survey;
 pub mod water;
 mod waterways;
 
@@ -1158,6 +1159,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 river_mask: Vec::new(),
                 river_starts: Vec::new(),
                 river_geometry: Vec::new(),
+                surveyed_land: Default::default(),
             };
             for b in blocks {
                 let n = b.elevation_m.len();
@@ -2008,6 +2010,7 @@ pub async fn finalize_grid_sliced(
     crate::settlement::footprint::lay(grid, crate::settlement::recorded::shipped_cities());
     checkpoint.checkpoint().await;
     crate::region::strata::lay(grid);
+    grid.inner.surveyed_land = survey::project(&grid.spec, grid.inner.size_m, checkpoint).await;
 }
 
 #[cfg(test)]

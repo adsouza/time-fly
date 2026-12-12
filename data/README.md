@@ -1074,6 +1074,10 @@ three vertices or a bounding cap of 90° or more, a landmass without an age or a
 id, and any two landmasses overlapping on a 0.5° grid of points; a fresh bake reproduces the
 committed file byte for byte (`tools/bake/tests/test_landuse.py`).
 
+## Documented land use
+
+Dated OpenHistoricalMap polygons supply local forest, fields, open ground, managed grounds and urban cover within the flight region. HYDE and KK09 supply the underlying regional shares. The import guide gives the source pin, overlap rules and worldwide audit. [Land-use polygons](landuse/ohm/README.md)
+
 ## Land use: HYDE 3.3
 
 HYDE 3.3 (History Database of the Global Environment; Klein Goldewijk et al., Utrecht University;

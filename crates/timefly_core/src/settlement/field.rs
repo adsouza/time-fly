@@ -57,6 +57,7 @@ struct Segment {
 #[derive(Clone, Debug, Default)]
 pub struct SettlementField {
     surveys: Vec<std::sync::Arc<super::survey::SurveyGround>>,
+    surveyed_land: crate::region::land_cover::Survey,
     farms: Vec<super::FieldPatch>,
     farm_buckets: HashMap<(i64, i64), Vec<usize>>,
     buildings: Vec<Building>,
@@ -141,6 +142,19 @@ impl SettlementField {
     ) -> Self {
         self.surveys = surveys;
         self
+    }
+
+    pub fn with_land_cover(mut self, survey: &crate::region::land_cover::Survey) -> Self {
+        self.surveyed_land = survey.clone();
+        self
+    }
+
+    /// Surveyed open land supersedes speculative clearings, houses and farm patches.
+    /// Mapped structures, roads and curated works keep their physical reservations.
+    fn surveyed_open(&self, x: f64, z: f64) -> bool {
+        self.surveyed_land
+            .at(x, z)
+            .is_some_and(|c| c != crate::region::land_cover::Cover::Urban)
     }
 
     /// The field of `sites` and their layouts in the region whose frame is `basis`: each site's
@@ -330,6 +344,9 @@ impl SettlementField {
     }
 
     pub fn cultivated(&self, x: f64, z: f64) -> bool {
+        if self.surveyed_land.at(x, z).is_some() {
+            return false;
+        }
         self.farm_buckets
             .get(&bucket(x, z))
             .is_some_and(|ids| ids.iter().any(|&i| self.farms[i].area.contains(x, z, 0.)))
@@ -387,6 +404,9 @@ impl SettlementField {
         if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
             return true;
         }
+        if self.surveyed_open(x, z) {
+            return false;
+        }
         let Some(ids) = self.buckets.get(&bucket(x, z)) else {
             return false;
         };
@@ -403,7 +423,10 @@ impl SettlementField {
 
     /// Whether region-local `(x, z)` lies on a town's or a city's built-up ground.
     pub fn urban(&self, x: f64, z: f64) -> bool {
-        self.urban.iter().any(|r| r.contains(x, z, 0.0))
+        self.surveyed_land.at(x, z).map_or_else(
+            || self.urban.iter().any(|r| r.contains(x, z, 0.0)),
+            |c| c == crate::region::land_cover::Cover::Urban,
+        )
     }
 
     /// Whether region-local `(x, z)` lies in a site's clearing: within [`CLEARING_MARGIN_M`] of
@@ -414,6 +437,9 @@ impl SettlementField {
         }
         if self.works.as_ref().is_some_and(|w| w.reserved(x, z)) {
             return true;
+        }
+        if self.surveyed_open(x, z) {
+            return false;
         }
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()
@@ -434,6 +460,9 @@ impl SettlementField {
             .is_some_and(|w| w.within(x, z, CROWN_CLEARANCE_M) || w.in_open_precinct(x, z))
         {
             return true;
+        }
+        if self.surveyed_open(x, z) {
+            return false;
         }
         self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
             ids.iter()

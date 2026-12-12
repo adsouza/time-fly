@@ -30,3 +30,4 @@ roads/historical/index.json
 roads/modern/index.json
 hydrology/ohm/waterways.bin
 industry/ohm/index.json
+landuse/ohm/polygons.bin

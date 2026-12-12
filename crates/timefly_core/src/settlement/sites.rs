@@ -305,7 +305,13 @@ pub fn decide_cell(
     let Some((x, z)) = basis.dir_to_local(cell.dir) else {
         return d;
     };
-    if inputs.grid.volcanic_at(x, z).excluded() {
+    if inputs.grid.volcanic_at(x, z).excluded()
+        || inputs
+            .grid
+            .surveyed_land()
+            .at(x, z)
+            .is_some_and(|c| c != crate::region::land_cover::Cover::Urban)
+    {
         return d;
     }
     // A chosen skyline draws its own ground.
