@@ -181,7 +181,7 @@ pub(super) fn paint(
     {
         return;
     }
-    let Some(material) = materials.get_mut(&scene.material) else {
+    let Some(mut material) = materials.get_mut(&scene.material) else {
         return;
     };
     if shown.is_empty() {

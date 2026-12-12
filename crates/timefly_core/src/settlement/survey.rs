@@ -212,9 +212,9 @@ impl MappedBlocks {
                 crossings.push(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y));
             }
             crossings.sort_unstable_by(f64::total_cmp);
-            for xs in crossings.chunks_exact(2) {
-                let first = (xs[0] / MAPPED_CELL_M - 0.5).ceil() as i32;
-                let last = (xs[1] / MAPPED_CELL_M - 0.5).floor() as i32;
+            for &[left, right] in crossings.as_chunks::<2>().0 {
+                let first = (left / MAPPED_CELL_M - 0.5).ceil() as i32;
+                let last = (right / MAPPED_CELL_M - 0.5).floor() as i32;
                 for cx in first..=last {
                     *self.support.entry((cx, cz)).or_default() |= OBSERVED;
                 }
