@@ -1,0 +1,115 @@
+//! Ground contact shared by landmark structures and the flight floor.
+use bevy::math::DVec2;
+use std::{cell::RefCell, sync::LazyLock};
+use timefly_core::landmarks::{self, Placed, surveyed_mound::surface};
+use timefly_core::region::grid::{RegionGrid, RegionSpec};
+use timefly_core::terrain::{LodSettings, drawn_ground_m};
+use timefly_core::works::MAX_GRADED_STEP_M;
+
+/// How far (m) a landmark sinks below the lowest drawn ground under it.
+pub const EMBED_M: f64 = 0.3;
+/// The lowest drawn ground (m) under `p`'s footprint, less [`EMBED_M`]: its centre, corners
+/// and edge midpoints; on a pad graded into the grid, a 5 × 5 lattice over the footprint set in
+/// a texel from its edges. The grid's texels (hundreds of metres) blend the flattened pad into
+/// its shoulder within a texel of the edge, so the edge's ground drew up to about 1.2 m under the
+/// pad's flat middle and the landmark seated there buried every level surface laid on it
+/// (Sigiriya's moats and pools, 2026-12-10 probe).
+pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
+    let (a, w) = (p.half.x, p.half.y);
+    let step = grid.inner.size_m / f64::from(grid.inner.res() - 1);
+    let pad = timefly_core::works::Pad::of(p);
+    let graded = step <= MAX_GRADED_STEP_M && pad.is_some_and(|pad| pad.grid_graded(step));
+    // An analytic pad at a surveyed height is flat at that height over its footprint, but a
+    // terrace below it laid later (Versailles' gardens stepping down from the palace) blends
+    // its shoulder into this one's edge: the lowest edge would sink the landmark by the step.
+    // It seats at its height wherever the pad stands at its centre (a pad on the water is left
+    // out of the ground, and seats as any other).
+    if let Some(h) = pad.and_then(|pad| pad.height_m).filter(|_| !graded) {
+        let c = p.point(0.0, 0.0);
+        let centre = f64::from(drawn_ground_m(grid, settings, c.x, c.y, 0));
+        if (centre - h).abs() < SURVEYED_SEAT_M {
+            return h - EMBED_M;
+        }
+    }
+    let points: Vec<(f64, f64)> = if graded {
+        let (ia, iw) = ((a - step).max(0.0), (w - step).max(0.0));
+        (0..5)
+            .flat_map(|i| (0..5).map(move |j| (i, j)))
+            .map(|(i, j)| {
+                (
+                    ia * (f64::from(i) / 2.0 - 1.0),
+                    iw * (f64::from(j) / 2.0 - 1.0),
+                )
+            })
+            .collect()
+    } else {
+        vec![
+            (0.0, 0.0),
+            (a, w),
+            (a, -w),
+            (-a, w),
+            (-a, -w),
+            (a, 0.0),
+            (-a, 0.0),
+            (0.0, w),
+            (0.0, -w),
+        ]
+    };
+    points
+        .into_iter()
+        .map(|(u, v)| {
+            let q = p.point(u, v);
+            f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
+        })
+        .fold(f64::INFINITY, f64::min)
+        - EMBED_M
+}
+
+/// How near (m) the drawn ground at an analytic pad's centre must lie to its surveyed height for
+/// the pad to seat at that height ([`seat_m`]).
+const SURVEYED_SEAT_M: f64 = 0.25;
+thread_local! {
+    static PLACEMENT:RefCell<Option<(RegionSpec,Vec<Placed>)>>=const {RefCell::new(None)};
+}
+pub fn floor(grid: &RegionGrid, settings: &LodSettings, point: DVec2) -> Option<f64> {
+    PLACEMENT.with_borrow_mut(|cache| {
+        if cache.as_ref().is_none_or(|(spec, _)| *spec != grid.spec) {
+            // Most scenes need only this once-per-region distance check.
+            static SITES: LazyLock<[timefly_core::geo::RenderDir; 3]> = LazyLock::new(|| {
+                use timefly_core::geo::{geo_to_render, latlon_to_geo};
+                [(51.41578, -1.85748), (51.094, 1.129), (50.924, 1.8)]
+                    .map(|(lat, lon)| geo_to_render(latlon_to_geo(lat, lon)))
+            });
+            let near = SITES
+                .iter()
+                .any(|s| grid.spec.center.0.distance_squared(s.0) < 0.04_f64.powi(2));
+            let placements = if near {
+                landmarks::for_region_in(landmarks::table::shipped(), &grid.spec)
+                    .into_iter()
+                    .filter(|p| {
+                        p.stage.model == "surveyed_mound"
+                            || (p.stage.model == "channel_terminal" && p.stage.from >= 1991)
+                    })
+                    .collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
+            *cache = Some((grid.spec, placements));
+        }
+        cache.as_ref()?.1.iter().find_map(|p| {
+            let d = point - p.centre;
+            let x = d.dot(p.axis) as f32;
+            let z = d.dot(p.axis.perp()) as f32;
+            if p.stage.model == "channel_terminal" {
+                let portal = timefly_core::landmarks::surveyed_mound::portal(
+                    p.stage.params.get("site")?.as_str()?,
+                )?;
+                let relief = portal.rise(bevy::math::Vec2::new(x, z))?;
+                let ground = drawn_ground_m(grid, settings, point.x, point.y, 0);
+                return Some(f64::from(ground + relief));
+            }
+            let h = surface(x, z)?;
+            Some(seat_m(grid, settings, p) + f64::from(h))
+        })
+    })
+}

@@ -1557,3 +1557,12 @@ and meet raised reservoir water at the crest when the dam closes.
 The 1991 Garzweiler scene uses 33 farm wings at Lützerath traced from Geobasis NRW's
 1990 orthophotography. The site's stage identifies the WMS layer and bounding box.
 [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0).
+
+The Lujiazui survey covers a 1.5 km radius around the Oriental Pearl. It uses
+1,314 oriented footprint rectangles from the 12 December 2026 OpenStreetMap
+snapshot. Of these, 83 have mapped heights and 404 have mapped floor counts,
+converted at 3.4 m per floor. Where both are missing the survey uses a 6 or
+9 m low-rise estimate. Buildings with unknown dates first appear at the survey
+year. The traced footprints of the waterfront landmarks are stored separately
+in `crates/timefly/assets/landmarks/pudong-waterfront.json`. Both datasets
+are © OpenStreetMap contributors and distributed under ODbL 1.0. [Source map](https://www.openstreetmap.org/#map=16/31.24189/121.49526) · [Attribution and license](https://www.openstreetmap.org/copyright).

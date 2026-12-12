@@ -274,6 +274,38 @@ mod tests {
     }
 
     #[test]
+    fn coarse_courses_leave_central_berlin_and_downtown_st_louis_dry() {
+        use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
+        let hybrid = today_rivers_json();
+        let historical = crate::packed::packed_text!("hydrology/rivers_today.json");
+        for (source, id, old, clearance_m) in [
+            (hybrid, "berlin-spree", (52.516773, 13.377763), 275.),
+            (
+                hybrid,
+                "st-louis-mississippi",
+                (38.630792, -90.201349),
+                1900.,
+            ),
+            (
+                historical,
+                "st-louis-mississippi",
+                (38.630792, -90.201349),
+                1900.,
+            ),
+        ] {
+            let reach = shipped().iter().find(|r| r.id == id).unwrap();
+            let points: Vec<_> = reach.points.iter().map(|&[lat, lon]| (lat, lon)).collect();
+            let rivers = parse_today_rivers(source).unwrap();
+            let mut taking = rivers
+                .iter()
+                .filter(|r| r.points.windows(points.len()).any(|w| w == points));
+            let river = taking.next().expect("survey replaces this coarse course");
+            assert!(taking.next().is_none(), "{id}");
+            assert!(locate(&river.points, old).2 > clearance_m, "{id}");
+        }
+    }
+
+    #[test]
     fn the_urubamba_loops_round_machu_picchu() {
         // Only the hybrid table carries the Urubamba; its course takes the reach whole, so
         // the river runs round the site's ridge, 400 m or more from its plaza, not past it.

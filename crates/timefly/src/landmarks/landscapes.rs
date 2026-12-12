@@ -40,7 +40,7 @@ static BATAD_GROUND: LazyLock<GroundGrid> = LazyLock::new(|| {
 
 /// Approximate a concave solid with horizontal strips. At each strip's midpoint the
 /// even–odd intersections give the occupied spans, including disjoint fronds and bastions.
-fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<Collider>) {
+pub(super) fn solid_spans(outline: &[Vec2], floor: f32, top: f32, out: &mut Vec<Collider>) {
     let min = outline.iter().map(|p| p.y).fold(f32::INFINITY, f32::min);
     let max = outline
         .iter()

@@ -254,6 +254,11 @@ const SPHINX_PAWS: [u8; 3] = [148, 124, 92];
 pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     match model {
         "pyramid" => pyramid(params, lod),
+        "channel_terminal" => super::channel_terminals::build(params, lod),
+        "european_monument" => super::european_castles::build(params, lod),
+        "surveyed_mound" => super::surveyed_mound::build(params, lod),
+        "pudong_waterfront" => super::pudong_waterfront::build(params, lod),
+        "cultural_site" => super::cultural_sites::build(params, lod),
         "sphinx" => sphinx(params, lod),
         "stone_circle" => super::stones::stone_circle(params, lod),
         "stadium" => super::stadium::stadium(params, lod),
@@ -302,6 +307,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "forth_bridge" => super::modern_spans::forth(lod),
         "millau_viaduct" => super::modern_spans::millau(lod),
         "unity_statue" => super::modern_spans::unity(lod),
+        "lujiazui-tower" => super::lujiazui::tower(params, lod),
         "westminster" => super::engineering::westminster(params, lod),
         "reflector" => super::engineering::reflector(params, lod),
         "open_pit" => super::engineering::open_pit(params, lod),
@@ -722,7 +728,10 @@ mod tests {
                         .unwrap_or_else(|| panic!("{} {} {lod:?}", e.id, s.model));
                     assert!(m.triangles().all(|t| t.iter().all(|p| p.is_finite())));
                     assert!(volume(&m) > 0.0, "{} {} {lod:?}", e.id, s.from);
-                    assert!(!m.colliders.is_empty());
+                    // A surveyed turf mesh supplies its own triangle-interpolated flight floor.
+                    if s.model != "surveyed_mound" {
+                        assert!(!m.colliders.is_empty(), "{} {} {lod:?}", e.id, s.from);
+                    }
                     let meshes = m.meshes();
                     assert!(!meshes.is_empty());
                     assert!(meshes.iter().all(|(_, mesh)| mesh.count_vertices() > 0));
@@ -771,6 +780,10 @@ mod tests {
             }
             for s in e.stages.iter() {
                 if !s.state.has_footprint() {
+                    continue;
+                }
+                // The outer turf of a surveyed mound blends continuously into its seat.
+                if s.model == "surveyed_mound" {
                     continue;
                 }
                 let Some(m) = build(&s.model, &s.params, Lod::Mid) else {
