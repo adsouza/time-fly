@@ -14,7 +14,6 @@ from shapely.geometry import mapping
 
 from bake_ohm_buildings import PROJECT, _record, _write_bundle, _write_pack
 from bake_ohm_industry import _geometry
-from bake_skyline_surveys import _footprints
 from bake_skylines import RELEASE, fetch
 from timefly_bake.log import configure, traced
 
@@ -34,7 +33,9 @@ def _piers(lat, lon):
     dy = MARGIN_M / 111195
     dx = dy / math.cos(math.radians(lat))
     w, s, e, n = lon - dx, lat - dy, lon + dx, lat + dy
-    catalog = _get(f"https://stac.overturemaps.org/{RELEASE}/base/infrastructure/collection.json")
+    catalog = _get(
+        f"https://stac.overturemaps.org/{RELEASE}/base/infrastructure/collection.json"
+    )
     urls = [link["href"] for link in catalog["links"] if link["rel"] == "item"]
     files = []
     for bounds, url in zip(catalog["extent"]["spatial"]["bbox"][1:], urls, strict=True):
@@ -44,8 +45,13 @@ def _piers(lat, lon):
             if item["bbox"] != bounds:
                 raise ValueError("STAC extent mismatch")
             files.append(item["assets"]["aws"]["href"].split(".com/")[1])
-    rows = fetch("base", "infrastructure", (w, s, e, n),
-                 ["id", "class", "subtype", "geometry"], sorted(files))
+    rows = fetch(
+        "base",
+        "infrastructure",
+        (w, s, e, n),
+        ["id", "class", "subtype", "geometry"],
+        sorted(files),
+    )
     return {r["id"]: sh.from_wkb(r["geometry"]) for r in rows if r["class"] == "pier"}
 
 
@@ -55,7 +61,11 @@ def _supported(footprints, decks, lat):
     scale = 111195**2 * math.cos(math.radians(lat))
     for row in sorted(footprints, key=lambda r: r["id"]):
         shape = sh.from_wkb(row["geometry"])
-        if shape.geom_type != "Polygon" or not shape.is_valid or shape.area * scale < 36:
+        if (
+            shape.geom_type != "Polygon"
+            or not shape.is_valid
+            or shape.area * scale < 36
+        ):
             continue
         if not decks.covers(shape):
             continue
@@ -66,7 +76,11 @@ def _supported(footprints, decks, lat):
 def _district(piers, lat, footprints):
     polygons, lines = {}, {}
     for key, geom in sorted(piers.items()):
-        if geom.is_empty or not geom.is_valid or geom.geom_type not in ("Polygon", "LineString"):
+        if (
+            geom.is_empty
+            or not geom.is_valid
+            or geom.geom_type not in ("Polygon", "LineString")
+        ):
             raise ValueError(f"invalid pier {key}")
         if geom.geom_type == "Polygon":
             polygons[key] = geom
@@ -80,22 +94,32 @@ def _district(piers, lat, footprints):
     parts = sorted(sh.get_parts(decks), key=lambda p: p.bounds)
     roofs = list(_supported(footprints(surveyed.bounds), surveyed, lat))
     records = []
-    for form, geom, height in [(15, p, 0) for p in parts] + [(0, g, h) for _, g, h in roofs]:
+    for form, geom, height in [(15, p, 0) for p in parts] + [
+        (0, g, h) for _, g, h in roofs
+    ]:
         record = _record(mapping(geom))
         if not record:
             raise ValueError(f"degenerate pier geometry at {geom.bounds}")
-        records.append([len(records), YEAR, YEAR + 1, *record, height, 0, form, 0, 0, 0, 0])
+        records.append(
+            [len(records), YEAR, YEAR + 1, *record, height, 0, form, 0, 0, 0, 0]
+        )
     return records, {
-        "polygon_ids": list(polygons), "centreline_ids": list(lines),
-        "deck_polygons": len(parts), "building_ids": [key for key, _, _ in roofs],
+        "polygon_ids": list(polygons),
+        "centreline_ids": list(lines),
+        "deck_polygons": len(parts),
+        "building_ids": [key for key, _, _ in roofs],
     }
 
 
 @traced
 def bake():
+    from bake_skyline_surveys import _footprints
+
     data = PROJECT / "data/industry/modern"
     assets = PROJECT / "crates/timefly/assets/modern-piers"
-    districts = json.loads((PROJECT / "data/buildings/modern/districts.json").read_bytes())
+    districts = json.loads(
+        (PROJECT / "data/buildings/modern/districts.json").read_bytes()
+    )
     centres = {row["id"]: row["center"] for row in districts}
     index, frames, sites = [], [], {}
     for key in SITES:

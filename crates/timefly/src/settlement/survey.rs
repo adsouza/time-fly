@@ -1192,6 +1192,42 @@ mod tests {
     }
 
     #[test]
+    fn modern_piers_only_load_in_the_three_present_day_harbours() {
+        use timefly_core::settlement::survey::nearby_pier_frames;
+        let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
+        assert_eq!(pack.0.len(), 3);
+        for (i, lat, lon, decks, buildings) in [
+            (0, 25.324, 51.541, 12, 0),
+            (1, 32.716, -117.175, 31, 7),
+            (2, -6.826, 39.295, 7, 0),
+        ] {
+            assert_eq!(nearby_pier_frames(lat, lon, 0.001, 2026.), vec![i]);
+            for year in [1900., 2025., 2027.] {
+                assert!(nearby_pier_frames(lat, lon, 0.001, year).is_empty());
+            }
+            let rows = pack.0[i].rows();
+            assert_eq!(rows.len(), decks + buildings);
+            assert_eq!(rows.iter().filter(|r| r.form == 15).count(), decks);
+            assert!(rows.iter().all(|r| !r.polygons.is_empty()
+                && active(r.start, r.end, 2026.)
+                && !active(r.start, r.end, 2025.)
+                && (r.form == 15 || (r.form == 0 && r.height > 0.))));
+        }
+        assert!(nearby_pier_frames(0., 0., 0.1, 2026.).is_empty());
+    }
+
+    #[test]
+    fn modern_deck_and_terminal_share_a_level_above_the_water() {
+        let sea = 0.25;
+        let deck = Solid::pier(vec![], vec![], true, 0., sea);
+        let terminal = Solid::pier(vec![], vec![], false, 12., sea);
+        assert!(deck.foundation_m < sea);
+        assert!(terminal.foundation_m > sea);
+        assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
+        assert_eq!(terminal.top - terminal.base, 12.);
+    }
+
+    #[test]
     fn industrial_features_close_at_the_mapped_date() {
         use timefly_core::settlement::survey::nearby_industry_frames;
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-industry");

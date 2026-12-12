@@ -880,6 +880,35 @@ The globe and regional flight captions use the worldwide political survey for da
 
 The worldwide OHM industry survey adds dated mines, quarries, mills, factories and waterfronts to settlement tiles. The import guide includes the coverage audit, geometry and date rules, and source credits. [Industrial sites and ports](industry/ohm/README.md)
 
+## Modern waterfront piers
+
+The 2026 view streams a separate pier survey in Doha West Bay, San Diego
+and Dar es Salaam. Run `uv run --script packaging/bake_metro_piers.py` to
+rebuild it. The input is [Overture Maps](https://docs.overturemaps.org/attribution/)
+release 2026-11-18.0, © OpenStreetMap contributors and Overture Maps Foundation,
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+The [source IDs](industry/modern/audit.json) and [frame bounds](industry/modern/index.json)
+accompany the [compressed geometry](../crates/timefly/assets/modern-piers/0.ohb).
+
+| Waterfront | Mapped areas | Mapped lines | Merged decks | Supported buildings |
+| --- | ---: | ---: | ---: | ---: |
+| Doha West Bay | 16 | 6 | 12 | 0 |
+| San Diego | 21 | 37 | 31 | 7 |
+| Dar es Salaam | 7 | 0 | 7 | 0 |
+
+The bake searches 1,700 m either side of each district centre for infrastructure
+classified as a pier. It keeps whole polygons, estimates a four-metre width for
+centrelines and merges adjoining surfaces, preserving holes. Decks sit 1.5 m
+above sea level. Both width and freeboard are rendering assumptions. Decks
+reserve space for ships and building placement without changing the coastline.
+
+Only building polygons of at least 36 m² fully covered by surveyed pier areas
+are drawn on the decks. Estimated widths never establish building support.
+The bake uses reported heights, then floors at 3.6 m each, then a four-metre
+fallback where both are missing. One San Diego building uses the fallback.
+These present-day records do not establish construction dates or port activity.
+Earlier years retain their dated OHM features.
+
 ## Dated OpenHistoricalMap waterways
 
 The worldwide import adds dated channels, surveyed bank and reservoir outlines, dams and weirs to the regional hydrology. The import guide describes time bounds, precedence, coverage and reproduction. [Audit and source ledgers](hydrology/ohm/README.md)
