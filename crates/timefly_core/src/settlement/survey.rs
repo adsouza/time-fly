@@ -17,6 +17,14 @@ pub fn nearby_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
     frames_in(&INDEX, lat, lon, dy, year)
 }
 
+pub fn nearby_industry_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
+    static INDUSTRY: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(crate::packed::packed_text!("industry/ohm/index.json"))
+            .expect("OHM industry index")
+    });
+    frames_in(&INDUSTRY, lat, lon, dy, year)
+}
+
 pub fn nearby_road_frames(lat: f64, lon: f64, dy: f64, year: f64) -> Vec<usize> {
     static ROADS: std::sync::LazyLock<Vec<[f64; 6]>> = std::sync::LazyLock::new(|| {
         serde_json::from_str(crate::packed::packed_text!("roads/historical/index.json"))

@@ -17,6 +17,7 @@
 //! [`add_headless_settlement_systems`] the same without the renderer, for tests.
 
 mod finishes;
+mod industry;
 mod kites;
 pub mod kits;
 mod livestock;

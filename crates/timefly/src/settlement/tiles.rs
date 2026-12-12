@@ -308,6 +308,15 @@ pub struct TileLayout {
     pub buildings: Vec<PlacedBuilding>,
 }
 
+impl TileLayout {
+    pub(crate) fn pier_decks(&self) -> &timefly_core::settlement::survey::SurveyGround {
+        &self.survey.decks
+    }
+    pub(crate) fn industrial_ports(&self) -> &[(u64, timefly_core::maritime::harbours::Shore)] {
+        &self.survey.ports
+    }
+}
+
 /// What a settlement tile is placed from, owned (for a task): the grid, its LOD lattice, the kit
 /// table, the documented sites, the region's first farming age and the land-use steps its age
 /// reads (HYDE's population density; empty where nothing is known).

@@ -1,0 +1,211 @@
+//! Dated yards, excavations and piers follow the terrain within each streamed tile.
+use bevy::{math::DVec2, prelude::*};
+use std::{collections::HashMap, sync::Arc};
+use timefly_core::{
+    maritime::harbours::{Shore, WaterAt, drawn_water_depth, mapped_shore},
+    terrain::{blended_surface_m, drawn_ground_m},
+};
+
+use super::{
+    survey::{CHUNK_M, Survey},
+    tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
+};
+use crate::geometry::Builder;
+
+#[derive(Clone, Debug)]
+pub(super) struct Surface {
+    face: [Vec3; 3],
+    colour: [u8; 3],
+}
+
+impl Surface {
+    pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+        let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        let mut face = self.face.map(|p| p - offset);
+        if (face[1] - face[0]).cross(face[2] - face[0]).y < 0. {
+            face.swap(1, 2);
+        }
+        meshes
+            .entry(self.colour)
+            .or_default()
+            .add(&face, &[[0, 1, 2]]);
+    }
+}
+
+// Sutherland-Hodgman clipping also bounds the reservation grid of a very large quarry.
+fn clip(triangle: [DVec2; 3], lo: DVec2, hi: DVec2) -> Vec<[DVec2; 3]> {
+    let mut poly = triangle.to_vec();
+    for (axis, edge, sign) in [(0, lo.x, 1.), (0, hi.x, -1.), (1, lo.y, 1.), (1, hi.y, -1.)] {
+        let mut next = Vec::new();
+        let Some(mut a) = poly.last().copied() else {
+            break;
+        };
+        for b in poly {
+            let da = (a[axis] - edge) * sign;
+            let db = (b[axis] - edge) * sign;
+            if (da >= 0.) != (db >= 0.) {
+                next.push(a.lerp(b, da / (da - db)));
+            }
+            if db >= 0. {
+                next.push(b);
+            }
+            a = b;
+        }
+        poly = next;
+    }
+    (2..poly.len())
+        .map(|i| [poly[0], poly[i - 1], poly[i]])
+        .filter(|[a, b, c]| (*b - *a).perp_dot(*c - *a).abs() > 0.0001)
+        .collect()
+}
+
+/// Sample the whole perimeter. A long straight quay can cross the shoreline
+/// between two mapped vertices that are both farther than the shore search radius.
+fn edge_shore(ring: &[DVec2], water: WaterAt) -> Option<Shore> {
+    let edges = ring
+        .iter()
+        .copied()
+        .zip(ring.iter().cycle().skip(1).copied());
+    let length: f64 = edges.clone().map(|(a, b)| a.distance(b)).sum();
+    let step = (length / 128.).max(40.);
+    let mut next = 0.;
+    for (a, b) in edges {
+        let len = a.distance(b);
+        while next < len {
+            if let Some(s) = mapped_shore(water, a.lerp(b, next / len)) {
+                return Some(s);
+            }
+            next += step;
+        }
+        next -= len;
+    }
+    None
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn project(
+    source: &SettlementSource,
+    key: SettlementTileKey,
+    survey: &mut Survey,
+    form: u8,
+    inactive: bool,
+    group: u64,
+    rings: &[Vec<DVec2>],
+    flat: &[DVec2],
+    triangles: &[[usize; 3]],
+) {
+    let rect = key.rect();
+    let lo = DVec2::from(rect.min_m);
+    let hi = lo + rect.size_m;
+    let water = |p| drawn_water_depth(&source.grid, p);
+    let waterfront = matches!(form, 13..=15);
+    let shore = if waterfront {
+        edge_shore(&rings[0], &water)
+    } else {
+        None
+    };
+    if form == 15
+        && let Some(s) = shore
+        && s.at_m.cmpge(lo).all()
+        && s.at_m.cmplt(hi).all()
+    {
+        debug!(group, ?s, "surveyed pier at dated shore");
+    }
+    if let Some(s) = shore
+        && s.at_m.cmpge(lo).all()
+        && s.at_m.cmplt(hi).all()
+        && !inactive
+        && !survey.ports.iter().any(|(id, _)| *id == group)
+    {
+        Arc::make_mut(&mut survey.ports).push((group, s));
+    }
+    // A dock basin is water. The dated hydrology determines where water is actually drawn.
+    if form == 14 || (form == 15 && shore.is_none()) {
+        return;
+    }
+    let colour = match (form, inactive) {
+        (_, true) => [137, 130, 116],
+        (7, _) => [165, 150, 130],
+        (15, _) => [122, 98, 72],
+        _ => [145, 134, 116],
+    };
+    for t in triangles {
+        let tri = t.map(|i| flat[i]);
+        for local in clip(tri, lo - SITE_REACH_M, hi + SITE_REACH_M) {
+            Arc::make_mut(&mut survey.ground).insert(local);
+            if form == 15 {
+                Arc::make_mut(&mut survey.decks).insert(local);
+            }
+        }
+        let mut faces = clip(tri, lo, hi);
+        while let Some(face) = faces.pop() {
+            let [a, b, c] = face;
+            let (u, v, w) = [(a, b, c), (b, c, a), (c, a, b)]
+                .into_iter()
+                .max_by(|(a, b, _), (c, d, _)| {
+                    a.distance_squared(*b).total_cmp(&c.distance_squared(*d))
+                })
+                .unwrap();
+            if u.distance_squared(v) > 32. * 32. {
+                let mid = (u + v) * 0.5;
+                faces.extend([[u, mid, w], [mid, v, w]]);
+                continue;
+            }
+            let centre = (a + b + c) / 3.;
+            if form != 15 && water(centre).1 > 0.5 {
+                continue;
+            }
+            let face = face.map(|p| {
+                let ground = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+                let h = if form == 15 {
+                    ground.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.
+                } else {
+                    ground + 0.38
+                };
+                Vec3::new(p.x as f32, h, p.y as f32)
+            });
+            let cell = (centre / CHUNK_M).floor().as_ivec2();
+            Arc::make_mut(&mut survey.chunks)
+                .entry((cell.x, cell.y))
+                .or_default()
+                .surfaces
+                .push(Surface { face, colour });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_long_quay_finds_the_bank_between_its_mapped_vertices() {
+        use timefly_core::maritime::drawn::DrawnWater;
+        let ring = [
+            DVec2::new(-200., 0.),
+            DVec2::new(200., 0.),
+            DVec2::new(200., 4.),
+            DVec2::new(-200., 4.),
+        ];
+        let sample = |p: DVec2| {
+            if p.x > 0. {
+                (DrawnWater::Standing, 3.)
+            } else {
+                (DrawnWater::Dry, 0.)
+            }
+        };
+        assert!(ring.iter().all(|p| mapped_shore(&sample, *p).is_none()));
+        assert!(edge_shore(&ring, &sample).is_some());
+    }
+
+    #[test]
+    fn adjacent_tiles_share_area_without_double_drawing() {
+        let t = [DVec2::new(-2., 0.), DVec2::new(2., 0.), DVec2::new(0., 2.)];
+        for left in [-2., 0.] {
+            let area: f64 = clip(t, DVec2::new(left, 0.), DVec2::new(left + 2., 2.))
+                .iter()
+                .map(|[a, b, c]| (*b - *a).perp_dot(*c - *a).abs() * 0.5)
+                .sum();
+            assert!((area - 2.).abs() < 1e-10);
+        }
+    }
+}

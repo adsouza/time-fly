@@ -48,6 +48,12 @@ struct Row {
     roof_shape: u8,
     #[serde(default)]
     roof_height: f32,
+    #[serde(default)]
+    inactive: u8,
+    #[serde(default)]
+    group: u64,
+    #[serde(default)]
+    style_only: bool,
 }
 
 const FRAMES_PER_PACK: usize = 32;
@@ -159,12 +165,17 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Layer {
     Buildings,
+    Industry,
     HistoricalRoads,
     ModernRoads,
 }
 impl Layer {
+    fn is_road(self) -> bool {
+        matches!(self, Self::HistoricalRoads | Self::ModernRoads)
+    }
     fn directory(self) -> &'static str {
         match self {
+            Self::Industry => "ohm-industry",
             Self::Buildings => "ohm-buildings",
             Self::ModernRoads => "modern-roads",
             Self::HistoricalRoads => "historical-roads",
@@ -196,6 +207,11 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
         timefly_core::settlement::survey::nearby_modern_road_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
+    );
+    frames.extend(
+        timefly_core::settlement::survey::nearby_industry_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::Industry, id)),
     );
     frames
 }
@@ -259,15 +275,11 @@ impl SurveyPacks<'_, '_> {
                 server.load(format!(
                     "{}/{bundle}.{}",
                     layer.directory(),
-                    if layer == Layer::Buildings {
-                        "ohb"
-                    } else {
-                        "rds"
-                    }
+                    if !layer.is_road() { "ohb" } else { "rds" }
                 ))
             });
             if let Some(pack) = assets.get(&*handle) {
-                if layer != Layer::Buildings {
+                if layer.is_road() {
                     for frame in &pack.0 {
                         if frame.bounds.is_some_and(|b| {
                             timefly_core::settlement::survey::frame_covers(&b, lat, lon, dy, year)
@@ -287,7 +299,7 @@ impl SurveyPacks<'_, '_> {
         }
         (!waiting).then_some(Inputs {
             frames: packs,
-            next: 0,
+            ..Default::default()
         })
     }
 }
@@ -296,17 +308,21 @@ impl SurveyPacks<'_, '_> {
 pub(super) struct Inputs {
     frames: Vec<(Layer, Arc<Frame>)>,
     next: usize,
+    styles: HashMap<u64, (u8, u8)>,
 }
 
 #[derive(Default, Clone, Debug)]
 pub(super) struct Survey {
     pub ground: Arc<SurveyGround>,
+    pub decks: Arc<SurveyGround>,
+    pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
 }
 
 #[derive(Clone, Default, Debug)]
 pub(super) struct Chunk {
     buildings: Vec<Solid>,
+    pub(super) surfaces: Vec<super::industry::Surface>,
     pub(super) roads: Vec<super::roads::Strip>,
 }
 
@@ -335,7 +351,7 @@ impl Inputs {
         let Some((layer, frame)) = self.frames.last() else {
             return;
         };
-        if *layer != Layer::Buildings {
+        if layer.is_road() {
             let year = source.grid.spec.snapshot.calendar_year();
             let rows = frame.road_rows();
             let end = (self.next + 64).min(rows.len());
@@ -358,8 +374,6 @@ impl Inputs {
         }
         let rows = frame.rows();
         let end = (self.next + 64).min(rows.len());
-        let ground = Arc::make_mut(&mut survey.ground);
-        let chunks = Arc::make_mut(&mut survey.chunks);
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
@@ -379,6 +393,18 @@ impl Inputs {
             .iter()
             .filter(|r| active(r.start, r.end, year))
         {
+            if row.style_only {
+                self.styles.insert(row.id, (row.form, row.inactive));
+                continue;
+            }
+            let (form, inactive) = if matches!(row.form, 0 | 4) {
+                self.styles
+                    .get(&row.id)
+                    .copied()
+                    .unwrap_or((row.form, row.inactive))
+            } else {
+                (row.form, row.inactive)
+            };
             let project = |delta: [i32; 2]| {
                 let geo = latlon_to_geo(
                     (f64::from(row.lat) + f64::from(delta[1])) * 1e-7,
@@ -392,7 +418,7 @@ impl Inputs {
                 continue;
             };
             let point = row.polygons.is_empty();
-            let half = match row.form {
+            let half = match form {
                 3 => 1.5,
                 4 => 3.,
                 5 => 6.,
@@ -458,18 +484,45 @@ impl Inputs {
                 if min.cmpgt(hi + SITE_REACH_M).any() || max.cmplt(lo - SITE_REACH_M).any() {
                     continue;
                 }
+                if matches!(form, 7 | 8 | 13..=15) {
+                    super::industry::project(
+                        source,
+                        key,
+                        survey,
+                        form,
+                        inactive != 0,
+                        row.group,
+                        &rings,
+                        &flat,
+                        &triangles,
+                    );
+                    continue;
+                }
+                if form >= 9
+                    && source.works.overlaps_landmark(
+                        (min + max) * 0.5,
+                        DVec2::X,
+                        (max - min) * 0.5,
+                    )
+                {
+                    continue;
+                }
                 for t in &triangles {
-                    ground.insert(t.map(|i| flat[i]));
+                    Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
                 }
                 if !owns {
                     continue;
                 }
-                let material = if matches!(row.form, 3..=6) {
+                let material = if matches!(form, 3..=6) {
                     family.material(timefly_core::settlement::layout::MATERIAL_MONUMENT)
                 } else {
                     &family.materials[(row.id as usize / 4) % family.materials.len()]
                 };
-                let fallback = match row.form {
+                let fallback = match form {
+                    9 => 4.,
+                    10 | 16 => 7.,
+                    11 => 11.,
+                    12 => 8.,
                     1 => 2.,
                     2 => 3.,
                     3 => 6.,
@@ -483,7 +536,8 @@ impl Inputs {
                 } else {
                     row.min_height + fallback
                 };
-                let roof_shape = match (row.roof_shape, point, row.form) {
+                let roof_shape = match (row.roof_shape, point, form) {
+                    (0, _, 9..=12 | 16) => 2,
                     (0, true, 3..=4) => 4,
                     (0, true, 5) => 2,
                     (0, _, 0)
@@ -511,7 +565,7 @@ impl Inputs {
                     flat.iter().map(|&p| sample(p)).fold(base, f32::min) - 0.35
                 };
                 let cell = (anchor / CHUNK_M).floor().as_ivec2();
-                chunks
+                Arc::make_mut(&mut survey.chunks)
                     .entry((cell.x, cell.y))
                     .or_default()
                     .buildings
@@ -522,11 +576,15 @@ impl Inputs {
                         top,
                         ground_m: base,
                         foundation_m,
-                        form: row.form,
+                        form,
                         point,
                         roof_shape,
                         roof_rise: roof_rise.min((top - row.min_height) * 0.9),
-                        wall: tinted(material.wall.palette(), material.wall_tint),
+                        wall: match (form, inactive, year >= 1800.) {
+                            (9..=12 | 16, 1, _) => [122, 119, 110],
+                            (12, _, true) => [156, 98, 77],
+                            _ => tinted(material.wall.palette(), material.wall_tint),
+                        },
                         roof: tinted(material.roof.palette(), material.roof_tint),
                     });
             }
@@ -561,6 +619,59 @@ impl Solid {
             .collect();
         let centre = flat.iter().copied().sum::<Vec2>() / flat.len() as f32;
         let vec3 = |v: Vec2, h: f32| Vec3::new(v.x, self.ground_m + h, v.y);
+        if self.form == 16 {
+            // A vertical timber wheel on the outer wall of a documented watermill.
+            let wheel = meshes.entry([93, 71, 51]).or_default();
+            let radius = (self.top * 0.35).clamp(1., 3.5);
+            let east = flat.iter().map(|v| v.x).fold(f32::NEG_INFINITY, f32::max);
+            let hub = vec3(Vec2::new(east + 0.5, centre.y), radius);
+            let spoke = |i: usize| {
+                let angle = std::f32::consts::TAU * i as f32 / 12.;
+                hub + radius * Vec3::new(0., angle.cos(), angle.sin())
+            };
+            for i in 0..12 {
+                wheel.prism(hub, spoke(i), 0.10);
+                wheel.prism(spoke(i), spoke(i + 1), 0.22);
+            }
+        }
+        if self.form == 9 {
+            // The shaft entrance carries a timber A-frame at the scale of the mapped building.
+            let beams = meshes.entry([95, 78, 60]).or_default();
+            let span = flat
+                .iter()
+                .map(|p| p.distance(centre))
+                .fold(0., f32::max)
+                .clamp(1., 4.);
+            let beam = |x, z, h| vec3(centre + Vec2::new(x, z), h);
+            for z in [-span * 0.5, span * 0.5] {
+                let crown = beam(0., z, self.top + span);
+                for x in [-span, span] {
+                    beams.prism(beam(x, z, self.top * 0.65), crown, 0.18);
+                }
+            }
+            beams.prism(
+                beam(0., -span * 0.5, self.top + span),
+                beam(0., span * 0.5, self.top + span),
+                0.22,
+            );
+        }
+        if self.form == 11 {
+            // Four timber sails attached to the mill tower just below its cap.
+            let hub = vec3(
+                Vec2::new(
+                    centre.x,
+                    flat.iter().map(|v| v.y).fold(f32::NEG_INFINITY, f32::max) + 0.4,
+                ),
+                self.top * 0.82,
+            );
+            let sails = meshes.entry([105, 83, 60]).or_default();
+            for i in 0..4 {
+                let angle = 0.45 + i as f32 * std::f32::consts::FRAC_PI_2;
+                let axis = Vec3::new(angle.cos(), angle.sin(), 0.) * self.top * 0.57;
+                sails.prism(hub, hub + axis, 0.18);
+                sails.prism(hub + axis * 0.45, hub + axis, 0.46);
+            }
+        }
         let taper = if self.point && self.form == 3 {
             0.22
         } else {
@@ -724,6 +835,9 @@ pub(super) fn draw(
         for road in &solids.roads {
             road.draw(origin, &mut colours);
         }
+        for face in &solids.surfaces {
+            face.draw(origin, &mut colours);
+        }
         for solid in &solids.buildings {
             solid.draw(origin, &mut colours)
         }
@@ -790,6 +904,42 @@ mod tests {
             assert!(found, "missing OHM feature {id}");
         }
         assert!(nearby_frames(0., -145., 0.04, 1500.).is_empty());
+    }
+
+    #[test]
+    fn industrial_features_close_at_the_mapped_date() {
+        use timefly_core::settlement::survey::nearby_industry_frames;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-industry");
+        for (lat, lon, id, end, form) in [
+            (54.606584, -2.104774, 805035957, 1917., 7),
+            (19.08417, -155.55061, 803951517, 1946., 15),
+        ] {
+            for (year, expected) in [(end - 1., true), (end, false)] {
+                let count = nearby_industry_frames(lat, lon, 0.008, year)
+                    .into_iter()
+                    .map(|i| {
+                        let pack = Pack::parse(
+                            &std::fs::read(assets.join(format!("{}.ohb", i / FRAMES_PER_PACK)))
+                                .unwrap(),
+                        )
+                        .unwrap();
+                        pack.0[i % FRAMES_PER_PACK]
+                            .rows()
+                            .iter()
+                            .filter(|r| {
+                                r.id == id
+                                    && r.form == form
+                                    && !r.style_only
+                                    && active(r.start, r.end, year)
+                            })
+                            .count()
+                    })
+                    .sum::<usize>();
+                assert_eq!(count, usize::from(expected));
+            }
+        }
+        assert!(nearby_industry_frames(0., -145., 0.05, 1500.).is_empty());
+        assert!(nearby_industry_frames(-17.817, 177.449, 0.05, 1750.).is_empty());
     }
 
     #[test]

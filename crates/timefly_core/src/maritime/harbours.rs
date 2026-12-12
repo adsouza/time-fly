@@ -68,8 +68,8 @@ pub struct Shore {
 }
 
 /// Whether a boat could lie at a point (module docs), and whether its water stands.
-fn mooring_water(water: WaterAt, p: DVec2) -> Option<bool> {
-    match water(p) {
+fn mooring_water(sample: (DrawnWater, f64)) -> Option<bool> {
+    match sample {
         (DrawnWater::River { ribbon_m }, depth)
             if f64::from(ribbon_m) >= MIN_RIVER_HALF_M && depth > 0.0 =>
         {
@@ -94,7 +94,7 @@ pub fn shore(water: WaterAt, centre: DVec2, radius_m: f64) -> Option<Shore> {
                 break;
             }
             let p = centre + out * r;
-            if let Some(standing) = mooring_water(water, p) {
+            if let Some(standing) = mooring_water(water(p)) {
                 best = Some((
                     r,
                     Shore {
@@ -108,6 +108,36 @@ pub fn shore(water: WaterAt, centre: DVec2, radius_m: f64) -> Option<Shore> {
         }
     }
     best.map(|(_, s)| s)
+}
+
+/// A surveyed waterfront needs both land and navigable water within 80 m of its
+/// mapped edge. A point out at sea cannot become a harbour after a coastline change.
+pub fn mapped_shore(water: WaterAt, centre: DVec2) -> Option<Shore> {
+    let sample = water(centre);
+    let mut land = (sample.1 <= 0.).then_some(centre);
+    let mut wet = mooring_water(sample).map(|standing| (centre, standing));
+    for r in [10., 25., 50., 80.] {
+        for i in 0..8 {
+            let dir = DVec2::from_angle(i as f64 * std::f64::consts::FRAC_PI_4);
+            let p = centre + dir * r;
+            let sample = water(p);
+            if sample.1 <= 0. {
+                land.get_or_insert(p);
+            } else if wet.is_none()
+                && let Some(standing) = mooring_water(sample)
+            {
+                wet = Some((p, standing));
+            }
+            if let (Some(dry), Some((at_m, standing))) = (land, wet) {
+                return Some(Shore {
+                    at_m,
+                    out: (at_m - dry).normalize(),
+                    standing,
+                });
+            }
+        }
+    }
+    None
 }
 
 /// Whether a hull `hull` lying at `at` along `along` (unit) fits the water: its ends and its
@@ -144,20 +174,33 @@ pub struct Berth {
 
 /// Up to `count` berths for `hull` along `shore` (module docs).
 pub fn berths(water: WaterAt, shore: &Shore, hull: &Hull, count: u32) -> Vec<Berth> {
+    berths_avoiding(water, shore, hull, count, MAX_BERTH_OUT_M, |_, _| true)
+}
+
+/// Search along the shore while keeping the entire hull clear of mapped piers,
+/// including when a shallow-draft boat comes back toward the beach.
+pub fn berths_avoiding(
+    water: WaterAt,
+    shore: &Shore,
+    hull: &Hull,
+    count: u32,
+    reach: f64,
+    clear: impl Fn(DVec2, DVec2) -> bool,
+) -> Vec<Berth> {
     let along = shore.out.perp();
     let spacing = hull.length_m * 4.0 / 3.0;
-    let steps = (MAX_BERTH_OUT_M / BERTH_STEP_M) as usize;
+    let steps = (reach / BERTH_STEP_M) as usize;
     (0..count)
         .filter_map(|k| {
             let offset = (f64::from(k) - f64::from(count - 1) / 2.0) * spacing;
             let base = shore.at_m + along * offset;
             let mut at = (0..=steps)
                 .map(|s| base + shore.out * (s as f64 * BERTH_STEP_M))
-                .find(|&p| berth_fits(water, hull, p, along))?;
+                .find(|&p| berth_fits(water, hull, p, along) && clear(p, along))?;
             if hull.draft_m <= BEACHED_DRAFT_M {
                 at = (1..=(MAX_BEACH_IN_M / BERTH_STEP_M) as usize)
                     .map(|s| at - shore.out * (s as f64 * BERTH_STEP_M))
-                    .take_while(|&p| fits_with(water, hull, p, along, 0.0))
+                    .take_while(|&p| fits_with(water, hull, p, along, 0.0) && clear(p, along))
                     .last()
                     .unwrap_or(at);
             }
@@ -169,6 +212,24 @@ pub fn berths(water: WaterAt, shore: &Shore, hull: &Hull, count: u32) -> Vec<Ber
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mapped_port_requires_both_sides_of_the_dated_shore() {
+        let water = |p: DVec2| {
+            if p.x >= 0. {
+                (DrawnWater::Standing, 3.)
+            } else {
+                (DrawnWater::Dry, 0.)
+            }
+        };
+        for x in [-30., 30.] {
+            let shore = mapped_shore(&water, DVec2::new(x, 0.)).unwrap();
+            assert!(shore.standing && shore.out.x > 0. && shore.at_m.x >= 0.);
+        }
+        for x in [-100., 100.] {
+            assert!(mapped_shore(&water, DVec2::new(x, 0.)).is_none());
+        }
+    }
+
     use super::*;
 
     const BOAT: Hull = Hull {
@@ -184,6 +245,20 @@ mod tests {
         } else {
             (DrawnWater::Dry, 0.0)
         }
+    }
+
+    #[test]
+    fn berths_remain_seaward_of_a_pier_when_beaching() {
+        let s = shore(&sea, DVec2::ZERO, 100.).unwrap();
+        let hull = Hull {
+            draft_m: 0.25,
+            ..BOAT
+        };
+        let free = |p: DVec2, _| p.x - hull.beam_m * 0.5 > 365.;
+        let found = berths_avoiding(&sea, &s, &hull, 1, 120., free);
+        assert_eq!(found.len(), 1);
+        assert!(free(found[0].at_m, found[0].heading));
+        assert!(berths_avoiding(&sea, &s, &hull, 1, 10., free).is_empty());
     }
 
     #[test]
