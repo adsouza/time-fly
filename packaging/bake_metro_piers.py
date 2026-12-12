@@ -1,24 +1,41 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["osmium==4.4.0", "shapely==2.2.0", "numpy", "scipy", "zstandard==0.25.0", "requests", "fsspec", "aiohttp", "pyarrow", "rasterio"]
+# dependencies = ["osmium==4.4.0", "shapely==2.2.0", "numpy", "zstandard==0.25.0", "requests", "fsspec", "aiohttp", "pyarrow", "rasterio"]
 # ///
-"""Bake the five 2026 waterfront pilots as a separate Overture pier survey."""
+"""Bake mapped waterfronts in the present-day metro survey."""
 
+import argparse
+import gzip
+import hashlib
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache, partial
+from pathlib import Path
 
 import requests
 import shapely as sh
-from shapely import affinity
-from shapely.geometry import mapping
-
+from bake_metro_buildings import MARGIN_M as APPROACH_M
+from bake_metro_buildings import cached, read, windows
 from bake_ohm_buildings import PROJECT, _record, _write_bundle, _write_pack
 from bake_ohm_industry import _geometry
 from bake_skylines import RELEASE, fetch
+from shapely import affinity
+from shapely.geometry import mapping
 from timefly_bake.log import configure, traced
 
-SITES = ("doha-west-bay", "san-diego", "dar-es-salaam", "auckland", "kuwait-city")
+PILOTS = ("doha-west-bay", "san-diego", "dar-es-salaam", "auckland", "kuwait-city")
+# Port neighbourhoods beyond the central city approaches.
+PORTS = {
+    "venice": (45.435, 12.338),
+    "yokohama": (35.452, 139.647),
+    "tokyo-bay": (35.636, 139.77),
+    "los-angeles-harbour": (33.736, -118.268),
+    "dubai-creek": (25.264, 55.3),
+    "long-beach": (33.758, -118.196),
+}
+LAND_CLASSES = {"land", "island", "islet"}
+FRAMES_PER_PACK = 32
 YEAR = int(RELEASE[:4])
 MARGIN_M = 1700  # Include approaches just beyond the 1,500 m skyline half-width.
 
@@ -103,16 +120,16 @@ def _shore_parts(decks, land, lat, lon, reach_m=220):
         yield from _shore_chunks(geographic, sx, sy)
 
 
-def _shore(lat, lon, reach_m, decks):
-    from bake_harbours import LAND_CLASSES, WATER
-
+def _shore(lat, lon, reach_m, features, decks):
     # Overture land is cut at the coast. Remove mapped basins and inland
     # water too, before any smoothing or widening for the terrain grid.
-    frame = decks.envelope.buffer(max(0.004, reach_m / 100000)).envelope
+    # Longitude degrees get shorter poleward.
+    pad = max(0.004, reach_m / (100000 * math.cos(math.radians(lat))))
+    frame = decks.envelope.buffer(pad).envelope
 
     def shapes(kind, select):
         result = {}
-        for row in _rows(kind, frame.bounds):
+        for row in features[kind]:
             if select(row):
                 g = sh.from_wkb(row["geometry"])
                 if g.geom_type in ("Polygon", "MultiPolygon") and g.intersects(frame):
@@ -122,13 +139,23 @@ def _shore(lat, lon, reach_m, decks):
     land = shapes(
         "land", lambda r: r["subtype"] == "land" and r["class"] in LAND_CLASSES
     )
-    water = shapes("water", lambda r: (r["subtype"], r["class"]) in WATER)
+    # The coastal mask does not have to cut out Lake Michigan or Lake
+    # Ontario. A local land overlay does, including smaller inland basins.
+    # Named bays can span mapped land (e.g. Manama). Use the actual
+    # coastline and water polygons to trace their banks.
+    water = shapes(
+        "water",
+        lambda r: r["subtype"]
+        in {"ocean", "river", "water", "lake", "pond", "reservoir", "stream", "canal"},
+    )
     coast = sh.difference(
-        sh.union_all(list(land.values())),
-        sh.union_all(list(water.values())),
+        sh.union_all([land[k] for k in sorted(land)]),
+        sh.union_all([water[k] for k in sorted(water)]),
         grid_size=1e-7,
     )
-    pieces = sorted(_shore_parts(decks, coast, lat, lon, reach_m), key=lambda p: p.bounds)
+    pieces = sorted(
+        _shore_parts(decks, coast, lat, lon, reach_m), key=lambda p: p.bounds
+    )
     return pieces, {"land_ids": sorted(land), "water_ids": sorted(water)}
 
 
@@ -153,23 +180,23 @@ def _supported(footprints, decks, lat):
 def _district(piers, lat, footprints, shore=None):
     polygons, lines = {}, {}
     for key, geom in sorted(piers.items()):
-        if (
-            geom.is_empty
-            or not geom.is_valid
-            or geom.geom_type not in ("Polygon", "LineString")
-        ):
+        if geom.is_empty or not geom.is_valid:
             raise ValueError(f"invalid pier {key}")
-        if geom.geom_type == "Polygon":
+        if geom.geom_type in ("Polygon", "MultiPolygon"):
             polygons[key] = geom
+        elif geom.geom_type in ("LineString", "MultiLineString"):
+            lines[key] = sh.union_all(
+                [_geometry(g, "pier", {}) for g in sh.get_parts(geom)]
+            )
         else:
-            lines[key] = _geometry(geom, "pier", {})
+            raise ValueError(f"unsupported geometry for {key}")
     surveyed = sh.union_all(list(polygons.values()))
-    if surveyed.is_empty:
-        raise ValueError("no mapped pier areas")
-    # Merge connecting fingers before triangulation to avoid coplanar faces.
-    decks = sh.union_all([surveyed, *lines.values()], grid_size=1e-7)
+    # Buffer lines for drawing only. A line-only marina needs no building query.
+    decks = sh.union_all([*polygons.values(), *lines.values()], grid_size=1e-7)
     parts = sorted(sh.get_parts(decks), key=lambda p: p.bounds)
-    roofs = list(_supported(footprints(surveyed.bounds), surveyed, lat))
+    roofs = (
+        list(_supported(footprints(surveyed.bounds), surveyed, lat)) if polygons else []
+    )
     shores, extra = shore(decks) if shore else ([], {})
     records = []
     for form, geom, height in (
@@ -183,6 +210,17 @@ def _district(piers, lat, footprints, shore=None):
         records.append(
             [len(records), YEAR, YEAR + 1, *record, height, 0, form, 0, 0, 0, 0]
         )
+    # A terminal samples exactly the same water as its supporting deck.
+    # group is a frame-local row index, after the optional roof/style fields.
+    for row, (_, shape, _) in zip(
+        records[len(parts) + len(shores) :], roofs, strict=True
+    ):
+        deck = next(
+            i
+            for i, part in enumerate(parts)
+            if part.covers(shape.representative_point())
+        )
+        row.extend([0, 0, 0, deck])
     return records, {
         **extra,
         "shore_polygons": len(shores),
@@ -193,47 +231,181 @@ def _district(piers, lat, footprints, shore=None):
     }
 
 
-@traced
-def bake():
+def _windows():
+    # Preserve pilot ownership. Flights can have three disjoint windows.
+    regions = {}
+    for name, centre, boxes in windows():
+        key = name.removeprefix("district-")
+        point = centre["target"]
+        regions[key] = (
+            point,
+            [_bounds(*point)] if name.startswith("district-") else boxes,
+        )
+    for key, point in PORTS.items():
+        regions[key] = (point, [_bounds(*point)])
+    return {
+        key: regions[key] for key in [*PILOTS, *sorted(regions.keys() - set(PILOTS))]
+    }
+
+
+def _infrastructure(boxes):
+    mask = sh.union_all([sh.box(*box) for box in boxes])
+    result = []
+    for row in _rows("infrastructure", mask.bounds):
+        if row["class"] == "pier":
+            g = sh.from_wkb(row["geometry"])
+            if mask.intersects(g):
+                result.append(dict(row, geometry=g.wkb_hex))
+    return result
+
+
+def _inputs(folder, boxes):
+    """Cache only the local geometries needed to regenerate a survey."""
     from bake_skyline_surveys import _footprints
 
+    folder.mkdir(parents=True, exist_ok=True)
+    cached(folder / "piers.zst", lambda: _infrastructure(boxes))
+    shapes = [sh.from_wkb(r["geometry"]) for r in read(folder / "piers.zst")]
+    shapes = [
+        g
+        for g in shapes
+        if not g.is_empty
+        and g.geom_type in {"Polygon", "MultiPolygon", "LineString", "MultiLineString"}
+    ]
+    if not shapes:
+        return
+    west, south, east, north = sh.GeometryCollection(shapes).bounds
+    pad = 0.007 / max(0.15, math.cos(math.radians(max(abs(north), abs(south)))))
+    frame = sh.box(west - pad, south - 0.007, east + pad, north + 0.007)
+
+    def features(kind):
+        for row in _rows(kind, frame.bounds):
+            if kind == "land" and row["class"] not in LAND_CLASSES:
+                continue
+            g = sh.from_wkb(row["geometry"])
+            if g.geom_type in ("Polygon", "MultiPolygon") and g.intersects(frame):
+                yield dict(row, geometry=sh.make_valid(g).intersection(frame).wkb_hex)
+
+    def roofs():
+        areas = [sh.make_valid(g) for g in shapes if "Polygon" in g.geom_type]
+        if not areas:
+            return []
+        survey = sh.union_all(areas)
+        sh.prepare(survey)
+        return [
+            r
+            for r in _footprints(survey.bounds)
+            if survey.covers(sh.from_wkb(r["geometry"]))
+        ]
+
+    for kind in ("water", "land"):
+        cached(folder / f"{kind}.zst", lambda kind=kind: list(features(kind)))
+    cached(folder / "buildings.zst", roofs)
+
+
+def _survey(folder, key, point, seen):
+    rows = {}
+    skipped = []
+    for r in read(folder / "piers.zst"):
+        if r["id"] in seen:
+            continue
+        g = sh.from_wkb(r["geometry"])
+        if g.geom_type in ("Point", "MultiPoint"):
+            skipped.append(r["id"])
+            continue
+        rows[r["id"]] = r
+    if not rows:
+        return [], {}, sorted(skipped)
+    seen.update(rows)
+    lat, lon = point
+    piers = {k: sh.from_wkb(r["geometry"]) for k, r in rows.items()}
+    # Include the Kivukoni market streets behind the widened ferry channel.
+    reach = 550 if key == "dar-es-salaam" else 220
+    features = {k: read(folder / f"{k}.zst") for k in ("land", "water")}
+    records, stats = _district(
+        piers,
+        lat,
+        lambda _: read(folder / "buildings.zst"),
+        partial(_shore, lat, lon, reach, features),
+    )
+    stats["shore_reach_m"] = reach
+    osm = {
+        k: source["record_id"]
+        for k in sorted(rows)
+        for source in rows[k]["sources"]
+        if source["dataset"] == "OpenStreetMap"
+    }
+    # Keep one copy of each Overture ID beside the versioned source.
+    for field in ("polygon_ids", "centreline_ids"):
+        stats[field] = {k: osm[k] for k in stats[field]}
+    return records, stats, sorted(skipped)
+
+
+def _folder(cache_dir, key, boxes):
+    digest = hashlib.sha256(json.dumps([RELEASE, boxes]).encode()).hexdigest()[:16]
+    return cache_dir / f"{key}-{digest}"
+
+
+@traced
+def bake(cache_dir):
     data = PROJECT / "data/industry/modern"
     assets = PROJECT / "crates/timefly/assets/modern-piers"
-    districts = json.loads(
-        (PROJECT / "data/buildings/modern/districts.json").read_bytes()
-    )
-    centres = {row["id"]: row["center"] for row in districts}
-    index, frames, sites = [], [], {}
-    for key in SITES:
-        lat, lon = centres[key]
-        rows = {
-            r["id"]: r
-            for r in _rows("infrastructure", _bounds(lat, lon))
-            if r["class"] == "pier"
-        }
-        piers = {k: sh.from_wkb(r["geometry"]) for k, r in rows.items()}
-        # The widened ferry channel erases both sides of the headland
-        # as far as the Kivukoni fish market. Include the whole approach.
-        reach_m = 550 if key == "dar-es-salaam" else 220
-        records, sites[key] = _district(
-            piers, lat, _footprints, partial(_shore, lat, lon, reach_m)
-        )
-        sites[key]["shore_reach_m"] = reach_m
-        sites[key]["osm_records"] = {
-            k: source["record_id"]
-            for k in sorted(rows)
-            for source in rows[k]["sources"]
-            if source["dataset"] == "OpenStreetMap"
-        }
+    regions = _windows()
+    folders = {k: _folder(cache_dir, k, boxes) for k, (_, boxes) in regions.items()}
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(lambda k: _inputs(folders[k], regions[k][1]), regions))
+
+    index, frames, sites, skipped, empty = [], [], {}, {}, []
+    seen = set()
+    for key, (point, _) in regions.items():
+        records, stats, points = _survey(folders[key], key, point, seen)
+        if points:
+            skipped[key] = points
+        if not records:
+            empty.append(key)
+            continue
+        sites[key] = stats
         frames.append(_write_pack(records, assets, index))
-    audit = {"overture": RELEASE, "margin_m": MARGIN_M, "sites": sites}
+    # Only the index loads at startup. Keep the per-feature provenance
+    # separately downloadable, as with the road and waterway surveys.
     data.mkdir(parents=True, exist_ok=True)
+    summary = {}
+    with (
+        (data / "sources.jsonl.gz").open("wb") as raw,
+        gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as ledger,
+    ):
+        for key, stats in sites.items():
+            sources = {k: v for k, v in stats.items() if k.endswith("_ids")}
+            line = json.dumps({"site": key, **sources}, separators=(",", ":"))
+            ledger.write((line + "\n").encode())
+            summary[key] = {
+                "areas": len(stats["polygon_ids"]),
+                "centrelines": len(stats["centreline_ids"]),
+                "buildings": len(stats["building_ids"]),
+                "deck_polygons": stats["deck_polygons"],
+                "shore_polygons": stats["shore_polygons"],
+                "shore_reach_m": stats["shore_reach_m"],
+            }
+    audit = {
+        "overture": RELEASE,
+        "approach_margin_m": APPROACH_M,
+        "district_margin_m": MARGIN_M,
+        "sites": summary,
+        "without_unique_geometry": empty,
+        "unshaped_points": skipped,
+    }
     assets.mkdir(parents=True, exist_ok=True)
-    _write_bundle(assets, 0, frames)
+    for i in range(0, len(frames), FRAMES_PER_PACK):
+        _write_bundle(assets, i // FRAMES_PER_PACK, frames[i : i + FRAMES_PER_PACK])
+    for stale in assets.glob("*.ohb"):
+        if stale.stem.isdigit() and int(stale.stem) * FRAMES_PER_PACK >= len(frames):
+            stale.unlink()
     for stem, value in [("index", index), ("audit", audit)]:
         (data / f"{stem}.json").write_text(json.dumps(value, indent=2) + "\n")
 
 
 if __name__ == "__main__":
     configure(None)
-    bake()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache_dir", type=Path)
+    bake(parser.parse_args().cache_dir)

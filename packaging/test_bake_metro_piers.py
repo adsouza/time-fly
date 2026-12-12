@@ -1,13 +1,24 @@
 """Only a measured pier area can support an over-water building."""
 
+import gzip
 import json
 import struct
+from itertools import islice
 
 import shapely as sh
 import zstandard
+from bake_metro_piers import (
+    FRAMES_PER_PACK,
+    PILOTS,
+    PROJECT,
+    _district,
+    _shore,
+    _shore_parts,
+    _survey,
+    _windows,
+    cached,
+)
 from shapely.geometry import LineString, Polygon, box
-
-from bake_metro_piers import PROJECT, _shore_parts, _district
 
 
 def test_only_area_evidence_supports_roofs_and_holes_remain_open():
@@ -35,48 +46,152 @@ def test_only_area_evidence_supports_roofs_and_holes_remain_open():
     assert len(rows[0][5][0]) == 2
 
 
-def test_five_shipped_pier_surveys_match_audit_and_caps():
-    audit = json.loads((PROJECT / "data/industry/modern/audit.json").read_bytes())
-    data = (PROJECT / "crates/timefly/assets/modern-piers/0.ohb").read_bytes()
-    count, *lengths = struct.unpack_from("<6I", data)
-    assert count == 5
-    offset = 24
-    for (site, stats), length, expected in zip(
-        audit["sites"].items(),
-        lengths,
+def test_multipart_decks_reference_the_right_terminal_and_ignore_lines():
+    first = box(0, 0, 0.001, 0.001)
+    second = box(0.003, 0, 0.004, 0.001)
+    line = LineString([(0.01, 0), (0.012, 0)])
+    rows, stats = _district(
+        {"area": sh.MultiPolygon([first, second]), "line": line},
+        0,
+        lambda _: [
+            dict(
+                id="terminal",
+                geometry=second.buffer(-0.0001).wkb_hex,
+                height=None,
+                num_floors=2,
+            )
+        ],
+    )
+    assert stats["deck_polygons"] == 3
+    assert rows[-1][17] == 1
+    assert rows[-1][7] == 7.2
+    lines, stats = _district({"line": line}, 0, None)
+    assert len(lines) == 1 and not stats["building_ids"]
+
+
+def test_overlapping_windows_do_not_duplicate_decks_or_invent_point_shapes(tmp_path):
+    cached(
+        tmp_path / "piers.zst",
+        lambda: [
+            dict(id="p", geometry=sh.Point(1, 1).wkb_hex),
+            dict(id="other-window", geometry=box(0, 0, 1, 1).wkb_hex),
+        ],
+    )
+    assert _survey(tmp_path, "here", (0, 0), {"other-window"}) == ([], {}, ["p"])
+
+
+def _frames(n):
+    root = PROJECT / "crates/timefly/assets/modern-piers"
+    packs = range((n + FRAMES_PER_PACK - 1) // FRAMES_PER_PACK)
+    assert {p.name for p in root.glob("*.ohb")} == {f"{i}.ohb" for i in packs}
+    for i in packs:
+        data = (root / f"{i}.ohb").read_bytes()
+        count = min(n - i * FRAMES_PER_PACK, FRAMES_PER_PACK)
+        size, *lengths = struct.unpack_from(f"<{count + 1}I", data)
+        assert size == count
+        offset = 4 * (count + 1)
+        for length in lengths:
+            yield json.loads(zstandard.decompress(data[offset : offset + length]))
+            offset += length
+        assert offset == len(data)
+
+
+def _polygon(row):
+    [rings] = row[5]
+    [triangles] = row[6]
+    shape = Polygon(rings[0], rings[1:])
+    points = [p for ring in rings for p in ring]
+    faces = [Polygon([points[i] for i in t]) for t in triangles]
+    assert shape.is_valid and faces
+    assert sum(t.area for t in faces) == shape.area
+    assert sh.union_all(faces).equals(shape)
+    return sh.affinity.translate(shape, row[3], row[4])
+
+
+def test_shipped_pier_surveys_match_audit_bounds_and_caps():
+    root = PROJECT / "data/industry/modern"
+    audit = json.loads((root / "audit.json").read_bytes())
+    index = json.loads((root / "index.json").read_bytes())
+    sites = audit["sites"]
+    assert tuple(islice(sites, 5)) == PILOTS
+    assert {
+        "toronto-1",
+        "chicago-1",
+        "nyc-1",
+        "venice",
+        "tokyo-bay",
+        "sf-bay-area-1",
+        "seattle-1",
+        "hong-kong-1",
+    } <= sites.keys()
+    assert set(_windows()) == sites.keys() | set(audit["without_unique_geometry"])
+    for stats, expected in zip(
+        islice(sites.values(), 5),
         [(16, 6, 0), (21, 37, 7), (7, 0, 0), (120, 1, 3), (1, 17, 0)],
         strict=True,
     ):
         assert (
-            tuple(
-                len(stats[k]) for k in ("polygon_ids", "centreline_ids", "building_ids")
-            )
-            == expected
-        ), site
-        rows = json.loads(zstandard.decompress(data[offset : offset + length]))
-        offset += length
-        assert set(stats["osm_records"]) == set(
-            stats["polygon_ids"] + stats["centreline_ids"]
+            tuple(stats[k] for k in ("areas", "centrelines", "buildings")) == expected
         )
-        assert all("@" in ref for ref in stats["osm_records"].values())
-        assert stats["shore_polygons"] > 0
+    seen = set()
+    with gzip.open(root / "sources.jsonl.gz") as ledger:
+        sources = [json.loads(line) for line in ledger]
+    for (site, stats), src, bounds, rows in zip(
+        sites.items(), sources, index, _frames(len(index)), strict=True
+    ):
+        assert site == src["site"]
+        areas, lines = src["polygon_ids"], src["centreline_ids"]
+        assert stats["areas"] == len(areas)
+        assert stats["centrelines"] == len(lines)
+        assert stats["buildings"] == len(src["building_ids"])
+        ids = areas | lines
+        assert ids and seen.isdisjoint(ids) and areas.keys().isdisjoint(lines), site
+        seen.update(ids)
+        assert all("@" in ref for ref in ids.values())
         assert stats["shore_polygons"] == sum(row[9] == 18 for row in rows)
-        assert (
-            len(rows) == stats["deck_polygons"] + stats["shore_polygons"] + expected[2]
-        )
+        assert stats["deck_polygons"] == sum(row[9] == 15 for row in rows)
+        assert stats["buildings"] == sum(row[9] == 0 for row in rows)
         if site == "dar-es-salaam":
             _check_ferry_shores(rows)
-        for row in rows:
-            assert row[1:3] == [2026, 2027]
-            assert row[9] in (15, 18) or (row[9] == 0 and row[7] > 0)
-            for rings, triangles in zip(row[5], row[6], strict=True):
-                shape = Polygon(rings[0], rings[1:])
-                points = [p for ring in rings for p in ring]
-                faces = [Polygon([points[i] for i in t]) for t in triangles]
-                assert shape.is_valid and faces
-                assert sum(t.area for t in faces) == shape.area
-                assert sh.union_all(faces).equals(shape)
-    assert offset == len(data)
+        shapes = []
+        for i, row in enumerate(rows):
+            assert row[:3] == [i, 2026, 2027]
+            shape = _polygon(row)
+            if row[9] == 0:
+                deck = row[17]
+                assert row[7] > 0 and 0 <= deck < i and rows[deck][9] == 15
+                # A surveyed wall may round to the adjacent centimetre.
+                assert shapes[deck].buffer(2).covers(shape), (site, i)
+            else:
+                assert row[9] in (15, 18)
+            shapes.append(shape)
+        assert [*sh.total_bounds(shapes), 2026, 2027] == bounds, site
+
+
+def test_inland_pier_landings_do_not_fill_the_lake_or_its_basin():
+    def feature(subtype, kind, geom):
+        return {
+            "subtype": subtype,
+            "class": kind,
+            "geometry": geom.wkb_hex,
+            "id": subtype,
+        }
+
+    lake = box(-0.01, -0.01, 0, 0.01)
+    basin = box(-0.001, 0.0002, 0.0008, 0.0006)
+    features = {
+        "land": [feature("land", "land", box(-1, -1, 1, 1))],
+        "water": [
+            feature("physical", "bay", box(-0.01, -0.01, 0.003, 0.01)),
+            feature("lake", "lake", lake),
+            feature("reservoir", "basin", basin),
+        ],
+    }
+    pier = box(-0.001, -0.0001, 0.0001, 0.0001)
+    shores, _ = _shore(0, 0, 220, features, pier)
+    strip = sh.union_all(shores)
+    assert strip.covers(sh.Point(0.0003, 0))
+    assert strip.intersection(lake.union(basin)).area < 1e-16
 
 
 def test_pier_shore_stops_at_real_water_and_cannot_support_buildings():

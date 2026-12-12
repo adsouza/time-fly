@@ -9,7 +9,10 @@ use timefly_core::{
         layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, MATERIAL_BAKED_BRICK},
         survey::SurveyGround,
     },
-    terrain::{blended_surface_m, drawn_ground_m, swash::swash_crest_m},
+    terrain::{
+        blended_surface_m, blended_water, drawn_ground_m,
+        swash::{SWASH_MAX_AMPLITUDE_M, swash_crest_m},
+    },
 };
 
 use super::{
@@ -276,8 +279,18 @@ pub(super) fn project(
             if pier_shore {
                 // Water can wash over the resting shoreline. Cover its full
                 // reach on surveyed land so a wave cannot cut off a pier.
-                let covered = |p: DVec2| swash_crest_m(&source.grid, p.x, p.y) > 0.;
-                match shore_face(face.map(covered), u.distance_squared(v), || covered(centre)) {
+                let level = |p: DVec2| {
+                    let water = blended_water(&source.grid, p.x, p.y);
+                    (water.ribbon_m >= 0.
+                        && (water.thickness_m > 0.
+                            || (water.thickness_m > -SWASH_MAX_AMPLITUDE_M
+                                && swash_crest_m(&source.grid, p.x, p.y) > 0.)))
+                        .then_some(water.level_m)
+                };
+                let levels = face.map(level);
+                match shore_face(levels.map(|v| v.is_some()), u.distance_squared(v), || {
+                    level(centre).is_some()
+                }) {
                     ShoreFace::Dry => continue,
                     ShoreFace::Refine => {
                         let mid = (u + v) * 0.5;
@@ -286,11 +299,21 @@ pub(super) fn project(
                     }
                     ShoreFace::Draw => {}
                 }
-                Arc::make_mut(&mut survey.shore).insert(face);
+                // Prefer a wet vertex when the centre is on the dry bank.
+                let Some(water_m) = levels
+                    .into_iter()
+                    .flatten()
+                    .next()
+                    .or_else(|| level(centre))
+                else {
+                    continue;
+                };
+                let height = water_m + SHORE_HEIGHT_M;
+                Arc::make_mut(&mut survey.shore).insert_with(face, height);
                 for part in clip(face, lo, hi) {
                     let centre = (part[0] + part[1] + part[2]) / 3.;
                     let cell = (centre / CHUNK_M).floor().as_ivec2();
-                    let face = part.map(|p| Vec3::new(p.x as f32, SHORE_HEIGHT_M, p.y as f32));
+                    let face = part.map(|p| Vec3::new(p.x as f32, height, p.y as f32));
                     Arc::make_mut(&mut survey.chunks)
                         .entry((cell.x, cell.y))
                         .or_default()

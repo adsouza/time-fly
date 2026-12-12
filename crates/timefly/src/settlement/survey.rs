@@ -24,7 +24,7 @@ use timefly_core::{
             nearby_road_frames,
         },
     },
-    terrain::drawn_ground_m,
+    terrain::{blended_water, drawn_ground_m},
 };
 
 use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
@@ -394,6 +394,8 @@ pub(super) struct Inputs {
     styles: HashMap<u64, (u8, u8)>,
     // Freeze the ground supplied by higher priority sources before adding OSM.
     prior: Option<Arc<SurveyGround>>,
+    // A terminal and its deck can be projected in separate batches of a frame.
+    pier_levels: HashMap<u64, f32>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -406,7 +408,7 @@ pub(super) struct Survey {
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
     // Only the rendered land triangles, never the deck or its bounding box.
-    pub shore: Arc<SurveyGround>,
+    pub shore: Arc<SurveyGround<f32>>,
     pub ports: Arc<Vec<(u64, timefly_core::maritime::harbours::Shore)>>,
     pub chunks: Arc<HashMap<(i32, i32), Chunk>>,
     pub roofs: Arc<super::mapped_roofs::RoofPages>,
@@ -667,6 +669,25 @@ impl Inputs {
                 // this layer. Other buildings still pass the ordinary water test.
                 if *layer == Layer::ModernPiers && row.form != PIER_SHORE {
                     let deck = row.form == 15;
+                    let level = if deck {
+                        let samples = flat.iter().copied().chain(
+                            triangles
+                                .iter()
+                                .map(|t| (flat[t[0]] + flat[t[1]] + flat[t[2]]) / 3.),
+                        );
+                        let Some(level) =
+                            pier_level(samples.map(|p| blended_water(&source.grid, p.x, p.y)))
+                        else {
+                            // No resolved water here. Leave dry lots and streets intact.
+                            continue;
+                        };
+                        self.pier_levels.insert(row.id, level);
+                        level
+                    } else if let Some(&level) = self.pier_levels.get(&row.group) {
+                        level
+                    } else {
+                        continue;
+                    };
                     for t in &triangles {
                         let face = t.map(|i| flat[i]);
                         Arc::make_mut(&mut survey.ground).insert(face);
@@ -675,7 +696,7 @@ impl Inputs {
                         }
                     }
                     if owns {
-                        let solid = Solid::pier(rings, triangles, deck, row.height);
+                        let solid = Solid::pier(rings, triangles, deck, row.height, level);
                         let cell = (anchor / CHUNK_M).floor().as_ivec2();
                         Arc::make_mut(&mut survey.chunks)
                             .entry((cell.x, cell.y))
@@ -848,6 +869,7 @@ impl Inputs {
         }
         self.next = end;
         if self.next == rows.len() {
+            self.pier_levels.clear();
             self.frames.pop();
             self.next = 0;
         }
@@ -867,20 +889,33 @@ fn convex_quad(points: &[Vec2]) -> bool {
     turns.iter().all(|&t| t > 0.) || turns.iter().all(|&t| t < 0.)
 }
 
+// Sample water within the actual deck, including its interior. At a mixed
+// land/water edge prefer the deepest sample over a marginal bank texel.
+fn pier_level(samples: impl Iterator<Item = timefly_core::terrain::WaterSample>) -> Option<f32> {
+    samples
+        .filter(|w| w.ribbon_m >= 0. && w.thickness_m > 0.)
+        .max_by(|a, b| a.thickness_m.total_cmp(&b.thickness_m))
+        .map(|w| w.level_m)
+}
+
 impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
-    fn pier(rings: Vec<Vec<DVec2>>, triangles: Vec<[usize; 3]>, deck: bool, height: f32) -> Self {
+    fn pier(
+        rings: Vec<Vec<DVec2>>,
+        triangles: Vec<[usize; 3]>,
+        deck: bool,
+        height: f32,
+        level: f32,
+    ) -> Self {
         let freeboard = SHORE_HEIGHT_M + 0.25;
         Self {
             rings,
             triangles,
             base: if deck { 0. } else { freeboard },
             top: if deck { freeboard } else { freeboard + height },
-            // Terrain already accounts for sea-level changes. Ocean water
-            // is always at local y = 0 (worldgen::generate::water).
-            ground_m: 0.,
-            foundation_m: if deck { -0.25 } else { freeboard },
+            ground_m: level,
+            foundation_m: level + if deck { -0.25 } else { freeboard },
             form: if deck { 15 } else { 0 },
             point: false,
             roof_shape: 0,
@@ -1274,10 +1309,10 @@ mod tests {
     }
 
     #[test]
-    fn modern_piers_only_load_in_the_five_present_day_harbours() {
+    fn modern_pier_pilots_remain_present_day_only() {
         use timefly_core::settlement::survey::nearby_pier_frames;
         let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
-        assert_eq!(pack.0.len(), 5);
+        assert_eq!(pack.0.len(), FRAMES_PER_PACK);
         for (i, lat, lon, decks, buildings) in [
             (0, 25.324, 51.541, 12, 0),
             (1, 32.716, -117.175, 31, 7),
@@ -1303,14 +1338,68 @@ mod tests {
     }
 
     #[test]
+    fn waterfront_index_finds_lake_and_ocean_decks_across_multiple_packs() {
+        use timefly_core::settlement::survey::nearby_pier_frames;
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-piers");
+        let mut packs = std::collections::HashSet::new();
+        for (lat, lon) in [
+            (41.887, -87.610),
+            (43.638, -79.384),
+            (37.810, -122.410),
+            (22.295, 114.166),
+            (45.432, 12.338),
+            (35.458, 139.643),
+        ] {
+            assert!(nearby_pier_frames(lat, lon, 0.001, 2025.).is_empty());
+            let nearby = nearby_pier_frames(lat, lon, 0.001, 2026.);
+            assert!(!nearby.is_empty(), "{lat}, {lon}");
+            for i in nearby {
+                let id = i / FRAMES_PER_PACK;
+                packs.insert(id);
+                let bytes = std::fs::read(assets.join(format!("{id}.ohb"))).unwrap();
+                let pack = Pack::parse(&bytes).unwrap();
+                let rows = pack.0[i % FRAMES_PER_PACK].rows();
+                assert!(rows.iter().any(|r| r.form == 15));
+                for building in rows.iter().filter(|r| r.form == 0) {
+                    let deck = &rows[building.group as usize];
+                    assert_eq!(deck.form, 15);
+                    assert!(deck.id < building.id);
+                }
+            }
+        }
+        assert!(packs.len() > 1);
+    }
+
+    #[test]
+    fn a_pier_uses_local_water_and_ignores_dry_samples_outside_rivers() {
+        let sample = |level_m, thickness_m, ribbon_m| timefly_core::terrain::WaterSample {
+            level_m,
+            thickness_m,
+            ribbon_m,
+            flow: [0.; 2],
+        };
+        let dry = [sample(400., -64., 20.), sample(0., 20., -1.)];
+        assert_eq!(pier_level(dry.into_iter()), None);
+        assert_eq!(
+            pier_level(
+                dry.into_iter()
+                    .chain([sample(80., 0.1, 1.), sample(75., 3., 10.)])
+            ),
+            Some(75.)
+        );
+    }
+
+    #[test]
     fn modern_deck_and_terminal_share_a_level_above_the_water() {
-        let deck = Solid::pier(vec![], vec![], true, 0.);
-        let terminal = Solid::pier(vec![], vec![], false, 12.);
-        assert!(deck.foundation_m < 0.);
         assert!(SHORE_HEIGHT_M > crate::water::water_pull_m(1000., 1.));
-        assert!(deck.ground_m + deck.top > SHORE_HEIGHT_M);
-        assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
-        assert_eq!(terminal.top - terminal.base, 12.);
+        for level in [0., 75., 176., -12.] {
+            let deck = Solid::pier(vec![], vec![], true, 0., level);
+            let terminal = Solid::pier(vec![], vec![], false, 12., level);
+            assert!(deck.foundation_m < level);
+            assert!(deck.ground_m + deck.top > level + SHORE_HEIGHT_M);
+            assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
+            assert_eq!(terminal.top - terminal.base, 12.);
+        }
     }
 
     #[test]

@@ -124,7 +124,7 @@ cp "$root"/data/landuse/ohm/{sources.jsonl.gz,members.jsonl.gz,skipped.jsonl.gz,
 mkdir -p "$lib/assets/ohm-waterways"
 cp "$root"/data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} "$lib/assets/ohm-waterways/"
 mkdir -p "$lib/assets/modern-piers"
-cp "$assets"/modern-piers/*.ohb "$root/data/industry/modern/audit.json" "$lib/assets/modern-piers/"
+cp "$assets"/modern-piers/*.ohb "$root"/data/industry/modern/{audit.json,sources.jsonl.gz} "$lib/assets/modern-piers/"
 mkdir -p "$lib/assets/ohm-industry"
 cp "$assets"/ohm-industry/*.ohb "$root"/data/industry/ohm/*json* "$lib/assets/ohm-industry/"
 mkdir -p "$lib/assets/ohm-buildings"
