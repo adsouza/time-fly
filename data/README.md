@@ -342,6 +342,20 @@ antimeridian), 2 channels, float16: elevation in metres, then the Köppen code. 
 every tile with its byte size and SHA-256 and the two source checksums. Sizes:
 [`docs/testing/region-m2/performance.md`](../docs/testing/region-m2/performance.md).
 
+New terrain tiles and the overview use `TFGRID02`. The 24-byte header layout,
+dimensions, resolution and decoded values are unchanged. For each channel
+the baker reads raw little-endian float16 bits as unsigned words and stores
+`current - west - north + northwest` modulo 65,536. Missing neighbours at
+the top and left edges of each file are zero. It zigzag-encodes the signed
+16-bit residuals and splits successive groups of up to 131,072 texels into
+four byte planes (low and high bytes of elevation, then low and high bytes
+of the Köppen code). Only byte grouping restarts at a block boundary. A
+single Zstandard frame at level 10 holds the concatenated planes.
+
+The file hashes select a fresh generation automatically. Existing
+`TFGRID01` assets still load and other grid writers keep that format.
+Older readers need updating before they can load the new terrain files.
+
 ## Past climate: Beyer et al. 2020
 
 Beyer, R.M., Krapp, M. & Manica, A. (2020). An empirical evaluation of bioclimatic and
