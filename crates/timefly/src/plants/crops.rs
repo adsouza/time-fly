@@ -135,6 +135,7 @@ fn farm_rows(
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum FieldSource {
     Regional,
+    Surveyed,
     Settlement,
     Terrace,
 }
@@ -146,8 +147,10 @@ fn attach(
     (checked, paddies): (Query<(), With<Checked>>, Query<&PaddySurface>),
     models: Res<Models>,
     art: Res<PlantAssets>,
-    settlements: Option<Res<crate::settlement::SettlementTiles>>,
-    clearings: Option<Res<crate::terrain::clearings::TerrainClearings>>,
+    (settlements, clearings): (
+        Option<Res<crate::settlement::SettlementTiles>>,
+        Option<Res<crate::terrain::clearings::TerrainClearings>>,
+    ),
 ) {
     let Some(v) = view else { return };
     let g = &v.grid;
@@ -196,6 +199,8 @@ fn attach(
         let terrace = paddies
             .iter()
             .find(|s| s.near(centre, rect.size_m as f32 * 0.5));
+        let survey = g.surveyed_land();
+        let mapped_crops = survey.crop_fields(rect);
         let mut plant = |p: DVec2,
                          axis: DVec2,
                          angle: f32,
@@ -217,8 +222,14 @@ fn attach(
             };
             let foot = |q: DVec2| {
                 let (x, z) = (q.x, q.y);
-                if source == FieldSource::Settlement && g.surveyed_land().at(x, z).is_some() {
-                    return None;
+                match source {
+                    FieldSource::Regional
+                        if !mapped_crops.is_empty() && survey.crop_field_at(x, z).is_some() =>
+                    {
+                        return None;
+                    }
+                    FieldSource::Settlement if survey.at(x, z).is_some() => return None,
+                    _ => {}
                 }
                 let rice_y = terrace.and_then(|s| s.height(q));
                 if source == FieldSource::Terrace {
@@ -234,6 +245,9 @@ fn attach(
                         && (field.as_ref().is_some_and(|f| f.cultivated(x, z))
                             || !cropland(g, x, z)))
                 {
+                    return None;
+                }
+                if source == FieldSource::Surveyed && !cropland(g, x, z) {
                     return None;
                 }
                 let y = ground(q);
@@ -281,6 +295,21 @@ fn attach(
         rows(rect, |p, a, y, k, r| {
             plant(p, a, y, k, r, FieldSource::Regional)
         });
+        for &field in &mapped_crops {
+            if !field.planted() {
+                continue;
+            }
+            let angle = f32::from(field.axis_deg).to_radians();
+            let axis = Vec2::from_angle(angle).as_dvec2();
+            let key = [field.rank as i32, i32::from(field.tint)];
+            runs(rect, DVec2::ZERO, axis, |p, _, _| {
+                let side = axis.perp() * f64::from(SPACING) * 0.5;
+                let half = axis * f64::from(LENGTH) * 0.5;
+                if survey.fits_crop_row(field, p, half, side) {
+                    plant(p, axis, angle, key, field.ripe(), FieldSource::Surveyed);
+                }
+            });
+        }
         if let Some(s) = terrace {
             // Continuous rows share an origin across streamed tiles and stop at each bund.
             let axis = s.axis;
