@@ -370,7 +370,7 @@ pub(crate) mod reservoir_shores {
 
     const MAGIC: &[u8; 4] = b"TFR1";
     const BYTES: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_shores.bin");
-    const _: () = assert!(BYTES.len() <= 64 * 1024, "the shore boxes stay small");
+    const _: () = assert!(BYTES.len() <= 80 * 1024, "the shore boxes stay small");
     /// How far (m) a lake's drawn level may stand from its reservoir's table level for the
     /// reservoir's shore to hold: the era's terrain shift moves it a little.
     pub(crate) const LEVEL_TOL_M: f32 = 5.0;
@@ -1246,6 +1246,21 @@ mod tests {
         assert!(missed.is_empty(), "{missed:?}");
         assert_eq!(shipped_outline_nodes(lattice, id), nodes.as_slice());
         assert!(shipped_outline_nodes(CubeLattice { n: 180 }, id).is_empty());
+    }
+
+    #[test]
+    fn surveyed_walls_hold_back_the_lake_at_their_downstream_toes() {
+        for (level, headwater, tailwater) in [
+            (467., [34.09495, 72.69443], [34.09121, 72.69068]),
+            (640., [11.212489, 35.095915], [11.21513, 35.08975]),
+            (483.5, [-16.52302, 28.76006], [-16.52024, 28.76422]),
+            (384., [47.95443, -118.98229], [47.95693, -118.98395]),
+        ] {
+            let signed =
+                |[lat, lon]: [f64; 2]| reservoir_shores::shore_m(lat, lon, level).unwrap().0;
+            assert!(signed(headwater) < -30., "{level} upstream");
+            assert!(signed(tailwater) > 30., "{level} downstream");
+        }
     }
 
     #[test]

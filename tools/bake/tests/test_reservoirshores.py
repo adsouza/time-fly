@@ -114,3 +114,11 @@ def test_a_box_can_mask_its_water_at_its_own_level(tmp_path):
         tmp_path, tmp_path / "s.bin", tmp_path / "t.json"
     )
     assert 0.4 < summary["a"]["water"] < 0.6
+
+
+def test_mapped_basin_preserves_island_and_grid_orientation():
+    outer = [[1, 0], [7, 0], [7, 5], [1, 5], [1, 0]]
+    island = [[2, 1], [4, 1], [4, 3], [2, 3], [2, 1]]
+    mask = rs.outline_mask({"rings": [outer, island]}, [0, 0, 8, 8], 1.0)
+    assert mask.shape == (9, 9)
+    assert mask[4, 5] and not mask[2, 3] and not mask[7, 5]

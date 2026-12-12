@@ -318,7 +318,29 @@ def bake_box(box, release, cell, cache=None):
     grid = sdf[MARGIN_CELLS * SUPER :: SUPER, MARGIN_CELLS * SUPER :: SUPER][:rows, :cols]
     assert grid.shape == (rows, cols), grid.shape
     q = np.clip(np.round(grid / STEP_M), -127, 127).astype(np.int8)
+    if "water_outline" in box:
+        survey = json.loads((REPO / "data" / "hydrology" / box["water_outline"]).read_text())
+        q = include_mapped_water(q, w, s, cell, survey["rings"])
     return w, s, cols, rows, q
+
+
+def include_mapped_water(grid, west, south, cell, rings):
+    """Add surveyed water disconnected from the sea by a barrage; retain other shores."""
+    rows, cols = grid.shape
+    north = south + (rows - 1) * cell
+    xs = west + np.arange(cols)[None, :] * cell
+    ys = south + np.arange(rows)[:, None] * cell
+    wet = np.zeros((rows, cols), dtype=bool)
+    for ring in rings:
+        wet ^= shapely.contains_xy(shapely.Polygon(ring), xs, ys)
+    dy = math.radians(cell) * EARTH_RADIUS_M
+    dx = dy * math.cos(math.radians((south + north) / 2))
+    outside = ndimage.distance_transform_edt(~wet, sampling=(dy, dx))
+    inside = ndimage.distance_transform_edt(wet, sampling=(dy, dx))
+    half = min(dx, dy) / 2
+    signed = np.where(wet, half - inside, outside - half)
+    shore = np.clip(np.round(signed / STEP_M), -127, 127).astype(np.int8)
+    return np.minimum(grid, shore)
 
 
 @traced

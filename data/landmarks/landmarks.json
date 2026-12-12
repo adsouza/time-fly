@@ -44674,8 +44674,8 @@
       "name": "Great Buddha of Kamakura",
       "category": "Monuments",
       "anchor": [
-        35.31667,
-        139.53572
+        35.3168482,
+        139.5357212
       ],
       "yaw_deg": 90,
       "footprint": {
@@ -44723,7 +44723,21 @@
           "top_m": 13.35,
           "from": 1498
         }
-      ]
+      ],
+      "precinct": {
+        "anchor": [
+          35.316695,
+          139.535743
+        ],
+        "rect": [
+          68,
+          67
+        ],
+        "yaw_deg": 9,
+        "sources": [
+          "https://www.openstreetmap.org/node/260752586 (the mapped bronze Buddha); OSM ways 490003820, 1117812325 and 1118571191 (cloister and paved court). OpenStreetMap contributors, ODbL 1.0."
+        ]
+      }
     },
     {
       "id": "petronas-towers",
@@ -45643,7 +45657,62 @@
           "top_m": 65,
           "from": 1892
         }
-      ]
+      ],
+      "relief": {
+        "knobs_m": [
+          [
+            -120,
+            -110,
+            941.0,
+            75
+          ],
+          [
+            -90,
+            -110,
+            947.8,
+            75
+          ],
+          [
+            -60,
+            -30,
+            964.3,
+            75
+          ],
+          [
+            -30,
+            -10,
+            967.8,
+            75
+          ],
+          [
+            0,
+            -10,
+            969.0,
+            75
+          ],
+          [
+            30,
+            -10,
+            968.9,
+            75
+          ],
+          [
+            60,
+            10,
+            961.6,
+            75
+          ],
+          [
+            90,
+            110,
+            945.1,
+            75
+          ]
+        ],
+        "sources": [
+          "Bayerische Vermessungsverwaltung DGM1, tile 631_5268, CC BY 4.0. Bare-earth crest samples relative to the centre of the castle."
+        ]
+      }
     },
     {
       "id": "marina-bay-sands",

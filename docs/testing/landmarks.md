@@ -110,3 +110,5 @@ For every landmark, at every stop in its life and in both directions:
 | 121 | London Eye | Face the South Bank across the Thames. The bank is clear in 1991. At Present the wheel turns once in 30 minutes and its 32 cabins stay level. The cantilever frame stays fixed. |
 | 122 | Tokyo Tower and Tokyo Skytree | Compare 1929, 1991 and Present at each location. In 1991 only the orange-and-white Tokyo Tower stands. At Present Skytree also rises in Sumida with two distinct observation decks. |
 | 123 | Taipei 101 | Look north across Xinyi in 1991 and Present. At Present count the eight flared sections and follow them up to the slender spire. |
+
+At the modern dam approaches, compare the headwater with the downstream toe at Tarbela, the Renaissance Dam, Grand Coulee and Kariba. Follow the surveyed shore past each end of the crest and look back along the tailrace. In Florence the old bridge joins its riverfront quays. In Kamakura the seated Buddha stands inside its open court. Approach Neuschwanstein from the Pöllat to see the castle ridge rising above the valley. In Singapore look across the open water of Marina Bay toward the three hotel slabs and their roof garden.
