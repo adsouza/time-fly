@@ -28,6 +28,7 @@ on:
       - 'crates/timefly/assets/railways/**'
       - 'crates/timefly/assets/ohm-buildings/**'
       - 'crates/timefly/assets/historical-roads/**'
+      - 'crates/timefly/assets/modern-roads/**'
       - 'data/landmarks/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
@@ -160,6 +161,7 @@ jobs:
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
           test -f _site/assets/tables/hydrology/rivers_hybrid.json
+          cp data/roads/modern/{audit.json,tiles.json} _site/assets/modern-roads/
           cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_railways.py _site/assets/railways

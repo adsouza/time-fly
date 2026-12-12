@@ -160,11 +160,13 @@ fn active(start: f64, end: f64, year: f64) -> bool {
 enum Layer {
     Buildings,
     HistoricalRoads,
+    ModernRoads,
 }
 impl Layer {
     fn directory(self) -> &'static str {
         match self {
             Self::Buildings => "ohm-buildings",
+            Self::ModernRoads => "modern-roads",
             Self::HistoricalRoads => "historical-roads",
         }
     }
@@ -189,6 +191,11 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
         nearby_road_frames(lat, lon, dy, year)
             .into_iter()
             .map(|id| (Layer::HistoricalRoads, id * FRAMES_PER_PACK)),
+    );
+    frames.extend(
+        timefly_core::settlement::survey::nearby_modern_road_frames(lat, lon, dy, year)
+            .into_iter()
+            .map(|id| (Layer::ModernRoads, id * FRAMES_PER_PACK)),
     );
     frames
 }
@@ -334,7 +341,12 @@ impl Inputs {
             let end = (self.next + 64).min(rows.len());
             for road in &rows[self.next..end] {
                 if active(road.start, road.end, year) {
-                    road.project(source, key, survey);
+                    road.project(
+                        source,
+                        key,
+                        survey,
+                        *layer == Layer::HistoricalRoads && year >= 2026.,
+                    );
                 }
             }
             self.next = end;
