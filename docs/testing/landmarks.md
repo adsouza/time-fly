@@ -112,3 +112,5 @@ For every landmark, at every stop in its life and in both directions:
 | 123 | Taipei 101 | Look north across Xinyi in 1991 and Present. At Present count the eight flared sections and follow them up to the slender spire. |
 
 At the modern dam approaches, compare the headwater with the downstream toe at Tarbela, the Renaissance Dam, Grand Coulee and Kariba. Follow the surveyed shore past each end of the crest and look back along the tailrace. In Florence the old bridge joins its riverfront quays. In Kamakura the seated Buddha stands inside its open court. Approach Neuschwanstein from the Pöllat to see the castle ridge rising above the valley. In Singapore look across the open water of Marina Bay toward the three hotel slabs and their roof garden.
+
+For the P3 dam valleys, approach from below the wall and cross the crest. The reservoir should meet the upstream side. The lower channel should remain visible without a high sheet of water under the downstream powerhouse. At Neuschwanstein, look northwest across the Pöllat toward the castle. Check that the castle and the lower ridge remain dry and that the water stays on the gorge floor.

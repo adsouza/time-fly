@@ -19,7 +19,7 @@ use std::collections::HashMap;
 
 pub mod gorges;
 mod grade;
-mod jugend;
+mod surveyed_valleys;
 pub use grade::{
     GRID_PAD_TEXELS, MAX_GRADED_STEP_M, Pad, Wet, analytic_pads, grade, grade_pad, grade_with,
     hill_knobs, relief_knobs, smooth_under, texel_wet,
