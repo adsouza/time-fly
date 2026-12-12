@@ -1,8 +1,8 @@
 # Present-day metro buildings
 
-The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. The [91 additional districts](districts.json) each cover a 3 km square centred on a skyline, including Canary Wharf, La Défense and Shinjuku. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
+The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. The [92 additional districts](districts.json) each cover a 3 km square centred on a skyline, including Canary Wharf, La Défense and Shinjuku. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Of 5,106,876 buildings, 531,123 are in the additional districts.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Of 5,116,046 buildings, 540,293 are in the additional districts.
 
 ## Geometry and heights
 
@@ -10,18 +10,18 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 Each volume uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-In total 52,988 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+In total 53,059 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 815,325 |
-| Parent floor count | 360,486 |
-| 2018 GHS-BUILT-H cell mean | 3,876,681 |
+| Reported parent height | 815,824 |
+| Parent floor count | 360,810 |
+| 2018 GHS-BUILT-H cell mean | 3,884,957 |
 | 12 m fallback | 1,396 |
-| Reported part height | 133,836 |
-| Part floor count | 88,892 |
-| Inferred podium | 12,026 |
-| **Total** | **5,288,642** |
+| Reported part height | 134,126 |
+| Part floor count | 88,946 |
+| Inferred podium | 12,039 |
+| **Total** | **5,298,098** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
@@ -31,7 +31,8 @@ Run from the repository root with a writable cache outside the checkout.
 
 ```sh
 uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
-python3 packaging/check_survey_bundles.py crates/timefly/assets
+python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
+python3 packaging/native_downloads.py crates/timefly/assets --buildings
 (cd tools/bake && uv run --locked pytest -q ../../packaging/test_{metro_buildings,survey_bundles}.py)
 ```
 

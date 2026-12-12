@@ -2724,9 +2724,23 @@
         "podium": 18,
         "part_height": 35
       }
+    },
+    "district-yokohama": {
+      "first_pack": 437,
+      "packs": 1,
+      "buildings": 9170,
+      "heights": {
+        "reported": 499,
+        "floors": 324,
+        "ghsl_2018": 8276,
+        "default": 0,
+        "podium": 13,
+        "part_height": 290,
+        "part_floors": 54
+      }
     }
   },
-  "buildings": 5106876,
-  "records": 5288642,
-  "bytes": 45308799
+  "buildings": 5116046,
+  "records": 5298098,
+  "bytes": 45390902
 }

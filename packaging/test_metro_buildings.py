@@ -96,7 +96,7 @@ def test_shipped_approaches():
     original = [key for key, _, _ in routes if not key.startswith("district-")]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 200
+    assert len(routes) == len(audit["approaches"]) == 201
     assert len({key for key, _, _ in routes}) == len(routes)
     cursor = total = size = 0
     for key, centre, _ in routes:
@@ -117,6 +117,21 @@ def test_shipped_approaches():
         assert flag.sum() == sum(
             row["heights"].get(k, 0) for k in ("part_height", "part_floors", "podium")
         )
+        if key == "district-yokohama":
+            # Landmark Tower in Minato Mirai, west of the pier survey centre.
+            assert np.any(
+                (data["height"] == 2958)
+                & (np.abs(data["lat"] - 354545970) < 1000)
+                & (np.abs(data["lon"] - 1396314760) < 1000)
+            )
+        if key == "cape-town-1":
+            # The high-rise core is south of the lower Victoria Basin waterfront.
+            assert np.any(
+                flag
+                & (data["height"] == 1420)
+                & (np.abs(data["lat"] + 339189360) < 1000)
+                & (np.abs(data["lon"] - 184234600) < 1000)
+            )
         if key == "toronto-1":
             # Scotia Plaza has no parent height, but a tower rising to 274.9 m.
             assert np.any(
@@ -126,6 +141,7 @@ def test_shipped_approaches():
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
         if key in {
+            "district-yokohama",
             "district-dubai-marina",
             "district-doha-west-bay",
             "district-tokyo-shinjuku",
