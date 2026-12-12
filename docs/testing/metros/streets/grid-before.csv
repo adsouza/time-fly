@@ -1,0 +1,9 @@
+district,latitude,longitude,year,reference,street_length_m,aligned_length_within_12m,percent_within_12m,percent_within_25m
+manhattan,40.75655,-73.98035,2026,OpenStreetMap,6266.1,1492.8,23.8,93.6
+manhattan,40.75655,-73.98035,1929,OpenHistoricalMap,3845.4,1497.0,38.9,100.0
+manhattan,40.75655,-73.98035,1991,OpenHistoricalMap,3845.4,1497.0,38.9,100.0
+san-francisco,37.7916,-122.4048,2026,OpenStreetMap,6542.5,5777.6,88.3,88.4
+san-francisco-soma,37.78185,-122.40085,2026,OpenStreetMap,7715.9,6169.2,80.0,86.4
+barcelona-eixample,41.39378,2.1606,2026,OpenStreetMap,8402.7,5689.8,67.7,92.6
+barcelona-eixample,41.39378,2.1606,1929,OpenHistoricalMap,786.1,786.1,100.0,100.0
+barcelona-eixample,41.39378,2.1606,1991,OpenHistoricalMap,786.1,786.1,100.0,100.0
