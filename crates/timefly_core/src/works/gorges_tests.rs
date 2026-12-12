@@ -106,7 +106,8 @@ fn black_canyon_holds_the_river_then_the_lakes() {
 
 #[test]
 fn a_region_far_from_any_gorge_has_none() {
-    assert!(records(&spec(48.8584, 2.2945, 2026)).is_empty());
+    // The central Atlantic is beyond the 300 km field of any surveyed land channel.
+    assert!(records(&spec(14., -38., 2026)).is_empty());
     // Nor one before the gorge's own date.
     assert!(records(&spec(DAM[0], DAM[1], -20_000)).is_empty());
 }

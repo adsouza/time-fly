@@ -37,7 +37,7 @@ fn floor_collision(model: &mut Model, ring: &[Vec2], height: f32) {
             .map(|(a, b)| a.x + (b.x - a.x) * (z - a.y) / (b.y - a.y))
             .collect();
         cuts.sort_by(f32::total_cmp);
-        for pair in cuts.chunks_exact(2) {
+        for pair in cuts.as_chunks::<2>().0 {
             model.collide(
                 Vec3::new((pair[0] + pair[1]) * 0.5, height * 0.5, z),
                 Vec3::new(pair[1] - pair[0], height, depth),
