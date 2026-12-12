@@ -77,6 +77,7 @@
       },
       "ground": {
         "kind": "pad",
+        "height_m": 77.8,
         "shoulder_m": 22
       },
       "tier": 2,
@@ -125,6 +126,752 @@
           "from": 1685
         }
       ]
+    },
+    {
+      "id": "chambord-garden-terrace",
+      "rank": 125,
+      "group": "chateau-de-chambord",
+      "name": "Chambord garden terrace",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        47.6169957,
+        1.5172597
+      ],
+      "yaw_deg": 48.92,
+      "footprint": {
+        "rect": [
+          306,
+          306
+        ],
+        "spots_m": [
+          [
+            -140.51,
+            -136.28,
+            23
+          ],
+          [
+            -109.47,
+            -138.41,
+            23
+          ],
+          [
+            -123.92,
+            -121.83,
+            23
+          ],
+          [
+            -138.38,
+            -105.25,
+            23
+          ],
+          [
+            -78.43,
+            -140.54,
+            23
+          ],
+          [
+            -92.88,
+            -123.96,
+            23
+          ],
+          [
+            -107.34,
+            -107.37,
+            23
+          ],
+          [
+            -121.8,
+            -90.79,
+            23
+          ],
+          [
+            -136.25,
+            -74.21,
+            23
+          ],
+          [
+            -61.84,
+            -126.08,
+            23
+          ],
+          [
+            -76.3,
+            -109.5,
+            23
+          ],
+          [
+            -90.76,
+            -92.92,
+            23
+          ],
+          [
+            -105.21,
+            -76.33,
+            23
+          ],
+          [
+            -119.67,
+            -59.75,
+            23
+          ],
+          [
+            -134.13,
+            -43.17,
+            23
+          ],
+          [
+            -30.8,
+            -128.21,
+            23
+          ],
+          [
+            -45.26,
+            -111.63,
+            23
+          ],
+          [
+            -59.72,
+            -95.04,
+            23
+          ],
+          [
+            -74.17,
+            -78.46,
+            23
+          ],
+          [
+            -88.63,
+            -61.88,
+            23
+          ],
+          [
+            -103.09,
+            -45.29,
+            23
+          ],
+          [
+            -117.54,
+            -28.71,
+            23
+          ],
+          [
+            -132.0,
+            -12.13,
+            23
+          ],
+          [
+            0.24,
+            -130.34,
+            23
+          ],
+          [
+            -14.22,
+            -113.75,
+            23
+          ],
+          [
+            -28.68,
+            -97.17,
+            23
+          ],
+          [
+            -43.13,
+            -80.59,
+            23
+          ],
+          [
+            -57.59,
+            -64.0,
+            23
+          ],
+          [
+            -72.05,
+            -47.42,
+            23
+          ],
+          [
+            -86.5,
+            -30.84,
+            23
+          ],
+          [
+            -100.96,
+            -14.25,
+            23
+          ],
+          [
+            -115.42,
+            2.33,
+            23
+          ],
+          [
+            31.28,
+            -132.46,
+            23
+          ],
+          [
+            16.82,
+            -115.88,
+            23
+          ],
+          [
+            2.36,
+            -99.3,
+            23
+          ],
+          [
+            -12.09,
+            -82.71,
+            23
+          ],
+          [
+            -26.55,
+            -66.13,
+            23
+          ],
+          [
+            -41.01,
+            -49.55,
+            23
+          ],
+          [
+            -55.46,
+            -32.96,
+            23
+          ],
+          [
+            -69.92,
+            -16.38,
+            23
+          ],
+          [
+            -84.38,
+            0.2,
+            23
+          ],
+          [
+            62.32,
+            -134.59,
+            23
+          ],
+          [
+            47.86,
+            -118.01,
+            23
+          ],
+          [
+            33.4,
+            -101.42,
+            23
+          ],
+          [
+            18.95,
+            -84.84,
+            23
+          ],
+          [
+            4.49,
+            -68.26,
+            23
+          ],
+          [
+            -9.97,
+            -51.67,
+            23
+          ],
+          [
+            -24.42,
+            -35.09,
+            23
+          ],
+          [
+            -38.88,
+            -18.51,
+            23
+          ],
+          [
+            -53.34,
+            -1.92,
+            23
+          ],
+          [
+            -67.79,
+            14.66,
+            23
+          ],
+          [
+            93.36,
+            -136.72,
+            23
+          ],
+          [
+            78.9,
+            -120.13,
+            23
+          ],
+          [
+            64.44,
+            -103.55,
+            23
+          ],
+          [
+            49.99,
+            -86.97,
+            23
+          ],
+          [
+            35.53,
+            -70.38,
+            23
+          ],
+          [
+            21.07,
+            -53.8,
+            23
+          ],
+          [
+            6.62,
+            -37.22,
+            23
+          ],
+          [
+            -7.84,
+            -20.63,
+            23
+          ],
+          [
+            -22.3,
+            -4.05,
+            23
+          ],
+          [
+            124.4,
+            -138.84,
+            23
+          ],
+          [
+            109.94,
+            -122.26,
+            23
+          ],
+          [
+            95.48,
+            -105.68,
+            23
+          ],
+          [
+            81.03,
+            -89.09,
+            23
+          ],
+          [
+            66.57,
+            -72.51,
+            23
+          ],
+          [
+            52.11,
+            -55.93,
+            23
+          ],
+          [
+            37.66,
+            -39.34,
+            23
+          ],
+          [
+            23.2,
+            -22.76,
+            23
+          ],
+          [
+            8.74,
+            -6.18,
+            23
+          ],
+          [
+            -5.71,
+            10.41,
+            23
+          ],
+          [
+            140.98,
+            -124.39,
+            23
+          ],
+          [
+            126.52,
+            -107.8,
+            23
+          ],
+          [
+            112.07,
+            -91.22,
+            23
+          ],
+          [
+            97.61,
+            -74.64,
+            23
+          ],
+          [
+            83.15,
+            -58.05,
+            23
+          ],
+          [
+            68.7,
+            -41.47,
+            23
+          ],
+          [
+            54.24,
+            -24.89,
+            23
+          ],
+          [
+            39.78,
+            -8.3,
+            23
+          ],
+          [
+            25.33,
+            8.28,
+            23
+          ],
+          [
+            143.11,
+            -93.35,
+            23
+          ],
+          [
+            128.65,
+            -76.76,
+            23
+          ],
+          [
+            114.19,
+            -60.18,
+            23
+          ],
+          [
+            99.74,
+            -43.6,
+            23
+          ],
+          [
+            85.28,
+            -27.01,
+            23
+          ],
+          [
+            70.82,
+            -10.43,
+            23
+          ],
+          [
+            56.37,
+            6.15,
+            23
+          ],
+          [
+            41.91,
+            22.74,
+            23
+          ],
+          [
+            27.45,
+            39.32,
+            23
+          ],
+          [
+            145.23,
+            -62.31,
+            23
+          ],
+          [
+            130.78,
+            -45.72,
+            23
+          ],
+          [
+            116.32,
+            -29.14,
+            23
+          ],
+          [
+            101.86,
+            -12.56,
+            23
+          ],
+          [
+            87.41,
+            4.03,
+            23
+          ],
+          [
+            72.95,
+            20.61,
+            23
+          ],
+          [
+            58.49,
+            37.19,
+            23
+          ],
+          [
+            44.04,
+            53.78,
+            23
+          ],
+          [
+            29.58,
+            70.36,
+            23
+          ],
+          [
+            15.12,
+            86.94,
+            23
+          ],
+          [
+            132.9,
+            -14.68,
+            23
+          ],
+          [
+            118.45,
+            1.9,
+            23
+          ],
+          [
+            103.99,
+            18.48,
+            23
+          ],
+          [
+            89.53,
+            35.07,
+            23
+          ],
+          [
+            75.08,
+            51.65,
+            23
+          ],
+          [
+            60.62,
+            68.23,
+            23
+          ],
+          [
+            46.16,
+            84.82,
+            23
+          ],
+          [
+            31.71,
+            101.4,
+            23
+          ],
+          [
+            17.25,
+            117.98,
+            23
+          ],
+          [
+            135.03,
+            16.36,
+            23
+          ],
+          [
+            120.57,
+            32.94,
+            23
+          ],
+          [
+            106.12,
+            49.52,
+            23
+          ],
+          [
+            91.66,
+            66.11,
+            23
+          ],
+          [
+            77.2,
+            82.69,
+            23
+          ],
+          [
+            62.75,
+            99.27,
+            23
+          ],
+          [
+            48.29,
+            115.86,
+            23
+          ],
+          [
+            33.83,
+            132.44,
+            23
+          ],
+          [
+            137.16,
+            47.4,
+            23
+          ],
+          [
+            122.7,
+            63.98,
+            23
+          ],
+          [
+            108.24,
+            80.56,
+            23
+          ],
+          [
+            93.79,
+            97.15,
+            23
+          ],
+          [
+            79.33,
+            113.73,
+            23
+          ],
+          [
+            64.87,
+            130.31,
+            23
+          ],
+          [
+            139.28,
+            78.44,
+            23
+          ],
+          [
+            124.83,
+            95.02,
+            23
+          ],
+          [
+            110.37,
+            111.6,
+            23
+          ],
+          [
+            95.91,
+            128.19,
+            23
+          ],
+          [
+            141.41,
+            109.48,
+            23
+          ],
+          [
+            126.95,
+            126.06,
+            23
+          ],
+          [
+            112.5,
+            142.64,
+            23
+          ],
+          [
+            143.54,
+            140.52,
+            23
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 77.2,
+        "walled": true,
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1684
+          },
+          "caption": "raised garden terrace beside the moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1684
+        },
+        {
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1734
+          },
+          "caption": "French gardens and footbridges over the Petit Canal",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1734
+        },
+        {
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1817
+          },
+          "caption": "simplified lawns beside the dry moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1817
+        },
+        {
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1972
+          },
+          "caption": "lawns beside the refilled moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1972
+        },
+        {
+          "state": "restored",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 2017
+          },
+          "caption": "French-style gardens restored",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 2017
+        }
+      ],
+      "part_of": "chateau-de-chambord"
     },
     {
       "id": "gateway-arch",
