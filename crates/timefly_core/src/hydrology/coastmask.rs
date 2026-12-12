@@ -1418,6 +1418,8 @@ mod harbour_tests {
     #[test]
     fn narrow_harbours_hold_water_beside_their_landmarks() {
         let water = [
+            ("west of Megaride, Naples", 40.8288, 14.24675),
+            ("east of Megaride, Naples", 40.82777, 14.24955),
             ("the Neva off the Palace Embankment", 59.9463, 30.317),
             ("Port Jackson under the Harbour Bridge", -33.8510, 151.2105),
             ("Port Jackson off the Opera House", -33.8555, 151.2185),

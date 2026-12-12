@@ -30,14 +30,17 @@ pub mod cantilevers;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
+pub(crate) mod channel_terminals;
 mod city_towers;
 pub mod colosseum;
+mod cultural_sites;
 pub mod dams;
 pub mod domes;
 pub mod doric;
 mod earthworks;
 pub mod enclosures;
 pub mod engineering;
+mod european_castles;
 pub mod gaudi;
 pub mod gorges;
 pub mod imperial;
@@ -48,6 +51,7 @@ pub mod landscapes;
 pub mod lattice;
 pub mod locks;
 mod london_eye;
+mod lujiazui;
 pub mod mesoamerica;
 mod milecastle;
 pub mod moai;
@@ -61,6 +65,7 @@ pub mod pagan;
 pub mod park;
 pub mod parts;
 pub mod precincts;
+mod pudong_waterfront;
 pub mod redeemer;
 pub mod river_temples;
 pub mod shells;
@@ -68,6 +73,7 @@ pub mod sinhala;
 pub mod stadium;
 pub mod statues;
 pub mod stones;
+mod surveyed_mound;
 pub mod temples;
 pub mod tibetan;
 pub mod towers;
@@ -77,6 +83,7 @@ pub mod walls;
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 
+pub use crate::region::surveyed_ground::{EMBED_M, seat_m};
 use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
@@ -85,15 +92,12 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::landmarks::{self, GroundKind, Placed};
 use timefly_core::region::grid::RegionGrid;
 use timefly_core::terrain::{LodSettings, curvature_drop_m, drawn_ground_m};
-use timefly_core::works::MAX_GRADED_STEP_M;
 
 use crate::application::flight::FlyState;
 use crate::scatter::ScatterAnchor;
 use crate::terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems};
 use models::{Lod, Model};
 
-/// How far (m) a landmark sinks below the lowest drawn ground under it.
-pub const EMBED_M: f64 = 0.3;
 /// Colliders are handed to the fly within this distance (m) of a footprint.
 pub const COLLIDER_RANGE_M: f64 = 400.0;
 
@@ -146,67 +150,6 @@ struct Scene {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
     eye_parts: HashMap<Lod, Vec<(london_eye::Motion, ColourMeshes)>>,
 }
-
-/// The lowest drawn ground (m) under `p`'s footprint, less [`EMBED_M`]: its centre, corners
-/// and edge midpoints; on a pad graded into the grid, a 5 × 5 lattice over the footprint set in
-/// a texel from its edges. The grid's texels (hundreds of metres) blend the flattened pad into
-/// its shoulder within a texel of the edge, so the edge's ground drew up to about 1.2 m under the
-/// pad's flat middle and the landmark seated there buried every level surface laid on it
-/// (Sigiriya's moats and pools, 2026-12-10 probe).
-pub fn seat_m(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> f64 {
-    let (a, w) = (p.half.x, p.half.y);
-    let step = grid.inner.size_m / f64::from(grid.inner.res() - 1);
-    let pad = timefly_core::works::Pad::of(p);
-    let graded = step <= MAX_GRADED_STEP_M && pad.is_some_and(|pad| pad.grid_graded(step));
-    // An analytic pad at a surveyed height is flat at that height over its footprint, but a
-    // terrace below it laid later (Versailles' gardens stepping down from the palace) blends
-    // its shoulder into this one's edge: the lowest edge would sink the landmark by the step.
-    // It seats at its height wherever the pad stands at its centre (a pad on the water is left
-    // out of the ground, and seats as any other).
-    if let Some(h) = pad.and_then(|pad| pad.height_m).filter(|_| !graded) {
-        let c = p.point(0.0, 0.0);
-        let centre = f64::from(drawn_ground_m(grid, settings, c.x, c.y, 0));
-        if (centre - h).abs() < SURVEYED_SEAT_M {
-            return h - EMBED_M;
-        }
-    }
-    let points: Vec<(f64, f64)> = if graded {
-        let (ia, iw) = ((a - step).max(0.0), (w - step).max(0.0));
-        (0..5)
-            .flat_map(|i| (0..5).map(move |j| (i, j)))
-            .map(|(i, j)| {
-                (
-                    ia * (f64::from(i) / 2.0 - 1.0),
-                    iw * (f64::from(j) / 2.0 - 1.0),
-                )
-            })
-            .collect()
-    } else {
-        vec![
-            (0.0, 0.0),
-            (a, w),
-            (a, -w),
-            (-a, w),
-            (-a, -w),
-            (a, 0.0),
-            (-a, 0.0),
-            (0.0, w),
-            (0.0, -w),
-        ]
-    };
-    points
-        .into_iter()
-        .map(|(u, v)| {
-            let q = p.point(u, v);
-            f64::from(drawn_ground_m(grid, settings, q.x, q.y, 0))
-        })
-        .fold(f64::INFINITY, f64::min)
-        - EMBED_M
-}
-
-/// How near (m) the drawn ground at an analytic pad's centre must lie to its surveyed height for
-/// the pad to seat at that height ([`seat_m`]).
-const SURVEYED_SEAT_M: f64 = 0.25;
 
 /// How far in from each end of a fixed landmark's footprint (m) the street is sampled.
 const END_INSET_M: f64 = 2.0;

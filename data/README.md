@@ -1571,3 +1571,12 @@ The four dam landings use clipped OpenStreetMap water polygons for the reservoir
 The dam valley grids sample GLO-30 terrain every 80 to 110 m. The game enables each grid from its reservoir's listed fill year and uses its mapped OSM shore for the upper pool. The mapped shore bands within 1.1 km of each crest cap the water separately on either side of the embankment between regional grid samples. The lower level uses the tenth percentile of the local GLO-30 water elevations outside the upstream polygon. The four valleys and the Jugend grid complement the signed 16-bit elevation at permanent-water samples from the 2021 ESA WorldCover 10 m v200 map. This distinguishes the downstream rivers and natural lakes from the higher reservoirs. Rebuild the grids with `packaging/bake_dam_valleys.py`. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0. [Zanaga et al., ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221)
 
 Singapore’s harbour grid includes the mapped basin of [Marina Reservoir](https://www.openstreetmap.org/relation/9542146), © OpenStreetMap contributors, ODbL 1.0. The reclamation table supplies the earlier coastline. The tidal barrier closed in 2008, and the freshwater reservoir was commissioned in 2010. [Singapore PUB](https://www.pub.gov.sg/Public/Places-of-Interest/Marina-Barrage)
+
+The Lujiazui survey covers a 1.5 km radius around the Oriental Pearl. It uses
+1,314 oriented footprint rectangles from the 12 December 2026 OpenStreetMap
+snapshot. Of these, 83 have mapped heights and 404 have mapped floor counts,
+converted at 3.4 m per floor. Where both are missing the survey uses a 6 or
+9 m low-rise estimate. Buildings with unknown dates first appear at the survey
+year. The traced footprints of the waterfront landmarks are stored separately
+in `crates/timefly/assets/landmarks/pudong-waterfront.json`. Both datasets
+are © OpenStreetMap contributors and distributed under ODbL 1.0. [Source map](https://www.openstreetmap.org/#map=16/31.24189/121.49526) · [Attribution and license](https://www.openstreetmap.org/copyright).

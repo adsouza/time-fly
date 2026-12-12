@@ -182,6 +182,21 @@ impl Layer {
         }
     }
 }
+// A tower polygon’s first vertex can fall outside the curated base, as it does in Shanghai.
+// The imported keys encode an OHM way ID as id * 4 + 1.
+fn curated_building(layer: Layer, key: u64) -> Option<&'static str> {
+    if layer != Layer::Buildings {
+        return None;
+    }
+    match key {
+        795_031_717 => Some("oriental-pearl-tower"),
+        795_031_733 => Some("shanghai-convention-center"),
+        795_031_737 => Some("aurora-plaza"),
+        794_211_921 => Some("space-needle"),
+        _ => None,
+    }
+}
+
 fn neighbourhood(source: &SettlementSource, key: SettlementTileKey) -> (f64, f64, f64, f64) {
     let rect = key.rect();
     let mid = DVec2::from(rect.min_m) + rect.size_m / 2.;
@@ -409,6 +424,11 @@ impl Inputs {
         {
             if row.style_only {
                 self.styles.insert(row.id, (row.form, row.inactive));
+                continue;
+            }
+            if curated_building(*layer, row.id)
+                .is_some_and(|id| source.works.landmarks().any(|p| p.entry.id == id))
+            {
                 continue;
             }
             let (form, inactive) = if matches!(row.form, 0 | 4) {
@@ -941,6 +961,31 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_matching_ohm_building_identities_yield_to_curated_buildings() {
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_757_929 * 4 + 1),
+            Some("oriental-pearl-tower")
+        );
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_552_980 * 4 + 1),
+            Some("space-needle")
+        );
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_757_933 * 4 + 1),
+            Some("shanghai-convention-center")
+        );
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_757_934 * 4 + 1),
+            Some("aurora-plaza")
+        );
+        assert_eq!(
+            curated_building(Layer::Buildings, 198_552_979 * 4 + 1),
+            None
+        );
+        assert_eq!(curated_building(Layer::Industry, 198_757_929 * 4 + 1), None);
+    }
+
     #[test]
     fn shipped_frames_select_the_courtyard_and_the_dated_point() {
         let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/ohm-buildings");

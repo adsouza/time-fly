@@ -66,18 +66,9 @@ jobs:
           echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
           mkdir -p ci-logs
 
-      # setup-uv publishes no major-version tag, so it is pinned to a release.
-      - uses: astral-sh/setup-uv@v10.3.3
-        if: matrix.suite == 'main'
-        with:
-          enable-cache: true
-          cache-dependency-glob: tools/bake/uv.lock
-
       - name: Bake tool tests
         if: matrix.suite == 'main'
-        working-directory: tools/bake
-        run: |
-          uv run --locked pytest -q 2>&1 | tee ../../ci-logs/pytest.txt
+        uses: ./.github/actions/bake-tests
 
       # Run the two slow integration binaries on their own runners. Derive
       # the remaining targets from Cargo so new tests are included by default.

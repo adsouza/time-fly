@@ -70,30 +70,7 @@ struct Stage {
     seed: u32,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Grid {
-    origin_m: [f32; 2],
-    step_m: f32,
-    cols: usize,
-    rows: usize,
-    /// Row by row along `z`, in decimetres over the water.
-    heights_dm: Vec<i32>,
-}
-
-impl Grid {
-    fn at(&self, i: usize, j: usize) -> f32 {
-        self.heights_dm[j * self.cols + i] as f32 / 10.0
-    }
-
-    fn point(&self, i: usize, j: usize) -> Vec3 {
-        Vec3::new(
-            self.origin_m[0] + i as f32 * self.step_m,
-            self.at(i, j),
-            self.origin_m[1] + j as f32 * self.step_m,
-        )
-    }
-}
+use timefly_core::landmarks::surveyed_mound::Grid;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -136,7 +113,7 @@ fn unit(seed: u32, k: u32) -> f32 {
 
 /// The mound: the grid's cells, every `every`th sample, each in its finish's colour for a slope
 /// or a terrace. Cells wholly under the water are left out.
-fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], every: usize) {
+pub(super) fn mound(m: &mut Model, g: &Grid, slope: [u8; 3], level: [u8; 3], every: usize) {
     let mut slopes = Builder::default();
     let mut levels = Builder::default();
     let mut j = 0;

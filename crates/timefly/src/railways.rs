@@ -242,10 +242,14 @@ impl Build {
             if !active(word(8), word(10), year) {
                 continue;
             }
+            let coord = |i| f64::from(word(i) as i16) * 1e-5;
+            let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
+            if crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
+                continue;
+            }
             let point = |i| {
-                let coord = |j| f64::from(word(j) as i16) * 1e-5;
-                let dir =
-                    geo_to_render(latlon_to_geo(cell.lat + coord(i + 2), cell.lon + coord(i)));
+                let [lat, lon] = geo(i);
+                let dir = geo_to_render(latlon_to_geo(lat, lon));
                 basis
                     .dir_to_local(dir)
                     .map(|(x, z)| DVec2::new(x, z) - center)

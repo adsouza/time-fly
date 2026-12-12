@@ -407,6 +407,9 @@ def main(config_path, out_dir, cache=None, ids=None):
     from bake_skyline_surveys import bake_survey
 
     for survey in config.get("surveys", []):
+        # OpenStreetMap extracts ship as dated snapshots with their own source geometry.
+        if survey.get("source") == "osm-snapshot":
+            continue
         if only is None or survey["id"] in only:
             baked = bake_survey(survey, cache)
             (out / f"{survey['id']}.json").write_text(json.dumps(baked, separators=(",", ":")) + "\n")
