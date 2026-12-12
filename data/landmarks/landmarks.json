@@ -51,6 +51,7 @@
             "https://www.massivbau.uni-hannover.de/fileadmin/massivbau/Institut/Exkursionen/Brueckenbauexkursion2019_China/Exkursionsbericht_2019_english_doppelseitig.pdf (Leibniz University Hannover, China excursion report: three tubular columns and two large spheres).",
             "https://orientalpearltowershanghai.com/oriental-pearl-tower-facts-and-figures/ (30 July 1991 groundbreaking, completion in 1994, 468 m mast). The 1991 footings are schematic."
           ],
+          "top_m": 468,
           "from": 1994
         }
       ]
@@ -185,6 +186,7 @@
             "https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm (192 m width and height, triangular sections taper from 16.46 to 5.18 m).",
             "https://www.nps.gov/jeff/learn/historyculture/arch-construction.htm (construction 1963–65)."
           ],
+          "top_m": 192,
           "from": 1965
         }
       ]
@@ -224,6 +226,7 @@
           "sources": [
             "https://en.wikipedia.org/wiki/Spring_Temple_Buddha (completed in 2008, 108 m figure, 20 m lotus throne and 25 m pedestal)."
           ],
+          "top_m": 153,
           "from": 2008
         }
       ]
@@ -264,6 +267,7 @@
             "https://www.spaceneedle.com/facts-1 (1962 opening and 605 ft top).",
             "https://www.spaceneedle.com/history (Century 21 Exposition, hourglass supports and circular observation deck)."
           ],
+          "top_m": 184.4,
           "from": 1962
         }
       ]
@@ -338,6 +342,7 @@
             "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
             "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
           ],
+          "top_m": 321,
           "from": 1999
         },
         {
@@ -353,6 +358,7 @@
             "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
             "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
           ],
+          "top_m": 321,
           "from": 2016
         }
       ]
