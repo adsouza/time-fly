@@ -754,3 +754,9 @@ For peoples whose documentary or archaeological horizon is easier to date than t
 | `andes-muisca-ce800` | 1538 CE | Langebaek (1995), Regional Archaeology in the Muisca Territory. Early Muisca from c. 800 CE. Bogotá founded in 1538. |
 | `north-america-timbisha-shoshone-ce1500` | 1849 CE | Death Valley National Park, The Timbisha Shoshone. The 1849 gold rush marks the contact-era display boundary. |
 | `north-america-massachusett-ce1500` | 1630 CE | Bragdon (1996), Native People of Southern New England. Boston founded in 1630. |
+
+### Historical metro arrival captions
+
+Along Victoria Harbour, the two shores enter British administration separately. The local caption also follows the Japanese occupation and the 1997 transfer. The local area ends south of Boundary Street. [Hong Kong cessions and handover](https://www.loc.gov/loc/lcib/9708/hongkong.html) · [Occupation dates](https://assets.cambridge.org/97810092/02947/excerpt/9781009202947_excerpt.pdf#page=4)
+
+In central Johannesburg the Witwatersrand goldfields caption starts in 1886 and covers the remaining period of the regional Iron Age entry. At Golkonda the fort gets its Qutb Shahi caption from 1518 until the Mughal conquest in 1687. The label applies on both sides of the capital's move to Hyderabad. [Johannesburg Development Agency](https://www.jda.org.za/joburg-turns-125/) · [Qutb Shahi monuments](https://whc.unesco.org/en/tentativelists/5573/)

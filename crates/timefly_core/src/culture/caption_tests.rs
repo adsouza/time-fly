@@ -122,6 +122,51 @@ fn early_london_shows_the_local_history_on_arrival() {
 }
 
 #[test]
+fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
+    for (centre, neighbour, year, local, regional) in [
+        (
+            (22.304389, 114.17),
+            (22.55, 114.12),
+            1929.,
+            "British Hong Kong",
+            "Republic of China",
+        ),
+        (
+            (-26.174482, 28.04115),
+            (-26.31, 28.01),
+            1929.,
+            "Johannesburg",
+            "Bantu farmers",
+        ),
+        (
+            (17.37579, 78.402),
+            (15.335, 76.46),
+            1526.,
+            "Qutb Shahi",
+            "Vijayanagara",
+        ),
+    ] {
+        let texts = Fly::new(centre, ce(year), true).texts_over(20.0);
+        assert!(texts[0].starts_with(local), "{texts:?}");
+        assert!(!texts.iter().any(|s| s.contains(regional)), "{texts:?}");
+        let outside = Fly::new(neighbour, ce(year), true).texts_over(20.0);
+        assert!(outside.iter().any(|s| s.contains(regional)), "{outside:?}");
+    }
+    for (place, year) in [
+        ((22.304389, 114.17), 1776.),
+        ((22.304389, 114.17), 2026.),
+        ((-26.174482, 28.04115), 1776.),
+        ((17.37579, 78.402), 1026.),
+    ] {
+        let texts = Fly::new(place, ce(year), true).shows_over(15.0);
+        assert!(
+            !texts.iter().any(|c| matches!(c.subject, Subject::Place(_))),
+            "{texts:?}"
+        );
+    }
+}
+
+#[test]
 fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
     let mantenos = entry("andes-mantenos-guancavilcas-ce850");
     let mut fly = Fly::new(ECUADOR_COAST, ce(849.0), false);
