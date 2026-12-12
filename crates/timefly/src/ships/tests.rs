@@ -759,3 +759,15 @@ fn polar_ice_detour_rejoins_lane_and_dense_pack_closes_it() {
     grid.spec.center = geo_to_render(latlon_to_geo(81., -45.));
     assert!(run(&grid).is_empty());
 }
+
+#[test]
+fn a_dated_obstruction_breaks_the_route_between_samples() {
+    let pts: Vec<_> = (0..6).map(|i| DVec2::new(f64::from(i) * 20., 0.)).collect();
+    let path = DrawnPath::new(pts.clone(), vec![8.; 6]);
+    let after = navigable_stretches(path.clone(), |_, _| false);
+    assert_eq!(after, vec![path.clone()]);
+    let before = navigable_stretches(path, |a, b| a.x < 50. && b.x > 50.);
+    assert_eq!(before.len(), 2);
+    assert_eq!(before[0].points(), &pts[..3]);
+    assert_eq!(before[1].points(), &pts[3..]);
+}
