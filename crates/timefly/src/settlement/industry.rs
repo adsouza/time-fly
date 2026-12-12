@@ -24,10 +24,9 @@ pub(super) const FACTORY_FROM_CE: f64 = 1800.;
 /// Mapped land at pier entrances that can be lost to the coarse terrain mesh.
 pub(super) const PIER_SHORE: u8 = 18;
 
-// Water pulls its depth a metre toward the eye (water.wesl). Carry
-// surveyed land just below deck height across the last wet triangle.
-// Dry triangles never rise above existing roads or buildings.
-const SHORE_HEIGHT_M: f32 = 1.35;
+// Allow for water.wesl's distance-dependent depth bias in aerial views.
+// Surveyed land ends a step below the deck at the last wet triangle.
+pub(super) const SHORE_HEIGHT_M: f32 = 2.;
 
 #[derive(Debug, PartialEq, Eq)]
 enum ShoreFace {

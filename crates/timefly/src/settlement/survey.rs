@@ -27,7 +27,7 @@ use timefly_core::{
     terrain::drawn_ground_m,
 };
 
-use super::industry::PIER_SHORE;
+use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 
@@ -816,7 +816,7 @@ impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
     fn pier(rings: Vec<Vec<DVec2>>, triangles: Vec<[usize; 3]>, deck: bool, height: f32) -> Self {
-        let freeboard = 1.5;
+        let freeboard = SHORE_HEIGHT_M + 0.25;
         Self {
             rings,
             triangles,
@@ -1219,7 +1219,8 @@ mod tests {
         let deck = Solid::pier(vec![], vec![], true, 0.);
         let terminal = Solid::pier(vec![], vec![], false, 12.);
         assert!(deck.foundation_m < 0.);
-        assert_eq!(deck.ground_m + deck.top, 1.5);
+        assert!(SHORE_HEIGHT_M > crate::water::water_pull_m(1000., 1.));
+        assert!(deck.ground_m + deck.top > SHORE_HEIGHT_M);
         assert_eq!(deck.ground_m + deck.top, terminal.foundation_m);
         assert_eq!(terminal.top - terminal.base, 12.);
     }
