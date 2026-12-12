@@ -41,6 +41,8 @@ on:
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
+      - 'packaging/stage_railways.py'
+      - 'crates/timefly/src/railways.rs'
       - 'packaging/native_downloads.py'
       - 'data/native_downloads.json'
       - 'packaging/bake_railways.py'
@@ -163,7 +165,7 @@ jobs:
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
+          rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ --exclude=/railways/ --exclude=/tables/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate
           python3 packaging/stage_landuse.py crates/timefly/assets/landuse _site/assets/landuse
@@ -184,7 +186,7 @@ jobs:
           cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_survey_bundles.py _site/assets
-          python3 packaging/check_railways.py _site/assets/railways
+          uv run --script packaging/stage_railways.py crates/timefly/assets/railways _site/assets/railways
           python3 packaging/native_downloads.py _site/assets
           test ! -e _site/assets/data/climate/bake.log
 

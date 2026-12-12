@@ -666,8 +666,10 @@ The same code builds for both targets. The main differences are:
   bypass the wrapper. The full Linux packages ship every payload, and the slim packages omit
   the grids and rail files. Only the slim Flatpak adds network permission.
   Pages and slim package staging check the pins. After an intentional dataset update, verify
-  the new railway bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`
-  and regenerate pins with `python3 packaging/native_downloads.py crates/timefly/assets --write`.
+  the raw bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`.
+  Pages and full Linux builds run `packaging/stage_railways.py` to compress each tile.
+  Regenerate pins from the staged assets with
+  `python3 packaging/native_downloads.py _site/assets --write` so hashes cover the wire bytes.
   To smoke-test the deployed data with a temporary cache, run
   `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **World tables.** Both targets load the tables in `data/fetched_tables.txt` before play.

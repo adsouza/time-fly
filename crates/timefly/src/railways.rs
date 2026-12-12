@@ -1,5 +1,6 @@
 //! Optional, streamed 5° rail tiles. Each contains a directory of 0.1° midpoint
-//! cells followed by 12-byte edges (see packaging/bake_railways.py).
+//! cells followed by 12-byte edges (see packaging/bake_railways.py). Published
+//! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
 mod mountain;
 use crate::terrain::material::TerrainMaterial;
@@ -36,6 +37,9 @@ pub(crate) fn empty_cuts() -> ShaderBuffer {
 
 const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
 const HEADER: usize = 2501 * 4;
+const ZSTD_MAGIC: [u8; 4] = [0x28, 0xb5, 0x2f, 0xfd];
+// Largest raw tile in the pinned bake is 3,102,404 bytes.
+const MAX_TILE_BYTES: u64 = 4 * 1024 * 1024;
 const RADIUS: f64 = 6000.;
 const MAX_HALF_WIDTH: f64 = 5.;
 // Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
@@ -127,6 +131,29 @@ impl Tile {
         u32::from_le_bytes(self.0[4 * i..4 * i + 4].try_into().unwrap()) as usize
     }
     fn parse(bytes: Vec<u8>) -> io::Result<Self> {
+        // A raw local bake always starts with a zero directory offset.
+        let bytes = if bytes.starts_with(&ZSTD_MAGIC) {
+            use std::io::Read;
+            let mut decoder = ruzstd::decoding::StreamingDecoder::new_with_max_window_size(
+                bytes.as_slice(),
+                MAX_TILE_BYTES,
+            )
+            .map_err(io::Error::other)?;
+            let mut raw = Vec::new();
+            decoder
+                .by_ref()
+                .take(MAX_TILE_BYTES + 1)
+                .read_to_end(&mut raw)?;
+            if raw.len() as u64 > MAX_TILE_BYTES || !decoder.into_inner().is_empty() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "oversized railway tile or trailing frame data",
+                ));
+            }
+            raw
+        } else {
+            bytes
+        };
         let t = Self(bytes);
         if t.0.len() < HEADER
             || t.offset(0) != 0
@@ -674,6 +701,35 @@ mod tests {
     }
 
     #[test]
+    fn compressed_tiles_preserve_edges_and_validate_the_frame_and_directory() {
+        let compress = |bytes: &[u8]| {
+            ruzstd::encoding::compress_to_vec(bytes, ruzstd::encoding::CompressionLevel::Fastest)
+        };
+        let mut raw = vec![0; HEADER + 12];
+        raw[HEADER - 4] = 12;
+        raw[HEADER + 8..HEADER + 10].copy_from_slice(&1880_u16.to_le_bytes());
+        let mut frame = compress(&raw);
+        assert_eq!(Tile::parse(frame.clone()).unwrap().0, raw);
+        assert!(Tile::parse(frame[..frame.len() - 1].to_vec()).is_err());
+        frame.push(0);
+        assert!(Tile::parse(frame).is_err());
+        raw[4] = 1;
+        assert!(Tile::parse(compress(&raw)).is_err());
+    }
+
+    #[test]
+    fn rejects_oversized_frames_even_with_a_valid_directory() {
+        let body = ((MAX_TILE_BYTES as usize - HEADER) / 12 + 1) * 12;
+        let mut raw = vec![0; HEADER + body];
+        raw[HEADER - 4..HEADER].copy_from_slice(&(body as u32).to_le_bytes());
+        let frame = ruzstd::encoding::compress_to_vec(
+            raw.as_slice(),
+            ruzstd::encoding::CompressionLevel::Fastest,
+        );
+        assert!(Tile::parse(frame).is_err());
+    }
+
+    #[test]
     fn validates_directory_and_mip_chain() {
         assert!(Tile::parse(vec![0; HEADER - 1]).is_err());
         let mut bytes = vec![0; HEADER + 12];
@@ -692,6 +748,26 @@ mod tests {
     #[test]
     #[ignore = "requires the worldwide railway bake"]
     fn shipped_network_spans_six_continents_and_both_eras() {
+        let baked = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/railways");
+        let root = if let Some(path) = std::env::var_os("TIMEFLY_STAGED_RAILWAYS") {
+            let staged = std::path::PathBuf::from(path);
+            for (id, &used) in INDEX.iter().enumerate() {
+                if used == 0 {
+                    continue;
+                }
+                let name = format!("{id}.rail");
+                let frame = std::fs::read(staged.join(&name)).unwrap();
+                assert!(frame.starts_with(&ZSTD_MAGIC), "{name}");
+                let tile = Tile::parse(frame).unwrap();
+                assert!(
+                    tile.0 == std::fs::read(baked.join(&name)).unwrap(),
+                    "{name}"
+                );
+            }
+            staged
+        } else {
+            baked
+        };
         for (lat, lon) in [
             (38.87, -99.32),
             (51.53, -0.12),
@@ -702,11 +778,7 @@ mod tests {
         ] {
             let mut found = [false; 2];
             for c in nearby(lat, lon) {
-                let path = format!(
-                    "{}/assets/railways/{}.rail",
-                    env!("CARGO_MANIFEST_DIR"),
-                    c.tile
-                );
+                let path = root.join(format!("{}.rail", c.tile));
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
                 for edge in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
                     .as_chunks::<12>()

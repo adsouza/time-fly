@@ -1326,7 +1326,12 @@ python3 packaging/check_railways.py crates/timefly/assets/railways
 
 Only the 2,592-byte occupancy index is tracked. The game compiles it into
 the binary and streams individual `.rail` files from the asset directory.
-Pages, Linux packaging and real-data CI share a cache of the generated files.
+Pages, Linux packaging and real-data CI share a cache of the raw bake.
+`uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
+writes each tile as one Zstandard frame under the same filename in a new
+directory, and checks every round trip. Pages and full Linux packages ship
+those frames. Slim downloads pin the compressed bytes in `data/native_downloads.json`.
+The loader also accepts raw local bakes, whose first directory offset is zero.
 A cold build needs access to GitHub raw content and the OpenHistoricalMap
 Overpass service. The script pins the RailGlobe commit and Overpass date,
 sorts edges within each cell to normalize response ordering, and verifies the
@@ -1337,7 +1342,7 @@ update must review the new digest, index, counts and attribution together.
 The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
 The bake yielded 603 occupied 5-degree tiles, 3,145,993 modern edges and
 4,587,278 historical edges from 186,138 dated ways. Tile IDs count east from
-180 W, then north from 90 S. Each file starts with 2,501 little-endian u32
+180 W, then north from 90 S. Each decoded tile starts with 2,501 little-endian u32
 byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
 cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit years
