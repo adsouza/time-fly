@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+import zstandard
 
 from timefly_bake import formats
 
@@ -73,3 +74,39 @@ def test_tfplates_layout(tmp_path):
 def test_tfplates_rejects_bad_offsets(tmp_path):
     with pytest.raises(ValueError):
         formats.write_tfplates(tmp_path / "x", 2, np.zeros(24, np.uint32), [])
+
+def test_terrain_planes_match_rust_fixture(tmp_path):
+    # Same raw f16 patterns as terrain_planes_restore_raw_words in formats.rs.
+    words = np.array(
+        [0, 65535, 32768, 31745, 32767, 1, 32769, 0, 3, 65534, 0x3C00, 0xBC00], dtype="<u2"
+    ).reshape(2, 3, 2)
+    p = tmp_path / "terrain.tfgrid"
+    formats.write_terrain_grid(p, words.view("<f2"))
+    blob = p.read_bytes()
+    assert blob[:12] == b"TFGRID02\x01\x00\x02\x00"
+    assert zstandard.decompress(blob[24:]) == bytes(
+        [0, 255, 1, 253, 4, 252, 0, 255, 0, 255, 0, 119, 1, 4, 255, 2, 7, 4, 0, 248, 247, 0, 248, 112]
+    )
+    assert formats.read_tfgrid(p)[1].tobytes() == words.tobytes()
+
+
+@pytest.mark.parametrize("shape", [(1, 1, 2), (1, 23, 2), (13, 1, 2), (513, 257, 2)])
+def test_terrain_bitwise_round_trip_across_plane_blocks(tmp_path, shape):
+    p = tmp_path / "tile.tfgrid"
+    data = np.random.default_rng(73).integers(0, 65536, size=shape, dtype=np.uint16).view(np.float16)[:, ::-1]
+    original = data.tobytes()
+    formats.write_terrain_grid(p, data)
+    assert formats.read_tfgrid(p)[1].tobytes() == original == data.tobytes()
+
+
+def test_terrain_rejects_wrong_layout(tmp_path):
+    p = tmp_path / "tile.tfgrid"
+    for data in [np.zeros((1, 1, 1), np.float16), np.zeros((1, 1, 2), np.uint16)]:
+        with pytest.raises(ValueError):
+            formats.write_terrain_grid(p, data)
+    formats.write_terrain_grid(p, np.zeros((1, 1, 2), np.float16))
+    b = p.read_bytes()
+    for bad in [b[:-1], b + b"!", b[:9] + b"\x01" + b[10:]]:
+        p.write_bytes(bad)
+        with pytest.raises(ValueError):
+            formats.read_tfgrid(p)

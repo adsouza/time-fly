@@ -4,6 +4,8 @@ All integers are little-endian and each payload is a single zstd frame. Layouts:
 
 * ``.tfgrid``: ``TFGRID01``, kind u8, dtype u8, channels u8, reserved u8, width u32, height u32,
   zlen u32, then zstd(array ``[face][row][col][channel]``, or ``[row][col][channel]`` for lat-lon).
+* Terrain ``TFGRID02``: same header, lat-lon f16 pairs only. The zstd frame holds
+  byte planes of zigzagged two-dimensional differences of the raw 16-bit words.
 * ``.tfrot``: ``TFROT002``, n_plates u32, n_times u32, zlen u32, then zstd(plate_ids u32,
   times_myr f64, quats f32 ``[time][plate][xyzw]``, valid u8 ``[time][plate]``).
 * ``.tfplates``: ``TFPLAT01``, cube_size u32, n_entries u32, zlen u32, then zstd(offsets u32
@@ -72,13 +74,62 @@ def encode_tfgrid(kind: str, data: np.ndarray) -> bytes:
     return header + blob
 
 
+# One ordinary tile fits in one block. Bound the Rust reader's scratch
+# space to 512 KiB even for the 4321 x 2161 overview.
+_TERRAIN_BLOCK = 1 << 17
+
+
+@traced
+def write_terrain_grid(path, data: np.ndarray) -> None:
+    """Losslessly predict each channel from west + north - northwest, modulo 65536."""
+    if (
+        data.ndim != 3
+        or data.shape[2] != 2
+        or not data.size
+        or data.dtype.newbyteorder("<") != np.dtype("<f2")
+    ):
+        raise ValueError("terrain needs a nonempty (height, width, 2) float16 array")
+    height, width, _ = data.shape
+    # Operate only on bit patterns, including signed zeros and NaN payloads.
+    words = np.array(data, dtype="<f2", order="C", copy=True).view("<u2")
+    words[:, 1:] -= words[:, :-1].copy()
+    words[1:] -= words[:-1].copy()
+    zigzag = (words << 1) ^ (0 - (words >> 15))
+    pixels = zigzag.astype("<u2", copy=False).view("u1").reshape(-1, 4)
+    planes = b"".join(
+        pixels[i : i + _TERRAIN_BLOCK].T.tobytes() for i in range(0, len(pixels), _TERRAIN_BLOCK)
+    )
+    blob = zstandard.ZstdCompressor(level=10).compress(planes)
+    header = b"TFGRID02" + struct.pack("<BBBBIII", 1, 0, 2, 0, width, height, len(blob))
+    Path(path).write_bytes(header + blob)
+
+
+def _restore_terrain(payload, shape):
+    pixels = np.empty(shape, dtype="<f2")
+    raw = pixels.view("u1").reshape(-1, 4)
+    for i in range(0, len(raw), _TERRAIN_BLOCK):
+        block = raw[i : i + _TERRAIN_BLOCK]
+        block[:] = np.frombuffer(payload, "u1", block.size, 4 * i).reshape(4, -1).T
+    words = pixels.view("<u2")
+    words[:] = (words >> 1) ^ (0 - (words & 1))
+    # Predictors continue across block boundaries.
+    for axis in (0, 1):
+        np.cumsum(words, axis=axis, dtype=np.uint16, out=words)
+    return pixels
+
+
 @traced
 def read_tfgrid(path):
     """Read a ``.tfgrid`` file back as ``(header dict, ndarray)``; used by tests and tooling."""
     raw = Path(path).read_bytes()
-    if raw[:8] != b"TFGRID01":
+    if len(raw) < 24:
+        raise ValueError("truncated .tfgrid")
+    terrain = raw[:8] == b"TFGRID02"
+    if not terrain and raw[:8] != b"TFGRID01":
         raise ValueError("bad .tfgrid magic")
     kind, dtype, channels, _res, width, height, zlen = struct.unpack("<BBBBIII", raw[8:24])
+    if terrain and ((kind, dtype, channels, _res) != (1, 0, 2, 0) or not width or not height):
+        raise ValueError("invalid terrain grid layout")
     kind_name = {v: k for k, v in _KINDS.items()}[kind]
     np_dtype, dname = next((d, n) for d, (i, n) in _DTYPES.items() if i == dtype)
     shape = (6, height, width, channels) if kind_name == "cube" else (height, width, channels)
@@ -86,7 +137,12 @@ def read_tfgrid(path):
     blob = raw[24 : 24 + zlen]
     if len(blob) != zlen:
         raise ValueError("truncated .tfgrid")
-    data = np.frombuffer(_decompress(blob, size), dtype=np_dtype).reshape(shape)
+    payload = _decompress(blob, size)
+    if len(payload) != size or len(raw) != 24 + zlen:
+        raise ValueError("wrong .tfgrid size")
+    data = (
+        _restore_terrain(payload, shape) if terrain else np.frombuffer(payload, dtype=np_dtype).reshape(shape)
+    )
     header = {
         "kind": kind_name,
         "dtype": dname,
