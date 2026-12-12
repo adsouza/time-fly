@@ -105,7 +105,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   (`diagnostics::aspects`), so call sites don't log by hand. Navigation phase changes
   (`NavPhaseChanged`), region outcomes, slider drags (`SliderDragged`) and time changes (with
   their `TimeChangeCause`) all log this way. Asset loaders and file writes carry
-  `#[instrument(err)]` at their seam (`storage::replace` for every native write). The
+  `#[instrument(err)]` at their seam (`storage::replace` for state and `storage::cache_file` for downloads). The
   architecture check enforces all three: every `Message` type registers through
   `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
   instrumented, and file writes outside `storage`, diagnostics and the headless tools sit in an
@@ -144,7 +144,7 @@ may not import presentation.
 | Layer | Modules |
 |---|---|
 | State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), `render_origin`, the flight systems `fly_camera`, `globe_flight` and `flight_input` |
-| Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
+| Adapters | asset loaders, `downloads`, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `landuse`, `resume`, `window_memory` |
 | Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `landmarks`, `globe`, `volcano`, `voxel`, `scatter`, `textures`, `geometry`, `art`, `clusters` |
 | Support & tools | `diagnostics`, `args`, `gpu`, `task_pools`, `build_features`, `bench`, `check_data`, `hydro_check`, `ridged_bake`, `world_consistency` |
 
@@ -657,6 +657,20 @@ The same code builds for both targets. The main differences are:
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
   assets.
+- **Native tile downloads.** During play, `downloads` wraps Bevy's file reader before the asset
+  plugin starts. Only missing files listed in `data/native_downloads.json` (railways and the
+  terrain manifest) or in the matching terrain manifest (overview and regional grids) can use
+  the cache or HTTPS. Six concurrent workers share a connection pool. Downloads and cache reads
+  are size-limited and checked against SHA-256. Each cache entry is named by digest and published
+  by atomic rename. Existing local files always go through the game's normal loaders.
+  Set `TIMEFLY_OFFLINE=1` to disable HTTPS. Benchmarks, background captures and headless checks
+  bypass the wrapper. The full Linux packages ship every payload, and the slim packages omit
+  the grids and rail files. Only the slim Flatpak adds network permission.
+  Pages and slim package staging check the pins. After an intentional dataset update, verify
+  the new railway bake with `python3 packaging/check_railways.py crates/timefly/assets/railways`
+  and regenerate pins with `python3 packaging/native_downloads.py crates/timefly/assets --write`.
+  To smoke-test the deployed data with a temporary cache, run
+  `cargo test --locked -p timefly --lib downloads::tests::pages_then_offline -- --ignored`.
 - **Data tables on the web.** The large tables in `data/fetched_tables.txt` (rivers, GHSL city
   outlines, coast and harbour masks, landmarks and others) stay out of the wasm: native builds
   compile them in (JSON deflated by `timefly_core`'s `build.rs`), and the web build fetches them

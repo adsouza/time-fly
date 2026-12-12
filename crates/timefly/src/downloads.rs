@@ -1,0 +1,202 @@
+//! Native fallback for the two streamed datasets. Local files always win. Only
+//! paths from the compiled pins or their authenticated terrain manifest may
+//! reach Pages. A partial local bake from another generation stays local.
+use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
+use bevy::{
+    app::App,
+    asset::{
+        AssetApp,
+        io::{
+            AssetReader, AssetReaderError, AssetSourceBuilder, AssetSourceId, PathStream, Reader,
+            VecReader, file::FileAssetReader,
+        },
+    },
+};
+use std::{
+    collections::HashMap,
+    io::{self, Read},
+    path::{Path, PathBuf},
+    sync::OnceLock,
+    time::Duration,
+};
+use timefly_core::sha256::sha256_hex;
+
+const PAGES: &str = "https://tf.adsouza.net/assets/";
+type Index = HashMap<PathBuf, FileEntry>;
+
+pub(super) fn register(app: &mut App) {
+    app.register_asset_source(
+        AssetSourceId::Default,
+        AssetSourceBuilder::platform_default("assets", None).with_reader(|| {
+            let cache = directories::BaseDirs::new().map(|d| d.cache_dir().join("time-fly/tiles"));
+            Box::new(TileReader::new(
+                FileAssetReader::new("assets"),
+                cache,
+                std::env::var_os("TIMEFLY_OFFLINE").is_none(),
+            ))
+        }),
+    );
+}
+
+struct TileReader {
+    local: FileAssetReader,
+    pins: Index,
+    terrain: OnceLock<Index>,
+    cache: Option<PathBuf>,
+    agent: Option<ureq::Agent>,
+    slots: async_lock::Semaphore,
+}
+
+impl TileReader {
+    fn new(local: FileAssetReader, cache: Option<PathBuf>, online: bool) -> Self {
+        Self {
+            local,
+            pins: serde_json::from_str(include_str!("../../../data/native_downloads.json"))
+                .expect("compiled download pins"),
+            terrain: OnceLock::new(),
+            cache,
+            agent: online.then(|| {
+                ureq::Agent::config_builder()
+                    .https_only(true)
+                    .max_redirects(0)
+                    .http_status_as_error(false)
+                    .timeout_connect(Some(Duration::from_secs(5)))
+                    .timeout_global(Some(Duration::from_secs(25)))
+                    .build()
+                    .into()
+            }),
+            slots: async_lock::Semaphore::new(6),
+        }
+    }
+
+    // The game requests the manifest before any of its grids. A locally
+    // supplied manifest still goes to the normal loader, even if unpinned.
+    fn index_terrain(&self, bytes: &[u8]) {
+        let Ok(manifest) = TileManifest::parse(bytes) else {
+            return;
+        };
+        if manifest.manifest_sha256 != self.pins[Path::new(TILE_MANIFEST_PATH)].sha256 {
+            return;
+        }
+        self.terrain.get_or_init(|| {
+            let mut index = Index::new();
+            if let Some(entry) = &manifest.overview {
+                index.insert(manifest.payload_path(OVERVIEW_PATH).into(), entry.clone());
+            }
+            for (&(row, col), entry) in &manifest.tiles {
+                index.insert(
+                    manifest.payload_path(&tile_path(row, col)).into(),
+                    entry.clone(),
+                );
+            }
+            index
+        });
+    }
+
+    async fn missing(&self, path: &Path) -> Result<Vec<u8>, AssetReaderError> {
+        let Some((canonical, pin)) = self
+            .pins
+            .get_key_value(path)
+            .or_else(|| self.terrain.get()?.get_key_value(path))
+        else {
+            return Err(AssetReaderError::NotFound(path.into()));
+        };
+        let cache = self.cache.as_ref().map(|dir| dir.join(&pin.sha256));
+        let agent = self.agent.clone();
+        let pin = pin.clone();
+        let name = canonical.to_str().expect("ASCII asset path").to_owned();
+        // Never occupy a Bevy I/O thread waiting on a blocking HTTPS request.
+        let _slot = self.slots.acquire().await;
+        blocking::unblock(move || {
+            cached_or_fetch(cache.as_deref(), &pin, || {
+                let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
+                fetch(&agent, &name, pin.bytes)
+            })
+        })
+        .await
+    }
+}
+
+fn cached_or_fetch(
+    cache: Option<&Path>,
+    pin: &FileEntry,
+    download: impl FnOnce() -> Result<Vec<u8>, AssetReaderError>,
+) -> Result<Vec<u8>, AssetReaderError> {
+    let valid = |bytes: &[u8]| bytes.len() as u64 == pin.bytes && sha256_hex(bytes) == pin.sha256;
+    if let Some(path) = cache
+        && let Ok(file) = std::fs::File::open(path)
+    {
+        let mut bytes = Vec::new();
+        if file.take(pin.bytes + 1).read_to_end(&mut bytes).is_ok() && valid(&bytes) {
+            return Ok(bytes);
+        }
+    }
+    let bytes = download()?;
+    if !valid(&bytes) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "download differs from pinned bake",
+        )
+        .into());
+    }
+    if let Some(path) = cache {
+        // Cache failures are logged by storage. Read-only disks can still play.
+        let _ = crate::storage::cache_file(path, &bytes);
+    }
+    Ok(bytes)
+}
+
+fn fetch(agent: &ureq::Agent, name: &str, size: u64) -> Result<Vec<u8>, AssetReaderError> {
+    let mut response = agent
+        .get(format!("{PAGES}{name}"))
+        .call()
+        .map_err(io::Error::other)?;
+    match response.status().as_u16() {
+        200 => Ok(response
+            .body_mut()
+            .with_config()
+            .limit(size + 1)
+            .read_to_vec()
+            .map_err(io::Error::other)?),
+        404 => Err(AssetReaderError::NotFound(name.into())),
+        status => Err(AssetReaderError::HttpError(status)),
+    }
+}
+
+impl AssetReader for TileReader {
+    async fn read<'a>(&'a self, path: &'a Path) -> Result<impl Reader + 'a, AssetReaderError> {
+        let manifest = path == Path::new(TILE_MANIFEST_PATH);
+        let bytes = match self.local.read(path).await {
+            Ok(reader) if !manifest => return Ok(Box::new(reader) as Box<dyn Reader>),
+            Ok(mut reader) => {
+                let mut bytes = Vec::new();
+                reader.read_to_end(&mut bytes).await?;
+                bytes
+            }
+            Err(AssetReaderError::NotFound(_)) => self.missing(path).await?,
+            Err(error) => return Err(error),
+        };
+        if manifest {
+            self.index_terrain(&bytes);
+        }
+        Ok(Box::new(VecReader::new(bytes)))
+    }
+
+    async fn read_meta<'a>(&'a self, path: &'a Path) -> Result<impl Reader + 'a, AssetReaderError> {
+        self.local.read_meta(path).await
+    }
+
+    async fn read_directory<'a>(
+        &'a self,
+        path: &'a Path,
+    ) -> Result<Box<PathStream>, AssetReaderError> {
+        self.local.read_directory(path).await
+    }
+
+    async fn is_directory<'a>(&'a self, path: &'a Path) -> Result<bool, AssetReaderError> {
+        self.local.is_directory(path).await
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -46,6 +46,10 @@ shlibs=${shlibs#shlibs:Depends=}
 [ -n "$shlibs" ] || die "dpkg-shlibdeps found no dependencies"
 
 installed_kb=$(du -sk "$pkg" | cut -f1)
+description="Earth through deep time"
+if [[ $version == *~slim ]]; then
+  description="Earth through deep time (downloads terrain and railways on demand)"
+fi
 cat >"$pkg/DEBIAN/control" <<EOF
 Package: time-fly
 Version: $version
@@ -57,7 +61,7 @@ Recommends: libwayland-client0 | libx11-6, libxkbcommon0, libxcursor1, libxrandr
 Section: games
 Priority: optional
 Homepage: https://github.com/adsouza/time-fly
-Description: Earth through deep time
+Description: $description
  A globe of the Earth from 540 million years ago to the present: drag the
  time slider to watch the continents drift and the ice sheets grow and melt.
  .

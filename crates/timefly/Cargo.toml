@@ -98,6 +98,10 @@ bevy_internal = { version = "0.20", default-features = false, optional = true }
 # keeps its log in localStorage instead.
 tracing-appender = "0.2"
 directories = "6"
+async-lock = "3"
+blocking = "1"
+tempfile = "3"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 fd-lock = "4"
 opener = { version = "0.9", features = ["reveal"] }
 rfd = "0.18"
