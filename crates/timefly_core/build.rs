@@ -1,7 +1,5 @@
-//! The data tables in `data/fetched_tables.txt` ([`crate::packed`]): native builds compile
-//! them in (JSON deflated, about 3.7 times smaller), web builds fetch them at startup. Either
-//! way this writes `tables.rs` into `OUT_DIR`, each table's path, size and SHA-256, which the
-//! web build checks a fetched table against.
+//! Pin the external data tables for every target. The shell loads them before play
+//! and the core checks the entire set against these sizes and SHA-256 digests.
 
 #[path = "src/sha256.rs"]
 #[allow(dead_code)]
@@ -87,13 +85,19 @@ fn main() {
     println!("cargo::rerun-if-changed={}", list.display());
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
     skyline_assets(&data, &out);
-    let web = std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32");
     let text = std::fs::read_to_string(&list).expect("reading data/fetched_tables.txt");
     let mut tables = String::from("pub(crate) const TABLES: &[Table] = &[\n");
     for path in text.lines().map(str::trim) {
         if path.is_empty() || path.starts_with('#') {
             continue;
         }
+        assert!(
+            path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+                && path
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b)),
+            "invalid table path: {path}"
+        );
         let source = data.join(path);
         println!("cargo::rerun-if-changed={}", source.display());
         let bytes =
@@ -105,21 +109,6 @@ fn main() {
             sha256::sha256_hex(&bytes)
         )
         .expect("a String takes writes");
-        if web {
-            continue;
-        }
-        // Level 6: within 1% of level 9 on these tables, and about half the build time. The
-        // binary tables are compressed already.
-        let native = if path.ends_with(".json") {
-            miniz_oxide::deflate::compress_to_vec(&bytes, 6)
-        } else {
-            bytes
-        };
-        let target = out.join(format!("{path}.native"));
-        std::fs::create_dir_all(target.parent().expect("a parent"))
-            .expect("creating the tables' folder");
-        std::fs::write(&target, native)
-            .unwrap_or_else(|e| panic!("writing {}: {e}", target.display()));
     }
     tables.push_str("];\n");
     std::fs::write(out.join("tables.rs"), tables).expect("writing tables.rs");

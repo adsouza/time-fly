@@ -26,6 +26,11 @@ fn main() -> AppExit {
     if let Some(check) = session.args().check_data.clone() {
         return timefly::check_data::run_data_check(session, &check);
     }
+    // Data checks above only inspect a globe and its tiles. All other native
+    // entry points can read world tables, including the headless tools.
+    if let Err(error) = timefly::tables::native::prepare(session.args()) {
+        return timefly::tables::native::stop(session, &error);
+    }
     if let Some(check) = session.args().hydro_check.clone() {
         return timefly::hydro_check::run_hydro_check(session, &check);
     }

@@ -5538,11 +5538,11 @@ dependencies = [
  "bevy_math",
  "futures-lite",
  "half",
- "miniz_oxide 0.8.9",
  "proptest",
  "ruzstd",
  "serde",
  "serde_json",
+ "timefly_core",
  "tracing",
 ]
 

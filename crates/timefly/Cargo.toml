@@ -148,6 +148,8 @@ web-sys = { version = "0.3", features = [
 ] }
 
 [dev-dependencies]
+# Supply fixtures only for tests and examples, including integration tests.
+timefly_core = { path = "../timefly_core", features = ["test-tables"] }
 # Reads the UI fonts' cmaps in the glyph-coverage test (`ui::fonts`; already in the tree via
 # bevy's text stack).
 ttf-parser = "0.25"

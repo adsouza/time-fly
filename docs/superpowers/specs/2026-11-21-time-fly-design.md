@@ -409,7 +409,7 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
 | `work` | cooperative checkpoints for budgeted computation | – |
 | `cube` | the cube-map convention | geo |
-| `packed` | the large data tables: compiled in natively, fetched by the web build | sha256 |
+| `packed` | the large data tables: verified and published together before play | sha256 |
 | `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time |
 | `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
 | `formats` | readers for the bake's binary formats | geodynamics |

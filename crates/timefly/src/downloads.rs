@@ -1,4 +1,4 @@
-//! Native fallback for the two streamed datasets. Local files always win. Only
+//! Native tile fallback and shared verified download cache. Local files always win. Only
 //! paths from the compiled pins or their authenticated terrain manifest may
 //! reach Pages. A partial local bake from another generation stays local.
 use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
@@ -21,8 +21,23 @@ use std::{
 };
 use timefly_core::sha256::sha256_hex;
 
-const PAGES: &str = "https://tf.adsouza.net/assets/";
+pub(crate) const PAGES: &str = "https://tf.adsouza.net/assets/";
 type Index = HashMap<PathBuf, FileEntry>;
+
+pub(crate) fn https_agent() -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .https_only(true)
+        .max_redirects(0)
+        .http_status_as_error(false)
+        .timeout_connect(Some(Duration::from_secs(5)))
+        .timeout_global(Some(Duration::from_secs(25)))
+        .build()
+        .into()
+}
+
+pub(crate) fn offline() -> bool {
+    std::env::var_os("TIMEFLY_OFFLINE").is_some()
+}
 
 pub(super) fn register(app: &mut App) {
     app.register_asset_source(
@@ -32,7 +47,7 @@ pub(super) fn register(app: &mut App) {
             Box::new(TileReader::new(
                 FileAssetReader::new("assets"),
                 cache,
-                std::env::var_os("TIMEFLY_OFFLINE").is_none(),
+                !offline(),
             ))
         }),
     );
@@ -55,16 +70,7 @@ impl TileReader {
                 .expect("compiled download pins"),
             terrain: OnceLock::new(),
             cache,
-            agent: online.then(|| {
-                ureq::Agent::config_builder()
-                    .https_only(true)
-                    .max_redirects(0)
-                    .http_status_as_error(false)
-                    .timeout_connect(Some(Duration::from_secs(5)))
-                    .timeout_global(Some(Duration::from_secs(25)))
-                    .build()
-                    .into()
-            }),
+            agent: online.then(https_agent),
             slots: async_lock::Semaphore::new(6),
         }
     }
@@ -110,14 +116,14 @@ impl TileReader {
         blocking::unblock(move || {
             cached_or_fetch(cache.as_deref(), &pin, || {
                 let agent = agent.ok_or_else(|| AssetReaderError::NotFound(name.clone().into()))?;
-                fetch(&agent, &name, pin.bytes)
+                fetch(&agent, &format!("{PAGES}{name}"), pin.bytes)
             })
         })
         .await
     }
 }
 
-fn cached_or_fetch(
+pub(crate) fn cached_or_fetch(
     cache: Option<&Path>,
     pin: &FileEntry,
     download: impl FnOnce() -> Result<Vec<u8>, AssetReaderError>,
@@ -146,11 +152,12 @@ fn cached_or_fetch(
     Ok(bytes)
 }
 
-fn fetch(agent: &ureq::Agent, name: &str, size: u64) -> Result<Vec<u8>, AssetReaderError> {
-    let mut response = agent
-        .get(format!("{PAGES}{name}"))
-        .call()
-        .map_err(io::Error::other)?;
+pub(crate) fn fetch(
+    agent: &ureq::Agent,
+    url: &str,
+    size: u64,
+) -> Result<Vec<u8>, AssetReaderError> {
+    let mut response = agent.get(url).call().map_err(io::Error::other)?;
     match response.status().as_u16() {
         200 => Ok(response
             .body_mut()
@@ -158,7 +165,7 @@ fn fetch(agent: &ureq::Agent, name: &str, size: u64) -> Result<Vec<u8>, AssetRea
             .limit(size + 1)
             .read_to_vec()
             .map_err(io::Error::other)?),
-        404 => Err(AssetReaderError::NotFound(name.into())),
+        404 => Err(AssetReaderError::NotFound(url.into())),
         status => Err(AssetReaderError::HttpError(status)),
     }
 }

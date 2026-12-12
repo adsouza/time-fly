@@ -1,6 +1,8 @@
-//! The web build's data tables (`data/fetched_tables.txt`, [`timefly_core::packed`]): fetched
+//! The game's external data tables (`data/fetched_tables.txt`, [`timefly_core::packed`]): fetched
 //! from `assets/tables/` before the game starts, checked against the size and hash this build
-//! was made with, and handed to the core. Native builds compile them in, so this is web only.
+//! was made with, and handed to the core. Desktop startup uses `native`.
+//!
+//! Browser behavior:
 //!
 //! - **Where the files come from:** the Pages workflow stages them with
 //!   `packaging/stage_tables.py`. For the development runner, stage them into
@@ -10,6 +12,9 @@
 //! - **Failures:** a table that can't be fetched is retried; one from another deploy (the page
 //!   updated while loading) is fetched again past the browser's cache. Either way, after the
 //!   last try the game stops with a message ([`TablesError::message`]).
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod native;
 
 use timefly_core::packed::{InstallError, InstalledTables, TableBatch};
 

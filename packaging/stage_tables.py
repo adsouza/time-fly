@@ -1,4 +1,4 @@
-"""Copy the data tables the web build fetches at startup into a Pages build.
+"""Stage the mandatory world tables for Pages or an offline desktop install.
 
 Usage: stage_tables.py DATA DEST
 

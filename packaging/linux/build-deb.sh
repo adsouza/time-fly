@@ -48,7 +48,7 @@ shlibs=${shlibs#shlibs:Depends=}
 installed_kb=$(du -sk "$pkg" | cut -f1)
 description="Earth through deep time"
 if [[ $version == *~slim ]]; then
-  description="Earth through deep time (downloads terrain and railways on demand)"
+  description="Earth through deep time (requires internet on first launch)"
 fi
 cat >"$pkg/DEBIAN/control" <<EOF
 Package: time-fly

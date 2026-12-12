@@ -62,7 +62,7 @@ OWNS = {
     "deep_time": "game age (`YearsBp`), slider scale, snapshots, reference year, labels",
     "sha256": "naming a bake revision",
     "work": "cooperative checkpoints for budgeted computation",
-    "packed": "the large data tables: compiled in natively, fetched by the web build",
+    "packed": "the large data tables: verified and published together before play",
     "render_scale": "the region view's dynamic render scale controller",
     "surface": "the timeline of frames, the bridge, sea level, frame selection",
     "geodynamics": "plates, rotations, footprints, crust positions, the resolver",
