@@ -39,6 +39,7 @@ pub mod enclosures;
 pub mod engineering;
 pub mod gaudi;
 pub mod gorges;
+mod historic_sanctuaries;
 pub mod imperial;
 pub mod inca;
 pub mod khmer;

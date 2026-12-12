@@ -294,6 +294,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "stepped_earthwork" => super::ancient_monuments::build(params, lod),
         "nubian_cemetery" => super::nubian::cemetery(params, lod),
         "roman_milecastle" => super::milecastle::build(params, lod),
+        "historic_sanctuary" => super::historic_sanctuaries::build(params, lod),
         "historic_precinct" => super::precincts::precinct(params, lod),
         "surveyed_landscape" => super::landscapes::landscape(params, lod),
         "potala_palace" => super::tibetan::palace(params, lod),

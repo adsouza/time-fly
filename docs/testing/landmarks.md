@@ -90,3 +90,14 @@ For every landmark, at every stop in its life and in both directions:
 | 92 | FAST | 1991, Present | Northeast over the reflector rim | The 500 m concave dish has six suspension towers and a small focus cabin. |
 | 93 | Akosombo | 1929, 1991, Present | Northwest up the Volta | Lake Volta meets the rockfill crest. Find the generating hall and the spillway to its east. |
 | 94 | Itaipu | 1929, 1991, Present | Northwest across the Paraná | The stepped generating hall sits below the concrete main section. Follow the angled right wing toward the separate spillway. |
+
+### Rank 96–101 flight checks
+
+| Site | Flight check |
+|---|---|
+| Blue Mosque | Approach from the northwest over the fountain and courtyard. Count the six minarets and identify the central dome above four half domes. |
+| Qin mausoleum | Approach obliquely across the square earth mound. Compare its terraces and colour before and after weathering. |
+| Golden Temple | Follow the west causeway across the tank to the central island. Compare the stone and gilded upper stages. |
+| Great Mosque of Djenné | Face the three qibla towers from the market square east of the mosque. Compare the medieval, ruined and 1907 forms. |
+| Sacsayhuamán | Approach the terraces from the north and follow the zigzags along the north face. Compare the round summit tower with its low concentric foundations after quarrying. |
+| Prambanan | Look west across the east-facing Shiva temple. Compare the ruined court, the individual rebuilt tall temples and the outer shrine foundations. |

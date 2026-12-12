@@ -2,6 +2,463 @@
   "version": 1,
   "entries": [
     {
+      "id": "sultan-ahmed-mosque",
+      "rank": 96,
+      "group": "sultan-ahmed-mosque",
+      "name": "Blue Mosque",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        41.00544,
+        28.97659
+      ],
+      "yaw_deg": 133,
+      "footprint": {
+        "rect": [
+          127,
+          83
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1609,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sultan-ahmed-mosque",
+            "phase": "foundation"
+          },
+          "caption": "prayer hall and court under construction",
+          "sources": [
+            "https://next.archnet.org/sites/2026 (construction 1609–1617, cascading domes, court and six minarets).",
+            "https://www.openstreetmap.org/relation/18055570 (footprint beside Hagia Sophia, six mapped minaret positions).",
+            "https://sultanahmetbluemosque.org/en/architecture (arcaded court and fountain)."
+          ]
+        },
+        {
+          "from": 1617,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sultan-ahmed-mosque",
+            "phase": "complete"
+          },
+          "caption": "central dome, four half-domes and six minarets",
+          "sources": [
+            "https://next.archnet.org/sites/2026 (construction 1609–1617, cascading domes, court and six minarets).",
+            "https://www.openstreetmap.org/relation/18055570 (footprint beside Hagia Sophia, six mapped minaret positions).",
+            "https://sultanahmetbluemosque.org/en/architecture (arcaded court and fountain)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qin-mausoleum",
+      "rank": 97,
+      "group": "qin-mausoleum",
+      "name": "Mausoleum of the First Qin Emperor",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        34.381381,
+        109.253828
+      ],
+      "yaw_deg": 357,
+      "footprint": {
+        "rect": [
+          372,
+          360
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 55
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -246,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "earthworks"
+          },
+          "caption": "rammed-earth mound under construction",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        },
+        {
+          "from": -208,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "mound"
+          },
+          "caption": "imperial burial beneath the earthen mound",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        },
+        {
+          "from": 1,
+          "state": "altered",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "qin-mausoleum",
+            "phase": "weathered"
+          },
+          "caption": "weathered grass-covered imperial mound",
+          "sources": [
+            "https://whc.unesco.org/en/list/441/ (work began 246 BCE, imperial burial 210 BCE, surviving mound height 51.3 m).",
+            "https://www.openstreetmap.org/way/257071487 (outer mound reservation, roughly 360 m square; older height schematic)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harmandir-sahib",
+      "rank": 98,
+      "group": "harmandir-sahib",
+      "name": "Golden Temple of Amritsar",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        31.619979,
+        74.876516
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          225,
+          215
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1586,
+          "state": "begun",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "tank"
+          },
+          "caption": "Amrit Sarovar before the central shrine",
+          "sources": [
+            "https://sgpc.net/the-city-amritsar/ (the sacred tank at Amritsar, 1586).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1604,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "stone"
+          },
+          "caption": "central shrine and causeway in the Amrit Sarovar",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1762,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "wreck"
+          },
+          "caption": "shrine destroyed and pool breached",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1776,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "stone"
+          },
+          "caption": "rebuilt Harmandir Sahib",
+          "sources": [
+            "https://sgpc.net/sri-harmandir-sahib-2/ (sacred pool, first shrine, 1604 installation, destruction in 1762 and rebuilding).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "altered",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "harmandir-sahib",
+            "phase": "gold"
+          },
+          "caption": "gilded upper storey and lotus dome",
+          "sources": [
+            "https://sgpc.net/the-city-amritsar/ (gilding under Ranjit Singh around 1830).",
+            "https://www.openstreetmap.org/relation/1460839 (sacred tank, island and position of causeway)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "great-mosque-djenne",
+      "rank": 99,
+      "group": "great-mosque-djenne",
+      "name": "Great Mosque of Djenné",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        13.9051,
+        -4.55543
+      ],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [
+          80,
+          83
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1250,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "early"
+          },
+          "caption": "medieval congregational mosque, form conjectural",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        },
+        {
+          "from": 1830,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "ruin"
+          },
+          "caption": "ruined earlier mosque on the market square",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        },
+        {
+          "from": 1907,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "great-mosque-djenne",
+            "phase": "banco"
+          },
+          "caption": "three eastern towers and projecting timber toron",
+          "sources": [
+            "https://smarthistory.org/great-mosque-of-djenne/ (medieval foundation, abandonment of the earlier building, present banco mosque completed in 1907).",
+            "https://www.openstreetmap.org/relation/11916275 (mapped enclosure and courtyard)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sacsayhuaman",
+      "rank": 100,
+      "group": "sacsayhuaman",
+      "name": "Sacsayhuamán",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -13.50865,
+        -71.98202
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          449,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 3520,
+        "shoulder_m": 0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1450,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sacsayhuaman",
+            "phase": "inca",
+            "ground_step_m": 15
+          },
+          "caption": "three zigzag terraces and Muyuqmarka tower",
+          "sources": [
+            "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=904 (Inca complex with zigzag limestone terraces and towers).",
+            "https://www.openstreetmap.org/relation/13393131 (surveyed retaining lines; intermediate terrace interpolated).",
+            "https://www.openstreetmap.org/way/480267375 (circular Muyuqmarka foundation)."
+          ]
+        },
+        {
+          "from": 1550,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "sacsayhuaman",
+            "phase": "quarried",
+            "ground_step_m": 15
+          },
+          "caption": "quarried upper works and surviving polygonal walls",
+          "sources": [
+            "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=904 (Inca complex with zigzag limestone terraces and towers).",
+            "https://www.openstreetmap.org/relation/13393131 (surveyed retaining lines; intermediate terrace interpolated).",
+            "https://www.openstreetmap.org/way/480267375 (circular Muyuqmarka foundation)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prambanan",
+      "rank": 101,
+      "group": "prambanan",
+      "name": "Prambanan Temple Compounds",
+      "category": "Architecture and archaeological sites",
+      "anchor": [
+        -7.75201,
+        110.49141
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          258,
+          258
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 856,
+          "state": "built",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "mataram"
+          },
+          "caption": "Shiva sanctuary and its surrounding temples",
+          "sources": [
+            "https://whc.unesco.org/en/list/642/ (ninth-century sanctuary with three gods’ temples, their three vehicle temples and concentric outer courts).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1600,
+          "state": "ruined",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "ruin"
+          },
+          "caption": "ruined and fallen shrines after abandonment",
+          "sources": [
+            "https://whc.unesco.org/en/list/642/ (ninth-century sanctuary with three gods’ temples, their three vehicle temples and concentric outer courts).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1953,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "shiva"
+          },
+          "caption": "reassembled Shiva temple",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1987,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "brahma"
+          },
+          "caption": "Shiva and Brahma temples restored",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1991,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "vishnu"
+          },
+          "caption": "three restored major temples",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        },
+        {
+          "from": 1993,
+          "state": "restored",
+          "model": "historic_sanctuary",
+          "params": {
+            "site": "prambanan",
+            "phase": "main"
+          },
+          "caption": "restored inner court and surviving subsidiary rows",
+          "sources": [
+            "https://mae.cee.illinois.edu/publications/reports/Report07-02.pdf (Shiva reconstruction 1953, Brahma 1987 and Vishnu 1991).",
+            "https://www.openstreetmap.org/way/555238515 (Shiva temple and adjacent mapped shrine positions)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "giza-khufu",
       "rank": 1,
       "group": "giza",
