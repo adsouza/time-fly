@@ -359,8 +359,8 @@ mod tests {
     #[test]
     fn the_min_runs_under_the_leshan_buddhas_feet() {
         // Both course tables take the Dadu-into-the-Min reach whole, and the hybrid table's
-        // upper Min takes its reach down to the same confluence; the river's centreline runs
-        // within 60 m of the Buddha's face, along the cliff's foot, not a kilometre off as the mapped course was drawn.
+        // upper Min takes its reach down to the same confluence; the upper Min passes
+        // the surveyed head of the seated figure just before the confluence.
         use crate::hydrology::today_rivers::{parse_today_rivers, today_rivers_json};
         let reach = |id: &str| -> Vec<(f64, f64)> {
             shipped()
@@ -385,7 +385,7 @@ mod tests {
         assert_eq!(taking(baseline, &lower), 1);
         assert_eq!(taking(today_rivers_json(), &upper), 1);
         assert!(lower.contains(upper.last().unwrap()));
-        let (_, _, d) = locate(&lower, (29.5447, 103.769328));
+        let (_, _, d) = locate(&upper, (29.5469169, 103.7693136));
         assert!(d < 60.0, "{d} m");
     }
 

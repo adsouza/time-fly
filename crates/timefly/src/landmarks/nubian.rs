@@ -3,10 +3,13 @@
 use super::models::{Lod, Model, jitter, text};
 use super::parts::{battered, solid};
 use bevy::prelude::*;
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
-/// Local north, east, base width, relative height surviving before restoration.
-type Tomb = [f32; 4];
+/// Local north, east, base width, surviving height fraction, and the bearing
+/// of the near-north base edge. Schematic southern and western rows omit the bearing.
+#[derive(Deserialize)]
+struct Tomb(f32, f32, f32, f32, #[serde(default)] f32);
 const SANDSTONE: [u8; 3] = [174, 115, 69];
 
 pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
@@ -20,7 +23,7 @@ pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         _ => return None,
     };
     let mut m = Model::default();
-    for (index, &[x, z, side, ruin]) in tombs.iter().enumerate() {
+    for (index, Tomb(x, z, side, ruin, yaw)) in tombs.into_iter().enumerate() {
         if phase == "early" && index >= 7 {
             continue;
         }
@@ -37,6 +40,7 @@ pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             _ => return None,
         };
         let centre = Vec2::new(x, z);
+        let mut tomb = Model::default();
         let height = side * 1.1;
         // A lost crown lowers the top but leaves the original inclination intact.
         let courses = if lod == Lod::Full {
@@ -54,7 +58,7 @@ pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 if lod == Lod::Full { 7 } else { 3 },
             );
             battered(
-                &mut m,
+                &mut tomb,
                 colour,
                 centre,
                 (height * a, width(a)),
@@ -64,7 +68,7 @@ pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         let chapel = Vec3::new(side * 0.40, (side * 0.24).min(3.4), side * 0.34);
         let east = z + (side + chapel.z) * 0.5;
         solid(
-            &mut m,
+            &mut tomb,
             [196, 149, 96],
             Vec3::new(x, chapel.y / 2., east),
             chapel,
@@ -74,13 +78,18 @@ pub fn cemetery(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
                 let c = Vec2::new(x + sign * chapel.x * 0.36, east + chapel.z * 0.52);
                 let size = Vec2::new(chapel.x * 0.38, chapel.z * 0.3);
                 battered(
-                    &mut m,
+                    &mut tomb,
                     [192, 136, 81],
                     c,
                     (0., size),
                     (chapel.y * 1.45, size * 0.82),
                 );
             }
+        }
+        if yaw == 0. {
+            m.extend(tomb);
+        } else {
+            m.extend_turned(tomb, centre, yaw.to_radians());
         }
     }
     Some(m)

@@ -4,6 +4,18 @@ Checks for the M6 landmarks ([plan](../superpowers/plans/2026-12-08-landmarks.md
 [catalog](../superpowers/plans/2026-12-03-volcanoes-and-landmarks.md#23-m6-landmark-catalog)).
 Each landmark task adds its row when it lands.
 
+## Placement and orientation
+
+The December 2026 audit covers 343 modeled entries and six geographic routes or outlines across ranks 1–143. Each row identifies the mapped structure, the correction or reason to retain its placement, and any limits of the evidence. Changes in metres and degrees are relative to commit `123a03c3`. They measure the scene origin and the bearing of its +X axis. A component inside a scene can move even when both columns are zero. [Per-site audit](landmarks/placement-audit.tsv)
+
+The comparison used dated OpenHistoricalMap features, Overture Maps buildings from the 2026-11-18.0 release, and the identified OpenStreetMap ways, relations or survey plans listed for each site. For an ensemble, compare the modeled part with the matching mapped part in world coordinates. Examples include the Chrysler spire, the Kremlin towers and the Burj Al Arab helipad. A point locates a site. A rectangle also establishes its axes. A mapped doorway, stair, facade, or asymmetric arrangement can resolve which way it faces. Historical reconstructions with approximate origins or uncertain bearings are identified in the table.
+
+At Bagan, all 901 monuments in the 22 active cells matched individual Overture footprints. Their centers reproduce the source to within 0.07 m after conversion to the game’s geographic projection. For each outline, the survey combines four times each wall bearing in a circular mean weighted by wall length. A normalized magnitude of at least 0.85 identifies walls that share perpendicular axes. That yielded bearings for 791 monuments. The other 110 retain their existing orientation. The source file also contains 13 monuments outside the active cells. [Bagan footprint IDs and measured bearings](landmarks/bagan-footprints.tsv)
+
+At Meroë, the four sides of each of the 36 northern pyramids supply its individual bearing. The southern and western groups remain schematic.
+
+## Flight checks
+
 For every landmark, at every stop in its life and in both directions:
 
 - **Stage:** the stage drawn is the one the table gives for that stop's year.

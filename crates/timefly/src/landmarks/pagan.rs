@@ -6,7 +6,7 @@
 //! stands on its own ground: the shell passes the drawn ground over the footprint
 //! (`ground_grid_m`, [`super::injected`]) and each monument is seated on the lowest of its
 //! middle and corners, on a plinth reaching down a little further. Each monument is a row
-//! `[x, z, kind, side, height, finish]` of its cell in the site file:
+//! `[x, z, kind, side, height, finish, yaw_deg]` of its cell in the site file:
 //!
 //! - **Stupa** (`kind` 0, a zedi): square terraces (one, three or five by its size), then the
 //!   bell, the rings and the spire to `height`.
@@ -97,8 +97,20 @@ impl GroundGrid {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Site {
-    /// Each cell's monuments: `[x, z, kind, side, height, finish]`.
-    cells: HashMap<String, Vec<[f32; 6]>>,
+    cells: HashMap<String, Vec<Monument>>,
+}
+
+/// One row in the compact survey table. Earlier rows omit the final bearing.
+#[derive(Deserialize)]
+struct Monument {
+    x: f32,
+    z: f32,
+    kind: u8,
+    side: f32,
+    height: f32,
+    finish: u8,
+    #[serde(default)]
+    yaw_deg: f32,
 }
 
 impl Site {
@@ -118,11 +130,11 @@ fn unit(seed: u32, k: u32) -> f32 {
 }
 
 /// A square box centred on `c` (its foot), `half` wide, from `y0` to `y1`.
-fn square(b: &mut Builder, c: Vec2, half: f32, y0: f32, y1: f32) {
+fn square(b: &mut Builder, c: Vec2, half: f32, y0: f32, y1: f32, rotation: Quat) {
     b.cuboid(
         Vec3::new(c.x, (y0 + y1) / 2.0, c.y),
         Vec3::new(2.0 * half, y1 - y0, 2.0 * half),
-        Quat::IDENTITY,
+        rotation,
     );
 }
 
@@ -130,6 +142,8 @@ struct Look {
     body: [u8; 3],
     tip: [u8; 3],
     ruined: bool,
+    yaw: f32,
+    rotation: Quat,
 }
 
 /// A stupa on its terraces from `y` up to `top`, `side` across at the foot.
@@ -148,7 +162,7 @@ fn stupa(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod: 
     let mut at = y;
     let b = m.part(look.body);
     for _ in 0..terraces {
-        square(b, c, half, at, at + tier);
+        square(b, c, half, at, at + tier, look.rotation);
         at += tier;
         half *= if terraces == 1 { 0.9 } else { 0.86 };
     }
@@ -222,28 +236,25 @@ fn temple(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod:
     let core = if porches { half * 0.72 } else { half };
     let body_top = y + (0.32 * h).max(3.0);
     let b = m.part(look.body);
-    square(b, c, core, y, body_top);
+    square(b, c, core, y, body_top, look.rotation);
     if porches && lod != Lod::Far {
         let (deep, wide, tall) = (half - core, core * 0.45, (body_top - y) * 0.8);
         for (dx, dz) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
-            let mid = c + Vec2::new(dx, dz) * (core + deep / 2.0);
+            let mid =
+                c + Vec2::from_angle(look.yaw).rotate(Vec2::new(dx, dz)) * (core + deep / 2.0);
             let size = if dx != 0.0 {
                 Vec3::new(deep, tall, 2.0 * wide)
             } else {
                 Vec3::new(2.0 * wide, tall, deep)
             };
-            b.cuboid(
-                Vec3::new(mid.x, y + tall / 2.0, mid.y),
-                size,
-                Quat::IDENTITY,
-            );
+            b.cuboid(Vec3::new(mid.x, y + tall / 2.0, mid.y), size, look.rotation);
         }
     }
     let terraces = if side > 20.0 { 3 } else { 1 };
     let tier = 0.05 * h;
     let (mut at, mut r) = (body_top, core * 0.86);
     for _ in 0..terraces {
-        square(b, c, r, at, at + tier);
+        square(b, c, r, at, at + tier, look.rotation);
         at += tier;
         r *= 0.8;
     }
@@ -271,7 +282,7 @@ fn temple(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod:
         c,
         &clip(&spire, split),
         4,
-        std::f32::consts::FRAC_PI_4,
+        std::f32::consts::FRAC_PI_4 + look.yaw,
     );
     let tip: Vec<(f32, f32)> = spire
         .iter()
@@ -279,7 +290,13 @@ fn temple(m: &mut Model, c: Vec2, side: f32, y: f32, top: f32, look: &Look, lod:
         .filter(|p| p.1 >= split - 1e-3)
         .collect();
     if tip.len() >= 2 {
-        lathe(m.part(look.tip), c, &tip, 4, std::f32::consts::FRAC_PI_4);
+        lathe(
+            m.part(look.tip),
+            c,
+            &tip,
+            4,
+            std::f32::consts::FRAC_PI_4 + look.yaw,
+        );
     }
 }
 
@@ -290,13 +307,16 @@ pub fn temple_field(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
     let rows = site.cells.get(&st.cell)?;
     let ground = |x: f32, z: f32| st.ground_grid_m.as_ref().map_or(0.0, |g| g.at(x, z));
     let mut m = Model::default();
-    for (k, &[x, z, kind, side, height, finish]) in rows.iter().enumerate() {
+    for (k, row) in rows.iter().enumerate() {
+        let side = row.side;
         // At range, the smallest monuments go.
         if lod == Lod::Far && side < 8.0 {
             continue;
         }
         let half = side / 2.0;
-        let c = Vec2::new(x, z);
+        let c = Vec2::new(row.x, row.z);
+        let yaw = row.yaw_deg.to_radians();
+        let axis = Vec2::from_angle(yaw);
         let base = [
             (0.0, 0.0),
             (1.0, 1.0),
@@ -305,10 +325,13 @@ pub fn temple_field(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
             (-1.0, -1.0),
         ]
         .into_iter()
-        .map(|(u, v)| ground(x + u * half, z + v * half))
+        .map(|(u, v)| {
+            let corner = c + axis.rotate(Vec2::new(u, v)) * half;
+            ground(corner.x, corner.y)
+        })
         .fold(f32::INFINITY, f32::min);
-        let ruined = height < LESSER_M && unit(st.seed, k as u32) < st.ruin_share;
-        let body = match (finish as u32, ruined) {
+        let ruined = row.height < LESSER_M && unit(st.seed, k as u32) < st.ruin_share;
+        let body = match (row.finish, ruined) {
             (2, _) => GOLD,
             (1, _) => WHITE,
             (_, true) => jitter(WEATHERED, st.seed + k as u32, 8),
@@ -316,21 +339,32 @@ pub fn temple_field(params: &Map<String, Value>, lod: Lod) -> Option<Model> {
         };
         let look = Look {
             body,
-            tip: if finish as u32 >= 1 { GOLD } else { body },
+            tip: if row.finish >= 1 { GOLD } else { body },
             ruined,
+            yaw,
+            rotation: Quat::from_rotation_y(-yaw),
         };
         // The plinth, from under the lowest ground to the monument's foot.
-        square(m.part(body), c, half * 1.04, base - PLINTH_M, base + 0.4);
-        let (y, top) = (base + 0.4, base + height);
-        if kind as u32 == 0 {
+        square(
+            m.part(body),
+            c,
+            half * 1.04,
+            base - PLINTH_M,
+            base + 0.4,
+            look.rotation,
+        );
+        let (y, top) = (base + 0.4, base + row.height);
+        if row.kind == 0 {
             stupa(&mut m, c, side, y, top, &look, lod);
         } else {
             temple(&mut m, c, side, y, top, &look, lod);
         }
         if side > 12.0 {
+            // Fit the axis-aligned collision box inside the turned footprint.
+            let width = side * 0.8_f32.min(1.0 / (axis.x.abs() + axis.y.abs()));
             m.collide(
-                Vec3::new(x, (base + top) / 2.0, z),
-                Vec3::new(side * 0.8, top - base, side * 0.8),
+                Vec3::new(row.x, (base + top) / 2.0, row.z),
+                Vec3::new(width, top - base, width),
             );
         }
     }
