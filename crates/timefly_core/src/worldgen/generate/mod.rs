@@ -81,6 +81,7 @@ pub mod landuse;
 mod lattice;
 pub mod rivers;
 mod survey;
+mod surveyed_valleys;
 pub mod water;
 mod waterways;
 
@@ -2001,6 +2002,7 @@ pub async fn finalize_grid_sliced(
     checkpoint.checkpoint().await;
     waterways::grade(grid);
     checkpoint.checkpoint().await;
+    surveyed_valleys::grade(grid);
     crate::works::grade(grid, &crate::terrain::drawn::field_wet);
     checkpoint.checkpoint().await;
     if let Some(courses) = canal_courses {

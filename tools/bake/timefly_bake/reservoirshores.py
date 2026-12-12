@@ -29,6 +29,7 @@ to east: the signed distance at (west + i cell, south + j cell) in units of STEP
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import struct
@@ -36,6 +37,7 @@ from pathlib import Path
 
 import numpy as np
 
+from timefly_bake.lakemap import _cells_inside
 from timefly_bake.log import traced
 from timefly_bake.reservoirlakes import TABLE, read_table
 
@@ -131,11 +133,26 @@ def water_mask(dem: np.ndarray, level: float) -> np.ndarray:
 
 
 @traced
-def signed_distance(water: np.ndarray, lat_deg: float) -> np.ndarray:
+def outline_mask(outline, box, step):
+    """Rasterise WGS84 water rings at the shore samples, ordered south to north."""
+    west, south, east, north = box
+    rows = round((north - south) / step) + 1
+    cols = round((east - west) / step) + 1
+    mask = np.zeros((rows, cols), dtype=bool)
+    rings = [np.asarray(ring, dtype=float) for ring in outline["rings"]]
+    for row, start, end in _cells_inside(
+        rings, north + step / 2, west - step / 2, step, rows, cols
+    ):
+        mask[rows - row - 1, start:end] = True
+    return mask
+
+
+@traced
+def signed_distance(water: np.ndarray, lat_deg: float, step=CELL_DEG) -> np.ndarray:
     """The distance (m, positive on land) from each cell's centre to the nearest cell of the
-    other kind, less half a cell, clamped to +-REACH_M; cells ``CELL_DEG`` apart at
+    other kind, less half a cell, clamped to +-REACH_M; cells ``step`` degrees apart at
     ``lat_deg``."""
-    dy_m = math.radians(CELL_DEG) * EARTH_RADIUS_M
+    dy_m = math.radians(step) * EARTH_RADIUS_M
     dx_m = dy_m * math.cos(math.radians(lat_deg))
     reach = REACH_M + dy_m
     best = np.full(water.shape, np.inf)
@@ -170,18 +187,25 @@ def bake_reservoir_shores(dem_dir, out_path, table_path=TABLE) -> dict:
     summary = {}
     for r, s in boxes:
         west, south, _east, north = s["box"]
-        dem = read_box(dem_dir, s["box"])
-        water = water_mask(dem, s.get("mask_level_m", r["level_m"]))
+        step = CELL_DEG
+        if "outline_file" in s:
+            path = Path(table_path).parent / s["outline_file"]
+            outline = json.loads(path.read_text(encoding="utf-8"))[s["id"]]
+            step *= s.get("cell_arcsec", 1)
+            water = outline_mask(outline, s["box"], step)
+        else:
+            dem = read_box(dem_dir, s["box"])
+            water = water_mask(dem, s.get("mask_level_m", r["level_m"]))
         share = float(water.mean())
         if not 0.0 < share < 1.0:
             raise ValueError(f"{s['id']}: water share {share}")
-        dist = signed_distance(water, 0.5 * (south + north))
+        dist = signed_distance(water, 0.5 * (south + north), step)
         steps = np.clip(np.round(dist / STEP_M), -127, 127).astype(np.int8)
         packed = zstandard.ZstdCompressor(level=19).compress(steps.tobytes())
         rows_n, cols = steps.shape
         name = s["id"].encode()
         out += struct.pack("<B", len(name)) + name
-        out += struct.pack("<ddd", west, south, CELL_DEG)
+        out += struct.pack("<ddd", west, south, step)
         out += struct.pack("<III", cols, rows_n, len(packed)) + packed
         summary[s["id"]] = {"cells": cols * rows_n, "water": round(share, 3)}
     Path(out_path).write_bytes(bytes(out))

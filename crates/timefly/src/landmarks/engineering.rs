@@ -781,7 +781,7 @@ mod tests {
                 .collect();
             assert!(!sites.is_empty(), "missing rank {rank}");
             for e in sites {
-                for s in &e.stages {
+                for s in e.stages.iter().filter(|stage| stage.state.has_footprint()) {
                     for lod in [Lod::Full, Lod::Mid, Lod::Far] {
                         let model = build(&s.model, &s.params, lod).expect(&e.id);
                         assert!(!model.colliders.is_empty(), "{} {}", e.id, s.from);
@@ -804,6 +804,16 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn task_40_stages_fit_all_lods() {
+        check_stages(&[109, 110, 111, 112, 113, 114, 115]);
+    }
+
+    #[test]
+    fn task_41_stages_fit_all_lods() {
+        check_stages(&[116, 117, 118, 119, 120, 121, 122, 123]);
     }
 
     #[test]

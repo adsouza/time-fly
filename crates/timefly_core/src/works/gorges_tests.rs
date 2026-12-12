@@ -113,19 +113,19 @@ fn a_region_far_from_any_gorge_has_none() {
 }
 
 #[test]
-fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
-    // gdw-63, packaging/bake_dam_gorges.py: the wall's anchor is the line's point at the dam.
-    let wall = [-16.52177, 28.76214];
-    let upstream = [-16.52135, 28.76131];
-    let downstream = [-16.51218, 28.77422];
+fn the_zambezi_backs_up_at_the_surveyed_kariba_crest() {
+    // Test the surveyed crest and a point halfway along the reach directly upstream.
+    let wall = [-16.522146, 28.761611];
+    let upstream = [-16.522644, 28.761202];
+    let downstream = [-16.51242, 28.774941];
     let s = spec(wall[0], wall[1], 1929);
     let before = records(&s);
     let dam = local(&s, wall);
     // The floor at the wall, under ground the 1' terrain draws far higher.
-    assert!((ground(&before, dam, 520.) - 382.).abs() < 0.5);
+    assert!((ground(&before, dam, 520.) - 385.).abs() < 0.5);
     let up = local(&s, upstream);
     let (river, flow) = GroundFeature::gorge_water_at(&before, up[0], up[1]).unwrap();
-    assert!((river - 385.1).abs() < 0.5, "{river}");
+    assert!((river - 388.05).abs() < 0.5, "{river}");
     assert!(flow[0].hypot(flow[1]) > 0.5, "{flow:?}");
 
     let s = spec(wall[0], wall[1], 2026);
@@ -135,7 +135,10 @@ fn a_generated_gorge_holds_the_zambezi_then_lake_kariba() {
     let (lake, flow) = GroundFeature::gorge_water_at(&after, up[0], up[1]).unwrap();
     assert_eq!((lake, flow), (483.5, [0., 0.]));
     let (river, _) = GroundFeature::gorge_water_at(&after, down[0], down[1]).unwrap();
-    assert!((river - 384.).abs() < 0.5, "{river}");
+    assert!((river - 385.).abs() < 0.5, "{river}");
+    let far = local(&s, [-16.487835, 28.812115]);
+    let (river, _) = GroundFeature::gorge_water_at(&after, far[0], far[1]).unwrap();
+    assert_eq!(river, 380.);
 }
 
 #[test]
@@ -150,6 +153,22 @@ fn crag_lough_has_standing_water_beneath_the_sill() {
     assert!((ground(&records, lake, 260.) - 238.8).abs() < 0.01);
     let crag = local(&spec, [55.0050, -2.3669]);
     assert!(GroundFeature::gorge_water_at(&records, crag[0], crag[1]).is_none());
+}
+
+#[test]
+fn the_blue_nile_continues_round_the_bend_below_the_powerhouses() {
+    let point = [11.22022, 35.058846];
+    for year in [1991, 2026] {
+        let s = spec(point[0], point[1], year);
+        let cuts = records(&s);
+        let [x, z] = local(&s, point);
+        let (level, flow) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+        assert!((level - 499.1).abs() < 0.1 && flow != [0., 0.]);
+        if year == 2026 {
+            let [x, z] = local(&s, [11.22022, 35.0613]);
+            assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+        }
+    }
 }
 
 #[test]

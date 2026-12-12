@@ -96,6 +96,24 @@ def test_bakes_only_the_listed_reservoirs_in_table_order(tmp_path):
     assert ids[lakemap.cell_of(0.2, 0.2)] == 0
 
 
+def test_bakes_a_local_outline_for_a_reservoir_missing_from_gdw(tmp_path):
+    zip_path = tmp_path / "gdw.zip"
+    zip_path.write_bytes(_gdw_zip([(7, "Unlisted", 1950, [_square(0.0, 0.0, 0.5)])]))
+    (tmp_path / "outline.json").write_text(
+        json.dumps({"rings": [_square(35.0, 11.0, 0.5).tolist()]}), encoding="utf-8"
+    )
+    table = _table(
+        tmp_path / "table.json",
+        [dict(gdw_id=12, name="New lake", fill_year=2020, level_m=640, outline_file="outline.json")],
+    )
+    out = tmp_path / "out.bin"
+    summary = reservoirlakes.bake_reservoir_lakes(zip_path, out, table)
+    assert summary["cells"] == {"New lake": 100}
+    ids, levels = lakemap.decode(out.read_bytes())
+    assert ids[lakemap.cell_of(11.2, 35.2)] == 1
+    assert levels.tolist() == [640.0]
+
+
 def test_a_listed_reservoir_missing_from_the_archive_or_listed_twice_fails(tmp_path):
     zip_path = tmp_path / "gdw.zip"
     zip_path.write_bytes(_gdw_zip([(59, "Nasser", 1970, [_square(32.0, 22.0, 1.0)])]))

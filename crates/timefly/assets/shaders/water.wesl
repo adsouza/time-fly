@@ -179,7 +179,7 @@ const STREAK_CONTRAST: f32 = 1.6;
 // the gorge was cut. Running gorge water is a river's channel, still gorge water standing water.
 fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
     let w = blended_water(inner_water, apron_water, params, xz);
-    let g = gorge_water(xz);
+    let g = gorge_water(xz, 0.0);
     if g.x < 0.5 {
         return w;
     }
@@ -294,7 +294,12 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let w = water_at(params, local);
     let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
     var bounded = level;
-    let gorge = gorge_water(local);
+    // A channel can be narrower than a patch triangle, even on a level reach. Its dry vertex on the
+    // hillside must sit at the channel level for the part of the triangle over the stream.
+    // The exact per-fragment bank still clips the submerged part under the hillside.
+    let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);
+    let vertex_margin = select(0.0, sqrt(2.0) * spacing, w.thickness <= 0.0);
+    let gorge = gorge_water(local, vertex_margin);
     if gorge.x > 0.5 {
         // Dry in a gorge: at the gorge's level, under the walls that hide it, so the surface
         // between a wet vertex and this one stays level.
@@ -310,8 +315,6 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);
     // Low down, on standing water: the swell's height. Higher up, and on rivers, it doesn't
     // show. On standing water near the shore, at every height: the swash's level.
-    // `water_vertex_spacing_m`: the patch's quad, grown by the morph.
-    let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);
     var swell = 0.0;
     var swash = 0.0;
     let height_fade = 1.0 - smoothstep(look.swell.y, look.swell.z, params.camera.y - w.level);

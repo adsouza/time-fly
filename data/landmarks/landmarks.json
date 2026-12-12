@@ -50829,6 +50829,1864 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tarbela",
+      "rank": 109,
+      "group": "tarbela",
+      "name": "Tarbela Dam",
+      "category": "Engineering",
+      "anchor": [
+        34.08849,
+        72.70088
+      ],
+      "yaw_deg": 302,
+      "footprint": {
+        "rect": [
+          3200,
+          1660
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 337.5,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -1336.7,
+                -5.3
+              ],
+              [
+                1337.2,
+                5.0
+              ],
+              [
+                1358.2,
+                -21.5
+              ]
+            ],
+            "height_m": 67.0,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "embankment",
+            "slopes": [
+              2.0,
+              1.8
+            ]
+          },
+          "caption": "the closure embankment crosses the Indus",
+          "sources": [
+            "https://documents1.worldbank.org/curated/en/109571468287175424/pdf/multi0page.pdf (World Bank, Tarbela Project Statistics, main rock-fill crest 9,000 ft long at elevation 1,565 ft).",
+            "https://documents1.worldbank.org/curated/en/897791468058153483/pdf/multi_page.pdf (construction began 1968; first impounding 1974).",
+            "https://www.openstreetmap.org/way/846973689 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 67.0,
+          "from": 1973
+        },
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -1336.7,
+                -5.3
+              ],
+              [
+                1337.2,
+                5.0
+              ],
+              [
+                1358.2,
+                -21.5
+              ]
+            ],
+            "height_m": 139.5,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "embankment",
+            "slopes": [
+              2.0,
+              1.8
+            ]
+          },
+          "caption": "the Indus backs up behind the rock-fill dam",
+          "sources": [
+            "https://documents1.worldbank.org/curated/en/109571468287175424/pdf/multi0page.pdf (World Bank, Tarbela Project Statistics, main rock-fill crest 9,000 ft long at elevation 1,565 ft).",
+            "https://documents1.worldbank.org/curated/en/897791468058153483/pdf/multi_page.pdf (construction began 1968; first impounding 1974).",
+            "https://www.openstreetmap.org/way/846973689 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 139.5,
+          "from": 1974
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -1336.7,
+                -5.3
+              ],
+              [
+                1337.2,
+                5.0
+              ],
+              [
+                1358.2,
+                -21.5
+              ]
+            ],
+            "height_m": 139.5,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "embankment",
+            "slopes": [
+              2.0,
+              1.8
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    1133.3,
+                    -339.4
+                  ],
+                  [
+                    1158.6,
+                    -347.0
+                  ],
+                  [
+                    1077.9,
+                    -607.8
+                  ],
+                  [
+                    976.6,
+                    -764.2
+                  ],
+                  [
+                    954.8,
+                    -750.1
+                  ],
+                  [
+                    1056.2,
+                    -593.7
+                  ]
+                ],
+                "top_m": 54
+              }
+            ]
+          },
+          "caption": "generating hall below the right bank",
+          "sources": [
+            "https://documents1.worldbank.org/curated/en/109571468287175424/pdf/multi0page.pdf (World Bank, Tarbela Project Statistics, main rock-fill crest 9,000 ft long at elevation 1,565 ft).",
+            "https://documents1.worldbank.org/curated/en/897791468058153483/pdf/multi_page.pdf (construction began 1968; first impounding 1974).",
+            "https://www.openstreetmap.org/way/846973689 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 139.5,
+          "from": 1977
+        }
+      ]
+    },
+    {
+      "id": "renaissance-dam",
+      "rank": 110,
+      "group": "renaissance-dam",
+      "name": "Grand Ethiopian Renaissance Dam",
+      "category": "Engineering",
+      "anchor": [
+        11.21474,
+        35.09322
+      ],
+      "yaw_deg": 26,
+      "footprint": {
+        "rect": [
+          1990,
+          700
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 500,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -898.1,
+                9.1
+              ],
+              [
+                905.7,
+                5.2
+              ]
+            ],
+            "height_m": 74.0,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 57,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "part-built concrete wall across the Blue Nile",
+          "sources": [
+            "https://eros.usgs.gov/earthshots/grand-ethiopian-renaissance-dam-ethiopia (construction from 2011; first filling in 2020).",
+            "https://www.webuildgroup.com/en/media/press-releases/grand-ethopian-renaissance-dam-gerd-inaugurated/ (roller-compacted concrete dam inaugurated in 2025).",
+            "https://www.openstreetmap.org/way/1418834652 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 74.0,
+          "from": 2016
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -898.1,
+                9.1
+              ],
+              [
+                905.7,
+                5.2
+              ]
+            ],
+            "height_m": 94.2,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 73,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "the first filling backs up behind the central wall",
+          "sources": [
+            "https://eros.usgs.gov/earthshots/grand-ethiopian-renaissance-dam-ethiopia (construction from 2011; first filling in 2020).",
+            "https://www.webuildgroup.com/en/media/press-releases/grand-ethopian-renaissance-dam-gerd-inaugurated/ (roller-compacted concrete dam inaugurated in 2025).",
+            "https://www.openstreetmap.org/way/1418834652 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 94.2,
+          "from": 2020
+        },
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -898.1,
+                9.1
+              ],
+              [
+                905.7,
+                5.2
+              ]
+            ],
+            "height_m": 145,
+            "crest_width_m": 12,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 112,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -400,
+                    -115
+                  ],
+                  [
+                    -130,
+                    -115
+                  ],
+                  [
+                    -130,
+                    -170
+                  ],
+                  [
+                    -400,
+                    -170
+                  ]
+                ],
+                "top_m": 42
+              },
+              {
+                "outline_m": [
+                  [
+                    100,
+                    -115
+                  ],
+                  [
+                    400,
+                    -115
+                  ],
+                  [
+                    400,
+                    -170
+                  ],
+                  [
+                    100,
+                    -170
+                  ]
+                ],
+                "top_m": 42
+              }
+            ]
+          },
+          "caption": "completed dam above the Blue Nile powerhouses",
+          "sources": [
+            "https://eros.usgs.gov/earthshots/grand-ethiopian-renaissance-dam-ethiopia (construction from 2011; first filling in 2020).",
+            "https://www.webuildgroup.com/en/media/press-releases/grand-ethopian-renaissance-dam-gerd-inaugurated/ (roller-compacted concrete dam inaugurated in 2025).",
+            "https://www.openstreetmap.org/way/1418834652 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 145,
+          "from": 2025
+        }
+      ]
+    },
+    {
+      "id": "chrysler-building",
+      "rank": 111,
+      "group": "chrysler-building",
+      "name": "Chrysler Building",
+      "category": "Engineering",
+      "anchor": [
+        40.75162,
+        -73.9755
+      ],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [
+          63,
+          58
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "chrysler",
+          "params": {
+            "completed": false
+          },
+          "caption": "steel spire raised above the unfinished crown, October 1929",
+          "sources": [
+            "https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/chrysler.php (photographs on October 14 and 23, 1929; seven arched steel tiers and 1,046-foot spire).",
+            "https://s-media.nyc.gov/agencies/lpc/lp/0996.pdf (construction began in October 1928; stainless steel crown and vertex)."
+          ],
+          "top_m": 318.9,
+          "from": 1929
+        },
+        {
+          "state": "built",
+          "model": "chrysler",
+          "params": {
+            "completed": true
+          },
+          "caption": "completed stainless-steel crown and eagle shoulders",
+          "sources": [
+            "https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/chrysler.php (photographs on October 14 and 23, 1929; seven arched steel tiers and 1,046-foot spire).",
+            "https://s-media.nyc.gov/agencies/lpc/lp/0996.pdf (construction began in October 1928; stainless steel crown and vertex)."
+          ],
+          "top_m": 318.9,
+          "from": 1930
+        }
+      ]
+    },
+    {
+      "id": "kamakura-daibutsu",
+      "rank": 112,
+      "group": "kamakura-daibutsu",
+      "name": "Great Buddha of Kamakura",
+      "category": "Monuments",
+      "anchor": [
+        35.3168482,
+        139.5357212
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          38,
+          35
+        ],
+        "clear_m": [
+          22,
+          20
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "daibutsu",
+          "params": {
+            "hall_width_m": 35
+          },
+          "caption": "bronze Amida enshrined in the timber hall",
+          "sources": [
+            "https://kotoku-in.jp/en/about.html (casting began in 1252; 11.3 m statue originally enclosed in a hall, damaged in 1334 and 1369, ultimately lost by 1498).",
+            "https://www.kotoku-in.jp/history (medieval hall and subsequent outdoor figure; the hall footprint is schematic)."
+          ],
+          "top_m": 28,
+          "from": 1252
+        },
+        {
+          "state": "altered",
+          "model": "daibutsu",
+          "params": {
+            "hall_width_m": 0
+          },
+          "caption": "seated bronze Amida under the open sky",
+          "sources": [
+            "https://kotoku-in.jp/en/about.html (casting began in 1252; 11.3 m statue originally enclosed in a hall, damaged in 1334 and 1369, ultimately lost by 1498).",
+            "https://www.kotoku-in.jp/history (medieval hall and subsequent outdoor figure; the hall footprint is schematic)."
+          ],
+          "top_m": 13.35,
+          "from": 1498
+        }
+      ],
+      "precinct": {
+        "anchor": [
+          35.316695,
+          139.535743
+        ],
+        "rect": [
+          68,
+          67
+        ],
+        "yaw_deg": 9,
+        "sources": [
+          "https://www.openstreetmap.org/node/260752586 (the mapped bronze Buddha); OSM ways 490003820, 1117812325 and 1118571191 (cloister and paved court). OpenStreetMap contributors, ODbL 1.0."
+        ]
+      }
+    },
+    {
+      "id": "petronas-towers",
+      "rank": 113,
+      "group": "petronas-towers",
+      "name": "Petronas Twin Towers",
+      "category": "Engineering",
+      "anchor": [
+        3.15792,
+        101.7118
+      ],
+      "yaw_deg": 49.3,
+      "footprint": {
+        "rect": [
+          171,
+          125
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "petronas",
+          "params": {},
+          "caption": "paired stainless-steel spires joined by their double-deck skybridge",
+          "sources": [
+            "https://www.petronastwintowers.com.my/the-towers/design-structure/ (eight-pointed plans, 452 m pinnacles and the 58.4 m skybridge at 170 m).",
+            "https://www.petronastwintowers.com.my/the-towers/the-stories/ (steel-and-glass towers completed in 1996).",
+            "https://www.openstreetmap.org/way/137331252 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry).",
+            "https://www.openstreetmap.org/way/137396348 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 451.9,
+          "from": 1996
+        }
+      ]
+    },
+    {
+      "id": "nara-daibutsu",
+      "rank": 114,
+      "group": "nara-daibutsu",
+      "name": "Great Buddha and Hall of Tōdai-ji",
+      "category": "Monuments",
+      "anchor": [
+        34.68903,
+        135.83982
+      ],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [
+          92,
+          55
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 88,
+            "damaged": false
+          },
+          "caption": "Vairocana enshrined in the wide Nara-period hall",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 51.5,
+          "from": 752
+        },
+        {
+          "state": "ruined",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 0,
+            "damaged": true
+          },
+          "caption": "damaged bronze figure after the hall burned",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 18.03,
+          "from": 1180
+        },
+        {
+          "state": "restored",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 0,
+            "damaged": false
+          },
+          "caption": "reconsecrated figure before the hall was rebuilt",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 18.03,
+          "from": 1185
+        },
+        {
+          "state": "restored",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 88,
+            "damaged": false
+          },
+          "caption": "rebuilt eleven-bay Great Buddha Hall",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 51.5,
+          "from": 1195
+        },
+        {
+          "state": "ruined",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 0,
+            "damaged": true
+          },
+          "caption": "exposed bronze figure after the second fire",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 18.03,
+          "from": 1567
+        },
+        {
+          "state": "restored",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 0,
+            "damaged": false
+          },
+          "caption": "restored seated figure awaits its roof",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 18.03,
+          "from": 1692
+        },
+        {
+          "state": "restored",
+          "model": "daibutsu",
+          "params": {
+            "nara": true,
+            "hall_width_m": 57.012,
+            "damaged": false
+          },
+          "caption": "seven-bay Edo-period Great Buddha Hall",
+          "sources": [
+            "https://www.todaiji.or.jp/en/history/ (dedication in 752; fire in 1180, repaired image 1185 and restored hall 1195; second fire 1567; reconsecration 1692 and new hall 1709).",
+            "https://www.todaiji.or.jp/en/information/daibutsuden/ (eleven bays in the older halls; present seven-bay hall measures 57.012 × 50.480 × 48.742 m)."
+          ],
+          "top_m": 51.5,
+          "from": 1709
+        }
+      ]
+    },
+    {
+      "id": "cn-tower",
+      "rank": 115,
+      "group": "cn-tower",
+      "name": "CN Tower",
+      "category": "Engineering",
+      "anchor": [
+        43.64258,
+        -79.38709
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          76,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cn_tower",
+          "params": {},
+          "caption": "observation pods and broadcast antenna above the railway lands",
+          "sources": [
+            "https://www.cntower.ca/history (three-legged concrete shaft, main pod in 1974, antenna and 553 m height in 1975, opening in 1976).",
+            "https://www.cntower.ca/see-do-at-the-tower/attractions/skypod (upper observation pod at 447 m)."
+          ],
+          "top_m": 553.33,
+          "from": 1975
+        }
+      ]
+    },
+    {
+      "id": "coulee",
+      "rank": 116,
+      "group": "coulee",
+      "name": "Grand Coulee Dam",
+      "category": "Engineering",
+      "anchor": [
+        47.95615,
+        -118.9809
+      ],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [
+          1880,
+          1310
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 290,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -677.3,
+                0.7
+              ],
+              [
+                486.2,
+                -0.1
+              ]
+            ],
+            "height_m": 28.5,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 22,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "low concrete blocks rise across the Columbia",
+          "sources": [
+            "https://www.nwd.usace.army.mil/fact-sheets/article/3485377/grand-coulee-dam/ (main dam and left powerhouse 1941, right powerhouse 1948, third power plant and forebay 1967–1975).",
+            "https://www.usbr.gov/pn/grandcoulee/about/faq.html (5,223 ft long including the forebay).",
+            "https://www.openstreetmap.org/way/5897686 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 28.5,
+          "from": 1936
+        },
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -677.3,
+                0.7
+              ],
+              [
+                486.2,
+                -0.1
+              ]
+            ],
+            "height_m": 109.6,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 84,
+            "sluices": [
+              11,
+              9.0,
+              11.0,
+              87.6
+            ],
+            "gate_chainage_m": [
+              545,
+              1050
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -650,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -130
+                  ],
+                  [
+                    -650,
+                    -130
+                  ]
+                ],
+                "top_m": 38
+              }
+            ]
+          },
+          "caption": "the main dam and left powerhouse impound Lake Roosevelt",
+          "sources": [
+            "https://www.nwd.usace.army.mil/fact-sheets/article/3485377/grand-coulee-dam/ (main dam and left powerhouse 1941, right powerhouse 1948, third power plant and forebay 1967–1975).",
+            "https://www.usbr.gov/pn/grandcoulee/about/faq.html (5,223 ft long including the forebay).",
+            "https://www.openstreetmap.org/way/5897686 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 109.6,
+          "from": 1941
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -677.3,
+                0.7
+              ],
+              [
+                486.2,
+                -0.1
+              ]
+            ],
+            "height_m": 109.6,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 84,
+            "sluices": [
+              11,
+              9.0,
+              11.0,
+              87.6
+            ],
+            "gate_chainage_m": [
+              545,
+              1050
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -650,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -130
+                  ],
+                  [
+                    -650,
+                    -130
+                  ]
+                ],
+                "top_m": 38
+              },
+              {
+                "outline_m": [
+                  [
+                    198,
+                    -70
+                  ],
+                  [
+                    408,
+                    -70
+                  ],
+                  [
+                    408,
+                    -123
+                  ],
+                  [
+                    198,
+                    -123
+                  ]
+                ],
+                "top_m": 38
+              }
+            ]
+          },
+          "caption": "two powerhouses flank the spillway",
+          "sources": [
+            "https://www.nwd.usace.army.mil/fact-sheets/article/3485377/grand-coulee-dam/ (main dam and left powerhouse 1941, right powerhouse 1948, third power plant and forebay 1967–1975).",
+            "https://www.usbr.gov/pn/grandcoulee/about/faq.html (5,223 ft long including the forebay).",
+            "https://www.openstreetmap.org/way/5897686 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 109.6,
+          "from": 1948
+        },
+        {
+          "state": "altered",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -677.3,
+                0.7
+              ],
+              [
+                486.2,
+                -0.1
+              ],
+              [
+                497.0,
+                -1.7
+              ],
+              [
+                508.9,
+                -7.0
+              ],
+              [
+                519.4,
+                -15.9
+              ],
+              [
+                596.7,
+                -160.8
+              ],
+              [
+                672.7,
+                -314.3
+              ],
+              [
+                690.3,
+                -319.2
+              ],
+              [
+                727.5,
+                -318.8
+              ]
+            ],
+            "height_m": 109.6,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 84,
+            "sluices": [
+              11,
+              9.0,
+              11.0,
+              87.6
+            ],
+            "gate_chainage_m": [
+              545,
+              1050
+            ],
+            "halls": [
+              {
+                "outline_m": [
+                  [
+                    -650,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -70
+                  ],
+                  [
+                    -212,
+                    -130
+                  ],
+                  [
+                    -650,
+                    -130
+                  ]
+                ],
+                "top_m": 38
+              },
+              {
+                "outline_m": [
+                  [
+                    198,
+                    -70
+                  ],
+                  [
+                    408,
+                    -70
+                  ],
+                  [
+                    408,
+                    -123
+                  ],
+                  [
+                    198,
+                    -123
+                  ]
+                ],
+                "top_m": 38
+              },
+              {
+                "outline_m": [
+                  [
+                    581,
+                    -111
+                  ],
+                  [
+                    767,
+                    -508
+                  ],
+                  [
+                    825,
+                    -486
+                  ],
+                  [
+                    650,
+                    -88
+                  ]
+                ],
+                "top_m": 73
+              }
+            ]
+          },
+          "caption": "the angled forebay serves the third powerhouse",
+          "sources": [
+            "https://www.nwd.usace.army.mil/fact-sheets/article/3485377/grand-coulee-dam/ (main dam and left powerhouse 1941, right powerhouse 1948, third power plant and forebay 1967–1975).",
+            "https://www.usbr.gov/pn/grandcoulee/about/faq.html (5,223 ft long including the forebay).",
+            "https://www.openstreetmap.org/way/5897686 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 109.6,
+          "from": 1975
+        }
+      ]
+    },
+    {
+      "id": "ponte-vecchio",
+      "rank": 117,
+      "group": "ponte-vecchio",
+      "name": "Ponte Vecchio",
+      "category": "Engineering",
+      "anchor": [
+        43.768016,
+        11.253146
+      ],
+      "yaw_deg": 28,
+      "footprint": {
+        "rect": [
+          108,
+          32
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 42,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "ponte_vecchio",
+          "params": {
+            "timber": true
+          },
+          "caption": "earlier wooden crossing of the Arno",
+          "sources": [
+            "https://www.comune.firenze.it/riscossioneonline/system/files/2024-04/Presentazione%20Ponte%20Vecchio%20rev_02.pdf (chronology of the earlier crossing and reconstruction after the flood of 1333).",
+            "https://www.sba.unifi.it/upload/cdaf/Rapporto_ITSC_2017.pdf (1345 bridge; segmental arches with 27, 30 and 27 m openings).",
+            "https://www.uffizi.it/en/corridoio-vasariano (Vasari Corridor erected in 1565).",
+            "https://www.openstreetmap.org/way/24999532 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 8.5,
+          "from": 996
+        },
+        {
+          "state": "gone",
+          "model": "ponte_vecchio",
+          "params": {},
+          "caption": "the crossing is lost in the flood",
+          "sources": [
+            "https://www.comune.firenze.it/riscossioneonline/system/files/2024-04/Presentazione%20Ponte%20Vecchio%20rev_02.pdf (chronology of the earlier crossing and reconstruction after the flood of 1333).",
+            "https://www.sba.unifi.it/upload/cdaf/Rapporto_ITSC_2017.pdf (1345 bridge; segmental arches with 27, 30 and 27 m openings).",
+            "https://www.uffizi.it/en/corridoio-vasariano (Vasari Corridor erected in 1565).",
+            "https://www.openstreetmap.org/way/24999532 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 8,
+          "from": 1333
+        },
+        {
+          "state": "restored",
+          "model": "ponte_vecchio",
+          "params": {},
+          "caption": "three low stone arches support the market street",
+          "sources": [
+            "https://www.comune.firenze.it/riscossioneonline/system/files/2024-04/Presentazione%20Ponte%20Vecchio%20rev_02.pdf (chronology of the earlier crossing and reconstruction after the flood of 1333).",
+            "https://www.sba.unifi.it/upload/cdaf/Rapporto_ITSC_2017.pdf (1345 bridge; segmental arches with 27, 30 and 27 m openings).",
+            "https://www.uffizi.it/en/corridoio-vasariano (Vasari Corridor erected in 1565).",
+            "https://www.openstreetmap.org/way/24999532 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 18,
+          "from": 1345
+        },
+        {
+          "state": "altered",
+          "model": "ponte_vecchio",
+          "params": {
+            "corridor": true
+          },
+          "caption": "the Vasari Corridor runs above the eastern shops",
+          "sources": [
+            "https://www.comune.firenze.it/riscossioneonline/system/files/2024-04/Presentazione%20Ponte%20Vecchio%20rev_02.pdf (chronology of the earlier crossing and reconstruction after the flood of 1333).",
+            "https://www.sba.unifi.it/upload/cdaf/Rapporto_ITSC_2017.pdf (1345 bridge; segmental arches with 27, 30 and 27 m openings).",
+            "https://www.uffizi.it/en/corridoio-vasariano (Vasari Corridor erected in 1565).",
+            "https://www.openstreetmap.org/way/24999532 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 19.6,
+          "from": 1565
+        }
+      ]
+    },
+    {
+      "id": "kariba",
+      "rank": 118,
+      "group": "kariba",
+      "name": "Kariba Dam",
+      "category": "Engineering",
+      "anchor": [
+        -16.52157,
+        28.76225
+      ],
+      "yaw_deg": 141,
+      "footprint": {
+        "rect": [
+          730,
+          390
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 382,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -258.6,
+                -65.2
+              ],
+              [
+                -180.5,
+                17.6
+              ],
+              [
+                -160.7,
+                34.1
+              ],
+              [
+                -117.1,
+                61.6
+              ],
+              [
+                -93.7,
+                72.3
+              ],
+              [
+                -44.8,
+                87.3
+              ],
+              [
+                5.8,
+                93.2
+              ],
+              [
+                58.5,
+                89.6
+              ],
+              [
+                109.3,
+                76.1
+              ],
+              [
+                156.0,
+                53.0
+              ],
+              [
+                197.1,
+                21.4
+              ],
+              [
+                258.4,
+                -42.7
+              ]
+            ],
+            "height_m": 48.6,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 37,
+            "sluices": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "caption": "concrete arch rising across the Zambezi",
+          "sources": [
+            "https://www.zambezira.org/node/20 (617 m overall crest and 128 m foundation height; double-curvature concrete arch).",
+            "https://www.fao.org/4/ad795b/AD795B10.htm (reservoir began filling in December 1958).",
+            "https://www.openstreetmap.org/way/1332814560 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 48.6,
+          "from": 1957
+        },
+        {
+          "state": "built",
+          "model": "dam",
+          "params": {
+            "crest_m": [
+              [
+                -258.6,
+                -65.2
+              ],
+              [
+                -180.5,
+                17.6
+              ],
+              [
+                -160.7,
+                34.1
+              ],
+              [
+                -117.1,
+                61.6
+              ],
+              [
+                -93.7,
+                72.3
+              ],
+              [
+                -44.8,
+                87.3
+              ],
+              [
+                5.8,
+                93.2
+              ],
+              [
+                58.5,
+                89.6
+              ],
+              [
+                109.3,
+                76.1
+              ],
+              [
+                156.0,
+                53.0
+              ],
+              [
+                197.1,
+                21.4
+              ],
+              [
+                258.4,
+                -42.7
+              ]
+            ],
+            "height_m": 108,
+            "crest_width_m": 11,
+            "footing_m": 30,
+            "style": "masonry",
+            "finish": "concrete",
+            "base_width_m": 83,
+            "sluices": [
+              6,
+              9.0,
+              11.0,
+              86
+            ]
+          },
+          "caption": "the Zambezi begins filling behind the arch",
+          "sources": [
+            "https://www.zambezira.org/node/20 (617 m overall crest and 128 m foundation height; double-curvature concrete arch).",
+            "https://www.fao.org/4/ad795b/AD795B10.htm (reservoir began filling in December 1958).",
+            "https://www.openstreetmap.org/way/1332814560 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 108,
+          "from": 1958
+        }
+      ]
+    },
+    {
+      "id": "neuschwanstein",
+      "rank": 119,
+      "group": "neuschwanstein",
+      "name": "Neuschwanstein Castle",
+      "category": "Monuments",
+      "anchor": [
+        47.55756,
+        10.74951
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          177,
+          77
+        ],
+        "clear_m": [
+          144,
+          47
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24,
+        "height_m": 965.6
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "ruined",
+          "model": "neuschwanstein",
+          "params": {
+            "year": 1776
+          },
+          "caption": "remnants of two older castles on the Jugend ridge",
+          "sources": [
+            "https://www.neuschwanstein.de/englisch/palace/history.htm (gatehouse ready 1873, occupation of the Palas 1884, Bower and Square Tower completed 1892).",
+            "https://www.neuschwanstein.de/englisch/idea/index.htm (ruins of two earlier castles on the Jugend ridge).",
+            "https://www.openstreetmap.org/way/221599090 (Palas and adjoining OSM building parts in modern-sites.json; footprints and roof types, © OpenStreetMap contributors, ODbL).",
+            "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1 (Bayerische Vermessungsverwaltung DGM1, 1 m terrain at the castle ridge; CC BY 4.0)."
+          ],
+          "top_m": 6,
+          "from": 1776
+        },
+        {
+          "state": "begun",
+          "model": "neuschwanstein",
+          "params": {
+            "year": 1873
+          },
+          "caption": "red gatehouse above the unfinished court",
+          "sources": [
+            "https://www.neuschwanstein.de/englisch/palace/history.htm (gatehouse ready 1873, occupation of the Palas 1884, Bower and Square Tower completed 1892).",
+            "https://www.neuschwanstein.de/englisch/idea/index.htm (ruins of two earlier castles on the Jugend ridge).",
+            "https://www.openstreetmap.org/way/221599090 (Palas and adjoining OSM building parts in modern-sites.json; footprints and roof types, © OpenStreetMap contributors, ODbL).",
+            "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1 (Bayerische Vermessungsverwaltung DGM1, 1 m terrain at the castle ridge; CC BY 4.0)."
+          ],
+          "top_m": 22,
+          "from": 1873
+        },
+        {
+          "state": "altered",
+          "model": "neuschwanstein",
+          "params": {
+            "year": 1884
+          },
+          "caption": "the Palas rises behind the gatehouse",
+          "sources": [
+            "https://www.neuschwanstein.de/englisch/palace/history.htm (gatehouse ready 1873, occupation of the Palas 1884, Bower and Square Tower completed 1892).",
+            "https://www.neuschwanstein.de/englisch/idea/index.htm (ruins of two earlier castles on the Jugend ridge).",
+            "https://www.openstreetmap.org/way/221599090 (Palas and adjoining OSM building parts in modern-sites.json; footprints and roof types, © OpenStreetMap contributors, ODbL).",
+            "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1 (Bayerische Vermessungsverwaltung DGM1, 1 m terrain at the castle ridge; CC BY 4.0)."
+          ],
+          "top_m": 65,
+          "from": 1884
+        },
+        {
+          "state": "built",
+          "model": "neuschwanstein",
+          "params": {
+            "year": 1892
+          },
+          "caption": "the Bower and Square Tower complete the courtyard",
+          "sources": [
+            "https://www.neuschwanstein.de/englisch/palace/history.htm (gatehouse ready 1873, occupation of the Palas 1884, Bower and Square Tower completed 1892).",
+            "https://www.neuschwanstein.de/englisch/idea/index.htm (ruins of two earlier castles on the Jugend ridge).",
+            "https://www.openstreetmap.org/way/221599090 (Palas and adjoining OSM building parts in modern-sites.json; footprints and roof types, © OpenStreetMap contributors, ODbL).",
+            "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1 (Bayerische Vermessungsverwaltung DGM1, 1 m terrain at the castle ridge; CC BY 4.0)."
+          ],
+          "top_m": 65,
+          "from": 1892
+        }
+      ],
+      "relief": {
+        "knobs_m": [
+          [
+            -120,
+            -110,
+            941.0,
+            75
+          ],
+          [
+            -90,
+            -110,
+            947.8,
+            75
+          ],
+          [
+            -60,
+            -30,
+            964.3,
+            75
+          ],
+          [
+            -30,
+            -10,
+            967.8,
+            75
+          ],
+          [
+            0,
+            -10,
+            969.0,
+            75
+          ],
+          [
+            30,
+            -10,
+            968.9,
+            75
+          ],
+          [
+            60,
+            10,
+            961.6,
+            75
+          ],
+          [
+            90,
+            110,
+            945.1,
+            75
+          ]
+        ],
+        "sources": [
+          "Bayerische Vermessungsverwaltung DGM1, tile 631_5268, CC BY 4.0. Bare-earth crest samples relative to the centre of the castle."
+        ]
+      }
+    },
+    {
+      "id": "marina-bay-sands",
+      "rank": 120,
+      "group": "marina-bay-sands",
+      "name": "Marina Bay Sands",
+      "category": "Engineering",
+      "anchor": [
+        1.28373,
+        103.86067
+      ],
+      "yaw_deg": 22,
+      "footprint": {
+        "rect": [
+          372,
+          140
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "marina_bay_sands",
+          "params": {},
+          "caption": "the SkyPark crosses three hotel towers on reclaimed land",
+          "sources": [
+            "https://www.ssss.org.sg/~ssssorgs/images/stories/docs/newsletter/SSSS_SN%26N_Jun_Sept_2010_Issue.pdf (three 55-storey buildings and a 340 m SkyPark with a 65 m cantilever).",
+            "https://www.ura.gov.sg/land-planning/shaping-our-city/marina-bay/ (development on reclaimed land).",
+            "https://www.openstreetmap.org/way/116800998 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry).",
+            "https://www.openstreetmap.org/way/116801004 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry).",
+            "https://www.openstreetmap.org/way/172307471 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry).",
+            "https://www.openstreetmap.org/way/172307472 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 199,
+          "from": 2010
+        }
+      ]
+    },
+    {
+      "id": "london-eye",
+      "rank": 121,
+      "group": "london-eye",
+      "name": "London Eye",
+      "category": "Engineering",
+      "anchor": [
+        51.503342,
+        -0.119676
+      ],
+      "yaw_deg": 7.3,
+      "footprint": {
+        "rect": [
+          138,
+          104
+        ],
+        "spots_m": [
+          [
+            -13,
+            3,
+            10
+          ],
+          [
+            13,
+            3,
+            10
+          ],
+          [
+            -25,
+            23,
+            7
+          ],
+          [
+            25,
+            23,
+            7
+          ],
+          [
+            -22,
+            48,
+            5
+          ],
+          [
+            22,
+            48,
+            5
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 2,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "london-eye",
+          "params": {},
+          "caption": "Millennium Wheel rises from the South Bank",
+          "sources": [
+            "https://www.londoneye.com/about-us/history/ (135 m high, 120 m rim, 32 capsules, raised and inaugurated 1999, public rides in 2000).",
+            "https://www.ingenia.org.uk/articles/the-wheel-the-british-airways-london-eye/ (single-sided support, hub and rim).",
+            "https://www.openstreetmap.org/way/204068874 (OpenStreetMap contributors, ODbL 1.0; mapped site geometry)."
+          ],
+          "top_m": 135,
+          "from": 1999
+        }
+      ]
+    },
+    {
+      "id": "tokyo-tower",
+      "rank": 122,
+      "group": "tokyo-towers",
+      "name": "Tokyo Tower",
+      "category": "Engineering",
+      "anchor": [
+        35.65858,
+        139.74543
+      ],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [
+          87,
+          87
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "lattice_tower",
+          "params": {
+            "outer_m": [
+              [
+                0,
+                40
+              ],
+              [
+                35,
+                27.5
+              ],
+              [
+                95,
+                14.7
+              ],
+              [
+                150,
+                10
+              ],
+              [
+                250,
+                4.1
+              ],
+              [
+                267,
+                2.8
+              ]
+            ],
+            "leg_m": [
+              [
+                0,
+                10.5
+              ],
+              [
+                95,
+                6.1
+              ],
+              [
+                150,
+                3.9
+              ],
+              [
+                250,
+                1.5
+              ],
+              [
+                267,
+                1.0
+              ]
+            ],
+            "braced_from_m": 64,
+            "floors_m": [
+              [
+                150,
+                14.2,
+                3.4,
+                4.2
+              ],
+              [
+                250,
+                7.8,
+                2,
+                2
+              ]
+            ],
+            "arch_m": [],
+            "top_m": 267,
+            "cabin_m": [
+              [
+                143,
+                7,
+                13.6
+              ]
+            ],
+            "masts_m": [
+              [
+                267,
+                312,
+                1.85
+              ],
+              [
+                312,
+                333,
+                0.75
+              ]
+            ],
+            "paint": "aviation_orange",
+            "aviation_bands": 11
+          },
+          "caption": "orange and white tower above Shiba Park",
+          "sources": [
+            "https://en.tokyotower.co.jp/plan/towerpedia/ (333 m tower from 1958, observation floors at 150 and 250 m; eleven aviation bands until 1986, seven subsequently)."
+          ],
+          "top_m": 333,
+          "from": 1958
+        },
+        {
+          "state": "altered",
+          "model": "lattice_tower",
+          "params": {
+            "outer_m": [
+              [
+                0,
+                40
+              ],
+              [
+                35,
+                27.5
+              ],
+              [
+                95,
+                14.7
+              ],
+              [
+                150,
+                10
+              ],
+              [
+                250,
+                4.1
+              ],
+              [
+                267,
+                2.8
+              ]
+            ],
+            "leg_m": [
+              [
+                0,
+                10.5
+              ],
+              [
+                95,
+                6.1
+              ],
+              [
+                150,
+                3.9
+              ],
+              [
+                250,
+                1.5
+              ],
+              [
+                267,
+                1.0
+              ]
+            ],
+            "braced_from_m": 64,
+            "floors_m": [
+              [
+                150,
+                14.2,
+                3.4,
+                4.2
+              ],
+              [
+                250,
+                7.8,
+                2,
+                2
+              ]
+            ],
+            "arch_m": [],
+            "top_m": 267,
+            "cabin_m": [
+              [
+                143,
+                7,
+                13.6
+              ]
+            ],
+            "masts_m": [
+              [
+                267,
+                312,
+                1.85
+              ],
+              [
+                312,
+                333,
+                0.75
+              ]
+            ],
+            "paint": "aviation_orange",
+            "aviation_bands": 7
+          },
+          "caption": "seven aviation bands above the Main Deck",
+          "sources": [
+            "https://en.tokyotower.co.jp/plan/towerpedia/ (333 m tower from 1958, observation floors at 150 and 250 m; eleven aviation bands until 1986, seven subsequently)."
+          ],
+          "top_m": 333,
+          "from": 1987
+        }
+      ]
+    },
+    {
+      "id": "tokyo-skytree",
+      "rank": 122,
+      "group": "tokyo-towers",
+      "name": "Tokyo Skytree",
+      "category": "Engineering",
+      "anchor": [
+        35.71006,
+        139.8107
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          88,
+          88
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "tokyo_skytree",
+          "params": {},
+          "caption": "a triangular lattice rises to the two observation decks",
+          "sources": [
+            "https://www.tokyo-skytree.jp/en/about/ (634 m broadcast lattice and observation decks at 350 and 450 m).",
+            "https://www.tokyo-skytree.jp/about/timeline/ (tower completed to its full height in 2011 and opened 2012)."
+          ],
+          "top_m": 634,
+          "from": 2011
+        }
+      ]
+    },
+    {
+      "id": "taipei-101",
+      "rank": 123,
+      "group": "taipei-101",
+      "name": "Taipei 101",
+      "category": "Engineering",
+      "anchor": [
+        25.03398,
+        121.56455
+      ],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [
+          76,
+          76
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "taipei_101",
+          "params": {},
+          "caption": "eight tiers of green glass and a slender steel spire",
+          "sources": [
+            "https://www.onenessarchitects.com/project/Taipei-101?lang=en (C.Y. Lee project; 508 m tower with eight storeys per flared section).",
+            "https://english.gov.taipei/News_Content.aspx?n=96870FBF0C35AC0A&s=99D3DFE5C9A05627 (eight-part design and completion in 2004)."
+          ],
+          "top_m": 508,
+          "from": 2004
+        }
+      ]
     }
   ]
 }
