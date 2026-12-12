@@ -399,3 +399,7 @@ COPERNICUS by the European Union and ESA. All rights reserved.
 Hadrian's Wall course: numbered milecastle coordinates from Wikidata (CC0).
 Castle Nick outline and adjacent curtain: (c) OpenStreetMap contributors, ODbL 1.0.
 Castle Nick plan and remains: Historic England, National Heritage List entry 1010966.
+
+Historical road and path geometry courtesy of OpenHistoricalMap contributors.
+Individual source, licence and attribution tags accompany the road packs.
+https://www.openhistoricalmap.org/copyright
