@@ -20,16 +20,17 @@ import zstandard
 from shapely.geometry import shape
 
 from bake_ohm_buildings import PROJECT, SHA256, SNAPSHOT
-from bake_ohm_industry import _gzip, _licence_reason
+from bake_ohm_industry import _gzip, _licence_reason as _source_licence_reason
 from bake_ohm_landuse import _interval
 from bake_ohm_waterways import _date_line
+from timefly_bake.log import configure, traced
 
 DATA = PROJECT / "data/culture/political"
 BOUNDARIES = ("administrative", "political", "disputed", "claim")
 FILTERS = ["nwr/place", "wr/boundary=" + ",".join(BOUNDARIES), "r/admin_level"]
 
 
-def category(kind, tags):
+def _category(kind, tags):
     boundary = tags.get("boundary")
     if kind != "n" and (
         boundary in BOUNDARIES
@@ -44,7 +45,7 @@ def category(kind, tags):
     return None
 
 
-def licence_reason(tags):
+def _licence_reason(tags):
     # Some boundary members spell out CC BY instead of using its identifier.
     # Normalize only the known full value for admission. Keep verbatim credits.
     tags = {
@@ -54,10 +55,10 @@ def licence_reason(tags):
         for k, v in tags.items()
         if k.split(":")[-1] in ("license", "licence")
     }
-    return _licence_reason(tags)
+    return _source_licence_reason(tags)
 
 
-def read_candidates(path):
+def _read_candidates(path):
     records, skipped, attributions, members = {}, {}, {}, {}
     # Only tagged objects can carry an explicit source/licence. Untagged ways
     # are examined separately below when a node has its own attribution.
@@ -74,11 +75,11 @@ def read_candidates(path):
         }
         if credits:
             attributions[key] = credits
-        feature = category(kind, tags)
+        feature = _category(kind, tags)
         if not feature:
             continue
         span = _interval(tags)
-        reason = licence_reason(tags)
+        reason = _licence_reason(tags)
         if isinstance(span, str):
             reason = reason or span
         if feature == "place" and not any(
@@ -109,7 +110,7 @@ def read_candidates(path):
     return records, skipped, attributions, members
 
 
-def member_credits(path, records, skipped, attributions, members):
+def _member_credits(path, records, skipped, attributions, members):
     """Propagate geometry-node and way credits to the actual polygon owners."""
     node_credits = {int(k[1:]) for k in attributions if k.startswith("n")}
     ways = {k for ways in members.values() for k in ways}
@@ -127,14 +128,14 @@ def member_credits(path, records, skipped, attributions, members):
         ids = {k for k in children if k != key and k in attributions}
         for child in children:
             ids.update(credited_nodes.get(child, []))
-        if any(licence_reason(attributions[k]) for k in ids):
+        if any(_licence_reason(attributions[k]) for k in ids):
             skipped[key] = "unsupported-member-licence"
             del records[key]
         elif ids:
             records[key]["credits"] = sorted(ids)
 
 
-def polygons(geometry):
+def _polygons(geometry):
     """Split genuine wraparound shells, preserving every component and hole."""
     parts = []
     for poly in getattr(geometry, "geoms", [geometry]):
@@ -149,7 +150,7 @@ def polygons(geometry):
     return parts
 
 
-def encode_polygon(poly):
+def _encode_polygon(poly):
     """Store OHM coordinates exactly in integer tenths of microdegrees.
 
     Date-line intersections can introduce off-grid coordinates. Keep those
@@ -169,7 +170,7 @@ def encode_polygon(poly):
     return b"D" + header.tobytes() + xy.transpose(0, 2, 1).tobytes()
 
 
-def area_components(path, records):
+def _area_components(path, records):
     seen = {}
     with subprocess.Popen(
         [
@@ -190,14 +191,14 @@ def area_components(path, records):
             key = props["@type"][0] + str(props["@id"])
             if key not in records:
                 continue
-            parts = polygons(shape(f["geometry"]))
+            parts = _polygons(shape(f["geometry"]))
             if not parts:
                 continue
             frame_ids = []
             for poly in parts:
                 # Generalize at globe scale while retaining even small islands and holes.
                 p = poly.simplify(0.0005, preserve_topology=True).normalize()
-                raw = encode_polygon(p)
+                raw = _encode_polygon(p)
                 digest = hashlib.sha256(raw).digest()
                 if digest not in seen:
                     seen[digest] = len(seen)
@@ -210,7 +211,7 @@ def area_components(path, records):
             raise RuntimeError("osmium export failed")
 
 
-def area_blocks(components, index):
+def _area_blocks(components, index):
     block_id = 0
     payload = bytearray()
     for raw, bounds in components:
@@ -224,7 +225,7 @@ def area_blocks(components, index):
         yield payload
 
 
-def pack_areas(dest, components):
+def _pack_areas(dest, components):
     # Neighbouring surveys often share long runs of coordinates. Compress a
     # bounded block together and record the byte range for each polygon.
     index, blocks = [], []
@@ -232,7 +233,7 @@ def pack_areas(dest, components):
     shard = 0
     out = (dest / f"areas-{shard:02d}.bin").open("wb")
     try:
-        for payload in area_blocks(components, index):
+        for payload in _area_blocks(components, index):
             packed = comp.compress(payload)
             if out.tell() and out.tell() + len(packed) > 32 * 1024**2:
                 out.close()
@@ -247,8 +248,8 @@ def pack_areas(dest, components):
     return len(index)
 
 
-def write_geometry(path, dest, records, skipped):
-    count = pack_areas(dest, area_components(path, records))
+def _write_geometry(path, dest, records, skipped):
+    count = _pack_areas(dest, _area_components(path, records))
     for key in list(records):
         if "point" not in records[key]:
             skipped[key] = "missing-or-invalid-polygon"
@@ -256,10 +257,10 @@ def write_geometry(path, dest, records, skipped):
     return count
 
 
-def compile_extract(path, dest):
-    records, skipped, attributions, members = read_candidates(path)
-    member_credits(path, records, skipped, attributions, members)
-    unique = write_geometry(path, dest, records, skipped)
+def _compile_extract(path, dest):
+    records, skipped, attributions, members = _read_candidates(path)
+    _member_credits(path, records, skipped, attributions, members)
+    unique = _write_geometry(path, dest, records, skipped)
     _gzip(dest / "features.jsonl.gz", (records[k] for k in sorted(records)))
     _gzip(dest / "skipped.jsonl.gz", sorted(skipped.items()))
     credits = {k for record in records.values() for k in record.get("credits", [])}
@@ -277,6 +278,7 @@ def compile_extract(path, dest):
     (dest / "audit.json").write_text(json.dumps(audit, sort_keys=True, indent=2) + "\n")
 
 
+@traced
 def bake(planet, dest):
     with planet.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != SHA256:
@@ -288,7 +290,7 @@ def bake(planet, dest):
         )
         out = Path(tmp) / "out"
         out.mkdir()
-        compile_extract(extract, out)
+        _compile_extract(extract, out)
         dest.mkdir(parents=True, exist_ok=True)
         for file in sorted(out.iterdir()):
             shutil.copyfile(file, dest / file.name)
@@ -302,4 +304,5 @@ if __name__ == "__main__":
     cli.add_argument("planet", type=Path)
     cli.add_argument("--out", type=Path, default=DATA)
     args = cli.parse_args()
+    configure(None)
     bake(args.planet, args.out)

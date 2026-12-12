@@ -9,7 +9,13 @@ import shapely
 import zstandard
 from shapely.geometry import Point, Polygon
 
-from bake_ohm_political import DATA, category, encode_polygon, licence_reason, polygons
+from bake_ohm_political import (
+    DATA,
+    _category,
+    _encode_polygon,
+    _licence_reason,
+    _polygons,
+)
 from bake_ohm_settlements import _date_value
 
 
@@ -131,26 +137,26 @@ class PoliticalSurvey(unittest.TestCase):
     def test_hole_and_antimeridian(self):
         shell = [(179, -5), (-179, -5), (-179, 5), (179, 5)]
         hole = [(179.5, -1), (-179.5, -1), (-179.5, 1), (179.5, 1)]
-        parts = polygons(Polygon(shell, [hole]))
+        parts = _polygons(Polygon(shell, [hole]))
         self.assertEqual(len(parts), 2)
         for part in parts:
             self.assertTrue(
-                part.equals_exact(decode_polygon(encode_polygon(part)), 0.0)
+                part.equals_exact(decode_polygon(_encode_polygon(part)), 0.0)
             )
         for lon in (179.75, -179.75):
             self.assertTrue(any(p.covers(Point(lon, 3)) for p in parts))
             self.assertFalse(any(p.covers(Point(lon, 0)) for p in parts))
         self.assertFalse(any(p.covers(Point(0, 3)) for p in parts))
-        self.assertIsNone(category("r", {"boundary": "cultural", "admin_level": "2"}))
+        self.assertIsNone(_category("r", {"boundary": "cultural", "admin_level": "2"}))
 
     def test_member_licence_spelling(self):
         raw = {"licence": "Creative Commons Attribution 4.0 International license"}
-        self.assertIsNone(licence_reason(raw))
+        self.assertIsNone(_licence_reason(raw))
         self.assertEqual(
-            licence_reason({**raw, "source:license": "CC BY-NC 4.0"}),
+            _licence_reason({**raw, "source:license": "CC BY-NC 4.0"}),
             "unsupported-licence",
         )
-        self.assertEqual(licence_reason({"licence": "unknown"}), "unsupported-licence")
+        self.assertEqual(_licence_reason({"licence": "unknown"}), "unsupported-licence")
 
     def test_accounting(self):
         audit = json.loads((DATA / "audit.json").read_text())
