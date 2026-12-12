@@ -1,6 +1,6 @@
 //! Moored boats (M5 plan Task 20): each shown settlement with a landing (its layout's, from
 //! [`add_landing`](timefly_core::settlement::add_landing)) moors the boats its tier holds
-//! ([`berths_for`]) along the shore there ([`berths`]).
+//! ([`berths_for`]) along the shore there ([`berths_avoiding`]).
 //!
 //! - **Which boats.** A harbour moors the vessel of the nearest route drawn in the region on its
 //!   kind of water (a river bank a river route's vessel; a sea or lake shore a coast's, a sea
@@ -26,7 +26,9 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 
-use timefly_core::maritime::harbours::{Berth, Shore, WaterAt, berths, drawn_water_depth};
+use timefly_core::maritime::harbours::{
+    Berth, MAX_BERTH_OUT_M, Shore, WaterAt, berths_avoiding, drawn_water_depth,
+};
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::region::frame::{FrameBasis, RegionFrame};
@@ -64,6 +66,7 @@ pub struct Harbours {
     by_tile: HashMap<SettlementTileKey, Vec<Entity>>,
     /// Each tile's moored boats as (berth, hull length in m).
     spots: HashMap<SettlementTileKey, Vec<(DVec2, f64)>>,
+    port_groups: HashMap<SettlementTileKey, Vec<u64>>,
 }
 
 impl Harbours {
@@ -77,6 +80,7 @@ impl Harbours {
             commands.entity(e).despawn();
         }
         self.spots.clear();
+        self.port_groups.clear();
     }
 }
 
@@ -135,10 +139,30 @@ fn first_fit(
     shore: &Shore,
     vessels: &[usize],
     count: u32,
+    mapped: bool,
+    decks: &[&timefly_core::settlement::survey::SurveyGround],
 ) -> Option<(usize, Vec<Berth>)> {
     let all = shipped_vessels();
     vessels.iter().find_map(|&v| {
-        let found = berths(water, shore, &all[v].hull, count);
+        let hull = &all[v].hull;
+        let mut found = berths_avoiding(
+            water,
+            shore,
+            hull,
+            count,
+            if mapped { 120. } else { MAX_BERTH_OUT_M },
+            |p, along| {
+                let bounds = timefly_core::settlement::layout::OrientedRect {
+                    centre: p.to_array(),
+                    half: [hull.length_m * 0.5, hull.beam_m * 0.5],
+                    yaw: -along.y.atan2(along.x),
+                };
+                decks.iter().all(|deck| !deck.overlaps(&bounds))
+            },
+        );
+        if mapped {
+            found.retain(|b| b.at_m.distance(shore.at_m) <= 120.);
+        }
         (!found.is_empty()).then_some((v, found))
     })
 }
@@ -188,7 +212,13 @@ pub fn moor_boats(
                 false
             }
         });
-    let Harbours { by_tile, spots, .. } = &mut *harbours;
+    let Harbours {
+        by_tile,
+        spots,
+        port_groups,
+        ..
+    } = &mut *harbours;
+    port_groups.retain(|key, _| by_tile.contains_key(key));
     spots.retain(|key, _| by_tile.contains_key(key));
     for (key, tile) in tiles.shown() {
         if harbours.by_tile.contains_key(key) {
@@ -198,6 +228,18 @@ pub fn moor_boats(
         let mut placed: Vec<(DVec2, f64)> = Vec::new();
         // Why the tile's harbour-sized settlements moored nothing, for the log.
         let (mut sized, mut no_shore, mut no_vessel, mut no_berth) = (0u32, 0u32, 0u32, 0u32);
+        let decks: Vec<_> = tiles
+            .shown()
+            .map(|(_, t)| t.layout.pier_decks())
+            .filter(|d| !d.is_empty())
+            .collect();
+        let ports = tile.layout.industrial_ports();
+        let water = |p: DVec2| drawn_water_depth(&grid, p);
+        let mut landings: Vec<_> = ports
+            .iter()
+            .filter(|(_, s)| inside(s.at_m))
+            .map(|&(id, shore)| (id, shore, 2, true))
+            .collect();
         for (site, layout) in &tile.layout.sites {
             let count = berths_for(site.tier);
             let Some((x, z)) = basis.dir_to_local(site.centre) else {
@@ -206,8 +248,6 @@ pub fn moor_boats(
             if count == 0 || !inside(DVec2::new(x, z)) {
                 continue;
             }
-            sized += 1;
-            let water = |p: DVec2| drawn_water_depth(&grid, p);
             let Some(shore) = layout
                 .landing
                 .and_then(|l| landing_shore(&site_basis(site), &basis, &l))
@@ -215,12 +255,32 @@ pub fn moor_boats(
                 no_shore += 1;
                 continue;
             };
+            if !ports
+                .iter()
+                .any(|(_, s)| s.at_m.distance(shore.at_m) < 120.)
+            {
+                landings.push((u64::from(site.seed), shore, count, false));
+            }
+        }
+        for (seed, shore, count, mapped) in landings {
+            if mapped
+                && harbours
+                    .port_groups
+                    .values()
+                    .flatten()
+                    .any(|id| *id == seed)
+            {
+                continue;
+            }
+            let before = boats.len();
+            sized += 1;
             let near = harbour_vessels(&ships.shown, shore.at_m, shore.standing);
             if near.is_empty() {
                 no_vessel += 1;
                 continue;
             }
-            let Some((vessel, found)) = first_fit(&water, &shore, &near, count) else {
+            let Some((vessel, found)) = first_fit(&water, &shore, &near, count, mapped, &decks)
+            else {
                 no_berth += 1;
                 continue;
             };
@@ -239,9 +299,12 @@ pub fn moor_boats(
                 commands.entity(root).insert(Moored {
                     vessel,
                     berth,
-                    seed: slot_seed(&format!("{}-moored-{}", v.id, site.seed), k as u32),
+                    seed: slot_seed(&format!("{}-moored-{}", v.id, seed), k as u32),
                 });
                 boats.push(root);
+            }
+            if mapped && boats.len() > before {
+                harbours.port_groups.entry(*key).or_default().push(seed);
             }
         }
         if sized > 0 {
@@ -411,9 +474,10 @@ mod tests {
         };
         let nau = index("carreira-da-india");
         let dhow = index("konkan-coast-dhow");
-        let (v, berths) = first_fit(&shallow, &shore, &[nau, dhow], 2).expect("the dhow fits");
+        let (v, berths) =
+            first_fit(&shallow, &shore, &[nau, dhow], 2, false, &[]).expect("the dhow fits");
         assert_eq!(v, dhow);
         assert_eq!(berths.len(), 2);
-        assert!(first_fit(&shallow, &shore, &[nau], 2).is_none());
+        assert!(first_fit(&shallow, &shore, &[nau], 2, false, &[]).is_none());
     }
 }

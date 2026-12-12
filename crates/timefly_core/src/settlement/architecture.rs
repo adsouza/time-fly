@@ -84,6 +84,7 @@ designs!(
     Hayrick,
     Stockyard,
     Vimana,
+    Factory,
 );
 
 impl Design {

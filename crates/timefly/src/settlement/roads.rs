@@ -48,7 +48,7 @@ impl Strip {
 
 /// Clip the centreline before tessellation. Half-open ownership keeps a road on a tile
 /// boundary in exactly one mesh; an adjacent tile can still reserve its travelled width.
-fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, DVec2)> {
+pub(super) fn clip(a: DVec2, b: DVec2, lo: DVec2, hi: DVec2) -> Option<(DVec2, DVec2)> {
     let d = b - a;
     let (mut start, mut end) = (0_f64, 1_f64);
     for i in 0..2 {

@@ -215,17 +215,16 @@ impl PlacedBuilding {
     pub fn obstacles(&self) -> impl Iterator<Item = Obstacle> {
         let f = self.building.footprint;
         let h = self.building.height_m;
-        let y = f64::from(self.ground_m + h / 2.0);
         let (s, c) = f.yaw.sin_cos();
         // A part `half` about `at` in the footprint's own axes, turned with it (as the drawn
         // mesh's `Quat::from_rotation_y`).
-        let part = move |(at, half): ([f64; 2], [f64; 2])| Obstacle::OrientedBox {
+        let part = move |(at, half): ([f64; 2], [f64; 2]), height: f32| Obstacle::OrientedBox {
             centre_m: DVec3::new(
                 f.centre[0] + c * at[0] + s * at[1],
-                y,
+                f64::from(self.ground_m + height / 2.),
                 f.centre[1] - s * at[0] + c * at[1],
             ),
-            half_m: Vec3::new(half[0] as f32, h / 2.0, half[1] as f32),
+            half_m: Vec3::new(half[0] as f32, height / 2.0, half[1] as f32),
             yaw: f.yaw as f32,
         };
         let [hx, hz] = f.half;
@@ -271,7 +270,18 @@ impl PlacedBuilding {
             parts
         };
         let gate = pen.then_some(([-0.96 * hx, 0.6 * hz], [0.04 * hx, 0.34 * hz]));
-        let building = parts.into_iter().flatten().chain(gate).map(part);
+        let factory = self.building.form == Design::Factory.form();
+        let roof = if factory {
+            h * super::meshes::FACTORY_ROOF
+        } else {
+            h
+        };
+        let building = parts
+            .into_iter()
+            .flatten()
+            .chain(gate)
+            .map(move |rect| part(rect, roof));
+        let stack = factory.then(|| part(([0.68 * hx, -0.70 * hz], [0.12 * hx, 0.12 * hz]), h));
         let platform = self.platform_base_m.map(|base| {
             let half_h = (self.ground_m - base) / 2.0;
             Obstacle::OrientedBox {
@@ -296,7 +306,7 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        building.chain(lintel).chain(platform)
+        building.chain(stack).chain(lintel).chain(platform)
     }
 }
 
@@ -306,6 +316,15 @@ pub struct TileLayout {
     pub(super) survey: super::survey::Survey,
     pub sites: Vec<(Site, Layout)>,
     pub buildings: Vec<PlacedBuilding>,
+}
+
+impl TileLayout {
+    pub(crate) fn pier_decks(&self) -> &timefly_core::settlement::survey::SurveyGround {
+        &self.survey.decks
+    }
+    pub(crate) fn industrial_ports(&self) -> &[(u64, timefly_core::maritime::harbours::Shore)] {
+        &self.survey.ports
+    }
 }
 
 /// What a settlement tile is placed from, owned (for a task): the grid, its LOD lattice, the kit
@@ -482,7 +501,8 @@ impl TileJob {
     /// One step; `true` once the tile is placed ([`TileJob::finish`]).
     pub fn step(&mut self, source: &SettlementSource) -> bool {
         if self.inputs.pending() {
-            self.inputs.step(source, self.key, &mut self.survey);
+            self.inputs
+                .step(source, self.key, &mut self.survey, &mut self.buildings);
             return false;
         }
         let basis = source.grid.spec.frame().basis();
@@ -561,10 +581,23 @@ impl TileJob {
                     })
                     .filter_map(|(b, band)| Some((seat.carry.building(&basis, b)?, band)))
                 {
+                    let urban = site.tier >= timefly_core::settlement::Tier::MarketTown;
+                    let Some((b, band)) = self.survey.factory_zones.fit(b, band, urban) else {
+                        continue;
+                    };
                     let f = &b.footprint;
                     if self.survey.ground.overlaps(f)
                         || std::iter::once(f.centre).chain(f.corners()).any(|[x, z]| {
-                            source.works.reserved(x, z) || source.works.in_precinct(x, z)
+                            source.works.reserved(x, z)
+                                || source.works.in_precinct(x, z)
+                                || (b.form
+                                    == timefly_core::settlement::architecture::Design::Factory
+                                        .form()
+                                    && timefly_core::maritime::harbours::drawn_water_depth(
+                                        &source.grid,
+                                        DVec2::new(x, z),
+                                    )
+                                    .1 > 0.)
                         })
                         || source.works.overlaps_landmark(
                             DVec2::from(f.centre),
@@ -828,7 +861,7 @@ impl SettlementTiles {
         let mut any_sites = false;
         for key in tiles_in(k0, k1) {
             let layout = &self.shown.get(&key)?.layout;
-            any_sites |= !layout.sites.is_empty() || !layout.survey.ground.is_empty();
+            any_sites |= !layout.sites.is_empty() || layout.survey.reservations().next().is_some();
         }
         let lo = DVec2::from(rect.min_m);
         let works = source.works.touches(lo - 20.0, lo + rect.size_m + 20.0);
@@ -849,10 +882,8 @@ impl SettlementTiles {
         }
         let basis = source.grid.spec.frame().basis();
         let surveys = tiles_in(k0, k1)
-            .filter_map(|k| {
-                let ground = &self.shown.get(&k)?.layout.survey.ground;
-                (!ground.is_empty()).then(|| ground.clone())
-            })
+            .filter_map(|k| self.shown.get(&k))
+            .flat_map(|tile| tile.layout.survey.reservations().cloned())
             .collect();
         let field = SettlementField::new(&basis, &sites).with_surveys(surveys);
         let field = Arc::new(if works {

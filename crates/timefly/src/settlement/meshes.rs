@@ -174,6 +174,8 @@ pub const MAX_FORM_TRIANGLES: usize = 160;
 
 /// The courtyard's side, as a share of the house's.
 pub const COURTYARD_SHARE: f32 = 0.4;
+/// Ridge height as a fraction of the factory chimney height.
+pub(super) const FACTORY_ROOF: f32 = 0.75;
 /// The parapet's height (share of the house's height) and thickness (share of its side).
 const PARAPET_HEIGHT: f32 = 0.12;
 const PARAPET_THICK: f32 = 0.06;

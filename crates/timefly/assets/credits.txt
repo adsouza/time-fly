@@ -30,6 +30,13 @@ Historical buildings and landmarks courtesy of OpenHistoricalMap contributors.
   https://www.openhistoricalmap.org/copyright
   https://github.com/adsouza/time-fly/tree/main/data/landmarks/ohm
 
+Historical industrial sites and ports courtesy of OpenHistoricalMap contributors.
+  Time Fly adapts dated locations and footprints from the 2026-12-11 planet.
+  CC0 applies by default. Individual source licences and attribution accompany
+  each OHM identity in sources.jsonl.gz, including CC BY-SA and ODbL material.
+  https://www.openhistoricalmap.org/copyright
+  https://github.com/adsouza/time-fly/tree/main/data/industry/ohm
+
 Historical waterways courtesy of OpenHistoricalMap contributors.
   Time Fly dates, simplifies and reconciles mapped channels, dams and reservoirs
   from the 2026-12-11 planet. The OHM database is CC0 by default. Individual

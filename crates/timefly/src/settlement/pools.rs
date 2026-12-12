@@ -292,7 +292,7 @@ pub(super) fn install_settlement_tiles(
         let n = layout.buildings.len();
         let field = match &tiles.grid {
             Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites)
-                .with_surveys(vec![layout.survey.ground.clone()]),
+                .with_surveys(layout.survey.reservations().cloned().collect()),
             None => SettlementField::default(),
         };
         tiles.forget_fields_reading(key);

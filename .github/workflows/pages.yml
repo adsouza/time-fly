@@ -30,6 +30,8 @@ on:
       - 'crates/timefly/assets/historical-roads/**'
       - 'crates/timefly/assets/modern-roads/**'
       - 'data/landmarks/ohm/**'
+      - 'data/industry/ohm/**'
+      - 'crates/timefly/assets/ohm-industry/**'
       - 'data/hydrology/ohm/**'
       - 'crates/timefly/src/settlement/survey.rs'
       - 'packaging/check_railways.py'
@@ -165,6 +167,7 @@ jobs:
           cp data/roads/modern/{audit.json,tiles.json} _site/assets/modern-roads/
           cp data/roads/historical/{audit.json,sources.jsonl.gz} _site/assets/historical-roads/
           cp data/hydrology/ohm/{sources.jsonl.gz,members.jsonl.gz,audit.json} _site/assets/tables/hydrology/ohm/
+          cp data/industry/ohm/*json* _site/assets/ohm-industry/
           cp data/landmarks/ohm/*json* _site/assets/ohm-buildings/
           python3 packaging/check_railways.py _site/assets/railways
           test ! -e _site/assets/data/climate/bake.log
