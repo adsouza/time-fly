@@ -2000,10 +2000,8 @@ fn paint(
         if near > 0.0 {
             var ground = city_ground(xz, district.street_code, district.paved_inside_m, footprint);
             if (district.street_code & 0xfu) == 6u {
-                // Dry yards follow local sand. Feather the change to ordinary
-                // town ground where a residential district meets the centre.
-                let yard = mix(ground, c, 0.12 + 0.48 * surf.sand);
-                ground = mix(METRO_STREET, yard, smoothstep(0.0, 65.0, district.paved_inside_m));
+                // Use the underlying terrain continuously across district seams.
+                ground = mix(ground, c, 0.15 + 0.27 * surf.sand);
             }
             town_colour = mix(town_colour, ground, near);
         }
