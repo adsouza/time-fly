@@ -98,7 +98,7 @@ n_climate=$(python3 "$root/packaging/stage_climate.py" "$climate" "$lib/assets/d
 # them every region stays natural.
 n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/assets/landuse")
 
-# The rail tile directory is compiled into the game. Stage its matching payloads.
+# The game loads numbered road and survey bundles using its compiled indexes.
 mkdir -p "$lib/assets/modern-roads"
 cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"
@@ -114,6 +114,8 @@ cp "$assets"/ohm-industry/*.ohb "$root"/data/industry/ohm/*json* "$lib/assets/oh
 mkdir -p "$lib/assets/ohm-buildings"
 cp "$assets"/ohm-buildings/*.ohb "$lib/assets/ohm-buildings/"
 cp "$root"/data/landmarks/ohm/*json* "$lib/assets/ohm-buildings/"
+python3 "$root/packaging/check_survey_bundles.py" "$lib/assets"
+
 mkdir -p "$lib/assets/railways"
 cp "$assets"/railways/*.rail "$assets/railways/index.bin" "$lib/assets/railways/"
 
