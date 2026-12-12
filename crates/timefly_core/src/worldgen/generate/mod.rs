@@ -81,6 +81,7 @@ pub mod landuse;
 mod lattice;
 pub mod rivers;
 pub mod water;
+mod waterways;
 
 pub use crate::region::grid::{
     Boulder, Field, FieldKind, FieldRows, FoamSite, MAX_SNOWLINE_RAISE_M, RIVER_NONE, RegionGrid,
@@ -1995,6 +1996,8 @@ pub async fn finalize_grid_sliced(
     canal_courses: Option<&crate::landmarks::canals::Courses>,
     checkpoint: &mut impl Checkpoint,
 ) {
+    checkpoint.checkpoint().await;
+    waterways::grade(grid);
     checkpoint.checkpoint().await;
     crate::works::grade(grid, &crate::terrain::drawn::field_wet);
     checkpoint.checkpoint().await;

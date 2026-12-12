@@ -233,7 +233,13 @@ impl Works {
             .into_iter()
             .filter(|p| p.look.state != canals::State::Gone)
             .map(Work::Canal);
-        Works::of(self.works.into_iter().chain(pieces))
+        let water = landmarks::waterways::for_region(spec);
+        Works::of(
+            self.works
+                .into_iter()
+                .chain(pieces)
+                .chain(water.works().cloned().map(Work::Canal)),
+        )
     }
 
     /// An index of `works`, in the order given.

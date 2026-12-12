@@ -432,6 +432,11 @@ pub fn grade(grid: &mut RegionGrid, courses: &Courses) {
 
 /// [`grade`] for given pieces.
 pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
+    grade_channels(f, pieces, CANAL_FLOW_MPS, false);
+}
+
+/// Grade surface channels at their mapped width and characteristic flow speed.
+pub(crate) fn grade_channels(f: &mut Field, pieces: &[Piece], speed: f64, update_water_fade: bool) {
     let step = f.spacing_m();
     if step > MAX_STEP_M || pieces.is_empty() {
         return;
@@ -578,8 +583,14 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         let ribbon = (c.half - c.offset.abs()) as f32;
         f.water_level_m_mut()[i] = level;
         // Region-local `+x` is east and `-z` north.
-        let flow = c.along * CANAL_FLOW_MPS;
+        let flow = c.along * speed;
         f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
+        if update_water_fade {
+            let distance = (-ribbon).max(0.);
+            let fade = (distance / 600. * 255.).clamp(0., 255.) as u8;
+            let existing = &mut f.ecology_mut()[i][crate::region::grid::ECOLOGY_WATER_FADE];
+            *existing = (*existing).min(fade);
+        }
         let h = &mut f.elevation_m_mut()[i];
         *h = if c.raise {
             level - CARVE_M
