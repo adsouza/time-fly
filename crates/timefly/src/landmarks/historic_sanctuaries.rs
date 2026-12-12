@@ -392,10 +392,31 @@ fn inca_walls(m: &mut Model, phase: &str, lod: Lod, grid: Option<GroundGrid>) ->
     ))
     .ok()?;
     let at = |p: Vec2| grid.as_ref().map_or(0., |g| g.at(p.x, p.y));
-    let mut wall = |a: Vec2, b: Vec2, level: f32| {
-        let base = at((a + b) / 2.);
+    let mut wall = |a: Vec2, b: Vec2, level: f32, rise: f32, bench: f32| {
+        let floor = at((a + b) / 2.);
+        let base = floor + rise;
         let y = base + level;
         segment(m, [136, 131, 113], a, b, base - 0.4, y, 2.5);
+        // Each north-facing retaining wall carries a turf bench to its south. The
+        // three crests rise in sequence, even on the coarse regional elevation grid.
+        if (b.x - a.x).abs() > 0.1 && bench > 0. {
+            let shift = Vec2::Y * bench;
+            prism(
+                m.part([119, 130, 77]),
+                &[a, b, b + shift, a + shift],
+                floor - 0.35,
+                y - 0.24,
+                true,
+            );
+            let pieces = ((b.x - a.x).abs() / 3.).ceil() as usize;
+            for i in 0..pieces {
+                let centre = a.lerp(b, (i as f32 + 0.5) / pieces as f32) + shift * 0.5;
+                m.collide(
+                    Vec3::new(centre.x, (floor + y) * 0.5, centre.y),
+                    Vec3::new((b.x - a.x).abs() / pieces as f32, y - floor, bench),
+                );
+            }
+        }
         // Each face has individually fitted polygonal blocks with alternating joints.
         if lod == Lod::Full {
             let d = b - a;
@@ -437,15 +458,28 @@ fn inca_walls(m: &mut Model, phase: &str, lod: Lod, grid: Option<GroundGrid>) ->
         for w in path.windows(2) {
             let a = Vec2::from_array(w[0]);
             let b = Vec2::from_array(w[1]);
-            wall(a, b, if i == 0 { 6.8 } else { 5.3 });
+            let (rise, bench) = match i {
+                0 => (0., 11.5),
+                1 => (10., 16.),
+                _ => (0., 0.),
+            };
+            wall(a, b, if i == 0 { 6.8 } else { 5.3 }, rise, bench);
             if i == 0 {
                 let shift = Vec2::new(0., 11.5);
-                wall(a + shift, b + shift, 5.7);
+                wall(a + shift, b + shift, 5.7, 5.9, 12.);
             }
         }
     }
     let p = Vec2::new(-84.7, 39.);
-    let floor = at(p);
+    let floor = at(p) + 12.;
+    // The tower stands on the faced upper terrace above the three zigzags.
+    round(
+        m,
+        [117, 127, 75],
+        p,
+        &[(24., at(p) - 0.2), (17., floor)],
+        24,
+    );
     let h = if phase == "inca" { 12.0 } else { 1.25 };
     // The surviving concentric foundation belongs to a rounded summit tower.
     for radius in [5.5, 8.2, 12.2] {
