@@ -33,6 +33,7 @@ fn footprint(half: u32, built: impl Fn(u32, u32) -> bool) -> CityFootprint {
     CityFootprint {
         name: "Test".into(),
         people: 50_000.0,
+        people_per_ha: 200.0,
         style: Style::Medieval,
         frame: crate::region::frame::RegionFrame {
             center: geo_to_render(latlon_to_geo(0.0, 0.0)),
@@ -317,7 +318,7 @@ fn print_walls() {
 #[test]
 fn every_traced_section_belongs_to_a_wall_in_the_table() {
     let (walls, sections) = traced();
-    assert_eq!(walls.len(), 38);
+    assert_eq!(walls.len(), 39);
     let all = Sections::parse(include_bytes!("../../../../data/culture/cities/walls.tfl"))
         .expect("baked walls");
     assert_eq!(sections.len(), all.sections().len());
@@ -426,9 +427,9 @@ fn a_city_fills_its_traced_wall_before_it_spills_past_it() {
     assert!(rome_in > 0.9, "{rome_in}");
     let (jerusalem_in, _) = walled_shares("Jerusalem", 31.77668, 35.23416, 1538);
     assert!(jerusalem_in > 0.9, "{jerusalem_in}");
-    // Fez in 1500 outgrows Fes el-Bali: it fills the walls before the suburbs.
-    let (_, fez_filled) = walled_shares("Fez", 34.0646, -4.9735, 1500);
-    assert!(fez_filled > 0.8, "{fez_filled}");
+    // The dense medina and royal town occupy part of the larger traced enclosure.
+    let (fez_in, _) = walled_shares("Fez", 34.0646, -4.9735, 1500);
+    assert!(fez_in > 0.9, "{fez_in}");
 }
 
 #[test]

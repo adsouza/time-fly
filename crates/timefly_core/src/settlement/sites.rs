@@ -1042,7 +1042,8 @@ pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     use crate::maritime::drawn::DrawnWater;
     use crate::maritime::harbours::{drawn_water_depth, shore};
     if berths_for(site.tier) == 0
-        || matches!(site.origin, SiteOrigin::Skyline(_) | SiteOrigin::Fabric(_))
+        || matches!(site.origin, SiteOrigin::Skyline(_))
+        || matches!(site.origin, SiteOrigin::Fabric(d) if !d.port)
     {
         return;
     }

@@ -27,6 +27,30 @@ GENERIC = {
 }
 # These records have the same identity as a curated site, including one spelling variant.
 CURATED = {
+    49863: "Anuradhapura",
+    59669: "Old Kandahar",
+    59866: "Kāśī",
+    79393: "Camulodunum",
+    207439: "Serdica",
+    207443: "Singidunum",
+    256338: "Olisipo",
+    265963: "Malaca",
+    373757: "Berenice",
+    373786: "Euesperides",
+    619103: "Ancyra",
+    668216: "Byblos",
+    678393: "Sidon",
+    687902: "Gaza",
+    687915: "Hebron",
+    786017: "Waset",
+    814688: "Yathrib",
+    854719: "Panticapaeum",
+    874298: "Amida",
+    364279264: "Angkor",
+    388037672: "Berenice",
+    531398484: "Angkor",
+    630721027: "Old Kandahar",
+    949325354: "Arbela",
     902113570: "Mohenjo-daro",
     93441396: "Harappa",
     168523099: "Rakhigarhi",
@@ -37,6 +61,9 @@ CURATED = {
     687917: "Jericho",
     687928: "Jerusalem",
     59915: "Samarkand",
+    678060: "Beirut",
+    339099444: "Beirut",  # Excavations in the souks of the same city.
+    216927: "Plovdiv",
 }
 
 
@@ -129,6 +156,8 @@ def compile_place(place, periods, reviewed, descriptions=None):
         or any(direct.intersection(loc["featureType"]) for loc in locations)
     ):
         return [], "outside settlement classification"
+    if pid == 79283:  # Ad Ansam is unlocated. Its proxy is downtown Colchester.
+        return [], "uncertain road station at city proxy"
     if pid in CURATED:
         return [], "curated: " + CURATED[pid]
     # Local occupation dates take precedence over the full regional period vocabulary.

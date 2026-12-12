@@ -6,7 +6,7 @@
 """Bake the recorded cities' modern footprints from GHSL (`data/culture/cities/ghsl_E<year>.bin`).
 
 For each recorded city of `data/culture/cities/cities.json` still recorded from 1800 on, and
-each modern metro anchor of `modern_anchors.json` beside it (`packaging/bake_modern_anchors.py`:
+each independent city in `regional_centres.json`, and each modern metro anchor of `modern_anchors.json` beside it (`packaging/bake_modern_anchors.py`:
 San Jose, Dubai, Tokyo's far suburbs and the like, which the population tables miss), this
 reads the European Commission JRC's Global Human Settlement Layer built-up surface (GHS-BUILT-S
 R2023A, epoch `<year>`, WGS84 at 3 arcseconds, CC BY 4.0) within REACH_M of its point and
@@ -101,6 +101,7 @@ class City:
         self.name, self.lat, self.lon = c["name"], c["lat"], c["lon"]
         # A modern metro anchor only takes ground no recorded city's box holds.
         self.anchor = anchor
+        self.occupied_core_m = c.get("occupied_core_m", {})
         self.k = math.cos(math.radians(self.lat))
         self.n = int(2 * REACH_M / FINE_M)
         self.sums = None
@@ -156,7 +157,7 @@ class City:
 
 
 @traced
-def finish(city, others):
+def finish(city, others, epoch):
     """The city's game cells: (cell_m, half, cells) or None if it has too little built."""
     if city.sums is None:
         return None
@@ -189,6 +190,11 @@ def finish(city, others):
     keep = (sizes >= MIN_PIECE_HA * 1e4 / FINE_M**2) & (
         (near <= PIECE_REACH_M) | (sizes >= BIG_PIECE_HA * 1e4 / FINE_M**2)
     )
+    # Within an independently documented contemporary town, separate clusters of
+    # buildings belong to the same settlement even when streets split the mask.
+    core_m = city.occupied_core_m.get(str(epoch))
+    if core_m is not None:
+        keep |= near <= core_m
     keep = np.concatenate([[False], keep])
     built = keep[labels]
     hectares = built.sum() * FINE_M**2 / 1e4
@@ -260,6 +266,10 @@ def main(cities_path, epoch, out_path, cache=None):
         for c in json.load(open(cities_path, encoding="utf-8"))["cities"]
         if modern_footprint_anchor(c)
     ]
+    # Independently located modern towns also share pixels by nearest city centre.
+    regional = Path(cities_path).with_name("regional_centres.json")
+    if regional.exists():
+        cities.extend(City(c) for c in json.loads(regional.read_text())["cities"])
     # The modern metro anchors beside it (packaging/bake_modern_anchors.py), if there are any.
     anchors = Path(cities_path).with_name(ANCHORS)
     if anchors.exists():
@@ -312,7 +322,7 @@ def main(cities_path, epoch, out_path, cache=None):
         for c in members:
             left[id(c)] -= 1
             if left[id(c)] == 0:
-                done[c.name, c.lat, c.lon] = finish(c, neighbours[id(c)])
+                done[c.name, c.lat, c.lon] = finish(c, neighbours[id(c)], epoch)
                 c.sums = c.counts = None
         print(
             f"tile {n + 1}/{len(by_tile)} R{t[0]} C{t[1]}: {len(members)} cities",

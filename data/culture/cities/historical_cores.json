@@ -1,5 +1,12 @@
 [
   {
+    "city": "Plovdiv",
+    "years": [1205, 1371],
+    "ring": [[42.1516,24.7521],[42.1511,24.7535],[42.1494,24.7544],[42.1475,24.7539],[42.1463,24.7513],[42.1470,24.7493],[42.1491,24.7498],[42.1507,24.7507]],
+    "basis": "Schematic Three Hills core after the destruction of the lower town defences. Prioritize the slopes around the citadel, theatre and old town while allowing further housing outside the hills as the population recovers.",
+    "source": "https://doi.org/10.53250/cba12.147-182"
+  },
+  {
     "city": "Jaipur",
     "years": [1727, 1950],
     "ring": [[26.9239,75.8022],[26.9328,75.8079],[26.9329,75.8310],[26.9245,75.8414],[26.9161,75.8393],[26.9124,75.8259],[26.9157,75.8159],[26.9188,75.8057]],

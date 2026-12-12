@@ -2085,10 +2085,11 @@
       "culture": "Phoenician, Greek and Roman",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Byblos, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40], [34.12, 35.48],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2100,7 +2101,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1100 BCE", "500 CE"],
       "traffic_per_100km": 0.5,
@@ -2116,10 +2117,11 @@
       "culture": "Byzantine, Arab and Venetian",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Byblos, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40], [34.12, 35.48],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2131,7 +2133,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["500 CE", "1600 CE"],
       "traffic_per_100km": 0.4,
@@ -2146,10 +2148,11 @@
       "culture": "European and Egyptian",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Byblos, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40], [34.12, 35.48],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2161,7 +2164,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1850 CE", "1950 CE"],
       "traffic_per_100km": 0.3,
@@ -2175,10 +2178,11 @@
       "culture": "Global",
       "water": {
         "kind": "sea_lane",
-        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "name": "Alexandria to Tyre, Beirut, Byblos, Crete and the Piraeus",
         "points": [
           [31.3, 29.85],
           [33.3, 35.1],
+          [33.91, 35.40], [34.12, 35.48],
           [34.55, 33.9],
           [34.5, 32.2],
           [35.0, 27.7],
@@ -2190,7 +2194,7 @@
           [37.6, 24.2],
           [37.88, 23.55]
         ],
-        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+        "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
       },
       "era": ["1950 CE", "present"],
       "traffic_per_100km": 0.4,
@@ -4662,7 +4666,7 @@
       "id": "med-east-ship",
       "type": "european-sailing-ship",
       "culture": "Ottoman, Venetian and Greek",
-      "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
+      "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Beirut, Byblos, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [33.91, 35.40], [34.12, 35.48], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up the coast to Tyre, Beirut and Byblos, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
       "era": ["1500 CE", "1900 CE"],
       "calls": ["era: Venetian, Ottoman and later Greek sailing ships from 1500 alongside the last galleys (to 1600) until steam took the trade"],
       "traffic_per_100km": 0.2,
@@ -5373,6 +5377,121 @@
       "traffic_per_100km": 1.5,
       "citations": [
         "Lunniss, R. The Origins of Manteño Sailing Craft and Trade on the Coast of Ecuador. See also https://orias.berkeley.edu/node/267"
+      ]
+    },
+    {
+      "id": "zara-channel-galley",
+      "type": "medieval-galley",
+      "culture": "Dalmatian and Venetian",
+      "water": {
+        "kind": "coast",
+        "name": "Zadar Channel",
+        "points": [
+          [
+            44.196,
+            15.08
+          ],
+          [
+            44.155,
+            15.142
+          ],
+          [
+            44.118,
+            15.193
+          ],
+          [
+            44.078,
+            15.244
+          ]
+        ],
+        "note": "Schematic sailing corridor along the harbour approach."
+      },
+      "era": [
+        "800 CE",
+        "1600 CE"
+      ],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Trade through medieval Zadar. https://hrcak.srce.hr/en/file/415783",
+        "Lane, F. C. (1973). Venice: A Maritime Republic. Baltimore: Johns Hopkins University Press. (The merchant galleys' voyages from Venice to Alexandria, Constantinople and the west.)"
+      ]
+    },
+    {
+      "id": "zara-channel-ship",
+      "type": "european-sailing-ship",
+      "culture": "Dalmatian and Venetian",
+      "water": {
+        "kind": "coast",
+        "name": "Zadar Channel",
+        "points": [
+          [
+            44.196,
+            15.08
+          ],
+          [
+            44.155,
+            15.142
+          ],
+          [
+            44.118,
+            15.193
+          ],
+          [
+            44.078,
+            15.244
+          ]
+        ],
+        "note": "Schematic sailing corridor along the harbour approach."
+      },
+      "era": [
+        "1500 CE",
+        "1797 CE"
+      ],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Dalmatian maritime traffic. https://hrcak.srce.hr/en/332676",
+        "Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"
+      ]
+    },
+    {
+      "id": "bosporan-grain-merchant",
+      "type": "classical-merchantman",
+      "culture": "Greek and Bosporan",
+      "water": {
+        "kind": "coast",
+        "name": "Southern approach to Panticapaeum",
+        "points": [
+          [
+            44.95,
+            36.45
+          ],
+          [
+            45.03,
+            36.49
+          ],
+          [
+            45.12,
+            36.51
+          ],
+          [
+            45.198,
+            36.465
+          ],
+          [
+            45.215,
+            36.456
+          ]
+        ],
+        "note": "Schematic sailing corridor along the harbour approach."
+      },
+      "era": [
+        "600 BCE",
+        "375 CE"
+      ],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "The Bosporan capital exported grain through its harbour. https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CP%5CA%5CPanticapaeum",
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)"
       ]
     }
   ]

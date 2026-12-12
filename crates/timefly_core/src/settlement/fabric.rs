@@ -32,7 +32,7 @@
 //! out those in drawn water, never the whole district. Lattice sites already keep
 //! [`super::footprint::CITY_CLEARANCE_M`] off the footprint.
 
-use super::footprint::{CELL_M, CityFootprint, density_per_ha, region_footprints};
+use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
@@ -81,7 +81,7 @@ pub struct District {
     /// The turn (radians) from the site's own frame to the city's: the city's east, as the
     /// site's frame sees it, is `(cos, −sin)` of it (an [`OrientedRect`]'s yaw).
     pub turn: f32,
-    /// The city's people per built hectare ([`density_per_ha`]).
+    /// The city's people per built hectare ([`super::footprint::density_per_ha`]).
     pub per_ha: f32,
     /// Its streets' surfaces ([`surfaces`]): the main streets' and the lanes'.
     pub main: Surface,
@@ -95,6 +95,8 @@ pub struct District {
     /// its blocks then keep off the streets, their colonnades and their temples' courts, and it
     /// raises the temples and colonnades that stand in it ([`bazaars`]).
     pub bazaars: u8,
+    /// This district serves the dated port on the city’s waterfront.
+    pub port: bool,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -408,6 +410,67 @@ pub fn grain(style: Style) -> Grain {
     }
 }
 
+/// Give the built district nearest a documented harbour the city's landing.
+fn port_district(
+    fp: &CityFootprint,
+    inputs: &SiteInputs,
+    basis: &FrameBasis,
+    districts: &[([i32; 2], District)],
+) -> Option<[i32; 2]> {
+    #[derive(serde::Deserialize)]
+    struct Port {
+        landing_for: Option<String>,
+        at: [f64; 2],
+        era: [String; 2],
+    }
+    #[derive(serde::Deserialize)]
+    struct Table {
+        ports: Vec<Port>,
+    }
+    type DatedPort = (String, [f64; 2], std::ops::Range<f64>);
+    static PORTS: std::sync::LazyLock<Vec<DatedPort>> = std::sync::LazyLock::new(|| {
+        let table: Table =
+            serde_json::from_str(include_str!("../../../../data/culture/ports.json"))
+                .expect("port catalogue");
+        table
+            .ports
+            .into_iter()
+            .filter_map(|p| {
+                let city = p.landing_for?;
+                let [from, to] = p
+                    .era
+                    .map(|s| crate::maritime::parse_year(&s).expect("port era"));
+                Some((city, p.at, from.calendar_year()..to.calendar_year() + 1.0))
+            })
+            .collect()
+    });
+    let (_, [lat, lon], _) = PORTS.iter().find(|(city, _, years)| {
+        *city == fp.name && years.contains(&inputs.age().calendar_year())
+    })?;
+    let (x, z) = fp
+        .frame
+        .dir_to_local(geo_to_render(latlon_to_geo(*lat, *lon)))?;
+    // A surveyed district can contain built cells even when its centre is in
+    // the basin. Start the path on dry ground within reach of this harbour.
+    districts
+        .iter()
+        .filter_map(|&(ab, _)| {
+            let [cx, cz] = district_local(fp, ab);
+            let distance = (cx - x).hypot(cz - z);
+            if distance > crate::maritime::harbours::SHORE_REACH_M {
+                return None;
+            }
+            let (east, south) = basis.dir_to_local(district_centre(fp, ab))?;
+            let water = crate::maritime::drawn::drawn_water_at(
+                inputs.grid,
+                bevy_math::DVec2::new(east, south),
+            );
+            matches!(water, crate::maritime::drawn::DrawnWater::Dry).then_some((distance, ab))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, ab)| ab)
+}
+
 /// The districts of the region's recorded cities whose centres lie in `tile`, as sites.
 pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<Site> {
     let fps = region_footprints(inputs.grid);
@@ -420,7 +483,9 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
         } else {
             0
         };
-        for (ab, district) in districts(fp) {
+        let districts = districts(fp);
+        let port = port_district(fp, inputs, basis, &districts);
+        for (ab, district) in districts {
             let centre = district_centre(fp, ab);
             let Some((x, z)) = basis.dir_to_local(centre) else {
                 continue;
@@ -438,6 +503,7 @@ pub fn sites_in(inputs: &SiteInputs, basis: &FrameBasis, tile: TileRect) -> Vec<
                 lanes,
                 temple: temple.map(|t| temple_from(fp, ab, t)),
                 bazaars,
+                port: port == Some(ab),
                 ..district
             };
             let family =
@@ -495,11 +561,12 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
                     core: (core / built) as u8,
                     cell_m: fp.cell_m as f32,
                     turn: 0.0,
-                    per_ha: density_per_ha(fp.style) as f32,
+                    per_ha: fp.people_per_ha as f32,
                     main: Surface::Earth,
                     lanes: Surface::Earth,
                     temple: None,
                     bazaars: 0,
+                    port: false,
                 },
             ));
         }

@@ -241,12 +241,22 @@ def test_a_point_move_into_another_row_joins_them():
 
 def test_the_committed_moves_all_give_a_reason_and_put_cordoba_on_its_river():
     moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
-    assert len(moves) == 22
+    assert len(moves) == 23
     rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
     cordoba = next(
         c for c in rows if c["name"] == "Cordoba" and c["country"] == "Spain"
     )
     assert cities.distance_km((cordoba["lat"], cordoba["lon"]), (37.879, -4.779)) < 1.0
+
+
+def test_beiruts_misspelled_observation_belongs_to_the_same_city():
+    moves = cities.read_points(POINTS.read_text(encoding="utf-8"))
+    assert any(m["name"] == "Beruit" and m.get("into") == "Beirut" for m in moves)
+    rows = json.loads(COMMITTED.read_text(encoding="utf-8"))["cities"]
+    assert not any(c["name"] == "Beruit" for c in rows)
+    [modern] = [c for c in rows if c["name"] == "Beirut"]
+    observed = dict(modern["pop"])
+    assert [observed[year] for year in (1900, 1950, 1975)] == [118000, 203000, 800000]
 
 
 def test_historical_municipal_series_leave_satellite_anchors_to_the_modern_city():

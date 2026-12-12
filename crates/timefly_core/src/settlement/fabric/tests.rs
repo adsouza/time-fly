@@ -1,6 +1,6 @@
 use super::*;
 use crate::geo::{geo_to_render, latlon_to_geo};
-use crate::settlement::KitId;
+use crate::settlement::{KitId, footprint::density_per_ha};
 
 /// A city footprint at London's point, `side` × `side` cells, built where `built` says.
 fn footprint(style: Style, side: u32, built: impl Fn(u32, u32) -> u8) -> CityFootprint {
@@ -24,6 +24,7 @@ fn footprint_at(
     CityFootprint {
         name: "Test".into(),
         people: 500_000.0,
+        people_per_ha: density_per_ha(style),
         style,
         frame: RegionFrame { center: centre }.basis(),
         seed: 7,
@@ -62,6 +63,7 @@ fn full(style: Style) -> District {
         lanes: Surface::Earth,
         temple: None,
         bazaars: 0,
+        port: false,
     }
 }
 

@@ -933,11 +933,11 @@ stood empty). Before joining, it moves the rows `data/culture/cities/points.json
 moves of 20 points that lie far from their city (a lost minus sign, as Richmond's and Hamilton's;
 a namesake, as Dayton, Kentucky for Dayton, Ohio; Córdoba 21 km out in the Sierra Morena), each
 matched by name, country and point and refused if it matches nothing; Chandler's Sverdlovs'k joins
-its own Yekaterinburg row. They were found by checking every city of 20,000 or more against
+its own Yekaterinburg row. The 1900 “Beruit” observation joins the Beirut population series before the two modern footprints are baked. They were found by checking every city of 20,000 or more against
 Natural Earth 5.1.2's populated places and countries.
 The bake replaces London's pre-Roman outlier with the occupations and population estimates in
 [early_london.json](culture/cities/early_london.json). Each phase has its own centre and an
-exclusive end year. The 1,783 records contain 10,328 population figures. The game draws districts
+exclusive end year. The 1,789 records contain 10,410 population figures. The game draws districts
 for recorded cities of at least 5,000 people before 1000 CE and 20,000 from 1000 CE onward.
 Documented occupations can also draw at smaller sizes, including declining Roman London, the Qutb Shahi
 capital at Golconda and the founding settlement of Byzantion.
@@ -947,7 +947,8 @@ With `grow_from_start` the usual town-size floor is reached at the sourced start
 and the model grows to its first population observation over that interval. Other records
 retain the usual 100-year lead-in. An optional `historical_at` centres pre-1950 districts on
 the old town. An occupation with `interpolate_gaps` joins observations across longer intervals
-within that phase. The two modern GHSL epochs use their own satellite frames.
+within that phase. A dated `secondary_centre` lets Fès el-Jedid share Fez’s existing population from 1276.
+An occupation can specify `people_per_ha` for a surveyed extent, as at low-density Tututepec. The two modern GHSL epochs use their own satellite frames.
 
 Byzantion occupies the First Hill from 657 BCE. The imperial capital dates to 330 CE.
 The city and port use Constantinople until the international postal name changes to Istanbul in 1930.
@@ -987,6 +988,8 @@ uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 19
 uv run --script packaging/bake_ghsl_cities.py data/culture/cities/cities.json 2020 data/culture/cities/ghsl_E2020.bin
 ```
 
+[Regional city centres](culture/cities/regional_centres.json) also participate in the nearest-city allocation. These identify contemporary towns independently of their ancient settlements and population series. Their occupied cells come from each satellite epoch. At Siem Reap the 1990 survey splits the town into small built clusters. The bake keeps those clusters within the documented two-kilometre urban core and applies the usual built-share cutoff to every pixel.
+
 The anchors cover the big cities the population tables miss or that outgrew their historic
 city's 25 km: every urban centre of 500,000 people or more in 2025 in the Joint Research Centre's
 Urban Centre Database (Mari Rivero, I., Melchiorri, M., Florio, P., Schiavina, M., Goch, K.,
@@ -1014,7 +1017,7 @@ The game lays the 1990 outline from 1950 (where the population tables' footprint
 
 The [city wall database](culture/cities/walls.tfl) is distributed under
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), separately from the game. It holds the
-courses of 30 city walls that still stand largely whole (Xi'an, Nanjing, Seoul, Rome's Aurelian
+courses of 31 city walls that still stand largely whole (Xi'an, Nanjing, Seoul, Rome's Aurelian
 Wall, the Theodosian Walls, Fez, York, Valletta, Carcassonne and others), traced by
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and read from the
 [Overture Maps](https://overturemaps.org) base theme (release 2026-11-18.0, `type=infrastructure`,
@@ -1046,8 +1049,10 @@ the Thames on its open side. It appears around 200 CE, outlasts the Roman occupa
 encloses the later Saxon town. From the western realignment for Blackfriars in 1275, the
 generated medieval wall takes over. [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1018884), [London Museum](https://www.londonmuseum.org.uk/collections/london-stories/7-main-gates-london-wall/).
 
-The 77,432-byte output (1,028 sections) has SHA-256
-`3b2d317281bb20b5ae557d6c4149b5c286e3ced39fbab1e6adafd8ef4931333c`.
+The surviving circuit at Diyarbakır contributes seven traced sections from the late fourth-century extension onward. [UNESCO](https://whc.unesco.org/en/list/1488/)
+
+The 79,056-byte output (1,035 sections) has SHA-256
+`c148da9e66327b9098ea96b1d302b492096526d1801fb4926aed94c6b3304201`.
 
 ## Human arrival
 

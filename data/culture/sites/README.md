@@ -5,6 +5,12 @@ The tables here place real settlements where the record puts them (M5 plan D7, r
 loads these curated sites alongside the Pleiades catalogue (`settlement::shipped_sites`). The columns are described in
 `tools/bake/timefly_bake/sites.py`.
 
+## Beirut and Plovdiv
+
+[Beirut’s site table](beirut.json) follows the coastal tell through the Bronze and Iron Ages. The excavators estimate three hectares for the fortified city. The Roman districts expand westward, then give way to a smaller occupied area in 551. Chandler’s “Beruit” spelling supplies the 1900 observation in the modern Beirut series. The old harbour and the modern basins have separate landing points. [Excavations at the tell](https://icom.museum/wp-content/uploads/2018/07/9_ICOM-ICMAH_01.pdf#page=17) · [Harbour stratigraphy](https://doi.org/10.1016/j.jas.2008.03.018) · [Port authority chronology](https://portdebeyrouth.com/en/History)
+
+[Plovdiv’s site table](plovdiv.json) distinguishes the Neolithic settlement mound in Lauta from later occupation at Nebet Tepe. The Roman city reaches an estimated 78 hectares on the plain. The medieval population series continues across the contraction toward the Three Hills. The dated core prefers ground inside the old town, with room for suburbs. Footprint estimates, the dated names and census observations are listed in the [city histories](../cities/histories.json). [Regional archaeological museum](https://ramplovdiv.com/крепостта-на-небет-тепе/) · [Medieval fortifications](https://doi.org/10.53250/cba12.147-182) · [Bulgarian population register](https://www.nsi.bg/nrnm/reports/population/list/3660)
+
 ## Chittagong and the Tashkent oasis
 
 [`asian_trade_centres.json`](asian_trade_centres.json) gives calendar-year intervals with an inclusive start and an exclusive end. Each site uses the regional architecture for the flight year. The positions identify a quarter or archaeological site. The game generates the individual buildings and streets.
@@ -137,15 +143,15 @@ uv run --project tools/bake --frozen timefly-bake sites --pleiades /tmp/pleiades
 | Examined | 41,480 |
 | Outside settlement classification | 27,805 |
 | Candidates | 13,675 |
-| Imported identities | 11,342 |
-| Merged into a curated site or another Pleiades identity | 18 |
-| Skipped candidates | 2,315 |
+| Imported identities | 11,314 |
+| Merged into a curated site or another Pleiades identity | 45 |
+| Skipped candidates | 2,316 |
 
-There are 11,452 placement rows because some sites have different locations in
+There are 11,424 placement rows because some sites have different locations in
 different periods. The audit lists the IDs of every merged or skipped candidate by
 reason. Of the skips, 793 have rough or absent geometry, 540 have only a modern proxy,
 425 have unmatched features, 342 lack matched date evidence, and 169 lack a direct
-location. One Sembel point conflicts with the described location near Asmara. The
+location. One Sembel point conflicts with the described location near Asmara. Ad Ansam has an uncertain location and its proxy falls inside Roman Colchester. The
 remaining 45 have multiple exclusion reasons.
 [Machine-readable audit](pleiades-audit.json)
 
@@ -217,6 +223,8 @@ The game tests the inclusive start and exclusive end at the resolution supplied 
 Map data courtesy of OpenHistoricalMap contributors. The default dedication is CC0. Individual source and licence tags, including CC BY, CC BY-SA and ODbL exceptions, remain in the ledger. Those terms apply to the corresponding adapted data. The baker selects, reconciles and rasterizes these features. National Library of Scotland material is reproduced with its permission. [OHM copyright and acknowledgements](https://www.openhistoricalmap.org/copyright) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
 [Six in-game captures](../../../docs/testing/settlements/ohm-flights.jpg) show Kazimierz in 1338 and 1350, All Pines in 1940 and 1970, and Oretum in 200 and 680. The Kazimierz and All Pines pairs use the same camera position. The Oretum pair follows the occupied centre from Pleiades to OHM.
+
+[Historical centres](historical_centres.json) supplies dated locations and areas for excavated sites, fortified towns and surviving quarters between population observations. Each row links the evidence and identifies approximate extents. Sites can move between phases, as at Euesperides and Berenice. The separate western settlements at Thebes and the satellite towns of Gaza retain their own records.
 
 ### Metro audit corrections
 

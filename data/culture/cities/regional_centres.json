@@ -1,0 +1,13 @@
+{
+  "notes": "Present-day city centres used to assign the JRC built-surface pixels in both satellite epochs. These are spatial anchors independent of the historical population observations. The satellite survey determines the occupied cells.",
+  "cities": [
+    {"name": "Anuradhapura", "lat": 8.319, "lon": 80.405},
+    {"name": "Byblos", "lat": 34.123, "lon": 35.65},
+    {"name": "Hebron", "lat": 31.529, "lon": 35.095},
+    {"name": "Kerch", "lat": 45.354, "lon": 36.468},
+    {"name": "Sidon", "lat": 33.56, "lon": 35.375},
+    {"name": "Siem Reap", "lat": 13.356, "lon": 103.855, "occupied_core_m": {"1990": 2000}, "source": "The town occupied the riverfront around National Road 6. Group the fragmented 1990 built clusters within the documented two-kilometre urban core. https://cdri.org.kh/new/wp-content/uploads/2025/02/urban_landtitling_final_1693809778.pdf#page=71 https://openjicareport.jica.go.jp/pdf/11825858_02.pdf#page=6"},
+    {"name": "Yanshi", "lat": 34.727, "lon": 112.79},
+    {"name": "Zadar", "lat": 44.116, "lon": 15.226}
+  ]
+}

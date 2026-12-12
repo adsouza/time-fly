@@ -32,6 +32,44 @@ from timefly_bake.log import configure, traced  # noqa: E402
 ROOT = PROJECT / "data/culture/sites"
 SNAPSHOT = "https://planet.openhistoricalmap.org/planet/planet-261211_0000.osm.pbf"
 SHA256 = "4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793"
+# These point identities describe the cities reconstructed across archaeological
+# phases and population records. The unnamed Beirut point also spans both layers.
+CURATED_GROUPS = {
+    8332744176: "Camulodunum",
+    8332976260: "Singidunum",
+    8333266008: "Iader",
+    8352418312: "Ancyra",
+    8361526436: "Waset",
+    8373633132: "Singidunum",
+    8383793844: "Olisipo",
+    8383793852: "Olisipo",
+    8398065704: "Gaza",
+    8398065708: "Hebron",
+    8403381144: "Malaca",
+    8403382836: "Malaca",
+    8404609356: "Waset",
+    8409922684: "Thăng Long",
+    8416555376: "Thăng Long",
+    8416555380: "Thăng Long",
+    8438016436: "Bukhara",
+    8472955496: "Cholula",
+    8515309116: "Colchester",
+    8515309120: "Colchester",
+    8518743652: "Euesperides",
+    8519634388: "Panticapaeum",
+    8525732836: "Panticapaeum",
+    8526115608: "Sidon",
+    8526117248: "Byblos",
+    8528335136: "Serdica",
+    8612263068: "Multan",
+    8726676420: "Sidon",
+    8769314776: "Benghazi",
+    8764207612: "Amida",
+    8526116164: "Beirut",
+    8726677520: "Beirut",
+    8718510580: "Plovdiv",
+    8718510584: "Plovdiv",
+}
 PRESENT_END = 2027
 CLASSES = set(
     "city town village hamlet isolated_dwelling farm settlement homestead viillage".split()
@@ -442,6 +480,9 @@ def compile_groups(groups):
     index, ids = _catalogue_index()
     sites, shapes, links, overrides = [], {}, {}, defaultdict(list)
     for group, features in sorted(groups.items()):
+        if group in CURATED_GROUPS:
+            links[group] = [f"curated/{CURATED_GROUPS[group]}"]
+            continue
         matches = {v[2]: [] for f in features for v in _existing(f, index, ids)}
         surveyed = {}
         for f in features:
