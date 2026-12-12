@@ -2,6 +2,2906 @@
   "version": 1,
   "entries": [
     {
+      "id": "oriental-pearl-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Oriental Pearl Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2418925,
+        121.4952605
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          99,
+          99
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "pearl",
+            "year": 1991
+          },
+          "caption": "foundation works in Pudong",
+          "sources": [
+            "https://www.massivbau.uni-hannover.de/fileadmin/massivbau/Institut/Exkursionen/Brueckenbauexkursion2019_China/Exkursionsbericht_2019_english_doppelseitig.pdf (Leibniz University Hannover, China excursion report: three tubular columns and two large spheres).",
+            "https://orientalpearltowershanghai.com/oriental-pearl-tower-facts-and-figures/ (30 July 1991 groundbreaking, completion in 1994, 468 m mast). The 1991 footings are schematic.",
+            "https://www.openstreetmap.org/way/40778038 (OpenStreetMap contributors, ODbL: circular central tower footprint)."
+          ],
+          "from": 1991
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "pearl",
+            "year": 1994
+          },
+          "caption": "three concrete shafts and the pink observation spheres",
+          "sources": [
+            "https://www.massivbau.uni-hannover.de/fileadmin/massivbau/Institut/Exkursionen/Brueckenbauexkursion2019_China/Exkursionsbericht_2019_english_doppelseitig.pdf (Leibniz University Hannover, China excursion report: three tubular columns and two large spheres).",
+            "https://orientalpearltowershanghai.com/oriental-pearl-tower-facts-and-figures/ (30 July 1991 groundbreaking, completion in 1994, 468 m mast). The 1991 footings are schematic.",
+            "https://www.openstreetmap.org/way/40778038 (OpenStreetMap contributors, ODbL: circular central tower footprint)."
+          ],
+          "top_m": 468,
+          "from": 1994
+        }
+      ]
+    },
+    {
+      "id": "ifc-south",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai IFC South Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2385835,
+        121.4968158
+      ],
+      "yaw_deg": 178.2,
+      "footprint": {
+        "rect": [
+          51,
+          47
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "ifc-south"
+          },
+          "caption": "Shanghai IFC South Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/164968674 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www1.hkexnews.hk/listedco/listconews/sehk/2010/0317/ltn20100317007.pdf#page=146",
+            "https://www.skyscrapercenter.com/complex/167",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2009/1022/00016_657985/e110.pdf#page=31"
+          ],
+          "top_m": 249.9,
+          "from": 2009
+        }
+      ]
+    },
+    {
+      "id": "ifc-north",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai IFC North Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2390937,
+        121.4978002
+      ],
+      "yaw_deg": 116.7,
+      "footprint": {
+        "rect": [
+          54,
+          52
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "ifc-north"
+          },
+          "caption": "Shanghai IFC North Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/423304682 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www1.hkexnews.hk/listedco/listconews/sehk/2010/0317/ltn20100317007.pdf#page=146",
+            "https://www.skyscrapercenter.com/shanghai/shanghai-ifc-north-tower/763",
+            "https://www.skyscrapercenter.com/complex/167"
+          ],
+          "top_m": 259.9,
+          "from": 2010
+        }
+      ]
+    },
+    {
+      "id": "aurora-plaza",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Aurora Plaza",
+      "category": "Modern structures",
+      "anchor": [
+        31.2365363,
+        121.4952674
+      ],
+      "yaw_deg": 5.5,
+      "footprint": {
+        "rect": [
+          57,
+          49
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "aurora-plaza"
+          },
+          "caption": "Aurora Plaza",
+          "sources": [
+            "https://www.openstreetmap.org/way/164970992 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www.skyscrapercenter.com/shanghai/aurora-plaza-pudong/2145",
+            "https://skyscraperpage.com/b9288/shanghai/aurora-plaza"
+          ],
+          "top_m": 185,
+          "from": 2003
+        }
+      ]
+    },
+    {
+      "id": "boc-pudong",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Bank of China Tower, Pudong",
+      "category": "Modern structures",
+      "anchor": [
+        31.2404767,
+        121.498959
+      ],
+      "yaw_deg": 34.3,
+      "footprint": {
+        "rect": [
+          57,
+          44
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "boc-pudong"
+          },
+          "caption": "Bank of China Tower, Pudong",
+          "sources": [
+            "https://www.openstreetmap.org/way/164957792 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://www.nikken.co.jp/en/projects/office/bank_of_china_tower_shanghai.html",
+            "https://www.skyscrapercenter.com/building/id/1164"
+          ],
+          "top_m": 226.1,
+          "from": 2000
+        }
+      ]
+    },
+    {
+      "id": "super-brand-mall",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Super Brand Mall",
+      "category": "Modern structures",
+      "anchor": [
+        31.2386995,
+        121.4947932
+      ],
+      "yaw_deg": 63.6,
+      "footprint": {
+        "rect": [
+          258,
+          132
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "super-brand-mall"
+          },
+          "caption": "Super Brand Mall",
+          "sources": [
+            "https://www.openstreetmap.org/way/40779113 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://superbrandmall.com/en/about-us",
+            "https://www.scmp.com/article/329842/charoen-revives-construction-complete-one-stop-complex",
+            "The podium height is estimated from the documented storey count."
+          ],
+          "top_m": 40,
+          "from": 2002
+        }
+      ]
+    },
+    {
+      "id": "shanghai-convention-center",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai International Convention Center",
+      "category": "Modern structures",
+      "anchor": [
+        31.241497,
+        121.4924036
+      ],
+      "yaw_deg": 59.7,
+      "footprint": {
+        "rect": [
+          194,
+          117
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 2
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "part_of": "oriental-pearl-tower",
+      "stages": [
+        {
+          "state": "built",
+          "model": "pudong_waterfront",
+          "params": {
+            "building": "shanghai-convention-center"
+          },
+          "caption": "Shanghai International Convention Center",
+          "sources": [
+            "https://www.openstreetmap.org/way/40778072 (OpenStreetMap contributors, ODbL, traced plan).",
+            "https://english.pudong.gov.cn/2017-07/19/c_84708.htm",
+            "https://www.shjx.org.cn/userfiles/files/20230704013828382811342.pdf#page=31",
+            "https://expo.sww.sh.gov.cn/browser/detail.jspx?code=402881e144722a710144762b4a07000c",
+            "The podium height is estimated from the documented storey count.",
+            "https://www.openstreetmap.org/way/164972685",
+            "https://www.openstreetmap.org/way/164972678"
+          ],
+          "top_m": 51,
+          "from": 1999
+        }
+      ]
+    },
+    {
+      "id": "chateau-de-chambord",
+      "rank": 125,
+      "group": "chateau-de-chambord",
+      "name": "Château de Chambord",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        47.61623,
+        1.51725
+      ],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [
+          168,
+          160
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 77.8,
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1519
+          },
+          "caption": "the square keep under construction",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1519
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1539
+          },
+          "caption": "keep, corner towers and central lantern",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1539
+        },
+        {
+          "state": "altered",
+          "model": "cultural_site",
+          "params": {
+            "site": "chambord",
+            "year": 1685
+          },
+          "caption": "flanking wings and enclosed courtyard",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/le-chateau/l-architecture (four-towered keep, staircase lantern, enclosure and lateral wings).",
+            "https://cdn1.chambord.org/en/wp-content/uploads/sites/3/2023/04/DP-2023-CHAMBORD-ENGL.pdf (1519 start, 1539 keep, work completed by 1686). Position and axes from OpenStreetMap way 240990589 (ODbL)."
+          ],
+          "from": 1685
+        }
+      ]
+    },
+    {
+      "id": "chambord-garden-terrace",
+      "rank": 125,
+      "group": "chateau-de-chambord",
+      "name": "Chambord garden terrace",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        47.6169957,
+        1.5172597
+      ],
+      "yaw_deg": 48.92,
+      "footprint": {
+        "rect": [
+          306,
+          306
+        ],
+        "spots_m": [
+          [
+            -140.51,
+            -136.28,
+            23
+          ],
+          [
+            -109.47,
+            -138.41,
+            23
+          ],
+          [
+            -123.92,
+            -121.83,
+            23
+          ],
+          [
+            -138.38,
+            -105.25,
+            23
+          ],
+          [
+            -78.43,
+            -140.54,
+            23
+          ],
+          [
+            -92.88,
+            -123.96,
+            23
+          ],
+          [
+            -107.34,
+            -107.37,
+            23
+          ],
+          [
+            -121.8,
+            -90.79,
+            23
+          ],
+          [
+            -136.25,
+            -74.21,
+            23
+          ],
+          [
+            -61.84,
+            -126.08,
+            23
+          ],
+          [
+            -76.3,
+            -109.5,
+            23
+          ],
+          [
+            -90.76,
+            -92.92,
+            23
+          ],
+          [
+            -105.21,
+            -76.33,
+            23
+          ],
+          [
+            -119.67,
+            -59.75,
+            23
+          ],
+          [
+            -134.13,
+            -43.17,
+            23
+          ],
+          [
+            -30.8,
+            -128.21,
+            23
+          ],
+          [
+            -45.26,
+            -111.63,
+            23
+          ],
+          [
+            -59.72,
+            -95.04,
+            23
+          ],
+          [
+            -74.17,
+            -78.46,
+            23
+          ],
+          [
+            -88.63,
+            -61.88,
+            23
+          ],
+          [
+            -103.09,
+            -45.29,
+            23
+          ],
+          [
+            -117.54,
+            -28.71,
+            23
+          ],
+          [
+            -132.0,
+            -12.13,
+            23
+          ],
+          [
+            0.24,
+            -130.34,
+            23
+          ],
+          [
+            -14.22,
+            -113.75,
+            23
+          ],
+          [
+            -28.68,
+            -97.17,
+            23
+          ],
+          [
+            -43.13,
+            -80.59,
+            23
+          ],
+          [
+            -57.59,
+            -64.0,
+            23
+          ],
+          [
+            -72.05,
+            -47.42,
+            23
+          ],
+          [
+            -86.5,
+            -30.84,
+            23
+          ],
+          [
+            -100.96,
+            -14.25,
+            23
+          ],
+          [
+            -115.42,
+            2.33,
+            23
+          ],
+          [
+            31.28,
+            -132.46,
+            23
+          ],
+          [
+            16.82,
+            -115.88,
+            23
+          ],
+          [
+            2.36,
+            -99.3,
+            23
+          ],
+          [
+            -12.09,
+            -82.71,
+            23
+          ],
+          [
+            -26.55,
+            -66.13,
+            23
+          ],
+          [
+            -41.01,
+            -49.55,
+            23
+          ],
+          [
+            -55.46,
+            -32.96,
+            23
+          ],
+          [
+            -69.92,
+            -16.38,
+            23
+          ],
+          [
+            -84.38,
+            0.2,
+            23
+          ],
+          [
+            62.32,
+            -134.59,
+            23
+          ],
+          [
+            47.86,
+            -118.01,
+            23
+          ],
+          [
+            33.4,
+            -101.42,
+            23
+          ],
+          [
+            18.95,
+            -84.84,
+            23
+          ],
+          [
+            4.49,
+            -68.26,
+            23
+          ],
+          [
+            -9.97,
+            -51.67,
+            23
+          ],
+          [
+            -24.42,
+            -35.09,
+            23
+          ],
+          [
+            -38.88,
+            -18.51,
+            23
+          ],
+          [
+            -53.34,
+            -1.92,
+            23
+          ],
+          [
+            -67.79,
+            14.66,
+            23
+          ],
+          [
+            93.36,
+            -136.72,
+            23
+          ],
+          [
+            78.9,
+            -120.13,
+            23
+          ],
+          [
+            64.44,
+            -103.55,
+            23
+          ],
+          [
+            49.99,
+            -86.97,
+            23
+          ],
+          [
+            35.53,
+            -70.38,
+            23
+          ],
+          [
+            21.07,
+            -53.8,
+            23
+          ],
+          [
+            6.62,
+            -37.22,
+            23
+          ],
+          [
+            -7.84,
+            -20.63,
+            23
+          ],
+          [
+            -22.3,
+            -4.05,
+            23
+          ],
+          [
+            124.4,
+            -138.84,
+            23
+          ],
+          [
+            109.94,
+            -122.26,
+            23
+          ],
+          [
+            95.48,
+            -105.68,
+            23
+          ],
+          [
+            81.03,
+            -89.09,
+            23
+          ],
+          [
+            66.57,
+            -72.51,
+            23
+          ],
+          [
+            52.11,
+            -55.93,
+            23
+          ],
+          [
+            37.66,
+            -39.34,
+            23
+          ],
+          [
+            23.2,
+            -22.76,
+            23
+          ],
+          [
+            8.74,
+            -6.18,
+            23
+          ],
+          [
+            -5.71,
+            10.41,
+            23
+          ],
+          [
+            140.98,
+            -124.39,
+            23
+          ],
+          [
+            126.52,
+            -107.8,
+            23
+          ],
+          [
+            112.07,
+            -91.22,
+            23
+          ],
+          [
+            97.61,
+            -74.64,
+            23
+          ],
+          [
+            83.15,
+            -58.05,
+            23
+          ],
+          [
+            68.7,
+            -41.47,
+            23
+          ],
+          [
+            54.24,
+            -24.89,
+            23
+          ],
+          [
+            39.78,
+            -8.3,
+            23
+          ],
+          [
+            25.33,
+            8.28,
+            23
+          ],
+          [
+            143.11,
+            -93.35,
+            23
+          ],
+          [
+            128.65,
+            -76.76,
+            23
+          ],
+          [
+            114.19,
+            -60.18,
+            23
+          ],
+          [
+            99.74,
+            -43.6,
+            23
+          ],
+          [
+            85.28,
+            -27.01,
+            23
+          ],
+          [
+            70.82,
+            -10.43,
+            23
+          ],
+          [
+            56.37,
+            6.15,
+            23
+          ],
+          [
+            41.91,
+            22.74,
+            23
+          ],
+          [
+            27.45,
+            39.32,
+            23
+          ],
+          [
+            145.23,
+            -62.31,
+            23
+          ],
+          [
+            130.78,
+            -45.72,
+            23
+          ],
+          [
+            116.32,
+            -29.14,
+            23
+          ],
+          [
+            101.86,
+            -12.56,
+            23
+          ],
+          [
+            87.41,
+            4.03,
+            23
+          ],
+          [
+            72.95,
+            20.61,
+            23
+          ],
+          [
+            58.49,
+            37.19,
+            23
+          ],
+          [
+            44.04,
+            53.78,
+            23
+          ],
+          [
+            29.58,
+            70.36,
+            23
+          ],
+          [
+            15.12,
+            86.94,
+            23
+          ],
+          [
+            132.9,
+            -14.68,
+            23
+          ],
+          [
+            118.45,
+            1.9,
+            23
+          ],
+          [
+            103.99,
+            18.48,
+            23
+          ],
+          [
+            89.53,
+            35.07,
+            23
+          ],
+          [
+            75.08,
+            51.65,
+            23
+          ],
+          [
+            60.62,
+            68.23,
+            23
+          ],
+          [
+            46.16,
+            84.82,
+            23
+          ],
+          [
+            31.71,
+            101.4,
+            23
+          ],
+          [
+            17.25,
+            117.98,
+            23
+          ],
+          [
+            135.03,
+            16.36,
+            23
+          ],
+          [
+            120.57,
+            32.94,
+            23
+          ],
+          [
+            106.12,
+            49.52,
+            23
+          ],
+          [
+            91.66,
+            66.11,
+            23
+          ],
+          [
+            77.2,
+            82.69,
+            23
+          ],
+          [
+            62.75,
+            99.27,
+            23
+          ],
+          [
+            48.29,
+            115.86,
+            23
+          ],
+          [
+            33.83,
+            132.44,
+            23
+          ],
+          [
+            137.16,
+            47.4,
+            23
+          ],
+          [
+            122.7,
+            63.98,
+            23
+          ],
+          [
+            108.24,
+            80.56,
+            23
+          ],
+          [
+            93.79,
+            97.15,
+            23
+          ],
+          [
+            79.33,
+            113.73,
+            23
+          ],
+          [
+            64.87,
+            130.31,
+            23
+          ],
+          [
+            139.28,
+            78.44,
+            23
+          ],
+          [
+            124.83,
+            95.02,
+            23
+          ],
+          [
+            110.37,
+            111.6,
+            23
+          ],
+          [
+            95.91,
+            128.19,
+            23
+          ],
+          [
+            141.41,
+            109.48,
+            23
+          ],
+          [
+            126.95,
+            126.06,
+            23
+          ],
+          [
+            112.5,
+            142.64,
+            23
+          ],
+          [
+            143.54,
+            140.52,
+            23
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 77.2,
+        "walled": true,
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1684
+          },
+          "caption": "raised garden terrace beside the moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1684
+        },
+        {
+          "state": "built",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1734
+          },
+          "caption": "French gardens and footbridges over the Petit Canal",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1734
+        },
+        {
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1817
+          },
+          "caption": "simplified lawns beside the dry moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1817
+        },
+        {
+          "state": "altered",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 1972
+          },
+          "caption": "lawns beside the refilled moat",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 1972
+        },
+        {
+          "state": "restored",
+          "model": "surveyed_landscape",
+          "params": {
+            "site": "chambord-terrace",
+            "phase": 2017
+          },
+          "caption": "French-style gardens restored",
+          "sources": [
+            "https://www.chambord.org/en/le-domaine/le-chateau-et-ses-abords/les-jardins-a-la-francaise (1684 terrace and retaining walls, bridges and gardens in the 1730s, dry moat documented in 1817, lawns in 1970, moat refilled in 1972 and 18th-century gardens reinstated in 2017).",
+            "OpenStreetMap contributors, ODbL. Garden island bounded by Grand Canal way 182103866 and Petit Canal way 160523970, footbridges 160523978 and 183640957. IGN RGE ALTI samples the raised terrace at about 77.2 m NGF and the palace courtyard at 77.8 m. Modern paths and beds approximate the 18th-century layout."
+          ],
+          "from": 2017
+        }
+      ],
+      "part_of": "chateau-de-chambord"
+    },
+    {
+      "id": "gateway-arch",
+      "rank": 126,
+      "group": "gateway-arch",
+      "name": "Gateway Arch",
+      "category": "Modern structures",
+      "anchor": [
+        38.62469,
+        -90.18478
+      ],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [
+          199,
+          25
+        ],
+        "spots_m": [
+          [
+            -88,
+            0,
+            11
+          ],
+          [
+            88,
+            0,
+            11
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "arch",
+            "year": 1963
+          },
+          "caption": "stainless-steel legs rising beside the Mississippi",
+          "sources": [
+            "https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm (192 m width and height, triangular sections taper from 16.46 to 5.18 m).",
+            "https://www.nps.gov/jeff/learn/historyculture/arch-construction.htm (construction 1963–65)."
+          ],
+          "from": 1963
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "arch",
+            "year": 1965
+          },
+          "caption": "completed stainless-steel catenary",
+          "sources": [
+            "https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm (192 m width and height, triangular sections taper from 16.46 to 5.18 m).",
+            "https://www.nps.gov/jeff/learn/historyculture/arch-construction.htm (construction 1963–65)."
+          ],
+          "top_m": 192,
+          "from": 1965
+        }
+      ]
+    },
+    {
+      "id": "spring-temple-buddha",
+      "rank": 127,
+      "group": "spring-temple-buddha",
+      "name": "Spring Temple Buddha",
+      "category": "Colossal statues",
+      "anchor": [
+        33.77515,
+        112.45128
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          73,
+          73
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "spring-buddha",
+            "year": 2008
+          },
+          "caption": "bronze Vairocana and the lotus throne",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Spring_Temple_Buddha (completed in 2008, 108 m figure, 20 m lotus throne and 25 m pedestal)."
+          ],
+          "top_m": 153,
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "space-needle",
+      "rank": 128,
+      "group": "space-needle",
+      "name": "Space Needle",
+      "category": "Modern structures",
+      "anchor": [
+        47.6205,
+        -122.34928
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          50,
+          50
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "needle",
+            "year": 1962
+          },
+          "caption": "observation saucer above the Seattle fairgrounds",
+          "sources": [
+            "https://www.spaceneedle.com/facts-1 (1962 opening and 605 ft top).",
+            "https://www.spaceneedle.com/history (Century 21 Exposition, hourglass supports and circular observation deck)."
+          ],
+          "top_m": 184.4,
+          "from": 1962
+        }
+      ]
+    },
+    {
+      "id": "burj-al-arab",
+      "rank": 129,
+      "group": "burj-al-arab",
+      "name": "Burj Al Arab",
+      "category": "Modern structures",
+      "anchor": [
+        25.1412,
+        55.1852
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          540,
+          540
+        ],
+        "spots_m": [
+          [
+            0,
+            0,
+            85
+          ],
+          [
+            165,
+            145,
+            12
+          ],
+          [
+            230,
+            230,
+            12
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 1996
+          },
+          "caption": "reclaimed hotel island",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "from": 1996
+        },
+        {
+          "state": "built",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 1999
+          },
+          "caption": "sail hotel and bridge from Jumeirah Beach",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "top_m": 321,
+          "from": 1999
+        },
+        {
+          "state": "altered",
+          "model": "cultural_site",
+          "params": {
+            "site": "burj",
+            "year": 2016
+          },
+          "caption": "seaward leisure terrace added",
+          "sources": [
+            "https://www.alabbargroup.com/projects/burj-al-arab/ (321 m, 1999 completion, triangular hotel, rooftop helipad and restaurant).",
+            "https://www.thenationalnews.com/lifestyle/2024/07/12/burj-al-arab-construction-history/ (1994–96 reclamation).",
+            "OpenStreetMap contributors (ODbL), coastline way 10275924, bridge way 10275944, hotel way 12700546, helipad way 202638340."
+          ],
+          "top_m": 321,
+          "from": 2016
+        }
+      ]
+    },
+    {
+      "id": "silbury-hill",
+      "rank": 130,
+      "group": "silbury-hill",
+      "name": "Silbury Hill",
+      "category": "Ancient and medieval monuments",
+      "anchor": [
+        51.41578,
+        -1.85748
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          200,
+          200
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "height_m": 148.8,
+        "shoulder_m": 30
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "built",
+          "model": "surveyed_mound",
+          "params": {
+            "site": "silbury",
+            "year": -2400
+          },
+          "caption": "late Neolithic chalk and earth mound",
+          "sources": [
+            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/description/ (over 30 m high and 160 m wide; original summit shape uncertain).",
+            "https://www.english-heritage.org.uk/visit/places/silbury-hill/history/ (mound assembled around 2400 BCE). Present turf profile represents the completed mound. Environment Agency 1 m LiDAR Composite DTM, Ordnance Datum Newlyn, OGL 3.0: https://environment.data.gov.uk/dataset/13787b9a-26a4-4775-8523-806d13af58fc (sampled at 4 m, ditch near 148.8 m and summit 187.53 m)."
+          ],
+          "from": -2400
+        }
+      ]
+    },
+    {
+      "id": "channel-tunnel-folkestone",
+      "rank": 131,
+      "group": "channel-tunnel",
+      "name": "Channel Tunnel · Folkestone",
+      "category": "Bridges and engineering",
+      "anchor": [
+        51.094,
+        1.129
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          4200,
+          1800
+        ],
+        "spots_m": [
+          [-770, 105, 29],
+          [-735, 105, 29],
+          [-700, -140, 29],
+          [-700, -105, 29],
+          [-700, -70, 29],
+          [-700, -35, 29],
+          [-665, -105, 29],
+          [-665, -70, 29],
+          [-665, -35, 29],
+          [-665, 0, 29],
+          [-630, 70, 29],
+          [-595, -245, 29],
+          [-595, -210, 29],
+          [-595, -175, 29],
+          [-595, -140, 29],
+          [-595, -105, 29],
+          [-595, -70, 29],
+          [-560, -245, 29],
+          [-560, -210, 29],
+          [-560, -140, 29],
+          [-560, -105, 29],
+          [-560, -70, 29],
+          [-490, -105, 29],
+          [-455, -245, 29],
+          [-455, -210, 29],
+          [-455, -175, 29],
+          [-455, -70, 29],
+          [-420, -245, 29],
+          [-420, -210, 29],
+          [-420, -105, 29],
+          [-385, -210, 29],
+          [-385, -175, 29],
+          [-350, -210, 29],
+          [-315, -105, 29],
+          [-315, -70, 29],
+          [-280, -140, 29],
+          [-280, -105, 29],
+          [-280, -70, 29],
+          [-245, -140, 29],
+          [-245, -105, 29],
+          [595, -245, 29],
+          [630, -245, 29],
+          [-67, -260, 61],
+          [-27, -251, 61],
+          [1390, -322, 61],
+          [1526, -320, 61],
+          [1668, -317, 61],
+          [1774, -330, 61],
+          [1874, -330, 61],
+          [-155, -310, 61],
+          [-197, -335, 61],
+          [-30, -223, 61],
+          [1208, -389, 61],
+          [1337, -321, 61],
+          [77, -240, 61],
+          [148, -204, 61],
+          [222, -212, 61],
+          [284, -161, 61],
+          [371, -206, 61],
+          [414, -243, 61],
+          [456, -220, 61],
+          [541, -280, 61],
+          [628, -294, 61],
+          [710, -260, 61],
+          [794, -273, 61],
+          [918, -277, 61],
+          [1007, -336, 61],
+          [1145, -349, 61],
+          [1227, -327, 61],
+          [1163, -360, 61],
+          [161, -175, 61],
+          [230, -123, 61],
+          [280, -270, 61],
+          [361, -283, 61],
+          [455, -266, 61],
+          [511, -258, 61],
+          [714, -355, 61],
+          [801, -322, 61],
+          [851, -360, 61],
+          [1079, -362, 61],
+          [634, -187, 61],
+          [1334, -308, 61],
+          [1380, -262, 61],
+          [1572, -272, 61],
+          [392, -149, 61],
+          [472, -162, 61],
+          [527, -105, 61],
+          [677, -239, 61],
+          [766, -237, 61],
+          [876, -226, 61],
+          [976, -180, 61],
+          [1049, -313, 61],
+          [1118, -264, 61],
+          [1162, -311, 61],
+          [1228, -313, 61],
+          [1581, -297, 61],
+          [1682, -314, 61],
+          [-428, 282, 61],
+          [-367, 221, 61],
+          [-266, 182, 61],
+          [-118, 136, 61],
+          [-38, 105, 61],
+          [-34, 161, 61],
+          [41, 73, 61],
+          [140, -17, 61],
+          [313, -9, 61],
+          [332, 25, 61],
+          [395, -36, 61],
+          [58, 2, 61],
+          [-24, 23, 61],
+          [-17, 36, 61],
+          [222, -36, 61],
+          [304, -54, 61],
+          [116, 102, 61],
+          [-58, 51, 61],
+          [200, 11, 61],
+          [-436, 131, 61],
+          [-319, 155, 61],
+          [-272, 88, 61],
+          [-189, 66, 61],
+          [-168, 95, 61],
+          [-196, 138, 61],
+          [-494, 246, 61],
+          [-328, 271, 61],
+          [359, -52, 61],
+          [492, -46, 61],
+          [658, -130, 61],
+          [-689, -238, 61],
+          [-744, -11, 61],
+          [1481, -279, 61],
+          [1313, -241, 61],
+          [1227, -227, 61],
+          [1166, -217, 61],
+          [1049, -180, 61],
+          [-184, 221, 61],
+          [-259, 250, 61],
+          [-549, 247, 61],
+          [-606, 198, 61],
+          [882, -165, 61],
+          [692, -135, 61],
+          [-560, 220, 61],
+          [1753, -310, 61],
+          [1395, -240, 61],
+          [1139, -194, 61],
+          [1832, -323, 61],
+          [567, -76, 61],
+          [-109, 191, 61],
+          [-63, 180, 61],
+          [41, 132, 61],
+          [659, -102, 61],
+          [462, -33, 61],
+          [61, -166, 61],
+          [364, -173, 61],
+          [540, -233, 61],
+          [847, -311, 61],
+          [964, -300, 61],
+          [888, -336, 61],
+          [-415, 231, 61],
+          [-521, 230, 61],
+          [79, -255, 61],
+          [152, -264, 61],
+          [422, -323, 61],
+          [474, -316, 61],
+          [634, -342, 61],
+          [848, -392, 61],
+          [933, -406, 61],
+          [1014, -386, 61],
+          [1066, -389, 61],
+          [198, -257, 61],
+          [554, -329, 61],
+          [1128, -400, 61],
+          [286, -193, 61],
+          [861, -154, 61],
+          [787, -150, 61],
+          [960, -166, 61],
+          [417, -17, 61],
+          [267, 43, 61],
+          [192, 72, 61],
+          [-504, -192, 61],
+          [-1165, 106, 61],
+          [-679, 73, 61]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 40
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "channel_terminal",
+          "params": {
+            "site": "folkestone",
+            "year": 1988,
+            "ground_step_m": 60
+          },
+          "caption": "earthworks for the shuttle terminal",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1988
+        },
+        {
+          "state": "altered",
+          "model": "channel_terminal",
+          "params": {
+            "site": "folkestone",
+            "year": 1991,
+            "ground_step_m": 60
+          },
+          "caption": "loading platforms and approach works under construction",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1991
+        },
+        {
+          "state": "built",
+          "model": "channel_terminal",
+          "params": {
+            "site": "folkestone",
+            "year": 1994,
+            "ground_step_m": 60
+          },
+          "caption": "surface rail approaches, vehicle platforms and running-tunnel portals",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1994
+        }
+      ]
+    },
+    {
+      "id": "channel-tunnel-coquelles",
+      "rank": 131,
+      "group": "channel-tunnel",
+      "name": "Channel Tunnel · Coquelles",
+      "category": "Bridges and engineering",
+      "anchor": [
+        50.924,
+        1.8
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          5300,
+          3400
+        ],
+        "spots_m": [
+          [490, 0, 29],
+          [490, 35, 29],
+          [525, -35, 29],
+          [525, 0, 29],
+          [875, 280, 29],
+          [1015, 70, 29],
+          [1015, 105, 29],
+          [1050, 105, 29],
+          [1085, -70, 29],
+          [1190, -245, 29],
+          [1400, 35, 29],
+          [1435, 0, 29],
+          [1470, -35, 29],
+          [1505, -105, 29],
+          [1540, -140, 29],
+          [1610, -840, 29],
+          [1610, -805, 29],
+          [1645, -840, 29],
+          [1645, -805, 29],
+          [1645, -770, 29],
+          [1645, -735, 29],
+          [1645, -700, 29],
+          [1645, -665, 29],
+          [1645, -630, 29],
+          [1645, -210, 29],
+          [1680, -945, 29],
+          [1680, -910, 29],
+          [1680, -875, 29],
+          [1680, -840, 29],
+          [1680, -805, 29],
+          [1680, -770, 29],
+          [1680, -735, 29],
+          [1680, -700, 29],
+          [1680, -665, 29],
+          [1680, -630, 29],
+          [1680, -595, 29],
+          [1680, -245, 29],
+          [1715, -910, 29],
+          [1715, -875, 29],
+          [1715, -840, 29],
+          [1715, -805, 29],
+          [1715, -770, 29],
+          [1715, -735, 29],
+          [1715, -700, 29],
+          [1715, -665, 29],
+          [1715, -630, 29],
+          [1715, -595, 29],
+          [1715, -280, 29],
+          [1750, -910, 29],
+          [1750, -875, 29],
+          [1750, -840, 29],
+          [1750, -805, 29],
+          [1750, -770, 29],
+          [1750, -735, 29],
+          [1750, -700, 29],
+          [1750, -665, 29],
+          [1750, -630, 29],
+          [1750, -595, 29],
+          [1750, -560, 29],
+          [1785, -910, 29],
+          [1785, -875, 29],
+          [1785, -840, 29],
+          [1785, -805, 29],
+          [1785, -770, 29],
+          [1785, -735, 29],
+          [1820, -910, 29],
+          [1890, -770, 29],
+          [1890, -735, 29],
+          [1890, -700, 29],
+          [1890, -665, 29],
+          [1890, -630, 29],
+          [1925, -980, 29],
+          [1925, -945, 29],
+          [1925, -910, 29],
+          [1925, -875, 29],
+          [1925, -840, 29],
+          [1925, -805, 29],
+          [1925, -770, 29],
+          [1925, -735, 29],
+          [1925, -700, 29],
+          [1925, -665, 29],
+          [1960, -980, 29],
+          [1960, -945, 29],
+          [1960, -910, 29],
+          [1960, -875, 29],
+          [1960, -840, 29],
+          [1960, -805, 29],
+          [1960, -770, 29],
+          [1960, -735, 29],
+          [1960, -700, 29],
+          [1995, -980, 29],
+          [1995, -945, 29],
+          [1995, -910, 29],
+          [1995, -875, 29],
+          [1995, -840, 29],
+          [1995, -805, 29],
+          [1995, -770, 29],
+          [1995, -735, 29],
+          [2030, -945, 29],
+          [2030, -910, 29],
+          [2030, -875, 29],
+          [2030, -840, 29],
+          [2030, -805, 29],
+          [2030, -770, 29],
+          [2030, -735, 29],
+          [2065, -945, 29],
+          [2065, -910, 29],
+          [2065, -875, 29],
+          [2065, -840, 29],
+          [2065, -805, 29],
+          [2065, -770, 29],
+          [2100, -945, 29],
+          [2100, -910, 29],
+          [2100, -875, 29],
+          [1027, 697, 61],
+          [996, 706, 61],
+          [932, 758, 61],
+          [825, 846, 61],
+          [792, 930, 61],
+          [733, 936, 61],
+          [639, 986, 61],
+          [571, 978, 61],
+          [405, 997, 61],
+          [1894, 20, 61],
+          [1852, 63, 61],
+          [1782, 70, 61],
+          [1659, 221, 61],
+          [1596, 223, 61],
+          [1533, 274, 61],
+          [1439, 341, 61],
+          [756, 624, 61],
+          [698, 717, 61],
+          [603, 786, 61],
+          [1329, 215, 61],
+          [1394, 147, 61],
+          [-913, 417, 61],
+          [-980, 348, 61],
+          [-1023, 337, 61],
+          [-1135, 259, 61],
+          [-1376, 142, 61],
+          [-1261, 188, 61],
+          [-1213, 215, 61],
+          [-518, 744, 61],
+          [-575, 680, 61],
+          [-674, 600, 61],
+          [-772, 458, 61],
+          [1146, 630, 61],
+          [1198, 575, 61],
+          [1265, 521, 61],
+          [1392, 420, 61],
+          [1503, 289, 61],
+          [1665, 124, 61],
+          [1720, 121, 61],
+          [1820, 28, 61],
+          [2044, -96, 61],
+          [1387, 185, 61],
+          [1493, 178, 61],
+          [1784, -165, 61],
+          [1852, -222, 61],
+          [1917, -275, 61],
+          [1006, 646, 61],
+          [1021, 649, 61],
+          [1145, 563, 61],
+          [1166, 408, 61],
+          [1294, 355, 61],
+          [1287, 312, 61],
+          [1564, 26, 61],
+          [1363, 298, 61],
+          [1159, 470, 61],
+          [1595, 120, 61],
+          [1647, 52, 61],
+          [1728, 10, 61],
+          [1806, -40, 61],
+          [1861, -99, 61],
+          [1886, -115, 61],
+          [2005, -169, 61],
+          [2035, -183, 61],
+          [2116, -215, 61],
+          [2258, -300, 61],
+          [2300, -346, 61],
+          [2377, -388, 61],
+          [2417, -454, 61],
+          [2095, -333, 61],
+          [2059, -330, 61],
+          [1954, -290, 61],
+          [1354, -639, 61],
+          [1293, -469, 61],
+          [1281, -409, 61],
+          [1177, -348, 61],
+          [1161, -287, 61],
+          [1199, -198, 61],
+          [1107, -162, 61],
+          [1037, -64, 61],
+          [1024, -13, 61],
+          [978, 168, 61],
+          [881, 180, 61],
+          [935, 246, 61],
+          [817, 359, 61],
+          [868, 429, 61],
+          [746, 458, 61],
+          [787, 575, 61],
+          [685, 639, 61],
+          [1306, 537, 61],
+          [-76, 951, 61],
+          [-24, 951, 61],
+          [122, 986, 61],
+          [226, 1062, 61],
+          [291, 1078, 61],
+          [364, 1040, 61],
+          [424, 1030, 61],
+          [478, 1030, 61],
+          [682, 978, 61],
+          [894, 869, 61],
+          [986, 799, 61],
+          [1053, 791, 61],
+          [1120, 723, 61],
+          [1187, 654, 61],
+          [1228, 576, 61],
+          [1370, 484, 61],
+          [1562, 327, 61],
+          [1607, 256, 61],
+          [1805, 134, 61],
+          [1881, 64, 61],
+          [1945, 11, 61],
+          [2073, -94, 61],
+          [2137, -146, 61],
+          [2201, -199, 61],
+          [2434, -488, 61],
+          [2447, -588, 61],
+          [2456, -649, 61],
+          [2458, -703, 61],
+          [2472, -764, 61],
+          [2463, -812, 61],
+          [2418, -887, 61],
+          [2392, -938, 61],
+          [2354, -994, 61],
+          [2308, -1072, 61],
+          [2209, -1139, 61],
+          [2171, -1158, 61],
+          [2073, -1189, 61],
+          [2027, -1196, 61],
+          [1954, -1179, 61],
+          [1804, -1170, 61],
+          [1757, -1144, 61],
+          [1650, -27, 61],
+          [1934, -129, 61],
+          [2073, -165, 61],
+          [1282, 390, 61],
+          [1359, 327, 61],
+          [1435, 264, 61],
+          [1543, 204, 61],
+          [97, 1020, 61],
+          [357, 1089, 61],
+          [438, 1093, 61],
+          [519, 1088, 61],
+          [590, 1076, 61],
+          [723, 1031, 61],
+          [784, 1000, 61],
+          [836, 968, 61],
+          [888, 928, 61],
+          [970, 859, 61],
+          [1331, 466, 61],
+          [386, 911, 61],
+          [328, 884, 61],
+          [293, 881, 61],
+          [203, 998, 61],
+          [41, 975, 61],
+          [1346, 427, 61],
+          [1409, 376, 61],
+          [1966, -39, 61],
+          [-109, 946, 61],
+          [-206, 923, 61],
+          [-281, 901, 61],
+          [-350, 871, 61],
+          [-417, 830, 61],
+          [-458, 813, 61],
+          [-632, 615, 61],
+          [-683, 563, 61],
+          [1496, 54, 61],
+          [2267, -1080, 61],
+          [2190, -1128, 61],
+          [2134, -1153, 61],
+          [486, 760, 61],
+          [560, 741, 61],
+          [552, 826, 61],
+          [523, 846, 61],
+          [-836, 469, 61],
+          [-1194, 245, 61],
+          [-1057, 303, 61],
+          [-922, 372, 61],
+          [-825, 436, 61],
+          [-731, 522, 61],
+          [-397, 747, 61],
+          [-321, 801, 61],
+          [-244, 856, 61],
+          [-130, 935, 61],
+          [-103, 932, 61],
+          [-605, 583, 61],
+          [-490, 664, 61],
+          [-295, 812, 61],
+          [-26, 943, 61],
+          [1641, 12, 61],
+          [1699, -45, 61],
+          [1090, 504, 61],
+          [1154, 388, 61],
+          [1174, 353, 61],
+          [1219, 284, 61],
+          [1284, 168, 61],
+          [1330, 84, 61],
+          [1674, -1112, 61],
+          [1669, -1083, 61],
+          [1578, -1040, 61],
+          [1580, -1001, 61],
+          [1510, -931, 61],
+          [1492, -923, 61],
+          [1485, -871, 61],
+          [1421, -684, 61],
+          [1388, -576, 61],
+          [1323, -421, 61],
+          [1996, -311, 61],
+          [1802, -121, 61],
+          [1522, -953, 61],
+          [1403, -759, 61],
+          [1408, -634, 61],
+          [1314, -533, 61],
+          [1355, -469, 61],
+          [1240, -272, 61],
+          [1193, -155, 61],
+          [1152, -82, 61],
+          [1071, 64, 61],
+          [361, 1000, 61],
+          [284, 1009, 61],
+          [2308, -299, 61],
+          [487, 993, 61],
+          [1063, 564, 61],
+          [2199, -275, 61],
+          [1315, -374, 61],
+          [1299, -280, 61],
+          [1234, -228, 61],
+          [1176, -60, 61],
+          [1112, -9, 61],
+          [1094, 87, 61],
+          [1033, 164, 61],
+          [990, 210, 61],
+          [988, 245, 61],
+          [891, 324, 61],
+          [898, 405, 61],
+          [809, 566, 61],
+          [1258, 201, 61],
+          [1294, -526, 61],
+          [1300, 126, 61],
+          [1624, 48, 61],
+          [1722, -54, 61],
+          [-536, 638, 61],
+          [-466, 692, 61],
+          [1561, 78, 61],
+          [447, 824, 61],
+          [235, 906, 61],
+          [120, 935, 61],
+          [79, 939, 61],
+          [142, 1022, 61],
+          [849, 898, 61],
+          [2280, -1095, 61],
+          [1898, -1194, 61],
+          [1443, -755, 61],
+          [1240, -335, 61],
+          [1366, -511, 61],
+          [1120, -213, 61],
+          [954, 85, 61],
+          [923, 105, 61],
+          [871, 234, 61],
+          [829, 309, 61],
+          [754, 407, 61],
+          [712, 482, 61],
+          [1200, -385, 61],
+          [1135, -273, 61],
+          [1078, -138, 61],
+          [1008, -46, 61],
+          [995, 11, 61],
+          [788, 383, 61],
+          [705, 532, 61],
+          [658, 652, 61],
+          [560, 696, 61],
+          [650, 690, 61],
+          [854, 486, 61],
+          [449, 786, 61],
+          [384, 859, 61],
+          [841, -1256, 61],
+          [795, -429, 61]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "channel_terminal",
+          "params": {
+            "site": "coquelles",
+            "year": 1988,
+            "ground_step_m": 60
+          },
+          "caption": "earthworks for the shuttle terminal",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1988
+        },
+        {
+          "state": "altered",
+          "model": "channel_terminal",
+          "params": {
+            "site": "coquelles",
+            "year": 1991,
+            "ground_step_m": 60
+          },
+          "caption": "loading platforms and approach works under construction",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1991
+        },
+        {
+          "state": "built",
+          "model": "channel_terminal",
+          "params": {
+            "site": "coquelles",
+            "year": 1994,
+            "ground_step_m": 60
+          },
+          "caption": "surface rail approaches, vehicle platforms and running-tunnel portals",
+          "sources": [
+            "https://assets.publishing.service.gov.uk/media/572b0031ed915d1452000000/160505_ReportET2016_eurotunnel_eng.pdf (UK and French rail investigation bodies, figure 1: terminals, Castle Hill and Beussingue portals, operation from 1994).",
+            "https://kentrail.uk/Cheriton.htm (April and summer 1991 terminal works, loading ramps before most tracks).",
+            "https://kentrail.uk/coquelles_shuttle_terminal.htm (February 1991 earthworks and untracked workshop, overhead line foundations later in 1991).",
+            "OpenStreetMap contributors, ODbL: Getlink surface railway ways, terminal buildings and platforms, retrieved 2026-12-12. Construction extents are schematic."
+          ],
+          "from": 1994
+        }
+      ]
+    },
+    {
+      "id": "castel-dell-ovo",
+      "rank": 132,
+      "group": "castel-dell-ovo",
+      "name": "Castel dell’Ovo",
+      "category": "Forts and palaces",
+      "anchor": [
+        40.82825,
+        14.24756
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          666,
+          466
+        ],
+        "spots_m": [
+          [
+            2,
+            -23,
+            26
+          ],
+          [
+            2,
+            9,
+            24
+          ],
+          [
+            21,
+            38,
+            29
+          ],
+          [
+            46,
+            64,
+            32
+          ],
+          [
+            66,
+            95,
+            25
+          ],
+          [
+            96,
+            136,
+            20
+          ],
+          [
+            12,
+            -88,
+            9
+          ],
+          [
+            27,
+            -154,
+            9
+          ]
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1154
+          },
+          "caption": "Norman keep on the tuff islet of Megaride",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1154
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1279
+          },
+          "caption": "Angevin castle with high towers",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1279
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1450
+          },
+          "caption": "Aragonese ramparts and lowered towers",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1450
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1503
+          },
+          "caption": "bastioned sea castle with artillery terraces",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75."
+          ],
+          "from": 1503
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "naples",
+            "year": 1900
+          },
+          "caption": "sea castle above Borgo Marinari and the Santa Lucia harbour arm",
+          "sources": [
+            "https://www.comune.napoli.it/flex/cm/pages/ServeAttachment.php/L/IT/D/D.95f229900afd2a58c300/P/BLOB%3AID%3D5649/E/pdf (Comune di Napoli: Norman fortress enlarged under Roger II; medieval rebuilding).",
+            "https://www.bnnonline.it/it/283/musei (Biblioteca Nazionale di Napoli: Alfonso V lowered towers and reinforced the defences).",
+            "https://en.wikipedia.org/wiki/Castel_dell%27Ovo (first Norman castle in the twelfth century, present appearance after Aragonese rebuilding and the 1503 siege). OpenStreetMap contributors (ODbL), way 338168783 and Pontile di Castel dell’Ovo ways 338157972, 338157974–75.",
+            "OpenStreetMap contributors, ODbL. Isolotto di Megaride way 183583375 includes the harbour arm and outer quay. Sixteen mapped waterfront building footprints give the present plan. Building heights and the pre-harbour rock margin are schematic.",
+            "https://www.istitutoeuroarabo.it/DM/santa-lucia-un-quartiere-napoletano-in-trasformazione-da-borgo-marinaro-a-luogo-di-loisir/ (Maria Sirago, Santa Lucia: nineteenth-century harbour construction, fishing village resettled on Megaride after the late-century redevelopment, rowing club founded 1893). The waterfront from circa 1900 uses the modern outline."
+          ],
+          "from": 1900,
+          "spots_m": [
+            [2, -23, 26],
+            [2, 9, 24],
+            [21, 38, 29],
+            [46, 64, 32],
+            [66, 95, 25],
+            [96, 136, 20],
+            [12, -88, 9],
+            [27, -154, 9],
+            [122, 104, 21],
+            [163, 155, 26],
+            [19, -34, 9],
+            [68, 9, 14],
+            [100, 18, 15],
+            [98, 56, 15],
+            [45, -23, 13],
+            [72, -33, 14],
+            [101, -22, 19],
+            [129, 146, 8],
+            [159, 190, 16],
+            [122, 158, 10],
+            [192, 196, 11],
+            [122, 174, 6],
+            [130, 183, 6],
+            [50, -13, 7]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prague-castle",
+      "rank": 133,
+      "group": "prague-castle",
+      "name": "Prague Castle and St. Vitus Cathedral",
+      "category": "Forts and palaces",
+      "anchor": [
+        50.09085,
+        14.4005
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          720,
+          345
+        ]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 250,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 880,
+            "ground_step_m": 20
+          },
+          "caption": "earthen stronghold and Church of the Virgin Mary",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 880
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 925,
+            "ground_step_m": 20
+          },
+          "caption": "St. Vitus rotunda and St. George’s",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 925
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1060,
+            "ground_step_m": 20
+          },
+          "caption": "Romanesque basilica with two steeples",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1060
+        },
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1344,
+            "ground_step_m": 20
+          },
+          "caption": "Gothic choir under construction",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1344
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1419,
+            "ground_step_m": 20
+          },
+          "caption": "medieval choir and unfinished south tower",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1419
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1502,
+            "ground_step_m": 20
+          },
+          "caption": "Vladislav Hall above the ramparts",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1502
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1775,
+            "ground_step_m": 20
+          },
+          "caption": "Theresian courtyards and the south tower",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1775
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "prague",
+            "year": 1929,
+            "ground_step_m": 20
+          },
+          "caption": "cathedral completed with its twin west towers",
+          "sources": [
+            "https://www.hrad.cz/en/prague-castle-for-visitors/other/history-of-prague-castle-10340 (foundation around 880, earth and stone ramparts, churches and palace).",
+            "https://www.hrad.cz/en/prague-castle-for-visitors/objects-for-visitors/st.-vitus-cathedral-10330 (rotunda c. 925, basilica after 1060, Gothic work from 1344, western extension and consecration in 1929).",
+            "https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/ (Theresian renovations 1755–1775). OpenStreetMap contributors (ODbL), castle perimeter 1568419131 and cathedral 1568419039."
+          ],
+          "from": 1929
+        }
+      ]
+    },
+    {
+      "id": "brandenburg-gate",
+      "rank": 134,
+      "group": "brandenburg-gate",
+      "name": "Brandenburg Gate",
+      "category": "Religious and monumental architecture",
+      "anchor": [
+        52.51628,
+        13.3777
+      ],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [
+          100,
+          130
+        ],
+        "clear_m": [
+          79,
+          80
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1734
+          },
+          "caption": "the western customs gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1734
+        },
+        {
+          "state": "begun",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1788
+          },
+          "caption": "new Doric gate under construction",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1788
+        },
+        {
+          "state": "built",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1791
+          },
+          "caption": "five passages through the Doric gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1791
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1793
+          },
+          "caption": "Schadow’s Quadriga crowns the gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1793
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1806
+          },
+          "caption": "the Quadriga removed to Paris",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1806
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1814
+          },
+          "caption": "the Quadriga returned to Berlin",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1814
+        },
+        {
+          "state": "ruined",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1945
+          },
+          "caption": "gate and Quadriga damaged in the war",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1945
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1958
+          },
+          "caption": "reconstructed gate with replacement Quadriga",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1958
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1961
+          },
+          "caption": "gate isolated behind the Berlin Wall",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1961
+        },
+        {
+          "state": "altered",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1989
+          },
+          "caption": "border crossing reopened at the gate",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1989
+        },
+        {
+          "state": "restored",
+          "model": "european_monument",
+          "params": {
+            "site": "berlin",
+            "year": 1990
+          },
+          "caption": "wall dismantled and the roadway reopened",
+          "sources": [
+            "https://denkmaldatenbank.berlin.de/daobj.php?obj_dok_nr=09065019 (Berlin heritage register: customs gate from 1734, Doric gate built 1788–1791, five passages, quadriga in 1793).",
+            "https://www.visitberlin.de/en/brandenburg-gate (65.5 m overall, twin ranks of six Doric columns, Quadriga taken in 1806 and restored in 1814, gate reopened 22 December 1989).",
+            "https://www.berlin.de/en/attractions-and-sights/3560266-3104052-brandenburg-gate.en.html (postwar reconstruction). Barrier alignments schematic."
+          ],
+          "from": 1990
+        }
+      ]
+    },
+    {
+      "id": "shanghai-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2355547,
+        121.5012706
+      ],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [
+          108,
+          108
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "foundation"
+          },
+          "caption": "foundations for the new Shanghai Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 3.5,
+          "from": 2008
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "frame"
+          },
+          "caption": "the 580-metre structural frame before its crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 580,
+          "from": 2013
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "shanghai",
+            "phase": "built"
+          },
+          "caption": "the twisting curtain wall and completed 632-metre crown",
+          "sources": [
+            "https://www.openstreetmap.org/way/165792123 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://en.shanghaitower.com/ProjectIntroduction.html",
+            "https://www.skyscrapercenter.com/building/shanghaitower/56",
+            "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250829/c3bbe11f97c84eefac249a80b842a865.html",
+            "https://www.gensler.com/uploads/document/242/file/Shanghai_Tower_Facade_Design_Process_11_10_2011.pdf (the architect’s rounded triangular enclosure rotates 120 degrees).",
+            "https://www.scmp.com/news/china/article/1294101/chinas-tallest-building-nears-finish-shanghai (the steel frame reached 580 m in August 2013)."
+          ],
+          "top_m": 632,
+          "from": 2014
+        }
+      ]
+    },
+    {
+      "id": "shanghai-world-financial-center",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Shanghai World Financial Center",
+      "category": "Modern structures",
+      "anchor": [
+        31.2365768,
+        121.5030405
+      ],
+      "yaw_deg": 40.1,
+      "footprint": {
+        "rect": [
+          91,
+          90
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "foundation"
+          },
+          "caption": "piles for the Shanghai World Financial Center",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1997
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "resumed"
+          },
+          "caption": "construction resumes after the pause at foundation level",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 11,
+          "from": 2003
+        },
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "frame"
+          },
+          "caption": "steel frame topped out above the trapezoidal aperture",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2007
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "swfc",
+            "phase": "built"
+          },
+          "caption": "completed observatory spanning the high trapezoidal opening",
+          "sources": [
+            "https://www.openstreetmap.org/way/10691100 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.mori.co.jp/en/projects/swfc/",
+            "https://www.mori.co.jp/en/press/release/shanghai_world_financial_cente/ (the developer records topping out at 492 m on 14 September 2007).",
+            "https://www.openstreetmap.org/way/279942892 (mapped upper bridge across the opening, ODbL)."
+          ],
+          "top_m": 492,
+          "from": 2008
+        }
+      ]
+    },
+    {
+      "id": "jin-mao-tower",
+      "rank": 124,
+      "group": "oriental-pearl-tower",
+      "name": "Jin Mao Tower",
+      "category": "Modern structures",
+      "anchor": [
+        31.2372508,
+        121.5014061
+      ],
+      "yaw_deg": 44.1,
+      "footprint": {
+        "rect": [
+          88,
+          86
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "state": "begun",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "foundation"
+          },
+          "caption": "foundations for Jin Mao Tower",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 3.5,
+          "from": 1994
+        },
+        {
+          "state": "built",
+          "model": "lujiazui-tower",
+          "params": {
+            "site": "jin-mao",
+            "phase": "built"
+          },
+          "caption": "stepped 88-storey tower with a pyramidal crown and spire",
+          "sources": [
+            "https://www.openstreetmap.org/way/376075961 (OpenStreetMap contributors, ODbL 1.0; tower footprint and orientation).",
+            "https://www.som.com/projects/jin-mao-tower/",
+            "https://www.hkexnews.hk/listedco/listconews/sehk/2016/0412/ltn20160412222.pdf#page=46",
+            "https://www.openstreetmap.org/way/188377486 (the tower’s projecting corners and occupied shaft; ODbL)."
+          ],
+          "top_m": 420.5,
+          "from": 1999
+        }
+      ]
+    },
+    {
       "id": "sultan-ahmed-mosque",
       "rank": 96,
       "group": "sultan-ahmed-mosque",

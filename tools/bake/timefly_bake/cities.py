@@ -64,6 +64,7 @@ class CitiesError(ValueError):
     """A raw table is malformed (wrong header, bad coordinates, a bad year or population)."""
 
 
+@traced
 def year_of(column: str) -> int:
     """The astronomical year of a ``BC_n`` or ``AD_n`` column (``BC_1`` is 0)."""
     era, _, n = column.partition("_")
@@ -78,12 +79,14 @@ def year_of(column: str) -> int:
     raise CitiesError(f"column {column!r} is not a year")
 
 
+@traced
 def name_key(name: str) -> str:
     """A name compared without case, accents, spaces, hyphens or apostrophes."""
     plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     return "".join(ch for ch in plain.lower() if ch.isalnum())
 
 
+@traced
 def distance_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Great-circle distance between two (lat, lon) points in degrees."""
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
@@ -154,6 +157,7 @@ def read_table(text: str, source: str) -> list[dict]:
     return cities
 
 
+@traced
 def read_points(text: str) -> list[dict]:
     """The point moves of ``points.json``: name, country, ``from`` and ``to`` as (lat, lon)."""
     moves = json.loads(text)["points"]
@@ -168,6 +172,7 @@ def read_points(text: str) -> list[dict]:
     return moves
 
 
+@traced
 def move_points(tables: list[list[dict]], moves: list[dict]) -> None:
     """Moves each row a point move matches (every table's) to its ``to``; refuses a move that
     matches no row."""
@@ -251,6 +256,7 @@ def merge(tables: list[list[dict]]) -> list[dict]:
     return merged
 
 
+@traced
 def modern_footprint_anchor(city: dict) -> bool:
     """A dated series ending before satellite footprints start belongs to the historical view."""
     end = city.get("years", [None, None])[1]
@@ -259,6 +265,7 @@ def modern_footprint_anchor(city: dict) -> bool:
     )
 
 
+@traced
 def apply_histories(cities: list[dict], histories: list[dict]) -> list[dict]:
     """Apply sourced population revisions and split each city into dated locations."""
     by_city = {(h["city"], h["country"]): h for h in histories}

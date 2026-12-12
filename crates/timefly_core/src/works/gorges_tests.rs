@@ -106,7 +106,8 @@ fn black_canyon_holds_the_river_then_the_lakes() {
 
 #[test]
 fn a_region_far_from_any_gorge_has_none() {
-    assert!(records(&spec(48.8584, 2.2945, 2026)).is_empty());
+    // The central Atlantic is beyond the 300 km field of any surveyed land channel.
+    assert!(records(&spec(14., -38., 2026)).is_empty());
     // Nor one before the gorge's own date.
     assert!(records(&spec(DAM[0], DAM[1], -20_000)).is_empty());
 }
@@ -164,5 +165,62 @@ fn the_gardon_flows_below_the_aqueduct_at_roman_and_modern_stops() {
         let (water, _) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
         assert!((18.0..20.0).contains(&water), "{year} water {water}");
         assert!(bed < water && bed > 15., "{year} floor {bed}");
+    }
+}
+
+#[test]
+fn mississippi_runs_east_of_the_gateway_arch() {
+    let s = spec(38.62469, -90.18478, 2026);
+    let cuts = records(&s);
+    let [x, z] = local(&s, [38.62469, -90.180195]);
+    let (level, flow) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+    assert!((level - 117.8).abs() < 0.1 && flow[1] > 0.);
+    assert!(ground(&cuts, [x, z], 135.) < level);
+    let [x, z] = local(&s, [38.62469, -90.1840]);
+    assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+}
+
+#[test]
+fn chambord_moat_dries_and_refills_while_the_cosson_flows() {
+    for (year, wet) in [
+        (1526, false),
+        (1776, true),
+        (1929, false),
+        (1991, true),
+        (2026, true),
+    ] {
+        let s = spec(47.61623, 1.51725, year);
+        let cuts = records(&s);
+        let [x, z] = local(&s, [47.616658, 1.516965]);
+        assert_eq!(
+            GroundFeature::gorge_water_at(&cuts, x, z).is_some(),
+            wet,
+            "{year}"
+        );
+        let [x, z] = local(&s, [47.618941, 1.517374]);
+        assert_eq!(
+            GroundFeature::gorge_water_at(&cuts, x, z).is_some(),
+            year >= 1734
+        );
+        let [x, z] = local(&s, [47.61623, 1.51725]);
+        assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+    }
+}
+
+#[test]
+fn surveyed_city_water_reaches_the_real_banks_and_leaves_the_old_channels_dry() {
+    for (real, old, expected) in [
+        ([52.51936, 13.378293], [52.516773, 13.377763], 30.79),
+        ([38.62469, -90.180195], [38.630792, -90.201349], 117.8),
+    ] {
+        let s = spec(real[0], real[1], 2026);
+        let cuts = records(&s);
+        let [x, z] = local(&s, real);
+        let (water, _) = GroundFeature::gorge_water_at(&cuts, x, z).unwrap();
+        assert!((water - expected).abs() < 0.1);
+        assert!(ground(&cuts, [x, z], expected + 10.) < water);
+        let [x, z] = local(&s, old);
+        assert!(GroundFeature::gorge_water_at(&cuts, x, z).is_none());
+        assert_eq!(ground(&cuts, [x, z], expected + 10.), expected + 10.);
     }
 }

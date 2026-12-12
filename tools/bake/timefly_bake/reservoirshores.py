@@ -49,6 +49,7 @@ EARTH_RADIUS_M = 6_371_000.0
 REACH_M = 127 * STEP_M
 
 
+@traced
 def tile_name(lat: int, lon: int) -> str:
     """The GLO-30 tile whose south-west corner is (lat, lon)."""
     ns = f"{'N' if lat >= 0 else 'S'}{abs(lat):02d}"
@@ -63,6 +64,7 @@ def _arcsec(deg: float) -> int:
     return round(s)
 
 
+@traced
 def read_box(dem_dir, box) -> np.ndarray:
     """The DEM over ``box`` = [west, south, east, north] (whole arc-seconds), rows south to
     north, each west to east, edges included."""
@@ -120,6 +122,7 @@ def _dilate(a: np.ndarray) -> np.ndarray:
     return out
 
 
+@traced
 def water_mask(dem: np.ndarray, level: float) -> np.ndarray:
     """The reservoir's water: cells at exactly ``level``, opened then closed (3 x 3)."""
     water = dem == np.float32(level)
@@ -127,6 +130,7 @@ def water_mask(dem: np.ndarray, level: float) -> np.ndarray:
     return _erode(_dilate(water))
 
 
+@traced
 def signed_distance(water: np.ndarray, lat_deg: float) -> np.ndarray:
     """The distance (m, positive on land) from each cell's centre to the nearest cell of the
     other kind, less half a cell, clamped to +-REACH_M; cells ``CELL_DEG`` apart at

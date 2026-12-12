@@ -811,6 +811,10 @@ Bosporus, sill about 35 m): with today's terrain the pass lowers their nodes to 
 with the era's shift, so the Black Sea is sea at the present day and closed when the sea stood
 below the sill. Hand-made, like `lake_levels.json`; Task 11's Python reads it too.
 
+## Historical jurisdictions and place names
+
+The worldwide political survey records dated jurisdictions, overlapping claims and historical names with their original languages and source credits. [Bake, coverage and verification](culture/political/README.md)
+
 ## Dated industrial sites and ports
 
 The worldwide OHM industry survey adds dated mines, quarries, mills, factories and waterfronts to settlement tiles. The import guide includes the coverage audit, geometry and date rules, and source credits. [Industrial sites and ports](industry/ohm/README.md)
@@ -1553,3 +1557,12 @@ and meet raised reservoir water at the crest when the dam closes.
 The 1991 Garzweiler scene uses 33 farm wings at Lützerath traced from Geobasis NRW's
 1990 orthophotography. The site's stage identifies the WMS layer and bounding box.
 [Data licence Germany – Zero – Version 2.0](https://www.govdata.de/dl-de/zero-2-0).
+
+The Lujiazui survey covers a 1.5 km radius around the Oriental Pearl. It uses
+1,314 oriented footprint rectangles from the 12 December 2026 OpenStreetMap
+snapshot. Of these, 83 have mapped heights and 404 have mapped floor counts,
+converted at 3.4 m per floor. Where both are missing the survey uses a 6 or
+9 m low-rise estimate. Buildings with unknown dates first appear at the survey
+year. The traced footprints of the waterfront landmarks are stored separately
+in `crates/timefly/assets/landmarks/pudong-waterfront.json`. Both datasets
+are © OpenStreetMap contributors and distributed under ODbL 1.0. [Source map](https://www.openstreetmap.org/#map=16/31.24189/121.49526) · [Attribution and license](https://www.openstreetmap.org/copyright).

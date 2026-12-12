@@ -92,6 +92,15 @@ jobs:
           fi
           echo "code=$code" >>"$GITHUB_OUTPUT"
 
+  bake-tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/bake-tests
+
   # Formatting, the architecture rules, Clippy and the wasm32 checks: everything that needs no
   # test build, on a runner of its own. It keeps its own Rust cache (the dev and wasm32 check
   # builds; rust-cache's default key is the job id), saved from main like `check`'s.
@@ -677,7 +686,7 @@ jobs:
   # `changes` succeeded and each gate job succeeded, or was skipped for a docs-only PR.
   ci-passed:
     if: always()
-    needs: [changes, lint, check, test, bench, plan-real-data, real-data]
+    needs: [changes, bake-tests, lint, check, test, bench, plan-real-data, real-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

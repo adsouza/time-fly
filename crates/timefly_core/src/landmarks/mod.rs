@@ -11,6 +11,7 @@ pub mod lines;
 pub mod marks;
 pub mod narrow_land;
 pub mod stadiums;
+pub mod surveyed_mound;
 pub mod table;
 pub mod waterways;
 

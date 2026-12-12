@@ -21,7 +21,9 @@ timefly-hydro-ref = "timefly_bake.hydro_ref:main"
 [dependency-groups]
 dev = [
     "hypothesis>=6.170.17",
+    "osmium==4.4.0",
     "pytest",
+    "shapely==2.2.0",
 ]
 
 [build-system]

@@ -1,0 +1,44 @@
+name: Bake tool tests
+description: Rebuild the pinned city and region tables and test the bake and packaging tools.
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.3.3
+      with:
+        enable-cache: true
+        cache-dependency-glob: tools/bake/uv.lock
+
+    - name: Install osmium for the OHM fixture export
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends osmium-tool
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          data/raw/cities
+          data/raw/naturalearth/ne_50m_admin_*.geojson
+        key: bake-test-inputs-${{ hashFiles('data/sources.json') }}
+
+    - name: Fetch and verify the inputs for the reproducibility tests
+      shell: bash
+      working-directory: tools/bake
+      run: |
+        uv run --locked python - <<'PY'
+        from pathlib import Path
+        from timefly_bake import cities, fetch, regions
+
+        data = Path("../../data")
+        pins = {s.path: s for s in fetch.load_sources(data / "sources.json")}
+        inputs = [f"cities/{table}" for table in cities.TABLES]
+        for path in [*inputs, regions.ADMIN0, regions.ADMIN1]:
+            print(path, fetch.fetch_file(pins[path], data / "raw"))
+        PY
+
+    - name: Run bake and packaging tests
+      shell: bash
+      working-directory: tools/bake
+      run: |
+        mkdir -p ../../ci-logs
+        uv run --locked pytest -q -rs tests ../../packaging 2>&1 | tee ../../ci-logs/pytest.txt
