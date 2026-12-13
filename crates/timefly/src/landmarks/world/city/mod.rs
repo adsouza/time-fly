@@ -253,6 +253,7 @@ impl Site<'_> {
     }
 }
 mod atlanta;
+mod berlin;
 mod chicago;
 mod features;
 mod las_vegas;
@@ -267,6 +268,7 @@ mod san_diego;
 mod san_francisco;
 mod seattle;
 mod structures;
+mod sydney;
 mod toronto;
 mod vancouver;
 mod washington_d_c;
@@ -289,6 +291,8 @@ pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
         "seattle" => seattle::build(s, name),
         "lasvegas" => las_vegas::build(s, name),
         "melbourne" => melbourne::build(s, name),
+        "sydney" => sydney::build(s, name),
+        "berlin" => berlin::build(s, name),
         _ => None,
     }
 }

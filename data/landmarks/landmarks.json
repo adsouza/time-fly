@@ -68806,6 +68806,536 @@
           "top_m": 63.0
         }
       ]
+    },
+    {
+      "id": "melbourne-show-court-2",
+      "rank": 590,
+      "group": "melbourne-show-court-2",
+      "name": "Show Court 2",
+      "category": "sports & racing",
+      "anchor": [-37.82076, 144.97696],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [54, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-show-court-2"
+          },
+          "caption": "Melbourne, 1988",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Show_Court_2_(Melbourne_Park)",
+            "https://mapcarta.com/37782668"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-shrine-of-remembrance",
+      "rank": 591,
+      "group": "melbourne-shrine-of-remembrance",
+      "name": "Shrine of Remembrance",
+      "category": "monuments & public art",
+      "anchor": [-37.830556, 144.973444],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [79, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-shrine-of-remembrance"
+          },
+          "caption": "Melbourne, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shrine_of_Remembrance"
+          ],
+          "top_m": 42.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-st-patricks-cathedral",
+      "rank": 592,
+      "group": "melbourne-st-patricks-cathedral",
+      "name": "St Patrick's Cathedral",
+      "category": "religious sites",
+      "anchor": [-37.81, 144.97611],
+      "yaw_deg": 39,
+      "footprint": {
+        "rect": [59, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-st-patricks-cathedral"
+          },
+          "caption": "Melbourne, 1897",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Patrick's_Cathedral,_Melbourne"
+          ],
+          "top_m": 105.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-st-pauls-cathedral",
+      "rank": 593,
+      "group": "melbourne-st-pauls-cathedral",
+      "name": "St Paul's Cathedral",
+      "category": "religious sites",
+      "anchor": [-37.816853, 144.967384],
+      "yaw_deg": 69,
+      "footprint": {
+        "rect": [46, 97]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1891,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-st-pauls-cathedral"
+          },
+          "caption": "Melbourne, 1891",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Paul's_Cathedral,_Melbourne"
+          ],
+          "top_m": 96.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-accor-stadium",
+      "rank": 594,
+      "group": "sydney-accor-stadium",
+      "name": "Accor Stadium",
+      "category": "sports & racing",
+      "anchor": [-33.84722, 151.06306],
+      "yaw_deg": 98,
+      "footprint": {
+        "rect": [230, 266]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-accor-stadium"
+          },
+          "caption": "Sydney, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stadium_Australia"
+          ],
+          "top_m": 76.02
+        }
+      ]
+    },
+    {
+      "id": "sydney-allianz-stadium",
+      "rank": 595,
+      "group": "sydney-allianz-stadium",
+      "name": "Allianz Stadium",
+      "category": "sports & racing",
+      "anchor": [-33.88917, 151.22528],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [195, 268]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2022,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-allianz-stadium"
+          },
+          "caption": "Sydney, 2022",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sydney_Football_Stadium_(2022)"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-anzac-memorial",
+      "rank": 596,
+      "group": "sydney-anzac-memorial",
+      "name": "Anzac Memorial",
+      "category": "monuments & public art",
+      "anchor": [-33.87556, 151.21083],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [34, 246]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-anzac-memorial"
+          },
+          "caption": "Sydney, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anzac_Memorial"
+          ],
+          "top_m": 30.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-art-gallery",
+      "rank": 597,
+      "group": "sydney-art-gallery",
+      "name": "Art Gallery",
+      "category": "museums & galleries",
+      "anchor": [-33.8686, 151.2172],
+      "yaw_deg": 356,
+      "footprint": {
+        "rect": [94, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-art-gallery"
+          },
+          "caption": "Sydney, 1897",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Art_Gallery_of_New_South_Wales"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-parliament-house",
+      "rank": 598,
+      "group": "sydney-parliament-house",
+      "name": "Parliament House",
+      "category": "government & civic",
+      "anchor": [-33.8673, 151.213],
+      "yaw_deg": 347,
+      "footprint": {
+        "rect": [79, 31]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1816,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-parliament-house"
+          },
+          "caption": "Sydney, 1816",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_House,_Sydney",
+            "https://mapcarta.com/26244504"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-queen-victoria-building",
+      "rank": 599,
+      "group": "sydney-queen-victoria-building",
+      "name": "Queen Victoria Building",
+      "category": "hotels, dining & retail",
+      "anchor": [-33.871758, 151.206666],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [188, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-queen-victoria-building"
+          },
+          "caption": "Sydney, 1898",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Queen_Victoria_Building"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-state-library-of-new-south-wales",
+      "rank": 600,
+      "group": "sydney-state-library-of-new-south-wales",
+      "name": "State Library of New South Wales",
+      "category": "education, science & libraries",
+      "anchor": [-33.86639, 151.21333],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [71, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-state-library-of-new-south-wales"
+          },
+          "caption": "Sydney, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/State_Library_of_New_South_Wales"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-sydney-cricket-ground",
+      "rank": 601,
+      "group": "sydney-sydney-cricket-ground",
+      "name": "Sydney Cricket Ground",
+      "category": "sports & racing",
+      "anchor": [-33.89167, 151.22472],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [190, 212]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-sydney-cricket-ground"
+          },
+          "caption": "Sydney, 1878",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sydney_Cricket_Ground"
+          ],
+          "top_m": 35.25
+        }
+      ]
+    },
+    {
+      "id": "sydney-sydney-observatory",
+      "rank": 602,
+      "group": "sydney-sydney-observatory",
+      "name": "Sydney Observatory",
+      "category": "education, science & libraries",
+      "anchor": [-33.8596, 151.2047],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [27, 17]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1858,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-sydney-observatory"
+          },
+          "caption": "Sydney, 1858",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sydney_Observatory"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-sydney-town-hall",
+      "rank": 603,
+      "group": "sydney-sydney-town-hall",
+      "name": "Sydney Town Hall",
+      "category": "government & civic",
+      "anchor": [-33.873235, 151.206323],
+      "yaw_deg": 190,
+      "footprint": {
+        "rect": [81, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1889,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-sydney-town-hall"
+          },
+          "caption": "Sydney, 1889",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sydney_Town_Hall"
+          ],
+          "top_m": 57.0
+        }
+      ]
+    },
+    {
+      "id": "sydney-taronga-zoo",
+      "rank": 604,
+      "group": "sydney-taronga-zoo",
+      "name": "Taronga Zoo",
+      "category": "parks & attractions",
+      "anchor": [-33.84333, 151.24111],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [72, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-taronga-zoo"
+          },
+          "caption": "Sydney, 1916",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Taronga_Zoo"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-berlin-cathedral",
+      "rank": 605,
+      "group": "berlin-berlin-cathedral",
+      "name": "Berlin Cathedral",
+      "category": "religious sites",
+      "anchor": [52.51917, 13.40111],
+      "yaw_deg": 356,
+      "footprint": {
+        "rect": [71, 69]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-berlin-cathedral"
+          },
+          "caption": "Berlin, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berlin_Cathedral"
+          ],
+          "top_m": 98.0
+        }
+      ]
     }
   ]
 }

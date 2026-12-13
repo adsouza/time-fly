@@ -98,6 +98,29 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.belfry(SAND, [67., 14., 9., 9.], 0., 33.);
             s.belfry(SAND, [-67., 14., 9., 9.], 0., 33.);
         }
+        "show-court-2" => {
+            s.field(BLUE, [0., 0., 50., 57.], 0., 9.);
+            s.block(WHITE, [21., 0., 11., 45.], 9., 11.);
+            s.block(WHITE, [-21., 0., 11., 45.], 9., 11.);
+        }
+        "shrine-of-remembrance" => {
+            s.stairs([0., 0., 78., 72.], 0., 8.);
+            s.masonry(SAND, [0., 0., 46., 46.], 8., 26.);
+            s.shard(STONE, [0., 0., 46., 46.], 26., 42.);
+            s.portico(PALE, [0., 26., 37., 13.], 8., 27.);
+        }
+        "st-patricks-cathedral" => {
+            s.nave(TILE, [0., 0., 57., 104.], 41.);
+            s.belfry(STONE, [13., 44., 11., 11.], 0., 63.);
+            s.belfry(STONE, [-13., 44., 11., 11.], 0., 63.);
+            s.belfry(STONE, [0., -20., 13., 13.], 0., 105.);
+        }
+        "st-pauls-cathedral" => {
+            s.nave(SAND, [0., 0., 44., 95.], 37.);
+            s.belfry(SAND, [11., 41., 9., 9.], 0., 56.);
+            s.belfry(SAND, [-11., 41., 9., 9.], 0., 56.);
+            s.belfry(SAND, [0., -18., 13., 13.], 0., 96.);
+        }
         _ => return None,
     }
     Some(())
