@@ -31,6 +31,21 @@ impl Edge {
     }
 }
 
+// High-speed systems and urban vehicles stay on their own track type.
+// Conventional services can share ordinary, freight and electrified track.
+fn compatible(a: u8, b: u8) -> bool {
+    a == b || (matches!(a, 1 | 3 | 4) && matches!(b, 1 | 3 | 4))
+}
+
+// Leave space for a full train on either side of the starting point.
+pub(super) fn margin(class: u8) -> f32 {
+    match class {
+        super::SUBWAY => 72.,
+        super::LIGHT_RAIL | super::STRADDLE | super::SUSPENDED => 40.,
+        _ => 120.,
+    }
+}
+
 impl<const TRAM: bool> Graph<TRAM> {
     pub(in crate::railways) fn add(&mut self, class: u8, points: Vec<Vec3>) {
         let e = Edge { class, points };
@@ -65,8 +80,7 @@ impl<const TRAM: bool> Graph<TRAM> {
                         || (other.class & DIRECTED != 0 && r != backwards)
                         || turn < if TRAM { 0.55 } else { 0.82 }
                         || (end.y - other.end(r).y).abs() > 1.
-                        || (edge.class != other.class
-                            && (matches!(edge.class, 2 | 5) || matches!(other.class, 2 | 5)))
+                        || (!TRAM && !compatible(edge.class, other.class))
                     {
                         return None;
                     }
@@ -87,11 +101,17 @@ impl<const TRAM: bool> Graph<TRAM> {
         result
     }
 
-    pub(in crate::railways) fn route(&self, eye: Vec3, resume: Option<Vec2>) -> Option<Route> {
+    pub(in crate::railways) fn route(
+        &self,
+        eye: Vec3,
+        resume: Option<(Vec2, u8)>,
+    ) -> Option<Route> {
         let radius = if TRAM { 300. } else { 900. };
-        let approach = if TRAM { 32. } else { 120. };
         let mut candidates = Vec::new();
         for (id, e) in self.edges.iter().enumerate() {
+            if !TRAM && resume.is_some_and(|(_, class)| !compatible(class, e.class)) {
+                continue;
+            }
             let a = e.end(false).xz();
             let d = e.end(true).xz() - a;
             let t = ((eye.xz() - a).dot(d) / d.length_squared()).clamp(0., 1.);
@@ -128,6 +148,7 @@ impl<const TRAM: bool> Graph<TRAM> {
             // At grass height the fly can take minutes to cover 900 m.
             // Aim for about four seconds of approach at normal cruise.
             let reach = (offset.y.abs() * 3.2).clamp(100., radius);
+            let approach = if TRAM { 32. } else { margin(e.class) };
             if route.length() < approach * 2.
                 || offset.length() > radius + 100.
                 || offset.xz().length() > reach
@@ -136,7 +157,7 @@ impl<const TRAM: bool> Graph<TRAM> {
             }
             let heading = route.heading(route.nearest);
             // Keep the original direction across a 400 m track rebuild.
-            if let Some(dir) = resume {
+            if let Some((dir, _)) = resume {
                 if dir.dot(heading).abs() < 0.94 {
                     continue;
                 }
@@ -265,7 +286,7 @@ mod tests {
         assert_eq!(route.length(), 80.);
         assert_eq!(route.class, 7);
         assert_eq!(route.at(0.), Vec3::ZERO);
-        assert!(graph.route(point(30.), Some(-Vec2::X)).is_none());
+        assert!(graph.route(point(30.), Some((-Vec2::X, 7))).is_none());
         assert!(graph.route(Vec3::Z * 110., None).is_none());
         assert!(graph.route(Vec3::Y * 420., None).is_none());
     }
@@ -286,18 +307,39 @@ mod tests {
     }
 
     #[test]
+    fn short_urban_lines_stay_on_compatible_track_even_across_rebuilds() {
+        use super::super::{LIGHT_RAIL, STRADDLE, SUBWAY, SUSPENDED};
+        for (class, other) in [
+            (SUBWAY, 4),
+            (LIGHT_RAIL, SUBWAY),
+            (STRADDLE, LIGHT_RAIL),
+            (SUSPENDED, STRADDLE),
+        ] {
+            let mut graph = Graph::<false>::default();
+            let end = Vec3::X * (2. * margin(class));
+            graph.add(class, vec![Vec3::ZERO, end]);
+            graph.add(other, vec![end, end + Vec3::X * 500.]);
+            let route = graph.route(end * 0.5, None).unwrap();
+            assert_eq!(route.class, class);
+            assert_eq!(route.length(), end.x);
+            assert!(graph.route(end * 0.5, Some((Vec2::X, other))).is_none());
+            assert!(graph.route(end * 0.5, Some((Vec2::X, class))).is_some());
+        }
+    }
+
+    #[test]
     fn reanchors_without_changing_position_or_reversing() {
         let mut graph = Graph::<false>::default();
         let origin = Vec3::X * 420.;
         graph.add(1, vec![Vec3::X * 950. - origin, -origin]);
         let nose = Vec3::X * 500.;
-        let route = graph.route(nose - origin, Some(Vec2::X)).unwrap();
+        let route = graph.route(nose - origin, Some((Vec2::X, 1))).unwrap();
         assert!(route.heading(route.nearest).dot(Vec2::X) > 0.999);
         assert!(nose.distance(route.at(route.nearest) + origin) < 0.01);
-        assert!(graph.route(nose - origin, Some(Vec2::Y)).is_none());
+        assert!(graph.route(nose - origin, Some((Vec2::Y, 1))).is_none());
         assert!(
             graph
-                .route(nose - origin + Vec3::Z * 3., Some(Vec2::X))
+                .route(nose - origin + Vec3::Z * 3., Some((Vec2::X, 1)))
                 .is_none()
         );
     }

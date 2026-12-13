@@ -10,6 +10,7 @@ pub(super) enum Style {
     Concrete,
     Earth,
     Monorail,
+    Suspended,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -24,7 +25,7 @@ impl Survey {
         rise: [0.; 2],
     };
 
-    pub fn decode(start: u16, word: u16) -> Option<Self> {
+    pub fn decode(start: u16, word: u16, class: u8) -> Option<Self> {
         if start != 0 {
             return None;
         }
@@ -34,6 +35,7 @@ impl Survey {
             3 => Style::Brick,
             4 => Style::Concrete,
             5 => Style::Earth,
+            6 if class == super::traffic::SUSPENDED => Style::Suspended,
             6 => Style::Monorail,
             _ => return None,
         };
@@ -42,7 +44,14 @@ impl Survey {
             rise: [
                 f32::from((word >> 6) & 63) * 0.5,
                 f32::from(word & 63) * 0.5,
-            ],
+            ]
+            .map(|h| {
+                if style == Style::Suspended {
+                    h.max(8.)
+                } else {
+                    h
+                }
+            }),
         })
     }
 
@@ -77,6 +86,40 @@ impl Structure {
         let along = (b - a).normalize_or_zero();
         let near = a.xz().length_squared() < 800. * 800.;
         let [ha, hb] = rise;
+        if style == Style::Suspended {
+            // The strip marks the underside of the running beam. Portal legs
+            // straddle the cabin, even on the ends of surveyed approaches.
+            self.beam(
+                a + y * 0.45 - along * 0.06,
+                b + y * 0.45 + along * 0.06,
+                side,
+                0.9,
+                0.9,
+                IRON,
+            );
+            if pier {
+                let top = a + y * 1.1;
+                for offset in [-side * 2.05, side * 2.05] {
+                    self.beam(
+                        a + offset - y * (ha + 2.),
+                        top + offset,
+                        side,
+                        0.32,
+                        0.45,
+                        IRON,
+                    );
+                }
+                self.beam(
+                    top - side * 2.24,
+                    top + side * 2.24,
+                    along,
+                    0.56,
+                    0.48,
+                    IRON,
+                );
+            }
+            return;
+        }
         if style == Style::Monorail {
             // A single straddle beam and a short bearing on each pier.
             self.beam(
@@ -254,12 +297,15 @@ mod tests {
 
     #[test]
     fn historical_dates_and_unsurveyed_lines_have_no_deck() {
-        assert!(Survey::decode(1900, 9999).is_none());
-        assert!(Survey::decode(0, 0).is_none());
-        assert!(Survey::decode(0, 0xffff).is_none());
-        assert_eq!(Survey::decode(0, 0x6410).unwrap().style, Style::Monorail);
-        assert!(Survey::decode(1900, 0x6410).is_none());
-        let deck = Survey::decode(0, 0x5010).unwrap();
+        assert!(Survey::decode(1900, 9999, 0).is_none());
+        assert!(Survey::decode(0, 0, 0).is_none());
+        assert!(Survey::decode(0, 0xffff, 0).is_none());
+        assert_eq!(Survey::decode(0, 0x6410, 0).unwrap().style, Style::Monorail);
+        assert!(Survey::decode(1900, 0x6410, 0).is_none());
+        let suspended = Survey::decode(0, 0x6014, crate::railways::traffic::SUSPENDED).unwrap();
+        assert_eq!(suspended.style, Style::Suspended);
+        assert_eq!(suspended.rise, [8., 10.]);
+        let deck = Survey::decode(0, 0x5010, 0).unwrap();
         assert_eq!(deck.style, Style::Earth);
         assert_eq!(deck.clip(0.25, 0.75).rise, [2., 6.]);
         assert_eq!(deck.clip(0.75, 0.25).rise, [6., 2.]);

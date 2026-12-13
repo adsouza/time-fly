@@ -69,7 +69,47 @@ class UrbanRail(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertEqual(rows[-1][2] >> 12, expected)
             self.assertEqual(rows[-1][2] & 63, 0)
-            self.assertTrue(all(service == 0 for *_, service in rows))
+            service = rail.LIGHT_RAIL if kind == "tram" else rail.STRADDLE
+            self.assertEqual([row[3] for row in rows], [service, service])
+
+    def test_modern_transit_service_keeps_inactive_lines_empty(self):
+        for kind, service in [("subway", rail.SUBWAY), ("light_rail", rail.LIGHT_RAIL)]:
+            self.assertEqual(rail._service({"railway": kind}), (service, False))
+        for kind in rail.METRO:
+            for restriction in [
+                {"service": "crossover"},
+                {"access": "private"},
+                {"disused": "yes"},
+            ]:
+                self.assertEqual(rail._service({"railway": kind, **restriction})[0], 0)
+
+    def test_shared_tram_and_light_rail_edge_keeps_surface_service(self):
+        from shapely import LineString
+
+        line = LineString([(6.84452, 51.19921), (6.84471, 51.19909)])
+        ways = [
+            ((rail.GROUND, 0.0), line, rail._service({"railway": kind}))
+            for kind in ("tram", "light_rail")
+        ]
+        for ordered in (ways, ways[::-1]):
+            (row,) = rail._transit_profiles(ordered)
+            self.assertEqual(row[2:], (rail.GROUND << 12, rail.LIGHT_RAIL))
+
+    def test_suspension_is_local_to_monorail_guideways(self):
+        from shapely import LineString
+
+        for lon, lat, kind, expected in [
+            (7.14844, 51.2559, "monorail", rail.SUSPENDED),
+            (7.14844, 51.2559, "subway", rail.SUBWAY),
+            (140.11, 35.62, "monorail", rail.SUSPENDED),
+            (139.75, 35.63, "monorail", rail.STRADDLE),
+            (101.71032, 3.15113, "monorail", rail.STRADDLE),
+        ]:
+            tags = {"railway": kind, "bridge": "yes"}
+            line = LineString([(lon, lat), (lon + 0.001, lat)])
+            ways = [(rail._style(tags, None), line, rail._service(tags))]
+            (row,) = rail._transit_profiles(ways)
+            self.assertEqual(row[3], expected)
 
     def test_match_parallel_decks_but_not_crossings_or_distant_lines(self):
         a, b = (0, 0), (100, 0)
