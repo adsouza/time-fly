@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 188);
+    assert_eq!(tested.len(), 204);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -324,4 +324,17 @@ fn bmo_stadium_leaves_the_pitch_open_between_the_canopies() {
     let m = at("losangeles-bmo-stadium", 2018);
     assert!(!occupied(&m, 0., 30., 0.));
     assert!(occupied(&m, 63., 30., 0.));
+}
+
+#[test]
+fn museum_pavilion_opens_after_the_memorial_pools() {
+    let e = shipped()
+        .entries
+        .iter()
+        .find(|e| e.id == "newyorkcity-9-11-memorial-museum")
+        .unwrap();
+    assert!(standing_at(e, YearsBp::of_year(2013)).is_none());
+    let m = at(&e.id, 2014);
+    assert!(occupied(&m, 0., 7., 0.));
+    assert!(!occupied(&m, 0., 21., 0.));
 }

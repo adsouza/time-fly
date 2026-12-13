@@ -109,6 +109,42 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn globe(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let n = self.steps(32, 16, 8);
+        let at = |u: f32, v: f32| {
+            let t = (v - 0.5) * PI;
+            Vec3::new(
+                x + w * 0.5 * (u * TAU).cos() * t.cos(),
+                a + (b - a) * (0.5 + 0.5 * t.sin()),
+                z + d * 0.5 * (u * TAU).sin() * t.cos(),
+            )
+        };
+        self.shell(c, n, n / 2, at);
+        if self.near() {
+            for i in 0..n {
+                for j in 1..n / 2 - 1 {
+                    let p = |i, j| at(i as f32 / n as f32, j as f32 * 2. / n as f32);
+                    self.rod(METAL, p(i, j), p(i + 1, j + 1), w * 0.0028);
+                    self.rod(METAL, p(i + 1, j), p(i, j + 1), w * 0.0028);
+                }
+            }
+        }
+    }
+    pub(super) fn truss(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let n = self.steps(18, 12, 6);
+        let corner = |i, j| {
+            let t = i as f32 / n as f32;
+            let q = radial(j, 4) * Vec2::new(w, d) * (1. - 0.96 * t) * 0.5;
+            Vec3::new(x + q.x, a + (b - a) * t, z + q.y)
+        };
+        for j in 0..4 {
+            self.beam(c, corner(0, j), corner(n, j), w * 0.038);
+            for i in 0..n {
+                self.rod(c, corner(i, j), corner(i + 1, j + 1), w * 0.016);
+                self.rod(c, corner(i, j), corner(i, j + 1), w * 0.012);
+            }
+        }
+    }
     pub(super) fn span(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let n = (w / (b * 2.).max(24.)).round().clamp(2., 32.) as usize;
         self.block(c, [x, z, w, d], b * 0.89, b);

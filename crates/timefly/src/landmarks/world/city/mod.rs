@@ -192,6 +192,16 @@ impl Site<'_> {
             }
         }
     }
+    fn sail(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        self.shell(c, self.steps(16, 8, 4), 4, |u, v| {
+            let t = (u - 0.5) * PI;
+            Vec3::new(
+                x + w * 0.5 * t.sin() * (0.6 + 0.4 * v),
+                a + (b - a) * (0.04 + 0.96 * v) * (0.37 + 0.63 * t.cos()),
+                z + d * (v - 0.5 - 0.28 * t.cos()),
+            )
+        });
+    }
     fn lean(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         self.loft(
             c,
@@ -237,11 +247,13 @@ impl Site<'_> {
 }
 mod features;
 mod los_angeles;
+mod new_york_city;
 mod structures;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let (city, name) = id.split_once('-')?;
     match city {
         "losangeles" => los_angeles::build(s, name),
+        "newyorkcity" => new_york_city::build(s, name),
         _ => None,
     }
 }

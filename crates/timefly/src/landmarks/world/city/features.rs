@@ -91,4 +91,15 @@ impl Site<'_> {
             });
         }
     }
+    pub(super) fn cube(&mut self) {
+        self.block(GLASS, [0., 0., 9.8, 9.8], 0., 9.8);
+        for i in -2..=2 {
+            let t = i as f32 * 2.43;
+            for sign in [-1., 1.] {
+                for v in [Vec2::new(t, sign * 4.91), Vec2::new(sign * 4.91, t)] {
+                    self.rod(METAL, point(v, 0.), point(v, 9.8), 0.07);
+                }
+            }
+        }
+    }
 }

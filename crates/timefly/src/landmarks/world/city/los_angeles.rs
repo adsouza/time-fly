@@ -171,6 +171,49 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.belfry(RED, [17., 17., 6., 6.], 0., 25.);
             s.belfry(RED, [-17., 17., 6., 6.], 0., 25.);
         }
+        "cinerama-dome" => {
+            s.oval(PALE, [0., 0., 44., 44.], 0., 7.);
+            s.globe(WHITE, [0., 0., 44., 44.], 2., 23.);
+            s.masonry(BRICK, [0., 21., 26., 11.], 0., 8.);
+        }
+        "the-wiltern" => {
+            s.masonry(COPPER, [0., 0., 56., 34.], 0., 18.);
+            s.setback(COPPER, [-13., 9., 26., 24.], 0., 47.);
+            s.block(GOLD, [-14., 22., 3., 2.], 8., 26.);
+        }
+        "u-s-bank-tower" => {
+            s.drum(PALE, [0., 0., 59., 53.], 0., 216.);
+            s.drum(WHITE, [0., 0., 47., 47.], 216., 263.);
+            s.drum(PALE, [0., 0., 36., 36.], 263., 295.);
+            s.drum(GLASS, [0., 0., 33., 33.], 295., 310.);
+        }
+        "walt-disney-concert-hall" => {
+            s.masonry(METAL, [0., 0., 69., 59.], 0., 26.);
+            s.sail(METAL, [-18., 3., 45., 47.], 14., 47.);
+            s.sail(WHITE, [18., 7., 59., 55.], 14., 38.);
+            s.sail(METAL, [-16., 32., 39., 39.], 10., 31.);
+            s.lean(METAL, [32., -21., 25., 32.], 0., 38.);
+        }
+        "watts-towers" => {
+            s.truss(STONE, [-6., 0., 6., 6.], 0., 30.);
+            s.truss(METAL, [2., 2., 6., 6.], 0., 29.);
+            s.truss(SAND, [9., -2., 5., 5.], 0., 17.);
+            s.ring(COPPER, Vec2::new(0., -5.), [2.5, 4.5], 0., 3.);
+        }
+        "westin-bonaventure-hotel" => {
+            s.masonry(BRICK, [0., 0., 78., 76.], 0., 18.);
+            s.drum(GLASS, [0., 0., 35., 35.], 18., 112.);
+            s.drum(GLASS, [24., 22., 25., 25.], 18., 103.);
+            s.drum(GLASS, [-24., 22., 25., 25.], 18., 103.);
+            s.drum(GLASS, [24., -22., 25., 25.], 18., 103.);
+            s.drum(GLASS, [-24., -22., 25., 25.], 18., 103.);
+        }
+        "wilshire-grand-center" => {
+            s.masonry(METAL, [0., 0., 78., 54.], 0., 31.);
+            s.drum(GLASS, [0., 0., 51., 35.], 31., 283.);
+            s.sail(METAL, [0., 1., 51., 32.], 280., 298.);
+            s.shard(METAL, [-18., 0., 4., 4.], 278., 335.);
+        }
         _ => return None,
     }
     Some(())

@@ -60337,6 +60337,535 @@
           "top_m": 27.01
         }
       ]
+    },
+    {
+      "id": "losangeles-cinerama-dome",
+      "rank": 334,
+      "group": "losangeles-cinerama-dome",
+      "name": "Cinerama Dome",
+      "category": "performance & entertainment",
+      "anchor": [34.097581, -118.328088],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [45, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-cinerama-dome"
+          },
+          "caption": "Los Angeles, 1963",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cinerama_Dome"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-the-wiltern",
+      "rank": 335,
+      "group": "losangeles-the-wiltern",
+      "name": "The Wiltern",
+      "category": "performance & entertainment",
+      "anchor": [34.0611, -118.3078],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [58, 47]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-the-wiltern"
+          },
+          "caption": "Los Angeles, 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pellissier_Building_and_Wiltern_Theatre"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-u-s-bank-tower",
+      "rank": 336,
+      "group": "losangeles-u-s-bank-tower",
+      "name": "U.S. Bank Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [34.051, -118.2542],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [61, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-u-s-bank-tower"
+          },
+          "caption": "Los Angeles, 1989",
+          "sources": [
+            "https://en.wikipedia.org/wiki/U.S._Bank_Tower_(Los_Angeles)"
+          ],
+          "top_m": 310.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-walt-disney-concert-hall",
+      "rank": 337,
+      "group": "losangeles-walt-disney-concert-hall",
+      "name": "Walt Disney Concert Hall",
+      "category": "performance & entertainment",
+      "anchor": [34.05528, -118.25],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [96, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-walt-disney-concert-hall"
+          },
+          "caption": "Los Angeles, 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Walt_Disney_Concert_Hall"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-watts-towers",
+      "rank": 338,
+      "group": "losangeles-watts-towers",
+      "name": "Watts Towers",
+      "category": "monuments & public art",
+      "anchor": [33.9387389, -118.2410472],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [24, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-watts-towers"
+          },
+          "caption": "Los Angeles, 1954",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Watts_Towers"
+          ],
+          "top_m": 30.02
+        }
+      ]
+    },
+    {
+      "id": "losangeles-westin-bonaventure-hotel",
+      "rank": 339,
+      "group": "losangeles-westin-bonaventure-hotel",
+      "name": "Westin Bonaventure Hotel",
+      "category": "hotels, dining & retail",
+      "anchor": [34.052778, -118.255833],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [80, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-westin-bonaventure-hotel"
+          },
+          "caption": "Los Angeles, 1976",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Westin_Bonaventure_Hotel"
+          ],
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-wilshire-grand-center",
+      "rank": 340,
+      "group": "losangeles-wilshire-grand-center",
+      "name": "Wilshire Grand Center",
+      "category": "towers & skyscrapers",
+      "anchor": [34.05, -118.2593],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [80, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-wilshire-grand-center"
+          },
+          "caption": "Los Angeles, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wilshire_Grand_Center"
+          ],
+          "top_m": 335.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-4-world-trade-center",
+      "rank": 341,
+      "group": "newyorkcity-4-world-trade-center",
+      "name": "4 World Trade Center",
+      "category": "towers & skyscrapers",
+      "anchor": [40.7104, -74.0119],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [62, 57]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2013,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-4-world-trade-center"
+          },
+          "caption": "New York City, 2013",
+          "sources": [
+            "https://en.wikipedia.org/wiki/4_World_Trade_Center"
+          ],
+          "top_m": 298.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-7-world-trade-center",
+      "rank": 342,
+      "group": "newyorkcity-7-world-trade-center",
+      "name": "7 World Trade Center",
+      "category": "towers & skyscrapers",
+      "anchor": [40.7133, -74.012],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [76, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-7-world-trade-center"
+          },
+          "caption": "New York City, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/7_World_Trade_Center"
+          ],
+          "top_m": 226.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-9-11-memorial-museum",
+      "rank": 343,
+      "group": "newyorkcity-9-11-memorial-museum",
+      "name": "9/11 Memorial & Museum",
+      "category": "monuments & public art",
+      "anchor": [40.71153, -74.01265],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [28, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-9-11-memorial-museum"
+          },
+          "caption": "Museum pavilion, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_September_11_Memorial_&_Museum"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-american-museum-of-natural-history",
+      "rank": 344,
+      "group": "newyorkcity-american-museum-of-natural-history",
+      "name": "American Museum of Natural History",
+      "category": "museums & galleries",
+      "anchor": [40.78083, -73.97444],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [140, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1877,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-american-museum-of-natural-history"
+          },
+          "caption": "New York City, 1877",
+          "sources": [
+            "https://en.wikipedia.org/wiki/American_Museum_of_Natural_History"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-apollo-theater",
+      "rank": 345,
+      "group": "newyorkcity-apollo-theater",
+      "name": "Apollo Theater",
+      "category": "performance & entertainment",
+      "anchor": [40.809994, -73.9496],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [26, 57]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apollo-theater"
+          },
+          "caption": "New York City, 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apollo_Theater",
+            "https://www.latlong.net/place/apollo-theater-harlem-ny-usa-5243.html"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-apple-fifth-avenue",
+      "rank": 346,
+      "group": "newyorkcity-apple-fifth-avenue",
+      "name": "Apple Fifth Avenue",
+      "category": "hotels, dining & retail",
+      "anchor": [40.76383, -73.97298],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [11, 11]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apple-fifth-avenue"
+          },
+          "caption": "New York City, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apple_Fifth_Avenue"
+          ],
+          "top_m": 9.8
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-apple-soho",
+      "rank": 347,
+      "group": "newyorkcity-apple-soho",
+      "name": "Apple SoHo",
+      "category": "hotels, dining & retail",
+      "anchor": [40.72504, -73.99915],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [25, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-apple-soho"
+          },
+          "caption": "New York City, 2002",
+          "sources": [
+            "https://mapcarta.com/N1289044033"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-barclays-center",
+      "rank": 348,
+      "group": "newyorkcity-barclays-center",
+      "name": "Barclays Center",
+      "category": "sports & racing",
+      "anchor": [40.6826611, -73.975225],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [158, 246]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-barclays-center"
+          },
+          "caption": "New York City, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Barclays_Center"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-ellis-island-national-museum-of-immigration",
+      "rank": 349,
+      "group": "newyorkcity-ellis-island-national-museum-of-immigration",
+      "name": "Ellis Island National Museum of Immigration",
+      "category": "museums & galleries",
+      "anchor": [40.69944, -74.03972],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [91, 50]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-ellis-island-national-museum-of-immigration"
+          },
+          "caption": "New York City, 1900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ellis_Island"
+          ],
+          "top_m": 38.0
+        }
+      ]
     }
   ]
 }

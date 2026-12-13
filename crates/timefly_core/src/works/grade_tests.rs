@@ -66,14 +66,15 @@ fn digest(f: &Field) -> u64 {
 /// detail relief off their footprints (`smooth_under`: water fade bytes only). The Newark 1929
 /// grid also includes the unfinished Chrysler Building pad in Manhattan. Its 14.2 m
 /// survey correction changes this grid. Grand Central Terminal (1913) also falls inside it.
-/// The controls below reproduce both earlier grids by excluding the corresponding pads.
+/// London and New York city pads also reach the London and Newark grids.
+/// The controls below reproduce the earlier fields without those pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
     (1991, 51.4775, -0.4614, 0x12f670e177632a22),
     (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
     (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0x4d8515fa2d9b2db),
+    (1929, 40.69, -74.17, 0xec276b8f5318969b),
 ];
 
 #[test]
@@ -86,6 +87,34 @@ fn airport_grade_is_unchanged() {
         );
         grade(&mut g, &texel_wet);
         assert_eq!(digest(&g.inner), want, "{year} {lat} {lon}");
+    }
+}
+
+fn before_city_pads(work: &Work) -> bool {
+    // Only remove the New York and London batches. All airport strips,
+    // earlier landmarks and generic venues must still reproduce the original grades.
+    !matches!(work, Work::Landmark(site) if matches!(site.entry.rank, 341..=370 | 382..=423))
+}
+
+#[test]
+fn city_pads_account_for_the_changes_in_the_airport_grids() {
+    for (year, lat, lon, expected) in [
+        (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
+        (1991, 51.4775, -0.4614, 0x12f670e177632a22),
+        (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
+        (1929, 40.69, -74.17, 0x4d8515fa2d9b2db),
+    ] {
+        let mut g = grid(year, lat, lon);
+        let works = Works::for_region(&g.spec);
+        let previous = Works::of(
+            works
+                .works()
+                .iter()
+                .filter(|w| before_city_pads(w))
+                .cloned(),
+        );
+        grade_with(&mut g.inner, &previous);
+        assert_eq!(digest(&g.inner), expected, "{year} {lat} {lon}");
     }
 }
 
@@ -108,7 +137,7 @@ fn newark_1929_keeps_its_earlier_grades_without_the_new_manhattan_pads() {
         ),
     ] {
         let previous = Works::of(works.works().iter().filter(|work| {
-            !matches!(work, Work::Landmark(site) if exclude.contains(&site.entry.id.as_str()))
+            before_city_pads(work) && !matches!(work, Work::Landmark(site) if exclude.contains(&site.entry.id.as_str()))
         }).cloned());
         g.inner = rolling();
         grade_with(&mut g.inner, &previous);
