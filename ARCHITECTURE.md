@@ -402,7 +402,7 @@ argv and the query string into one `LaunchArgs`.
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly; the plant plugin also hosts land wildlife. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
 | `AerialwaysPlugin` | `aerialways` | Fits nearby passenger cables to the terrain and animates trams and gondolas. |
-| `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance and builds bridges over drawn water. |
+| `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance, builds bridges and animates nearby trains. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. Marine wildlife shares its pool. |
 | `AirportsPlugin` | `airports` | Local airfields: strips, aprons and buildings, and aircraft flying the field's schedule. |
 | `LandmarksPlugin` | `landmarks` | The landmarks reaching the region, in their stage, in three tiers by distance, with colliders. |
@@ -559,6 +559,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   expose rock walls and transition to lined tunnels at 8 m of cover. A spatial index
   (terrain binding 114) clips the terrain surface over the cutting while retaining
   the hill above the bore. These visual structures do not change flight collision.
+  `railways/traffic` derives a graph from the final track surface and its baked
+  service classes. A single nearby train follows connected edges from 1825
+  onward. Each vehicle samples two bogie positions on the route. When the track
+  mesh rebuilds within a region, the dispatcher matches the engine's position
+  and heading in the new mesh. Changing regions or eras clears the service.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.

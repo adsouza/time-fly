@@ -3,6 +3,7 @@
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
 mod mountain;
+mod traffic;
 use crate::terrain::material::TerrainMaterial;
 use crate::{
     fly_camera::FlyState,
@@ -120,12 +121,15 @@ impl Plugin for RailwayPlugin {
         app.init_resource::<RailReservations>()
             .init_asset::<Tile>()
             .init_asset_loader::<Loader>()
-            .add_systems(Update, sync.after(TerrainSceneSystems));
+            .add_systems(
+                Update,
+                (sync, traffic::drive).chain().after(TerrainSceneSystems),
+            );
     }
 }
 
 #[derive(Asset, TypePath)]
-struct Tile(Vec<u8>);
+struct Tile(Vec<u8>, Vec<u8>);
 impl Tile {
     fn offset(&self, i: usize) -> usize {
         u32::from_le_bytes(self.0[4 * i..4 * i + 4].try_into().unwrap()) as usize
@@ -154,7 +158,7 @@ impl Tile {
         } else {
             bytes
         };
-        let t = Self(bytes);
+        let mut t = Self(bytes, Vec::new());
         if t.0.len() < HEADER
             || t.offset(0) != 0
             || t.offset(2500) != t.0.len() - HEADER
@@ -166,6 +170,7 @@ impl Tile {
                 "bad railway directory",
             ));
         }
+        t.1 = traffic::classes(&t.0);
         Ok(t)
     }
 }
@@ -251,7 +256,8 @@ struct Tracks {
 #[derive(Default)]
 struct Build {
     clearance: RailClearance,
-    edges: Vec<(DVec2, DVec2)>,
+    edges: Vec<(DVec2, DVec2, u8)>,
+    routes: traffic::Graph,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
@@ -264,7 +270,8 @@ impl Build {
     fn collect(&mut self, scene: &TerrainScene, center: DVec2, year: i32, cell: Cell, tile: &Tile) {
         let basis = scene.grid.spec.frame().basis();
         let data = &tile.0[HEADER + tile.offset(cell.slot)..HEADER + tile.offset(cell.slot + 1)];
-        for edge in data.as_chunks::<12>().0 {
+        let first = tile.offset(cell.slot) / 12;
+        for (index, edge) in data.as_chunks::<12>().0.iter().enumerate() {
             let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
             if !active(word(8), word(10), year) {
                 continue;
@@ -304,10 +311,11 @@ impl Build {
             let lo = (along - half).max(0.);
             let hi = (along + half).min(length);
             if hi > lo {
+                let class = tile.1.get(first + index).copied().unwrap_or(0);
                 // Surface tracks stop at the airfield boundary. Check long
                 // spans in pieces so rail tunnels never paint over a runway.
                 if self.clearance.airfields.is_empty() {
-                    self.edges.push((a + unit * lo, a + unit * hi));
+                    self.edges.push((a + unit * lo, a + unit * hi, class));
                     continue;
                 }
                 let mut start = None;
@@ -322,14 +330,14 @@ impl Build {
                         .any(|r| r.reserve(center + a + unit * ((x + y) * 0.5)))
                     {
                         if let Some(begin) = start.take() {
-                            self.edges.push((begin, a + unit * x));
+                            self.edges.push((begin, a + unit * x, class));
                         }
                     } else {
                         start.get_or_insert(a + unit * x);
                     }
                 }
                 if let Some(begin) = start {
-                    self.edges.push((begin, a + unit * hi));
+                    self.edges.push((begin, a + unit * hi, class));
                 }
             }
         }
@@ -452,6 +460,16 @@ impl Build {
                 (s + (dist * 0.021).clamp(2., 70.)).min(next)
             };
         }
+        if profile.class != 0 {
+            // Use the actual strip, including every bridge lift, cutting and tunnel.
+            let points = self.points[base as usize..]
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5)
+                .collect();
+            self.routes.add(profile.class, points);
+        }
     }
 
     fn mesh(self) -> Mesh {
@@ -547,8 +565,9 @@ fn sync(
     // Bound terrain sampling per frame, including single-threaded web builds.
     if !build.edges.is_empty() {
         let mut sampled = 0;
-        while let Some((a, b)) = build.edges.pop() {
-            let profile = bridge::Profile::sample(&scene.grid, st.center, a, b);
+        while let Some((a, b, class)) = build.edges.pop() {
+            let mut profile = bridge::Profile::sample(&scene.grid, st.center, a, b);
+            profile.class = class;
             sampled += profile.panels() + 1;
             build.profiles.push(profile);
             if sampled >= 8192 && !build.edges.is_empty() {
@@ -586,6 +605,7 @@ fn sync(
     });
     let structure = std::mem::take(&mut finished.structures).mesh();
     let mut track = commands.spawn((
+        std::mem::take(&mut finished.routes),
         Mesh3d(meshes.add(finished.mesh())),
         MeshMaterial3d(mat.clone()),
         ScatterAnchor {
@@ -759,6 +779,8 @@ mod tests {
                 let frame = std::fs::read(staged.join(&name)).unwrap();
                 assert!(frame.starts_with(&ZSTD_MAGIC), "{name}");
                 let tile = Tile::parse(frame).unwrap();
+                assert_eq!(tile.1.len(), (tile.0.len() - HEADER) / 12, "{name}");
+                assert!(tile.1.iter().all(|&class| class <= 5), "{name}");
                 assert!(
                     tile.0 == std::fs::read(baked.join(&name)).unwrap(),
                     "{name}"
@@ -780,10 +802,15 @@ mod tests {
             for c in nearby(lat, lon) {
                 let path = root.join(format!("{}.rail", c.tile));
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
-                for edge in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                for (i, edge) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
                     .as_chunks::<12>()
                     .0
+                    .iter()
+                    .enumerate()
                 {
+                    if t.1[t.offset(c.slot) / 12 + i] == 0 {
+                        continue;
+                    }
                     let start = u16::from_le_bytes([edge[8], edge[9]]);
                     let end = u16::from_le_bytes([edge[10], edge[11]]);
                     found[0] |= active(start, end, PRESENT_YEAR_CE);

@@ -320,6 +320,7 @@ mod tests {
     fn edge(a: f64, b: f64, peak: f32) -> Profile {
         let n = ((a - b).abs() / 10.) as usize;
         Profile {
+            class: 0,
             a: DVec2::new(a, 0.),
             b: DVec2::new(b, 0.),
             step: 10.,

@@ -1422,8 +1422,27 @@ uv run --script packaging/bake_railways.py
 python3 packaging/check_railways.py crates/timefly/assets/railways
 ```
 
-Only the 2,592-byte occupancy index is tracked. The game compiles it into
-the binary and streams individual `.rail` files from the asset directory.
+The game embeds the 2,592-byte occupancy index and the derived
+[traffic classes](railways/traffic.bin) under the same ODbL terms. It streams
+individual `.rail` files from the asset directory. Traffic records follow
+occupied tile IDs in ascending order. Each has the 32-byte SHA-256 of the
+uncompressed tile, a little-endian u32 frame size and one Zstandard frame.
+Its payload has one byte per edge in tile order. Values 0 through 5 mean
+ineligible, ordinary heavy rail, high speed, freight, electric and Shinkansen.
+Unknown tile digests still draw track but disable traffic for that tile.
+The bake checks this file by default. Pass `--write-traffic` to regenerate
+it when changing the classification rules or source snapshot.
+
+Only lines marked `rail` qualify. Exclude sidings, yards, spurs, crossovers,
+disused lines and other restricted uses when identified by tags. The modern
+extract lacks service and electrification tags, so some tracks are ambiguous.
+Names and explicit high-speed tags identify express routes. The train models,
+speeds and departure times are game scenery. They approximate eras, with
+visual references including [early steam](https://blog.railwaymuseum.org.uk/picture-of-the-week-a-dinosaur/),
+[diesel passenger trains](https://www.americanhistory.si.edu/pt/node/30178),
+[Shinkansen](https://global.jr-central.co.jp/en/company/ir/factsheets/_pdf/factsheets2025.pdf#page=7)
+and [TGV](https://www.archives.sncf.com/operation-tgv-100/).
+
 Pages, Linux packaging and real-data CI share a cache of the raw bake.
 `uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
 writes each tile as one Zstandard frame under the same filename in a new
