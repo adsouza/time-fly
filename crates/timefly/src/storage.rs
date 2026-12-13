@@ -13,13 +13,15 @@ pub enum StorageError {
     #[error("browser storage refused the write")]
     WriteDenied,
 }
-/// A download can race another process filling the same cache. Give each writer
-/// its own temporary file on the destination filesystem, then publish atomically.
+/// Each writer stages its own file on the destination filesystem. Sharing
+/// a temporary path would allow another writer to modify a published inode.
 #[cfg(not(target_arch = "wasm32"))]
-#[tracing::instrument(level = "debug", skip_all, fields(len = bytes.len()), err(level = "warn"))]
-pub(crate) fn cache_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
+fn publish(path: &Path, bytes: &[u8]) -> io::Result<()> {
     use std::io::Write;
-    let dir = path.parent().expect("cache file has a parent");
+    let dir = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
     std::fs::create_dir_all(dir)?;
     let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
     tmp.write_all(bytes)?;
@@ -27,15 +29,41 @@ pub(crate) fn cache_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     Ok(())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[tracing::instrument(level = "debug", skip_all, fields(len = bytes.len()), err(level = "warn"))]
+pub(crate) fn cache_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    publish(path, bytes)
+}
+
 /// Replace native state, logging failures once at this seam (spec §20).
 #[tracing::instrument(level = "debug", skip(bytes), fields(len = bytes.len()), err(level = "warn"))]
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let tmp = path.with_added_extension("tmp");
-    std::fs::write(&tmp, bytes)?;
-    std::fs::rename(tmp, path)
+    #[cfg(not(target_arch = "wasm32"))]
+    return publish(path, bytes);
+    #[cfg(target_arch = "wasm32")]
+    Err(io::ErrorKind::Unsupported.into())
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[test]
+fn concurrent_replacements_publish_only_complete_records() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("state.json");
+    let records = [vec![1; 32], vec![2; 64 * 1024]];
+    let start = std::sync::Barrier::new(records.len());
+    std::thread::scope(|scope| {
+        for record in &records {
+            let (path, start, records) = (&path, &start, &records);
+            scope.spawn(move || {
+                start.wait();
+                for _ in 0..16 {
+                    replace(path, record).unwrap();
+                    assert!(records.contains(&std::fs::read(path).unwrap()));
+                }
+            });
+        }
+    });
+    assert_eq!(root.path().read_dir().unwrap().count(), 1);
 }
 
 #[derive(Clone, Copy)]
