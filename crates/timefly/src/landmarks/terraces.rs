@@ -311,13 +311,13 @@ impl Run {
             // The ground carries the valley walls. Only the limestone edge
             // and scattered exposed rock should project above the stream.
             let bluff = (p.x * 0.066 + side * 1.7).sin();
-            let peak = crest + 0.4 + 1.4 * bluff + 0.7 * ridge + 0.4 * crag;
+            let peak = crest - 0.25 + 1.35 * bluff + 0.65 * ridge + 0.3 * crag;
             [
                 at(p, level),
-                rock(1.7 + 0.7 * crag, crest + 0.6 + 0.4 * ridge),
-                rock(5. + 1.5 * bluff + 0.6 * ridge + 0.35 * crag, peak),
+                rock(1.5 + 0.65 * crag, crest + 0.35 + 0.3 * ridge),
+                rock(5.7 + 1.5 * bluff + 0.7 * ridge + 0.5 * crag, peak),
                 rock(
-                    11. + 2.4 * bluff + ridge,
+                    13. + 2.4 * bluff + 1.4 * ridge,
                     (crest - 2.4 + bluff + ridge).max(0.),
                 ),
                 rock(23. + 4. * ridge + 2. * crag, -1.5),
@@ -336,7 +336,7 @@ impl Run {
 
 fn bank_tints(id: &str, run: &Run) -> [Tint; 4] {
     let soil = match id {
-        "millpu" => [109, 99, 78],
+        "millpu" => [94, 90, 64],
         "pamukkale" => [172, 148, 101],
         "huanglong" => [110, 115, 63],
         _ => [66, 85, 52],

@@ -213,6 +213,15 @@ impl Edge {
         } else {
             [axis.perp(); 2]
         };
+        // A long chord through a switchback disappears inside the hill.
+        // Refine only ground strips in the terraced valleys. Leave the road
+        // graph, bridge grades, and mapped reservations alone.
+        let in_valley = !raised
+            && self.crossing == 0
+            && source
+                .terrace_slopes
+                .iter()
+                .any(|&(c, r)| centre.distance_squared(c) <= (r + a.distance(b) * 0.5).powi(2));
         let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
         let surface = |p: DVec2| blended_surface_m(&source.grid, p.x, p.y);
         let section = |p: DVec2| {
@@ -224,7 +233,15 @@ impl Edge {
                 0.
             };
             [p + delta, p - delta].map(|q| {
-                let h = ground(q);
+                let mut h = ground(q);
+                if in_valley {
+                    // From an aerial view, the wider terrain triangles span
+                    // dips between samples. Cover that discrepancy without
+                    // lifting the path by a full terrain step at close range.
+                    let coarse =
+                        |lod| drawn_ground_m(&source.grid, &source.settings, q.x, q.y, lod);
+                    h = h.max(coarse(4)).max(coarse(5)).min(h + 0.45);
+                }
                 let bank = if near_shore {
                     shore.height_near(q.x, q.y, 5.).unwrap_or(h)
                 } else {
@@ -240,15 +257,6 @@ impl Edge {
                 Vec3::new(q.x as f32, y + 0.23, q.y as f32)
             })
         };
-        // A long chord through a switchback disappears inside the hill.
-        // Refine only ground strips in the terraced valleys. Leave the road
-        // graph, bridge grades, and mapped reservations alone.
-        let in_valley = !raised
-            && self.crossing == 0
-            && source
-                .terrace_slopes
-                .iter()
-                .any(|&(c, r)| centre.distance_squared(c) <= (r + a.distance(b) * 0.5).powi(2));
         let spacing = if in_valley {
             1.5
         } else if near_shore {
