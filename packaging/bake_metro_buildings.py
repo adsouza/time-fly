@@ -20,6 +20,7 @@ import shapely
 import zstandard
 from shapely.affinity import rotate
 
+import metro_wings
 from bake_skylines import DEFAULT_HEIGHT_M, FLOORS_M, RELEASE
 from timefly_bake.log import traced
 
@@ -148,7 +149,7 @@ def heights(rows, lon, lat, grid):
 
 
 @traced
-def proxies(raw, grid, boxes, previous, *, parts=()):
+def proxies(raw, grid, boxes, previous, *, parts=(), street_audit=None):
     # One owner per parent GERS ID. Only overlapping earlier windows can own
     # the same centroid. Keep the first in fixture order regardless of fetch order.
     rows = {row["id"]: row for row in raw if row["id"] not in NAMED}
@@ -177,63 +178,83 @@ def proxies(raw, grid, boxes, previous, *, parts=()):
     h, counts = heights(selected, lon, lat, grid)
     output = _rectangles(shapes, h, origin, scale)
     parents = {part["building_id"] for part in parts}
-    # Retain the original indices for the part join. Prefer surveyed parts
-    # over a fit to the parent, and count the parent only once in the audit.
-    fit = (FITTED_WINGS.keys() & rows.keys()) - parents
-    if fit:
-        extra = []
-        for i, row in enumerate(selected):
-            if row["id"] not in fit:
-                continue
-            pieces = _fit_wings(shapes[i], origin, scale, *FITTED_WINGS[row["id"]])
-            wings = _rectangles(pieces, np.full(len(pieces), h[i]), origin, scale)
-            output[i] = wings[0]
-            extra.append(wings[1:])
-            _, source = heights([row], lon[i : i + 1], lat[i : i + 1], grid)
-            for name, count in source.items():
-                counts[name] += count * (len(wings) - 1)
-        output = np.concatenate([output, *extra])
-    if not parts:
-        return output, counts, len(selected)
     related = {
         row["id"]: (i, row) for i, row in enumerate(selected) if row["id"] in parents
     }
-    records, counts = _with_parts(output, counts, related, parts, boxes, grid)
-    return records, counts, len(selected)
+    retained = np.ones(len(output), dtype=bool)
+    volumes, counts = _with_parts(output, counts, related, parts, boxes, grid, retained)
+    fits = {}
+    if FITTED_WINGS.keys() & rows.keys():
+        for i, row in enumerate(selected):
+            if retained[i] and row["id"] in FITTED_WINGS:
+                pieces = _fit_wings(shapes[i], origin, scale, *FITTED_WINGS[row["id"]])
+                fits[i] = _rectangles(pieces, np.full(len(pieces), h[i]), origin, scale)
+    large = retained & (output["a"] * 0.04 * output["b"] >= metro_wings.LARGE_M2)
+    large[list(fits)] = False
+    fits.update(
+        _street_fits(
+            output,
+            shapes,
+            np.flatnonzero(large),
+            origin,
+            scale,
+            {} if street_audit is None else street_audit,
+        )
+    )
+    if fits:
+        retained[list(fits)] = False
+        # Each parent already contributed once to the original height counts.
+        extra = np.repeat(list(fits), [len(w) - 1 for w in fits.values()])
+        if len(extra):
+            _, additions = heights(selected[extra], lon[extra], lat[extra], grid)
+            for name, count in additions.items():
+                counts[name] += count
+    return (
+        np.concatenate([output[retained], volumes, *fits.values()]),
+        counts,
+        len(selected),
+    )
+
+
+def _street_fits(rows, shapes, indices, origin, scale, audit):
+    audit.update(large=len(indices), conflicts=0, fitted=0, wings=0)
+    if not len(indices):
+        return {}
+    proxies = metro_wings.rectangles(rows[indices], origin, scale)
+    metres = shapely.transform(shapes[indices], lambda xy: (xy - origin) * scale)
+    tree = metro_wings.streets(np.concatenate([proxies, metres]), origin, scale)
+    hits = np.unique(tree.query(proxies, predicate="intersects")[0])
+    audit["conflicts"] = len(hits)
+    fits = {}
+    for j in hits:
+        i = indices[j]
+        shape = metres[j]
+        pieces = metro_wings.recover(shape, proxies[j], rows[i]["bearing"] * 0.1, tree)
+        if not pieces:
+            continue
+        polys = shapely.transform(np.array(pieces), lambda xy: xy / scale + origin)
+        wings = _rectangles(
+            polys, np.full(len(pieces), rows[i]["height"] * 0.1), origin, scale
+        )
+        packed = metro_wings.rectangles(wings, origin, scale)
+        if (
+            shapely.area(packed).sum() < shape.area * metro_wings.MIN_COVERAGE
+            or not shapely.covers(shape, packed).all()
+            or len(tree.query(packed, predicate="intersects")[0])
+        ):
+            continue
+        fits[i] = wings
+    audit.update(fitted=len(fits), wings=sum(map(len, fits.values())))
+    return fits
 
 
 def _fit_wings(shape, origin, scale, angle, step):
     """Pack rectangles wholly inside a reviewed footprint, leaving its holes clear."""
     metres = shapely.transform(shape, lambda xy: (xy - origin) * scale)
     poly = rotate(metres, -angle, origin=(0, 0))
-    x0, y0, x1, y1 = poly.bounds
-    xs, ys = np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step)
-    x, y = np.meshgrid(xs, ys)
-    # Leave room for coordinate, bearing and extent quantisation.
-    free = shapely.covers(poly.buffer(-0.4), shapely.box(x, y, x + step, y + step))
-    wings = []
-    while True:
-        # Intersect successive rows. Each run of free columns spans a
-        # candidate rectangle. Take the largest first and skip narrow slivers.
-        best = 0
-        for top in range(len(ys) - 1):
-            row = free[top].copy()
-            for bottom in range(top + 1, len(ys)):
-                row &= free[bottom]
-                if not row.any():
-                    break
-                ends = np.flatnonzero(np.diff(np.r_[False, row, False]))
-                for left, right in ends.reshape(-1, 2):
-                    area = (right - left) * (bottom - top + 1)
-                    if right - left >= 2 and area > best:
-                        best = area
-                        bounds = left, top, right, bottom + 1
-        if best * step**2 < 90:
-            break
-        a, i, b, j = bounds
-        free[i:j, a:b] = False
-        rect = shapely.box(xs[a], ys[i], xs[b - 1] + step, ys[j - 1] + step)
-        wings.append(rotate(rect, angle, origin=(0, 0)))
+    wings = [
+        rotate(r, angle, origin=(0, 0)) for r in metro_wings.pack(poly, step, inset=0.4)
+    ]
     if not wings:
         raise ValueError("reviewed footprint no longer fits any wings")
     return shapely.transform(np.array(wings), lambda xy: xy / scale + origin)
@@ -282,7 +303,7 @@ def _part_height(row):
     return bottom, top, source
 
 
-def _with_parts(output, counts, related, parts, boxes, grid):
+def _with_parts(output, counts, related, parts, boxes, grid, retained):
     # Match by GERS, never by proximity. The parent owns the complete stack,
     # including intersecting parts whose own centres lie in a different window.
     groups = defaultdict(dict)
@@ -291,11 +312,10 @@ def _with_parts(output, counts, related, parts, boxes, grid):
         if parent in related and _part_height(row):
             groups[parent][row["id"]] = row
     if not groups:
-        return output, counts
+        return output[:0], counts
 
     origin = np.mean(np.array(boxes).reshape(-1, 2), axis=0)
     scale = METRES * np.array([math.cos(math.radians(origin[1])), 1.0])
-    retained = np.ones(len(output), dtype=bool)
     pieces, levels, sources, replaced = [], [], [], []
     totals = Counter(counts)
     for parent, group in sorted(groups.items()):
@@ -373,7 +393,7 @@ def _with_parts(output, counts, related, parts, boxes, grid):
         replaced.append((building, outline.centroid))
         retained[i] = False
     if not replaced:
-        return output, counts
+        return output[:0], counts
 
     # Remove the old parent from its original height-source category.
     buildings, pts = zip(*replaced)
@@ -396,7 +416,7 @@ def _with_parts(output, counts, related, parts, boxes, grid):
             unique[key] = i
     keep = list(unique.values())
     totals.update(sources[i] for i in keep)
-    return np.concatenate((output[retained], wings[keep])), dict(totals)
+    return wings[keep], dict(totals)
 
 
 @traced
@@ -465,7 +485,7 @@ def read(path):
     return json.loads(zstandard.ZstdDecompressor().decompress(path.read_bytes()))
 
 
-def _prepare(window, prior, cache):
+def _prepare(window, prior, cache, street_audit=None):
     _, _, boxes = window
     folder = inputs(cache, window)
     parts = read(folder / "parts.zst")
@@ -475,6 +495,7 @@ def _prepare(window, prior, cache):
         boxes,
         prior,
         parts=parts,
+        street_audit=street_audit,
     )
 
 
@@ -516,21 +537,27 @@ def run(cache, jobs, discard_inputs=False):
         def process(job):
             window, overlaps = job
             key = window[0]
+            street_audit = {}
             if discard_inputs:
                 with tempfile.TemporaryDirectory(dir=cache) as scratch:
-                    rows, counts, buildings = _prepare(window, overlaps, Path(scratch))
+                    rows, counts, buildings = _prepare(
+                        window, overlaps, Path(scratch), street_audit
+                    )
             else:
-                rows, counts, buildings = _prepare(window, overlaps, cache)
+                rows, counts, buildings = _prepare(
+                    window, overlaps, cache, street_audit
+                )
             packs = list(bundles(rows))
             print(key, len(rows), sum(len(blob) for _, blob in packs), flush=True)
-            return key, packs, counts, buildings
+            return key, packs, counts, buildings, street_audit
 
-        for key, packs, sources, buildings in pool.map(process, _jobs()):
+        for key, packs, sources, buildings, street_audit in pool.map(process, _jobs()):
             audit["approaches"][key] = dict(
                 first_pack=len(index),
                 packs=len(packs),
                 buildings=buildings,
                 heights=sources,
+                street_fits=street_audit,
             )
             for box, blob in packs:
                 (staging / f"{len(index)}.ohb").write_bytes(blob)
@@ -540,6 +567,14 @@ def run(cache, jobs, discard_inputs=False):
             sum(a["heights"].values()) for a in audit["approaches"].values()
         )
         audit["bytes"] = sum(p.stat().st_size for p in staging.iterdir())
+        audit["street_fits"] = dict(
+            minimum_area_m2=metro_wings.LARGE_M2,
+            minimum_coverage=metro_wings.MIN_COVERAGE,
+            **sum(
+                (Counter(a["street_fits"]) for a in audit["approaches"].values()),
+                Counter(),
+            ),
+        )
         print(
             len(index),
             "packs",

@@ -8,6 +8,9 @@ import shapely
 from shapely.affinity import rotate, translate
 import zstandard
 
+import metro_wings
+import modern_road_codec
+
 from bake_metro_buildings import (
     FITTED_WINGS,
     _fit_wings,
@@ -135,6 +138,83 @@ def test_victoria_wharf_keeps_the_access_roads_clear():
         assert footprint.disjoint(roads)
 
 
+def test_ground_street_strips_use_full_width_and_flat_ends(tmp_path, monkeypatch):
+    # A bridge, tunnel, path and zero-length segment leave ground-level
+    # buildings intact. The centreline of the street lies outside the lot.
+    rows = [
+        [i, 2026, 2027, 6, 1, crossing, 0, path, [[0, y], [length, y]]]
+        for i, (crossing, path, y, length) in enumerate(
+            [
+                (0, 0, 0, 100),
+                (1, 0, 5, 100),
+                (2, 0, 6, 100),
+                (0, 1, 7, 100),
+                (0, 0, 8, 0),
+            ]
+        )
+    ]
+    bounds = [0, 0, 100, 8, 2026, 2027]
+    frame = struct.pack("<4i2d", *bounds) + zstandard.compress(
+        modern_road_codec.encode(rows)
+    )
+    folder = tmp_path / "crates/timefly/assets/modern-roads"
+    folder.mkdir(parents=True)
+    (folder / "0.rds").write_bytes(struct.pack("<4sII", b"TRD1", 1, len(frame)) + frame)
+    monkeypatch.setattr(metro_wings, "ROOT", tmp_path)
+    monkeypatch.setattr(metro_wings, "_road_index", lambda: [bounds])
+    tree = metro_wings.streets(
+        [shapely.box(10, 2, 20, 4)], np.zeros(2), np.full(2, 1e7)
+    )
+    assert len(tree) == 1
+    assert tree.geometries[0].equals_exact(
+        shapely.box(0, -3, 100, 3), 1e-8, normalize=True
+    )
+
+
+def test_street_fit_preserves_parent_and_recess_after_packing(monkeypatch):
+    site = shapely.box(-70, -40, 70, 40).difference(shapely.box(12, 0, 71, 41))
+    road = shapely.box(18, 10, 90, 16)
+    grid = dict(transform=[1, 0, -0.5, 0, -1, 0.5], cells=[[25]])
+
+    def bake(streets, scale=1, parts=()):
+        monkeypatch.setattr(metro_wings, "streets", lambda *_: shapely.STRtree(streets))
+        shape = shapely.transform(site, lambda xy: xy * scale / METRES)
+        parent = dict(id="P", geometry=shape.wkb_hex, height=32, num_floors=None)
+        audit = {}
+        rows, counts, buildings = proxies(
+            [parent],
+            grid,
+            [(-0.1, -0.1, 0.1, 0.1)],
+            [],
+            parts=parts,
+            street_audit=audit,
+        )
+        assert buildings == 1 and len(rows) == sum(counts.values())
+        return rows, audit
+
+    baseline, _ = bake([])
+    fitted, audit = bake([road])
+
+    def faces(rows):
+        return metro_wings.rectangles(rows, np.zeros(2), np.full(2, METRES))
+
+    assert faces(baseline)[0].intersects(road)
+    assert audit == dict(large=1, conflicts=1, fitted=1, wings=len(fitted))
+    assert 1 < len(fitted) <= 12
+    assert np.all(fitted["height"] == 320) and np.all(fitted["base"] == 0)
+    footprint = shapely.union_all(faces(fitted))
+    assert site.covers(footprint) and footprint.disjoint(road)
+    assert footprint.area >= site.area * metro_wings.MIN_COVERAGE
+    assert np.array_equal(fitted, bake([road])[0])
+
+    # A street through the actual site is ambiguous. Skip small buildings
+    # and keep measured parts even when a single rectangle would conflict.
+    assert np.array_equal(baseline, bake([road, shapely.box(-60, -20, 65, 0)])[0])
+    assert bake([road], scale=0.4)[1]["large"] == 0
+    stack, stats = bake([road], parts=[_part("tower", 100)])
+    assert stats["large"] == 0 and np.all(stack["base"] >= PART)
+
+
 def test_shipped_approaches():
     directory = ROOT / "data/buildings/modern"
     audit = json.loads((directory / "audit.json").read_bytes())
@@ -147,8 +227,14 @@ def test_shipped_approaches():
     assert len(routes) == len(audit["approaches"]) == 201
     assert len({key for key, _, _ in routes}) == len(routes)
     cursor = total = size = 0
+    sums = dict(large=0, conflicts=0, fitted=0, wings=0)
     for key, centre, _ in routes:
         row = audit["approaches"][key]
+        stats = row["street_fits"]
+        assert 0 <= stats["fitted"] <= stats["conflicts"] <= stats["large"]
+        assert stats["fitted"] <= stats["wings"] <= 12 * stats["fitted"]
+        for field in sums:
+            sums[field] += stats[field]
         assert row["first_pack"] == cursor
         frames = []
         for _ in range(row["packs"]):
@@ -208,6 +294,12 @@ def test_shipped_approaches():
     assert cursor == len(index)
     assert (
         sum(a["buildings"] for a in audit["approaches"].values()) == audit["buildings"]
+    )
+    assert sums["fitted"] > 0
+    assert audit["street_fits"] == dict(
+        minimum_area_m2=metro_wings.LARGE_M2,
+        minimum_coverage=metro_wings.MIN_COVERAGE,
+        **sums,
     )
     assert total == audit["records"]
     assert size == audit["bytes"]

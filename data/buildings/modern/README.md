@@ -10,31 +10,37 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-At Victoria Basin, a single rectangle for Victoria Wharf or its neighbour would block mapped streets. The bake fits 31 rectangular wings inside those two Overture footprints along their main façades. Small recesses and narrow projections are omitted. All wings retain their parent’s floor estimate. They carry no building-part flag.
-
 In total 53,059 parents resolve into parts. The remaining buildings use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 815,824 |
-| Parent floor count | 360,839 |
-| 2018 GHS-BUILT-H cell mean | 3,884,957 |
-| 12 m fallback | 1,396 |
+| Reported parent height | 834,624 |
+| Parent floor count | 369,841 |
+| 2018 GHS-BUILT-H cell mean | 3,902,390 |
+| 12 m fallback | 1,425 |
 | Reported part height | 134,126 |
 | Part floor count | 88,946 |
 | Inferred podium | 12,039 |
-| **Total** | **5,298,127** |
+| **Total** | **5,343,391** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
+## Large footprints beside streets
+
+The [fitter](../../../packaging/metro_wings.py) checks single building rectangles of at least 2,500 m² against [modern streets](../../roads/modern/). It uses the same flat-ended strips and widths as the game. Paths, bridges and tunnels leave the ground open. Surveyed parts, podiums and dedicated models keep their existing geometry. Two reviewed Victoria Basin sites retain their 31 hand-checked wings.
+
+The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
+
+Across 201 windows, the audit records 38,435 eligible rectangles and 16,677 street conflicts. The bake replaces 12,577 conflicting rectangles with 57,841 wings. The other 4,100 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+
 ## Reproduce
 
-Run from the repository root with a writable cache outside the checkout.
+Run from the repository root with a writable cache outside the checkout. Use the checked-in modern road index and street packs. Rebuild the building survey after changing those streets.
 
 ```sh
 uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
-python3 packaging/native_downloads.py crates/timefly/assets --buildings
+python3 packaging/native_downloads.py crates/timefly/assets --buildings --write
 (cd tools/bake && uv run --locked pytest -q ../../packaging/test_{metro_buildings,survey_bundles}.py)
 ```
 
