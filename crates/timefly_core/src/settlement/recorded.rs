@@ -419,6 +419,41 @@ mod tests {
     }
 
     #[test]
+    fn carthage_changes_plan_and_leaves_a_break_after_the_siege() {
+        use crate::settlement::{Style, documented::shipped_sites, footprint::eligible_record};
+        let city = |year: i32| {
+            let age = YearsBp::of_year(year);
+            let mut records = shipped_cities()
+                .iter()
+                .filter(|c| c.name == "Carthage")
+                .filter_map(|c| {
+                    let people = c.people_at(age)?;
+                    assert!(eligible_record(c, people, age));
+                    Some(c.occupation.as_ref().unwrap().style.unwrap())
+                });
+            let first = records.next();
+            assert_eq!(records.next(), None);
+            first
+        };
+        let site = shipped_sites()
+            .iter()
+            .find(|s| s.pleiades_id == Some(314921))
+            .unwrap();
+        assert_eq!(city(-814), None);
+        assert_eq!(city(-813), Some(Style::Hippodamian));
+        assert_eq!(city(-146), Some(Style::Hippodamian));
+        for year in [-145, -99, -29] {
+            assert_eq!(city(year), None);
+            assert!(!site.occupied(YearsBp::of_year(year)));
+        }
+        for year in [-28, 200, 697] {
+            assert_eq!(city(year), Some(Style::Castrum));
+        }
+        assert_eq!(city(698), None);
+        assert_eq!(city(2026), None);
+    }
+
+    #[test]
     fn jerusalem_contracts_in_the_year_of_each_destruction() {
         let people = |year: i32| {
             let mut cities = shipped_cities()

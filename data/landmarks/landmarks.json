@@ -80458,6 +80458,162 @@
           ]
         }
       ]
+    },
+    {
+      "id": "carthage-byrsa",
+      "rank": 926,
+      "group": "carthage-byrsa",
+      "name": "Punic quarter on Byrsa Hill",
+      "category": "Ancient sites",
+      "anchor": [
+        36.85225,
+        10.3242
+      ],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [
+          90,
+          54
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -200,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "intact"
+          },
+          "caption": "courtyard homes and shops on the slope of Byrsa",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": -146,
+          "state": "destroyed",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "ruins"
+          },
+          "caption": "the burned quarter after the siege",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": -29,
+          "state": "gone",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "buried"
+          },
+          "caption": "under the Roman terrace",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        },
+        {
+          "from": 1980,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-byrsa",
+            "phase": "ruins"
+          },
+          "caption": "excavated streets and house foundations",
+          "sources": [
+            "https://publikationen.uni-tuebingen.de/xmlui/bitstream/handle/10900/72648/SFB1070_Karthago-ONLINE.pdf?isAllowed=y&sequence=1#page=43 (New Observations on the Urbanism of the Byrsa Hill, late Punic quarter). https://www.inp2020.tn/cedac/cedac_12.pdf#page=30 (French excavations). Approximate slope location, schematic rooms, 200 BCE, 29 BCE and 1980 stand for building, burial under the Roman terrace and archaeological exposure."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carthage-baths",
+      "rank": 927,
+      "group": "carthage-baths",
+      "name": "Antonine Baths of Carthage",
+      "category": "Ancient sites",
+      "anchor": [
+        36.85432,
+        10.3351
+      ],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [
+          184,
+          98
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 162,
+          "state": "built",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "intact"
+          },
+          "caption": "twin suites and a vaulted cold hall by the sea",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        },
+        {
+          "from": 390,
+          "state": "altered",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "partial"
+          },
+          "caption": "cold hall open to the sky, other rooms still in use",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        },
+        {
+          "from": 450,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "late"
+          },
+          "caption": "broken vaults and workshops",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        },
+        {
+          "from": 650,
+          "state": "ruined",
+          "model": "carthage",
+          "params": {
+            "site": "carthage-baths",
+            "phase": "ruins"
+          },
+          "caption": "exposed substructures of the baths",
+          "sources": [
+            "https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/ (Tunisian heritage agency, completion, paired chambers and vault collapses. Dates 390, 450 and 650 are approximate. The plan, elevations and surviving walls are schematic.)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–925) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–927) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -265,3 +265,20 @@ undersea tunnel is omitted. The double-decker living root bridge has an
 estimated date. London’s changing shopfronts and Avignon’s successive losses
 are condensed into representative stages. The Avignon remnant uses the
 same alignment as the full crossing, with only its four surviving spans.
+
+### Carthage
+
+Ranks 926–927 show two parts of [ancient Carthage](https://whc.unesco.org/en/list/37/).
+The late Punic quarter on Byrsa has courtyard homes and shops. After the siege
+of 146 BCE the footings remain until Roman construction covers them. The
+excavated quarter becomes visible again in the modern era. The [Antonine
+Baths](https://www.patrimoinedetunisie.com.tn/en/monuments/the-antoninian-baths/overview/)
+have paired bathing suites and vaulted halls. Their roofs fall in stages.
+
+These models are schematic. Heights, colours, room layouts and the dates of
+gradual changes are approximate. The [city history](../culture/cities/histories.json)
+places the wider street grid and housing around Byrsa in two phases. The
+break between 146 BCE and 29 BCE represents the loss of the dense city.
+Scattered settlement and the short-lived colonial attempt are omitted.
+For a comparison, visit 36.853056° N, 10.323056° E in 170 BCE, 100 BCE,
+200 CE and the present.

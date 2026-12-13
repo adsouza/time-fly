@@ -27,6 +27,7 @@ pub mod blocks;
 pub mod bridges;
 pub mod buddha;
 pub mod cantilevers;
+mod carthage;
 pub mod carvings;
 pub mod castles;
 pub mod causeways;
