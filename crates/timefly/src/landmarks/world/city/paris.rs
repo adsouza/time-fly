@@ -217,6 +217,81 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.pitched(SAND, [46., 0., 13., 99.], 24.);
             s.pitched(SAND, [-46., 0., 13., 99.], 24.);
         }
+        "pont-alexandre-iii" => {
+            s.arcades(METAL, [0., 0., 160., 40.], 0., 10., 1);
+            s.column(GOLD, [73., 17., 6., 6.], 0., 26.);
+            s.column(GOLD, [-73., 17., 6., 6.], 0., 26.);
+            s.column(GOLD, [73., -17., 6., 6.], 0., 26.);
+            s.column(GOLD, [-73., -17., 6., 6.], 0., 26.);
+        }
+        "pont-diena" => {
+            s.arcades(SAND, [0., 0., 155., 35.], 0., 9., 5);
+            s.statue(COPPER, [72., 13., 6., 6.], 9., 17.);
+            s.statue(COPPER, [-72., 13., 6., 6.], 9., 17.);
+            s.statue(COPPER, [72., -13., 6., 6.], 9., 17.);
+            s.statue(COPPER, [-72., -13., 6., 6.], 9., 17.);
+        }
+        "pont-de-bir-hakeim" => {
+            s.arcades(STONE, [0., 0., 237., 24.], 0., 9., 2);
+            s.span(METAL, [0., 0., 237., 9.], 9., 16.);
+            s.gate(PALE, [0., 0., 12., 18.], 9., 21.);
+        }
+        "pont-des-arts" => {
+            s.arcades(METAL, [0., 0., 155., 11.], 0., 9., 7);
+            s.block(BRICK, [0., 0., 155., 12.], 9., 9.6);
+        }
+        "pont-neuf" => {
+            s.arcades(SAND, [0., 0., 238., 21.], 0., 10., 12);
+            s.statue(DARK, [7., -14., 6., 6.], 10., 21.);
+            s.block(STONE, [7., -14., 18., 12.], 0., 10.);
+        }
+        "rodin-museum" => {
+            s.pitched(SAND, [0., 0., 43., 23.], 21.);
+            s.portico(PALE, [0., 12., 17., 5.], 0., 17.);
+            s.lawn(GRASS, [0., 52., 51., 74.], 0., 1.);
+            s.statue(DARK, [0., 35., 3., 3.], 1., 5.);
+        }
+        "roland-garros" => {
+            s.field(COPPER, [0., 0., 85., 98.], 0., 24.);
+            s.block(BRICK, [0., 0., 28., 46.], 0., 1.);
+            s.block(WHITE, [33., 0., 28., 89.], 24., 28.);
+            s.block(WHITE, [-33., 0., 28., 89.], 24., 28.);
+        }
+        "sacre-cur-basilica" => {
+            s.nave(WHITE, [0., 0., 53., 81.], 34.);
+            s.rotunda(WHITE, [0., -7., 24., 24.], 27., 77.);
+            s.rotunda(WHITE, [19., -7., 15., 15.], 24., 50.);
+            s.rotunda(WHITE, [-19., -7., 15., 15.], 24., 50.);
+            s.dial(WHITE, [0., -37., 12., 12.], 0., 83.);
+            s.portico(WHITE, [0., 42., 23., 9.], 0., 21.);
+        }
+        "sainte-chapelle" => {
+            s.pitched(SAND, [0., 0., 17., 36.], 34.);
+            s.belfry(TILE, [0., 1., 4., 4.], 30., 75.);
+            s.belfry(PALE, [7., 15., 3., 3.], 0., 37.);
+            s.belfry(PALE, [-7., 15., 3., 3.], 0., 37.);
+        }
+        "saint-quentin-en-yvelines-velodrome" => {
+            s.arena(WHITE, [0., 0., 126., 145.], 0., 25.);
+            s.drum(GLASS, [0., 64., 79., 21.], 0., 16.);
+            s.vault(WHITE, [0., 14., 71., 38.], 24., 31.);
+        }
+        "stade-jean-bouin" => {
+            s.field(METAL, [0., 0., 134., 162.], 0., 22.);
+            s.ring(METAL, Vec2::new(0., 0.), [51., 73.], 22., 28.);
+            s.block(WHITE, [0., 67., 93., 25.], 21., 28.);
+        }
+        "stade-yves-du-manoir" => {
+            s.field(STONE, [0., 0., 136., 201.], 0., 14.);
+            s.masonry(SAND, [-59., 0., 22., 131.], 10., 21.);
+            s.block(METAL, [-57., 0., 27., 147.], 20., 22.);
+        }
+        "vaires-sur-marne-nautical-stadium" => {
+            s.pool(WATER, [0., 0., 217., 71.], 0., 1.);
+            s.curtain(GLASS, [0., 42., 121., 17.], 0., 9.);
+            s.block(WHITE, [0., 41., 135., 22.], 9., 11.);
+            s.needle(METAL, [94., 40., 6., 9.], 0., 18.);
+        }
         _ => return None,
     }
     Some(())

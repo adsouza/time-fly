@@ -71450,6 +71450,541 @@
           "top_m": 44.0
         }
       ]
+    },
+    {
+      "id": "paris-pont-alexandre-iii",
+      "rank": 670,
+      "group": "paris-pont-alexandre-iii",
+      "name": "Pont Alexandre III",
+      "category": "bridges",
+      "anchor": [48.86361, 2.31361],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [161, 41]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 27
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pont-alexandre-iii"
+          },
+          "caption": "Paris, 1900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pont_Alexandre_III"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "paris-pont-diena",
+      "rank": 671,
+      "group": "paris-pont-diena",
+      "name": "Pont d'Iéna",
+      "category": "bridges",
+      "anchor": [48.85972, 2.29222],
+      "yaw_deg": 129,
+      "footprint": {
+        "rect": [157, 36]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 27
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1814,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pont-diena"
+          },
+          "caption": "Paris, 1814",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pont_d'I%C3%A9na"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "paris-pont-de-bir-hakeim",
+      "rank": 672,
+      "group": "paris-pont-de-bir-hakeim",
+      "name": "Pont de Bir-Hakeim",
+      "category": "bridges",
+      "anchor": [48.85556, 2.28778],
+      "yaw_deg": 131,
+      "footprint": {
+        "rect": [238, 25]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 27
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pont-de-bir-hakeim"
+          },
+          "caption": "Paris, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pont_de_Bir-Hakeim"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "paris-pont-des-arts",
+      "rank": 673,
+      "group": "paris-pont-des-arts",
+      "name": "Pont des Arts",
+      "category": "bridges",
+      "anchor": [48.85833, 2.3375],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [157, 13]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 27
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pont-des-arts"
+          },
+          "caption": "Paris, 1984",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pont_des_Arts"
+          ],
+          "top_m": 9.6
+        }
+      ]
+    },
+    {
+      "id": "paris-pont-neuf",
+      "rank": 674,
+      "group": "paris-pont-neuf",
+      "name": "Pont Neuf",
+      "category": "bridges",
+      "anchor": [48.8575, 2.34167],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [240, 41]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 27
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1607,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pont-neuf"
+          },
+          "caption": "Paris, 1607",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pont_Neuf"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "paris-rodin-museum",
+      "rank": 675,
+      "group": "paris-rodin-museum",
+      "name": "Rodin Museum",
+      "category": "museums & galleries",
+      "anchor": [48.85465, 2.31592],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [52, 179]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-rodin-museum"
+          },
+          "caption": "Paris, 1919",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rodin_Museum",
+            "https://mapcarta.com/fr/32903800"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "paris-roland-garros",
+      "rank": 676,
+      "group": "paris-roland-garros",
+      "name": "Roland-Garros",
+      "category": "sports & racing",
+      "anchor": [48.84722, 2.24639],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [95, 99]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-roland-garros"
+          },
+          "caption": "Paris, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stade_Roland_Garros"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "paris-sacre-cur-basilica",
+      "rank": 677,
+      "group": "paris-sacre-cur-basilica",
+      "name": "Sacré-Cœur Basilica",
+      "category": "religious sites",
+      "anchor": [48.8868, 2.34303],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [55, 94]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-sacre-cur-basilica"
+          },
+          "caption": "Paris, 1914",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sacr%C3%A9-C%C5%93ur,_Paris",
+            "https://mapcarta.com/fr/25251462"
+          ],
+          "top_m": 83.0
+        }
+      ]
+    },
+    {
+      "id": "paris-sainte-chapelle",
+      "rank": 678,
+      "group": "paris-sainte-chapelle",
+      "name": "Sainte-Chapelle",
+      "category": "religious sites",
+      "anchor": [48.85528, 2.345],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [19, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1248,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-sainte-chapelle"
+          },
+          "caption": "Paris, 1248",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sainte-Chapelle"
+          ],
+          "top_m": 75.0
+        }
+      ]
+    },
+    {
+      "id": "paris-saint-quentin-en-yvelines-velodrome",
+      "rank": 679,
+      "group": "paris-saint-quentin-en-yvelines-velodrome",
+      "name": "Saint-Quentin-en-Yvelines Velodrome",
+      "category": "sports & racing",
+      "anchor": [48.78778, 2.03472],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [130, 151]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-saint-quentin-en-yvelines-velodrome"
+          },
+          "caption": "Paris, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/V%C3%A9lodrome_National"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "paris-stade-jean-bouin",
+      "rank": 680,
+      "group": "paris-stade-jean-bouin",
+      "name": "Stade Jean Bouin",
+      "category": "sports & racing",
+      "anchor": [48.84306, 2.25278],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [147, 163]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2013,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-stade-jean-bouin"
+          },
+          "caption": "Paris, 2013",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stade_Jean-Bouin_(Paris)"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "paris-stade-yves-du-manoir",
+      "rank": 681,
+      "group": "paris-stade-yves-du-manoir",
+      "name": "Stade Yves du Manoir",
+      "category": "sports & racing",
+      "anchor": [48.92944, 2.24806],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [142, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-stade-yves-du-manoir"
+          },
+          "caption": "Paris, 1924",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stade_Yves-du-Manoir"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "paris-vaires-sur-marne-nautical-stadium",
+      "rank": 682,
+      "group": "paris-vaires-sur-marne-nautical-stadium",
+      "name": "Vaires-sur-Marne Nautical Stadium",
+      "category": "sports & racing",
+      "anchor": [48.8636, 2.624],
+      "yaw_deg": 76,
+      "footprint": {
+        "rect": [218, 105]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-vaires-sur-marne-nautical-stadium"
+          },
+          "caption": "Paris, 2019",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vaires-sur-Marne_Nautical_Stadium"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "dallas-african-american-museum",
+      "rank": 683,
+      "group": "dallas-african-american-museum",
+      "name": "African American Museum",
+      "category": "museums & galleries",
+      "anchor": [32.7792, -96.7643],
+      "yaw_deg": 125,
+      "footprint": {
+        "rect": [54, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-african-american-museum"
+          },
+          "caption": "Dallas, 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/African_American_Museum_(Dallas)"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "dallas-american-airlines-center",
+      "rank": 684,
+      "group": "dallas-american-airlines-center",
+      "name": "American Airlines Center",
+      "category": "sports & racing",
+      "anchor": [32.79056, -96.81028],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [148, 193]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-american-airlines-center"
+          },
+          "caption": "Dallas, 2001",
+          "sources": [
+            "https://en.wikipedia.org/wiki/American_Airlines_Center"
+          ],
+          "top_m": 48.25
+        }
+      ]
+    },
+    {
+      "id": "dallas-dallas-museum-of-art",
+      "rank": 685,
+      "group": "dallas-dallas-museum-of-art",
+      "name": "Dallas Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [32.78756, -96.800893],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [131, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dallas-dallas-museum-of-art"
+          },
+          "caption": "Dallas, 1984",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dallas_Museum_of_Art"
+          ],
+          "top_m": 27.25
+        }
+      ]
     }
   ]
 }
