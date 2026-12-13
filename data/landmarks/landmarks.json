@@ -77814,6 +77814,536 @@
           "top_m": 25.0
         }
       ]
+    },
+    {
+      "id": "austin-blanton-museum-of-art",
+      "rank": 862,
+      "group": "austin-blanton-museum-of-art",
+      "name": "Blanton Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [30.280815, -97.73769],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [131, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-blanton-museum-of-art"
+          },
+          "caption": "Austin, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Blanton_Museum_of_Art",
+            "https://landscape.coac.net/en/node/10609"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "austin-cota-observation-tower",
+      "rank": 863,
+      "group": "austin-cota-observation-tower",
+      "name": "COTA Observation Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [30.13278, -97.64111],
+      "yaw_deg": 145,
+      "footprint": {
+        "rect": [39, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-cota-observation-tower"
+          },
+          "caption": "Austin, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Circuit_of_the_Americas"
+          ],
+          "top_m": 78.0
+        }
+      ]
+    },
+    {
+      "id": "austin-cotaland",
+      "rank": 864,
+      "group": "austin-cotaland",
+      "name": "COTALAND",
+      "category": "parks & attractions",
+      "anchor": [30.137, -97.641],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [96, 88]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-cotaland"
+          },
+          "caption": "Austin, 2026",
+          "sources": [
+            "https://en.wikipedia.org/wiki/COTALAND"
+          ],
+          "top_m": 54.0
+        }
+      ]
+    },
+    {
+      "id": "austin-formula-1-pit-building",
+      "rank": 865,
+      "group": "austin-formula-1-pit-building",
+      "name": "Formula 1 Pit Building",
+      "category": "sports & racing",
+      "anchor": [30.13289, -97.63637],
+      "yaw_deg": 144,
+      "footprint": {
+        "rect": [247, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-formula-1-pit-building"
+          },
+          "caption": "Austin, 2012",
+          "sources": [
+            "https://www.tcamerica.us/documents/notice/1124/1458891346ab3b1c866bbefd3bd1fe.pdf#page=1"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "austin-franklin-barbecue",
+      "rank": 866,
+      "group": "austin-franklin-barbecue",
+      "name": "Franklin Barbecue",
+      "category": "hotels, dining & retail",
+      "anchor": [30.270079, -97.731312],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [28, 28]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-franklin-barbecue"
+          },
+          "caption": "Austin, 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Franklin_Barbecue"
+          ],
+          "top_m": 7.0
+        }
+      ]
+    },
+    {
+      "id": "austin-lbj-presidential-library",
+      "rank": 867,
+      "group": "austin-lbj-presidential-library",
+      "name": "LBJ Presidential Library",
+      "category": "education, science & libraries",
+      "anchor": [30.2857, -97.7292],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [67, 92]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-lbj-presidential-library"
+          },
+          "caption": "Austin, 1971",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lyndon_Baines_Johnson_Library_and_Museum"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "austin-moody-center",
+      "rank": 868,
+      "group": "austin-moody-center",
+      "name": "Moody Center",
+      "category": "sports & racing",
+      "anchor": [30.280972, -97.730472],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [154, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2022,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-moody-center"
+          },
+          "caption": "Austin, 2022",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moody_Center"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "austin-paramount-theatre",
+      "rank": 869,
+      "group": "austin-paramount-theatre",
+      "name": "Paramount Theatre",
+      "category": "performance & entertainment",
+      "anchor": [30.2694668, -97.7442607],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [24, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-paramount-theatre"
+          },
+          "caption": "Austin, 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paramount_Theatre_(Austin,_Texas)"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "austin-q2-stadium",
+      "rank": 870,
+      "group": "austin-q2-stadium",
+      "name": "Q2 Stadium",
+      "category": "sports & racing",
+      "anchor": [30.3877, -97.7195],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [165, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-q2-stadium"
+          },
+          "caption": "Austin, 2021",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Q2_Stadium"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "austin-sixth-street",
+      "rank": 871,
+      "group": "austin-sixth-street",
+      "name": "Sixth Street",
+      "category": "streets, squares & districts",
+      "anchor": [30.26722, -97.73972],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [129, 51]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-sixth-street"
+          },
+          "caption": "Austin, 1880",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sixth_Street_(Austin)"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "austin-terry-blacks-barbecue",
+      "rank": 872,
+      "group": "austin-terry-blacks-barbecue",
+      "name": "Terry Black's Barbecue",
+      "category": "hotels, dining & retail",
+      "anchor": [30.259924, -97.754651],
+      "yaw_deg": 122,
+      "footprint": {
+        "rect": [60, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-terry-blacks-barbecue"
+          },
+          "caption": "Austin, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Terry_Black's_Barbecue",
+            "https://smokedby.ai/browse/austin/terry-blacks-barbecue"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "austin-texas-state-capitol",
+      "rank": 873,
+      "group": "austin-texas-state-capitol",
+      "name": "Texas State Capitol",
+      "category": "government & civic",
+      "anchor": [30.27472, -97.74056],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [173, 105]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-texas-state-capitol"
+          },
+          "caption": "Austin, 1888",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Texas_State_Capitol"
+          ],
+          "top_m": 94.0
+        }
+      ]
+    },
+    {
+      "id": "austin-the-driskill",
+      "rank": 874,
+      "group": "austin-the-driskill",
+      "name": "The Driskill",
+      "category": "hotels, dining & retail",
+      "anchor": [30.26806, -97.74167],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [51, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1886,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-the-driskill"
+          },
+          "caption": "Austin, 1886",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Driskill_Hotel"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "austin-the-oasis-on-lake-travis",
+      "rank": 875,
+      "group": "austin-the-oasis-on-lake-travis",
+      "name": "The Oasis on Lake Travis",
+      "category": "hotels, dining & retail",
+      "anchor": [30.406571, -97.87521],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [93, 100]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-the-oasis-on-lake-travis"
+          },
+          "caption": "Austin, 2005",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Oasis_on_Lake_Travis"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "austin-the-original-blacks-bbq",
+      "rank": 876,
+      "group": "austin-the-original-blacks-bbq",
+      "name": "The Original Black’s BBQ",
+      "category": "hotels, dining & retail",
+      "anchor": [30.298505, -97.741119],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [25, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-the-original-blacks-bbq"
+          },
+          "caption": "Austin, 2014",
+          "sources": [
+            "https://smokedby.ai/browse/austin/blacks-barbecue-austin"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-arizona-state-capitol",
+      "rank": 877,
+      "group": "phoenix-arizona-state-capitol",
+      "name": "Arizona State Capitol",
+      "category": "government & civic",
+      "anchor": [33.44806, -112.09639],
+      "yaw_deg": 181,
+      "footprint": {
+        "rect": [59, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-arizona-state-capitol"
+          },
+          "caption": "Phoenix, 1901",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arizona_State_Capitol"
+          ],
+          "top_m": 41.0
+        }
+      ]
     }
   ]
 }
