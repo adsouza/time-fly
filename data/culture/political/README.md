@@ -35,7 +35,7 @@ Regional captions use the survey geometry, including holes and small islands. Th
 
 Names default to English. Use `--map-language=ru` on desktop or `?map-language=ru` on the web to request another language. The lookup tries the requested language tag, its parent language and finally the local name.
 
-The `crates/timefly/assets/ohm-political` directory holds the globe overview and 446 caption tiles. `cells.json` indexes tile numbers and their date ranges. The game can skip a tile request for uncovered locations or dates. [In-game examples](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-political.jpg)
+After an offline fetch, `crates/timefly/assets/ohm-political/` holds the globe overview and 446 caption tiles. `cells.json` indexes tile numbers and their date ranges. The game can skip a tile request for uncovered locations or dates. [In-game examples](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-political.jpg)
 
 ## Verification cases
 
@@ -48,7 +48,9 @@ The `crates/timefly/assets/ohm-political` directory holds the globe overview and
 
 ## Reproduction
 
-Run from the repository root with the osmium CLI and uv installed. The baker checks the planet SHA-256 before extraction. The tests open the resulting files and query the German reunification, the Leningrad rename, the overlapping Mexico–Texas claim and an uncovered ocean location.
+To regenerate the tiles from the published polygons, [fetch the inputs](../../historical/README.md#offline-play-and-tests) and run `uv run packaging/bake_political_map.py`. Follow the [publication steps](../../historical/README.md#publishing-new-geometry) after changing the geometry.
+
+For a full rebuild from the planet, run from the repository root with the osmium CLI and uv installed. The baker checks the planet SHA-256 before extraction. The tests open the resulting files and query the German reunification, the Leningrad rename, the overlapping Mexico–Texas claim and an uncovered ocean location.
 
 ```sh
 uv run packaging/bake_ohm_political.py planet-261211_0000.osm.pbf

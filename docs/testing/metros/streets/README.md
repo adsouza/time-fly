@@ -53,7 +53,7 @@ The original 800 m approach cameras also provide a wider view of Shanghai, Beiji
 
 ## Reproduce the checks
 
-From the repository root, use the shipped packs and the archived reference lines. Supply the normal native game assets for the flights. The capture uses 840 × 560, heading 0°, pitch −50° and requires the selected date’s hydrology.
+The audit reads local [modern](../../../../data/modern/) and [OpenHistoricalMap](../../../../data/historical/) road packs and the archived reference lines. Fetch both collections before running it from the game root. For the flights, follow the [offline setup](../../../../README.md#run-from-source), including the dated OSM fetch. The capture uses 840 × 560, heading 0°, pitch −50° and requires the selected date’s hydrology.
 
 ```sh
 d=docs/testing/metros/streets

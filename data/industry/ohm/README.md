@@ -32,7 +32,7 @@ Piers retain mapped polygons or use the width of the mapped centreline. A centre
 
 ## Reproduction and attribution
 
-Install the osmium CLI (the published bake used 1.19.1) and uv. The baker verifies SHA-256 `4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793` and reads the building survey shipped alongside it.
+Install the osmium CLI (the published bake used 1.19.1) and uv. The baker verifies SHA-256 `4198aff94224f345636dfb323594f564291e06b545d1c319b32d69744ef70793` and reads local `ohm-buildings/*.ohb` packs under `crates/timefly/assets/`. Fetch the pinned survey before baking or use the [building packs](../../landmarks/ohm/) you just rebuilt. Publish both layers together using the [historical survey guide](../../historical/README.md#publishing-new-geometry).
 
 ```sh
 uv run packaging/bake_ohm_industry.py planet-261211_0000.osm.pbf

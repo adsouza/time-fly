@@ -81,7 +81,7 @@ cargo run --locked -p timefly_core --example metro_audit -- /tmp/all-metros.json
 
 The [flight manifest](flights.csv) gives the target, eye, heading, pitch, height and game year for every image. The nearest-settlement columns cover the three historical settlement layers within the original catchment. GHSL is recorded separately for the modern flights. The last two columns give the most recent settlement-ready building count in the streamed tiles and any logged capacity warning during that visit. The tile count of buildings is larger than the number visible in one view. The warning is logged on a capacity transition and records that the renderer hid more distant geometry.
 
-With native game assets installed and a directory for the images, this example replays all of Hyderabad’s survey flights. The game CLI takes years before 2026. The CSV uses astronomical calendar years.
+With [offline game assets and survey packs](../../../../../README.md#run-from-source) installed and a directory for the images, this example replays all of Hyderabad’s survey flights. The game CLI takes years before 2026. The CSV uses astronomical calendar years.
 
 ```sh
 mkdir -p /tmp/metro-shots

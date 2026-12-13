@@ -1,5 +1,7 @@
 # Milestone 3: The Fly and Zoom-and-Swap Implementation Plan
 
+> This plan records the original screenshot paths. For archived images and new captures, see the [current storage guide](../../testing/README.md#reference-screenshots).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** a dragonfly that flies from orbit down through a cloud into a region, across regions via cloud-bank hops at 60 km, and back up to the globe, replacing M1's orbit camera and M2's double-click / `Backspace` stand-in.

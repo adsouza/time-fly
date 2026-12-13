@@ -1,5 +1,7 @@
 # Milestone 2 — Region Worlds Implementation Plan
 
+> This plan records the original screenshot paths. For archived images and new captures, see the [current storage guide](../../testing/README.md#reference-screenshots).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** From the globe, double-click any spot at any era and fly over a painterly 300 km region
@@ -823,7 +825,7 @@ docs/testing/region-m2/              screenshots, performance.md
   (`SHADOW_HUE_STRENGTH` 0.30). That reads well on rock and forest. On near-white snow, shaded
   hollows go navy-grey, where real shaded snow is about half as bright as sunlit snow and pale
   blue, because of the skylight it reflects.
-  - Seen in the Chrome bench, and visible in `bench-rockies-21ka-shaded.png`.
+  - Seen in the Chrome bench, and visible in [`bench-rockies-21ka-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/bench-rockies-21ka-shaded.png).
   - Suggested fix: make the shade floor and the hue strength snow-aware (floor about 0.45, about
     half the hue shift where the pixel is snow).
   - It joins the other art-pass items: foam bands and featureless deserts.

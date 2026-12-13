@@ -1,6 +1,53 @@
 # Data
 
-Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
+## Survey storage
+
+[Time Fly Data](https://github.com/adsouza/time-fly-data) stores the survey geometry.
+This repository keeps the spatial and date indexes, audits, attribution and download pins.
+Each collection has its own `revision.txt` with a full data commit ID and a `packs.json`
+with file sizes and SHA-256 checksums. The sizes below cover each complete collection.
+
+| Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
+|---|---|---:|---|
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 119 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
+| [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
+
+The browser streams packs from the pinned revisions. Desktop play prefers installed
+files, then verified cache entries, then downloads. For [offline play](../README.md#run-from-source),
+the fetch scripts install the same directories under `crates/timefly/assets/`. Git ignores
+those copies. Save unpublished bakes before fetching and refresh installed packs when
+a revision changes. You can run the scripts without a separate data checkout.
+
+The [reference screenshots](../docs/testing/README.md#reference-screenshots) live in
+Time Fly Data too. They are for review and never load during play.
+
+### Survey tests
+
+From the game root, install the packs used by the modern and OpenHistoricalMap tests.
+The survey bundle and political bake tests also read three [polygon shards](historical/political-inputs.json)
+from `data/culture/political/`. The `--with-inputs` flag restores them for testing and rebuilding.
+
+```sh
+python3 packaging/fetch_modern.py crates/timefly/assets
+python3 packaging/fetch_historical.py crates/timefly/assets --with-inputs
+python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
+(cd tools/bake && uv run --locked pytest -q ../../packaging/test_survey_bundles.py)
+```
+
+For an existing installation, append `--check` to each fetch command to verify local
+files without replacing them. For the dated OSM integration test or full Linux packaging,
+also run `python3 packaging/fetch_osm_history.py crates/timefly/assets` and run the
+bundle check without `--remote-osm`.
+
+### Publishing surveys
+
+1. Follow the collection guide above to rebuild the affected layers, update indexes and regenerate checksums.
+2. Merge the packs and their source records in Time Fly Data first. Keep older pinned commits reachable.
+3. In the game PR, update the collection's revision, checksums, indexes, credits and links together.
+   Verify a clean fetch from the published commit before merging.
+
+## Dataset catalogue
 
 | Dataset | Source | License | Notes |
 |---|---|---|---|
@@ -73,9 +120,9 @@ does not rebake them. The `real-data` job then runs the `#[ignore]`d tests that 
 bake, as listed in `tools/dev/real-data-tests.sh` (a test whose ignore reason names the real
 bake, the climate grids or `assets/` must be on its CI list or its hand-run list).
 
-**Redistribution in the Linux packages (Task 11, checked 2026-11-22).** The `.deb` and Flatpak
-ship only the baked globe (`crates/timefly/assets/data/globe`, without `bake.log`), never the
-raw files, with every citation in `/usr/share/doc/time-fly/copyright` and the in-game credits:
+**Globe data in Linux packages (Task 11, checked 2026-11-22).** The `.deb` and Flatpak
+ship the baked globe (`crates/timefly/assets/data/globe`, without `bake.log`) and omit its
+raw inputs. Citations appear in `/usr/share/doc/time-fly/copyright` and the in-game credits.
 
 - PaleoDEMs and plate model: CC BY 4.0 allows redistribution of adapted material with
   attribution, a licence link and a note of changes; `credits.txt` carries all three.
@@ -915,6 +962,7 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 ## Modern waterfront piers
 
 The 2026 view streams 5,311 decks and 607 buildings across 159 survey areas.
+The [modern survey guide](modern/) covers offline installation and publication of the pier packs.
 Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
 [compressed geometry](modern/) from
 [Overture Maps](https://docs.overturemaps.org/attribution/) release 2026-11-18.0,

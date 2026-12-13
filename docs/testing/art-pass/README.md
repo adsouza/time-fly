@@ -11,8 +11,8 @@ The art pass (design: `docs/superpowers/specs/2026-11-23-art-pass-design.md`, pl
 - swell and swash on the sea;
 - colour banding on exposed rock.
 
-`before/` holds renders from `a682922` (the art pass's first commit, M2's look). The Grand Canyon
-pair was re-shot from the same commit after the scene moved (ruling R11). `after/` holds renders
+[Before](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/art-pass/before) holds renders from `a682922` (the art pass's first commit, M2's look). The Grand Canyon
+pair was re-shot from the same commit after the scene moved (ruling R11). [After](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/art-pass/after) holds renders
 from the finished art pass.
 
 All renders are 1280 × 720, from `tools/dev/region-shots.sh`, looking north from above the scene's

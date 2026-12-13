@@ -1,5 +1,7 @@
 # Rivers and Lakes Implementation Plan
 
+> This plan records the original screenshot paths. For archived images and new captures, see the [current storage guide](../../testing/README.md#reference-screenshots).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** rivers and lakes in every region world and every era: a continental water pass per era, refined by each region into carved valleys and true-width water that flows downstream, with white water and boulders in rapids, and lakes at their own levels.

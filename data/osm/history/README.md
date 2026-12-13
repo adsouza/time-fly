@@ -45,7 +45,9 @@ Each index lists spatial and temporal envelopes for full packs. A TRD1 directory
 
 Full native packages include both pack directories. Slim packages include roads and download buildings as needed. The browser streams both layers from the [data repository](https://github.com/adsouza/time-fly-data) at the commit in [revision.txt](revision.txt). Native builds prefer installed assets and check cached and downloaded OSM data against the [pack sizes and SHA-256 hashes](packs.json). [Modern](../../modern/) and [OpenHistoricalMap](../../historical/) packs have their own revisions and checksums.
 
-For offline use, run `python3 packaging/fetch_osm_history.py crates/timefly/assets`. The script downloads the pinned archive and extracts only the verified packs. To publish a new bake, put both pack directories at the data repository root and the dates, indexes and audits under `sources/{buildings,roads}`. Update the revision and indexes here, then run `python3 packaging/fetch_osm_history.py --write-pins PATH_TO_BAKED_ASSETS`.
+For offline use, run `python3 packaging/fetch_osm_history.py crates/timefly/assets`. The script uses curl to download the pinned archive and extracts only the verified packs. Save local bakes first. Add `--check` to verify installed files without downloading them.
+
+To publish a new bake, put both pack directories at the data repository root and the dates, indexes and audits under `sources/{buildings,roads}`. After the data PR merges, update the revision, links and indexes here, then run `python3 packaging/fetch_osm_history.py --write-pins PATH_TO_BAKED_ASSETS`. [Verify a clean fetch](../../README.md#publishing-surveys) before merging the game changes.
 
 ## Reproduction
 
