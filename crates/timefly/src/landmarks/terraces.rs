@@ -226,6 +226,106 @@ impl Run {
             * (1.1 * (i as f32 + t * 4.).sin() + 0.5 * (t * 9.).cos());
         p
     }
+
+    fn split(&self, i: usize, j: usize) -> f32 {
+        let cells = self.rows[i].4;
+        let shift = if j == 0 || j == cells {
+            0.
+        } else {
+            0.28 * (i as f32 * 1.3 + j as f32 * 2.7).sin()
+        };
+        2. * (j as f32 + shift) / cells as f32 - 1.
+    }
+
+    // Different numbers of basins meet at a step. Walk both rims in order
+    // so each segment of both water surfaces has a matching wall triangle.
+    fn spillway(&self, m: &mut Model, i: usize, width: usize) {
+        let edge = |row: usize, lip, level| {
+            let cells = self.rows[row].4;
+            (0..=cells * width)
+                .map(|k| {
+                    let j = (k / width).min(cells - 1);
+                    let v = (k - j * width) as f32 / width as f32;
+                    let left = self.split(row, j);
+                    let t = left + (self.split(row, j + 1) - left) * v;
+                    at(self.lip(lip, t), level)
+                })
+                .collect::<Vec<_>>()
+        };
+        let level = self.rows[i].3 + 0.12;
+        let top = edge(i, i + 1, level);
+        let mut slope = |points: &[Vec3], out: Vec3| {
+            let foot = |p: Vec3| p.with_y(-0.5) + out * 8.;
+            for pair in points.windows(2) {
+                let (a, b) = (pair[0], pair[1]);
+                face(m.part(self.bank), &[a, b, foot(b), foot(a)], out);
+            }
+        };
+        if i == 0 {
+            slope(&edge(0, 0, level), Vec3::NEG_X);
+        }
+        if i + 2 == self.rows.len() {
+            slope(&top, Vec3::X);
+            return;
+        }
+        let bottom = edge(i + 1, i + 1, self.rows[i + 1].3 + 0.12);
+        let (mut a, mut b) = (0, 0);
+        while a + 1 < top.len() || b + 1 < bottom.len() {
+            let (p, q) = (top[a], bottom[b]);
+            let r = if b + 1 == bottom.len()
+                || (a + 1 < top.len() && top[a + 1].z <= bottom[b + 1].z)
+            {
+                a += 1;
+                top[a]
+            } else {
+                b += 1;
+                bottom[b]
+            };
+            let phase = 0.73 * (p.z + q.z) + i as f32;
+            let tint = if self.falls && phase.sin() > -0.34 {
+                if (phase * 2.3).cos() > 0. {
+                    [212, 241, 228]
+                } else {
+                    [166, 216, 207]
+                }
+            } else if phase.cos() > 0. {
+                self.rim
+            } else {
+                self.bank
+            };
+            face(m.part(tint), &[p, q, r], Vec3::X);
+        }
+    }
+
+    // The crest follows the upstream lip at every step. Sharing the outside
+    // points between adjacent tiers keeps daylight out of the rock faces.
+    fn bank_profile(&self, i: usize, u: f32, side: f32, canyon: bool) -> [Vec3; 5] {
+        let p = self.edge(i, u, side);
+        let level = self.rows[i].3 + 0.12;
+        let prev = self.rows[i.saturating_sub(1)].3 + 0.12;
+        let crest = prev + u * (level - prev);
+        let rock = |width, height| at(p + Vec2::Y * side * width, height);
+        let ridge = (0.21 * p.x + side * 1.8).sin();
+        let crag = (0.77 * p.x + 0.65 * p.y).cos();
+        if canyon {
+            let peak = crest + 10. + 3.6 * ridge + 2.8 * crag;
+            [
+                at(p, level),
+                rock(2.4 + crag, crest + 1.5 + ridge),
+                rock(9. + ridge + 2. * crag, peak),
+                rock(19. + 3. * ridge, peak * 0.65),
+                rock(34. + 3. * ridge + crag, -0.5),
+            ]
+        } else {
+            [
+                at(p, level),
+                rock(1.7 + 0.6 * ridge, crest + 0.5 + crag * 0.4),
+                rock(4. + crag, crest * 0.86),
+                rock(7. + 1.5 * ridge, crest * (0.4 + 0.1 * crag)),
+                rock(11. + ridge + crag, -0.5),
+            ]
+        }
+    }
 }
 
 pub(super) fn blend_water(id: &str, parts: &mut [(Tint, Mesh)]) {
@@ -245,23 +345,30 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
         Lod::Mid => (7, 7),
         Lod::Far => (3, 4),
     };
+    let canyon = id == "millpu";
+    let banks = if canyon {
+        [run.rim, [193, 169, 135], run.bank, [117, 106, 78]]
+    } else {
+        [
+            run.rim,
+            run.bank,
+            run.bank,
+            run.bank.map(|c| (c as f32 * 0.83) as u8),
+        ]
+    };
     let mut m = Model::default();
     for i in 0..run.rows.len() - 1 {
         let (x, _, _, h, cells) = run.rows[i];
         let (end, _, _, next, _) = run.rows[i + 1];
         let level = h + 0.12;
-        let split = |j: usize| {
-            let shift = if j == 0 || j == cells {
-                0.
-            } else {
-                0.26 * (i as f32 * 1.3 + j as f32 * 2.7).sin()
-            };
-            2. * (j as f32 + shift) / cells as f32 - 1.
-        };
         for j in 0..cells {
-            let (left, right) = (split(j), split(j + 1));
+            let (left, right) = (run.split(i, j), run.split(i, j + 1));
             let phase = (i * 37 + j * 17) as f32;
-            let shallow = ((phase * 1.31).cos() + 1.) * 0.95;
+            let shallow = if id == "huanglong" {
+                0.25 + 2.3 * (phase * 1.31).cos()
+            } else {
+                0.5 + (phase * 1.31).cos()
+            };
             let dry = id == "pamukkale" && (i + 3 * j) % 7 == 0;
             let across = |v: f32| left + (right - left) * v;
             // Concentric rounded contours with an off-centre deep shelf.
@@ -301,54 +408,57 @@ pub(super) fn build(id: &str, lod: Lod) -> Option<Model> {
                     );
                 }
             }
-            for b in 0..width {
-                let v = b as f32 / width as f32;
-                let v1 = (b + 1) as f32 / width as f32;
-                let lip = |k, t| run.lip(k, across(t));
-                let p = lip(i + 1, v);
-                let q = lip(i + 1, v1);
-                let toe = if next > 0. { next + 0.12 } else { -0.5 };
-                let spray = run.falls && next > 0. && (phase + v * 18.).sin() > -0.34;
-                let spill = if spray {
-                    [212, 241, 228]
-                } else if (phase + v * 9.).cos() > 0. {
-                    run.rim
-                } else {
-                    run.bank
-                };
+        }
+        run.spillway(&mut m, i, width);
+        for side in [-1., 1.] {
+            let a = run.bank_profile(i, 1., side, canyon);
+            if next > 0. {
                 face(
-                    m.part(spill),
-                    &[at(p, level), at(q, level), at(q, toe), at(p, toe)],
+                    m.part(run.rim),
+                    &[a[0], a[1], a[0].with_y(next + 0.12)],
                     Vec3::X,
                 );
-                if i == 0 {
-                    let p = lip(0, v);
-                    let q = lip(0, v1);
-                    face(
-                        m.part(run.bank),
-                        &[at(p, level), at(q, level), at(q, -0.5), at(p, -0.5)],
-                        Vec3::NEG_X,
-                    );
-                }
             }
         }
-        // Skirts meet the pad. The collision strips follow the changing width
-        // independently of the visual level of detail.
+        // Join each contour to the next one down to the terrain.
         for k in 0..length {
             let (u, v) = (k as f32 / length as f32, (k + 1) as f32 / length as f32);
             for side in [-1., 1.] {
-                let a = run.edge(i, u, side);
-                let b = run.edge(i, v, side);
-                let foot = |p| at(p + Vec2::Y * side * (2.5 + level * 0.24), -0.5);
-                face(
-                    m.part(run.bank),
-                    &[at(a, level), at(b, level), foot(b), foot(a)],
-                    Vec3::Y,
-                );
+                let a = run.bank_profile(i, u, side, canyon);
+                let b = run.bank_profile(i, v, side, canyon);
+                for (j, &tint) in banks.iter().enumerate() {
+                    face(m.part(tint), &[a[j], b[j], b[j + 1], a[j + 1]], Vec3::Y);
+                }
             }
         }
+        // Cap the exposed ends of the banks with a short scree slope.
+        for (row, u, out) in [(0, 0., Vec3::NEG_X), (run.rows.len() - 2, 1., Vec3::X)] {
+            if i != row {
+                continue;
+            }
+            for side in [-1., 1.] {
+                let profile = run.bank_profile(i, u, side, canyon);
+                let foot = |p: Vec3| p.with_y(-0.5) + out * 8.;
+                for pair in profile.windows(2) {
+                    let (a, b) = (pair[0], pair[1]);
+                    face(m.part(run.bank), &[a, b, foot(b), foot(a)], out);
+                }
+            }
+        }
+        // Sample collision strips independently of visual detail.
         for k in 0..4 {
             let u = (k as f32 + 0.5) / 4.;
+            for side in [-1., 1.] {
+                let bank = run.bank_profile(i, u, side, canyon);
+                for j in [0, 2] {
+                    let (a, b) = (bank[j], bank[j + 2]);
+                    let height = ((a.y + 2. * bank[j + 1].y + b.y) * 0.25).max(0.1);
+                    m.collide(
+                        Vec3::new(a.x, height * 0.5, (a.z + b.z) * 0.5),
+                        Vec3::new((end - x) * 0.25, height, (a.z - b.z).abs()),
+                    );
+                }
+            }
             let lo = run.edge(i, u, -1.).y;
             let hi = run.edge(i, u, 1.).y;
             m.collide(
@@ -394,9 +504,15 @@ mod tests {
                     .all(|w| w[0].0 < w[1].0 && w[0].3 > w[1].3)
             );
             let mut last = 0;
+            let mut floors = None;
             for lod in [Lod::Far, Lod::Mid, Lod::Full] {
                 let m = super::super::models::build(&past.model, &past.params, lod).unwrap();
-                assert_eq!(m.colliders.len(), (run.rows.len() - 1) * 4);
+                assert_eq!(m.colliders.len(), (run.rows.len() - 1) * 4 * 5);
+                assert!(m.colliders.iter().all(|c| c.half.cmpgt(Vec3::ZERO).all()));
+                assert_eq!(
+                    &m.colliders,
+                    floors.get_or_insert_with(|| m.colliders.clone())
+                );
                 let mut parts = m.meshes();
                 blend_water(&e.id, &mut parts);
                 assert!(
