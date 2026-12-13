@@ -68,15 +68,18 @@ _FAST = re.compile(
 )
 
 
+def _inactive(tags):
+    return (
+        tags.get("service") in ("yard", "siding", "spur", "crossover")
+        or tags.get("usage") in ("test", "tourism", "military")
+        or tags.get("disused") == "yes"
+        or tags.get("abandoned") == "yes"
+    )
+
+
 def _traffic(kind, name, tags=None):
-    if kind != "rail":
-        return 0
     tags = tags or {}
-    if tags.get("service") in ("yard", "siding", "spur", "crossover") or tags.get(
-        "usage"
-    ) in ("test", "tourism", "military"):
-        return 0
-    if tags.get("disused") == "yes" or tags.get("abandoned") == "yes":
+    if kind != "rail" or _inactive(tags):
         return 0
     if "新幹線" in name:
         return 5

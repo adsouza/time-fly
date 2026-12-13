@@ -9,7 +9,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 144 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 241 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -961,7 +961,7 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 ## Modern waterfront piers
 
-The 2026 view streams 5,469 decks and 609 buildings across 161 survey areas.
+The 2026 view streams 10,987 decks and 797 buildings across 177 survey areas.
 The [modern survey guide](modern/) covers offline installation and publication of the pier packs.
 Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
 [compressed geometry](modern/) from
@@ -976,15 +976,15 @@ land, water and building IDs.
 
 The bake checks 109 city approaches, including the 2,500 m windows around
 each flight's target, core and eye. It extends 200 m beyond the building survey
-in each of the 116 skyline districts, giving half-widths of 1,700 m for 92
-districts and 5,200 m for 24. Five additional port areas use a 1,700 m half-width. Yokohama’s pier window
-remains centred on the port, east of the building survey centre. Each mapped pier belongs
+in each of the 116 skyline districts, giving a 5,200 m half-width. The wider
+Yokohama district includes the original port window. Five additional port
+areas use a 1,700 m half-width. Each mapped pier belongs
 to one area even where windows overlap. The five original waterfronts keep
-priority. Of the 230 areas, 69 supplied no unique line or polygon.
+priority. Of the 230 areas, 53 supplied no unique line or polygon.
 
-The 11,026 OpenStreetMap pier features comprise 3,706 area features and 7,320
+The 19,950 OpenStreetMap pier features comprise 6,873 area features and 13,077
 centrelines. The bake keeps whole polygons, estimates a four-metre width for
-lines and merges adjoining surfaces, preserving holes. It records 38 points
+lines and merges adjoining surfaces, preserving holes. It records 57 points
 without inferring outlines. A deck uses the deepest wet sample among its
 vertices and triangle centres. It sits 2.25 m above that local water level,
 including on lakes and rivers. A deck with no resolved water stays hidden.
@@ -1514,13 +1514,17 @@ occupied tile IDs in ascending order. Each has the 32-byte SHA-256 of the
 uncompressed tile, a little-endian u32 frame size and one Zstandard frame.
 Its payload has one byte per edge in tile order. Values 0 through 5 mean
 ineligible, ordinary heavy rail, high speed, freight, electric and Shinkansen.
+Values 6 through 9 mean metro, light rail (including elevated trams),
+straddling monorail and suspended monorail. Only the present-day survey
+supplies these four classes.
 Unknown tile digests still draw track but disable traffic for that tile.
 The bake checks this file by default. Pass `--write-traffic` to regenerate
 it when changing the classification rules or source snapshot.
 
-Only lines marked `rail` qualify. Exclude sidings, yards, spurs, crossovers,
-disused lines and other restricted uses when identified by tags. The modern
-extract lacks service and electrification tags, so some tracks are ambiguous.
+Only lines marked `rail` qualify for conventional trains. Exclude sidings,
+yards, spurs, crossovers, disused lines and other restricted uses when
+identified by tags. RailGlobe and regional shapefiles lack service tags,
+so some tracks are ambiguous.
 Names and explicit high-speed tags identify express routes. The train models,
 speeds and departure times are game scenery. They approximate eras, with
 visual references including [early steam](https://blog.railwaymuseum.org.uk/picture-of-the-week-a-dinosaur/),
@@ -1557,8 +1561,18 @@ half metres.
 The checked-in survey contains 587,323 edges. It is a zlib stream of little-endian
 `<iiiiHB` records with absolute longitude, latitude pairs in 0.00001 degrees,
 the style/height word and the traffic class. Detailed city ways use the same
-heavy-rail classifier as the historical network. Subway, light rail, tram and
-monorail have class zero. Approaches retain the class of their original way.
+heavy-rail classifier as the historical network. Subway and light rail can
+run on connecting surface tracks. Tram and monorail service is limited to
+the elevated sections and approaches retained in the survey.
+
+The regional railway layer lacks suspension tags. The bake identifies
+[suspended systems](https://en.wikipedia.org/wiki/List_of_monorail_systems)
+in Wuppertal, Dortmund, Düsseldorf, Chiba, Shonan and Wuhan by testing
+monorail edge midpoints against their mapped footprints. Other monorails
+default to straddling. The renderer keeps suspended beams at least 8 m
+above local ground, including on approaches, and places supports to the
+sides of the cabin.
+
 The survey bake uses bridge material where known and estimates steel for
 Chicago and New York subway bridges and brick for Berliner Stadtbahn
 viaducts. Other bridges default to concrete. Deck height uses numeric `min_height`
@@ -1603,6 +1617,62 @@ Review the updated survey and source hashes before rebuilding the tiles with
 the tracked occupancy index if the set of tiles changes. Regenerate the native
 download pins with `python3 packaging/native_downloads.py ASSETS --write` on
 the staged assets.
+
+## Street cable cars and funiculars
+
+The embedded [cable railway database](railways/cable.bin) is derived from
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The December 13,
+2026 snapshot contains 647 funicular alignments worldwide and three San
+Francisco street routes. It is independent of the streamed railway tiles.
+
+The bake joins ways by OSM node ID. It follows a terminal-to-terminal path
+per connected component and favours the other side of passing loops on the
+return. Separately mapped parallel tracks can count twice. A line needs two
+ends and at least 40 m outside tunnels. Explicitly restricted, industrial,
+non-passenger and abandoned lines are excluded. The survey includes tourist
+and airport systems. Missing tags can leave private lifts in the data.
+The San Francisco routes use ordered ways in both directions including
+switches without cable tags. They share part of Powell Street.
+
+Of the 650 records, 114 have opening years. The others appear only in the
+present. Where a connected line has multiple tagged openings, the bake
+uses the latest. The simulation uses current alignments in earlier years
+and does not reproduce relocations, temporary closures or timetables.
+For example, Lisbon's [three historic inclines](https://www.carris.pt/descubra/frota/ascensores/)
+appear in normal service even during temporary suspensions. Vehicle designs,
+bridge heights, speeds and terminal movements are illustrative.
+
+Sources for opening years supplementing OSM include the
+[SFMTA chronology](https://www.sfmta.com/media/9347/download?inline=)
+for California Street (1878), Powell–Mason (1888) and Powell–Hyde (1957),
+[Hong Kong's Peak Tram](https://www.thepeak.com.hk/en/heritage/history-of-the-peak-tram)
+(1888), [Zürich's Polybahn](https://www.polybahn.ch/naechster-halt-werkstatt/)
+(1889), [Montmartre](https://www.ratp.fr/en/discover/heritage/history-montmartre-funicular)
+(1900), [Angels Flight](https://www.angelsflight.org/angels-flight-story-la-icon/)
+(1901), [Tibidabo](https://tibidabo.cat/en/node/1193) (1901),
+[Wellington](https://www.wellingtoncablecar.co.nz/about-cable-car) (1902),
+[Vallvidrera](https://www.fgc.cat/wp-content/uploads/2024/07/20240729_NP_revisio_anual_funicular_vallvidrera.pdf#page=2)
+(1906), [Montjuïc](https://noticies.tmb.cat/historia/25-anys-dun-altre-equipament-olimpic-nou-funicular-de-montjuic)
+(1928) and [Monserrate](https://monserrate.co/en/about-monserrate/history/) (1929).
+
+To rebuild, save these Overpass JSON exports as `funicular.json` and
+`sf.json` in `SOURCE`. The original responses from maps.mail.ru shared
+an OSM base timestamp of 2026-12-13T11:24:21Z.
+
+```text
+[out:json][timeout:180];way[railway=funicular];out geom;
+[out:json][timeout:180];way[railway](37.78,-122.43,37.81,-122.39);out geom;
+```
+
+Run `python3 packaging/bake_cable_rail.py SOURCE` from the repository root.
+Review changes to way IDs and rerun the [metro coverage audit](../docs/testing/metros/cable-coverage.csv).
+Each little-endian `<IHBHH` header stores a representative OSM way ID,
+opening year (zero if unknown), type (0 funicular, 1 California, 2 Mason,
+3 Hyde) and two point counts. Each path contains `<iiB` points giving
+latitude and longitude in 1e-7 degrees and the preceding segment type
+(0 surface, 1 bridge, 255 tunnel). An empty return path reuses the outbound
+track in reverse.
 
 ## Great Wall course
 

@@ -42,9 +42,15 @@ pub(super) fn classes(raw: &[u8]) -> Vec<u8> {
     Vec::new()
 }
 
-// Representative services, not a timetable. Codes follow _traffic in the bake.
-fn service(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
-    if class >= super::streetcars::FIRST {
+// Modern urban service bytes from bake_urban_rail.py.
+pub(super) const SUBWAY: u8 = 6;
+pub(super) const LIGHT_RAIL: u8 = 7;
+pub(super) const STRADDLE: u8 = 8;
+pub(super) const SUSPENDED: u8 = 9;
+
+// Representative services, not a timetable.
+fn service<const TRAM: bool>(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
+    if TRAM {
         return match (year, class) {
             (_, 8) => (Lisbon, 5., &[Lisbon]),
             (_, 10) => (StCharles, 6., &[StCharles]),
@@ -56,6 +62,10 @@ fn service(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
         };
     }
     match (year, class) {
+        (_, SUBWAY) => (MetroCab, 19., &[MetroCab, Metro, Metro, MetroCab]),
+        (_, LIGHT_RAIL) => (LightCab, 14., &[LightCab, LightCab]),
+        (_, STRADDLE) => (MonoCab, 16., &[MonoCab, Mono, MonoCab]),
+        (_, SUSPENDED) => (HangingCab, 12., &[HangingCab, Hanging, HangingCab]),
         (..=1859, _) => (Pioneer, 8., &[Pioneer, Saloon, Saloon, Saloon]),
         (1860..=1910, _) => (
             American,
@@ -74,6 +84,13 @@ fn service(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
         }
         (_, 4) => (Electric, 39., &[Electric, Coach, Coach, Coach, Coach]),
         _ => (Diesel, 30., &[Diesel, Coach, Coach, Coach]),
+    }
+}
+
+#[cfg(test)]
+impl Graph<false> {
+    pub(super) fn nearby_service(&self, eye: Vec3) -> Option<u8> {
+        self.route(eye, None).map(|route| route.class)
     }
 }
 
@@ -180,7 +197,9 @@ pub(super) fn drive<const TRAM: bool>(
             && state.grid.ptr_eq(&grid)
         {
             let p = old.route.at(old.nose) + (state.origin - anchor.local_m).as_vec3();
-            if let Some(route) = graph.route(p, Some(old.route.heading(old.nose))) {
+            if let Some(route) =
+                graph.route(p, Some((old.route.heading(old.nose), old.route.class)))
+            {
                 resume = Some((route, old.stock, old.speed, old.cruise));
             }
         }
@@ -223,7 +242,8 @@ pub(super) fn drive<const TRAM: bool>(
                 .local_to_dir(fly.pos_m.x, fly.pos_m.z),
         ));
         let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
-        let (_, cruise, stock) = service(year, route.class, north_america ^ state.alternate);
+        let (_, cruise, stock) =
+            service::<TRAM>(year, route.class, north_america ^ state.alternate);
         state.alternate = !state.alternate;
         let nose = route.nearest - cruise * 4.;
         (route, stock, cruise, cruise, nose)
@@ -323,13 +343,17 @@ mod tests {
             (2026, 3, false, Hood),
             (2000, 4, false, Electric),
             (2026, 1, false, Diesel),
+            (2026, SUBWAY, true, MetroCab),
+            (2026, LIGHT_RAIL, false, LightCab),
+            (2026, STRADDLE, true, MonoCab),
+            (2026, SUSPENDED, false, HangingCab),
         ] {
-            let (engine, speed, stock) = service(year, class, freight);
+            let (engine, speed, stock) = service::<false>(year, class, freight);
             assert_eq!(engine, expected);
             assert_eq!(stock[0], expected);
             assert_eq!(engine.funnel().is_some(), year < 1955);
             assert_eq!(speed > 50., matches!(engine, Bullet | Express));
-            assert!(stock.iter().map(|c| c.length()).sum::<f32>() < 240.);
+            assert!(stock.iter().map(|c| c.length()).sum::<f32>() <= route::margin(class));
             for car in stock {
                 assert!(car.mesh(engine).count_vertices() > 100);
             }
@@ -348,7 +372,7 @@ mod tests {
             (2026, 10, StCharles),
             (2026, 11, Canal),
         ] {
-            let (engine, speed, stock) = service(year, class, true);
+            let (engine, speed, stock) = service::<true>(year, class, true);
             assert_eq!(engine, expected);
             assert_eq!(stock[0], engine);
             assert!((5.0..=9.0).contains(&speed));
@@ -356,6 +380,40 @@ mod tests {
             for car in stock {
                 assert!(car.funnel().is_none());
                 assert!(car.mesh(engine).count_vertices() > 100);
+            }
+        }
+    }
+
+    #[test]
+    fn urban_cars_advance_together_with_outward_facing_cabs() {
+        let mut world = World::new();
+        for class in [SUBWAY, LIGHT_RAIL, STRADDLE, SUSPENDED] {
+            let mut graph = Graph::<false>::default();
+            let a = Vec3::Y * 8.;
+            graph.add(class, vec![a, a + Vec3::X * 500.]);
+            let route = graph.route(a + Vec3::X * 200., None).unwrap();
+            let (_, cruise, stock) = service::<false>(2026, class, true);
+            let mut run = Run {
+                root: Entity::PLACEHOLDER,
+                route,
+                nose: 200.,
+                speed: cruise,
+                cruise,
+                stock,
+                cars: stock.iter().map(|_| world.spawn_empty().id()).collect(),
+                rods: None,
+                smoke: vec![],
+            };
+            run.advance(1.);
+            run.place(&mut world.commands(), 1.);
+            world.flush();
+            let mut front = 200. + cruise;
+            for (i, (&id, car)) in run.cars.iter().zip(stock).enumerate() {
+                let pose = world.get::<Transform>(id).unwrap();
+                let center = a + Vec3::X * (front - car.length() * 0.5);
+                assert!(pose.translation.distance(center) < 0.001);
+                assert_eq!(pose.local_x().x < 0., i == stock.len() - 1);
+                front -= car.length();
             }
         }
     }

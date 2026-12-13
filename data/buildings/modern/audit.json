@@ -3,7 +3,6 @@
   "height_grid": "GHS-BUILT-H ANBH 2018 R2023A",
   "margin_m": 2500,
   "district_margins_m": [
-    1500,
     5000
   ],
   "named_exclusions": [
@@ -2150,1806 +2149,1830 @@
     },
     "district-abidjan": {
       "first_pack": 342,
-      "packs": 1,
-      "buildings": 3265,
-      "heights": {
-        "reported": 16,
-        "floors": 155,
-        "ghsl_2018": 3121,
-        "default": 0,
-        "part_floors": 27,
-        "podium": 8
-      },
-      "street_fits": {
-        "large": 32,
-        "conflicts": 18,
-        "fitted": 12,
-        "wings": 53
-      }
-    },
-    "district-abu-dhabi": {
-      "first_pack": 343,
-      "packs": 1,
-      "buildings": 2224,
-      "heights": {
-        "reported": 551,
-        "floors": 744,
-        "ghsl_2018": 972,
-        "default": 1,
-        "part_height": 21,
-        "podium": 3
-      },
-      "street_fits": {
-        "large": 46,
-        "conflicts": 12,
-        "fitted": 10,
-        "wings": 58
-      }
-    },
-    "district-amsterdam": {
-      "first_pack": 344,
-      "packs": 2,
-      "buildings": 18570,
-      "heights": {
-        "reported": 16358,
-        "floors": 322,
-        "ghsl_2018": 1935,
-        "default": 0,
-        "podium": 17,
-        "part_height": 467,
-        "part_floors": 70
-      },
-      "street_fits": {
-        "large": 62,
-        "conflicts": 45,
-        "fitted": 27,
-        "wings": 125
-      }
-    },
-    "district-athens": {
-      "first_pack": 346,
-      "packs": 2,
-      "buildings": 15207,
-      "heights": {
-        "reported": 752,
-        "floors": 1183,
-        "ghsl_2018": 13269,
-        "default": 1,
-        "part_height": 4453,
-        "podium": 10,
-        "part_floors": 11
-      },
-      "street_fits": {
-        "large": 18,
-        "conflicts": 6,
-        "fitted": 6,
-        "wings": 37
-      }
-    },
-    "district-auckland": {
-      "first_pack": 348,
-      "packs": 1,
-      "buildings": 4506,
-      "heights": {
-        "reported": 232,
-        "floors": 816,
-        "ghsl_2018": 3425,
-        "default": 1,
-        "podium": 82,
-        "part_height": 227,
-        "part_floors": 122
-      },
-      "street_fits": {
-        "large": 73,
-        "conflicts": 46,
-        "fitted": 33,
-        "wings": 104
-      }
-    },
-    "district-austin": {
-      "first_pack": 349,
-      "packs": 1,
-      "buildings": 4004,
-      "heights": {
-        "reported": 4082,
-        "floors": 11,
-        "ghsl_2018": 116,
-        "default": 1,
-        "podium": 11,
-        "part_height": 29,
-        "part_floors": 3
-      },
-      "street_fits": {
-        "large": 186,
-        "conflicts": 97,
-        "fitted": 69,
-        "wings": 290
-      }
-    },
-    "district-balneario-camboriu": {
-      "first_pack": 350,
-      "packs": 1,
-      "buildings": 9270,
-      "heights": {
-        "reported": 14,
-        "floors": 426,
-        "ghsl_2018": 8842,
-        "default": 0,
-        "part_floors": 19,
-        "part_height": 2,
-        "podium": 2
-      },
-      "street_fits": {
-        "large": 15,
-        "conflicts": 7,
-        "fitted": 6,
-        "wings": 29
-      }
-    },
-    "district-bangkok-sathorn": {
-      "first_pack": 351,
-      "packs": 1,
-      "buildings": 9431,
-      "heights": {
-        "reported": 44,
-        "floors": 1712,
-        "ghsl_2018": 7651,
-        "default": 0,
-        "podium": 33,
-        "part_floors": 52,
-        "part_height": 539
-      },
-      "street_fits": {
-        "large": 61,
-        "conflicts": 37,
-        "fitted": 27,
-        "wings": 79
-      }
-    },
-    "district-benidorm": {
-      "first_pack": 352,
-      "packs": 1,
-      "buildings": 4361,
-      "heights": {
-        "reported": 603,
-        "floors": 1481,
-        "ghsl_2018": 963,
-        "default": 0,
-        "part_floors": 5181,
-        "podium": 50,
-        "part_height": 3
-      },
-      "street_fits": {
-        "large": 18,
-        "conflicts": 11,
-        "fitted": 9,
-        "wings": 47
-      }
-    },
-    "district-brisbane": {
-      "first_pack": 353,
-      "packs": 1,
-      "buildings": 4662,
-      "heights": {
-        "reported": 2471,
-        "floors": 685,
-        "ghsl_2018": 1525,
-        "default": 1,
-        "part_height": 127,
-        "part_floors": 46,
-        "podium": 47
-      },
-      "street_fits": {
-        "large": 89,
-        "conflicts": 41,
-        "fitted": 31,
-        "wings": 119
-      }
-    },
-    "district-brussels": {
-      "first_pack": 354,
-      "packs": 2,
-      "buildings": 19634,
-      "heights": {
-        "reported": 611,
-        "floors": 816,
-        "ghsl_2018": 18374,
-        "default": 0,
-        "part_floors": 161,
-        "podium": 48,
-        "part_height": 82
-      },
-      "street_fits": {
-        "large": 131,
-        "conflicts": 76,
-        "fitted": 61,
-        "wings": 329
-      }
-    },
-    "district-budapest": {
-      "first_pack": 356,
-      "packs": 1,
-      "buildings": 4899,
-      "heights": {
-        "reported": 61,
-        "floors": 2858,
-        "ghsl_2018": 2064,
-        "default": 0,
-        "part_floors": 111,
-        "part_height": 149,
-        "podium": 19
-      },
-      "street_fits": {
-        "large": 83,
-        "conflicts": 40,
-        "fitted": 33,
-        "wings": 165
-      }
-    },
-    "district-busan-haeundae": {
-      "first_pack": 357,
-      "packs": 1,
-      "buildings": 1806,
-      "heights": {
-        "reported": 130,
-        "floors": 277,
-        "ghsl_2018": 1409,
-        "default": 1,
-        "part_height": 4,
-        "part_floors": 3
-      },
-      "street_fits": {
-        "large": 21,
-        "conflicts": 3,
-        "fitted": 3,
-        "wings": 16
-      }
-    },
-    "district-calgary": {
-      "first_pack": 358,
-      "packs": 1,
-      "buildings": 4855,
-      "heights": {
-        "reported": 2888,
-        "floors": 810,
-        "ghsl_2018": 1124,
-        "default": 0,
-        "part_floors": 686,
-        "part_height": 23,
-        "podium": 32
-      },
-      "street_fits": {
-        "large": 95,
-        "conflicts": 42,
-        "fitted": 35,
-        "wings": 148
-      }
-    },
-    "district-caracas": {
-      "first_pack": 359,
-      "packs": 1,
-      "buildings": 9360,
-      "heights": {
-        "reported": 743,
-        "floors": 325,
-        "ghsl_2018": 8387,
-        "default": 0,
-        "podium": 2,
-        "part_height": 2
-      },
-      "street_fits": {
-        "large": 81,
-        "conflicts": 32,
-        "fitted": 21,
-        "wings": 118
-      }
-    },
-    "district-cartagena-bocagrande": {
-      "first_pack": 360,
-      "packs": 1,
-      "buildings": 1844,
-      "heights": {
-        "reported": 21,
-        "floors": 29,
-        "ghsl_2018": 1808,
-        "default": 0,
-        "podium": 3,
-        "part_height": 3,
-        "part_floors": 1
-      },
-      "street_fits": {
-        "large": 15,
-        "conflicts": 5,
-        "fitted": 4,
-        "wings": 21
-      }
-    },
-    "district-charlotte": {
-      "first_pack": 361,
-      "packs": 1,
-      "buildings": 1748,
-      "heights": {
-        "reported": 1425,
-        "floors": 52,
-        "ghsl_2018": 465,
-        "default": 0,
-        "part_height": 579,
-        "podium": 8
-      },
-      "street_fits": {
-        "large": 184,
-        "conflicts": 85,
-        "fitted": 68,
-        "wings": 329
-      }
-    },
-    "district-chengdu": {
-      "first_pack": 362,
-      "packs": 1,
-      "buildings": 4191,
-      "heights": {
-        "reported": 34,
-        "floors": 482,
-        "ghsl_2018": 3661,
-        "default": 0,
-        "part_floors": 202,
-        "podium": 68,
-        "part_height": 404
-      },
-      "street_fits": {
-        "large": 82,
-        "conflicts": 25,
-        "fitted": 21,
-        "wings": 98
-      }
-    },
-    "district-chongqing": {
-      "first_pack": 363,
-      "packs": 1,
-      "buildings": 2720,
-      "heights": {
-        "reported": 44,
-        "floors": 150,
-        "ghsl_2018": 2612,
-        "default": 0,
-        "podium": 5,
-        "part_height": 1,
-        "part_floors": 6
-      },
-      "street_fits": {
-        "large": 37,
-        "conflicts": 17,
-        "fitted": 17,
-        "wings": 108
-      }
-    },
-    "district-colombo": {
-      "first_pack": 364,
-      "packs": 1,
-      "buildings": 4786,
-      "heights": {
-        "reported": 69,
-        "floors": 97,
-        "ghsl_2018": 4522,
-        "default": 140,
-        "part_height": 32,
-        "podium": 5,
-        "part_floors": 5
-      },
-      "street_fits": {
-        "large": 36,
-        "conflicts": 14,
-        "fitted": 13,
-        "wings": 66
-      }
-    },
-    "district-copenhagen": {
-      "first_pack": 365,
-      "packs": 1,
-      "buildings": 5439,
-      "heights": {
-        "reported": 1197,
-        "floors": 1157,
-        "ghsl_2018": 3233,
-        "default": 0,
-        "podium": 17,
-        "part_height": 549,
-        "part_floors": 16
-      },
-      "street_fits": {
-        "large": 147,
-        "conflicts": 96,
-        "fitted": 49,
-        "wings": 243
-      }
-    },
-    "district-curitiba": {
-      "first_pack": 366,
-      "packs": 1,
-      "buildings": 10993,
-      "heights": {
-        "reported": 503,
-        "floors": 695,
-        "ghsl_2018": 9801,
-        "default": 0,
-        "part_floors": 31,
-        "podium": 40,
-        "part_height": 167
-      },
-      "street_fits": {
-        "large": 47,
-        "conflicts": 15,
-        "fitted": 12,
-        "wings": 67
-      }
-    },
-    "district-dar-es-salaam": {
-      "first_pack": 367,
-      "packs": 1,
-      "buildings": 5566,
-      "heights": {
-        "reported": 3,
-        "floors": 3195,
-        "ghsl_2018": 2382,
-        "default": 0,
-        "part_height": 5,
-        "part_floors": 4
-      },
-      "street_fits": {
-        "large": 26,
-        "conflicts": 8,
-        "fitted": 7,
-        "wings": 24
-      }
-    },
-    "district-denver": {
-      "first_pack": 368,
-      "packs": 1,
-      "buildings": 4153,
-      "heights": {
-        "reported": 2730,
-        "floors": 471,
-        "ghsl_2018": 615,
-        "default": 0,
-        "part_height": 10368,
-        "podium": 37,
-        "part_floors": 63
-      },
-      "street_fits": {
-        "large": 99,
-        "conflicts": 46,
-        "fitted": 41,
-        "wings": 157
-      }
-    },
-    "district-detroit": {
-      "first_pack": 369,
-      "packs": 1,
-      "buildings": 1347,
-      "heights": {
-        "reported": 1387,
-        "floors": 15,
-        "ghsl_2018": 45,
-        "default": 0,
-        "podium": 10,
-        "part_height": 64,
-        "part_floors": 24
-      },
-      "street_fits": {
-        "large": 123,
-        "conflicts": 56,
-        "fitted": 44,
-        "wings": 162
-      }
-    },
-    "district-dhaka-gulshan": {
-      "first_pack": 370,
-      "packs": 1,
-      "buildings": 12711,
-      "heights": {
-        "reported": 8,
-        "floors": 1435,
-        "ghsl_2018": 11276,
-        "default": 0
-      },
-      "street_fits": {
-        "large": 21,
-        "conflicts": 6,
-        "fitted": 5,
-        "wings": 13
-      }
-    },
-    "district-doha-west-bay": {
-      "first_pack": 371,
-      "packs": 1,
-      "buildings": 1174,
-      "heights": {
-        "reported": 137,
-        "floors": 382,
-        "ghsl_2018": 678,
-        "default": 0,
-        "podium": 20,
-        "part_height": 33
-      },
-      "street_fits": {
-        "large": 40,
-        "conflicts": 16,
-        "fitted": 10,
-        "wings": 53
-      }
-    },
-    "district-dubai-downtown": {
-      "first_pack": 372,
-      "packs": 1,
-      "buildings": 1788,
-      "heights": {
-        "reported": 421,
-        "floors": 100,
-        "ghsl_2018": 1321,
-        "default": 0,
-        "podium": 97,
-        "part_height": 360,
-        "part_floors": 43
-      },
-      "street_fits": {
-        "large": 109,
-        "conflicts": 58,
-        "fitted": 50,
-        "wings": 244
-      }
-    },
-    "district-dubai-marina": {
-      "first_pack": 373,
-      "packs": 1,
-      "buildings": 1594,
-      "heights": {
-        "reported": 335,
-        "floors": 84,
-        "ghsl_2018": 1258,
-        "default": 10,
-        "part_height": 71,
-        "part_floors": 6,
-        "podium": 27
-      },
-      "street_fits": {
-        "large": 75,
-        "conflicts": 37,
-        "fitted": 29,
-        "wings": 166
-      }
-    },
-    "district-dublin": {
-      "first_pack": 374,
-      "packs": 1,
-      "buildings": 15173,
-      "heights": {
-        "reported": 1368,
-        "floors": 3724,
-        "ghsl_2018": 10139,
-        "default": 0,
-        "podium": 56,
-        "part_height": 805,
-        "part_floors": 93
-      },
-      "street_fits": {
-        "large": 97,
-        "conflicts": 59,
-        "fitted": 48,
-        "wings": 209
-      }
-    },
-    "district-edmonton": {
-      "first_pack": 375,
-      "packs": 1,
-      "buildings": 3551,
-      "heights": {
-        "reported": 2337,
-        "floors": 111,
-        "ghsl_2018": 1159,
-        "default": 1,
-        "part_height": 79,
-        "podium": 29,
-        "part_floors": 55
-      },
-      "street_fits": {
-        "large": 104,
-        "conflicts": 35,
-        "fitted": 29,
-        "wings": 138
-      }
-    },
-    "district-gold-coast": {
-      "first_pack": 376,
-      "packs": 1,
-      "buildings": 2359,
-      "heights": {
-        "reported": 957,
-        "floors": 575,
-        "ghsl_2018": 795,
-        "default": 0,
-        "podium": 57,
-        "part_floors": 189,
-        "part_height": 9
-      },
-      "street_fits": {
-        "large": 15,
-        "conflicts": 11,
-        "fitted": 10,
-        "wings": 56
-      }
-    },
-    "district-hamburg": {
-      "first_pack": 377,
-      "packs": 1,
-      "buildings": 3836,
-      "heights": {
-        "reported": 628,
-        "floors": 1699,
-        "ghsl_2018": 1513,
-        "default": 0,
-        "part_floors": 219,
-        "part_height": 682,
-        "podium": 51
-      },
-      "street_fits": {
-        "large": 114,
-        "conflicts": 60,
-        "fitted": 48,
-        "wings": 223
-      }
-    },
-    "district-hangzhou": {
-      "first_pack": 378,
-      "packs": 1,
-      "buildings": 1535,
-      "heights": {
-        "reported": 189,
-        "floors": 4,
-        "ghsl_2018": 1374,
-        "default": 0,
-        "podium": 9,
-        "part_height": 30,
-        "part_floors": 4
-      },
-      "street_fits": {
-        "large": 62,
-        "conflicts": 20,
-        "fitted": 8,
-        "wings": 50
-      }
-    },
-    "district-hong-kong-kowloon-east": {
-      "first_pack": 379,
-      "packs": 1,
-      "buildings": 2079,
-      "heights": {
-        "reported": 292,
-        "floors": 1218,
-        "ghsl_2018": 688,
-        "default": 0,
-        "part_height": 22,
-        "podium": 9,
-        "part_floors": 53
-      },
-      "street_fits": {
-        "large": 132,
-        "conflicts": 65,
-        "fitted": 35,
-        "wings": 182
-      }
-    },
-    "district-honolulu-waikiki": {
-      "first_pack": 380,
-      "packs": 1,
-      "buildings": 2259,
-      "heights": {
-        "reported": 1038,
-        "floors": 95,
-        "ghsl_2018": 1047,
-        "default": 0,
-        "part_floors": 78,
-        "part_height": 359,
-        "podium": 28
-      },
-      "street_fits": {
-        "large": 43,
-        "conflicts": 22,
-        "fitted": 14,
-        "wings": 63
-      }
-    },
-    "district-incheon-songdo": {
-      "first_pack": 381,
-      "packs": 1,
-      "buildings": 817,
-      "heights": {
-        "reported": 546,
-        "floors": 131,
-        "ghsl_2018": 180,
-        "default": 9,
-        "podium": 1,
-        "part_floors": 1
-      },
-      "street_fits": {
-        "large": 81,
-        "conflicts": 16,
-        "fitted": 12,
-        "wings": 62
-      }
-    },
-    "district-johannesburg-sandton": {
-      "first_pack": 382,
-      "packs": 1,
-      "buildings": 1957,
-      "heights": {
-        "reported": 26,
-        "floors": 49,
-        "ghsl_2018": 2033,
-        "default": 0,
-        "podium": 9,
-        "part_height": 18,
-        "part_floors": 4
-      },
-      "street_fits": {
-        "large": 74,
-        "conflicts": 38,
-        "fitted": 32,
-        "wings": 194
-      }
-    },
-    "district-kaohsiung": {
-      "first_pack": 383,
-      "packs": 1,
-      "buildings": 3915,
-      "heights": {
-        "reported": 47,
-        "floors": 91,
-        "ghsl_2018": 3826,
-        "default": 0,
-        "podium": 3,
-        "part_floors": 10,
-        "part_height": 12
-      },
-      "street_fits": {
-        "large": 77,
-        "conflicts": 30,
-        "fitted": 19,
-        "wings": 74
-      }
-    },
-    "district-kuwait-city": {
-      "first_pack": 384,
-      "packs": 1,
-      "buildings": 1145,
-      "heights": {
-        "reported": 336,
-        "floors": 184,
-        "ghsl_2018": 687,
-        "default": 0,
-        "podium": 25,
-        "part_height": 33
-      },
-      "street_fits": {
-        "large": 86,
-        "conflicts": 34,
-        "fitted": 25,
-        "wings": 112
-      }
-    },
-    "district-kyiv": {
-      "first_pack": 385,
-      "packs": 1,
-      "buildings": 3324,
-      "heights": {
-        "reported": 36,
-        "floors": 2441,
-        "ghsl_2018": 889,
-        "default": 0,
-        "podium": 43,
-        "part_floors": 141,
-        "part_height": 736
-      },
-      "street_fits": {
-        "large": 72,
-        "conflicts": 34,
-        "fitted": 25,
-        "wings": 139
-      }
-    },
-    "district-las-vegas-strip": {
-      "first_pack": 386,
-      "packs": 1,
-      "buildings": 1180,
-      "heights": {
-        "reported": 1015,
-        "floors": 125,
-        "ghsl_2018": 350,
-        "default": 0,
-        "podium": 17,
-        "part_height": 13,
-        "part_floors": 68
-      },
-      "street_fits": {
-        "large": 156,
-        "conflicts": 98,
-        "fitted": 63,
-        "wings": 392
-      }
-    },
-    "district-lisbon": {
-      "first_pack": 387,
-      "packs": 1,
-      "buildings": 14017,
-      "heights": {
-        "reported": 499,
-        "floors": 3618,
-        "ghsl_2018": 9992,
-        "default": 0,
-        "part_floors": 126,
-        "podium": 11,
-        "part_height": 9
-      },
-      "street_fits": {
-        "large": 75,
-        "conflicts": 32,
-        "fitted": 30,
-        "wings": 157
-      }
-    },
-    "district-london-canary-wharf": {
-      "first_pack": 388,
-      "packs": 1,
-      "buildings": 5802,
-      "heights": {
-        "reported": 1257,
-        "floors": 3021,
-        "ghsl_2018": 1518,
-        "default": 0,
-        "part_floors": 136,
-        "podium": 26,
-        "part_height": 29
-      },
-      "street_fits": {
-        "large": 70,
-        "conflicts": 35,
-        "fitted": 26,
-        "wings": 78
-      }
-    },
-    "district-luanda": {
-      "first_pack": 389,
-      "packs": 1,
-      "buildings": 9569,
-      "heights": {
-        "reported": 50,
-        "floors": 64,
-        "ghsl_2018": 9488,
-        "default": 5
-      },
-      "street_fits": {
-        "large": 48,
-        "conflicts": 16,
-        "fitted": 11,
-        "wings": 49
-      }
-    },
-    "district-macau": {
-      "first_pack": 390,
-      "packs": 1,
-      "buildings": 5804,
-      "heights": {
-        "reported": 3874,
-        "floors": 26,
-        "ghsl_2018": 2052,
-        "default": 5,
-        "podium": 10,
-        "part_height": 25
-      },
-      "street_fits": {
-        "large": 93,
-        "conflicts": 54,
-        "fitted": 38,
-        "wings": 202
-      }
-    },
-    "district-manama": {
-      "first_pack": 391,
-      "packs": 1,
-      "buildings": 4174,
-      "heights": {
-        "reported": 142,
-        "floors": 56,
-        "ghsl_2018": 3999,
-        "default": 4,
-        "podium": 19,
-        "part_height": 38,
-        "part_floors": 4
-      },
-      "street_fits": {
-        "large": 45,
-        "conflicts": 28,
-        "fitted": 20,
-        "wings": 69
-      }
-    },
-    "district-mecca": {
-      "first_pack": 392,
-      "packs": 1,
-      "buildings": 5476,
-      "heights": {
-        "reported": 143,
-        "floors": 4,
-        "ghsl_2018": 5432,
-        "default": 1,
-        "part_height": 159
-      },
-      "street_fits": {
-        "large": 53,
-        "conflicts": 22,
-        "fitted": 18,
-        "wings": 124
-      }
-    },
-    "district-mexico-city-santa-fe": {
-      "first_pack": 393,
-      "packs": 1,
-      "buildings": 3964,
-      "heights": {
-        "reported": 113,
-        "floors": 48,
-        "ghsl_2018": 3834,
-        "default": 0,
-        "podium": 25,
-        "part_height": 131,
-        "part_floors": 29
-      },
-      "street_fits": {
-        "large": 53,
-        "conflicts": 24,
-        "fitted": 17,
-        "wings": 99
-      }
-    },
-    "district-minneapolis": {
-      "first_pack": 394,
-      "packs": 1,
-      "buildings": 2183,
-      "heights": {
-        "reported": 1289,
-        "floors": 336,
-        "ghsl_2018": 727,
-        "default": 0,
-        "podium": 70,
-        "part_floors": 94,
-        "part_height": 68
-      },
-      "street_fits": {
-        "large": 198,
-        "conflicts": 85,
-        "fitted": 76,
-        "wings": 327
-      }
-    },
-    "district-mississauga": {
-      "first_pack": 395,
-      "packs": 1,
-      "buildings": 4970,
-      "heights": {
-        "reported": 3883,
-        "floors": 220,
-        "ghsl_2018": 912,
-        "default": 0,
-        "podium": 11,
-        "part_height": 46,
-        "part_floors": 37
-      },
-      "street_fits": {
-        "large": 52,
-        "conflicts": 27,
-        "fitted": 18,
-        "wings": 76
-      }
-    },
-    "district-moscow-city": {
-      "first_pack": 396,
-      "packs": 1,
-      "buildings": 1669,
-      "heights": {
-        "reported": 69,
-        "floors": 976,
-        "ghsl_2018": 676,
-        "default": 0,
-        "part_floors": 245,
-        "part_height": 51,
-        "podium": 10
-      },
-      "street_fits": {
-        "large": 98,
-        "conflicts": 55,
-        "fitted": 33,
-        "wings": 168
-      }
-    },
-    "district-mumbai-bkc": {
-      "first_pack": 397,
-      "packs": 1,
-      "buildings": 6127,
-      "heights": {
-        "reported": 2,
-        "floors": 48,
-        "ghsl_2018": 6161,
-        "default": 0
-      },
-      "street_fits": {
-        "large": 65,
-        "conflicts": 41,
-        "fitted": 29,
-        "wings": 113
-      }
-    },
-    "district-nairobi": {
-      "first_pack": 398,
-      "packs": 1,
-      "buildings": 5858,
-      "heights": {
-        "reported": 41,
-        "floors": 280,
-        "ghsl_2018": 5530,
-        "default": 0,
-        "podium": 45,
-        "part_floors": 94,
-        "part_height": 52
-      },
-      "street_fits": {
-        "large": 56,
-        "conflicts": 20,
-        "fitted": 14,
-        "wings": 61
-      }
-    },
-    "district-nanjing": {
-      "first_pack": 399,
-      "packs": 1,
-      "buildings": 6303,
-      "heights": {
-        "reported": 316,
-        "floors": 209,
-        "ghsl_2018": 5828,
-        "default": 0,
-        "podium": 16,
-        "part_height": 2600
-      },
-      "street_fits": {
-        "large": 103,
-        "conflicts": 29,
-        "fitted": 17,
-        "wings": 90
-      }
-    },
-    "district-nashville": {
-      "first_pack": 400,
-      "packs": 1,
-      "buildings": 2221,
-      "heights": {
-        "reported": 2202,
-        "floors": 10,
-        "ghsl_2018": 233,
-        "default": 12,
-        "podium": 7,
-        "part_height": 7,
-        "part_floors": 6
-      },
-      "street_fits": {
-        "large": 197,
-        "conflicts": 83,
-        "fitted": 66,
-        "wings": 311
-      }
-    },
-    "district-new-orleans": {
-      "first_pack": 401,
-      "packs": 1,
-      "buildings": 4699,
-      "heights": {
-        "reported": 3848,
-        "floors": 150,
-        "ghsl_2018": 985,
-        "default": 0,
-        "podium": 14,
-        "part_height": 50,
-        "part_floors": 20
-      },
-      "street_fits": {
-        "large": 187,
-        "conflicts": 89,
-        "fitted": 78,
-        "wings": 388
-      }
-    },
-    "district-new-york-long-island-city": {
-      "first_pack": 402,
-      "packs": 1,
-      "buildings": 6078,
-      "heights": {
-        "reported": 6113,
-        "floors": 5,
-        "ghsl_2018": 60,
-        "default": 0,
-        "part_height": 79,
-        "part_floors": 19,
-        "podium": 8
-      },
-      "street_fits": {
-        "large": 167,
-        "conflicts": 52,
-        "fitted": 43,
-        "wings": 172
-      }
-    },
-    "district-ottawa": {
-      "first_pack": 403,
-      "packs": 1,
-      "buildings": 8251,
-      "heights": {
-        "reported": 3134,
-        "floors": 909,
-        "ghsl_2018": 4257,
-        "default": 0,
-        "part_height": 729,
-        "part_floors": 142,
-        "podium": 23
-      },
-      "street_fits": {
-        "large": 72,
-        "conflicts": 29,
-        "fitted": 26,
-        "wings": 134
-      }
-    },
-    "district-panama-city": {
-      "first_pack": 404,
-      "packs": 1,
-      "buildings": 5529,
-      "heights": {
-        "reported": 46,
-        "floors": 1317,
-        "ghsl_2018": 4014,
-        "default": 0,
-        "part_floors": 480,
-        "podium": 76,
-        "part_height": 3
-      },
-      "street_fits": {
-        "large": 77,
-        "conflicts": 29,
-        "fitted": 23,
-        "wings": 106
-      }
-    },
-    "district-paris-la-defense": {
-      "first_pack": 405,
-      "packs": 1,
-      "buildings": 5916,
-      "heights": {
-        "reported": 1069,
-        "floors": 1056,
-        "ghsl_2018": 3938,
-        "default": 0,
-        "part_floors": 30,
-        "podium": 7,
-        "part_height": 72
-      },
-      "street_fits": {
-        "large": 101,
-        "conflicts": 69,
-        "fitted": 41,
-        "wings": 211
-      }
-    },
-    "district-perth": {
-      "first_pack": 406,
-      "packs": 1,
-      "buildings": 3877,
-      "heights": {
-        "reported": 1202,
-        "floors": 1145,
-        "ghsl_2018": 1583,
-        "default": 0,
-        "part_floors": 39,
-        "part_height": 47,
-        "podium": 26
-      },
-      "street_fits": {
-        "large": 96,
-        "conflicts": 33,
-        "fitted": 23,
-        "wings": 108
-      }
-    },
-    "district-phnom-penh": {
-      "first_pack": 407,
-      "packs": 1,
-      "buildings": 9508,
-      "heights": {
-        "reported": 15,
-        "floors": 205,
-        "ghsl_2018": 9371,
-        "default": 9
-      },
-      "street_fits": {
-        "large": 75,
-        "conflicts": 29,
-        "fitted": 21,
-        "wings": 113
-      }
-    },
-    "district-phoenix": {
-      "first_pack": 408,
-      "packs": 1,
-      "buildings": 4115,
-      "heights": {
-        "reported": 4157,
-        "floors": 3,
-        "ghsl_2018": 116,
-        "default": 0,
-        "podium": 14,
-        "part_floors": 6,
-        "part_height": 49
-      },
-      "street_fits": {
-        "large": 164,
-        "conflicts": 59,
-        "fitted": 50,
-        "wings": 226
-      }
-    },
-    "district-pittsburgh": {
-      "first_pack": 409,
-      "packs": 1,
-      "buildings": 3630,
-      "heights": {
-        "reported": 1058,
-        "floors": 216,
-        "ghsl_2018": 2490,
-        "default": 0,
-        "part_floors": 23,
-        "part_height": 8,
-        "podium": 6
-      },
-      "street_fits": {
-        "large": 131,
-        "conflicts": 54,
-        "fitted": 44,
-        "wings": 191
-      }
-    },
-    "district-portland-oregon": {
-      "first_pack": 410,
-      "packs": 1,
-      "buildings": 3225,
-      "heights": {
-        "reported": 2612,
-        "floors": 395,
-        "ghsl_2018": 285,
-        "default": 0,
-        "part_height": 174,
-        "part_floors": 144,
-        "podium": 9
-      },
-      "street_fits": {
-        "large": 169,
-        "conflicts": 64,
-        "fitted": 49,
-        "wings": 190
-      }
-    },
-    "district-prague": {
-      "first_pack": 411,
-      "packs": 1,
-      "buildings": 6194,
-      "heights": {
-        "reported": 54,
-        "floors": 4674,
-        "ghsl_2018": 1208,
-        "default": 0,
-        "podium": 245,
-        "part_floors": 641,
-        "part_height": 486
-      },
-      "street_fits": {
-        "large": 62,
-        "conflicts": 24,
-        "fitted": 15,
-        "wings": 75
-      }
-    },
-    "district-qingdao": {
-      "first_pack": 412,
-      "packs": 1,
-      "buildings": 3113,
-      "heights": {
-        "reported": 32,
-        "floors": 773,
-        "ghsl_2018": 2362,
-        "default": 0,
-        "podium": 13,
-        "part_floors": 25,
-        "part_height": 33
-      },
-      "street_fits": {
-        "large": 82,
-        "conflicts": 20,
-        "fitted": 15,
-        "wings": 89
-      }
-    },
-    "district-riyadh-kafd": {
-      "first_pack": 413,
-      "packs": 1,
-      "buildings": 3251,
-      "heights": {
-        "reported": 31,
-        "floors": 24,
-        "ghsl_2018": 3254,
-        "default": 1
-      },
-      "street_fits": {
-        "large": 109,
-        "conflicts": 26,
-        "fitted": 17,
-        "wings": 76
-      }
-    },
-    "district-rotterdam": {
-      "first_pack": 414,
-      "packs": 1,
-      "buildings": 7925,
-      "heights": {
-        "reported": 556,
-        "floors": 492,
-        "ghsl_2018": 6892,
-        "default": 0,
-        "podium": 50,
-        "part_height": 556,
-        "part_floors": 102
-      },
-      "street_fits": {
-        "large": 119,
-        "conflicts": 67,
-        "fitted": 49,
-        "wings": 192
-      }
-    },
-    "district-salvador-bahia-pituba": {
-      "first_pack": 415,
-      "packs": 1,
-      "buildings": 7706,
-      "heights": {
-        "reported": 307,
-        "floors": 2402,
-        "ghsl_2018": 5024,
-        "default": 0,
-        "podium": 7,
-        "part_floors": 8
-      },
-      "street_fits": {
-        "large": 44,
-        "conflicts": 18,
-        "fitted": 15,
-        "wings": 50
-      }
-    },
-    "district-san-diego": {
-      "first_pack": 416,
-      "packs": 1,
-      "buildings": 2512,
-      "heights": {
-        "reported": 2386,
-        "floors": 87,
-        "ghsl_2018": 164,
-        "default": 0,
-        "part_floors": 59,
-        "part_height": 58,
-        "podium": 25
-      },
-      "street_fits": {
-        "large": 156,
-        "conflicts": 60,
-        "fitted": 50,
-        "wings": 216
-      }
-    },
-    "district-santo-domingo": {
-      "first_pack": 417,
-      "packs": 1,
-      "buildings": 9258,
-      "heights": {
-        "reported": 46,
-        "floors": 415,
-        "ghsl_2018": 8858,
-        "default": 0,
-        "podium": 5,
-        "part_floors": 59,
-        "part_height": 25
-      },
-      "street_fits": {
-        "large": 57,
-        "conflicts": 26,
-        "fitted": 22,
-        "wings": 91
-      }
-    },
-    "district-sao-paulo-berrini": {
-      "first_pack": 418,
-      "packs": 1,
-      "buildings": 10116,
-      "heights": {
-        "reported": 128,
-        "floors": 458,
-        "ghsl_2018": 9547,
-        "default": 0,
-        "part_height": 29,
-        "podium": 2,
-        "part_floors": 1
-      },
-      "street_fits": {
-        "large": 32,
-        "conflicts": 8,
-        "fitted": 6,
-        "wings": 27
-      }
-    },
-    "district-seoul-gangnam": {
-      "first_pack": 419,
-      "packs": 1,
-      "buildings": 10464,
-      "heights": {
-        "reported": 1192,
-        "floors": 192,
-        "ghsl_2018": 9111,
-        "default": 0
-      },
-      "street_fits": {
-        "large": 37,
-        "conflicts": 12,
-        "fitted": 9,
-        "wings": 40
-      }
-    },
-    "district-stockholm": {
-      "first_pack": 420,
-      "packs": 1,
-      "buildings": 4374,
-      "heights": {
-        "reported": 117,
-        "floors": 3727,
-        "ghsl_2018": 522,
-        "default": 0,
-        "podium": 69,
-        "part_floors": 149,
-        "part_height": 549
-      },
-      "street_fits": {
-        "large": 118,
-        "conflicts": 60,
-        "fitted": 44,
-        "wings": 203
-      }
-    },
-    "district-suzhou": {
-      "first_pack": 421,
-      "packs": 1,
-      "buildings": 1346,
-      "heights": {
-        "reported": 16,
-        "floors": 1,
-        "ghsl_2018": 1403,
-        "default": 3,
-        "podium": 1,
-        "part_height": 3
-      },
-      "street_fits": {
-        "large": 75,
-        "conflicts": 18,
-        "fitted": 14,
-        "wings": 92
-      }
-    },
-    "district-sydney-parramatta": {
-      "first_pack": 422,
-      "packs": 1,
-      "buildings": 5170,
-      "heights": {
-        "reported": 1889,
-        "floors": 642,
-        "ghsl_2018": 2641,
-        "default": 0,
-        "podium": 42,
-        "part_floors": 66,
-        "part_height": 63
-      },
-      "street_fits": {
-        "large": 58,
-        "conflicts": 25,
-        "fitted": 19,
-        "wings": 72
-      }
-    },
-    "district-taipei": {
-      "first_pack": 423,
-      "packs": 1,
-      "buildings": 7944,
-      "heights": {
-        "reported": 441,
-        "floors": 1759,
-        "ghsl_2018": 5452,
-        "default": 3,
-        "part_floors": 1613,
-        "podium": 85,
-        "part_height": 66
-      },
-      "street_fits": {
-        "large": 32,
-        "conflicts": 14,
-        "fitted": 7,
-        "wings": 42
-      }
-    },
-    "district-tel-aviv": {
-      "first_pack": 424,
-      "packs": 1,
-      "buildings": 6470,
-      "heights": {
-        "reported": 136,
-        "floors": 1500,
-        "ghsl_2018": 4743,
-        "default": 0,
-        "part_height": 101,
-        "part_floors": 243,
-        "podium": 43
-      },
-      "street_fits": {
-        "large": 50,
-        "conflicts": 14,
-        "fitted": 10,
-        "wings": 37
-      }
-    },
-    "district-tianjin": {
-      "first_pack": 425,
-      "packs": 1,
-      "buildings": 5263,
-      "heights": {
-        "reported": 65,
-        "floors": 16,
-        "ghsl_2018": 5308,
-        "default": 0
-      },
-      "street_fits": {
-        "large": 118,
-        "conflicts": 35,
-        "fitted": 30,
-        "wings": 156
-      }
-    },
-    "district-tokyo-shibuya": {
-      "first_pack": 426,
-      "packs": 2,
-      "buildings": 16837,
-      "heights": {
-        "reported": 1892,
-        "floors": 798,
-        "ghsl_2018": 14216,
-        "default": 1,
-        "podium": 13,
-        "part_floors": 85,
-        "part_height": 9
-      },
-      "street_fits": {
-        "large": 69,
-        "conflicts": 34,
-        "fitted": 29,
-        "wings": 135
-      }
-    },
-    "district-tokyo-shinjuku": {
-      "first_pack": 428,
-      "packs": 2,
-      "buildings": 20656,
-      "heights": {
-        "reported": 6482,
-        "floors": 688,
-        "ghsl_2018": 13231,
-        "default": 0,
-        "part_height": 896,
-        "podium": 47,
-        "part_floors": 36
-      },
-      "street_fits": {
-        "large": 46,
-        "conflicts": 24,
-        "fitted": 18,
-        "wings": 70
-      }
-    },
-    "district-toronto-north-york": {
-      "first_pack": 430,
-      "packs": 1,
-      "buildings": 7316,
-      "heights": {
-        "reported": 6411,
-        "floors": 94,
-        "ghsl_2018": 812,
-        "default": 0,
-        "part_height": 57,
-        "part_floors": 136,
-        "podium": 3
-      },
-      "street_fits": {
-        "large": 24,
-        "conflicts": 7,
-        "fitted": 7,
-        "wings": 39
-      }
-    },
-    "district-vancouver": {
-      "first_pack": 431,
-      "packs": 1,
-      "buildings": 2459,
-      "heights": {
-        "reported": 1135,
-        "floors": 732,
-        "ghsl_2018": 258,
-        "default": 0,
-        "podium": 205,
-        "part_height": 844,
-        "part_floors": 414
-      },
-      "street_fits": {
-        "large": 54,
-        "conflicts": 22,
-        "fitted": 20,
-        "wings": 90
-      }
-    },
-    "district-vancouver-burnaby": {
-      "first_pack": 432,
-      "packs": 1,
-      "buildings": 6588,
-      "heights": {
-        "reported": 4127,
-        "floors": 801,
-        "ghsl_2018": 1692,
-        "default": 0,
-        "podium": 14,
-        "part_floors": 176,
+      "packs": 6,
+      "buildings": 85717,
+      "heights": {
+        "reported": 19,
+        "floors": 1094,
+        "ghsl_2018": 84756,
+        "default": 61,
+        "part_floors": 70,
+        "podium": 8,
         "part_height": 1
       },
       "street_fits": {
-        "large": 27,
-        "conflicts": 12,
-        "fitted": 12,
-        "wings": 82
+        "large": 472,
+        "conflicts": 186,
+        "fitted": 123,
+        "wings": 358
+      }
+    },
+    "district-abu-dhabi": {
+      "first_pack": 348,
+      "packs": 1,
+      "buildings": 13163,
+      "heights": {
+        "reported": 1475,
+        "floors": 1820,
+        "ghsl_2018": 10113,
+        "default": 50,
+        "part_floors": 437,
+        "podium": 44,
+        "part_height": 102
+      },
+      "street_fits": {
+        "large": 435,
+        "conflicts": 136,
+        "fitted": 104,
+        "wings": 615
+      }
+    },
+    "district-amsterdam": {
+      "first_pack": 349,
+      "packs": 7,
+      "buildings": 96327,
+      "heights": {
+        "reported": 81568,
+        "floors": 1837,
+        "ghsl_2018": 13548,
+        "default": 6,
+        "podium": 74,
+        "part_height": 1209,
+        "part_floors": 299
+      },
+      "street_fits": {
+        "large": 756,
+        "conflicts": 372,
+        "fitted": 276,
+        "wings": 1213
+      }
+    },
+    "district-athens": {
+      "first_pack": 356,
+      "packs": 11,
+      "buildings": 161869,
+      "heights": {
+        "reported": 2476,
+        "floors": 3247,
+        "ghsl_2018": 156552,
+        "default": 3,
+        "podium": 15,
+        "part_floors": 30,
+        "part_height": 4455
+      },
+      "street_fits": {
+        "large": 362,
+        "conflicts": 140,
+        "fitted": 113,
+        "wings": 566
+      }
+    },
+    "district-auckland": {
+      "first_pack": 367,
+      "packs": 5,
+      "buildings": 65167,
+      "heights": {
+        "reported": 269,
+        "floors": 1479,
+        "ghsl_2018": 63513,
+        "default": 9,
+        "podium": 113,
+        "part_height": 258,
+        "part_floors": 152
+      },
+      "street_fits": {
+        "large": 192,
+        "conflicts": 117,
+        "fitted": 82,
+        "wings": 326
+      }
+    },
+    "district-austin": {
+      "first_pack": 372,
+      "packs": 4,
+      "buildings": 56197,
+      "heights": {
+        "reported": 55808,
+        "floors": 142,
+        "ghsl_2018": 1141,
+        "default": 131,
+        "podium": 13,
+        "part_height": 115,
+        "part_floors": 6
+      },
+      "street_fits": {
+        "large": 721,
+        "conflicts": 359,
+        "fitted": 256,
+        "wings": 1311
+      }
+    },
+    "district-balneario-camboriu": {
+      "first_pack": 376,
+      "packs": 3,
+      "buildings": 45344,
+      "heights": {
+        "reported": 18,
+        "floors": 678,
+        "ghsl_2018": 44649,
+        "default": 35,
+        "part_floors": 35,
+        "part_height": 7,
+        "podium": 2
+      },
+      "street_fits": {
+        "large": 74,
+        "conflicts": 27,
+        "fitted": 22,
+        "wings": 77
+      }
+    },
+    "district-bangkok-sathorn": {
+      "first_pack": 379,
+      "packs": 7,
+      "buildings": 105716,
+      "heights": {
+        "reported": 637,
+        "floors": 9849,
+        "ghsl_2018": 95563,
+        "default": 0,
+        "podium": 157,
+        "part_floors": 238,
+        "part_height": 747
+      },
+      "street_fits": {
+        "large": 621,
+        "conflicts": 316,
+        "fitted": 224,
+        "wings": 789
+      }
+    },
+    "district-benidorm": {
+      "first_pack": 386,
+      "packs": 2,
+      "buildings": 16374,
+      "heights": {
+        "reported": 1169,
+        "floors": 9706,
+        "ghsl_2018": 3219,
+        "default": 15,
+        "part_floors": 9216,
+        "podium": 132,
+        "part_height": 23
+      },
+      "street_fits": {
+        "large": 68,
+        "conflicts": 26,
+        "fitted": 21,
+        "wings": 100
+      }
+    },
+    "district-brisbane": {
+      "first_pack": 388,
+      "packs": 5,
+      "buildings": 79178,
+      "heights": {
+        "reported": 60612,
+        "floors": 5934,
+        "ghsl_2018": 12956,
+        "default": 2,
+        "part_height": 179,
+        "part_floors": 230,
+        "podium": 70
+      },
+      "street_fits": {
+        "large": 400,
+        "conflicts": 174,
+        "fitted": 132,
+        "wings": 594
+      }
+    },
+    "district-brussels": {
+      "first_pack": 393,
+      "packs": 11,
+      "buildings": 171186,
+      "heights": {
+        "reported": 10285,
+        "floors": 4584,
+        "ghsl_2018": 157289,
+        "default": 7,
+        "podium": 95,
+        "part_floors": 365,
+        "part_height": 553
+      },
+      "street_fits": {
+        "large": 763,
+        "conflicts": 381,
+        "fitted": 310,
+        "wings": 1521
+      }
+    },
+    "district-budapest": {
+      "first_pack": 404,
+      "packs": 4,
+      "buildings": 47815,
+      "heights": {
+        "reported": 766,
+        "floors": 14972,
+        "ghsl_2018": 32597,
+        "default": 0,
+        "part_floors": 595,
+        "part_height": 399,
+        "podium": 77
+      },
+      "street_fits": {
+        "large": 642,
+        "conflicts": 248,
+        "fitted": 204,
+        "wings": 965
+      }
+    },
+    "district-busan-haeundae": {
+      "first_pack": 408,
+      "packs": 2,
+      "buildings": 25224,
+      "heights": {
+        "reported": 369,
+        "floors": 2340,
+        "ghsl_2018": 22602,
+        "default": 3,
+        "part_floors": 81,
+        "podium": 17,
+        "part_height": 4
+      },
+      "street_fits": {
+        "large": 132,
+        "conflicts": 41,
+        "fitted": 33,
+        "wings": 151
+      }
+    },
+    "district-calgary": {
+      "first_pack": 410,
+      "packs": 5,
+      "buildings": 74736,
+      "heights": {
+        "reported": 45417,
+        "floors": 3783,
+        "ghsl_2018": 26139,
+        "default": 4,
+        "part_floors": 1023,
+        "part_height": 83,
+        "podium": 48
+      },
+      "street_fits": {
+        "large": 754,
+        "conflicts": 278,
+        "fitted": 238,
+        "wings": 1074
+      }
+    },
+    "district-caracas": {
+      "first_pack": 415,
+      "packs": 5,
+      "buildings": 77753,
+      "heights": {
+        "reported": 1354,
+        "floors": 1498,
+        "ghsl_2018": 75267,
+        "default": 31,
+        "podium": 21,
+        "part_height": 40,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 389,
+        "conflicts": 160,
+        "fitted": 110,
+        "wings": 528
+      }
+    },
+    "district-cartagena-bocagrande": {
+      "first_pack": 420,
+      "packs": 2,
+      "buildings": 25342,
+      "heights": {
+        "reported": 59,
+        "floors": 208,
+        "ghsl_2018": 25377,
+        "default": 80,
+        "podium": 4,
+        "part_height": 3,
+        "part_floors": 11
+      },
+      "street_fits": {
+        "large": 241,
+        "conflicts": 141,
+        "fitted": 104,
+        "wings": 491
+      }
+    },
+    "district-charlotte": {
+      "first_pack": 422,
+      "packs": 4,
+      "buildings": 47517,
+      "heights": {
+        "reported": 34366,
+        "floors": 537,
+        "ghsl_2018": 13544,
+        "default": 2,
+        "part_height": 938,
+        "podium": 13,
+        "part_floors": 2
+      },
+      "street_fits": {
+        "large": 764,
+        "conflicts": 320,
+        "fitted": 254,
+        "wings": 1307
+      }
+    },
+    "district-chengdu": {
+      "first_pack": 426,
+      "packs": 3,
+      "buildings": 41847,
+      "heights": {
+        "reported": 227,
+        "floors": 1054,
+        "ghsl_2018": 40910,
+        "default": 0,
+        "podium": 97,
+        "part_floors": 339,
+        "part_height": 571
+      },
+      "street_fits": {
+        "large": 905,
+        "conflicts": 173,
+        "fitted": 145,
+        "wings": 620
+      }
+    },
+    "district-chongqing": {
+      "first_pack": 429,
+      "packs": 2,
+      "buildings": 29481,
+      "heights": {
+        "reported": 69,
+        "floors": 868,
+        "ghsl_2018": 28565,
+        "default": 209,
+        "podium": 6,
+        "part_floors": 12,
+        "part_height": 6
+      },
+      "street_fits": {
+        "large": 258,
+        "conflicts": 69,
+        "fitted": 54,
+        "wings": 291
+      }
+    },
+    "district-colombo": {
+      "first_pack": 431,
+      "packs": 4,
+      "buildings": 60179,
+      "heights": {
+        "reported": 97,
+        "floors": 621,
+        "ghsl_2018": 59028,
+        "default": 613,
+        "podium": 9,
+        "part_height": 35,
+        "part_floors": 18
+      },
+      "street_fits": {
+        "large": 215,
+        "conflicts": 81,
+        "fitted": 56,
+        "wings": 254
+      }
+    },
+    "district-copenhagen": {
+      "first_pack": 435,
+      "packs": 3,
+      "buildings": 43068,
+      "heights": {
+        "reported": 25499,
+        "floors": 5065,
+        "ghsl_2018": 13339,
+        "default": 41,
+        "part_floors": 88,
+        "podium": 92,
+        "part_height": 1007
+      },
+      "street_fits": {
+        "large": 820,
+        "conflicts": 557,
+        "fitted": 261,
+        "wings": 1283
+      }
+    },
+    "district-curitiba": {
+      "first_pack": 438,
+      "packs": 8,
+      "buildings": 119800,
+      "heights": {
+        "reported": 910,
+        "floors": 1390,
+        "ghsl_2018": 117644,
+        "default": 7,
+        "part_floors": 35,
+        "podium": 87,
+        "part_height": 238
+      },
+      "street_fits": {
+        "large": 270,
+        "conflicts": 107,
+        "fitted": 80,
+        "wings": 331
+      }
+    },
+    "district-dar-es-salaam": {
+      "first_pack": 446,
+      "packs": 7,
+      "buildings": 113632,
+      "heights": {
+        "reported": 8,
+        "floors": 61838,
+        "ghsl_2018": 51837,
+        "default": 11,
+        "part_floors": 6,
+        "part_height": 5
+      },
+      "street_fits": {
+        "large": 228,
+        "conflicts": 27,
+        "fitted": 23,
+        "wings": 89
+      }
+    },
+    "district-denver": {
+      "first_pack": 453,
+      "packs": 7,
+      "buildings": 95317,
+      "heights": {
+        "reported": 81019,
+        "floors": 3559,
+        "ghsl_2018": 11072,
+        "default": 0,
+        "part_height": 10959,
+        "podium": 58,
+        "part_floors": 104
+      },
+      "street_fits": {
+        "large": 711,
+        "conflicts": 277,
+        "fitted": 235,
+        "wings": 1080
+      }
+    },
+    "district-detroit": {
+      "first_pack": 460,
+      "packs": 4,
+      "buildings": 50395,
+      "heights": {
+        "reported": 39253,
+        "floors": 182,
+        "ghsl_2018": 11764,
+        "default": 1,
+        "podium": 12,
+        "part_height": 67,
+        "part_floors": 28
+      },
+      "street_fits": {
+        "large": 706,
+        "conflicts": 282,
+        "fitted": 240,
+        "wings": 1066
+      }
+    },
+    "district-dhaka-gulshan": {
+      "first_pack": 464,
+      "packs": 9,
+      "buildings": 145657,
+      "heights": {
+        "reported": 428,
+        "floors": 6679,
+        "ghsl_2018": 138174,
+        "default": 512,
+        "podium": 2,
+        "part_floors": 8,
+        "part_height": 1
+      },
+      "street_fits": {
+        "large": 226,
+        "conflicts": 76,
+        "fitted": 49,
+        "wings": 188
+      }
+    },
+    "district-doha-west-bay": {
+      "first_pack": 473,
+      "packs": 2,
+      "buildings": 23602,
+      "heights": {
+        "reported": 852,
+        "floors": 2261,
+        "ghsl_2018": 20974,
+        "default": 24,
+        "podium": 29,
+        "part_height": 56,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 322,
+        "conflicts": 159,
+        "fitted": 120,
+        "wings": 659
+      }
+    },
+    "district-dubai-downtown": {
+      "first_pack": 475,
+      "packs": 3,
+      "buildings": 33553,
+      "heights": {
+        "reported": 1352,
+        "floors": 585,
+        "ghsl_2018": 31988,
+        "default": 187,
+        "podium": 156,
+        "part_height": 597,
+        "part_floors": 134
+      },
+      "street_fits": {
+        "large": 718,
+        "conflicts": 270,
+        "fitted": 217,
+        "wings": 1034
+      }
+    },
+    "district-dubai-marina": {
+      "first_pack": 478,
+      "packs": 2,
+      "buildings": 22473,
+      "heights": {
+        "reported": 764,
+        "floors": 5181,
+        "ghsl_2018": 16808,
+        "default": 40,
+        "podium": 71,
+        "part_height": 258,
+        "part_floors": 17
+      },
+      "street_fits": {
+        "large": 360,
+        "conflicts": 139,
+        "fitted": 99,
+        "wings": 543
+      }
+    },
+    "district-dublin": {
+      "first_pack": 480,
+      "packs": 9,
+      "buildings": 139075,
+      "heights": {
+        "reported": 16567,
+        "floors": 41445,
+        "ghsl_2018": 81738,
+        "default": 6,
+        "podium": 75,
+        "part_height": 992,
+        "part_floors": 159
+      },
+      "street_fits": {
+        "large": 464,
+        "conflicts": 268,
+        "fitted": 203,
+        "wings": 1028
+      }
+    },
+    "district-edmonton": {
+      "first_pack": 489,
+      "packs": 6,
+      "buildings": 84920,
+      "heights": {
+        "reported": 48855,
+        "floors": 525,
+        "ghsl_2018": 36229,
+        "default": 25,
+        "part_height": 123,
+        "podium": 45,
+        "part_floors": 65
+      },
+      "street_fits": {
+        "large": 630,
+        "conflicts": 229,
+        "fitted": 206,
+        "wings": 994
+      }
+    },
+    "district-gold-coast": {
+      "first_pack": 495,
+      "packs": 2,
+      "buildings": 24477,
+      "heights": {
+        "reported": 18082,
+        "floors": 2475,
+        "ghsl_2018": 3740,
+        "default": 0,
+        "podium": 366,
+        "part_floors": 844,
+        "part_height": 109
+      },
+      "street_fits": {
+        "large": 140,
+        "conflicts": 70,
+        "fitted": 63,
+        "wings": 353
+      }
+    },
+    "district-hamburg": {
+      "first_pack": 497,
+      "packs": 4,
+      "buildings": 48316,
+      "heights": {
+        "reported": 9611,
+        "floors": 27922,
+        "ghsl_2018": 11119,
+        "default": 1,
+        "part_floors": 845,
+        "podium": 151,
+        "part_height": 1313
+      },
+      "street_fits": {
+        "large": 717,
+        "conflicts": 313,
+        "fitted": 237,
+        "wings": 1070
+      }
+    },
+    "district-hangzhou": {
+      "first_pack": 501,
+      "packs": 2,
+      "buildings": 28491,
+      "heights": {
+        "reported": 1119,
+        "floors": 92,
+        "ghsl_2018": 27707,
+        "default": 8,
+        "podium": 11,
+        "part_height": 39,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 785,
+        "conflicts": 221,
+        "fitted": 132,
+        "wings": 580
+      }
+    },
+    "district-hong-kong-kowloon-east": {
+      "first_pack": 503,
+      "packs": 2,
+      "buildings": 15539,
+      "heights": {
+        "reported": 541,
+        "floors": 7704,
+        "ghsl_2018": 8041,
+        "default": 31,
+        "part_floors": 270,
+        "part_height": 68,
+        "podium": 59
+      },
+      "street_fits": {
+        "large": 527,
+        "conflicts": 306,
+        "fitted": 209,
+        "wings": 1121
+      }
+    },
+    "district-honolulu-waikiki": {
+      "first_pack": 505,
+      "packs": 2,
+      "buildings": 25123,
+      "heights": {
+        "reported": 13845,
+        "floors": 556,
+        "ghsl_2018": 10773,
+        "default": 8,
+        "part_height": 719,
+        "part_floors": 118,
+        "podium": 63
+      },
+      "street_fits": {
+        "large": 282,
+        "conflicts": 128,
+        "fitted": 87,
+        "wings": 377
+      }
+    },
+    "district-incheon-songdo": {
+      "first_pack": 507,
+      "packs": 1,
+      "buildings": 10759,
+      "heights": {
+        "reported": 1336,
+        "floors": 728,
+        "ghsl_2018": 8780,
+        "default": 41,
+        "podium": 1,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 397,
+        "conflicts": 36,
+        "fitted": 28,
+        "wings": 155
+      }
+    },
+    "district-johannesburg-sandton": {
+      "first_pack": 508,
+      "packs": 3,
+      "buildings": 39799,
+      "heights": {
+        "reported": 102,
+        "floors": 274,
+        "ghsl_2018": 39854,
+        "default": 2,
+        "podium": 14,
+        "part_height": 75,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 288,
+        "conflicts": 146,
+        "fitted": 112,
+        "wings": 568
+      }
+    },
+    "district-kaohsiung": {
+      "first_pack": 511,
+      "packs": 2,
+      "buildings": 32247,
+      "heights": {
+        "reported": 156,
+        "floors": 409,
+        "ghsl_2018": 32016,
+        "default": 10,
+        "podium": 4,
+        "part_height": 13,
+        "part_floors": 12
+      },
+      "street_fits": {
+        "large": 559,
+        "conflicts": 182,
+        "fitted": 125,
+        "wings": 477
+      }
+    },
+    "district-kuwait-city": {
+      "first_pack": 513,
+      "packs": 1,
+      "buildings": 13746,
+      "heights": {
+        "reported": 575,
+        "floors": 266,
+        "ghsl_2018": 13033,
+        "default": 8,
+        "podium": 41,
+        "part_height": 55,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 254,
+        "conflicts": 76,
+        "fitted": 57,
+        "wings": 234
+      }
+    },
+    "district-kyiv": {
+      "first_pack": 514,
+      "packs": 2,
+      "buildings": 28100,
+      "heights": {
+        "reported": 148,
+        "floors": 11779,
+        "ghsl_2018": 16467,
+        "default": 39,
+        "podium": 174,
+        "part_floors": 780,
+        "part_height": 1071
+      },
+      "street_fits": {
+        "large": 608,
+        "conflicts": 275,
+        "fitted": 191,
+        "wings": 857
+      }
+    },
+    "district-las-vegas-strip": {
+      "first_pack": 516,
+      "packs": 3,
+      "buildings": 38693,
+      "heights": {
+        "reported": 35496,
+        "floors": 238,
+        "ghsl_2018": 4269,
+        "default": 1,
+        "podium": 27,
+        "part_height": 98,
+        "part_floors": 78
+      },
+      "street_fits": {
+        "large": 1039,
+        "conflicts": 466,
+        "fitted": 356,
+        "wings": 1697
+      }
+    },
+    "district-lisbon": {
+      "first_pack": 519,
+      "packs": 3,
+      "buildings": 44278,
+      "heights": {
+        "reported": 5237,
+        "floors": 7683,
+        "ghsl_2018": 31721,
+        "default": 14,
+        "podium": 131,
+        "part_floors": 522,
+        "part_height": 93
+      },
+      "street_fits": {
+        "large": 437,
+        "conflicts": 193,
+        "fitted": 141,
+        "wings": 745
+      }
+    },
+    "district-london-canary-wharf": {
+      "first_pack": 522,
+      "packs": 7,
+      "buildings": 107726,
+      "heights": {
+        "reported": 16308,
+        "floors": 26649,
+        "ghsl_2018": 64445,
+        "default": 0,
+        "part_floors": 1991,
+        "podium": 321,
+        "part_height": 628
+      },
+      "street_fits": {
+        "large": 437,
+        "conflicts": 197,
+        "fitted": 153,
+        "wings": 676
+      }
+    },
+    "district-luanda": {
+      "first_pack": 529,
+      "packs": 8,
+      "buildings": 116292,
+      "heights": {
+        "reported": 53,
+        "floors": 151,
+        "ghsl_2018": 116195,
+        "default": 29
+      },
+      "street_fits": {
+        "large": 208,
+        "conflicts": 48,
+        "fitted": 35,
+        "wings": 171
+      }
+    },
+    "district-macau": {
+      "first_pack": 537,
+      "packs": 2,
+      "buildings": 18534,
+      "heights": {
+        "reported": 6671,
+        "floors": 653,
+        "ghsl_2018": 11631,
+        "default": 202,
+        "podium": 128,
+        "part_height": 264,
+        "part_floors": 34
+      },
+      "street_fits": {
+        "large": 554,
+        "conflicts": 261,
+        "fitted": 188,
+        "wings": 942
+      }
+    },
+    "district-manama": {
+      "first_pack": 539,
+      "packs": 2,
+      "buildings": 32132,
+      "heights": {
+        "reported": 699,
+        "floors": 172,
+        "ghsl_2018": 31630,
+        "default": 27,
+        "podium": 64,
+        "part_height": 108,
+        "part_floors": 4
+      },
+      "street_fits": {
+        "large": 322,
+        "conflicts": 170,
+        "fitted": 133,
+        "wings": 597
+      }
+    },
+    "district-mecca": {
+      "first_pack": 541,
+      "packs": 3,
+      "buildings": 45670,
+      "heights": {
+        "reported": 197,
+        "floors": 19,
+        "ghsl_2018": 45789,
+        "default": 13,
+        "part_height": 159
+      },
+      "street_fits": {
+        "large": 367,
+        "conflicts": 129,
+        "fitted": 87,
+        "wings": 437
+      }
+    },
+    "district-mexico-city-santa-fe": {
+      "first_pack": 544,
+      "packs": 6,
+      "buildings": 82144,
+      "heights": {
+        "reported": 209,
+        "floors": 167,
+        "ghsl_2018": 81750,
+        "default": 247,
+        "podium": 36,
+        "part_floors": 61,
+        "part_height": 158
+      },
+      "street_fits": {
+        "large": 251,
+        "conflicts": 111,
+        "fitted": 73,
+        "wings": 366
+      }
+    },
+    "district-minneapolis": {
+      "first_pack": 550,
+      "packs": 6,
+      "buildings": 83042,
+      "heights": {
+        "reported": 64367,
+        "floors": 1558,
+        "ghsl_2018": 18315,
+        "default": 0,
+        "podium": 83,
+        "part_floors": 128,
+        "part_height": 76
+      },
+      "street_fits": {
+        "large": 885,
+        "conflicts": 409,
+        "fitted": 354,
+        "wings": 1650
+      }
+    },
+    "district-mississauga": {
+      "first_pack": 556,
+      "packs": 4,
+      "buildings": 49941,
+      "heights": {
+        "reported": 44188,
+        "floors": 2422,
+        "ghsl_2018": 4146,
+        "default": 2,
+        "part_floors": 42,
+        "podium": 12,
+        "part_height": 46
+      },
+      "street_fits": {
+        "large": 673,
+        "conflicts": 285,
+        "fitted": 239,
+        "wings": 1072
+      }
+    },
+    "district-moscow-city": {
+      "first_pack": 560,
+      "packs": 2,
+      "buildings": 15685,
+      "heights": {
+        "reported": 330,
+        "floors": 9608,
+        "ghsl_2018": 5918,
+        "default": 7,
+        "podium": 124,
+        "part_floors": 2303,
+        "part_height": 997
+      },
+      "street_fits": {
+        "large": 744,
+        "conflicts": 344,
+        "fitted": 251,
+        "wings": 1154
+      }
+    },
+    "district-mumbai-bkc": {
+      "first_pack": 562,
+      "packs": 6,
+      "buildings": 82840,
+      "heights": {
+        "reported": 42,
+        "floors": 1279,
+        "ghsl_2018": 82069,
+        "default": 2,
+        "part_floors": 18,
+        "podium": 6
+      },
+      "street_fits": {
+        "large": 485,
+        "conflicts": 229,
+        "fitted": 158,
+        "wings": 720
+      }
+    },
+    "district-nairobi": {
+      "first_pack": 568,
+      "packs": 6,
+      "buildings": 90813,
+      "heights": {
+        "reported": 211,
+        "floors": 1435,
+        "ghsl_2018": 89353,
+        "default": 30,
+        "podium": 55,
+        "part_floors": 159,
+        "part_height": 85
+      },
+      "street_fits": {
+        "large": 419,
+        "conflicts": 133,
+        "fitted": 96,
+        "wings": 384
+      }
+    },
+    "district-nanjing": {
+      "first_pack": 574,
+      "packs": 4,
+      "buildings": 47308,
+      "heights": {
+        "reported": 1863,
+        "floors": 1000,
+        "ghsl_2018": 44682,
+        "default": 33,
+        "podium": 47,
+        "part_height": 2660,
+        "part_floors": 32
+      },
+      "street_fits": {
+        "large": 610,
+        "conflicts": 123,
+        "fitted": 74,
+        "wings": 403
+      }
+    },
+    "district-nashville": {
+      "first_pack": 578,
+      "packs": 4,
+      "buildings": 48950,
+      "heights": {
+        "reported": 47918,
+        "floors": 47,
+        "ghsl_2018": 2073,
+        "default": 12,
+        "podium": 9,
+        "part_height": 7,
+        "part_floors": 8
+      },
+      "street_fits": {
+        "large": 780,
+        "conflicts": 345,
+        "fitted": 283,
+        "wings": 1394
+      }
+    },
+    "district-new-orleans": {
+      "first_pack": 582,
+      "packs": 6,
+      "buildings": 81432,
+      "heights": {
+        "reported": 60606,
+        "floors": 209,
+        "ghsl_2018": 21341,
+        "default": 1,
+        "podium": 18,
+        "part_height": 52,
+        "part_floors": 23
+      },
+      "street_fits": {
+        "large": 619,
+        "conflicts": 236,
+        "fitted": 199,
+        "wings": 954
+      }
+    },
+    "district-new-york-long-island-city": {
+      "first_pack": 588,
+      "packs": 6,
+      "buildings": 84147,
+      "heights": {
+        "reported": 84144,
+        "floors": 26,
+        "ghsl_2018": 336,
+        "default": 0,
+        "part_height": 1099,
+        "part_floors": 26,
+        "podium": 65
+      },
+      "street_fits": {
+        "large": 740,
+        "conflicts": 243,
+        "fitted": 202,
+        "wings": 863
+      }
+    },
+    "district-ottawa": {
+      "first_pack": 594,
+      "packs": 5,
+      "buildings": 67976,
+      "heights": {
+        "reported": 38545,
+        "floors": 2806,
+        "ghsl_2018": 27156,
+        "default": 14,
+        "part_floors": 225,
+        "podium": 32,
+        "part_height": 809
+      },
+      "street_fits": {
+        "large": 409,
+        "conflicts": 183,
+        "fitted": 150,
+        "wings": 782
+      }
+    },
+    "district-panama-city": {
+      "first_pack": 599,
+      "packs": 3,
+      "buildings": 41094,
+      "heights": {
+        "reported": 264,
+        "floors": 20684,
+        "ghsl_2018": 19535,
+        "default": 73,
+        "part_floors": 1776,
+        "podium": 461,
+        "part_height": 12
+      },
+      "street_fits": {
+        "large": 350,
+        "conflicts": 156,
+        "fitted": 122,
+        "wings": 535
+      }
+    },
+    "district-paris-la-defense": {
+      "first_pack": 602,
+      "packs": 5,
+      "buildings": 79779,
+      "heights": {
+        "reported": 16047,
+        "floors": 5994,
+        "ghsl_2018": 58446,
+        "default": 6,
+        "podium": 121,
+        "part_floors": 300,
+        "part_height": 256
+      },
+      "street_fits": {
+        "large": 625,
+        "conflicts": 322,
+        "fitted": 217,
+        "wings": 1111
+      }
+    },
+    "district-perth": {
+      "first_pack": 607,
+      "packs": 4,
+      "buildings": 61560,
+      "heights": {
+        "reported": 43856,
+        "floors": 2065,
+        "ghsl_2018": 16030,
+        "default": 0,
+        "part_height": 50,
+        "part_floors": 66,
+        "podium": 31
+      },
+      "street_fits": {
+        "large": 326,
+        "conflicts": 121,
+        "fitted": 95,
+        "wings": 531
+      }
+    },
+    "district-phnom-penh": {
+      "first_pack": 611,
+      "packs": 7,
+      "buildings": 101638,
+      "heights": {
+        "reported": 58,
+        "floors": 878,
+        "ghsl_2018": 100324,
+        "default": 669,
+        "part_floors": 3
+      },
+      "street_fits": {
+        "large": 505,
+        "conflicts": 164,
+        "fitted": 109,
+        "wings": 401
+      }
+    },
+    "district-phoenix": {
+      "first_pack": 618,
+      "packs": 3,
+      "buildings": 47192,
+      "heights": {
+        "reported": 47629,
+        "floors": 38,
+        "ghsl_2018": 410,
+        "default": 0,
+        "podium": 20,
+        "part_floors": 9,
+        "part_height": 53
+      },
+      "street_fits": {
+        "large": 855,
+        "conflicts": 275,
+        "fitted": 237,
+        "wings": 1143
+      }
+    },
+    "district-pittsburgh": {
+      "first_pack": 621,
+      "packs": 5,
+      "buildings": 66520,
+      "heights": {
+        "reported": 31702,
+        "floors": 805,
+        "ghsl_2018": 34717,
+        "default": 5,
+        "podium": 11,
+        "part_height": 23,
+        "part_floors": 29
+      },
+      "street_fits": {
+        "large": 525,
+        "conflicts": 245,
+        "fitted": 202,
+        "wings": 931
+      }
+    },
+    "district-portland-oregon": {
+      "first_pack": 626,
+      "packs": 5,
+      "buildings": 69605,
+      "heights": {
+        "reported": 63636,
+        "floors": 1795,
+        "ghsl_2018": 4644,
+        "default": 2,
+        "part_height": 201,
+        "podium": 21,
+        "part_floors": 194
+      },
+      "street_fits": {
+        "large": 660,
+        "conflicts": 244,
+        "fitted": 193,
+        "wings": 767
+      }
+    },
+    "district-prague": {
+      "first_pack": 631,
+      "packs": 4,
+      "buildings": 49674,
+      "heights": {
+        "reported": 459,
+        "floors": 36649,
+        "ghsl_2018": 11792,
+        "default": 13,
+        "podium": 857,
+        "part_floors": 2173,
+        "part_height": 1310
+      },
+      "street_fits": {
+        "large": 374,
+        "conflicts": 154,
+        "fitted": 112,
+        "wings": 515
+      }
+    },
+    "district-qingdao": {
+      "first_pack": 635,
+      "packs": 2,
+      "buildings": 24989,
+      "heights": {
+        "reported": 82,
+        "floors": 2445,
+        "ghsl_2018": 22691,
+        "default": 5,
+        "part_height": 72,
+        "part_floors": 40,
+        "podium": 21
+      },
+      "street_fits": {
+        "large": 358,
+        "conflicts": 85,
+        "fitted": 69,
+        "wings": 339
+      }
+    },
+    "district-riyadh-kafd": {
+      "first_pack": 637,
+      "packs": 4,
+      "buildings": 49294,
+      "heights": {
+        "reported": 110,
+        "floors": 54,
+        "ghsl_2018": 49345,
+        "default": 212
+      },
+      "street_fits": {
+        "large": 1071,
+        "conflicts": 201,
+        "fitted": 149,
+        "wings": 576
+      }
+    },
+    "district-rotterdam": {
+      "first_pack": 641,
+      "packs": 6,
+      "buildings": 87818,
+      "heights": {
+        "reported": 7532,
+        "floors": 5444,
+        "ghsl_2018": 75260,
+        "default": 3,
+        "podium": 83,
+        "part_floors": 417,
+        "part_height": 642
+      },
+      "street_fits": {
+        "large": 748,
+        "conflicts": 297,
+        "fitted": 211,
+        "wings": 918
+      }
+    },
+    "district-salvador-bahia-pituba": {
+      "first_pack": 647,
+      "packs": 4,
+      "buildings": 62602,
+      "heights": {
+        "reported": 793,
+        "floors": 6089,
+        "ghsl_2018": 55945,
+        "default": 5,
+        "podium": 14,
+        "part_floors": 17
+      },
+      "street_fits": {
+        "large": 175,
+        "conflicts": 94,
+        "fitted": 70,
+        "wings": 315
+      }
+    },
+    "district-san-diego": {
+      "first_pack": 651,
+      "packs": 4,
+      "buildings": 51524,
+      "heights": {
+        "reported": 48487,
+        "floors": 180,
+        "ghsl_2018": 3426,
+        "default": 0,
+        "part_floors": 72,
+        "part_height": 71,
+        "podium": 32
+      },
+      "street_fits": {
+        "large": 566,
+        "conflicts": 205,
+        "fitted": 161,
+        "wings": 783
+      }
+    },
+    "district-santo-domingo": {
+      "first_pack": 655,
+      "packs": 7,
+      "buildings": 112396,
+      "heights": {
+        "reported": 206,
+        "floors": 1778,
+        "ghsl_2018": 110724,
+        "default": 17,
+        "podium": 15,
+        "part_floors": 103,
+        "part_height": 321
+      },
+      "street_fits": {
+        "large": 388,
+        "conflicts": 137,
+        "fitted": 104,
+        "wings": 460
+      }
+    },
+    "district-sao-paulo-berrini": {
+      "first_pack": 662,
+      "packs": 9,
+      "buildings": 130699,
+      "heights": {
+        "reported": 40449,
+        "floors": 1088,
+        "ghsl_2018": 89338,
+        "default": 6,
+        "podium": 78,
+        "part_height": 120,
+        "part_floors": 55
+      },
+      "street_fits": {
+        "large": 347,
+        "conflicts": 109,
+        "fitted": 76,
+        "wings": 353
+      }
+    },
+    "district-seoul-gangnam": {
+      "first_pack": 671,
+      "packs": 3,
+      "buildings": 47203,
+      "heights": {
+        "reported": 4355,
+        "floors": 2557,
+        "ghsl_2018": 40496,
+        "default": 0,
+        "part_floors": 91,
+        "podium": 6,
+        "part_height": 26
+      },
+      "street_fits": {
+        "large": 314,
+        "conflicts": 99,
+        "fitted": 67,
+        "wings": 302
+      }
+    },
+    "district-stockholm": {
+      "first_pack": 674,
+      "packs": 2,
+      "buildings": 22873,
+      "heights": {
+        "reported": 670,
+        "floors": 12512,
+        "ghsl_2018": 9965,
+        "default": 52,
+        "part_height": 2435,
+        "podium": 155,
+        "part_floors": 532
+      },
+      "street_fits": {
+        "large": 661,
+        "conflicts": 358,
+        "fitted": 248,
+        "wings": 1213
+      }
+    },
+    "district-suzhou": {
+      "first_pack": 676,
+      "packs": 2,
+      "buildings": 27598,
+      "heights": {
+        "reported": 23,
+        "floors": 36,
+        "ghsl_2018": 27806,
+        "default": 49,
+        "podium": 1,
+        "part_height": 3
+      },
+      "street_fits": {
+        "large": 699,
+        "conflicts": 91,
+        "fitted": 64,
+        "wings": 381
+      }
+    },
+    "district-sydney-parramatta": {
+      "first_pack": 678,
+      "packs": 5,
+      "buildings": 65697,
+      "heights": {
+        "reported": 42669,
+        "floors": 1051,
+        "ghsl_2018": 22323,
+        "default": 0,
+        "podium": 52,
+        "part_floors": 104,
+        "part_height": 63
+      },
+      "street_fits": {
+        "large": 582,
+        "conflicts": 144,
+        "fitted": 120,
+        "wings": 530
+      }
+    },
+    "district-taipei": {
+      "first_pack": 683,
+      "packs": 4,
+      "buildings": 54839,
+      "heights": {
+        "reported": 3751,
+        "floors": 15322,
+        "ghsl_2018": 33965,
+        "default": 24,
+        "podium": 480,
+        "part_floors": 9970,
+        "part_height": 201
+      },
+      "street_fits": {
+        "large": 398,
+        "conflicts": 147,
+        "fitted": 92,
+        "wings": 420
+      }
+    },
+    "district-tel-aviv": {
+      "first_pack": 687,
+      "packs": 3,
+      "buildings": 45923,
+      "heights": {
+        "reported": 354,
+        "floors": 4765,
+        "ghsl_2018": 40812,
+        "default": 93,
+        "part_height": 217,
+        "podium": 125,
+        "part_floors": 479
+      },
+      "street_fits": {
+        "large": 303,
+        "conflicts": 122,
+        "fitted": 96,
+        "wings": 460
+      }
+    },
+    "district-tianjin": {
+      "first_pack": 690,
+      "packs": 3,
+      "buildings": 44026,
+      "heights": {
+        "reported": 281,
+        "floors": 175,
+        "ghsl_2018": 44069,
+        "default": 0,
+        "podium": 2,
+        "part_height": 2,
+        "part_floors": 1
+      },
+      "street_fits": {
+        "large": 667,
+        "conflicts": 157,
+        "fitted": 129,
+        "wings": 630
+      }
+    },
+    "district-tokyo-shibuya": {
+      "first_pack": 693,
+      "packs": 14,
+      "buildings": 220280,
+      "heights": {
+        "reported": 34469,
+        "floors": 4956,
+        "ghsl_2018": 180306,
+        "default": 2,
+        "part_height": 2681,
+        "podium": 104,
+        "part_floors": 245
+      },
+      "street_fits": {
+        "large": 538,
+        "conflicts": 210,
+        "fitted": 168,
+        "wings": 731
+      }
+    },
+    "district-tokyo-shinjuku": {
+      "first_pack": 707,
+      "packs": 8,
+      "buildings": 120942,
+      "heights": {
+        "reported": 49766,
+        "floors": 2896,
+        "ghsl_2018": 67119,
+        "default": 0,
+        "part_height": 3266,
+        "podium": 67,
+        "part_floors": 57
+      },
+      "street_fits": {
+        "large": 141,
+        "conflicts": 58,
+        "fitted": 46,
+        "wings": 200
+      }
+    },
+    "district-toronto-north-york": {
+      "first_pack": 715,
+      "packs": 5,
+      "buildings": 65345,
+      "heights": {
+        "reported": 53511,
+        "floors": 687,
+        "ghsl_2018": 11856,
+        "default": 4,
+        "part_height": 82,
+        "part_floors": 385,
+        "podium": 13
+      },
+      "street_fits": {
+        "large": 479,
+        "conflicts": 238,
+        "fitted": 203,
+        "wings": 1008
+      }
+    },
+    "district-vancouver": {
+      "first_pack": 720,
+      "packs": 5,
+      "buildings": 69609,
+      "heights": {
+        "reported": 42216,
+        "floors": 3109,
+        "ghsl_2018": 24129,
+        "default": 2,
+        "part_height": 1422,
+        "part_floors": 681,
+        "podium": 275
+      },
+      "street_fits": {
+        "large": 363,
+        "conflicts": 161,
+        "fitted": 135,
+        "wings": 618
+      }
+    },
+    "district-vancouver-burnaby": {
+      "first_pack": 725,
+      "packs": 4,
+      "buildings": 61948,
+      "heights": {
+        "reported": 35376,
+        "floors": 3586,
+        "ghsl_2018": 23619,
+        "default": 4,
+        "podium": 32,
+        "part_floors": 257,
+        "part_height": 38
+      },
+      "street_fits": {
+        "large": 590,
+        "conflicts": 220,
+        "fitted": 193,
+        "wings": 911
       }
     },
     "district-vienna": {
-      "first_pack": 433,
-      "packs": 1,
-      "buildings": 5908,
+      "first_pack": 729,
+      "packs": 4,
+      "buildings": 60814,
       "heights": {
-        "reported": 1791,
-        "floors": 3576,
-        "ghsl_2018": 634,
+        "reported": 18800,
+        "floors": 29110,
+        "ghsl_2018": 13793,
         "default": 0,
-        "podium": 112,
-        "part_height": 720,
-        "part_floors": 44
+        "podium": 373,
+        "part_height": 2189,
+        "part_floors": 889
       },
       "street_fits": {
-        "large": 112,
-        "conflicts": 76,
-        "fitted": 50,
-        "wings": 288
+        "large": 973,
+        "conflicts": 473,
+        "fitted": 332,
+        "wings": 1769
       }
     },
     "district-warsaw": {
-      "first_pack": 434,
-      "packs": 1,
-      "buildings": 3788,
+      "first_pack": 733,
+      "packs": 3,
+      "buildings": 33962,
       "heights": {
-        "reported": 236,
-        "floors": 3052,
-        "ghsl_2018": 314,
-        "default": 0,
-        "part_floors": 1257,
-        "podium": 91,
-        "part_height": 1521
+        "reported": 1090,
+        "floors": 28842,
+        "ghsl_2018": 4058,
+        "default": 7,
+        "part_floors": 2493,
+        "podium": 202,
+        "part_height": 3325
       },
       "street_fits": {
-        "large": 64,
-        "conflicts": 33,
-        "fitted": 25,
-        "wings": 122
+        "large": 512,
+        "conflicts": 252,
+        "fitted": 183,
+        "wings": 903
       }
     },
     "district-wuhan": {
-      "first_pack": 435,
-      "packs": 1,
-      "buildings": 4664,
+      "first_pack": 736,
+      "packs": 3,
+      "buildings": 39994,
       "heights": {
-        "reported": 3,
-        "floors": 24,
-        "ghsl_2018": 4664,
-        "default": 0
+        "reported": 46,
+        "floors": 1004,
+        "ghsl_2018": 39235,
+        "default": 4,
+        "podium": 47,
+        "part_height": 100,
+        "part_floors": 10
       },
       "street_fits": {
-        "large": 43,
-        "conflicts": 14,
-        "fitted": 8,
-        "wings": 35
+        "large": 500,
+        "conflicts": 109,
+        "fitted": 83,
+        "wings": 431
       }
     },
     "district-xi-an": {
-      "first_pack": 436,
-      "packs": 1,
-      "buildings": 10644,
+      "first_pack": 739,
+      "packs": 5,
+      "buildings": 65961,
       "heights": {
-        "reported": 10,
-        "floors": 7,
-        "ghsl_2018": 10657,
+        "reported": 79,
+        "floors": 210,
+        "ghsl_2018": 66044,
         "default": 0,
-        "part_height": 7,
+        "part_height": 23,
         "podium": 1
       },
       "street_fits": {
-        "large": 112,
-        "conflicts": 17,
-        "fitted": 14,
-        "wings": 47
+        "large": 1007,
+        "conflicts": 162,
+        "fitted": 121,
+        "wings": 497
       }
     },
     "district-zurich": {
-      "first_pack": 437,
-      "packs": 1,
-      "buildings": 8954,
+      "first_pack": 744,
+      "packs": 4,
+      "buildings": 48394,
       "heights": {
-        "reported": 1842,
-        "floors": 2122,
-        "ghsl_2018": 5116,
-        "default": 0,
-        "part_floors": 74,
-        "podium": 18,
-        "part_height": 35
+        "reported": 17095,
+        "floors": 10727,
+        "ghsl_2018": 20717,
+        "default": 32,
+        "part_floors": 725,
+        "part_height": 163,
+        "podium": 70
       },
       "street_fits": {
-        "large": 88,
-        "conflicts": 49,
-        "fitted": 43,
-        "wings": 208
+        "large": 352,
+        "conflicts": 168,
+        "fitted": 141,
+        "wings": 672
       }
     },
     "district-yokohama": {
-      "first_pack": 438,
-      "packs": 1,
-      "buildings": 9170,
+      "first_pack": 748,
+      "packs": 10,
+      "buildings": 154486,
       "heights": {
-        "reported": 511,
-        "floors": 347,
-        "ghsl_2018": 8307,
+        "reported": 934,
+        "floors": 2713,
+        "ghsl_2018": 151142,
         "default": 0,
-        "podium": 13,
-        "part_height": 290,
-        "part_floors": 54
+        "podium": 17,
+        "part_height": 612,
+        "part_floors": 116
       },
       "street_fits": {
-        "large": 75,
-        "conflicts": 34,
-        "fitted": 19,
-        "wings": 85
+        "large": 586,
+        "conflicts": 151,
+        "fitted": 103,
+        "wings": 505
       }
     },
     "district-accra": {
-      "first_pack": 439,
+      "first_pack": 758,
       "packs": 7,
       "buildings": 102071,
       "heights": {
@@ -3969,7 +3992,7 @@
       }
     },
     "district-amman": {
-      "first_pack": 446,
+      "first_pack": 765,
       "packs": 6,
       "buildings": 87370,
       "heights": {
@@ -3986,7 +4009,7 @@
       }
     },
     "district-cumilla": {
-      "first_pack": 452,
+      "first_pack": 771,
       "packs": 5,
       "buildings": 76155,
       "heights": {
@@ -4004,7 +4027,7 @@
       }
     },
     "district-damascus": {
-      "first_pack": 457,
+      "first_pack": 776,
       "packs": 3,
       "buildings": 46003,
       "heights": {
@@ -4024,7 +4047,7 @@
       }
     },
     "district-dortmund": {
-      "first_pack": 460,
+      "first_pack": 779,
       "packs": 5,
       "buildings": 64714,
       "heights": {
@@ -4044,7 +4067,7 @@
       }
     },
     "district-faisalabad": {
-      "first_pack": 465,
+      "first_pack": 784,
       "packs": 10,
       "buildings": 149442,
       "heights": {
@@ -4061,7 +4084,7 @@
       }
     },
     "district-hefei": {
-      "first_pack": 475,
+      "first_pack": 794,
       "packs": 3,
       "buildings": 42143,
       "heights": {
@@ -4081,7 +4104,7 @@
       }
     },
     "district-jieyang": {
-      "first_pack": 478,
+      "first_pack": 797,
       "packs": 3,
       "buildings": 46492,
       "heights": {
@@ -4098,7 +4121,7 @@
       }
     },
     "district-kabul": {
-      "first_pack": 481,
+      "first_pack": 800,
       "packs": 11,
       "buildings": 171961,
       "heights": {
@@ -4117,7 +4140,7 @@
       }
     },
     "district-kampala": {
-      "first_pack": 492,
+      "first_pack": 811,
       "packs": 11,
       "buildings": 178994,
       "heights": {
@@ -4136,7 +4159,7 @@
       }
     },
     "district-khartoum": {
-      "first_pack": 503,
+      "first_pack": 822,
       "packs": 5,
       "buildings": 78202,
       "heights": {
@@ -4153,7 +4176,7 @@
       }
     },
     "district-kinshasa": {
-      "first_pack": 508,
+      "first_pack": 827,
       "packs": 6,
       "buildings": 89175,
       "heights": {
@@ -4173,7 +4196,7 @@
       }
     },
     "district-kochi": {
-      "first_pack": 514,
+      "first_pack": 833,
       "packs": 7,
       "buildings": 110981,
       "heights": {
@@ -4191,7 +4214,7 @@
       }
     },
     "district-mansoura": {
-      "first_pack": 521,
+      "first_pack": 840,
       "packs": 3,
       "buildings": 44257,
       "heights": {
@@ -4208,7 +4231,7 @@
       }
     },
     "district-onitsha": {
-      "first_pack": 524,
+      "first_pack": 843,
       "packs": 5,
       "buildings": 73269,
       "heights": {
@@ -4225,7 +4248,7 @@
       }
     },
     "district-peshawar": {
-      "first_pack": 529,
+      "first_pack": 848,
       "packs": 8,
       "buildings": 130862,
       "heights": {
@@ -4242,7 +4265,7 @@
       }
     },
     "district-quanzhou": {
-      "first_pack": 537,
+      "first_pack": 856,
       "packs": 3,
       "buildings": 48584,
       "heights": {
@@ -4259,7 +4282,7 @@
       }
     },
     "district-rawalpindi": {
-      "first_pack": 540,
+      "first_pack": 859,
       "packs": 10,
       "buildings": 148877,
       "heights": {
@@ -4276,7 +4299,7 @@
       }
     },
     "district-shenyang": {
-      "first_pack": 550,
+      "first_pack": 869,
       "packs": 3,
       "buildings": 37989,
       "heights": {
@@ -4293,7 +4316,7 @@
       }
     },
     "district-varanasi": {
-      "first_pack": 553,
+      "first_pack": 872,
       "packs": 8,
       "buildings": 116438,
       "heights": {
@@ -4310,7 +4333,7 @@
       }
     },
     "district-yangon": {
-      "first_pack": 561,
+      "first_pack": 880,
       "packs": 4,
       "buildings": 62151,
       "heights": {
@@ -4330,7 +4353,7 @@
       }
     },
     "district-yaounde": {
-      "first_pack": 565,
+      "first_pack": 884,
       "packs": 10,
       "buildings": 157359,
       "heights": {
@@ -4347,7 +4370,7 @@
       }
     },
     "district-yogyakarta": {
-      "first_pack": 575,
+      "first_pack": 894,
       "packs": 17,
       "buildings": 263280,
       "heights": {
@@ -4367,7 +4390,7 @@
       }
     },
     "district-zhengzhou": {
-      "first_pack": 592,
+      "first_pack": 911,
       "packs": 4,
       "buildings": 58933,
       "heights": {
@@ -4387,15 +4410,15 @@
       }
     }
   },
-  "buildings": 7501748,
-  "records": 7735761,
-  "bytes": 65952510,
+  "buildings": 12849557,
+  "records": 13167639,
+  "bytes": 112541259,
   "street_fits": {
     "minimum_area_m2": 2500,
     "minimum_coverage": 0.6,
-    "large": 46381,
-    "conflicts": 18863,
-    "fitted": 14149,
-    "wings": 64756
+    "large": 85601,
+    "conflicts": 33660,
+    "fitted": 25308,
+    "wings": 117076
   }
 }

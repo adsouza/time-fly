@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import math
 import struct
 from itertools import islice
 
@@ -24,10 +25,18 @@ from shapely.geometry import LineString, Polygon, box
 
 def test_waterfront_extends_200_m_beyond_each_district():
     regions = _windows()
-    for key, half in (("kochi", 5000), ("amsterdam", 1500)):
-        (lat, _), [(_, south, _, north)] = regions[key]
-        assert (north - lat) * 111195 == pytest.approx(half + 200)
-        assert (lat - south) * 111195 == pytest.approx(half + 200)
+    districts = json.loads(
+        (PROJECT / "data/buildings/modern/districts.json").read_bytes()
+    )
+    for district in districts:
+        point, [(west, south, east, north)] = regions[district["id"]]
+        assert point == district["center"]
+        lat, lon = point
+        sx = 111195 * math.cos(math.radians(lat))
+        assert (north - lat) * 111195 == pytest.approx(5200)
+        assert (lat - south) * 111195 == pytest.approx(5200)
+        assert (east - lon) * sx == pytest.approx(5200)
+        assert (lon - west) * sx == pytest.approx(5200)
 
 
 def test_only_area_evidence_supports_roofs_and_holes_remain_open():
@@ -139,7 +148,7 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
     assert set(_windows()) == sites.keys() | set(audit["without_unique_geometry"])
     for stats, expected in zip(
         islice(sites.values(), 5),
-        [(16, 6, 0), (21, 37, 7), (7, 0, 0), (120, 1, 3), (1, 17, 0)],
+        [(73, 121, 1), (61, 191, 12), (16, 3, 0), (241, 170, 13), (1, 39, 0)],
         strict=True,
     ):
         assert (
@@ -237,11 +246,21 @@ def _check_ferry_shores(rows):
         )
 
     land = sh.union_all([world(row) for row in rows if row[9] == 18])
-    # Seven mapped decks reach the real coastline to within a coordinate
-    # step. Keep both ferry landings and the headland behind the T pier.
-    for row in rows:
-        if row[9] == 15:
-            assert land.distance(world(row)) <= 1
+    # The original seven ferry-area decks and five more reach the shore.
+    # Six polygons in the southern harbour lie 6–143 m off mapped dry land.
+    # Check their locations so a disconnected ferry landing cannot pass.
+    decks = [world(row) for row in rows if row[9] == 15]
+    offshore = [deck for deck in decks if land.distance(deck) > 1]
+    assert len(decks) == 18 and len(offshore) == 6
+    for point in [
+        (392986680, -68424146),
+        (392987384, -68427362),
+        (392988490, -68445551),
+        (392993654, -68437728),
+        (392996292, -68440168),
+        (392998933, -68507914),
+    ]:
+        assert any(deck.contains(sh.Point(point)) for deck in offshore)
     for point in [
         (392951000, -68259000),
         (392975500, -68197000),

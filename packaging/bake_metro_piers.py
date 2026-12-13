@@ -28,7 +28,6 @@ PILOTS = ("doha-west-bay", "san-diego", "dar-es-salaam", "auckland", "kuwait-cit
 # Port neighbourhoods beyond the central city approaches.
 PORTS = {
     "venice": (45.435, 12.338),
-    "yokohama": (35.452, 139.647),
     "tokyo-bay": (35.636, 139.77),
     "los-angeles-harbour": (33.736, -118.268),
     "dubai-creek": (25.264, 55.3),
