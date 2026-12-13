@@ -59277,6 +59277,534 @@
           ]
         }
       ]
+    },
+    {
+      "id": "losangeles-ahmanson-theatre-mark-taper-forum",
+      "rank": 302,
+      "group": "losangeles-ahmanson-theatre-mark-taper-forum",
+      "name": "Ahmanson Theatre / Mark Taper Forum",
+      "category": "performance & entertainment",
+      "anchor": [34.0581, -118.24735],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [65, 112]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-ahmanson-theatre-mark-taper-forum"
+          },
+          "caption": "Theatre and forum, 1967",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ahmanson_Theatre"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-apple-tower-theatre",
+      "rank": 303,
+      "group": "losangeles-apple-tower-theatre",
+      "name": "Apple Tower Theatre",
+      "category": "hotels, dining & retail",
+      "anchor": [34.043375, -118.254444],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [27, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-apple-tower-theatre"
+          },
+          "caption": "Los Angeles, 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tower_Theatre_(Los_Angeles)"
+          ],
+          "top_m": 33.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-bmo-stadium",
+      "rank": 304,
+      "group": "losangeles-bmo-stadium",
+      "name": "BMO Stadium",
+      "category": "sports & racing",
+      "anchor": [34.012778, -118.284083],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [163, 206]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-bmo-stadium"
+          },
+          "caption": "Los Angeles, 2018",
+          "sources": [
+            "https://en.wikipedia.org/wiki/BMO_Stadium"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-capitol-records",
+      "rank": 305,
+      "group": "losangeles-capitol-records",
+      "name": "Capitol Records",
+      "category": "offices & campuses",
+      "anchor": [34.103085, -118.326189],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [51, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1956,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-capitol-records"
+          },
+          "caption": "Los Angeles, 1956",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Capitol_Records_Building"
+          ],
+          "top_m": 67.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-cathedral-of-our-lady-of-the-angels",
+      "rank": 306,
+      "group": "losangeles-cathedral-of-our-lady-of-the-angels",
+      "name": "Cathedral of Our Lady of the Angels",
+      "category": "religious sites",
+      "anchor": [34.05833, -118.24583],
+      "yaw_deg": 128,
+      "footprint": {
+        "rect": [97, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-cathedral-of-our-lady-of-the-angels"
+          },
+          "caption": "Los Angeles, 2002",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Our_Lady_of_the_Angels"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-crypto-com-arena",
+      "rank": 307,
+      "group": "losangeles-crypto-com-arena",
+      "name": "Crypto.com Arena",
+      "category": "sports & racing",
+      "anchor": [34.04306, -118.26722],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [150, 185]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-crypto-com-arena"
+          },
+          "caption": "Los Angeles, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Crypto.com_Arena"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-dignity-health-sports-park",
+      "rank": 308,
+      "group": "losangeles-dignity-health-sports-park",
+      "name": "Dignity Health Sports Park",
+      "category": "sports & racing",
+      "anchor": [33.864, -118.261],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [167, 213]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-dignity-health-sports-park"
+          },
+          "caption": "Los Angeles, 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dignity_Health_Sports_Park"
+          ],
+          "top_m": 35.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-getty-center",
+      "rank": 309,
+      "group": "losangeles-getty-center",
+      "name": "Getty Center",
+      "category": "museums & galleries",
+      "anchor": [34.0775, -118.475],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [141, 124]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-getty-center"
+          },
+          "caption": "Los Angeles, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Getty_Center"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-getty-villa",
+      "rank": 310,
+      "group": "losangeles-getty-villa",
+      "name": "Getty Villa",
+      "category": "museums & galleries",
+      "anchor": [34.045, -118.565],
+      "yaw_deg": 129,
+      "footprint": {
+        "rect": [65, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-getty-villa"
+          },
+          "caption": "Los Angeles, 1974",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Getty_Villa"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-griffith-observatory",
+      "rank": 311,
+      "group": "losangeles-griffith-observatory",
+      "name": "Griffith Observatory",
+      "category": "education, science & libraries",
+      "anchor": [34.11833, -118.300333],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [88, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-griffith-observatory"
+          },
+          "caption": "Los Angeles, 1935",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Griffith_Observatory"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-hollywood-bowl",
+      "rank": 312,
+      "group": "losangeles-hollywood-bowl",
+      "name": "Hollywood Bowl",
+      "category": "performance & entertainment",
+      "anchor": [34.11278, -118.33889],
+      "yaw_deg": 123,
+      "footprint": {
+        "rect": [83, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-hollywood-bowl"
+          },
+          "caption": "Los Angeles, 1922",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hollywood_Bowl"
+          ],
+          "top_m": 28.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-hollywood-sign",
+      "rank": 313,
+      "group": "losangeles-hollywood-sign",
+      "name": "Hollywood Sign",
+      "category": "monuments & public art",
+      "anchor": [34.1340611, -118.3215917],
+      "yaw_deg": 82,
+      "footprint": {
+        "rect": [125, 5]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-hollywood-sign"
+          },
+          "caption": "Los Angeles, 1923",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hollywood_Sign"
+          ],
+          "top_m": 15.25
+        }
+      ]
+    },
+    {
+      "id": "losangeles-intuit-dome",
+      "rank": 314,
+      "group": "losangeles-intuit-dome",
+      "name": "Intuit Dome",
+      "category": "sports & racing",
+      "anchor": [33.9451, -118.3431],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [177, 183]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-intuit-dome"
+          },
+          "caption": "Los Angeles, 2024",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Intuit_Dome"
+          ],
+          "top_m": 48.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-kia-forum",
+      "rank": 315,
+      "group": "losangeles-kia-forum",
+      "name": "Kia Forum",
+      "category": "sports & racing",
+      "anchor": [33.95833, -118.34167],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [127, 127]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-kia-forum"
+          },
+          "caption": "Los Angeles, 1967",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kia_Forum"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-la-brea-tar-pits-museum",
+      "rank": 316,
+      "group": "losangeles-la-brea-tar-pits-museum",
+      "name": "La Brea Tar Pits & Museum",
+      "category": "parks & attractions",
+      "anchor": [34.0628, -118.356],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [77, 128]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1977,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-la-brea-tar-pits-museum"
+          },
+          "caption": "Los Angeles, 1977",
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Brea_Tar_Pits"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "losangeles-los-angeles-city-hall",
+      "rank": 317,
+      "group": "losangeles-los-angeles-city-hall",
+      "name": "Los Angeles City Hall",
+      "category": "government & civic",
+      "anchor": [34.0536, -118.243],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [94, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "losangeles-los-angeles-city-hall"
+          },
+          "caption": "Los Angeles, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_City_Hall"
+          ],
+          "top_m": 138.0
+        }
+      ]
     }
   ]
 }

@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 156);
+    assert_eq!(tested.len(), 172);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -317,4 +317,11 @@ fn park_landmarks_have_open_centres_and_separate_supports() {
     let coaster = at("islands-coaster", 1999);
     assert!(!occupied(&coaster, 10., 16., 13.));
     assert!(occupied(&coaster, 10., 30., 11.));
+}
+
+#[test]
+fn bmo_stadium_leaves_the_pitch_open_between_the_canopies() {
+    let m = at("losangeles-bmo-stadium", 2018);
+    assert!(!occupied(&m, 0., 30., 0.));
+    assert!(occupied(&m, 63., 30., 0.));
 }

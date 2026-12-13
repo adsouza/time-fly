@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–301) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–317) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -222,3 +222,17 @@ entrances or building shells. Dates refer to the featured structure. These
 are static, schematic exteriors. The tracks suggest the characteristic
 inversions and runouts, and the Star Flyer chairs are shown in motion at a
 fixed height. The models omit branding, interiors and most park grounds.
+
+### City landmarks
+
+Ranks 302 onward use original schematic plans in `world/city`. The selection
+and place names adapt the [Detailed City Experience inventory](https://en.wikipedia.org/w/index.php?title=Detailed_City_Experience&oldid=1388604165#List_of_landmarks)
+by Wikipedia contributors (29 November 2026, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+The selection excludes existing models and limits the Bay Area to highlights.
+No Apple geometry or textures are used.
+
+Each stage represents one characteristic form. Its year identifies an opening,
+completion or representative era. Some complexes combine later additions, and
+districts, campuses and transport sites focus on a recognizable portion.
+Dimensions, bearings and placements are approximate. The footprint encloses
+all detail levels. Sources in each stage identify the place or location.
