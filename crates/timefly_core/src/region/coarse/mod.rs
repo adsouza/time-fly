@@ -85,6 +85,12 @@ pub struct CoarseSample {
 
 /// A coarse field: the data a region amplifies.
 pub trait CoarseField: Sync {
+    /// Partial tile coverage can differ between visits at identical source spacing.
+    /// Such fields must keep height blocks and lake fits local to their generation.
+    fn share_fine_ground(&self) -> bool {
+        true
+    }
+
     /// The field at full detail: tiles where loaded (inner fields).
     fn sample(&self, era_dir: RenderDir) -> CoarseSample;
 
@@ -218,6 +224,10 @@ impl CrossfadeField<'_> {
 }
 
 impl CoarseField for CrossfadeField<'_> {
+    fn share_fine_ground(&self) -> bool {
+        self.recent.share_fine_ground() && self.deep.share_fine_ground()
+    }
+
     fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
         let shift = self.recent.coast_shift_m(dir, anomaly_m)?;
         Some(shift * (1.0 - self.deep_weight) - anomaly_m * self.deep_weight)
@@ -268,6 +278,14 @@ pub enum SnapshotField<'a> {
 }
 
 impl CoarseField for SnapshotField<'_> {
+    fn share_fine_ground(&self) -> bool {
+        match self {
+            Self::Recent(f) => f.share_fine_ground(),
+            Self::Deep(f) => f.share_fine_ground(),
+            Self::Bridge(f) => f.share_fine_ground(),
+        }
+    }
+
     fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
         match self {
             Self::Recent(f) => f.coast_shift_m(dir, anomaly_m),
