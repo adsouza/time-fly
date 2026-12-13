@@ -325,6 +325,25 @@ struct Tracks {
     bridge_material: Option<Handle<StandardMaterial>>,
 }
 
+// Settlement generation and the rail stream must agree on which dated
+// landmarks need clearance beyond the footprint of their model.
+pub(crate) fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
+    matches!(
+        p.entry.id.as_str(),
+        "williamsburg-bridge"
+            | "manhattan-bridge"
+            | "hell-gate-bridge"
+            | "sydney-harbour-bridge"
+            | "forth-bridge"
+            | "paris-pont-de-bir-hakeim"
+            | "crossing-landwasser"
+            | "crossing-victoria-falls"
+            | "crossing-oresund"
+            | "crossing-erasmus"
+            | "crossing-dom-luis"
+    ) && p.stage.state != timefly_core::landmarks::State::Begun
+}
+
 struct RailCrossing {
     site: timefly_core::landmarks::Placed,
     road: Option<Box<dyn Fn(f32) -> f32 + Send + Sync>>,
@@ -837,21 +856,7 @@ fn sync(
         build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
             .into_iter()
             .filter(|p| {
-                matches!(
-                    p.entry.id.as_str(),
-                    "williamsburg-bridge"
-                        | "manhattan-bridge"
-                        | "hell-gate-bridge"
-                        | "sydney-harbour-bridge"
-                        | "forth-bridge"
-                        | "paris-pont-de-bir-hakeim"
-                        | "crossing-landwasser"
-                        | "crossing-victoria-falls"
-                        | "crossing-oresund"
-                        | "crossing-erasmus"
-                        | "crossing-dom-luis"
-                ) && p.stage.state != landmarks::State::Begun
-                    && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
+                carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
             })
             .map(|site| {
                 use crate::landmarks::{arches, bridges, seat};

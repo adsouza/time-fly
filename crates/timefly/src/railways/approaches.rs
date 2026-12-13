@@ -176,6 +176,9 @@ impl RailClearance {
             self.add(a, b, surveyed);
             return;
         }
+        // Dated lines lack a modern structure code. A track beside a
+        // modelled crossing still needs the bank clear beyond the curve.
+        let surveyed = surveyed || year != PRESENT_YEAR_CE;
         let unit = (b - a).normalize();
         let sections = (a.distance(b) / 10.).ceil().max(1.) as usize;
         let point = |i| {
@@ -235,17 +238,30 @@ mod tests {
         let (lane, old) = (block(-21.), block(-262.));
         let a = site.point(-638., -49.);
         let b = site.point(603., -273.);
+        assert!(carries_tracks(&site));
         let mut field = RailClearance::default();
-        field.reserve_track(
-            &[RailCrossing { site, road: None }],
-            a,
-            b,
-            2026,
-            false,
-            true,
-        );
+        let spans = [RailCrossing { site, road: None }];
+        field.reserve_track(&spans, a, b, 2026, false, true);
         assert!(field.overlaps_building(&lane));
         assert!(!field.overlaps_building(&old));
+
+        let site = &spans[0].site;
+        let mut dated = RailClearance::default();
+        dated.reserve_track(
+            &spans,
+            site.point(-824., -14.),
+            site.point(-312., -12.),
+            1932,
+            false,
+            false,
+        );
+        assert!(
+            dated.overlaps_building(&timefly_core::settlement::OrientedRect {
+                centre: site.point(-810., -14.).to_array(),
+                half: [2., 2.],
+                yaw: 0.
+            })
+        );
     }
 
     #[test]
