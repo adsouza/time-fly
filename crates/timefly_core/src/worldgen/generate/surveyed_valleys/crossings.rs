@@ -841,16 +841,22 @@ mod tests {
 
     #[test]
     fn congress_avenue_continues_onto_the_bank_beyond_the_deck() {
-        let (grid, p) = graded_site("austin-ann-w-richards-congress-avenue-bridge", 1910);
-        for x in (145..=240).step_by(5) {
-            for z in [-8., 0., 8.] {
+        let (mut grid, p) = graded_site("austin-ann-w-richards-congress-avenue-bridge", 1910);
+        // Recreate the offset high water behind the model's north end.
+        for field in [&mut grid.inner, &mut grid.apron] {
+            field.elevation_m_mut().fill(150.);
+            field.water_level_m_mut().fill(152.);
+        }
+        for z in [-8., 0., 8.] {
+            let mut last = 145.;
+            for x in (145..=240).step_by(5) {
                 let q = p.point(f64::from(x), z);
-                let h = blended_height_m(&grid, q.x, q.y) - p.entry.ground.height_m.unwrap() as f32;
-                assert!(
-                    (h - 15.).abs() < 0.25 && !drawn_wet(&grid, q.x, q.y),
-                    "{x} {z}"
-                );
+                let h = blended_height_m(&grid, q.x, q.y);
+                assert!(!drawn_wet(&grid, q.x, q.y), "{x} {z}");
+                assert!((h - last).abs() < 0.5, "{x} {z} at {h}");
+                last = h;
             }
+            assert!(last > 149.);
         }
     }
 

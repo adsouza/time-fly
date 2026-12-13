@@ -266,9 +266,12 @@ impl Site<'_> {
             }
             "austin-ann-w-richards-congress-avenue-bridge" => {
                 self.quay(145., 15., 118., 120.);
-                // Continue Congress Avenue through the low patch behind
-                // the north abutment to the street on the far side.
-                self.bank([145., 245.], [-19., 19.], 14.9, 42.);
+                // The coarse Colorado runs a second time behind the north
+                // abutment, 22 m above the surveyed river. Carry the local
+                // water datum across that displaced ribbon and let Congress
+                // Avenue climb the remaining five metres to the street.
+                self.water([181., -210.], [181., 210.], 80.);
+                self.bank([145., 158.], [-19., 19.], 14.9, 92.);
                 self.course(
                     &[
                         [146., -1240.],
