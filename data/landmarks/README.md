@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–293) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–301) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -216,3 +216,9 @@ Ranks 286–293 add a second set of university buildings. King’s College
 gains the Gibbs Building and the later Front Court screen. At Otago the
 tower precedes its clock. The Aula Magna model shows the roof and adjoining
 plaza from outside. The interiors of these buildings are omitted.
+
+Ranks 294–301 represent eight theme parks through individual attractions,
+entrances or building shells. Dates refer to the featured structure. These
+are static, schematic exteriors. The tracks suggest the characteristic
+inversions and runouts, and the Star Flyer chairs are shown in motion at a
+fixed height. The models omit branding, interiors and most park grounds.

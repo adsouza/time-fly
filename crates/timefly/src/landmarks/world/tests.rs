@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 148);
+    assert_eq!(tested.len(), 156);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -301,4 +301,20 @@ fn kings_court_and_glasgow_spire_arrive_in_stages() {
         assert_eq!(occupied(&m, 0., 45., 46.), year == 1888);
         assert!(!occupied(&m, 44., 10., 0.));
     }
+}
+
+#[test]
+fn park_landmarks_have_open_centres_and_separate_supports() {
+    let epcot = at("epcot-sphere", 1982);
+    assert!(!occupied(&epcot, 0., 2., 0.));
+    assert!(occupied(&epcot, 0., 29., 0.));
+    let roof = at("ferrari-world", 2010);
+    assert!(!occupied(&roof, 0., 8., 0.));
+    assert!(occupied(&roof, 48., 4., 0.));
+    let entrance = at("efteling-entrance", 1996);
+    assert!(!occupied(&entrance, 0., 4., 0.));
+    assert!(occupied(&entrance, 39., 4., 0.));
+    let coaster = at("islands-coaster", 1999);
+    assert!(!occupied(&coaster, 10., 16., 13.));
+    assert!(occupied(&coaster, 10., 30., 11.));
 }

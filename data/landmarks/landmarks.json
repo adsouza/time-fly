@@ -59006,6 +59006,277 @@
           ]
         }
       ]
+    },
+    {
+      "id": "disneyland-matterhorn",
+      "rank": 294,
+      "group": "disneyland-matterhorn",
+      "name": "Disneyland · Matterhorn",
+      "category": "theme park",
+      "anchor": [33.81307, -117.91785],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [112, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "disneyland-matterhorn"
+          },
+          "caption": "Twin bobsled tracks wind through a snow-capped mountain",
+          "sources": [
+            "https://disneyland.disney.go.com/en-CA/attractions/disneyland/matterhorn-bobsleds/",
+            "https://en.wikipedia.org/wiki/Matterhorn_Bobsleds",
+            "https://mapcarta.com/W107280556"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epcot-sphere",
+      "rank": 295,
+      "group": "epcot-sphere",
+      "name": "EPCOT · Spaceship Earth",
+      "category": "theme park",
+      "anchor": [28.37528, -81.54944],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [92, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epcot-sphere"
+          },
+          "caption": "Faceted silver panels wrap the sphere above the entrance plaza",
+          "sources": [
+            "https://disneyparksblog.com/wdw/spaceship-earth-updates-coming-to-epcot/",
+            "https://en.wikipedia.org/wiki/Spaceship_Earth_(Epcot)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "islands-coaster",
+      "rank": 296,
+      "group": "islands-coaster",
+      "name": "Islands of Adventure · The Incredible Hulk Coaster",
+      "category": "theme park",
+      "anchor": [28.4715, -81.46878],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [210, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "islands-coaster"
+          },
+          "caption": "The green launch track twists into a cobra roll and a vertical loop",
+          "sources": [
+            "https://rcdb.com/557.htm",
+            "https://en.wikipedia.org/wiki/The_Incredible_Hulk_Coaster",
+            "https://mapcarta.com/N8248062617"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disneysea-volcano",
+      "rank": 297,
+      "group": "disneysea-volcano",
+      "name": "Tokyo DisneySea · Mount Prometheus",
+      "category": "theme park",
+      "anchor": [35.62539, 139.884372],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [224, 204]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "disneysea-volcano"
+          },
+          "caption": "A craggy volcanic cone rises over the sheltered lagoon of Mysterious Island",
+          "sources": [
+            "https://www.olc.co.jp/en/ir/library/factbook/main/01/teaserItems1/01/linkList/015/link/factbook2023_ALL_spread.pdf#page=7",
+            "https://en.wikipedia.org/wiki/Mysterious_Island_(Tokyo_DisneySea)",
+            "https://mapcarta.com/ja/N859682628"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efteling-entrance",
+      "rank": 298,
+      "group": "efteling-entrance",
+      "name": "Efteling · House of the Five Senses",
+      "category": "theme park",
+      "anchor": [51.64952, 5.04368],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [136, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "efteling-entrance"
+          },
+          "caption": "Five points of the thatched roof soar above the open entrance",
+          "sources": [
+            "https://www.efteling.com/en/-/media/files/over-de-efteling/en-wonderlijke-wandelroute-2016.pdf#page=2",
+            "https://en.wikipedia.org/wiki/Efteling",
+            "https://mapcarta.com/W50911592"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tivoli-flyer",
+      "rank": 299,
+      "group": "tivoli-flyer",
+      "name": "Tivoli Gardens · Star Flyer",
+      "category": "theme park",
+      "anchor": [55.6727, 12.5679],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [52, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tivoli-flyer"
+          },
+          "caption": "Suspended chairs circle a star-topped tower in the gardens",
+          "sources": [
+            "https://www.tivoli.dk/en/rides/the-star-flyer",
+            "https://en.wikipedia.org/wiki/Star_Flyer_(Tivoli_Gardens)",
+            "https://mapcarta.com/W89694236"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferrari-world",
+      "rank": 300,
+      "group": "ferrari-world",
+      "name": "Ferrari World Abu Dhabi",
+      "category": "theme park",
+      "anchor": [24.48397, 54.60731],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [820, 772]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ferrari-world"
+          },
+          "caption": "Three sweeping red wings dip into the central glazed funnel",
+          "sources": [
+            "https://www.benoy.com/projects/ferrari-world",
+            "https://en.wikipedia.org/wiki/Ferrari_World_Abu_Dhabi",
+            "https://mapcarta.com/35900958"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotte-adventure",
+      "rank": 301,
+      "group": "lotte-adventure",
+      "name": "Lotte World · Adventure",
+      "category": "theme park",
+      "anchor": [37.51108, 127.09819],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [268, 190]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotte-adventure"
+          },
+          "caption": "A ribbed glass vault spans the indoor amusement park",
+          "sources": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=111397",
+            "https://en.wikipedia.org/wiki/Lotte_World",
+            "https://mapcarta.com/N4792473821"
+          ]
+        }
+      ]
     }
   ]
 }

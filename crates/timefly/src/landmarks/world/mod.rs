@@ -19,6 +19,7 @@ mod stations;
 mod temples;
 #[cfg(test)]
 mod tests;
+mod theme_parks;
 mod towers;
 
 const GLASS: Colour = [61, 109, 129];
@@ -188,6 +189,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "otago-clocktower" => colleges::otago_clocktower(&mut s),
         "curzon-hall" => colleges::curzon_hall(&mut s),
         "glasgow-gilmorehill" => colleges::glasgow_gilmorehill(&mut s),
+        "disneyland-matterhorn" => theme_parks::disneyland_matterhorn(&mut s),
+        "epcot-sphere" => theme_parks::epcot_sphere(&mut s),
+        "islands-coaster" => theme_parks::islands_coaster(&mut s),
+        "disneysea-volcano" => theme_parks::disneysea_volcano(&mut s),
+        "efteling-entrance" => theme_parks::efteling_entrance(&mut s),
+        "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
+        "ferrari-world" => theme_parks::ferrari_world(&mut s),
+        "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
         _ => return None,
     }
     Some(s.m)

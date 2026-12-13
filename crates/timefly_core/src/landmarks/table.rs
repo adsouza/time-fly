@@ -16,7 +16,8 @@ use std::sync::LazyLock;
 /// Parks, passenger stations, mosques and temples start at 210.
 /// The Registan, Ta Prohm, Bayon and Konark occupy ranks 274–277.
 /// University campuses start at 278.
-pub const MAX_RANK: u32 = 293;
+/// Theme parks start at 294.
+pub const MAX_RANK: u32 = 301;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on
