@@ -3,6 +3,7 @@
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
 mod mountain;
+mod streetcars;
 mod traffic;
 mod urban;
 use crate::terrain::material::TerrainMaterial;
@@ -165,7 +166,9 @@ impl Plugin for RailwayPlugin {
             .init_asset_loader::<Loader>()
             .add_systems(
                 Update,
-                (sync, traffic::drive).chain().after(TerrainSceneSystems),
+                (sync, traffic::drive::<false>, traffic::drive::<true>)
+                    .chain()
+                    .after(TerrainSceneSystems),
             );
     }
 }
@@ -262,14 +265,12 @@ fn nearby(lat: f64, lon: f64, radius: f64) -> Vec<Cell> {
             let col = (x + 1800).rem_euclid(3600) as usize;
             let row = (y + 900) as usize;
             let tile = row / 50 * 72 + col / 50;
-            if INDEX[tile] != 0 {
-                result.push(Cell {
-                    tile,
-                    slot: row % 50 * 50 + col % 50,
-                    lon: x as f64 / 10.,
-                    lat: y as f64 / 10.,
-                });
-            }
+            result.push(Cell {
+                tile,
+                slot: row % 50 * 50 + col % 50,
+                lon: x as f64 / 10.,
+                lat: y as f64 / 10.,
+            });
         }
     }
     result
@@ -288,6 +289,7 @@ struct Tracks {
     grid: Weak<RegionGrid>,
     center: DVec2,
     tiles: BTreeMap<usize, Handle<Tile>>,
+    trams: streetcars::Cache,
     loaded: usize,
     entity: Option<Entity>,
     material: Option<Handle<StandardMaterial>>,
@@ -299,7 +301,8 @@ struct Tracks {
 struct Build {
     clearance: RailClearance,
     edges: Vec<(DVec2, DVec2, Option<urban::Survey>, u8)>,
-    routes: traffic::Graph,
+    routes: traffic::Graph<false>,
+    trams: traffic::Graph<true>,
     profiles: Vec<bridge::Profile>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
@@ -309,18 +312,26 @@ struct Build {
 }
 
 impl Build {
-    fn collect(&mut self, scene: &TerrainScene, center: DVec2, year: i32, cell: Cell, tile: &Tile) {
+    fn collect(
+        &mut self,
+        scene: &TerrainScene,
+        center: DVec2,
+        year: i32,
+        cell: Cell,
+        data: &[u8],
+        classes: &[u8],
+    ) {
         let basis = scene.grid.spec.frame().basis();
-        let data = &tile.0[HEADER + tile.offset(cell.slot)..HEADER + tile.offset(cell.slot + 1)];
-        let first = tile.offset(cell.slot) / 12;
         for (index, edge) in data.as_chunks::<12>().0.iter().enumerate() {
             let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
             if !active(word(8), word(10), year) {
                 continue;
             }
-            let coord = |i| f64::from(word(i) as i16) * 1e-5;
+            let class = classes.get(index).copied().unwrap_or(0);
+            let tram = class >= streetcars::FIRST;
+            let coord = |i| f64::from(word(i) as i16) * if tram { 5e-6 } else { 1e-5 };
             let geo = |i| [cell.lat + coord(i + 2), cell.lon + coord(i)];
-            if crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
+            if !tram && crate::landmarks::channel_terminals::replaces_track(geo(0), geo(4), year) {
                 continue;
             }
             let point = |i| {
@@ -341,7 +352,11 @@ impl Build {
             let unit = delta / length;
             let along = -a.dot(unit);
             let nearest = a + unit * along;
-            let survey = urban::Survey::decode(word(8), word(10));
+            let survey = if tram {
+                Some(urban::Survey::GROUND)
+            } else {
+                urban::Survey::decode(word(8), word(10))
+            };
             let radius = if survey.is_some() {
                 BUILDING_RADIUS
             } else {
@@ -350,14 +365,14 @@ impl Build {
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
                 self.clearance.add(a + center, b + center, survey.is_some());
             }
-            let half = (RADIUS * RADIUS - nearest.length_squared()).sqrt();
+            let range = if tram { 2200. } else { RADIUS };
+            let half = (range * range - nearest.length_squared()).sqrt();
             if !half.is_finite() {
                 continue;
             }
             let lo = (along - half).max(0.);
             let hi = (along + half).min(length);
             if hi > lo {
-                let class = tile.1.get(first + index).copied().unwrap_or(0);
                 // Surface tracks stop at the airfield boundary. Check long
                 // spans in pieces so rail tunnels never paint over a runway.
                 let mut emit = |x: f64, y: f64| {
@@ -398,6 +413,7 @@ impl Build {
     }
 
     fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
+        let tram = profile.class >= streetcars::FIRST;
         let (a, b) = (profile.a, profile.b);
         let delta = b - a;
         let length = delta.length();
@@ -422,12 +438,15 @@ impl Build {
             };
             let mapped = profile.survey.filter(|v| v.style != urban::Style::Ground);
             let rise = mapped.map_or(0., |v| v.at(s / length));
-            let width = if profile.survey.is_some() || deck.is_some() || shift != 0. {
+            let width = if tram {
+                1.2
+            } else if profile.survey.is_some() || deck.is_some() || shift != 0. {
                 2.
             } else {
                 (2. + dist / 1800.).min(MAX_HALF_WIDTH)
             };
-            let lift = (0.12 + dist * 0.0004 - curvature_drop_m(dist)) as f32;
+            let lift =
+                (if tram { 0.32 } else { 0.12 } + dist * 0.0004 - curvature_drop_m(dist)) as f32;
             let mut heights = [-1., 1.].map(|sign| {
                 let q = p + side * sign * width + center;
                 drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
@@ -448,7 +467,8 @@ impl Build {
             for (k, h) in heights.into_iter().enumerate() {
                 let q = p + side * (2. * k as f64 - 1.) * width;
                 self.points.push([q.x as f32, h + lift, q.y as f32]);
-                self.uv.push([k as f32, (s / 0.65) as f32]);
+                let u = if tram { 0.5 } else { 0. } + (0.5 + 127. * k as f32) / 256.;
+                self.uv.push([u, (s / 0.65) as f32]);
             }
             let i = self.points.len() as u32 - 2;
             if i > base {
@@ -481,7 +501,18 @@ impl Build {
                     } else if span {
                         let end = station == panels || !elevated || (wet && !profile.wet(station));
                         let pier = !supported || station % 5 == 1 || wet != wet_before;
-                        self.structures.span(prev, here, across, wet, pier, end);
+                        if tram {
+                            self.structures.urban_span(
+                                prev,
+                                here,
+                                across,
+                                urban::Style::Concrete,
+                                [crate::settlement::SHORE_HEIGHT_M; 2],
+                                pier,
+                            );
+                        } else {
+                            self.structures.span(prev, here, across, wet, pier, end);
+                        }
                     }
                     if !span && prior.min(delta) < -0.05 {
                         self.structures.cutting(
@@ -529,7 +560,11 @@ impl Build {
                 .iter()
                 .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5)
                 .collect();
-            self.routes.add(profile.class, points);
+            if tram {
+                self.trams.add(profile.class, points);
+            } else {
+                self.routes.add(profile.class, points);
+            }
         }
     }
 
@@ -613,13 +648,26 @@ fn sync(
             .into_iter()
             .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
             .collect();
+        st.trams.retain(&cells);
         for cell in cells {
+            if year >= 1885
+                && let Some((data, classes)) = st.trams.get(&cell)
+            {
+                build.collect(scene, eye, year, cell, data, classes);
+            }
+            if INDEX[cell.tile] == 0 {
+                continue;
+            }
             let handle = st
                 .tiles
                 .entry(cell.tile)
                 .or_insert_with(|| server.load(format!("railways/{}.rail", cell.tile)));
             if let Some(tile) = tiles.get(handle.id()) {
-                build.collect(scene, eye, year, cell, tile)
+                let start = tile.offset(cell.slot);
+                let end = tile.offset(cell.slot + 1);
+                let data = &tile.0[HEADER + start..HEADER + end];
+                let classes = tile.1.get(start / 12..end / 12).unwrap_or_default();
+                build.collect(scene, eye, year, cell, data, classes);
             }
         }
         st.loaded = st.tiles.values().filter(resolved).count();
@@ -675,6 +723,7 @@ fn sync(
     let structure = std::mem::take(&mut finished.structures).mesh();
     let mut track = commands.spawn((
         std::mem::take(&mut finished.routes),
+        std::mem::take(&mut finished.trams),
         Mesh3d(meshes.add(finished.mesh())),
         MeshMaterial3d(mat.clone()),
         ScatterAnchor {
@@ -699,14 +748,21 @@ fn sync(
     st.entity = Some(track.id());
 }
 
-// Four metres across, repeating once per sleeper. Average the mips so
+// Left half is 4 m of ballast, right half is 2.4 m of street paving.
+// Repeat once per sleeper. Average the mips so
 // distant track reads as a single corridor without flickering ties.
 fn track_texture() -> Image {
     let mut pixels = Vec::new();
     for y in 0..16 {
-        for x in 0i32..128 {
-            let d = (2 * x - 127).abs();
-            let rgb = if (43..=49).contains(&d) {
+        for x in 0i32..256 {
+            let d = (2 * (x % 128) - 127).abs();
+            let rgb = if x >= 128 {
+                match d {
+                    73..=81 => [194, 191, 180],
+                    65..=72 => [45, 43, 41],
+                    _ => [112, 110, 105],
+                }
+            } else if (43..=49).contains(&d) {
                 [173, 169, 159]
             } else if d < 84 && (5..11).contains(&y) {
                 [74, 58, 44]
@@ -720,7 +776,7 @@ fn track_texture() -> Image {
     }
     let mut img = Image::new(
         Extent3d {
-            width: 128,
+            width: 256,
             height: 16,
             depth_or_array_layers: 1,
         },
@@ -730,7 +786,7 @@ fn track_texture() -> Image {
         RenderAssetUsages::RENDER_WORLD,
     );
     let data = img.data.as_mut().unwrap();
-    let (mut w, mut h, mut offset) = (128usize, 16usize, 0usize);
+    let (mut w, mut h, mut offset) = (256usize, 16usize, 0usize);
     while w > 1 {
         let next = data.len();
         for y in 0..(h / 2).max(1) {
@@ -835,10 +891,10 @@ mod tests {
         bytes[4] = 1;
         assert!(Tile::parse(bytes).is_err());
         let texture = track_texture();
-        assert_eq!(texture.texture_descriptor.mip_level_count, 8);
+        assert_eq!(texture.texture_descriptor.mip_level_count, 9);
         assert_eq!(
             texture.data.unwrap().len(),
-            4 * (2048 + 512 + 128 + 32 + 8 + 4 + 2 + 1)
+            4 * (4096 + 1024 + 256 + 64 + 16 + 8 + 4 + 2 + 1)
         );
     }
 
@@ -875,36 +931,40 @@ mod tests {
             (40.74766, -73.88370, Steel, false),
             (52.52258, 13.40227, Brick, true),
         ] {
-            let found = nearby(lat, lon, RESERVE_RADIUS).into_iter().any(|c| {
-                let t = Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
-                    .unwrap();
-                t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
-                    .as_chunks::<12>()
-                    .0
-                    .iter()
-                    .enumerate()
-                    .any(|(index, e)| {
-                        let class = t.1[t.offset(c.slot) / 12 + index];
-                        let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
-                        let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
-                            return false;
-                        };
-                        let point = |i| {
-                            DVec2::new(
-                                (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
-                                    * lat.to_radians().cos(),
-                                c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
-                            ) * 111_200.
-                        };
-                        let a = point(0);
-                        let d = point(4) - a;
-                        let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
-                        (class != 0) == heavy_rail
-                            && deck.style == style
-                            && deck.at(u) >= 6.
-                            && (a + u * d).length() < 10.
-                    })
-            });
+            let found = nearby(lat, lon, RESERVE_RADIUS)
+                .into_iter()
+                .filter(|c| INDEX[c.tile] != 0)
+                .any(|c| {
+                    let t =
+                        Tile::parse(std::fs::read(root.join(format!("{}.rail", c.tile))).unwrap())
+                            .unwrap();
+                    t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                        .as_chunks::<12>()
+                        .0
+                        .iter()
+                        .enumerate()
+                        .any(|(index, e)| {
+                            let class = t.1[t.offset(c.slot) / 12 + index];
+                            let word = |i: usize| u16::from_le_bytes([e[i], e[i + 1]]);
+                            let Some(deck) = urban::Survey::decode(word(8), word(10)) else {
+                                return false;
+                            };
+                            let point = |i| {
+                                DVec2::new(
+                                    (c.lon - lon + f64::from(word(i) as i16) * 1e-5)
+                                        * lat.to_radians().cos(),
+                                    c.lat - lat + f64::from(word(i + 2) as i16) * 1e-5,
+                                ) * 111_200.
+                            };
+                            let a = point(0);
+                            let d = point(4) - a;
+                            let u = (-a.dot(d) / d.length_squared()).clamp(0., 1.);
+                            (class != 0) == heavy_rail
+                                && deck.style == style
+                                && deck.at(u) >= 6.
+                                && (a + u * d).length() < 10.
+                        })
+                });
             assert!(found, "missing {style:?} at {lat},{lon}");
         }
         for (lat, lon) in [
@@ -916,7 +976,10 @@ mod tests {
             (-34.6, -58.4),
         ] {
             let mut found = [false; 2];
-            for c in nearby(lat, lon, RESERVE_RADIUS) {
+            for c in nearby(lat, lon, RESERVE_RADIUS)
+                .into_iter()
+                .filter(|c| INDEX[c.tile] != 0)
+            {
                 let path = root.join(format!("{}.rail", c.tile));
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
                 for (i, edge) in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]

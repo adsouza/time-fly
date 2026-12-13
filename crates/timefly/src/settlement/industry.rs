@@ -29,7 +29,7 @@ pub(super) const PIER_SHORE: u8 = 18;
 
 // Allow for water.wesl's distance-dependent depth bias in aerial views.
 // Surveyed land ends a step below the deck at the last wet triangle.
-pub(super) const SHORE_HEIGHT_M: f32 = 2.;
+pub(crate) const SHORE_HEIGHT_M: f32 = 2.;
 
 #[derive(Debug, PartialEq, Eq)]
 enum ShoreFace {

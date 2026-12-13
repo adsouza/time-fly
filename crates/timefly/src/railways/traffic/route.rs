@@ -1,10 +1,11 @@
 //! Follow actual connected endpoints, never spatially adjacent parallel rails.
 //! All coordinates are relative to the current track mesh, in metres.
+use super::super::streetcars::DIRECTED;
 use bevy::prelude::*;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Component, Default)]
-pub(in crate::railways) struct Graph {
+pub(in crate::railways) struct Graph<const TRAM: bool> {
     edges: Vec<Edge>,
     ends: HashMap<IVec2, Vec<(usize, bool)>>,
 }
@@ -30,7 +31,7 @@ impl Edge {
     }
 }
 
-impl Graph {
+impl<const TRAM: bool> Graph<TRAM> {
     pub(in crate::railways) fn add(&mut self, class: u8, points: Vec<Vec3>) {
         let e = Edge { class, points };
         if e.points.len() < 2 || e.end(true).xz().distance(e.end(false).xz()) < 0.1 {
@@ -48,6 +49,7 @@ impl Graph {
     // Extend the seed in both directions. Ignore hairpins and favour the
     // straight continuation at a junction, even when a way is stored backwards.
     fn extend(&self, mut id: usize, mut rev: bool, seen: &mut HashSet<usize>) -> Vec<Vec3> {
+        let backwards = rev;
         let mut result = Vec::new();
         loop {
             let edge = &self.edges[id];
@@ -60,7 +62,8 @@ impl Graph {
                     let other = &self.edges[i];
                     let turn = heading.dot(other.heading(r));
                     if seen.contains(&i)
-                        || turn < 0.82
+                        || (other.class & DIRECTED != 0 && r != backwards)
+                        || turn < if TRAM { 0.55 } else { 0.82 }
                         || (end.y - other.end(r).y).abs() > 1.
                         || (edge.class != other.class
                             && (matches!(edge.class, 2 | 5) || matches!(other.class, 2 | 5)))
@@ -84,14 +87,16 @@ impl Graph {
         result
     }
 
-    pub(super) fn route(&self, eye: Vec3, resume: Option<Vec2>) -> Option<Route> {
+    pub(in crate::railways) fn route(&self, eye: Vec3, resume: Option<Vec2>) -> Option<Route> {
+        let radius = if TRAM { 300. } else { 900. };
+        let approach = if TRAM { 32. } else { 120. };
         let mut candidates = Vec::new();
         for (id, e) in self.edges.iter().enumerate() {
             let a = e.end(false).xz();
             let d = e.end(true).xz() - a;
             let t = ((eye.xz() - a).dot(d) / d.length_squared()).clamp(0., 1.);
             let distance = (eye.xz() - a - d * t).length();
-            if distance <= if resume.is_some() { 1. } else { 900. } {
+            if distance <= if resume.is_some() { 1. } else { radius } {
                 candidates.push((distance, id));
             }
         }
@@ -103,12 +108,30 @@ impl Graph {
             points.reverse();
             points.extend_from_slice(&e.points);
             points.extend(self.extend(id, false, &mut seen));
-            let mut route = Route::new(points, e.class, eye);
+            // A reversing loop can close on the seed while walking backwards.
+            // Put the join out of sight so the car keeps going past the fly.
+            if TRAM && points[0].distance(*points.last().unwrap()) < 0.1 {
+                points.pop();
+                let far = (0..points.len())
+                    .max_by(|&a, &b| {
+                        points[a]
+                            .distance_squared(eye)
+                            .total_cmp(&points[b].distance_squared(eye))
+                    })
+                    .unwrap();
+                points.rotate_left(far);
+                points.push(points[0]);
+            }
+            let directed = TRAM && seen.iter().any(|&i| self.edges[i].class & DIRECTED != 0);
+            let mut route = Route::new(points, e.class & !DIRECTED, eye);
             let offset = eye - route.at(route.nearest);
             // At grass height the fly can take minutes to cover 900 m.
             // Aim for about four seconds of approach at normal cruise.
-            let reach = (offset.y.abs() * 3.2).clamp(100., 900.);
-            if route.length() < 240. || offset.length() > 1000. || offset.xz().length() > reach {
+            let reach = (offset.y.abs() * 3.2).clamp(100., radius);
+            if route.length() < approach * 2.
+                || offset.length() > radius + 100.
+                || offset.xz().length() > reach
+            {
                 continue;
             }
             let heading = route.heading(route.nearest);
@@ -118,10 +141,15 @@ impl Graph {
                     continue;
                 }
                 if dir.dot(heading) < 0. {
+                    if directed {
+                        continue;
+                    }
                     route.reverse();
                 }
-            } else if route.nearest < 120.
-                || (route.nearest > route.length() * 0.65 && route.length() - route.nearest >= 120.)
+            } else if !directed
+                && (route.nearest < approach
+                    || (route.nearest > route.length() * 0.65
+                        && route.length() - route.nearest >= approach))
             {
                 route.reverse();
             }
@@ -131,7 +159,7 @@ impl Graph {
     }
 }
 
-pub(super) struct Route {
+pub(in crate::railways) struct Route {
     points: Vec<(f32, Vec3)>,
     pub class: u8,
     pub nearest: f32,
@@ -207,7 +235,7 @@ mod tests {
 
     #[test]
     fn follows_connected_edges_in_either_order_and_prefers_the_straight_branch() {
-        let mut graph = Graph::default();
+        let mut graph = Graph::<false>::default();
         let a = Vec3::ZERO;
         let b = Vec3::X * 120.;
         let c = Vec3::X * 300.;
@@ -227,8 +255,39 @@ mod tests {
     }
 
     #[test]
+    fn streetcars_use_short_routes_but_respect_direction_and_distance() {
+        let mut graph = Graph::<true>::default();
+        let point = |x| Vec3::X * x;
+        graph.add(7 | DIRECTED, vec![point(0.), point(36.)]);
+        graph.add(7 | DIRECTED, vec![point(36.), point(80.)]);
+        graph.add(7 | DIRECTED, vec![point(120.), point(80.)]);
+        let route = graph.route(point(4.), None).unwrap();
+        assert_eq!(route.length(), 80.);
+        assert_eq!(route.class, 7);
+        assert_eq!(route.at(0.), Vec3::ZERO);
+        assert!(graph.route(point(30.), Some(-Vec2::X)).is_none());
+        assert!(graph.route(Vec3::Z * 110., None).is_none());
+        assert!(graph.route(Vec3::Y * 420., None).is_none());
+    }
+
+    #[test]
+    fn a_turning_loop_continues_past_the_fly() {
+        let mut graph = Graph::<true>::default();
+        let point = |i| {
+            let (s, c) = (std::f32::consts::TAU * (i % 12) as f32 / 12.).sin_cos();
+            Vec3::new(c, 0., s) * 25.
+        };
+        for i in 0..12 {
+            graph.add(7 | DIRECTED, vec![point(i), point(i + 1)]);
+        }
+        let route = graph.route(point(0), None).unwrap();
+        assert!(route.nearest > 60. && route.length() - route.nearest > 60.);
+        assert!(route.heading(route.nearest).dot(Vec2::Y) > 0.95);
+    }
+
+    #[test]
     fn reanchors_without_changing_position_or_reversing() {
-        let mut graph = Graph::default();
+        let mut graph = Graph::<false>::default();
         let origin = Vec3::X * 420.;
         graph.add(1, vec![Vec3::X * 950. - origin, -origin]);
         let nose = Vec3::X * 500.;

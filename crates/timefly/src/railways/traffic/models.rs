@@ -1,5 +1,6 @@
 //! Original low-poly rolling stock. +X faces the direction of travel, y=0
 //! is the rail head. Car lengths include the space between buffers.
+mod trams;
 use crate::geometry::{Builder, coloured_mesh, oval, profile, taper};
 use bevy::prelude::*;
 use std::f32::consts::PI;
@@ -20,12 +21,27 @@ pub(super) enum Car {
     Bullet,
     Express,
     Trailer,
+    Lisbon,
+    StCharles,
+    Canal,
+    Trolley,
+    Pcc,
+    Toronto,
+    Tram,
+    Joint,
+    Centre,
 }
 use Car::*;
 
 impl Car {
     pub fn length(self) -> f32 {
         match self {
+            Lisbon | Trolley => 8.4,
+            Canal | StCharles => 14.,
+            Pcc => 14.5,
+            Tram | Toronto => 7.2,
+            Joint => 5.,
+            Centre => 5.8,
             Pioneer | Saloon => 6.,
             American => 11.,
             Pacific | Tank => 15.,
@@ -76,6 +92,12 @@ impl Car {
 
     pub fn mesh(self, engine: Car) -> Mesh {
         let mut p = Paint::default();
+        if matches!(
+            self,
+            Lisbon | Trolley | StCharles | Canal | Pcc | Toronto | Tram | Centre | Joint
+        ) {
+            return p.tram(self, engine);
+        }
         let l = self.length() - 0.45;
         block(
             &mut p.steel,
@@ -148,13 +170,19 @@ impl Car {
             (_, Bullet) => ([244, 245, 238], [36, 78, 167]),
             _ => ([224, 228, 232], [218, 38, 43]),
         };
+        p.finish(body, trim)
+    }
+}
+
+impl Paint {
+    fn finish(self, body: [u8; 3], trim: [u8; 3]) -> Mesh {
         let mut mesh = coloured_mesh([
-            (p.body, body),
-            (p.trim, trim),
-            (p.black, [32, 31, 34]),
-            (p.steel, [84, 91, 99]),
-            (p.glass, [22, 49, 65]),
-            (p.light, [255, 245, 189]),
+            (self.body, body),
+            (self.trim, trim),
+            (self.black, [32, 31, 34]),
+            (self.steel, [84, 91, 99]),
+            (self.glass, [22, 49, 65]),
+            (self.light, [255, 245, 189]),
         ]);
         // The terrain camera has no ambient fill. Follow the viaducts'
         // fixed face shading so both sides of a passing train remain legible.
