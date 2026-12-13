@@ -61,8 +61,17 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
         "paris-pont-de-bir-hakeim" => pair(118.5, 10.),
         "paris-pont-des-arts" => pair(77.0, 6.),
         "paris-pont-neuf" => pair(119.0, 13.),
-        "amsterdam-magere-brug" => pair(40.0, 4.),
-        "amsterdam-torensluis" => pair(20.5, 10.),
+        "amsterdam-magere-brug" | "amsterdam-torensluis" => {
+            // Follow the quay where no crossing street survives in the survey.
+            let (half, width) = if p.entry.id == "amsterdam-magere-brug" {
+                (40., 4.)
+            } else {
+                (20.5, 6.)
+            };
+            for s in [-1., 1.] {
+                lane([s * half, 0.], [s * 0.25, -1.], width);
+            }
+        }
         "copenhagen-circle-bridge" => pair(20.5, 3.),
         "singapore-anderson-bridge" => pair(35.0, 8.),
         "singapore-esplanade-bridge" => pair(142.0, 18.),

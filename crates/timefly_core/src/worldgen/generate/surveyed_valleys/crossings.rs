@@ -1046,6 +1046,16 @@ mod tests {
                 assert!(wet(channel), "{id} channel");
             }
             match id {
+                "amsterdam-magere-brug" | "amsterdam-torensluis" => {
+                    for z in [-60., 60.] {
+                        for x in [a - 15., b + 15.] {
+                            let q = p.point(x, z);
+                            assert!((blended_height_m(&grid, q.x, q.y) - datum - 3.9).abs() < 0.1);
+                        }
+                        let q = p.point(0., z);
+                        assert!(drawn_wet(&grid, q.x, q.y));
+                    }
+                }
                 "sanfrancisco-san-franciscooakland-bay-bridge" => {
                     let q = p.point(1653., -3.);
                     let ground = blended_height_m(&grid, q.x, q.y);

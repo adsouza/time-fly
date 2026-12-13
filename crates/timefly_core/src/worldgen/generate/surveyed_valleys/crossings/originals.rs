@@ -237,8 +237,19 @@ impl Site<'_> {
                     49.,
                 );
             }
-            "amsterdam-magere-brug" => self.quay(40., 4., 34., 132.),
-            "amsterdam-torensluis" => self.quay(20.5, 4., 15., 124.),
+            "amsterdam-magere-brug" | "amsterdam-torensluis" => {
+                let (half, water, run) = if name == "amsterdam-magere-brug" {
+                    (40., 34., 132.)
+                } else {
+                    (20.5, 15., 124.)
+                };
+                self.quay(half, 4., water, run);
+                // The coarse river mask extends past the abutment. Carry the
+                // narrow stone quays along the canal on both sides of the deck.
+                for x in [-half - 11., half + 11.] {
+                    self.bank([x - 12., x + 12.], [-80., 80.], 3.9, 12.);
+                }
+            }
             "copenhagen-circle-bridge" => {
                 // The coarse harbour mask swallows both Christianshavn
                 // quays. Keep the opening between them up the canal.
