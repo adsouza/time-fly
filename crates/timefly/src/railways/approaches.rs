@@ -27,7 +27,7 @@ pub(super) fn lateral(
         "hell-gate-bridge" if (-610. ..-195.).contains(&x) && heading.abs() > 0.58 => {
             // Preserve the separation of the three parallel tracks.
             let offset = z + 0.00105 * (x + 195.).powi(2);
-            (offset.abs() < 23.).then(|| blend(z, offset.clamp(-6., 6.), (-450. - x) / 160.))
+            (offset.abs() < 38.).then(|| blend(z, offset.clamp(-6., 6.), (-450. - x) / 160.))
         }
         "sydney-harbour-bridge" if (-790. ..850.).contains(&x) && heading.abs() > 0.56 => {
             // The modern survey simplifies the full harbour curve to two
@@ -41,7 +41,16 @@ pub(super) fn lateral(
             };
             let lane = if tram { 19. } else { -19. };
             let run = if x < 0. { 215.5 } else { 275.5 };
-            ((z - curve).abs() < if modern { 34. } else { 51. })
+            // A separate tram bends across the southern approach at
+            // x = -523 m. Only the two long shore chords use the deck.
+            let tolerance = if modern {
+                34.
+            } else if x < 350. {
+                9.
+            } else {
+                51.
+            };
+            ((z - curve).abs() < tolerance)
                 .then(|| blend(z, lane - 2. * side, (x.abs() - 574.5) / run))
         }
         "crossing-oresund" if (-3750. ..-3540.).contains(&x) && heading.abs() > 0.8 => {
@@ -129,6 +138,8 @@ mod tests {
         assert_eq!(at(560., -69., false, true), Some(17.));
         assert_eq!(at(0., -160., false, false), None);
         assert_eq!(at(0., 0., true, false), None);
+        assert_eq!(at(-523., 25.8, false, true), None);
+        assert_eq!(at(-523., 8., false, true), Some(17.));
     }
 
     #[test]
