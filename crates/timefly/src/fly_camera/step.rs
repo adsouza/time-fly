@@ -178,7 +178,7 @@ pub fn sweep_fly(
                 confine(&mut next, from);
                 next.y = next.y.max(floor_at(next));
                 let now = bounce * f64::from(bounce_share(since, since));
-                let into = -(velocity + now - o.travel_m() * inv_dt).dot(c.normal);
+                let into = -(velocity + now - o.velocity_mps()).dot(c.normal);
                 if into <= 0.0 {
                     continue;
                 }

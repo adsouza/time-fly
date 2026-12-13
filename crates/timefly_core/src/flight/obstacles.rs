@@ -63,6 +63,8 @@ pub enum Obstacle {
         half_m: Vec3,
         yaw: f32,
         travel_m: Vec3,
+        /// Duration of the two poses, which can differ from the input step.
+        sample_s: f32,
     },
     /// One upward-wound surface triangle extruded vertically downwards.
     Slab { top: [Vec3; 3], bottom: SlabBottom },
@@ -166,6 +168,15 @@ impl Obstacle {
     pub fn travel_m(&self) -> DVec3 {
         match self {
             Self::MovingBox { travel_m, .. } => travel_m.as_dvec3(),
+            _ => DVec3::ZERO,
+        }
+    }
+
+    pub fn velocity_mps(&self) -> DVec3 {
+        match self {
+            Self::MovingBox {
+                travel_m, sample_s, ..
+            } if *sample_s > 0. => travel_m.as_dvec3() / f64::from(*sample_s),
             _ => DVec3::ZERO,
         }
     }

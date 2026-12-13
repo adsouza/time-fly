@@ -3036,8 +3036,10 @@ fn a_fast_car_crossing_between_frames_hits_a_hovering_fly() {
         half_m: Vec3::new(2., 1.5, 1.),
         yaw: 0.,
         travel_m: Vec3::X * 12.,
+        sample_s: 0.2,
     };
-    let hover = |z| sweep_fly(low(0., z, 0.), DVec3::ZERO, 0.2, false, flat(0.), &[car]);
+    // A short frame follows the pose sample. Impact speed still uses 200 ms.
+    let hover = |z| sweep_fly(low(0., z, 0.), DVec3::ZERO, 0.01, false, flat(0.), &[car]);
     let (fly, bump) = hover(0.);
     assert!(fly.pos_m.x > 8.);
     let bump = bump.unwrap();

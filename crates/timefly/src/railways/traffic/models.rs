@@ -471,7 +471,7 @@ mod collision_tests {
         ] {
             let mut body = car.body(&car.mesh(engine));
             let mut boxes = vec![];
-            body.publish(default(), GlobalTransform::IDENTITY, &mut boxes);
+            body.publish(default(), GlobalTransform::IDENTITY, 0., &mut boxes);
             let hit = |x, y| boxes.iter().any(|o| o.holds(DVec3::new(x, y, 0.), 0.1));
             assert!(hit(0., 1.8), "{car:?}");
             assert!(!hit(f64::from(car.length()) / 2. + 1., 1.8), "{car:?}");

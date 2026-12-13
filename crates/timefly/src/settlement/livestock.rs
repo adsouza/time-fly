@@ -956,7 +956,7 @@ mod tests {
         for grazing in [false, true] {
             let mut body = animal_body(&model(Livestock::Horse, 0).mesh(grazing, false));
             let mut obstacles = vec![];
-            body.publish(default(), GlobalTransform::IDENTITY, &mut obstacles);
+            body.publish(default(), GlobalTransform::IDENTITY, 0., &mut obstacles);
             let hit = |x, y, z| {
                 obstacles
                     .iter()

@@ -262,6 +262,7 @@ pub(super) fn drive<const TRAM: bool>(
                     ChildOf(root),
                     Mesh3d(mesh.clone()),
                     body.clone(),
+                    crate::plants::obstacles::mobile::TrackOrigin(anchor.local_m.xz()),
                     MeshMaterial3d(material.clone()),
                     layer.clone(),
                 ))

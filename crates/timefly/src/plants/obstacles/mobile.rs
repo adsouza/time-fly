@@ -1,5 +1,5 @@
-//! Solid parts of animated meshes. Bake bounds once, then use the last propagated
-//! pose (the one on screen) before the next flight step. Camera culling must not
+//! Solid parts of animated meshes. Rail uses the current car transform. Wildlife
+//! uses the last animated pose from PostUpdate. Camera culling must not
 //! make things behind the fly disappear from physics.
 use super::{OBSTACLE_REACH_M, Obstacle};
 use crate::{fly_camera::FlyState, render_origin::RenderOrigin};
@@ -74,6 +74,7 @@ impl Body {
         &mut self,
         origin: RenderOrigin,
         pose: GlobalTransform,
+        sample_s: f32,
         out: &mut Vec<Obstacle>,
     ) {
         let previous = self.previous.replace((origin, pose));
@@ -95,6 +96,7 @@ impl Body {
                 half_m,
                 yaw,
                 travel_m,
+                sample_s,
             });
         }
     }
@@ -103,17 +105,41 @@ impl Body {
 #[derive(Default, Resource)]
 pub(super) struct Mobile(pub Vec<Obstacle>);
 
+/// A car transform is relative to the track anchor with an identity parent.
+/// It is ready in Update, before global transform propagation.
+#[derive(Component)]
+pub(crate) struct TrackOrigin(pub bevy::math::DVec2);
+
+type PosedBody<'a> = (
+    &'a mut Body,
+    &'a GlobalTransform,
+    &'a InheritedVisibility,
+    Option<(&'a TrackOrigin, &'a Transform)>,
+);
+
 pub(super) fn collect(
+    time: Option<Res<Time<Virtual>>>,
+    mut last_delta: Local<f32>,
     fly: Option<Res<FlyState>>,
     origin: Option<Res<RenderOrigin>>,
-    mut bodies: Query<(&mut Body, &GlobalTransform, &InheritedVisibility)>,
+    mut bodies: Query<PosedBody>,
     mut out: ResMut<Mobile>,
 ) {
     out.0.clear();
-    let origin = origin.as_deref().copied().unwrap_or_default();
+    let render = origin.as_deref().copied().unwrap_or_default();
+    let current_s = time.as_ref().map_or(0., |t| t.delta_secs());
+    let previous_s = std::mem::replace(&mut *last_delta, current_s);
     // Allow for the length of a car and one hitch frame's travel before
     // filtering the individual boxes by footprint in with_moving.
-    for (mut body, pose, visible) in &mut bodies {
+    for (mut body, global, visible, rail) in &mut bodies {
+        let (origin, pose, sample_s) = match rail {
+            Some((track, t)) => (
+                RenderOrigin { origin_m: track.0 },
+                GlobalTransform::from(*t),
+                current_s,
+            ),
+            None => (render, *global, previous_s),
+        };
         if visible.get()
             && fly.as_ref().is_some_and(|f| {
                 origin
@@ -122,7 +148,7 @@ pub(super) fn collect(
                     < (OBSTACLE_REACH_M + 50.).powi(2)
             })
         {
-            body.publish(origin, *pose, &mut out.0);
+            body.publish(origin, pose, sample_s, &mut out.0);
         } else {
             body.previous = None;
         }
@@ -162,6 +188,9 @@ mod tests {
             .world_mut()
             .spawn((body, pose(500.), InheritedVisibility::VISIBLE))
             .id();
+        let mut time = Time::<Virtual>::default();
+        time.advance_by(std::time::Duration::from_millis(200));
+        app.insert_resource(time);
         app.update();
         let boxes = |a: &App| a.world().resource::<Mobile>().0.clone();
         assert!(boxes(&app)[0].holds(DVec3::new(500., 0., -7.), 0.1));
@@ -169,9 +198,13 @@ mod tests {
         app.insert_resource(RenderOrigin {
             origin_m: DVec2::new(500., 0.),
         });
+        app.world_mut()
+            .resource_mut::<Time<Virtual>>()
+            .advance_by(std::time::Duration::from_millis(10));
         app.world_mut().entity_mut(id).insert(pose(2.));
         app.update();
         assert!((boxes(&app)[0].travel_m() - DVec3::X * 2.).length() < 0.001);
+        assert!((boxes(&app)[0].velocity_mps().x - 10.).abs() < 0.001);
         app.world_mut()
             .entity_mut(id)
             .insert(InheritedVisibility::HIDDEN);
@@ -190,6 +223,18 @@ mod tests {
         app.world_mut().entity_mut(id).insert(pose(-10.));
         app.update();
         assert_eq!(boxes(&app)[0].travel_m(), DVec3::ZERO);
+        // The car's fresh local transform wins over a stale global one.
+        app.world_mut().entity_mut(id).insert((
+            TrackOrigin(DVec2::new(490., 0.)),
+            Transform::from_xyz(4., 0., 0.),
+        ));
+        app.update();
+        assert_eq!(boxes(&app)[0].anchor().x, 495.);
+        app.world_mut()
+            .entity_mut(id)
+            .insert(Transform::from_xyz(4.5, 0., 0.));
+        app.update();
+        assert!((boxes(&app)[0].velocity_mps().x - 50.).abs() < 0.001);
         app.world_mut().despawn(id);
         app.update();
         assert!(boxes(&app).is_empty());

@@ -169,7 +169,8 @@ impl Plugin for RailwayPlugin {
                 Update,
                 (sync, traffic::drive::<false>, traffic::drive::<true>)
                     .chain()
-                    .after(TerrainSceneSystems),
+                    .after(TerrainSceneSystems)
+                    .before(crate::plants::obstacles::ObstacleSystems),
             );
     }
 }
