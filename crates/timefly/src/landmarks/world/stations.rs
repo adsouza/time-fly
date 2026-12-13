@@ -360,3 +360,52 @@ pub(super) fn haydarpasa(s: &mut Site) {
     s.taper(PALE, [0., 41., 27., 9.], 26., 40., [0.6, 9.]);
     clock(s, 0., 46., 31., 2.1);
 }
+pub(super) fn marrakesh(s: &mut Site) {
+    tracks(s, [0., -31., 75., 89.], 7);
+    for x in [-27., 0., 27.] {
+        s.colonnade(STONE, [x, -25., 19.], 0., 6., 2, 1.);
+        s.block(PALE, [x, -25., 21., 82.], 6., 7.);
+    }
+    let clay = [189, 107, 77];
+    s.block(clay, [0., 32., 100., 36.], 0., 15.);
+    s.block(clay, [0., 49., 37., 9.], 0., 26.);
+    s.block(PALE, [0., 54., 34., 2.], 0., 24.);
+    arcade(s, [0., 55., 43.], 1., 22., 1);
+    for i in -6..=6 {
+        let x = i as f32 * 2.1;
+        let h = 21. - 0.04 * x * x;
+        s.rod(OCHRE, Vec3::new(x, 1., 55.42), Vec3::new(x, h, 55.42), 0.27);
+    }
+    for x in [-34., 34.] {
+        arcade(s, [x, 50., 27.], 1., 12., 5);
+    }
+    s.block(STONE, [0., 63., 110., 18.], 0., 0.65);
+}
+pub(super) fn la_union(s: &mut Site) {
+    for x in [-73., 73.] {
+        s.block(WHITE, [x, -2., 20., 118.], 0., 10.);
+        s.taper(RED, [x, -2., 22., 120.], 10., 15., [1., 107.]);
+        s.block(WHITE, [x * 0.7, 49., 60., 19.], 0., 10.);
+        s.taper(RED, [x * 0.7, 49., 63., 21.], 10., 15., [52., 1.]);
+        arcade(s, [x * 0.7, 58.6, 57.], 1., 7., 9);
+        for i in 0..6 {
+            let z = -36. + i as f32 * 13.;
+            s.roundel(STONE, [x * 0.65, z], &[(0.68, 0.), (0.36, 13.)]);
+            for j in 0..7 {
+                let p = Vec2::new(x * 0.65, z);
+                s.rod(
+                    [57, 112, 61],
+                    point(p, 13.),
+                    point(p + radial(j, 7) * 4., 14.),
+                    0.89,
+                );
+            }
+        }
+    }
+    s.block(WHITE, [0., 0., 49., 121.], 0., 17.);
+    s.taper(RED, [0., 0., 51., 122.], 17., 23., [3., 109.]);
+    arcade(s, [0., 60.6, 40.], 1., 14., 3);
+    s.block(WHITE, [-34., 49., 11., 11.], 0., 37.);
+    clock(s, -34., 55., 31., 3.6);
+    s.taper(RED, [-34., 49., 13., 13.], 37., 42., [4., 4.]);
+}

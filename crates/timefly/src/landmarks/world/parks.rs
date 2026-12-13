@@ -524,3 +524,76 @@ pub(super) fn keukenhof(s: &mut Site) {
         }
     }
 }
+pub(super) fn sydney_garden(s: &mut Site) {
+    lawn(s, 0., 0., 143., 98.);
+    for side in [-1., 1.] {
+        ribbon(
+            s,
+            PALE,
+            |t| Vec3::new(-132. + 264. * t, 1.1, side * 65. * (PI * t).sin()),
+            5.,
+        );
+        grove(
+            s,
+            27,
+            |t| [119. * (t * PI).cos(), side * (78. * (t * PI).sin() + 6.)],
+            0.6,
+            17.,
+        );
+    }
+    pool(s, [55., -16., 32., 22.], 0.72);
+    ribbon(
+        s,
+        PALE,
+        |t| Vec3::new(-113. + 219. * t, 1.14, 36. + 10. * (TAU * t).sin()),
+        4.,
+    );
+    if s.phase.is_some() {
+        return;
+    }
+    let p = Vec2::new(-37., -9.);
+    s.ring(WHITE, p, [34., 37.], 9., 10.);
+    s.ring(WATER, p, [18., 28.], 0.74, 1.2);
+    for i in 0..54 {
+        let a = radial(i, 54);
+        s.beam(WHITE, point(p + a * 32., 1.), point(p + a * 36., 10.), 0.58);
+        if i > 26 {
+            let b = radial(i + 1, 54);
+            s.polygon(
+                GLASS,
+                &[a * 23., a * 34., b * 34., b * 23.].map(|v| v + p),
+                0.,
+                8.,
+            );
+        }
+    }
+}
+pub(super) fn majorelle(s: &mut Site) {
+    let blue = [39, 74, 180];
+    s.block(GRASS, [0., 0., 71., 103.], 0., 0.8);
+    s.block([206, 141, 88], [0., 9., 17., 68.], 0.8, 1.);
+    s.block(WATER, [0., 9., 10., 59.], 1., 1.3);
+    s.block(blue, [0., -31., 26., 18.], 0., 9.);
+    s.block(blue, [9., -28., 11., 16.], 0., 14.);
+    s.block([232, 175, 46], [9., -28., 12., 17.], 14., 15.);
+    for x in [-9., -2., 8.] {
+        s.block([42, 138, 120], [x, -21.8, 4., 4.], 2., 7.);
+    }
+    for sign in [-1., 1.] {
+        for i in 0..8 {
+            let z = i as f32 * 8. - 15.;
+            s.roundel(castles::GOLD, [sign * 7., z], &[(0.76, 0.9), (1.25, 2.8)]);
+            s.roundel(LEAF, [sign * 7., z], &[(1., 2.8), (0., 5.1)]);
+        }
+        for x in [18., 29.] {
+            grove(
+                s,
+                14,
+                |t| [sign * (x + 2. * (t * TAU).sin()), -43. + 92. * t],
+                0.7,
+                x * 0.48,
+            );
+        }
+    }
+    s.ring(blue, Vec2::new(0., 29.), [3., 4.], 1., 2.);
+}

@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 112);
+    assert_eq!(tested.len(), 120);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -201,5 +201,13 @@ fn philae_changes_islands() {
             .map(|e| e.id.as_str())
             .collect();
         assert_eq!(sites, expected);
+    }
+}
+#[test]
+fn cordoba_gains_a_crossing_above_the_prayer_hall() {
+    for (year, crossing) in [(1026, false), (1776, true)] {
+        let m = at("cordoba", year);
+        assert_eq!(occupied(&m, 0., 25., -27.), crossing);
+        assert!(occupied(&m, 48., 11., -27.));
     }
 }

@@ -391,3 +391,56 @@ pub(super) fn hatshepsut(s: &mut Site) {
     }
     s.block(ROCK, [0., -68., 13., 10.], 20., 31.);
 }
+fn classical(s: &mut Site, [w, d]: [f32; 2], cols: usize, rows: usize, h: f32) {
+    s.block(STONE, [0., 0., w + 5., d + 5.], 0., 2.);
+    s.block(PALE, [0., 0., w + 3., d + 3.], 2., 3.);
+    let r = w / cols as f32 * 0.24;
+    for side in [-1., 1.] {
+        for i in 0..cols + rows {
+            let p = if i < cols {
+                [side * w * (i as f32 / cols as f32 - 0.5), side * d * 0.5]
+            } else {
+                [
+                    side * w * 0.5,
+                    side * d * (0.5 - (i - cols) as f32 / rows as f32),
+                ]
+            };
+            s.roundel(PALE, p, &[(r, 3.), (r * 0.79, h - 1.), (r * 1.25, h)]);
+        }
+        s.block(PALE, [0., side * d * 0.5, w + 2., 2.], h, h + 2.);
+        s.block(PALE, [side * w * 0.5, 0., 2., d], h, h + 2.);
+        s.block(STONE, [side * w * 0.32, -d * 0.06, 1.2, d * 0.69], 3., h);
+    }
+    s.block(STONE, [0., -d * 0.4, w * 0.65, 1.4], 3., h);
+}
+pub(super) fn bacchus(s: &mut Site) {
+    classical(s, [31., 62.], 7, 14, 21.);
+    s.stairs([0., 39., 28., 14.], 0., 3.);
+    s.colonnade(STONE, [0., 20., 16.], 3., 21., 4, 2.);
+    s.block(PALE, [0., 18., 21., 6.], 21., 24.);
+    if s.phase.is_some() {
+        s.taper(RED, [0., 0., 34., 65.], 23., 30., [1., 65.]);
+    }
+}
+pub(super) fn inscriptions(s: &mut Site) {
+    for i in 0..9 {
+        let y = i as f32 * 2.4;
+        let w = 59. - i as f32 * 4.;
+        s.taper(
+            STONE,
+            [0., 0., w, w * 0.74],
+            y,
+            y + 2.4,
+            [w - 2.5, w * 0.74 - 1.8],
+        );
+    }
+    s.stairs([0., 18.5, 7., 17.], 0., 21.6);
+    s.block(PALE, [0., 0., 23., 11.], 21.6, 26.);
+    for i in -2..=2 {
+        s.block(DARK, [i as f32 * 4., 5.5, 2.3, 0.3], 21.6, 25.3);
+    }
+    s.taper(STONE, [0., 0., 25., 13.], 26., 30., [20., 4.]);
+    if s.phase.is_some() {
+        s.block(OXIDE, [0., 0., 19., 1.], 30., 34.);
+    }
+}

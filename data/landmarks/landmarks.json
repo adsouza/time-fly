@@ -57322,6 +57322,335 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sydney-garden",
+      "rank": 258,
+      "group": "sydney-garden",
+      "name": "Royal Botanic Garden Sydney",
+      "category": "park",
+      "anchor": [-33.86389, 151.21694],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [296, 204]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1816,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-garden",
+            "phase": "garden"
+          },
+          "caption": "A botanic garden takes shape beside Farm Cove",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Botanic_Garden,_Sydney",
+            "https://www.botanicgardens.org.au/venues-and-lawns/all-venues-and-lawns/calyx"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-garden"
+          },
+          "caption": "The Calyx opens beside the garden paths",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Botanic_Garden,_Sydney",
+            "https://www.botanicgardens.org.au/venues-and-lawns/all-venues-and-lawns/calyx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "majorelle",
+      "rank": 259,
+      "group": "majorelle",
+      "name": "Jardin Majorelle",
+      "category": "park",
+      "anchor": [31.64278, -8.00306],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [78, 112]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "majorelle"
+          },
+          "caption": "A blue studio overlooks a long reflecting pool",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jardin_Majorelle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marrakesh",
+      "rank": 260,
+      "group": "marrakesh",
+      "name": "Marrakesh Railway Station",
+      "category": "train station",
+      "anchor": [31.63111, -8.01722],
+      "yaw_deg": 353,
+      "footprint": {
+        "rect": [114, 158]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "marrakesh"
+          },
+          "caption": "A patterned arch frames the new station entrance",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marrakesh_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-union",
+      "rank": 261,
+      "group": "la-union",
+      "name": "Los Angeles Union Station",
+      "category": "train station",
+      "anchor": [34.05515, -118.23525],
+      "yaw_deg": 168,
+      "footprint": {
+        "rect": [178, 134]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-union"
+          },
+          "caption": "A white clock tower rises between tiled roofs and palm courts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_Union_Station",
+            "https://www.unionstationla.com/wp-content/uploads/2025/10/union-station-fact-sheet.pdf#page=1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cordoba",
+      "rank": 262,
+      "group": "cordoba",
+      "name": "Mosque–Cathedral of Córdoba",
+      "category": "mosque",
+      "anchor": [37.87917, -4.77972],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [134, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba",
+            "phase": "mosque"
+          },
+          "caption": "Parallel roofs cover the expanded prayer hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        },
+        {
+          "from": 1607,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba",
+            "phase": "crossing"
+          },
+          "caption": "A cathedral transept rises above the older roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        },
+        {
+          "from": 1617,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba"
+          },
+          "caption": "A bell tower overlooks the orange courtyard and cathedral crossing",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jama-masjid",
+      "rank": 263,
+      "group": "jama-masjid",
+      "name": "Jama Masjid",
+      "category": "mosque",
+      "anchor": [28.6507, 77.2334],
+      "yaw_deg": 355,
+      "footprint": {
+        "rect": [140, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1656,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jama-masjid"
+          },
+          "caption": "Three striped domes face the broad sandstone court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Masjid,_Delhi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bacchus",
+      "rank": 264,
+      "group": "bacchus",
+      "name": "Temple of Bacchus",
+      "category": "temple",
+      "anchor": [34.006079, 36.204038],
+      "yaw_deg": 345,
+      "footprint": {
+        "rect": [42, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bacchus",
+            "phase": "roman"
+          },
+          "caption": "A Roman temple stands on its high podium",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bacchus"
+          ]
+        },
+        {
+          "from": 1759,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bacchus"
+          },
+          "caption": "The exposed colonnade frames the inner sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bacchus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inscriptions",
+      "rank": 265,
+      "group": "inscriptions",
+      "name": "Temple of the Inscriptions",
+      "category": "temple",
+      "anchor": [17.4836, -92.0468],
+      "yaw_deg": 274,
+      "footprint": {
+        "rect": [64, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "inscriptions",
+            "phase": "maya"
+          },
+          "caption": "A roof comb rises above the summit sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Inscriptions",
+            "https://whc.unesco.org/en/list/411/"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "inscriptions"
+          },
+          "caption": "A stair climbs the stepped tomb of Pakal",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Inscriptions",
+            "https://whc.unesco.org/en/list/411/"
+          ]
+        }
+      ]
     }
   ]
 }
