@@ -14,6 +14,8 @@ use super::{
 };
 use crate::geometry::Builder;
 
+pub(super) mod freeway;
+
 #[derive(Deserialize)]
 pub(super) struct Road {
     #[cfg_attr(not(test), allow(dead_code))]
@@ -26,12 +28,25 @@ pub(super) struct Road {
     conjectural: u8,
     path: u8,
     points: Vec<[i32; 2]>,
+    #[serde(skip)]
+    freeway: Option<Box<freeway::Profile>>,
 }
 
 /// Historical frames contain dated JSON rows. MR1 is the compact, Present-only
 /// road payload inside the same independently compressed TRD1 frame.
 pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
-    let Some(body) = bytes.strip_prefix(b"MR1") else {
+    let (body, extra) = if let Some(body) = bytes.strip_prefix(b"MR1") {
+        (body, &[][..])
+    } else if let Some([lo, hi, tail @ ..]) = bytes.strip_prefix(b"MR2") {
+        let size = u16::from_le_bytes([*lo, *hi]);
+        if size == 0 {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        let (extra, body) = tail
+            .split_at_checked(usize::from(size))
+            .ok_or(std::io::ErrorKind::InvalidData)?;
+        (body, extra)
+    } else {
         return Ok(serde_json::from_slice(bytes)?);
     };
     let bad = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid modern road frame");
@@ -79,11 +94,13 @@ pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
             conjectural: field(18),
             path: field(19),
             points: line,
+            freeway: None,
         });
     }
     if cursor != count {
         return Err(bad());
     }
+    freeway::read_profiles(extra, &mut roads)?;
     Ok(roads)
 }
 
@@ -255,6 +272,10 @@ impl Road {
             ));
             basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
         };
+        if let Some(profile) = &self.freeway {
+            profile.project(source, key, survey, self, local);
+            return;
+        }
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
@@ -426,6 +447,7 @@ mod tests {
                 conjectural: 0,
                 path,
                 points: vec![],
+                freeway: None,
             };
             road.reserve(&mut survey, DVec2::ZERO, DVec2::X * 10., DVec2::Y, year);
             assert!(survey.reservations().any(|ground| ground.near(5., 0., 0.1)));

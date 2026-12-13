@@ -122,3 +122,85 @@ def test_fringe_only_contains_survey_edges():
             p not in tiles for p in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
         )
         assert 0 <= bearing < 90 and 0 <= weaker <= share <= 100
+
+
+def test_grade_follows_junctions_and_does_not_jump_to_a_crossing():
+    from metro_flyovers import grades
+
+    a, b, c, d = (0, 0), (1000, 0), (5000, 0), (10000, 0)
+    # The second deck crosses a lower one between its vertices.
+    u, v = (500, -500), (500, 500)
+    ways = [(2, [a, b]), (0, [b, c]), (0, [c, d]), (1, [u, v])]
+    lift = grades(ways)
+    assert lift == grades(reversed(ways))
+    assert lift[u] == lift[v] == 32
+    assert lift[a] == lift[b] == 64
+    assert 0 < lift[d] < lift[c] < lift[b]
+
+
+def test_freeway_profile_validation_and_legacy_geometry():
+    rows = [[42, 2026, 2027, 12, 1, 1, 0, 0, [[100, -500], [101, -498]]]]
+    body = codec.encode(rows)
+    profile = bytes([128, 10, 64, 66])
+    data = codec.with_profiles(body, profile)
+    assert codec.decode(data) == rows
+    assert codec.split_profiles(data) == (body, profile)
+    assert codec.profiles(body, profile) == {0: (10, bytes([64, 66]))}
+    for invalid in (
+        profile[:1],
+        profile[:-1],
+        profile * 2,
+        bytes([1, 8]),
+        bytes([0, 1]),
+        bytes([0, 64]),
+    ):
+        with pytest.raises(ValueError):
+            codec.decode(codec.with_profiles(body, invalid))
+    for n in range(len(data)):
+        with pytest.raises(ValueError):
+            codec.decode(data[:n])
+
+
+def test_shipped_freeway_layers_match_audit_and_four_level_interchange():
+    from collections import Counter
+    from metro_flyovers import _frames
+
+    la = {
+        247169132: 1,
+        1482526462: 1,
+        247168552: 2,
+        1483854842: 2,
+        1482527432: 3,
+        1482527532: 3,
+    }
+    seen = {}
+    levels = Counter()
+    decoder = zstandard.ZstdDecompressor()
+    for path in ASSETS.glob("*.rds"):
+        for _, raw in _frames(path):
+            body, extra = codec.split_profiles(decoder.decompress(raw))
+            if not extra:
+                continue
+            n = body[3]
+            for i, (flags, heights) in codec.profiles(body, extra).items():
+                level = flags & 7
+                levels[str(level)] += 1
+                key = int.from_bytes(body[4 + i : 4 + n * 8 : n], "little")
+                if key in la:
+                    assert flags & 8
+                    assert bool(flags & 16) == (level == 2)
+                    assert min(heights) >= level * 32
+                    seen[key] = level
+    assert seen == la
+    assert (
+        levels
+        == json.loads((DATA / "audit.json").read_bytes())["freeway_rows_by_layer"]
+    )
+
+
+def test_freeway_mitres_match_split_ways_and_leave_forks_square():
+    from metro_flyovers import end_cuts
+
+    a, b, c = (-500, 0), (0, 0), (300, -400)
+    assert end_cuts([[a, b], [b, c]]) == {(b, a): -32, (b, c): 32}
+    assert not end_cuts([[a, b], [b, c], [b, (500, 0)]])

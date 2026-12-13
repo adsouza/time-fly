@@ -406,6 +406,8 @@ pub(super) struct Survey {
     pub ground: Arc<SurveyGround>,
     // Reserve these for vegetation and generated lots, without displacing mapped skylines.
     pub generated_only: Arc<SurveyGround>,
+    // Temporary column clearance index, released before streaming meshes.
+    pub(super) freeway_levels: Arc<SurveyGround<f32>>,
     pub blocks: Arc<MappedBlocks>,
     pub factory_zones: super::industry::FactoryZones,
     pub decks: Arc<SurveyGround>,
@@ -441,6 +443,7 @@ impl Survey {
     }
 
     pub(super) fn finish_roof_paint(&mut self) {
+        super::roads::freeway::check_columns(self);
         let raster = Arc::make_mut(&mut self.roofs);
         // Reservations include unplaced modern proxies and neighbouring tiles.
         // Only the owners of actual roofs contribute ground colour and infill.
@@ -462,6 +465,7 @@ pub(super) struct Chunk {
     buildings: Vec<Solid>,
     pub(super) surfaces: Vec<super::industry::Surface>,
     pub(super) roads: Vec<super::roads::Strip>,
+    pub(super) freeways: Vec<super::roads::freeway::Span>,
 }
 
 #[derive(Clone, Debug)]
@@ -1209,6 +1213,9 @@ pub(super) fn draw(
         let mut colours = HashMap::new();
         for road in &solids.roads {
             road.draw(origin, &mut colours);
+        }
+        for span in &solids.freeways {
+            span.draw(origin, &mut colours);
         }
         for face in &solids.surfaces {
             face.draw(origin, &mut colours);
