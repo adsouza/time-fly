@@ -173,7 +173,50 @@ const GIRDER: [f32; 3] = [0.115, 0.042, 0.027];
 const STONE: [f32; 3] = [0.35, 0.32, 0.27];
 const SLAB: [f32; 3] = [0.19, 0.17, 0.15];
 
+#[derive(Clone, Copy)]
+pub(super) struct RailSection {
+    pub left: Vec3,
+    pub right: Vec3,
+    pub steel: f32,
+}
+
+impl RailSection {
+    pub fn contact(self) -> Vec3 {
+        (self.left + self.right) * 0.5 + Vec3::Y * self.steel
+    }
+
+    fn rail(self, sign: f32) -> (Vec3, Vec3, Vec3) {
+        // The metal stripe in the ballast texture spans 43..=49 on its
+        // 127-step half-width scale. Follow it even as the strip widens.
+        let side = (self.right - self.left) * 0.5;
+        let head = self.contact() + side * (sign * 46. / 127.);
+        (head - Vec3::Y * self.steel, head, side * (3. / 127.))
+    }
+}
+
 impl Structure {
+    pub(super) fn railheads(&mut self, a: RailSection, b: RailSection) {
+        if a.steel == 0. && b.steel == 0. {
+            return;
+        }
+        for rail in [-1., 1.] {
+            let (p, u, half_a) = a.rail(rail);
+            let (q, v, half_b) = b.rail(rail);
+            self.face(
+                [u - half_a, u + half_a, v + half_b, v - half_b],
+                [0.44, 0.42, 0.38],
+            );
+            for sign in [-1., 1.] {
+                let left = half_a * sign;
+                let right = half_b * sign;
+                self.face(
+                    [p + left, q + right, v + right, u + left],
+                    [0.16, 0.14, 0.13],
+                );
+            }
+        }
+    }
+
     pub(super) fn face(&mut self, v: [Vec3; 4], color: [f32; 3]) {
         let normal = (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero();
         let shade = 0.64 + 0.32 * normal.y + 0.15 * normal.x;
@@ -290,6 +333,42 @@ impl Structure {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn steel_crosses_pavement_without_lifting_the_sleepers() {
+        let at = |distance: f64, ground: f32| {
+            let bed = Vec3::new(
+                distance as f32,
+                ground + (BALLAST_LIFT + distance * DISTANCE_LIFT) as f32,
+                0.,
+            );
+            RailSection {
+                left: bed - Vec3::Z * 2.,
+                right: bed + Vec3::Z * 2.,
+                steel: railhead_rise(distance),
+            }
+        };
+        let a = at(0., 0.);
+        let b = at(25., 1.);
+        let mut mesh = Structure::default();
+        mesh.railheads(a, b);
+        assert_eq!(mesh.positions.len(), 24);
+        // Both running surfaces follow the grade above the road (23 cm)
+        // and lane paint (another 5.5 cm), with the wheels on top.
+        for rail in mesh.positions.as_chunks::<12>().0 {
+            for vertex in &rail[..4] {
+                let ground = vertex[0] / 25.;
+                assert!(vertex[1] > ground + 0.23 + 0.055);
+                assert!((vertex[1] - ground - a.contact().y).abs() < 1e-5);
+                assert!((0.66..0.79).contains(&vertex[2].abs()));
+            }
+            assert!(rail[4][1] < 0.23);
+        }
+        assert!(mesh.positions[0][2] < 0. && mesh.positions[12][2] > 0.);
+        let mut far = Structure::default();
+        far.railheads(at(500., 0.), at(520., 0.));
+        assert!(far.mesh().is_none());
+    }
+
     #[test]
     fn approaches_cross_reversed_edges_and_stop_on_land() {
         let edge = |x: f64, y: f64| Profile {
