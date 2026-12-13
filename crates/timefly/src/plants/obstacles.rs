@@ -27,6 +27,8 @@
 //! 45 m of the fly, far more than a step reaches.
 
 pub(crate) mod mobile;
+mod path;
+pub(crate) use path::FlightPath;
 
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -89,6 +91,7 @@ pub(crate) struct SurveyObstacles {
     obstacles: Vec<Obstacle>,
     lo: DVec2,
     hi: DVec2,
+    top_m: f64,
 }
 
 impl SurveyObstacles {
@@ -100,7 +103,16 @@ impl SurveyObstacles {
             lo = lo.min(o.xz() - reach);
             hi = hi.max(o.xz() + reach);
         }
-        Self { obstacles, lo, hi }
+        let top_m = obstacles
+            .iter()
+            .map(Obstacle::top_m)
+            .fold(f64::NEG_INFINITY, f64::max);
+        Self {
+            obstacles,
+            lo,
+            hi,
+            top_m,
+        }
     }
 
     fn near(&self, at: DVec2) -> bool {
@@ -151,7 +163,26 @@ pub fn with_moving(fixed: &[Obstacle], moving: &[Obstacle], fly: DVec3) -> Vec<O
     let mut found: Vec<(f64, Obstacle)> = fixed
         .iter()
         .chain(moving)
-        .map(|o| (o.ground_distance_m(at), *o))
+        .map(|o| {
+            // A moving part can finish on the far side of the fly. Keep
+            // its swept footprint in the ranking, including at the cap.
+            let travel = o.travel_m();
+            let d = o.ground_distance_m(at);
+            let rank = if travel != DVec3::ZERO
+                && d <= travel.xz().length() + f64::from(crate::fly_camera::FLY_RADIUS_M)
+                && o.sweep(
+                    fly + travel,
+                    fly,
+                    f64::from(crate::fly_camera::FLY_RADIUS_M),
+                )
+                .is_some()
+            {
+                -1.
+            } else {
+                (d - travel.xz().length()).max(0.)
+            };
+            (rank, *o)
+        })
         .filter(|(d, _)| *d <= OBSTACLE_REACH_M)
         .collect();
     found.sort_by(|a, b| a.0.total_cmp(&b.0));

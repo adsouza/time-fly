@@ -299,6 +299,7 @@ fn step_fly(
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
+    path: crate::plants::obstacles::FlightPath,
     mut bumps: MessageWriter<FlyBumped>,
     mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,
@@ -335,6 +336,8 @@ fn step_fly(
         confined: controls.confined,
     };
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+    let candidates = path.obstacles(obstacles, &fly, &input, &ground);
+    let obstacles = candidates.as_ref();
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let before = fly.pos_m;
     let (next, bump) = match trace {
