@@ -340,27 +340,24 @@ pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -
     decide_cell(field, class, cell, &[], false)
 }
 
-/// Sample the habitat before a plant tile is placed, excluding built ground, fields,
-/// active volcanic features and ice that would prevent a plant from taking root.
+/// Sample the habitat before a plant tile is placed, excluding built ground, fields
+/// and active volcanic features. The last value flags snow or ice too deep for plants.
 pub(crate) fn survey_habitat(
     grid: &RegionGrid,
     x: f64,
     z: f64,
     dir: crate::geo::RenderDir,
     seed: u32,
-) -> Option<(BiomeClass, Continent)> {
-    if town_factor(grid, x, z) == 0.
-        || cropland(grid, x, z)
-        || grid.volcanic_at(x, z).excluded()
-        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > super::params::MAX_ICE
-    {
+) -> Option<(BiomeClass, Continent, bool)> {
+    if town_factor(grid, x, z) == 0. || cropland(grid, x, z) || grid.volcanic_at(x, z).excluded() {
         return None;
     }
     let (field, i) = pick_texel(grid, x, z, seed);
     let biome = BiomeClass::from_u8(field.surface()[i][0])?;
     let continent = Continent::from_u8(field.ecology()[i][ECOLOGY_CONTINENT])?;
     let era = vegetation_era(grid.spec.snapshot);
-    Some((habitat_biome(grid, x, z, dir, era, biome), continent))
+    let snowy = blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > super::params::MAX_ICE;
+    Some((habitat_biome(grid, x, z, dir, era, biome), continent, snowy))
 }
 
 /// The biome shared by plant placement and wildlife surveys ahead of the plant tiles.

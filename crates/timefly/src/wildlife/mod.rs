@@ -1683,6 +1683,7 @@ mod tests {
             "modern_Lioness",
             "modern_Tiger",
             "modern_Leopard",
+            "modern_SnowLeopard",
             "cenozoic_Glyptodont",
         ];
         for (name, model) in named_models() {
@@ -1765,6 +1766,13 @@ mod tests {
         );
         // The lion's mane is shaggy.
         assert!(skins("modern_Lion").contains(&Skin::Shag));
+        assert!(
+            models["modern_SnowLeopard"]
+                .iter()
+                .any(|(Painted(_, _, coat), _)| {
+                    coat.pattern == Pattern::Leopard && coat.skin == Skin::Shag
+                })
+        );
     }
 
     /// Big cats and polar bears rest on their bellies, low; grizzlies rear up on their hind
@@ -1788,6 +1796,7 @@ mod tests {
             "modern_Lioness",
             "modern_Tiger",
             "modern_Leopard",
+            "modern_SnowLeopard",
             "modern_Polar",
         ] {
             let (lo, hi) = span(&models[name]);

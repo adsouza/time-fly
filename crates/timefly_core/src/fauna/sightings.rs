@@ -47,7 +47,7 @@ pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature>
         return None;
     }
     let dir = grid.spec.frame().local_to_dir(x, z);
-    let (biome, continent) = survey_habitat(grid, x, z, dir, seed)?;
+    let (biome, continent, snowy) = survey_habitat(grid, x, z, dir, seed)?;
     if matches!(biome, BiomeClass::IceCap | BiomeClass::HotDesert) {
         return None;
     }
@@ -62,6 +62,11 @@ pub fn land_at(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> Option<Creature>
         seed,
     })
     .creature?;
+    // The ice byte includes snow above the local snowline, even on rocky slopes.
+    // Only snow leopards can use those sites. Ice caps are excluded above.
+    if snowy && creature != Creature::Living(Animal::SnowLeopard) {
+        return None;
+    }
     marked(creature, seed).then_some(creature)
 }
 

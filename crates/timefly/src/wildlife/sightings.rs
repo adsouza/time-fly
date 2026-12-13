@@ -446,9 +446,60 @@ mod tests {
         }
     }
 
+    fn cover_with_snow(grid: &mut RegionGrid) {
+        for field in [&mut grid.inner, &mut grid.apron] {
+            for surface in field.surface_mut() {
+                surface[2] = 255;
+            }
+        }
+    }
+
+    #[test]
+    fn snow_leopard_dash_leads_to_the_same_cat_on_descent() {
+        let mut app = wildlife_app();
+        let mut v = plain(0., Continent::Eurasia, BiomeClass::Alpine);
+        let grid = Arc::get_mut(&mut v.grid).unwrap();
+        grid.spec.center = geo_to_render(latlon_to_geo(28., 86.9));
+        cover_with_snow(grid);
+        for field in [&mut grid.inner, &mut grid.apron] {
+            field.elevation_m_mut().fill(5100.);
+        }
+        v.camera_local_m.y = 10_000.;
+        app.insert_resource(v);
+        for _ in 0..36 {
+            app.update();
+        }
+        let cat = Sight::Land(Creature::Living(Animal::SnowLeopard));
+        let sight = *app
+            .world()
+            .resource::<Sightings>()
+            .all()
+            .find(|s| s.sight == cat)
+            .expect("a snow leopard near Everest");
+        let shape = look(cat, app.world().resource::<Models>());
+        let eye = app.world().resource::<PlantView>().camera_local_m;
+        let (strokes, opacity) = marks::strokes(sight.at, eye, shape, sight.yaw, |_, _| sight.at.y);
+        assert!(matches!(strokes.as_slice(), [marks::Stroke::Line { .. }]));
+        assert_eq!(opacity, 1.);
+        // Warm against blue-white snow, with room for the grey shadow below it.
+        assert!(shape.color.red > shape.color.blue);
+        assert!((0.65..0.85).contains(&shape.color.green));
+        app.world_mut().resource_mut::<PlantView>().camera_local_m = sight.at + DVec3::Y * 50.;
+        app.update();
+        assert_eq!(marks::opacity(shape, 50.), 0.);
+        app.world_mut()
+            .resource_scope(|world, mut sightings: Mut<Sightings>| {
+                let h = habitat(world.resource::<PlantView>(), sight.at.xz());
+                assert_eq!(sightings.in_tile(&h), Some(sight));
+            });
+    }
+
     #[test]
     fn rhinos_keep_to_their_habitat_and_avoid_obstacles() {
+        let mut snowy = plain(0., Continent::Africa, BiomeClass::Steppe);
+        cover_with_snow(Arc::get_mut(&mut snowy.grid).unwrap());
         for v in [
+            snowy,
             plain(0., Continent::Eurasia, BiomeClass::Steppe),
             plain(50000., Continent::Africa, BiomeClass::Steppe),
             plain(50000., Continent::Eurasia, BiomeClass::TemperateRainforest),
@@ -516,13 +567,16 @@ mod tests {
 
     #[test]
     fn arctic_shore_cells_mark_bears_and_walruses_by_the_sea() {
-        // Land rising west from a sea at x = 0, off Svalbard.
+        // Snow-covered land rising west from a sea at x = 0, off Svalbard.
         let mut v = drinking::tests::bank(0., 0.01, false);
-        Arc::get_mut(&mut v.grid).unwrap().spec.center = geo_to_render(latlon_to_geo(78.2, 15.6));
+        let grid = Arc::get_mut(&mut v.grid).unwrap();
+        grid.spec.center = geo_to_render(latlon_to_geo(78.2, 15.6));
+        cover_with_snow(grid);
         let found: Vec<_> = (-12..12)
             .filter_map(|j| scan(&v, IVec2::new(-1, j)))
             .collect();
         assert!(found.len() >= 4, "{found:?}");
+        assert!(found.iter().any(|s| s.sight == Sight::Shore(Animal::Polar)));
         for s in &found {
             assert!(matches!(
                 s.sight,
