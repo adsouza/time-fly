@@ -1,5 +1,7 @@
 # Milestone 5: manual checks for the owner
 
+[Vessel reference images in Time Fly Data](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m5/vessels)
+
 These are the runs and checks only the owner's machine and eyes can make. Everything else is
 covered by `cargo test --workspace`, the real-data tests and the CI. Checkpoint B's playtest
 (O17) is this page's bench runs plus the [Indus checks](indus.md).

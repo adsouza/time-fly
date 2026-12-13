@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Moscow, St. Petersburg](moscow-and-st-petersburg-1.jpg)
+![Historical flight pairs for Moscow, St. Petersburg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/moscow-and-st-petersburg-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |

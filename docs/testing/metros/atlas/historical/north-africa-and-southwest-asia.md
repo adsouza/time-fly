@@ -2,7 +2,7 @@
 
 The left column shows the earlier target. The right column follows the fixed 1929 approach. The table gives the nearest eligible settlement anchor to the 1929 target within the survey radius. Distances refer to settlement centres.
 
-![Historical flight pairs for Cairo, Alexandria, Baghdad, Algiers](north-africa-and-southwest-asia-1.jpg)
+![Historical flight pairs for Cairo, Alexandria, Baghdad, Algiers](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/north-africa-and-southwest-asia-1.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Baghdad | **1026 · Baghdad.** The Abbasid city has a population footprint. The location of a single record cannot reproduce the Round City and districts across the Tigris. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390873015) | Baghdad (1.1 km) |
 | Algiers | **1026 · الجزائر.** The medieval town is represented. The later harbour works make the modern shoreline a poor guide to its seaward extent. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1389323782) | الجزائر (0.2 km) |
 
-![Historical flight pairs for Casablanca, Riyadh, Jeddah, Tehran](north-africa-and-southwest-asia-2.jpg)
+![Historical flight pairs for Casablanca, Riyadh, Jeddah, Tehran](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/north-africa-and-southwest-asia-2.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ The left column shows the earlier target. The right column follows the fixed 192
 | Jeddah | **1526 · Al-Balad.** The Al-Balad target has a dated site. The modern waterfront camera lies several kilometres from the older core. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390062012) | Jeddah (5.6 km) |
 | Tehran | **1026 · Rayy.** Rayy is represented about 12 km southeast of the modern core. An early flight at central Tehran would miss the medieval city. [History](https://en.wikipedia.org/wiki/Special:PermanentLink/1390900444) | تهران (4.8 km) |
 
-![Historical flight pairs for Istanbul, Ankara, Izmir](north-africa-and-southwest-asia-3.jpg)
+![Historical flight pairs for Istanbul, Ankara, Izmir](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/atlas/historical/north-africa-and-southwest-asia-3.jpg)
 
 | Approach | Earlier flight and historical assessment | Nearest settlement to the 1929 target |
 | --- | --- | --- |

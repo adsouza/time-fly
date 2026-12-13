@@ -1,0 +1,455 @@
+//! Present-day motorway and trunk profiles. The bake solves relative heights
+//! on connected ways. Clip only afterwards so streaming can't reset a grade.
+use super::*;
+use timefly_core::settlement::OrientedRect;
+
+const MOTORWAY: u8 = 8;
+const RAMP: u8 = 16;
+const TWO_WAY: u8 = 32;
+
+pub(super) struct Profile {
+    flags: u8,
+    // Fifths of a metre above the local surface, one per original vertex.
+    heights: [u8; 32],
+    cuts: [i8; 2],
+}
+
+pub(super) fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Result<()> {
+    let bad = std::io::ErrorKind::InvalidData;
+    while !bytes.is_empty() {
+        let [index, flags, rest @ ..] = bytes else {
+            return Err(bad.into());
+        };
+        let road = roads.get_mut(usize::from(index & 127)).ok_or(bad)?;
+        if *flags >= 128 || road.freeway.is_some() || road.path != 0 || road.crossing > 1 {
+            return Err(bad.into());
+        }
+        bytes = rest;
+        let cuts = if flags & 64 != 0 {
+            let [a, b, tail @ ..] = bytes else {
+                return Err(bad.into());
+            };
+            bytes = tail;
+            [*a as i8, *b as i8]
+        } else {
+            [0; 2]
+        };
+        let mut heights = [0; 32];
+        if index & 128 != 0 {
+            let (values, tail) = bytes.split_at_checked(road.points.len()).ok_or(bad)?;
+            heights[..values.len()].copy_from_slice(values);
+            bytes = tail;
+        }
+        if heights[..road.points.len()]
+            .iter()
+            .any(|h| *h < (flags & 7) * 32)
+        {
+            return Err(bad.into());
+        }
+        road.freeway = Some(Box::new(Profile {
+            flags: *flags,
+            cuts,
+            heights,
+        }));
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug)]
+pub(in crate::settlement) struct Span {
+    corners: [Vec3; 4],
+    lanes: u8,
+    two_way: bool,
+    station: f32,
+    length: f32,
+    deck: bool,
+    column: Option<(Vec3, f32)>,
+}
+
+// Intersect the two offset edges at a bend. Limit the mitre at hairpins.
+fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {
+    let Some(other) = neighbour else {
+        return axis.perp() + axis * (f64::from(cut) / 64.);
+    };
+    let dot = axis.dot(other);
+    if dot < -0.5 {
+        axis.perp()
+    } else {
+        (axis + other).perp() / (1. + dot)
+    }
+}
+
+impl Profile {
+    fn lanes(&self) -> u8 {
+        match (
+            self.flags & RAMP != 0,
+            self.flags & MOTORWAY != 0,
+            self.flags & TWO_WAY != 0,
+        ) {
+            (true, _, false) => 1,
+            (false, true, true) => 4,
+            (false, true, false) => 3,
+            _ => 2,
+        }
+    }
+
+    fn half_width(&self) -> f64 {
+        match self.lanes() {
+            1 => 3.,
+            2 => 4.25,
+            3 => 6.,
+            _ => 7.75,
+        }
+    }
+
+    fn reserve(&self, survey: &mut Survey, a: DVec2, b: DVec2, normal: DVec2, lifts: [f64; 2]) {
+        let width = self.half_width();
+        // Keep manufactured lots and access lanes out of the spaces between
+        // ramps. This extra buffer must never suppress a surveyed building.
+        let margin = if self.flags & RAMP != 0 {
+            34.
+        } else if self.flags & MOTORWAY != 0 {
+            15.
+        } else {
+            3.
+        };
+        let strip = |w| {
+            let s = normal * w;
+            [[a + s, b - s, a - s], [a + s, b + s, b - s]]
+        };
+        let exclusion = Arc::make_mut(&mut survey.generated_only);
+        for tri in strip(width + margin) {
+            exclusion.insert(tri);
+        }
+        if lifts[0].max(lifts[1]) > 0. {
+            // Store negative clearances so height_near gives the lowest
+            // crossing. Subdivide long slopes to avoid masking their own piers.
+            let levels = Arc::make_mut(&mut survey.freeway_levels);
+            let steps = ((lifts[0] - lifts[1]).abs() / 1.5).ceil().max(1.) as usize;
+            let side = normal * width;
+            for i in 0..steps {
+                let t = i as f64 / steps as f64;
+                let u = a.lerp(b, t);
+                let v = a.lerp(b, (i + 1) as f64 / steps as f64);
+                let mid = t + 0.5 / steps as f64;
+                let level = -(lifts[0] + mid * (lifts[1] - lifts[0])) as f32;
+                levels.insert_with([u + side, v - side, u - side], level);
+                levels.insert_with([u + side, v + side, v - side], level);
+            }
+        } else {
+            let ground = Arc::make_mut(&mut survey.ground);
+            for tri in strip(width) {
+                ground.insert(tri);
+            }
+        }
+    }
+
+    pub(super) fn project(
+        &self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        road: &Road,
+        local: impl Fn([i32; 2]) -> Option<DVec2>,
+    ) {
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let points: Vec<_> = road.points.iter().copied().map(local).collect();
+        let direction = |i: usize| (*points.get(i + 1)?.as_ref()? - points[i]?).try_normalize();
+        let mut station = 0.;
+        for (i, pair) in points.array_windows::<2>().enumerate() {
+            let ([Some(start), Some(end)], Some(axis)) = (*pair, direction(i)) else {
+                continue;
+            };
+            let length = start.distance(end);
+            let base = station;
+            station += length;
+            let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M) else {
+                continue;
+            };
+            let h0 = f64::from(self.heights[i]) * 0.2;
+            let h1 = f64::from(self.heights[i + 1]) * 0.2;
+            let along = |p: DVec2| (p - start).dot(axis);
+            let rise = |p| h0 + (h1 - h0) * (along(p) / length);
+            self.reserve(survey, a, b, axis.perp(), [rise(a), rise(b)]);
+            // Trunk streets can still supply a frontage. Freeways and their
+            // slip roads never supply one, including at ground level.
+            if self.flags & (MOTORWAY | RAMP) == 0 && h0.max(h1) == 0. {
+                Arc::make_mut(&mut survey.streets).insert(road.id, a, b, self.half_width());
+            }
+            let Some((a, b)) = clip(start, end, lo, hi) else {
+                continue;
+            };
+            let normal_a = join(axis, i.checked_sub(1).and_then(direction), self.cuts[0]);
+            let normal_b = join(axis, direction(i + 1), self.cuts[1]);
+            let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+            let section = |p: DVec2| {
+                let side = normal_a.lerp(normal_b, along(p) / length) * self.half_width();
+                let lift = rise(p) as f32;
+                let grade = ground(p).max(blended_surface_m(&source.grid, p.x, p.y));
+                [p + side, p - side].map(|v| {
+                    let h = ground(v);
+                    let shore = survey.shore.height_near(v.x, v.y, 5.).unwrap_or(h);
+                    let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23;
+                    Vec3::new(v.x as f32, y, v.y as f32)
+                })
+            };
+            let steps = (a.distance(b) / 14.).ceil().max(1.) as usize;
+            for j in 0..steps {
+                let u = a.lerp(b, j as f64 / steps as f64);
+                let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+                let mid = (u + v) * 0.5;
+                if rise(mid) < 0.1
+                    && blended_surface_m(&source.grid, mid.x, mid.y)
+                        - blended_height_m(&source.grid, mid.x, mid.y)
+                        > 1.
+                    && !survey.shore.near(mid.x, mid.y, 0.)
+                {
+                    continue;
+                }
+                let [a0, a1] = section(u);
+                let [b0, b1] = section(v);
+                let at = base + along(u);
+                let len = u.distance(v);
+                let next = (16. - at).rem_euclid(32.);
+                let column = if next < len && rise(u + axis * next) > 3. {
+                    let p = u + axis * next;
+                    let top = (a0 + a1).lerp(b0 + b1, (next / len) as f32) * 0.5;
+                    Some((top, ground(p)))
+                } else {
+                    None
+                };
+                let cell = (mid / CHUNK_M).floor().as_ivec2();
+                Arc::make_mut(&mut survey.chunks)
+                    .entry((cell.x, cell.y))
+                    .or_default()
+                    .freeways
+                    .push(Span {
+                        corners: [a0, b0, b1, a1],
+                        lanes: self.lanes(),
+                        two_way: self.flags & TWO_WAY != 0,
+                        station: at as f32,
+                        length: len as f32,
+                        deck: rise(mid) > 0.65,
+                        column,
+                    });
+            }
+        }
+    }
+}
+
+// All road frames and mapped footprints must have arrived before testing columns.
+pub(in crate::settlement) fn check_columns(survey: &mut Survey) {
+    let levels = std::mem::take(&mut survey.freeway_levels);
+    if levels.is_empty() {
+        return;
+    }
+    for chunk in Arc::make_mut(&mut survey.chunks).values_mut() {
+        for span in &mut chunk.freeways {
+            if let Some((top, floor)) = span.column {
+                let x = f64::from(top.x);
+                let z = f64::from(top.z);
+                let clearance = top.y - floor - 0.23;
+                if survey.ground.near(x, z, 1.6)
+                    || levels
+                        .height_near(x, z, 1.6)
+                        .is_some_and(|neg| -neg + 1.8 < clearance)
+                    || survey.blocks.overlaps(&OrientedRect {
+                        centre: [x, z],
+                        half: [1.6; 2],
+                        yaw: 0.,
+                    })
+                {
+                    span.column = None;
+                }
+            }
+        }
+    }
+}
+
+impl Span {
+    pub(in crate::settlement) fn draw(
+        &self,
+        origin: DVec2,
+        meshes: &mut HashMap<[u8; 3], Builder>,
+    ) {
+        let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        let p = self.corners.map(|p| p - offset);
+        let quad = |b: &mut Builder, p: [Vec3; 4]| b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
+        quad(meshes.entry([70, 74, 78]).or_default(), p);
+        let ribbon = |left: f32, right: f32| {
+            [
+                p[0].lerp(p[3], left),
+                p[1].lerp(p[2], left),
+                p[1].lerp(p[2], right),
+                p[0].lerp(p[3], right),
+            ]
+        };
+        let width = p[0].distance(p[3]).max(1.);
+        if self.deck {
+            let concrete = meshes.entry([174, 169, 158]).or_default();
+            let bottom = p.map(|v| v - Vec3::Y * 1.);
+            quad(concrete, [bottom[3], bottom[2], bottom[1], bottom[0]]);
+            for (a, b) in [(0, 1), (2, 3)] {
+                quad(concrete, [p[a], bottom[a], bottom[b], p[b]]);
+            }
+            let w = 0.31 / width;
+            for edge in [ribbon(0., w), ribbon(1. - w, 1.)] {
+                let cap = edge.map(|v| v + Vec3::Y * 0.91);
+                quad(concrete, cap);
+                for (a, b) in [(0, 1), (2, 3)] {
+                    quad(concrete, [cap[a], edge[a], edge[b], cap[b]]);
+                }
+            }
+            if let Some((top, floor)) = self.column {
+                let top = top - offset;
+                let axis = (p[0] - p[3]).normalize_or(Vec3::X);
+                let turn = Quat::from_rotation_y((-axis.z).atan2(axis.x));
+                let h = (top.y - floor).max(2.);
+                concrete.cuboid(
+                    top - Vec3::Y * (h * 0.5 + 0.8),
+                    Vec3::new(2.1, h, 1.7),
+                    turn,
+                );
+                concrete.cuboid(top - Vec3::Y * 1.39, Vec3::new(width * 0.76, 1., 1.9), turn);
+            }
+        }
+        let paint = meshes.entry([224, 220, 202]).or_default();
+        let mut stripe = |at: f32, radius: f32, start: f32, end: f32| {
+            let [a, b, c, d] = ribbon(at - radius / width, at + radius / width);
+            let u = start / self.length;
+            let v = end / self.length;
+            quad(
+                paint,
+                [a.lerp(b, u), a.lerp(b, v), d.lerp(c, v), d.lerp(c, u)]
+                    .map(|p| p + Vec3::Y * 0.055),
+            );
+        };
+        for edge in [0.58 / width, 1. - 0.58 / width] {
+            stripe(edge, 0.105, 0., self.length);
+        }
+        for lane in 1..self.lanes {
+            let at = f32::from(lane) / f32::from(self.lanes);
+            if self.two_way && lane * 2 == self.lanes {
+                stripe(at, 0.18, 0., self.length);
+                continue;
+            }
+            let mut d = -self.station.rem_euclid(10.);
+            while d < self.length {
+                if d + 3.5 > 0. {
+                    stripe(at, 0.105, d.max(0.), (d + 3.5).min(self.length));
+                }
+                d += 10.;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile(flags: u8) -> Profile {
+        Profile {
+            flags,
+            cuts: [0; 2],
+            heights: [0; 32],
+        }
+    }
+
+    #[test]
+    fn sparse_profile_keeps_coordinates_and_checks_both_variable_fields() {
+        let mut data = b"MR2\x06\x00".to_vec();
+        data.extend([128, 64 | MOTORWAY | 2, 255, 7, 64, 65]);
+        data.push(1);
+        data.extend(42_u64.to_le_bytes());
+        data.extend(12_f64.to_le_bytes());
+        data.extend([1, 1, 0, 0, 2]);
+        data.extend([1, 2, 0, 0, 0, 0, 0, 0, 3, 4, 0, 0, 0, 0, 0, 0]);
+        let rows = decode(&data).unwrap();
+        let f = rows[0].freeway.as_ref().unwrap();
+        assert_eq!(rows[0].points, [[1, 3], [3, 7]]);
+        assert_eq!(f.cuts, [-1, 7]);
+        assert_eq!(f.heights[..2], [64, 65]);
+        for end in 0..data.len() {
+            assert!(decode(&data[..end]).is_err());
+        }
+        for (i, v) in [(5, 129), (6, 128), (9, 31), (3, 3), (3, 5)] {
+            let mut bad = data.clone();
+            bad[i] = v;
+            assert!(decode(&bad).is_err());
+        }
+    }
+
+    #[test]
+    fn split_bends_meet_and_slip_roads_protect_generated_lots_only() {
+        let a = DVec2::X;
+        let b = DVec2::new(0.6, 0.8);
+        let normal = join(a, Some(b), 0);
+        assert!(normal.distance(join(a, None, -32)) < 1e-8);
+        assert!(normal.distance(join(b, None, 32)) < 1e-8);
+        let ramp = profile(MOTORWAY | RAMP);
+        let trunk = profile(0);
+        let freeway = profile(MOTORWAY);
+        assert_eq!([ramp.lanes(), trunk.lanes(), freeway.lanes()], [1, 2, 3]);
+        assert!(
+            ramp.half_width() < trunk.half_width() && trunk.half_width() < freeway.half_width()
+        );
+        let mut survey = Survey::default();
+        ramp.reserve(&mut survey, DVec2::ZERO, 100. * a, DVec2::Y, [0.; 2]);
+        assert!(survey.ground.near(25., 1., 0.1));
+        assert!(!survey.ground.near(25., 18., 0.1));
+        assert!(survey.generated_only.near(25., 18., 0.1));
+        assert!(!survey.generated_only.near(25., 55., 0.1));
+    }
+
+    #[test]
+    fn elevated_columns_avoid_lower_decks_and_ground_streets() {
+        let mut survey = Survey::default();
+        let span = profile(MOTORWAY | 2);
+        span.reserve(
+            &mut survey,
+            DVec2::ZERO,
+            DVec2::X * 100.,
+            DVec2::Y,
+            [12.8; 2],
+        );
+        for (x, lift) in [(20., 0.), (40., 6.4)] {
+            span.reserve(
+                &mut survey,
+                DVec2::new(x, -10.),
+                DVec2::new(x, 10.),
+                DVec2::X,
+                [lift; 2],
+            );
+        }
+        let chunk = Arc::make_mut(&mut survey.chunks).entry((0, 0)).or_default();
+        for x in [20., 40., 60.] {
+            let point = Vec3::new(x, 13.03, 0.);
+            chunk.freeways.push(Span {
+                corners: [
+                    point + Vec3::Z * 6.,
+                    point + Vec3::Z * 6. + Vec3::X * 12.,
+                    point - Vec3::Z * 6. + Vec3::X * 12.,
+                    point - Vec3::Z * 6.,
+                ],
+                station: 0.,
+                length: 12.,
+                lanes: 3,
+                two_way: false,
+                deck: true,
+                column: Some((point, 0.)),
+            });
+        }
+        check_columns(&mut survey);
+        let spans = &survey.chunks[&(0, 0)].freeways;
+        assert!(spans[0].column.is_none() && spans[1].column.is_none());
+        assert!(spans[2].column.is_some());
+        assert!(survey.freeway_levels.is_empty());
+        let mut colours = HashMap::new();
+        spans[2].draw(DVec2::ZERO, &mut colours);
+        assert_eq!(colours.len(), 3);
+        assert!(colours.values().all(|builder| !builder.is_empty()));
+    }
+}

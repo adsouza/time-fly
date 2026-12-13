@@ -43,6 +43,17 @@ ISLAND_STREETS = {
         (-43.1664455, -22.8971224),  # Ilha Fiscal at the far end of the causeway
     )
 }
+# Mapped bridge spans in the 2026 road survey (longitude, latitude).
+# Their bank crossings select dry approaches just like pier entrances.
+# Never add these lines to the deck mesh or the building support mask.
+BRIDGE_BANK_REACH_M = 800
+BRIDGE_SPANS = {
+    "tokyo-1": (
+        ((139.7910261, 35.6828689), (139.7927642, 35.6819583)),  # 1572386632
+        ((139.7907364, 35.6868514), (139.7929198, 35.6878840)),  # 547864352
+        ((139.7929573, 35.6878274), (139.7907794, 35.6867948)),  # 1572927972
+    )
+}
 LAND_CLASSES = {"land", "island", "islet"}
 FRAMES_PER_PACK = 32
 YEAR = int(RELEASE[:4])
@@ -106,8 +117,8 @@ def _shore_chunks(part, sx, sy):
                     yield piece
 
 
-def _shore_parts(decks, land, lat, lon, reach_m=220):
-    """Low surfaces behind mapped pier entrances, clipped to actual dry land."""
+def _shore_parts(decks, land, lat, lon, reach_m=220, bridge_spans=()):
+    """Low surfaces behind mapped pier and bridge entrances, clipped to actual dry land."""
     sx = 111320 * math.cos(math.radians(lat))
     sy = 110574
 
@@ -117,9 +128,17 @@ def _shore_parts(decks, land, lat, lon, reach_m=220):
     coast = local(land)
     # A free-standing pontoon gives no evidence for a land connection.
     entrances = local(decks).intersection(coast.boundary)
+    near = entrances.buffer(reach_m, quad_segs=6)
+    if bridge_spans:
+        # Follow the bank around the bends beyond both crossings.
+        for span in bridge_spans:
+            banks = local(sh.LineString(span)).intersection(coast.boundary)
+            if len(sh.get_parts(banks)) != 2:
+                raise ValueError(f"expected two mapped banks at {span}")
+            entrances = entrances.union(banks)
+            near = near.union(banks.buffer(BRIDGE_BANK_REACH_M, quad_segs=6))
     if entrances.is_empty:
         return
-    near = entrances.buffer(reach_m, quad_segs=6)
     # Preserve the shore all the way around a point. The inland edge is
     # buried by terrain where the coarser mesh already stands above water.
     for part in sh.get_parts(coast.intersection(near)):
@@ -129,7 +148,7 @@ def _shore_parts(decks, land, lat, lon, reach_m=220):
         yield from _shore_chunks(geographic, sx, sy)
 
 
-def _shore(lat, lon, reach_m, features, decks, *, island_streets=()):
+def _shore(lat, lon, reach_m, features, decks, *, island_streets=(), bridge_spans=()):
     # Overture land is cut at the coast. Remove mapped basins and inland
     # water too, before any smoothing or widening for the terrain grid.
     # Longitude degrees get shorter poleward.
@@ -175,7 +194,7 @@ def _shore(lat, lon, reach_m, features, decks, *, island_streets=()):
         )
         if island.intersects(decks):
             coast = coast.difference(island)
-    pieces.extend(_shore_parts(decks, coast, lat, lon, reach_m))
+    pieces.extend(_shore_parts(decks, coast, lat, lon, reach_m, bridge_spans))
     pieces.sort(key=lambda p: p.bounds)
     return pieces, {"land_ids": sorted(land), "water_ids": sorted(water)}
 
@@ -353,6 +372,7 @@ def _survey(folder, key, point, seen):
             lon,
             reach,
             features,
+            bridge_spans=BRIDGE_SPANS.get(key, ()),
             island_streets=ISLAND_STREETS.get(key, ()),
         ),
     )
@@ -414,6 +434,8 @@ def bake(cache_dir):
                 "shore_polygons": stats["shore_polygons"],
                 "shore_reach_m": stats["shore_reach_m"],
             }
+            if key in BRIDGE_SPANS:
+                summary[key]["bridge_bank_reach_m"] = BRIDGE_BANK_REACH_M
     audit = {
         "overture": RELEASE,
         "approach_margin_m": APPROACH_M,

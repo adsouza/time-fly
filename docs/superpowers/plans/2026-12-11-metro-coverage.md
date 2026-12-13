@@ -28,7 +28,7 @@ Ship the chronology fixes as one small data PR, followed by sourced settlement a
 
 For each case, compare a stop before the change, a stop during the occupation and a later control. Check dates between playable stops in the lookup. Historical GHSL selection and historical population lookup are separate paths. A bound in the population table fixes the 1929 Brasília error. Any proposed intermediate post-1950 reconstruction also needs appropriate built-surface data.
 
-[PR #458](https://github.com/adsouza/time-fly/pull/458) delivered the Brasília, Shanghai and Hyderabad corrections. The follow-up adds the Chaktai port quarter and municipal counts for Chittagong, plus separate occupations at Ming Urik and Chorsu for Tashkent. The [site evidence and modeled extents](../../../data/culture/sites/README.md#chittagong-and-the-tashkent-oasis) accompany the [matched flight views](../../testing/metros/chittagong-tashkent.jpg).
+[PR #458](https://github.com/adsouza/time-fly/pull/458) delivered the Brasília, Shanghai and Hyderabad corrections. The follow-up adds the Chaktai port quarter and municipal counts for Chittagong, plus separate occupations at Ming Urik and Chorsu for Tashkent. The [site evidence and modeled extents](../../../data/culture/sites/README.md#chittagong-and-the-tashkent-oasis) accompany the [matched flight views](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/chittagong-tashkent.jpg).
 
 ## 3. Review historical representation across the full list
 

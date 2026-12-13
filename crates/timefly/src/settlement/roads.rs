@@ -14,6 +14,8 @@ use super::{
 };
 use crate::geometry::Builder;
 
+pub(super) mod freeway;
+
 #[derive(Deserialize)]
 pub(super) struct Road {
     #[cfg_attr(not(test), allow(dead_code))]
@@ -26,12 +28,25 @@ pub(super) struct Road {
     conjectural: u8,
     path: u8,
     points: Vec<[i32; 2]>,
+    #[serde(skip)]
+    freeway: Option<Box<freeway::Profile>>,
 }
 
 /// Historical frames contain dated JSON rows. MR1 is the compact, Present-only
 /// road payload inside the same independently compressed TRD1 frame.
 pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
-    let Some(body) = bytes.strip_prefix(b"MR1") else {
+    let (body, extra) = if let Some(body) = bytes.strip_prefix(b"MR1") {
+        (body, &[][..])
+    } else if let Some([lo, hi, tail @ ..]) = bytes.strip_prefix(b"MR2") {
+        let size = u16::from_le_bytes([*lo, *hi]);
+        if size == 0 {
+            return Err(std::io::ErrorKind::InvalidData.into());
+        }
+        let (extra, body) = tail
+            .split_at_checked(usize::from(size))
+            .ok_or(std::io::ErrorKind::InvalidData)?;
+        (body, extra)
+    } else {
         return Ok(serde_json::from_slice(bytes)?);
     };
     let bad = || std::io::Error::new(std::io::ErrorKind::InvalidData, "invalid modern road frame");
@@ -79,11 +94,13 @@ pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
             conjectural: field(18),
             path: field(19),
             points: line,
+            freeway: None,
         });
     }
     if cursor != count {
         return Err(bad());
     }
+    freeway::read_profiles(extra, &mut roads)?;
     Ok(roads)
 }
 
@@ -255,6 +272,10 @@ impl Road {
             ));
             basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
         };
+        if let Some(profile) = &self.freeway {
+            profile.project(source, key, survey, self, local);
+            return;
+        }
         let rect = key.rect();
         let lo = DVec2::from(rect.min_m);
         let hi = lo + rect.size_m;
@@ -330,17 +351,19 @@ impl Road {
                             }
                             let corners = [u + side, v + side, v - side, u - side].map(|p| {
                                 let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                                let h = if near_shore {
-                                    shore
-                                        .height_near(p.x, p.y, 5.)
-                                        .map_or(h, |grade| h.max(grade))
-                                } else {
-                                    h
-                                };
+                                let bank = near_shore
+                                    .then(|| shore.height_near(p.x, p.y, 5.))
+                                    .flatten();
                                 let height = match self.crossing {
-                                    1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
-                                    3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),
-                                    _ => h,
+                                    1 => bridge_height(
+                                        h,
+                                        blended_surface_m(&source.grid, p.x, p.y),
+                                        bank,
+                                    ),
+                                    3 => h
+                                        .max(blended_surface_m(&source.grid, p.x, p.y))
+                                        .max(bank.unwrap_or(h)),
+                                    _ => h.max(bank.unwrap_or(h)),
                                 };
                                 Vec3::new(p.x as f32, height + 0.23, p.y as f32)
                             });
@@ -358,9 +381,26 @@ impl Road {
         }
     }
 }
+
+// The mapped bank already stands above the water. Adding bridge clearance
+// again leaves a vertical step where the road and bridge share a vertex.
+fn bridge_height(ground: f32, surface: f32, bank: Option<f32>) -> f32 {
+    bank.map_or(ground.max(surface) + 1.5, |grade| ground.max(grade))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bridge_and_approach_meet_at_the_surveyed_bank_grade() {
+        let bank = super::super::industry::SHORE_HEIGHT_M;
+        for ground in [-5., 3.] {
+            assert_eq!(bridge_height(ground, 0., Some(bank)), ground.max(bank));
+        }
+        assert_eq!(bridge_height(-5., 0., None), 1.5);
+        assert_eq!(bridge_height(3., 3., None), 4.5);
+    }
 
     #[test]
     fn modern_road_deltas_cross_rows_and_reset_each_frame() {
@@ -426,6 +466,7 @@ mod tests {
                 conjectural: 0,
                 path,
                 points: vec![],
+                freeway: None,
             };
             road.reserve(&mut survey, DVec2::ZERO, DVec2::X * 10., DVec2::Y, year);
             assert!(survey.reservations().any(|ground| ground.near(5., 0., 0.1)));

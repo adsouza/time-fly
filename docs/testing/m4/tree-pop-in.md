@@ -55,9 +55,9 @@ a quarter cell a plant).
   (62° N 27° E), a quarter of the web's time box. `main` (top rows) landed 20 tree tiles within
   200 m of the fly between 1 and 7 s, most with the fly inside them; the fix (bottom rows) none.
 
-  ![Shots 53 and 57: main's ranking leaves bare ground under the fly until a whole tile appears](renders/tree-pop-in-shots-53-57.jpg)
+  ![Shots 53 and 57: main's ranking leaves bare ground under the fly until a whole tile appears](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m4/renders/tree-pop-in-shots-53-57.jpg)
 
-  ![Shots 72 and 76: main's forest ends a short way ahead and the band fills in](renders/tree-pop-in-shots-72-76.jpg)
+  ![Shots 72 and 76: main's forest ends a short way ahead and the band fills in](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m4/renders/tree-pop-in-shots-72-76.jpg)
 
 ## Not covered
 
@@ -88,4 +88,4 @@ Both use 1280 × 720, a pinned 75% render scale and simplified noise. To repeat
 the moving check, run the `region_tour` example with `-3,-60,0 forest skimtime
 850 --render-scale=0.75 --noise=simple` after the output directory and resolution.
 
-[Compare the original and updated forest at both heights](renders/distant-forest-comparison.jpg)
+[Compare the original and updated forest at both heights](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m4/renders/distant-forest-comparison.jpg)

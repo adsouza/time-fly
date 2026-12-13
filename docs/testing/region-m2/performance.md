@@ -1,5 +1,7 @@
 # Region worlds (M2): performance and size
 
+[Regional reference images in Time Fly Data](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2)
+
 ## Tile bake (Task 1)
 
 `cd tools/bake && uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles`
@@ -687,7 +689,7 @@ TIMEFLY_LOG_DIR="$(mktemp -d)" cargo run --release -p timefly --example region_t
 
 - **Scenes:**
   - the Sahara at 23° N, 10° E, 0 ka: the sand sea fills the view at 400 m and at 8 km (see
-    `docs/testing/art-pass/after/sahara-0ka-low-shaded.png` and `sahara-0ka-shaded.png`);
+    [`docs/testing/art-pass/after/sahara-0ka-low-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/art-pass/after/sahara-0ka-low-shaded.png) and [`sahara-0ka-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/sahara-0ka-shaded.png));
   - the reference is the Himalayas bench centre (28° N, 86.9° E, 0 ka): no desert, so no dune or
     stony-plain work. It has snow, rock and forest, with the same water-free view.
 - **Setup:** the same M4, release build and window request as the bench (clamped by the 1920 ×

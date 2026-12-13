@@ -150,13 +150,13 @@ within; every other bar, the lakes and the outlets digit for digit the same (the
 untouched).
 
 **Frames** (`region_tour <out> 1920x1080 LAT,LON,0 <name> high 6000`, looking 45° down):
-- Hells Canyon ([joins-hells-after.jpg](joins-hells-after.jpg)): as after Task 11g; its joins
+- Hells Canyon ([joins-hells-after.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-hells-after.jpg)): as after Task 11g; its joins
   stood at most 29 m above their water already (now 31 m, with a fourth join gathered).
-- The Indus tributaries region ([joins-indus-after.jpg](joins-indus-after.jpg)): unchanged in
+- The Indus tributaries region ([joins-indus-after.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-indus-after.jpg)): unchanged in
   kind; its four joins stand at most 1 m above their water.
 - The biggest gain, at (29.44, 101.12) in the Hengduan ranges: before
-  ([joins-sichuan-before.jpg](joins-sichuan-before.jpg), 8a8a2be) and after
-  ([joins-sichuan-after.jpg](joins-sichuan-after.jpg)). At this height the change is small: the
+  ([joins-sichuan-before.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-sichuan-before.jpg), 8a8a2be) and after
+  ([joins-sichuan-after.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/joins-sichuan-after.jpg)). At this height the change is small: the
   brown tributary channel that ran along the canyon wall beside the course is gone. The census
   measures against the straight chord; the old corridor relaxation's own height at this join was
   not measured, so part of the 1,163 m may have been avoided already. The course's own water in
@@ -244,9 +244,9 @@ pass's lakes holding the map lake's nodes, with their node counts: Baikal reads
 
 **Hells Canyon** (`region_tour <out> 1920x1080 45.28,-116.59,0 hells high 6000`, looking 45°
 down): before, the eastern river crossed the ridge to the north-east in a black-floored notch
-([hells-canyon-ridge-before.jpg](hells-canyon-ridge-before.jpg), Task 11b fix round 2's build;
+([hells-canyon-ridge-before.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/hells-canyon-ridge-before.jpg), Task 11b fix round 2's build;
 Task 11e's probe measured the same gash at d06f13b). After, the notch is gone and the Salmon runs
-north in its own valley at the top right ([hells-canyon-ridge-after.jpg](hells-canyon-ridge-after.jpg)).
+north in its own valley at the top right ([hells-canyon-ridge-after.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/hells-canyon-ridge-after.jpg)).
 
 ## Result, 2026-11-26 (Task 11f: lakes baked at their bed)
 
@@ -1353,7 +1353,7 @@ choices below were made while building it.
 
   A `region_tour` render of the worst node (Hells Canyon, 45.28° N, 116.59° W, 0 ka, 6,000 m
   above the ground, looking north and 45° down;
-  [hells-canyon-burn-down.jpg](hells-canyon-burn-down.jpg)) shows the following:
+  [hells-canyon-burn-down.jpg](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/rivers/hells-canyon-burn-down.jpg)) shows the following:
   - South of the camera the river runs as a narrow, straight, uniformly dark-brown channel along
     the canyon floor, with no water drawn in it.
   - North of the camera the river is blue and meanders.

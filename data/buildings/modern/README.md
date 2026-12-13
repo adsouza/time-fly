@@ -39,6 +39,7 @@ Run from the repository root with a writable cache outside the checkout. Fetch t
 
 ```sh
 uv run --script packaging/bake_metro_buildings.py /tmp/timefly-metro-cache --jobs 3
+python3 packaging/fetch_historical.py crates/timefly/assets
 python3 packaging/check_survey_bundles.py crates/timefly/assets --remote-osm
 python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
 (cd tools/bake && uv run --locked pytest -q ../../packaging/test_{metro_buildings,survey_bundles}.py)

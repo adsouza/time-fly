@@ -2,7 +2,7 @@
 
 From the east bank, the former capital and its town stand across the Chao Phraya. The earlier flight reached the town across dry ground. The wider flight follows the surveyed river south of the royal precinct and around the bend upstream.
 
-![Two matched views of the river and town](thonburi-crossing.jpg)
+![Two matched views of the river and town](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/thonburi-crossing.jpg)
 
 | Camera | Position | Heading | Height above ground | Pitch |
 |---|---|---:|---:|---:|

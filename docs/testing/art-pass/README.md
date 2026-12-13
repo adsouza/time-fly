@@ -1,5 +1,7 @@
 # Art pass: reference renders
 
+[Art pass renders in Time Fly Data](https://github.com/adsouza/time-fly-data/tree/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/art-pass)
+
 The art pass (design: `docs/superpowers/specs/2026-11-23-art-pass-design.md`, plan and rulings:
 `docs/superpowers/plans/2026-11-23-art-pass.md`) changes five looks in the region worlds:
 
@@ -149,7 +151,7 @@ round.
 - **After:** the blotches are gone. Deep shade takes its hue from the surface, not from the blue
   sky ambient (ruling R7).
 - **Measured:** pixels with B > 120 and B − R > 70 went from 147 to 0.
-- The M2 docs shot `docs/testing/region-m2/bench-himalayas-0ka-shaded.png` shows the before.
+- The M2 docs shot [`docs/testing/region-m2/bench-himalayas-0ka-shaded.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/bench-himalayas-0ka-shaded.png) shows the before.
 
 ### Grand Canyon, 0 ka (36.08° N, 112.25° W): `grand-canyon-0ka`, `grand-canyon-0ka-low`
 

@@ -49,9 +49,9 @@ The matched native views use the `region_tour` example at 960 × 600, on integra
 
 ## Matched flight views
 
-![Chicago before and after from the lake and the river, including 1991 and 1929](chicago-skyline.jpg)
+![Chicago before and after from the lake and the river, including 1991 and 1929](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/chicago-skyline.jpg)
 
-![Futian and Luohu before and after, including Luohu in 1991 and 1929](shenzhen-skyline.jpg)
+![Futian and Luohu before and after, including Luohu in 1991 and 1929](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/metros/shenzhen-skyline.jpg)
 
 All eight paired views used the real terrain and completed hydrology. The river pass shows water between the tower blocks. In Luohu the single tall form in the 1991 approach is Guomao. The 1929 pair retains the earlier landscape.
 

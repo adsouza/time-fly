@@ -264,12 +264,16 @@ pub fn app(
     if bench.is_none() && !args.background {
         downloads::register(&mut app);
     }
-    // Historical OSM and present-day surveys have independent pins in the data repo.
+    // Each survey collection has an independent pin in the data repository.
     // Native builds also support local packs and a cache.
     #[cfg(target_arch = "wasm32")]
     {
         use bevy::asset::{AssetApp, io::AssetSourceBuilder};
-        for (name, root) in [("osm", osm_assets()), ("modern", modern_assets())] {
+        for (name, root) in [
+            ("osm", osm_assets()),
+            ("modern", modern_assets()),
+            ("ohm", ohm_assets()),
+        ] {
             app.register_asset_source(name, AssetSourceBuilder::platform_default(&root, None));
         }
     }
@@ -460,6 +464,10 @@ pub fn app(
 
 fn osm_assets() -> String {
     survey_assets(include_str!("../../../data/osm/history/revision.txt"))
+}
+
+fn ohm_assets() -> String {
+    survey_assets(include_str!("../../../data/historical/revision.txt"))
 }
 
 fn modern_assets() -> String {

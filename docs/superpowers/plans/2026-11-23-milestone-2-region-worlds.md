@@ -511,7 +511,7 @@ docs/testing/region-m2/              screenshots, performance.md
   equals `blended_height_m` within 0.5 m. Run it locally. Expected: PASS.
 - [ ] **Step 4: Check by eye.**
   - Run `cargo run -p timefly -- --region=46.5,10,0`.
-  - Screenshot to `docs/testing/region-m2/cdlod-wire.png` using a debug wireframe toggle (`F2`).
+  - Screenshot to [`docs/testing/region-m2/cdlod-wire.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/region-m2/cdlod-wire.png) using a debug wireframe toggle (`F2`).
   - No cracks at ring transitions while flying.
 - [ ] **Step 5: Run the tests, check wasm, commit.**
 

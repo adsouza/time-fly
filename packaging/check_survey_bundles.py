@@ -49,9 +49,15 @@ def _bounded_pack(path, expected_bounds, magic):
         raise ValueError(f"{path}: building bounds disagree with the index")
 
 
-def check(assets, *, remote_osm=False, remote_modern=False):
+def check(assets, *, remote_osm=False, remote_modern=False, remote_historical=False):
+    if remote_historical:
+        for ext in ("opm", "opg"):
+            if any((assets / "ohm-political").glob(f"*.{ext}")):
+                raise ValueError("Unexpected local packs in remote layer ohm-political")
     for directory, index_dir, extension, per_bundle in LAYERS:
-        if remote_modern and directory.startswith("modern-"):
+        if (remote_modern and directory.startswith("modern-")) or (
+            remote_historical and directory in ("historical-roads", "ohm-buildings", "ohm-industry")
+        ):
             if any((assets / directory).glob(f"*.{extension}")):
                 raise ValueError(f"Unexpected local packs in remote layer {directory}")
             continue
@@ -76,4 +82,5 @@ if __name__ == "__main__":
         Path(sys.argv[1]),
         remote_osm="--remote-osm" in sys.argv[2:],
         remote_modern="--remote-modern" in sys.argv[2:],
+        remote_historical="--remote-historical" in sys.argv[2:],
     )

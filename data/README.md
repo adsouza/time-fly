@@ -949,6 +949,10 @@ waves and subdivides the join with dry terrain to edges of at most 5 m.
 These surfaces follow Overture land minus mapped water within 220 m of
 where a pier meets the coast. Dar es Salaam uses 550 m to include the
 market streets and approaches on both sides of the ferry channel.
+In Tokyo, three bridge centrelines from the same pinned street survey
+select the banks on both sides of two river crossings. The bake follows
+mapped dry land within 800 m of these intersections to include the bends.
+The spans themselves add neither land nor pier decks.
 Across from Praça XV in Rio, two points on mapped streets select the complete
 dry polygons of Ilha das Cobras and Ilha Fiscal, including the narrow causeway.
 These islands have no pier entrance to trigger the usual shore treatment.

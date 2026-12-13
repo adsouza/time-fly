@@ -105,6 +105,7 @@ python3 "$root/packaging/stage_tables.py" "$root/data" "$lib/assets/tables"
 # The game loads numbered road and survey bundles using its external indexes.
 python3 "$root/packaging/fetch_osm_history.py" --check "$assets"
 python3 "$root/packaging/fetch_modern.py" --check "$assets"
+python3 "$root/packaging/fetch_historical.py" --check "$assets"
 mkdir -p "$lib/assets/modern-roads"
 cp "$assets"/modern-roads/*.rds "$lib/assets/modern-roads/"
 cp "$root/data/roads/modern/audit.json" "$root/data/roads/modern/tiles.json" "$lib/assets/modern-roads/"

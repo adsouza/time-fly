@@ -31,6 +31,11 @@ crates/timefly/assets/data/
 # The web build's fetched tables, staged for the development runner (packaging/stage_tables.py).
 crates/timefly/assets/tables/
 # Optional full offline surveys fetched from adsouza/time-fly-data.
+/crates/timefly/assets/ohm-buildings/
+/crates/timefly/assets/historical-roads/
+/crates/timefly/assets/ohm-industry/
+/crates/timefly/assets/ohm-political/
+/data/culture/political/areas-*.bin
 /crates/timefly/assets/osm-buildings/
 /crates/timefly/assets/osm-roads/
 /crates/timefly/assets/modern-buildings/

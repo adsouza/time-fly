@@ -36,19 +36,19 @@ Tick a box when it passes. If one fails, note what you saw next to it (a screens
 
 **Reference shots** (this folder; `examples/region_tour.rs`, offscreen at 1280 × 720, Task 11's
 tree):
-- `alps-cloud-half.png`: the cloud held at density 0.5 over the Alps at 21 ka, 8 km up
+- [`alps-cloud-half.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/alps-cloud-half.png): the cloud held at density 0.5 over the Alps at 21 ka, 8 km up
   (`cloud` mode). Near ground is veiled, not sharp in front of the cloud.
-- `alps-cloud-full.png`: the same at density 1.0, the white-out (note the pale HUD text, check 8).
-- `himalayas-globe-above.png`: the fly 300 km above the cloud top over the Himalayas (`dive`
+- [`alps-cloud-full.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/alps-cloud-full.png): the same at density 1.0, the white-out (note the pale HUD text, check 8).
+- [`himalayas-globe-above.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/himalayas-globe-above.png): the fly 300 km above the cloud top over the Himalayas (`dive`
   mode).
-- `himalayas-region-below.png`: the region below the cloud base after that dive, at 230 km (for
+- [`himalayas-region-below.png`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/himalayas-region-below.png): the region below the cloud base after that dive, at 230 km (for
   check 9).
-- `globe-framing-top.jpg`, `globe-framing-top-portrait.jpg`, `globe-framing-mid.jpg` and
-  `globe-framing-above-cloud.jpg`: the globe chase over 30° N 15° E at the start altitude
+- [`globe-framing-top.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-top.jpg), [`globe-framing-top-portrait.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-top-portrait.jpg), [`globe-framing-mid.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-mid.jpg) and
+  [`globe-framing-above-cloud.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-above-cloud.jpg): the globe chase over 30° N 15° E at the start altitude
   (8,282 km, 16:9 and 9:16), mid-way (3,150 km) and just above the cloud (2,600 km), Task 14's
   tree (`globebug` mode, 1280 × 720 scaled down). At the dive altitude the cloud is a
   white-out.
-- `wings-after-globe-descent.jpg`: the wings in a full-speed descent over the globe with the
+- [`wings-after-globe-descent.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/wings-after-globe-descent.jpg): the wings in a full-speed descent over the globe with the
   view dragged fully up (the eye at its 20° floor; `globedescent` mode, a 4K crop).
 
 ## Design §10 checks
@@ -107,7 +107,7 @@ Look for the fly, without hunting for it, at each of these:
 
 - [ ] the globe's top altitude (just after launch). The camera is behind the fly, not over it,
       and the whole globe is in view, nearly centred, with the fly over its upper part (your
-      "A: globe centred", Task 14; `globe-framing-top.jpg`, `globe-framing-top-portrait.jpg`);
+      "A: globe centred", Task 14; [`globe-framing-top.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-top.jpg), [`globe-framing-top-portrait.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/globe-framing-top-portrait.jpg));
 - [ ] just above the cloud top (2,500 km) and at the dive altitude (1,200 km);
 - [ ] in a region just below the cloud base (about 290 km) and at 230 km where you emerge;
 - [ ] in a region near the ground (300 m to a few km), over dark forest and over snow.
@@ -131,8 +131,8 @@ Fly a full journey: dive, two hops, climb out.
 ### 16. Bug shots and the compass (Task 12, the owner's request of 2026-11-26)
 
 Reference frames (this folder, `examples/region_tour.rs` `bugshot` and `globebug`, offscreen at
-1280 × 720): `hud-region.jpg` (the Alps at the present, 8 km up, facing NE 47°) and
-`hud-globe.jpg` (over the Himalayas at 5,000 km, facing NE 47°). `hud-globe.jpg` was rendered
+1280 × 720): [`hud-region.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/hud-region.jpg) (the Alps at the present, 8 km up, facing NE 47°) and
+[`hud-globe.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/hud-globe.jpg) (over the Himalayas at 5,000 km, facing NE 47°). [`hud-globe.jpg`](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/m3/hud-globe.jpg) was rendered
 before Task 14, so it shows the old globe framing (the camera over the fly); judge the HUD in
 it, not the camera.
 
