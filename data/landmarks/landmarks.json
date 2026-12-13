@@ -53009,6 +53009,2463 @@
           ]
         }
       ]
+    },
+    {
+      "id": "goryokaku",
+      "rank": 146,
+      "group": "goryokaku",
+      "name": "Goryōkaku",
+      "category": "fortress",
+      "anchor": [41.79694, 140.75694],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [580, 580]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku",
+            "phase": "office"
+          },
+          "caption": "The magistrate’s office moves inside the earthworks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku",
+            "phase": "park"
+          },
+          "caption": "The central offices have been dismantled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku"
+          },
+          "caption": "The magistrate’s office returns inside the star moat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citadelle-laferriere",
+      "rank": 147,
+      "group": "citadelle-laferriere",
+      "name": "Citadelle Laferrière",
+      "category": "fortress",
+      "anchor": [19.573611, -72.243889],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [182, 110]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1820,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "citadelle-laferriere"
+          },
+          "caption": "Henri Christophe’s citadel crowns the ridge above Milot",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadelle_Laferri%C3%A8re",
+            "https://whc.unesco.org/en/list/180/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallgrimskirkja",
+      "rank": 148,
+      "group": "hallgrimskirkja",
+      "name": "Hallgrímskirkja",
+      "category": "church",
+      "anchor": [64.1417, -21.9266],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [88, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hallgrimskirkja"
+          },
+          "caption": "Stepped concrete wings rise above Reykjavík",
+          "top_m": 74.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hallgr%C3%ADmskirkja",
+            "https://www.hallgrimskirkja.is/en-gb/husi%C3%B0-og-sagan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "las-lajas",
+      "rank": 149,
+      "group": "las-lajas",
+      "name": "Las Lajas Sanctuary",
+      "category": "church",
+      "anchor": [0.8055, -77.586],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [112, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "cut_m": 43,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "las-lajas",
+            "phase": "foundations"
+          },
+          "caption": "The sanctuary rises from the gorge",
+          "top_m": 48,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Las_Lajas_Shrine",
+            "https://colombia.travel/en/ipiales",
+            "https://laslajas.org/construccion-del-templo/"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "las-lajas"
+          },
+          "caption": "A Gothic sanctuary spans the Guáitara gorge",
+          "top_m": 95,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Las_Lajas_Shrine",
+            "https://colombia.travel/en/ipiales",
+            "https://laslajas.org/construccion-del-templo/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sutro-tower",
+      "rank": 150,
+      "group": "sutro-tower",
+      "name": "Sutro Tower",
+      "category": "communications tower",
+      "anchor": [37.75523, -122.45284],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [84, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sutro-tower"
+          },
+          "caption": "Three striped legs carry San Francisco’s broadcast masts",
+          "top_m": 298,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sutro_Tower",
+            "https://www.sutrotower.com/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canton-tower",
+      "rank": 151,
+      "group": "canton-tower",
+      "name": "Canton Tower",
+      "category": "communications tower",
+      "anchor": [23.10889, 113.31889],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [102, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canton-tower"
+          },
+          "caption": "The twisted lattice overlooks the Pearl River",
+          "top_m": 600,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canton_Tower",
+            "https://www.arup.com/globalassets/downloads/insights/a/arups-innovation-legacy/arup-innovation-legacy.pdf#page=26"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cctv-headquarters",
+      "rank": 152,
+      "group": "cctv-headquarters",
+      "name": "CCTV Headquarters",
+      "category": "architecture",
+      "anchor": [39.91347, 116.45805],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [200, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cctv-headquarters"
+          },
+          "caption": "Two leaning towers join above Beijing",
+          "top_m": 234,
+          "sources": [
+            "https://en.wikipedia.org/wiki/CCTV_Headquarters",
+            "https://www.oma.com/projects/cctv-headquarters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tjibaou-centre",
+      "rank": 153,
+      "group": "tjibaou-centre",
+      "name": "Tjibaou Cultural Centre",
+      "category": "architecture",
+      "anchor": [-22.25628, 166.48193],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [272, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1998,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tjibaou-centre"
+          },
+          "caption": "Ten timber shells recall Kanak great houses",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tjibaou_Cultural_Centre",
+            "https://centretjibaou.nc/index.php/histoire"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-jesus",
+      "rank": 154,
+      "group": "fort-jesus",
+      "name": "Fort Jesus",
+      "category": "fortress",
+      "anchor": [-4.06278, 39.67972],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [142, 126]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1596,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-jesus"
+          },
+          "caption": "Coral walls enclose the courtyard on Mombasa Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Jesus",
+            "https://whc.unesco.org/en/list/1295/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mehrangarh",
+      "rank": 155,
+      "group": "mehrangarh",
+      "name": "Mehrangarh Fort",
+      "category": "fortress",
+      "anchor": [26.29806, 73.01889],
+      "yaw_deg": 175,
+      "footprint": {
+        "rect": [440, 220]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1459,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "mehrangarh",
+            "phase": "early"
+          },
+          "caption": "Rao Jodha establishes his hilltop fort",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehrangarh"
+          ]
+        },
+        {
+          "from": 1806,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "mehrangarh"
+          },
+          "caption": "Palace terraces rise above Jodhpur’s sandstone walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mehrangarh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "krak-des-chevaliers",
+      "rank": 156,
+      "group": "krak-des-chevaliers",
+      "name": "Krak des Chevaliers",
+      "category": "fortress",
+      "anchor": [34.757, 36.2947],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [244, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1271,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "krak-des-chevaliers"
+          },
+          "caption": "An outer curtain surrounds the Hospitaller stronghold",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Krak_des_Chevaliers",
+            "https://whc.unesco.org/en/list/1229/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suomenlinna",
+      "rank": 157,
+      "group": "suomenlinna",
+      "name": "Suomenlinna",
+      "category": "fortress",
+      "anchor": [60.14361, 24.98444],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [1600, 870]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1748,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "suomenlinna",
+            "phase": "early"
+          },
+          "caption": "The first island works of Sveaborg",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suomenlinna",
+            "https://whc.unesco.org/en/list/583/",
+            "https://frantic.s3.eu-west-1.amazonaws.com/suomenlinna/2022/04/27162544/ENG_2022_sl_yleisesite.pdf#page=2"
+          ]
+        },
+        {
+          "from": 1808,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "suomenlinna"
+          },
+          "caption": "Granite ramparts follow the islands off Helsinki",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Suomenlinna",
+            "https://whc.unesco.org/en/list/583/",
+            "https://frantic.s3.eu-west-1.amazonaws.com/suomenlinna/2022/04/27162544/ENG_2022_sl_yleisesite.pdf#page=2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malbork",
+      "rank": 158,
+      "group": "malbork",
+      "name": "Malbork Castle",
+      "category": "fortress",
+      "anchor": [54.03972, 19.02778],
+      "yaw_deg": 342,
+      "footprint": {
+        "rect": [432, 258]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1406,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "malbork"
+          },
+          "caption": "The high and middle castles overlook the Nogat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Malbork_Castle",
+            "https://whc.unesco.org/en/list/847/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elmina",
+      "rank": 159,
+      "group": "elmina",
+      "name": "Elmina Castle",
+      "category": "fortress",
+      "anchor": [5.0826, -1.3481],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [134, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1482,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elmina",
+            "phase": "early"
+          },
+          "caption": "A Portuguese trading fort on the Gold Coast",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elmina_Castle",
+            "https://whc.unesco.org/en/list/34/"
+          ]
+        },
+        {
+          "from": 1637,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elmina"
+          },
+          "caption": "The Dutch take over the trading post used in the Atlantic slave trade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elmina_Castle",
+            "https://whc.unesco.org/en/list/34/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-felipe-barajas",
+      "rank": 160,
+      "group": "san-felipe-barajas",
+      "name": "Castillo San Felipe de Barajas",
+      "category": "fortress",
+      "anchor": [10.4225, -75.5392],
+      "yaw_deg": 38,
+      "footprint": {
+        "rect": [258, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1657,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-barajas",
+            "phase": "early"
+          },
+          "caption": "The summit fort overlooks Cartagena",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Felipe_de_Barajas",
+            "https://whc.unesco.org/en/list/285/"
+          ]
+        },
+        {
+          "from": 1763,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "san-felipe-barajas"
+          },
+          "caption": "Terraces extend down San Lázaro hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Felipe_de_Barajas",
+            "https://whc.unesco.org/en/list/285/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-denison",
+      "rank": 161,
+      "group": "fort-denison",
+      "name": "Fort Denison",
+      "category": "fortress",
+      "anchor": [-33.8549, 151.2255],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [116, 48]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-denison"
+          },
+          "caption": "A round sandstone tower rises from the harbor island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Denison",
+            "https://www.environment.nsw.gov.au/sites/default/files/fort-denison-conservation-management-plan-180234.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fort-santiago",
+      "rank": 162,
+      "group": "fort-santiago",
+      "name": "Fort Santiago",
+      "category": "fortress",
+      "anchor": [14.595, 120.96944],
+      "yaw_deg": 316,
+      "footprint": {
+        "rect": [302, 198]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1571,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fort-santiago",
+            "phase": "timber"
+          },
+          "caption": "Wooden walls mark the first Spanish fort",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Santiago"
+          ]
+        },
+        {
+          "from": 1593,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "fort-santiago"
+          },
+          "caption": "The stone citadel stands at the mouth of the Pasig",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fort_Santiago"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "san-marcos",
+      "rank": 163,
+      "group": "san-marcos",
+      "name": "Castillo de San Marcos",
+      "category": "fortress",
+      "anchor": [29.89778, -81.31139],
+      "yaw_deg": 7,
+      "footprint": {
+        "rect": [162, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1695,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "san-marcos"
+          },
+          "caption": "Four coquina bastions enclose a square court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Castillo_de_San_Marcos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bellver",
+      "rank": 164,
+      "group": "bellver",
+      "name": "Bellver Castle",
+      "category": "fortress",
+      "anchor": [39.56375, 2.619338],
+      "yaw_deg": 30,
+      "footprint": {
+        "rect": [120, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1311,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bellver"
+          },
+          "caption": "An arched bridge joins the round keep to the castle",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bellver_Castle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fasil-ghebbi",
+      "rank": 165,
+      "group": "fasil-ghebbi",
+      "name": "Fasil Ghebbi",
+      "category": "fortress",
+      "anchor": [12.6075, 37.47],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [324, 230]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1636,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fasil-ghebbi"
+          },
+          "caption": "Gondar becomes the royal capital",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fasil_Ghebbi",
+            "https://whc.unesco.org/en/list/19/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-morro",
+      "rank": 166,
+      "group": "el-morro",
+      "name": "El Morro",
+      "category": "fortress",
+      "anchor": [23.1504639, -82.3566639],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [300, 186]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 22
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "el-morro",
+            "phase": "early"
+          },
+          "caption": "The fort overlooks the harbor channel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morro_Castle_(Havana)",
+            "https://whc.unesco.org/en/list/204/"
+          ]
+        },
+        {
+          "from": 1845,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "el-morro"
+          },
+          "caption": "The lighthouse marks the entrance to Havana Bay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Morro_Castle_(Havana)",
+            "https://whc.unesco.org/en/list/204/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "santa-teresa",
+      "rank": 167,
+      "group": "santa-teresa",
+      "name": "Fortaleza de Santa Teresa",
+      "category": "fortress",
+      "anchor": [-33.97222, -53.54861],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [212, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1762,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "santa-teresa",
+            "phase": "early"
+          },
+          "caption": "Construction starts near the Atlantic coast",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortaleza_de_Santa_Teresa"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "santa-teresa"
+          },
+          "caption": "Stone walls enclose five irregular corners",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fortaleza_de_Santa_Teresa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kizhi",
+      "rank": 168,
+      "group": "kizhi",
+      "name": "Kizhi Pogost",
+      "category": "church",
+      "anchor": [62.066667, 35.225],
+      "yaw_deg": 18,
+      "footprint": {
+        "rect": [146, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1714,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi",
+            "phase": "single"
+          },
+          "caption": "Twenty-two domes crown the Transfiguration Church",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        },
+        {
+          "from": 1764,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi",
+            "phase": "pair"
+          },
+          "caption": "The Intercession Church joins the ensemble",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        },
+        {
+          "from": 1862,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kizhi"
+          },
+          "caption": "A timber bell tower joins the two churches",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kizhi_Pogost",
+            "https://whc.unesco.org/en/list/544/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "florence-duomo",
+      "rank": 169,
+      "group": "florence-duomo",
+      "name": "Florence Cathedral",
+      "category": "church",
+      "anchor": [43.77306, 11.25694],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [222, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1436,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "florence-duomo",
+            "phase": "early"
+          },
+          "caption": "Brunelleschi’s dome crowns the cathedral",
+          "top_m": 116,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Florence_Cathedral",
+            "https://whc.unesco.org/en/list/174/",
+            "https://duomo.firenze.it/en/discover/cathedral"
+          ]
+        },
+        {
+          "from": 1887,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "florence-duomo"
+          },
+          "caption": "A new marble façade faces the baptistery",
+          "top_m": 116,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Florence_Cathedral",
+            "https://whc.unesco.org/en/list/174/",
+            "https://duomo.firenze.it/en/discover/cathedral"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yamoussoukro",
+      "rank": 170,
+      "group": "yamoussoukro",
+      "name": "Basilica of Our Lady of Peace",
+      "category": "church",
+      "anchor": [6.81111, -5.29694],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [354, 338]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yamoussoukro"
+          },
+          "caption": "A vast dome and twin colonnades frame the basilica",
+          "top_m": 158,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Peace_of_Yamoussoukro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cologne-cathedral",
+      "rank": 171,
+      "group": "cologne-cathedral",
+      "name": "Cologne Cathedral",
+      "category": "church",
+      "anchor": [50.94139, 6.95833],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [158, 98]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1322,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cologne-cathedral",
+            "phase": "choir"
+          },
+          "caption": "The medieval choir stands behind the unfinished nave",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+            "https://whc.unesco.org/en/list/292/"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cologne-cathedral"
+          },
+          "caption": "The completed twin spires rise above the Rhine",
+          "top_m": 157,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+            "https://whc.unesco.org/en/list/292/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maringa-cathedral",
+      "rank": 172,
+      "group": "maringa-cathedral",
+      "name": "Cathedral of Maringá",
+      "category": "church",
+      "anchor": [-23.42639, -51.93833],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [72, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maringa-cathedral"
+          },
+          "caption": "An open concrete cone rises over Maringá",
+          "top_m": 124,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Maring%C3%A1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-joseph-oratory",
+      "rank": 173,
+      "group": "saint-joseph-oratory",
+      "name": "Saint Joseph’s Oratory",
+      "category": "church",
+      "anchor": [45.491667, -73.616667],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [224, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-joseph-oratory",
+            "phase": "crypt"
+          },
+          "caption": "The crypt church receives pilgrims",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Joseph%27s_Oratory",
+            "https://saint-joseph.org/en/patrimony/the-history-of-saint-josephs-oratory/"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-joseph-oratory"
+          },
+          "caption": "A copper dome crowns the oratory on Mount Royal",
+          "top_m": 129,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Joseph%27s_Oratory",
+            "https://saint-joseph.org/en/patrimony/the-history-of-saint-josephs-oratory/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paoay-church",
+      "rank": 174,
+      "group": "paoay-church",
+      "name": "Paoay Church",
+      "category": "church",
+      "anchor": [18.061528, 120.521528],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [106, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1710,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paoay-church"
+          },
+          "caption": "Stepped buttresses support the church beside its separate belfry",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paoay_Church",
+            "https://whc.unesco.org/en/list/677/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good-shepherd-tekapo",
+      "rank": 175,
+      "group": "good-shepherd-tekapo",
+      "name": "Church of the Good Shepherd",
+      "category": "church",
+      "anchor": [-44.00333, 170.4825],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [18, 14]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "good-shepherd-tekapo"
+          },
+          "caption": "A stone chapel overlooks Lake Tekapo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Good_Shepherd,_Lake_Tekapo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-mary-tokyo",
+      "rank": 176,
+      "group": "saint-mary-tokyo",
+      "name": "St. Mary’s Cathedral",
+      "category": "church",
+      "anchor": [35.71417, 139.72667],
+      "yaw_deg": 140,
+      "footprint": {
+        "rect": [92, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-tokyo",
+            "phase": "timber"
+          },
+          "caption": "A timber Gothic cathedral stands in Sekiguchi",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Mary%27s_Cathedral,_Tokyo"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-tokyo"
+          },
+          "caption": "Kenzō Tange’s steel roof opens into a cross",
+          "top_m": 61,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Mary%27s_Cathedral,_Tokyo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-mary-sydney",
+      "rank": 177,
+      "group": "saint-mary-sydney",
+      "name": "St Mary’s Cathedral",
+      "category": "church",
+      "anchor": [-33.87111, 151.21333],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [126, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sydney",
+            "phase": "blunt"
+          },
+          "caption": "The south towers stand without spires",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+            "https://stmaryscathedral.org.au/explore/history-art/"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sydney"
+          },
+          "caption": "Twin spires complete the front facing Cathedral Square",
+          "top_m": 75,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+            "https://stmaryscathedral.org.au/explore/history-art/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-mary-sf",
+      "rank": 178,
+      "group": "saint-mary-sf",
+      "name": "Cathedral of Saint Mary of the Assumption",
+      "category": "church",
+      "anchor": [37.7842, -122.4255],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [90, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sf"
+          },
+          "caption": "Four concrete saddles meet in a cross",
+          "top_m": 58,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Mary_of_the_Assumption_(San_Francisco)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ronchamp",
+      "rank": 179,
+      "group": "ronchamp",
+      "name": "Notre-Dame du Haut",
+      "category": "church",
+      "anchor": [47.7045472, 6.6205778],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [56, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1955,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ronchamp"
+          },
+          "caption": "Le Corbusier’s curved roof shelters a hilltop chapel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Notre-Dame_du_Haut",
+            "https://whc.unesco.org/en/list/1321/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "georgetown-cathedral",
+      "rank": 180,
+      "group": "georgetown-cathedral",
+      "name": "St George’s Cathedral",
+      "category": "church",
+      "anchor": [6.81278, -58.16361],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [78, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "georgetown-cathedral"
+          },
+          "caption": "A white timber spire rises above Georgetown",
+          "top_m": 43.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._George%27s_Cathedral,_Georgetown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voto-nacional",
+      "rank": 181,
+      "group": "voto-nacional",
+      "name": "Basílica del Voto Nacional",
+      "category": "church",
+      "anchor": [-0.215, -78.5074],
+      "yaw_deg": 36,
+      "footprint": {
+        "rect": [160, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "voto-nacional",
+            "phase": "early"
+          },
+          "caption": "The basilica takes shape above the old city",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_the_National_Vow",
+            "https://www.juntadeandalucia.es/sites/default/files/2021-05/60acb15372964-guia_quito_2.pdf#page=294"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voto-nacional"
+          },
+          "caption": "Twin Gothic towers overlook Quito",
+          "top_m": 83,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_the_National_Vow",
+            "https://www.juntadeandalucia.es/sites/default/files/2021-05/60acb15372964-guia_quito_2.pdf#page=294"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shukhov",
+      "rank": 182,
+      "group": "shukhov",
+      "name": "Shukhov Radio Tower",
+      "category": "communications tower",
+      "anchor": [55.71722, 37.61139],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [56, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shukhov"
+          },
+          "caption": "Six open steel sections carry the radio mast",
+          "top_m": 160,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shukhov_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berlin-fernsehturm",
+      "rank": 183,
+      "group": "berlin-fernsehturm",
+      "name": "Fernsehturm Berlin",
+      "category": "communications tower",
+      "anchor": [52.52083, 13.40944],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [78, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-fernsehturm"
+          },
+          "caption": "A silver sphere rises over Alexanderplatz",
+          "top_m": 368,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berliner_Fernsehturm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zizkov",
+      "rank": 184,
+      "group": "zizkov",
+      "name": "Žižkov Television Tower",
+      "category": "communications tower",
+      "anchor": [50.08083, 14.45139],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [62, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "zizkov",
+            "phase": "shafts"
+          },
+          "caption": "Concrete shafts rise above Žižkov",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C5%BDi%C5%BEkov_Television_Tower"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zizkov"
+          },
+          "caption": "Three columns carry suspended rooms above Prague",
+          "top_m": 216,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C5%BDi%C5%BEkov_Television_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milad",
+      "rank": 185,
+      "group": "milad",
+      "name": "Milad Tower",
+      "category": "communications tower",
+      "anchor": [35.74472, 51.37528],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [138, 138]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "milad"
+          },
+          "caption": "A many-sided observation deck overlooks Tehran",
+          "top_m": 435,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Milad_Tower",
+            "https://www.caoi.ir/en/projects/item/219.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tashkent-tv",
+      "rank": 186,
+      "group": "tashkent-tv",
+      "name": "Tashkent TV Tower",
+      "category": "communications tower",
+      "anchor": [41.3455694, 69.2846028],
+      "yaw_deg": 25,
+      "footprint": {
+        "rect": [164, 158]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tashkent-tv"
+          },
+          "caption": "Three slanting supports meet beneath the observation decks",
+          "top_m": 375,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tashkent_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotus-tower",
+      "rank": 187,
+      "group": "lotus-tower",
+      "name": "Lotus Tower",
+      "category": "communications tower",
+      "anchor": [6.92703, 79.85828],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [104, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotus-tower"
+          },
+          "caption": "A lotus bud overlooks Beira Lake",
+          "top_m": 351.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lotus_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hillbrow",
+      "rank": 188,
+      "group": "hillbrow",
+      "name": "Hillbrow Tower",
+      "category": "communications tower",
+      "anchor": [-26.18694, 28.04917],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [54, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hillbrow"
+          },
+          "caption": "Concrete galleries rise above Johannesburg",
+          "top_m": 269,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hillbrow_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-tower",
+      "rank": 189,
+      "group": "cairo-tower",
+      "name": "Cairo Tower",
+      "category": "communications tower",
+      "anchor": [30.04583, 31.22444],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [60, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-tower"
+          },
+          "caption": "A diamond lattice flares above Gezira Island",
+          "top_m": 187,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cairo_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auckland-sky-tower",
+      "rank": 190,
+      "group": "auckland-sky-tower",
+      "name": "Sky Tower",
+      "category": "communications tower",
+      "anchor": [-36.84847, 174.76231],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [67, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "auckland-sky-tower"
+          },
+          "caption": "An observation drum overlooks Waitematā Harbour",
+          "top_m": 328,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sky_Tower_(Auckland)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telstra-tower",
+      "rank": 191,
+      "group": "telstra-tower",
+      "name": "Telstra Tower",
+      "category": "communications tower",
+      "anchor": [-35.2756, 149.0978],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [70, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1980,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "telstra-tower"
+          },
+          "caption": "A communications mast stands on Black Mountain",
+          "top_m": 195.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Telstra_Tower",
+            "https://www.telstra.com.au/telstra-tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torre-entel",
+      "rank": 192,
+      "group": "torre-entel",
+      "name": "Torre Entel",
+      "category": "communications tower",
+      "anchor": [-33.44472, -70.65611],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [52, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "torre-entel"
+          },
+          "caption": "Equipment floors and an observation deck rise over Santiago",
+          "top_m": 127.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_Entel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montjuic-tower",
+      "rank": 193,
+      "group": "montjuic-tower",
+      "name": "Montjuïc Communications Tower",
+      "category": "communications tower",
+      "anchor": [41.36417, 2.15056],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [92, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "montjuic-tower",
+            "phase": "support"
+          },
+          "caption": "The sloping support takes shape",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montju%C3%AFc_Communications_Tower"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "montjuic-tower"
+          },
+          "caption": "Calatrava’s white arc carries the Olympic broadcast mast",
+          "top_m": 136,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montju%C3%AFc_Communications_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "n-seoul",
+      "rank": 194,
+      "group": "n-seoul",
+      "name": "N Seoul Tower",
+      "category": "communications tower",
+      "anchor": [37.551216, 126.988276],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [76, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "n-seoul"
+          },
+          "caption": "A broadcast mast crowns Namsan",
+          "top_m": 236.7,
+          "sources": [
+            "https://en.wikipedia.org/wiki/N_Seoul_Tower",
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=88026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riga-tv",
+      "rank": 195,
+      "group": "riga-tv",
+      "name": "Riga Radio and TV Tower",
+      "category": "communications tower",
+      "anchor": [56.924, 24.137],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [172, 155]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "riga-tv"
+          },
+          "caption": "Three curved legs meet above the island of Zaķusala",
+          "top_m": 368.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riga_Radio_and_TV_Tower",
+            "https://www.skyscrapercenter.com/riga/riga-tv-tower/9398/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-niteroi",
+      "rank": 196,
+      "group": "mac-niteroi",
+      "name": "Niterói Contemporary Art Museum",
+      "category": "architecture",
+      "anchor": [-22.9079194, -43.1259083],
+      "yaw_deg": 31,
+      "footprint": {
+        "rect": [96, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mac-niteroi"
+          },
+          "caption": "Niemeyer’s circular gallery cantilevers over Guanabara Bay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Niter%C3%B3i_Contemporary_Art_Museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guggenheim-bilbao",
+      "rank": 197,
+      "group": "guggenheim-bilbao",
+      "name": "Guggenheim Museum Bilbao",
+      "category": "architecture",
+      "anchor": [43.26861, -2.93389],
+      "yaw_deg": 108,
+      "footprint": {
+        "rect": [258, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "guggenheim-bilbao"
+          },
+          "caption": "Frank Gehry’s titanium galleries follow the river",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Guggenheim_Museum_Bilbao",
+            "https://www.guggenheim-bilbao.eus/en/about-the-museum/the-museum"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zeitz-mocaa",
+      "rank": 198,
+      "group": "zeitz-mocaa",
+      "name": "Zeitz MOCAA",
+      "category": "architecture",
+      "anchor": [-33.9084, 18.423],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [88, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1921,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "zeitz-mocaa",
+            "phase": "silo"
+          },
+          "caption": "Grain silos line the docks",
+          "top_m": 57,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zeitz_Museum_of_Contemporary_Art_Africa",
+            "https://heatherwick.com/project/zeitz-mocaa/",
+            "https://zeitzmocaa.museum/wp-content/uploads/2018/01/150917_Release_Zeitz-MOCAA-Opening-Release.pdf#page=6"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zeitz-mocaa"
+          },
+          "caption": "Heatherwick Studio transforms the grain silos into galleries",
+          "top_m": 57,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Zeitz_Museum_of_Contemporary_Art_Africa",
+            "https://heatherwick.com/project/zeitz-mocaa/",
+            "https://zeitzmocaa.museum/wp-content/uploads/2018/01/150917_Release_Zeitz-MOCAA-Opening-Release.pdf#page=6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "habitat-67",
+      "rank": 199,
+      "group": "habitat-67",
+      "name": "Habitat 67",
+      "category": "architecture",
+      "anchor": [45.5, -73.54389],
+      "yaw_deg": 27,
+      "footprint": {
+        "rect": [275, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1967,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "habitat-67"
+          },
+          "caption": "Moshe Safdie’s terraces step down to the Saint Lawrence",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Habitat_67",
+            "https://www.safdiearchitects.com/projects/habitat-67/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fallingwater",
+      "rank": 200,
+      "group": "fallingwater",
+      "name": "Fallingwater",
+      "category": "architecture",
+      "anchor": [39.90626, -79.46783],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [66, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "cut_m": 6,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "fallingwater"
+          },
+          "caption": "Frank Lloyd Wright’s terraces project over Bear Run",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fallingwater",
+            "https://fallingwater.org/history/the-kaufmanns-fallingwater/designing-fallingwater/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heydar-aliyev-centre",
+      "rank": 201,
+      "group": "heydar-aliyev-centre",
+      "name": "Heydar Aliyev Center",
+      "category": "architecture",
+      "anchor": [40.39528, 49.86694],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [240, 156]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "heydar-aliyev-centre"
+          },
+          "caption": "Zaha Hadid’s roof flows into the plaza in Baku",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heydar_Aliyev_Center"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "louvre-abu-dhabi",
+      "rank": 202,
+      "group": "louvre-abu-dhabi",
+      "name": "Louvre Abu Dhabi",
+      "category": "architecture",
+      "anchor": [24.533, 54.40001],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [268, 244]
+      },
+      "ground": {
+        "kind": "fixed",
+        "height_m": 0,
+        "shoulder_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "louvre-abu-dhabi"
+          },
+          "caption": "Jean Nouvel’s patterned dome shades galleries at the water’s edge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Louvre_Abu_Dhabi",
+            "https://www.louvreabudhabi.ae/en/about-us/architecture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qatar-national-museum",
+      "rank": 203,
+      "group": "qatar-national-museum",
+      "name": "National Museum of Qatar",
+      "category": "architecture",
+      "anchor": [25.2879, 51.5494],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [332, 266]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qatar-national-museum",
+            "phase": "palace"
+          },
+          "caption": "The former palace houses the national museum",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_Qatar",
+            "https://www.jeannouvel.com/en/projects/musee-national-du-qatar/"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "qatar-national-museum"
+          },
+          "caption": "Interlocking discs enclose the old palace in Doha",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_Qatar",
+            "https://www.jeannouvel.com/en/projects/musee-national-du-qatar/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twa-flight-center",
+      "rank": 204,
+      "group": "twa-flight-center",
+      "name": "TWA Flight Center",
+      "category": "architecture",
+      "anchor": [40.64583, -73.7775],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [252, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1962,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "twa-flight-center"
+          },
+          "caption": "Saarinen’s winged terminal opens at Idlewild Airport",
+          "sources": [
+            "https://en.wikipedia.org/wiki/TWA_Flight_Center"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casa-mila",
+      "rank": 205,
+      "group": "casa-mila",
+      "name": "Casa Milà",
+      "category": "architecture",
+      "anchor": [41.39528, 2.16167],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [80, 70]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "casa-mila"
+          },
+          "caption": "Gaudí’s undulating stone balconies turn the corner on Passeig de Gràcia",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Casa_Mil%C3%A0",
+            "https://whc.unesco.org/en/list/320/",
+            "https://www.lapedrera.com/en/casa-mila/architecture/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masp",
+      "rank": 206,
+      "group": "masp",
+      "name": "São Paulo Museum of Art",
+      "category": "architecture",
+      "anchor": [-23.5611, -46.6558],
+      "yaw_deg": 48,
+      "footprint": {
+        "rect": [98, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "masp"
+          },
+          "caption": "Lina Bo Bardi suspends the museum above a public square",
+          "sources": [
+            "https://en.wikipedia.org/wiki/S%C3%A3o_Paulo_Museum_of_Art",
+            "https://masp.org.br/en/exhibitions/ivan-argote-the-other-me-and-the-others"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dhaka-parliament",
+      "rank": 207,
+      "group": "dhaka-parliament",
+      "name": "National Parliament House",
+      "category": "architecture",
+      "anchor": [23.76222, 90.37861],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [350, 342]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dhaka-parliament"
+          },
+          "caption": "Louis Kahn’s assembly building faces the lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Assembly_Building_of_Bangladesh",
+            "https://www.parliament.gov.bd/about/history"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bibliotheca-alexandrina",
+      "rank": 208,
+      "group": "bibliotheca-alexandrina",
+      "name": "Bibliotheca Alexandrina",
+      "category": "architecture",
+      "anchor": [31.20889, 29.90917],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [236, 214]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2002,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bibliotheca-alexandrina"
+          },
+          "caption": "Snøhetta’s tilted disc faces the Mediterranean",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bibliotheca_Alexandrina",
+            "https://www.snohetta.com/projects/bibliotheca-alexandrina"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elbphilharmonie",
+      "rank": 209,
+      "group": "elbphilharmonie",
+      "name": "Elbphilharmonie",
+      "category": "architecture",
+      "anchor": [53.54139, 9.98417],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [138, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "elbphilharmonie",
+            "phase": "warehouse"
+          },
+          "caption": "Kaispeicher A stores goods on the quay",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elbphilharmonie",
+            "https://www.elbphilharmonie.de/media/filer_public/43/86/4386f78b-fd9a-4137-b929-334ad1bf857e/broschuere_elbphilharmonie_hamburg_eng.pdf#page=5"
+          ]
+        },
+        {
+          "from": 2017,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "elbphilharmonie"
+          },
+          "caption": "A glass wave rises over the former warehouse",
+          "top_m": 110,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elbphilharmonie",
+            "https://www.elbphilharmonie.de/media/filer_public/43/86/4386f78b-fd9a-4137-b929-334ad1bf857e/broschuere_elbphilharmonie_hamburg_eng.pdf#page=5"
+          ]
+        }
+      ]
     }
   ]
 }
