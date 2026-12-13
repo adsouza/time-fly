@@ -75,6 +75,7 @@ struct SettlementVertexOutput {
     @location(3) world_tangent: vec3<f32>,
     @location(4) world_bitangent: vec3<f32>,
     @location(5) @interpolate(flat) instance_index: u32,
+    @location(10) @interpolate(flat) tag: u32,
     // x: the part; y: 1 on the block tier's box.
     @location(6) @interpolate(flat) part: vec2<f32>,
     @if(VISIBILITY_RANGE_DITHER)
@@ -103,38 +104,22 @@ const TIMBER: vec3<f32> = vec3<f32>(0.30, 0.20, 0.12);
 const WINDOW_FRAME: f32 = 0.05;
 const LATTICE_PITCH: f32 = 0.12;
 const LATTICE_BAR: f32 = 0.45;
-// Present-day glass: a tower's floors and its taller ground floor (m), the spandrel below each
-// floor's glass band and the slab above it, the mullions' spacing and width; a block of flats'
-// floors, its windows' size, sill, spacing and frame (m); the glass's colour (linear), how much
-// it varies pane to pane, and its roughness.
-const CURTAIN_FLOOR_M: f32 = 3.6;
-const CURTAIN_LOBBY_M: f32 = 4.5;
-const CURTAIN_SPANDREL: f32 = 0.85;
-const CURTAIN_SLAB: f32 = 0.2;
-const MULLION_PITCH: f32 = 1.5;
-const MULLION: f32 = 0.08;
-const FLATS_FLOOR_M: f32 = 3.0;
-const FLATS_WINDOW: vec2<f32> = vec2<f32>(1.3, 1.5);
-const FLATS_SILL: f32 = 0.9;
-const FLATS_PITCH: f32 = 3.0;
-const FLATS_FRAME: f32 = 0.06;
+// Modern walls share a metre-scale window pattern at both levels of detail.
 const GLASS: vec3<f32> = vec3<f32>(0.05, 0.075, 0.1);
-const GLASS_VARY: f32 = 0.35;
-const GLASS_ROUGHNESS: f32 = 0.12;
-// The value of `opening`'s x on glass.
-const GLASS_CODE: f32 = 2.0;
+const GLASS_ROUGHNESS: f32 = 0.22;
 // `Openings::CityBlock`: a city street block's top.
 const OPENINGS_CITY_BLOCK: u32 = 7u;
 // A city block's yards and gardens seen from above (linear), and a packed house's courtyard's
 // half side as a share of its plot.
 const CITY_YARD: vec3<f32> = vec3<f32>(0.05, 0.06, 0.03);
 const CITY_COURT: f32 = 0.2;
-// The block tier's facades (a wall entry's `look.means` w, `Facade`): windows, and glass
+// Modern facades (a wall entry's `look.means` w, `Facade`): windows, and glass
 // curtain walls on buildings at least this tall (m; the skyline's towers); and how far a
 // building's brick or panels shift in hue (red to brown to buff, or blue-grey steel to bronze),
 // one building to the next.
 const FACADE_WINDOWS: u32 = 1u;
 const FACADE_GLAZED: u32 = 2u;
+const FACADE_HOUSE: u32 = 3u;
 const FACADE_TOWER_M: f32 = 45.0;
 const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.0, 1.0, 1.0),
@@ -143,7 +128,7 @@ const FACADE_HUES: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.1, 0.92, 0.84),
 );
 
-// The block tier's tower glass, building by building: blue-grey, green, silver and bronze
+// Tower glass, building by building: blue-grey, green, silver and bronze
 // (multiplying GLASS, then lightened by up to about three times for the more reflective).
 const TOWER_GLASS_TINTS: array<vec3<f32>, 4> = array<vec3<f32>, 4>(
     vec3<f32>(1.0, 1.0, 1.15),
@@ -158,18 +143,12 @@ const WEATHER_TONE: f32 = 0.12;
 const WEATHER_FOOT_M: f32 = 0.8;
 
 // Whether `p` (metres on a wall face: across from its centre, up from the ground) is in an
-// opening (x = 1), on glass (x = GLASS_CODE) or on timber, a lintel or a lattice bar (y = 1), for
+// opening (x = 1), or on timber, a lintel or a lattice bar (y = 1), for
 // a face of openings `code` (`Openings`), half width `half` and wall height `height`, on the
 // building of `seed`.
 fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f32> {
-    if code == 0u {
+    if code == 0u || code > 4u {
         return vec2<f32>(0.0);
-    }
-    if code == 5u {
-        return curtain(p, half, height);
-    }
-    if code == 6u {
-        return flats(p, half, height);
     }
     // The doorway: off centre by the seed, within the face.
     let has_door = code == 1u || code == 4u;
@@ -227,60 +206,6 @@ fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f
     return select(vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 1.0), bar);
 }
 
-// A 32-bit integer hash (PCG's output permutation), for the seed's jitter.
-// A tower's curtain wall at `p` (as `opening`): glass (x = GLASS_CODE) in a band on every
-// floor between the spandrels, cut by mullions, the ground floor glazed nearly to the ground.
-fn curtain(p: vec2<f32>, half: f32, height: f32) -> vec2<f32> {
-    let across = p.x + half;
-    let m = across - MULLION_PITCH * round(across / MULLION_PITCH);
-    if abs(m) < 0.5 * MULLION || abs(p.x) > half - MULLION || p.y > height - 0.3 {
-        return vec2<f32>(0.0);
-    }
-    if p.y < CURTAIN_LOBBY_M {
-        let glazed = p.y > 0.15 && p.y < CURTAIN_LOBBY_M - 0.5;
-        return select(vec2<f32>(0.0), vec2<f32>(GLASS_CODE, 0.0), glazed);
-    }
-    let up = fract((p.y - CURTAIN_LOBBY_M) / CURTAIN_FLOOR_M) * CURTAIN_FLOOR_M;
-    let glazed = up > CURTAIN_SPANDREL && up < CURTAIN_FLOOR_M - CURTAIN_SLAB;
-    return select(vec2<f32>(0.0), vec2<f32>(GLASS_CODE, 0.0), glazed);
-}
-
-// A block of flats' wall at `p` (as `opening`): a glazed window, in a thin frame, to each room
-// on every floor, centred on the face; none in the parapet.
-fn flats(p: vec2<f32>, half: f32, height: f32) -> vec2<f32> {
-    let cells = floor(2.0 * half / FLATS_PITCH);
-    let x0 = -0.5 * cells * FLATS_PITCH;
-    let k = floor((p.x - x0) / FLATS_PITCH);
-    let floor_y = floor(p.y / FLATS_FLOOR_M) * FLATS_FLOOR_M;
-    let q = vec2<f32>(p.x - (x0 + (k + 0.5) * FLATS_PITCH), p.y - floor_y - FLATS_SILL);
-    let inside = cells >= 1.0
-        && k >= 0.0
-        && k < cells
-        && abs(q.x) < 0.5 * FLATS_WINDOW.x
-        && q.y > 0.0
-        && q.y < FLATS_WINDOW.y
-        && floor_y + FLATS_SILL + FLATS_WINDOW.y < height - 0.4;
-    if !inside {
-        return vec2<f32>(0.0);
-    }
-    let frame = abs(q.x) > 0.5 * FLATS_WINDOW.x - FLATS_FRAME
-        || q.y < FLATS_FRAME
-        || q.y > FLATS_WINDOW.y - FLATS_FRAME
-        || abs(q.x) < 0.5 * FLATS_FRAME;
-    return select(vec2<f32>(GLASS_CODE, 0.0), vec2<f32>(0.0), frame);
-}
-
-// A pane's glass at `p` on the building of `seed`: dark, a little bluer or more bronze by the
-// building, each pane (a mullion bay and a floor) a little lighter or darker (blinds, lights).
-fn glass(p: vec2<f32>, seed: u32) -> vec3<f32> {
-    let bay = u32(floor(p.x / MULLION_PITCH + 1000.0));
-    let storey = u32(floor(p.y / FLATS_FLOOR_M));
-    let pane = unit(seed ^ (bay * 0x85ebca6bu) ^ (storey * 0xc2b2ae35u));
-    let hue = unit(seed ^ 0x165667b1u);
-    let tint = mix(vec3<f32>(0.85, 1.0, 1.15), vec3<f32>(1.2, 1.0, 0.8), hue);
-    return GLASS * tint * (1.0 + (pane * 2.0 - 1.0) * GLASS_VARY);
-}
-
 // The share of [x - w/2, x + w/2] lying in [lo, hi) of each period `period` (lo < hi <= period):
 // a band pattern box-filtered over a pixel `w` wide.
 fn filtered_band(x: f32, w: f32, period: f32, lo: f32, hi: f32) -> f32 {
@@ -296,36 +221,69 @@ fn band_integral(x: f32, period: f32, lo: f32, hi: f32) -> f32 {
     return k * (hi - lo) + clamp(r - lo, 0.0, hi - lo);
 }
 
-// The block tier's curtain wall at `p` (as `curtain`), box-filtered over footprint `w`: the
-// glass's share, between the floors' spandrels and slabs and the mullions.
-fn curtain_cover(p: vec2<f32>, half: f32, w: vec2<f32>) -> f32 {
-    let across = p.x + half + 0.5 * MULLION;
-    let mullion = filtered_band(across, w.x, MULLION_PITCH, 0.0, MULLION);
-    let up = p.y - CURTAIN_LOBBY_M;
-    let floors = filtered_band(up, w.y, CURTAIN_FLOOR_M, CURTAIN_SPANDREL, CURTAIN_FLOOR_M - CURTAIN_SLAB);
-    let lobby = filtered_band(p.y, w.y, 1e6, 0.15, CURTAIN_LOBBY_M - 0.5);
-    return (1.0 - mullion) * (floors + lobby);
-}
+// A whole number of bays fits between corners, including on short return
+// walls. Integrate the grid over a pixel so individual windows merge into
+// bands and then into their average colour in distant and grazing views.
+fn facade_colour(
+    p: vec2<f32>, half: f32, height: f32, w: vec2<f32>, seed: u32,
+    tower: bool, house: bool, front: bool, wall: vec3<f32>,
+) -> vec4<f32> {
+    let span = 2.0 * half;
+    let h = select(height, height * 0.75, house);
+    if span < 1.8 || h < 2.5 || p.y < 0.0 || p.y > h {
+        return vec4<f32>(wall, 0.0);
+    }
+    let style = pcg(seed ^ 0x3c6ef372u);
+    let bays = max(1.0, round(span / select(3.25, 1.55, tower)));
+    let floors = max(1.0, round(h / select(3.1, 3.6, tower)));
+    let pitch = vec2<f32>(span / bays, h / floors);
+    let uv = vec2<f32>(p.x + half, p.y) / pitch;
+    let pixel = w / pitch;
+    let bay = u32(floor(uv.x));
+    let floor_id = u32(floor(uv.y));
+    let pane = unit(seed ^ (bay * 0x85ebca6bu) ^ (floor_id * 0xc2b2ae35u));
+    let detail = 1.0 - smoothstep(0.18, 0.85, max(pixel.x, pixel.y));
 
-// The block tier's flats at `p` (as `flats`), box-filtered over footprint `w`: the windows'
-// share, a window to each room on every floor.
-fn flats_cover(p: vec2<f32>, half: f32, w: vec2<f32>) -> f32 {
-    let cells = floor(2.0 * half / FLATS_PITCH);
-    let x0 = -0.5 * cells * FLATS_PITCH;
-    let margin = 0.5 * (FLATS_PITCH - FLATS_WINDOW.x);
-    let across = filtered_band(p.x - x0, w.x, FLATS_PITCH, margin, FLATS_PITCH - margin);
-    let up = filtered_band(p.y, w.y, FLATS_FLOOR_M, FLATS_SILL, FLATS_SILL + FLATS_WINDOW.y);
-    let inside = select(0.0, 1.0, cells >= 1.0 && abs(p.x) < -x0);
-    return across * up * inside;
-}
-
-// A building's glass on the block tier, one colour for the whole building: a tower's from
-// dark blue-grey to green, silver or bronze; a block of flats' windows dark.
-fn tower_glass(seed: u32, tower: bool) -> vec3<f32> {
-    let kind = pcg(seed ^ 0x3c6ef372u) & 3u;
-    let lift = mix(1.0, 3.2, unit(seed ^ 0x1b873593u));
-    let tint = TOWER_GLASS_TINTS[kind];
-    return select(GLASS, GLASS * tint * lift, tower);
+    // Punched windows, wider ribbon windows, or a glazed curtain wall.
+    let wide = !house && h > 8.0 && (style & 4u) != 0u;
+    let margin = select(select(0.215, 0.105, wide), 0.04, tower);
+    let sill = select(0.245, select(0.17, 0.045, floor_id == 0u), tower);
+    let head = select(0.82, 0.94, tower);
+    let across = filtered_band(uv.x, pixel.x, 1.0, margin, 1.0 - margin);
+    let up = filtered_band(uv.y, pixel.y, 1.0, sill, head);
+    let cover = across * up;
+    let ledge = filtered_band(uv.y, pixel.y, 1.0, sill - 0.05, sill);
+    let frame = wall * (1.0 + 0.48 * ledge * across);
+    if tower {
+        let tint = TOWER_GLASS_TINTS[style & 3u];
+        let lift = mix(0.95, 2.55, unit(seed ^ 0x1b873593u));
+        // Group windows with vertical piers or a deeper slab every few
+        // floors. These details survive when single panes become subpixel.
+        var rib: f32;
+        if (style & 8u) != 0u {
+            rib = filtered_band(uv.x + 0.22, pixel.x, 5.0, 0.0, 0.44);
+        } else {
+            rib = filtered_band(uv.y, pixel.y, 4.0, 0.0, 0.42);
+        }
+        let reflection = 0.72 + 0.65 * p.y / h;
+        let glass = GLASS * tint * lift * reflection * (1.0 + detail * (pane - 0.5) * 0.72);
+        let glazing = cover * (1.0 - rib);
+        return vec4<f32>(mix(frame, glass, glazing), glazing);
+    }
+    // Dark reveals and a light sill. The centre bar stays inside the glass.
+    let reveal = filtered_band(uv.y, pixel.y, 1.0, head - 0.065, head);
+    let bar = filtered_band(uv.x, pixel.x, 1.0, 0.486, 0.514);
+    let glass_share = clamp(cover - bar * up, 0.0, 1.0);
+    var glass = GLASS * vec3<f32>(0.78, 0.92, 1.06) * (1.0 + detail * (pane - 0.42) * 1.5);
+    glass *= 1.0 - 0.65 * reveal;
+    var colour = mix(frame, glass, glass_share);
+    // The entrance occupies a middle bay under the porch.
+    if front && floor_id == 0u && bay == u32(bays * 0.5) {
+        let door = (1.0 - smoothstep(0.47 - w.x * 0.5, 0.47 + w.x * 0.5,
+            abs(fract(uv.x) - 0.5) * pitch.x)) * (1.0 - smoothstep(2.0, 2.15, p.y));
+        colour = mix(colour, mix(wall, TIMBER * 0.24, door), detail);
+    }
+    return vec4<f32>(colour, 0.68 * glass_share);
 }
 
 fn pcg(v: u32) -> u32 {
@@ -500,7 +458,11 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     var world = (world_from_local * vec4<f32>(in.position, 1.0)).xyz;
     let camera = view.world_position;
     let d = world.xz - camera.xz;
-    world.y -= dot(d, d) / (2.0 * look.params.z);
+    // SurveyWalls are already in metres and follow the chunk's curvature.
+    let survey = in.color.g < 0.0;
+    if !survey {
+        world.y -= dot(d, d) / (2.0 * look.params.z);
+    }
     let scale = vec3<f32>(
         length(world_from_local[0].xyz),
         length(world_from_local[1].xyz),
@@ -510,7 +472,11 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     let axis_b = face_axis_b(in.normal);
     // `face_uv_scale`: the instance's scale along the face's axes.
     let metres = in.uv * vec2<f32>(dot(axis_a, scale), dot(axis_b, scale));
-    let tag = get_tag(in.instance_index);
+    // A single survey chunk can hold walls from many buildings.
+    var tag = get_tag(in.instance_index);
+    if survey {
+        tag = (u32(in.color.b) << 24u) | u32(in.color.r);
+    }
     let seed = tag & 0xFFFFFFu;
     let offset = vec2<f32>(unit(seed), unit(seed ^ 0x5bd1e995u));
     var out: SettlementVertexOutput;
@@ -534,6 +500,7 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     out.world_tangent = normalize((world_from_local * vec4<f32>(axis_a, 0.0)).xyz);
     out.world_bitangent = normalize((world_from_local * vec4<f32>(axis_b, 0.0)).xyz);
     out.instance_index = in.instance_index;
+    out.tag = tag;
     out.part = vec2<f32>(round(in.color.r * 255.0), in.color.g);
     out.face_m = metres;
     let code = round(in.color.b * 255.0);
@@ -542,6 +509,11 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
         in.color.a * dot(axis_a, scale),
         select(scale.y, 0.5 * dot(axis_b, scale), u32(code) == OPENINGS_CITY_BLOCK),
     );
+    if survey {
+        out.part = vec2<f32>(0.0);
+        out.openings = vec3<f32>(6.0, in.color.a, -in.color.g);
+        out.world_tangent = cross(in.normal, face_axis_b(in.normal));
+    }
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
@@ -554,7 +526,7 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
 fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
-    let tag = get_tag(in.instance_index);
+    let tag = in.tag;
     let material = min((tag >> 24u) & 63u, 3u);
     let seed = tag & 0xFFFFFFu;
     let entry = material * 2u + min(u32(in.part.x), 1u);
@@ -574,21 +546,19 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     );
     let block = in.part.y > 0.5;
     let wall = u32(in.part.x) == 0u && !block;
-    let o = select(
-        vec2<f32>(0.0),
-        opening(u32(in.openings.x), in.face_m, in.openings.y, in.openings.z, seed),
-        wall,
-    );
-    let painted = max(o.x, o.y) > 0.5;
-    let glazed = o.x > 1.5;
-    let opening_colour = select(
-        select(RECESS, TIMBER * jitter, o.y > 0.5),
-        glass(in.face_m, seed),
-        glazed,
-    );
-    let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
-    // A present-day wall's hue, building by building (the facade materials only).
+    let code = u32(in.openings.x);
     let facade = u32(look.means[material * 2u].w + 0.5);
+    let urban = facade == FACADE_WINDOWS || facade == FACADE_GLAZED;
+    let house = (urban || facade == FACADE_HOUSE) && u32(in.part.x) == 0u && (code == 1u || code == 2u);
+    let modern = house || (urban
+        && (block || code == 5u || code == 6u) && abs(face.y) < 0.5);
+    var o = vec2<f32>(0.0);
+    if wall && !modern {
+        o = opening(code, in.face_m, in.openings.y, in.openings.z, seed);
+    }
+    let painted = max(o.x, o.y) > 0.5;
+    let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
+    let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
     let hue = select(
         vec3<f32>(1.0),
         FACADE_HUES[pcg(seed ^ 0x2545f491u) & 3u],
@@ -602,24 +572,16 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     // Derivatives in uniform control flow only (Tint rejects fwidth under the `block` branch).
     let face_w = fwidth(in.face_m);
     let pixel = length(face_w);
-    // The block tier's sides take the wall's colour, not the roof's, and a facade material's
-    // its windows or glass. The pattern is box-filtered over the pixel's footprint
-    // (`filtered_band`), so floors and mullions show while they span a pixel or two and blend
-    // to their glass share beyond, with no shimmer and no flat fade.
-    var block_glass = 0.0;
     if block && abs(face.y) < 0.5 {
         albedo = look.means[material * 2u].rgb * jitter * hue;
-        if facade > 0u {
-            let tower = facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
-            let w = max(face_w, vec2<f32>(1e-3));
-            let cover = select(
-                flats_cover(in.face_m, in.openings.y, w),
-                curtain_cover(in.face_m, in.openings.y, w),
-                tower,
-            );
-            albedo = mix(albedo, tower_glass(seed, tower), cover);
-            block_glass = cover * select(0.5, 1.0, tower);
-        }
+    }
+    var glazing = 0.0;
+    if modern {
+        let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
+        let finish = facade_colour(in.face_m, in.openings.y, in.openings.z,
+            max(face_w, vec2<f32>(1e-3)), seed, tower, house, code == 1u, albedo);
+        albedo = finish.rgb;
+        glazing = finish.a;
     }
     // A city street block's top: its houses' roofs and yards.
     if block && u32(in.openings.x) == OPENINGS_CITY_BLOCK && face.y > 0.5 {
@@ -632,11 +594,11 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
         albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
     }
-    let normal = select(bent, face, block || painted);
+    let normal = select(bent, face, block || painted || glazing > 0.25);
     let roughness = mix(
-        select(select(nr.w, 0.95, block || painted), GLASS_ROUGHNESS, glazed),
+        select(nr.w, 0.95, block || painted),
         GLASS_ROUGHNESS,
-        block_glass,
+        glazing,
     );
 
     var mesh: VertexOutput;

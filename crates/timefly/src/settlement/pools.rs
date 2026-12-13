@@ -75,7 +75,7 @@ pub struct SettlementAssets {
 }
 
 impl SettlementAssets {
-    fn material(&self, kit: KitId) -> &Handle<SettlementMaterial> {
+    pub(super) fn material(&self, kit: KitId) -> &Handle<SettlementMaterial> {
         self.materials
             .get(usize::from(kit.0))
             .unwrap_or(&self.materials[0])

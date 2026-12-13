@@ -28,6 +28,7 @@ use timefly_core::{
 };
 
 use super::industry::{PIER_SHORE, SHORE_HEIGHT_M};
+use super::meshes::SurveyWalls;
 use super::tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey};
 use crate::geometry::Builder;
 
@@ -474,6 +475,7 @@ pub(super) struct Solid {
     point: bool,
     roof_shape: u8,
     roof_rise: f32,
+    facade: Option<(u32, u16)>,
     wall: [u8; 3],
     roof: [u8; 3],
 }
@@ -860,6 +862,7 @@ impl Inputs {
                         point,
                         roof_shape,
                         roof_rise: roof_rise.min((top - row.min_height) * 0.9),
+                        facade: survey_facade(row, form, age.0, top, material.wall),
                         wall: match (form, inactive, year >= 1800.) {
                             (9..=12 | 16, 1, _) => [122, 119, 110],
                             (12, _, true) => [156, 98, 77],
@@ -900,6 +903,37 @@ fn pier_level(samples: impl Iterator<Item = timefly_core::terrain::WaterSample>)
         .map(|w| w.level_m)
 }
 
+/// Only ordinary, mapped buildings in the metro era. Older surviving
+/// masonry gets punched windows even when it rises above the tower cutoff.
+fn survey_facade(
+    row: &Row,
+    form: u8,
+    age_bp: f64,
+    top: f32,
+    wall: super::textures::Surface,
+) -> Option<(u32, u16)> {
+    use timefly_core::settlement::{
+        layout::{MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK},
+        skyline::TOWER_M,
+        styles::METRO_FROM,
+    };
+    if age_bp > METRO_FROM || form != 0 || row.polygons.is_empty() || row.start < 1800. {
+        return None;
+    }
+    let seed = (row.id ^ (row.id >> 32)) as u32;
+    let material = if top >= TOWER_M && row.start >= 1970. {
+        MATERIAL_MONUMENT
+    } else if matches!(
+        wall,
+        super::textures::Surface::BakedBrick | super::textures::Surface::Timber
+    ) {
+        MATERIAL_BAKED_BRICK
+    } else {
+        MATERIAL_MUD_BRICK
+    };
+    Some((seed, material.0))
+}
+
 impl Solid {
     /// A common freeboard keeps joined deck fingers and attached structures
     /// level even where the terrain grid smooths a narrow pier into open sea.
@@ -922,6 +956,7 @@ impl Solid {
             point: false,
             roof_shape: 0,
             roof_rise: 0.,
+            facade: None,
             wall: if deck { [84, 79, 73] } else { [193, 185, 165] },
             roof: if deck {
                 [157, 149, 134]
@@ -931,7 +966,12 @@ impl Solid {
         }
     }
 
-    fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+    fn draw(
+        &self,
+        origin: DVec2,
+        meshes: &mut HashMap<[u8; 3], Builder>,
+        facades: &mut SurveyWalls,
+    ) {
         let flat: Vec<_> = self
             .rings
             .iter()
@@ -1010,7 +1050,7 @@ impl Solid {
         };
         let top = |p: Vec2| vec3(centre + (p - centre) * taper, eaves);
         let bottom = |p: Vec2| Vec3::new(p.x, self.foundation_m, p.y);
-        let walls = meshes.entry(self.wall).or_default();
+
         let mut offset = 0;
         for (r, ring) in self.rings.iter().enumerate() {
             let slice = &flat[offset..offset + ring.len()];
@@ -1025,6 +1065,18 @@ impl Solid {
                 if positive != (r == 0) {
                     std::mem::swap(&mut a, &mut b);
                 }
+                if let Some((seed, material)) = self.facade
+                    && eaves - self.base >= 2.6
+                {
+                    facades.push(
+                        [bottom(a), top(a), top(b), bottom(b)],
+                        self.ground_m + self.base,
+                        seed,
+                        material,
+                    );
+                    continue;
+                }
+                let walls = meshes.entry(self.wall).or_default();
                 if self.form == 2 {
                     // Open posts and beams distinguish a construction phase from a finished wall.
                     let beam = ((self.top - self.base) * 0.035).clamp(0.12, 0.45);
@@ -1116,6 +1168,7 @@ pub(super) fn draw(
     view: Option<Res<crate::plants::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    assets: Res<super::SettlementAssets>,
     mut drawn: Local<Drawn>,
 ) {
     let Some(view) = view else {
@@ -1159,8 +1212,9 @@ pub(super) fn draw(
         for face in &solids.surfaces {
             face.draw(origin, &mut colours);
         }
+        let mut facades = SurveyWalls::default();
         for solid in &solids.buildings {
-            solid.draw(origin, &mut colours)
+            solid.draw(origin, &mut colours, &mut facades)
         }
         let offset = origin - tile_origin;
         let chunk = commands
@@ -1174,6 +1228,15 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
+        if let Some(mesh) = facades.finish() {
+            let kit = super::kits::shipped_kits().kits.for_family("metro");
+            commands.spawn((
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(assets.material(kit).clone()),
+                bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
+                ChildOf(chunk),
+            ));
+        }
         for (colour, builder) in colours {
             let material = drawn
                 .materials
@@ -1193,6 +1256,38 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn metro_windows_are_only_for_completed_building_polygons() {
+        use crate::settlement::textures::Surface;
+        use timefly_core::settlement::layout::{
+            MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK,
+        };
+        let mut row: Row = serde_json::from_str(
+            "[37,1990,2027,0,0,[[[[0,0],[1,0],[0,1]]]],[[[0,1,2]]],60,0,0,0,0,0,0]",
+        )
+        .unwrap();
+        let facade = |r: &Row| survey_facade(r, 0, 0., 60., Surface::BakedBrick).map(|(_, m)| m);
+        assert_eq!(facade(&row), Some(MATERIAL_MONUMENT.0));
+        assert_eq!(
+            survey_facade(&row, 0, 0., 12., Surface::Whitewash),
+            Some((37, MATERIAL_MUD_BRICK.0))
+        );
+        for form in 1..=16 {
+            assert_eq!(
+                survey_facade(&row, form, 0., 60., Surface::BakedBrick),
+                None
+            );
+        }
+        row.start = 1900.;
+        assert_eq!(facade(&row), Some(MATERIAL_BAKED_BRICK.0));
+        assert_eq!(survey_facade(&row, 0, 90., 60., Surface::BakedBrick), None);
+        row.start = 1650.;
+        assert_eq!(facade(&row), None);
+        row.start = 2000.;
+        row.polygons.clear();
+        assert_eq!(facade(&row), None);
+    }
+
     #[test]
     fn only_matching_ohm_building_identities_yield_to_curated_buildings() {
         assert_eq!(
