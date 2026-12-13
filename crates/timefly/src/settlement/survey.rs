@@ -427,6 +427,14 @@ pub(super) struct Survey {
 }
 
 impl Survey {
+    pub(super) fn reserve_building(&mut self, face: [DVec2; 3], point: bool) {
+        Arc::make_mut(&mut self.ground).insert(face);
+        // Point proxies have no outline in blocks. Keep a pier clear on
+        // either side of a tile boundary, including the non-owning tile.
+        if point {
+            Arc::make_mut(&mut self.freeway_levels).insert_with(face, 0.);
+        }
+    }
     pub(super) fn paint_skyline_roof(
         &mut self,
         rect: &timefly_core::settlement::OrientedRect,
@@ -750,7 +758,7 @@ impl Inputs {
                     continue;
                 }
                 for t in &triangles {
-                    Arc::make_mut(&mut survey.ground).insert(t.map(|i| flat[i]));
+                    survey.reserve_building(t.map(|i| flat[i]), point);
                 }
                 // A site can extend beyond its owner's tile. Every relevant job needs these
                 // real outlines; only their mesh is exclusive to the anchor's owning tile.

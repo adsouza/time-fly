@@ -276,7 +276,7 @@ impl Road {
             basis.dir_to_local(dir).map(|(x, z)| DVec2::new(x, z))
         };
         if let Some(profile) = &self.freeway {
-            profile.project(source, key, survey, network, self, local);
+            profile.project(key, survey, network, self, local);
             return;
         }
         let rect = key.rect();
@@ -347,6 +347,16 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
         p.contains(mid, 0.)
             && p.axis.dot(axis).abs() > 0.8
             && (p.stage.model.ends_with("_bridge")
+                || (p.stage.model == "world_site"
+                    && p.stage
+                        .params
+                        .get("site")
+                        .and_then(|id| id.as_str())
+                        .is_some_and(|id| {
+                            id.starts_with("crossing-")
+                                || id.ends_with("-bridge")
+                                || id == "rome-ponte-santangelo"
+                        }))
                 || matches!(p.stage.model.as_str(), "millau_viaduct" | "ponte_vecchio"))
     })
 }
@@ -354,6 +364,19 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn custom_world_bridges_suppress_parallel_decks_only() {
+        let source =
+            crate::settlement::tiles::mapped_neighbour_tests::flat_source_at(51.909, 4.487, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-erasmus")
+            .unwrap();
+        assert!(landmark_span(&source, p.centre, p.axis));
+        assert!(!landmark_span(&source, p.centre, p.axis.perp()));
+    }
 
     #[test]
     fn modern_road_deltas_cross_rows_and_reset_each_frame() {

@@ -8,6 +8,7 @@ const MOTORWAY: u8 = 8;
 const RAMP: u8 = 16;
 const TWO_WAY: u8 = 32;
 
+#[derive(Clone)]
 pub(super) struct Profile {
     flags: u8,
     // Fifths of a metre above the local surface, one per original vertex.
@@ -132,33 +133,35 @@ impl Profile {
         for tri in strip(width + margin) {
             exclusion.insert(tri);
         }
-        if lifts[0].max(lifts[1]) > 0. {
-            // Store negative clearances so height_near gives the lowest
-            // crossing. Subdivide long slopes to avoid masking their own piers.
-            let levels = Arc::make_mut(&mut survey.freeway_levels);
-            let steps = ((lifts[0] - lifts[1]).abs() / 1.5).ceil().max(1.) as usize;
-            let side = normal * width;
-            for i in 0..steps {
-                let t = i as f64 / steps as f64;
-                let u = a.lerp(b, t);
-                let v = a.lerp(b, (i + 1) as f64 / steps as f64);
-                let mid = t + 0.5 / steps as f64;
-                let level = -(lifts[0] + mid * (lifts[1] - lifts[0])) as f32;
-                levels.insert_with([u + side, v - side, u - side], level);
-                levels.insert_with([u + side, v + side, v - side], level);
-            }
-        } else {
-            let ground = Arc::make_mut(&mut survey.ground);
+        if lifts[0].max(lifts[1]) == 0. {
             for tri in strip(width) {
-                ground.insert(tri);
-                Arc::make_mut(&mut survey.freeway_levels).insert_with(tri, 0.);
+                Arc::make_mut(&mut survey.ground).insert(tri);
             }
+        }
+    }
+
+    fn levels(
+        &self,
+        survey: &mut Survey,
+        a: DVec2,
+        b: DVec2,
+        normal: DVec2,
+        rise: impl Fn(DVec2) -> f64,
+    ) {
+        let levels = Arc::make_mut(&mut survey.freeway_levels);
+        let side = normal * self.half_width();
+        let steps = (a.distance(b) / 12.).ceil().max(1.) as usize;
+        for i in 0..steps {
+            let u = a.lerp(b, i as f64 / steps as f64);
+            let v = a.lerp(b, (i + 1) as f64 / steps as f64);
+            let level = -rise((u + v) * 0.5) as f32;
+            levels.insert_with([u + side, v - side, u - side], level);
+            levels.insert_with([u + side, v + side, v - side], level);
         }
     }
 
     pub(super) fn project(
         &self,
-        source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
         network: &mut Network,
@@ -183,8 +186,7 @@ impl Profile {
             };
             let h0 = f64::from(self.heights[i]) * 0.2;
             let h1 = f64::from(self.heights[i + 1]) * 0.2;
-            network.seed(start, h0);
-            network.seed(end, h1);
+
             let along = |p: DVec2| (p - start).dot(axis);
             let rise = |p| h0 + (h1 - h0) * (along(p) / length);
             self.reserve(survey, a, b, axis.perp(), [rise(a), rise(b)]);
@@ -193,71 +195,127 @@ impl Profile {
             if self.flags & (MOTORWAY | RAMP) == 0 && h0.max(h1) == 0. {
                 Arc::make_mut(&mut survey.streets).insert(road.id, a, b, self.half_width());
             }
-            let Some((a, b)) = clip(start, end, lo, hi) else {
+            network.profile(Segment {
+                start,
+                end,
+                lifts: [h0, h1],
+                base,
+                normal_a: join(axis, i.checked_sub(1).and_then(direction), self.cuts[0]),
+                normal_b: join(axis, direction(i + 1), self.cuts[1]),
+                profile: self.clone(),
+            });
+        }
+    }
+}
+
+// Keep the baked profile as a lower bound. Connected ordinary bridges can
+// raise a junction after this segment's frame has already been read.
+#[derive(Clone)]
+pub(super) struct Segment {
+    pub start: DVec2,
+    pub end: DVec2,
+    pub lifts: [f64; 2],
+    base: f64,
+    normal_a: DVec2,
+    normal_b: DVec2,
+    profile: Profile,
+}
+
+impl Segment {
+    pub(super) fn draw(
+        self,
+        source: &SettlementSource,
+        key: SettlementTileKey,
+        survey: &mut Survey,
+        solved: [f64; 2],
+    ) {
+        let Self {
+            start,
+            end,
+            lifts: [h0, h1],
+            base,
+            normal_a,
+            normal_b,
+            profile,
+        } = self;
+        let rect = key.rect();
+        let lo = DVec2::from(rect.min_m);
+        let hi = lo + rect.size_m;
+        let length = start.distance(end);
+        let axis = (end - start) / length;
+        let along = |p: DVec2| (p - start).dot(axis).clamp(0., length);
+        let rise = |p| {
+            let t = along(p);
+            (h0 + (h1 - h0) * t / length)
+                .max(solved[0] - grades::GRADE * t)
+                .max(solved[1] - grades::GRADE * (length - t))
+        };
+        let margin = profile.half_width() + 2.;
+        if let Some((a, b)) = clip(start, end, lo - margin, hi + margin) {
+            profile.levels(survey, a, b, axis.perp(), rise);
+        }
+        let Some((a, b)) = clip(start, end, lo, hi) else {
+            return;
+        };
+        let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
+        let section = |p: DVec2| {
+            let side = normal_a.lerp(normal_b, along(p) / length) * profile.half_width();
+            let lift = rise(p) as f32;
+            let grade = ground(p).max(blended_surface_m(&source.grid, p.x, p.y));
+            [p + side, p - side].map(|v| {
+                let h = ground(v);
+                let shore = survey.shore.height_near(v.x, v.y, 5.).unwrap_or(h);
+                let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23;
+                Vec3::new(v.x as f32, y, v.y as f32)
+            })
+        };
+        let steps = (a.distance(b) / 14.).ceil().max(1.) as usize;
+        for j in 0..steps {
+            let u = a.lerp(b, j as f64 / steps as f64);
+            let v = a.lerp(b, (j + 1) as f64 / steps as f64);
+            let mid = (u + v) * 0.5;
+            if rise(mid) > 0. && landmark_span(source, mid, axis) {
                 continue;
-            };
-            let normal_a = join(axis, i.checked_sub(1).and_then(direction), self.cuts[0]);
-            let normal_b = join(axis, direction(i + 1), self.cuts[1]);
-            let ground = |p: DVec2| drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-            let section = |p: DVec2| {
-                let side = normal_a.lerp(normal_b, along(p) / length) * self.half_width();
-                let lift = rise(p) as f32;
-                let grade = ground(p).max(blended_surface_m(&source.grid, p.x, p.y));
-                [p + side, p - side].map(|v| {
-                    let h = ground(v);
-                    let shore = survey.shore.height_near(v.x, v.y, 5.).unwrap_or(h);
-                    let y = h.max(shore).lerp(grade, lift.clamp(0., 1.)) + lift + 0.23;
-                    Vec3::new(v.x as f32, y, v.y as f32)
-                })
-            };
-            let steps = (a.distance(b) / 14.).ceil().max(1.) as usize;
-            for j in 0..steps {
-                let u = a.lerp(b, j as f64 / steps as f64);
-                let v = a.lerp(b, (j + 1) as f64 / steps as f64);
-                let mid = (u + v) * 0.5;
-                if rise(mid) > 0. && landmark_span(source, mid, axis) {
-                    continue;
-                }
-                if rise(mid) < 0.1
-                    && blended_surface_m(&source.grid, mid.x, mid.y)
-                        - blended_height_m(&source.grid, mid.x, mid.y)
-                        > 1.
-                    && !survey.shore.near(mid.x, mid.y, 0.)
-                {
-                    continue;
-                }
-                let [a0, a1] = section(u);
-                let [b0, b1] = section(v);
-                let at = base + along(u);
-                let len = u.distance(v);
-                let next = (16. - at).rem_euclid(32.);
-                let column = if next < len && rise(u + axis * next) > 3. {
-                    let p = u + axis * next;
-                    let top = (a0 + a1).lerp(b0 + b1, (next / len) as f32) * 0.5;
-                    Some(Column {
-                        top,
-                        floor: ground(p),
-                        lift: rise(p) as f32,
-                    })
-                } else {
-                    None
-                };
-                let cell = (mid / CHUNK_M).floor().as_ivec2();
-                Arc::make_mut(&mut survey.chunks)
-                    .entry((cell.x, cell.y))
-                    .or_default()
-                    .freeways
-                    .push(Span {
-                        corners: [a0, b0, b1, a1],
-                        lanes: self.lanes(),
-                        colour: [70, 74, 78],
-                        two_way: self.flags & TWO_WAY != 0,
-                        station: at as f32,
-                        length: len as f32,
-                        deck: rise(u).max(rise(v)) > 0.01,
-                        column,
-                    });
             }
+            if rise(mid) < 0.1
+                && blended_surface_m(&source.grid, mid.x, mid.y)
+                    - blended_height_m(&source.grid, mid.x, mid.y)
+                    > 1.
+                && !survey.shore.near(mid.x, mid.y, 0.)
+            {
+                continue;
+            }
+            let [a0, a1] = section(u);
+            let [b0, b1] = section(v);
+            let at = base + along(u);
+            let len = u.distance(v);
+            let next = (16. - at).rem_euclid(32.);
+            let column = if next < len && rise(u + axis * next) > 3. {
+                let p = u + axis * next;
+                let top = (a0 + a1).lerp(b0 + b1, (next / len) as f32) * 0.5;
+                Some(Column {
+                    top,
+                    floor: ground(p),
+                    lift: rise(p) as f32,
+                })
+            } else {
+                None
+            };
+            let cell = (mid / CHUNK_M).floor().as_ivec2();
+            Arc::make_mut(&mut survey.chunks)
+                .entry((cell.x, cell.y))
+                .or_default()
+                .freeways
+                .push(Span {
+                    corners: [a0, b0, b1, a1],
+                    lanes: profile.lanes(),
+                    colour: [70, 74, 78],
+                    two_way: profile.flags & TWO_WAY != 0,
+                    station: at as f32,
+                    length: len as f32,
+                    deck: rise(u).max(rise(v)) > 0.01,
+                    column,
+                });
         }
     }
 }
@@ -492,27 +550,73 @@ mod tests {
     }
 
     #[test]
+    fn a_profiled_ramp_meets_an_ordinary_bridge_in_either_frame_order() {
+        use crate::settlement::tiles::mapped_neighbour_tests::flat_source_at;
+        // On the Chongqing ramp the baked MR2 grade ends at zero,
+        // on the first vertex of an ordinary bridge in a separate frame.
+        let source = flat_source_at(0., 0., 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut ramp: Road = serde_json::from_str(
+            "[2354683462,1900,2027,6,1,0,0,0,[[1000,-1000],[8000,-1000],[10000,-1000]]]",
+        )
+        .unwrap();
+        let mut ramp_profile = profile(RAMP);
+        ramp_profile.heights[..3].copy_from_slice(&[32, 6, 0]);
+        ramp.freeway = Some(Box::new(ramp_profile));
+        let bridge: Road =
+            serde_json::from_str("[2354683562,1900,2027,6,1,1,0,0,[[10000,-1000],[20000,-1000]]]")
+                .unwrap();
+        for rows in [[&ramp, &bridge], [&bridge, &ramp]] {
+            let mut network = Network::default();
+            let mut survey = Survey::default();
+            for road in rows {
+                road.project(&source, key, &mut survey, &mut network, false, None);
+            }
+            while network.pending() {
+                network.step(&source, key, &mut survey);
+            }
+            let spans: Vec<_> = survey.chunks.values().flat_map(|c| &c.freeways).collect();
+            let ramp_tip = spans
+                .iter()
+                .filter(|s| s.lanes == 1)
+                .max_by(|a, b| a.corners[1].x.total_cmp(&b.corners[1].x))
+                .unwrap();
+            let bridge_start = spans
+                .iter()
+                .filter(|s| s.lanes == 0)
+                .min_by(|a, b| a.corners[0].x.total_cmp(&b.corners[0].x))
+                .unwrap();
+            assert!((ramp_tip.corners[1].y - 36.63).abs() < 0.01);
+            assert!(ramp_tip.corners[1].distance(bridge_start.corners[0]) < 0.01);
+        }
+    }
+
+    #[test]
     fn elevated_columns_avoid_lower_decks_and_ground_streets() {
         let mut survey = Survey::default();
         let span = profile(MOTORWAY | 2);
-        span.reserve(
-            &mut survey,
-            DVec2::ZERO,
-            DVec2::X * 100.,
-            DVec2::Y,
-            [12.8; 2],
-        );
+        span.levels(&mut survey, DVec2::ZERO, DVec2::X * 100., DVec2::Y, |_| {
+            12.8
+        });
         for (x, lift) in [(20., 0.), (40., 6.4)] {
-            span.reserve(
+            span.levels(
                 &mut survey,
                 DVec2::new(x, -10.),
                 DVec2::new(x, 10.),
                 DVec2::X,
-                [lift; 2],
+                |_| lift,
             );
         }
+        survey.reserve_building(
+            [
+                DVec2::new(75., -5.),
+                DVec2::new(85., -5.),
+                DVec2::new(80., 5.),
+            ],
+            true,
+        );
         let chunk = Arc::make_mut(&mut survey.chunks).entry((0, 0)).or_default();
-        for x in [20., 40., 60.] {
+        for x in [20., 40., 60., 80.] {
             let point = Vec3::new(x, 13.03, 0.);
             chunk.freeways.push(Span {
                 corners: [
@@ -538,6 +642,7 @@ mod tests {
         let spans = &survey.chunks[&(0, 0)].freeways;
         assert!(spans[0].column.is_none() && spans[1].column.is_none());
         assert!(spans[2].column.is_some());
+        assert!(spans[3].column.is_none());
         assert!(survey.freeway_levels.is_empty());
         let mut colours = HashMap::new();
         spans[2].draw(DVec2::ZERO, &mut colours, &mut Vec::new());

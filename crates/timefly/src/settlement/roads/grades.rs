@@ -1,10 +1,10 @@
-//! A tile's unprofiled roads, collected across dated frames before drawing.
+//! A tile's ordinary and profiled roads, collected across dated frames before drawing.
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
 use bevy::math::I64Vec2;
 use std::collections::VecDeque;
 
-const GRADE: f64 = 0.08;
+pub(super) const GRADE: f64 = 0.08;
 // Even the largest possible MR2 lift (255 fifths of a metre) runs out
 // inside the halo. Neighbours solve the same heights at a tile boundary.
 const HALO: f64 = 51. / GRADE + 2.;
@@ -16,6 +16,7 @@ pub(in crate::settlement) struct Network {
     nodes: HashMap<I64Vec2, Node>,
     queue: VecDeque<I64Vec2>,
     edges: Vec<Edge>,
+    profiles: Vec<freeway::Segment>,
 }
 
 #[derive(Clone, Default)]
@@ -50,6 +51,23 @@ impl Network {
         }
     }
 
+    fn connect(&mut self, a: DVec2, b: DVec2, lifts: [f64; 2]) {
+        let length = a.distance(b);
+        for (p, q, h) in [(a, b, lifts[0]), (b, a, lifts[1])] {
+            self.nodes
+                .entry(node(p))
+                .or_default()
+                .neighbours
+                .push((q, length));
+            self.seed(p, h);
+        }
+    }
+
+    pub(super) fn profile(&mut self, segment: freeway::Segment) {
+        self.connect(segment.start, segment.end, segment.lifts);
+        self.profiles.push(segment);
+    }
+
     pub(super) fn add(
         &mut self,
         a: DVec2,
@@ -63,17 +81,12 @@ impl Network {
             return;
         }
         if road.crossing != 3 {
-            let length = a.distance(b);
-            for (p, q) in [(a, b), (b, a)] {
-                self.nodes
-                    .entry(node(p))
-                    .or_default()
-                    .neighbours
-                    .push((q, length));
-                if road.crossing == 1 {
-                    self.seed(p, if road.path == 0 { ROAD_LIFT } else { PATH_LIFT });
-                }
-            }
+            let lift = match (road.crossing, road.path) {
+                (1, 0) => ROAD_LIFT,
+                (1, _) => PATH_LIFT,
+                _ => 0.,
+            };
+            self.connect(a, b, [lift; 2]);
         }
         self.edges.push(Edge {
             a,
@@ -85,7 +98,7 @@ impl Network {
     }
 
     pub(in crate::settlement) fn pending(&self) -> bool {
-        !self.edges.is_empty() || !self.queue.is_empty()
+        !self.edges.is_empty() || !self.profiles.is_empty() || !self.queue.is_empty()
     }
 
     // Keep both the graph walk and tessellation incremental on the browser.
@@ -109,10 +122,15 @@ impl Network {
             return;
         }
         for _ in 0..128 {
+            if let Some(profile) = self.profiles.pop() {
+                let heights = [profile.start, profile.end].map(|p| self.nodes[&node(p)].lift);
+                profile.draw(source, key, survey, heights);
+                continue;
+            }
             let Some(edge) = self.edges.pop() else { break };
             edge.draw(source, key, survey, &self.nodes);
         }
-        if self.edges.is_empty() {
+        if self.edges.is_empty() && self.profiles.is_empty() {
             *self = Self::default();
         }
     }
@@ -194,7 +212,7 @@ impl Edge {
             let lift = rise(p) as f32;
             let delta = normals[0].lerp(normals[1], along(p) / length) * half;
             let grade = if lift > 0. {
-                ground(p).max(surface(p)) + lift
+                ground(p).max(surface(p))
             } else {
                 0.
             };
@@ -208,7 +226,7 @@ impl Edge {
                 let y = if self.crossing == 3 {
                     h.max(surface(q)).max(bank)
                 } else if lift > 0. {
-                    h.max(bank).lerp(grade.max(bank), lift.min(1.))
+                    h.max(bank).lerp(grade, lift.min(1.)) + lift
                 } else {
                     h.max(bank)
                 };
