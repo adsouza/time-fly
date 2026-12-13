@@ -198,7 +198,7 @@ pub fn seat(grid: &RegionGrid, settings: &LodSettings, p: &Placed) -> (f64, Opti
             // Sample the actual road ends, including the northern hook in Maputo.
             // The catalogue datum and the fitted channel share one vertical reference.
             let points = match p.entry.id.as_str() {
-                "crossing-maputo" => [[-1510., 0.], [1240., -470.]],
+                "crossing-maputo" => [[-1536., 6.], [1426., -425.]],
                 "crossing-erasmus" => [[-401., 0.], [401., 0.]],
                 "crossing-sea-cliff" => [[-224., 0.], [224., 0.]],
                 "crossing-jk" => [[-600., 0.], [600., 0.]],

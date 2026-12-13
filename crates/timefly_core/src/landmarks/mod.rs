@@ -189,11 +189,21 @@ impl Placed {
 
 /// The landmarks of `table` that reach the region at its age, sorted by ID (plan D2).
 pub fn for_region_in(table: &'static Table, spec: &RegionSpec) -> Vec<Placed> {
+    sites_in(table, spec, standing_at)
+}
+
+/// Project dated sites into the region. Terrain can also need the location
+/// of a lost span, without giving it a visible or collidable footprint.
+pub(crate) fn sites_in(
+    table: &'static Table,
+    spec: &RegionSpec,
+    select: fn(&Entry, YearsBp) -> Option<&Stage>,
+) -> Vec<Placed> {
     let basis = spec.frame().basis();
     let half_region = REGION_SIZE_M / 2.0;
     let mut out = Vec::new();
     for entry in &table.entries {
-        let Some(stage) = standing_at(entry, spec.snapshot) else {
+        let Some(stage) = select(entry, spec.snapshot) else {
             continue;
         };
         let [lat, lon] = entry.anchor;

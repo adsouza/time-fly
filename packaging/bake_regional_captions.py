@@ -164,6 +164,7 @@ def pack(shape, tolerance=0.003):
 @traced
 def bake(directory):
     areas = defaultdict(list)
+    provinces = {}
     golan(areas)
     for p, shape in features(directory, "admin_0_disputed_areas"):
         key = {
@@ -183,6 +184,17 @@ def bake(directory):
 
     for p, shape in features(directory, "admin_1_states_provinces"):
         code = p["iso_3166_2"]
+        # Many modern mainland provinces are absent from the political
+        # survey. Keep these separate from the dated territory overrides.
+        if p["adm0_a3"] == "CHN" and code not in ("CN-XZ", "CN-X01~"):
+            province = shapely.from_geojson(json.dumps(shape))
+            if code == "CN-FJ":
+                # The simplified coast misses the Xiamen waterfront.
+                province |= province.buffer(0.006) & box(118.04, 24.42, 118.14, 24.53)
+            provinces[code] = {
+                "names": {lang: p[f"name_{lang}"] for lang in ("en", "zh", "zht")},
+                "polygons": list(pack(province, 0.003 if code == "CN-FJ" else 0.012)),
+            }
         key = {
             "NZ-NTL": "Northland",
             "NZ-WKO": "Waikato",
@@ -305,9 +317,13 @@ def bake(directory):
         ):
             tolerance = 0.025
         data[key] = list(pack(shape, tolerance))
-    with (ROOT / "regional-outlines.json").open("w", encoding="utf-8") as out:
-        json.dump(data, out, sort_keys=True, separators=(",", ":"))
-        out.write("\n")
+    for filename, contents in [
+        ("regional-outlines.json", data),
+        ("china-provinces.json", provinces),
+    ]:
+        with (ROOT / filename).open("w", encoding="utf-8") as out:
+            json.dump(contents, out, sort_keys=True, separators=(",", ":"))
+            out.write("\n")
 
 
 if __name__ == "__main__":

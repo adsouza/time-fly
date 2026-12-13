@@ -216,8 +216,34 @@ fn wall_of(
         let (lat, lon) = geo_to_latlon(render_to_geo(then.frame.local_to_dir(p.x, p.y)));
         [lat, lon]
     };
-    let wet = |p: DVec2| wet_at(grid, then.frame.local_to_dir(p.x, p.y)).unwrap_or(false);
-    let runs = runs(&ring, &gates(&ring), wet)
+    // A generated ring can cut across the short street leading into
+    // town. Leave a gate while the crossing stands. Traced historical
+    // walls never pass through this generator.
+    let approach = match city.name.as_str() {
+        "Florence" => Some(("ponte-vecchio", 50., 205., 0.06)),
+        "Prague" => Some(("crossing-charles", 256., 282., -0.27)),
+        _ => None,
+    };
+    let street = approach.and_then(|(id, start, end, slope)| {
+        crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .map(|p| (p, start, end, slope))
+    });
+    let frame = grid.spec.frame().basis();
+    let open = |p: DVec2| {
+        let dir = then.frame.local_to_dir(p.x, p.y);
+        wet_at(grid, dir).unwrap_or(false)
+            || street.as_ref().is_some_and(|(bridge, start, end, slope)| {
+                frame.dir_to_local(dir).is_some_and(|(x, z)| {
+                    let delta = DVec2::new(x, z) - bridge.centre;
+                    let along = delta.dot(bridge.axis);
+                    let across = delta.dot(bridge.axis.perp()) - slope * (along - start);
+                    (start - PROBE_M..end + PROBE_M).contains(&along) && across.abs() <= PROBE_M
+                })
+            })
+    };
+    let runs = runs(&ring, &gates(&ring), open)
         .into_iter()
         .map(|run| run.into_iter().map(to_latlon).collect())
         .collect::<Vec<_>>();

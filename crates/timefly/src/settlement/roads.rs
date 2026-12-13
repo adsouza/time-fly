@@ -13,6 +13,7 @@ use super::{
     tiles::{SITE_REACH_M, SettlementSource, SettlementTileKey},
 };
 use crate::geometry::Builder;
+use crate::railways::Clearance;
 
 pub(super) mod columns;
 pub(super) mod concrete;
@@ -293,11 +294,13 @@ impl Road {
             _ if source.grid.spec.snapshot.calendar_year() < 1850. => [157, 136, 111],
             _ => [120, 116, 111],
         };
+        let present = source.grid.spec.snapshot.calendar_year().floor() as i32
+            == timefly_core::deep_time::PRESENT_YEAR_CE;
         let mut prev = None;
-        for &point in &self.points {
+        for (idx, &point) in self.points.iter().enumerate() {
             let next = local(point);
-            if let (Some(a), Some(b)) = (prev, next)
-                && let Some((a, b)) = clip(a, b, lo - SITE_REACH_M, hi + SITE_REACH_M)
+            if let (Some(start), Some(end)) = (prev, next)
+                && let Some((a, b)) = clip(start, end, lo - SITE_REACH_M, hi + SITE_REACH_M)
                 && let Some(axis) = (b - a).try_normalize()
             {
                 let segments = if mask_modern {
@@ -334,7 +337,13 @@ impl Road {
                         side,
                         source.grid.spec.snapshot.calendar_year(),
                     );
-                    network.add(a, b, self, colour, lo, hi);
+                    let clearance = if present && self.crossing != 3 {
+                        Clearance::road([self.points[idx - 1], point], start.distance(end))
+                            .on_segment([start, end], [a, b])
+                    } else {
+                        Clearance::default()
+                    };
+                    network.add([a, b], self, colour, lo, hi, clearance);
                 }
             }
             prev = next;
@@ -370,11 +379,18 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
         if !p.contains(mid, 0.) {
             return false;
         }
+        // The asymmetric footprint extends beyond the island tunnel.
+        // Retain the mapped eastern viaduct from the exit onward.
+        if p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge"
+            && (mid - p.centre).dot(p.axis) > 1652.
+        {
+            return false;
+        }
         // Compare against the local tangent on curved decks. A single
         // bearing would miss the Coronado bend and erase crossing roads.
         if matches!(
             p.entry.id.as_str(),
-            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway"
+            "sandiego-san-diegocoronado-bridge" | "mont-saint-michel-causeway" | "crossing-maputo"
         ) {
             let here = mid - p.centre;
             let local = DVec2::new(here.dot(p.axis), here.dot(p.axis.perp()));
@@ -384,10 +400,15 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
                 local.distance(a + d * t.clamp(0., 1.)) < width
                     && axis.dot(p.axis * d.x + p.axis.perp() * d.y).abs() > 0.8 * d.length()
             };
-            if p.entry.id == "sandiego-san-diegocoronado-bridge" {
+            if p.entry.id != "mont-saint-michel-causeway" {
+                let tolerance = if p.entry.id == "crossing-maputo" {
+                    54.
+                } else {
+                    19.
+                };
                 return p.cleared_spots().is_some_and(|spots| {
                     spots.array_windows().any(|&[[x, z, _], [u, v, _]]| {
-                        aligned(DVec2::new(x, z), DVec2::new(u, v), 19.)
+                        aligned(DVec2::new(x, z), DVec2::new(u, v), tolerance)
                     })
                 });
             }
@@ -445,6 +466,23 @@ mod tests {
             assert!(landmark_span(&source, p.centre, p.axis), "{id}");
             assert!(!landmark_span(&source, p.centre, p.axis.perp()), "{id}");
         }
+        let source = flat_source_at(37.7988154, -122.3771645, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge")
+            .unwrap();
+        assert!(landmark_span(&source, p.point(1500., -2.), p.axis));
+        assert!(!landmark_span(&source, p.point(1660., -2.), p.axis));
+        let source = flat_source_at(-25.97306, 32.5576, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "crossing-maputo")
+            .unwrap();
+        let bend = p.point(1400., -315.);
+        assert!(landmark_span(&source, bend, p.axis.perp()));
+        assert!(!landmark_span(&source, bend, p.axis));
         let source = flat_source_at(32.692, -117.154, 0.);
         let p = source
             .works

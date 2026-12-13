@@ -50,3 +50,13 @@ uv run docs/testing/metros/streets/audit.py --districts docs/testing/metros/stre
 In 2026, generated suburban houses face mapped streets. Beyond mapped coverage, the nearest qualifying edge tile within 15 km suggests a grid when at least 60% of street length follows the axes and at least 15% follows the weaker axis. Elsewhere the game uses winding roads and short branches. Those roads and lots are visual estimates. They are excluded from the source street index.
 
 Regenerate after changing the present-day street packs with `uv run packaging/bake_suburban_streets.py`.
+
+## Road and rail clearance
+
+After updating the surveys, run `uv run --script packaging/bake_crossings.py crates/timefly/assets` from the repository root with the pinned modern roads, historical roads and unpacked railway tiles installed. Run `uv run --script packaging/test_crossings.py` for the synthetic network tests.
+
+The Present bake finds exposed centreline crossings at angles of at least 15°. It leaves level crossings and shared street alignments alone. A raised road or path goes over a solid railway approach or cable railway. Where an open rail deck crosses a raised road, a road already at least 2 m above the track keeps priority. Otherwise the railway passes over the road. These are estimates where the surveys lack vertical ordering. The road solve runs first, so an open viaduct can pass over a road that is itself crossing a lower railway.
+
+The initial targets are 7.5 m above the lower track or 7 m above the lower road, with a margin for crossing width and angle. Approaches propagate along shared nodes at 8% for roads and 5% for rail. If an extended rail approach would collide with another deck, it continues over that deck on an open span. These constraints describe rises above local grade. Water crossings, terrain fitting and landmark geometry can affect the rendered separation.
+
+The game embeds `road-clearance.bin` and `rail-clearance.bin` for use before clipping. Both contain sorted 20-byte little-endian records. Each has four signed 32-bit integers for the original start and end longitude and latitude in ten-millionths of a degree, followed by two unsigned 16-bit integers for the fraction along the edge (0 to 65535) and minimum rise in centimetres. This keeps traffic tile digests unchanged and makes road and rail streaming independent.

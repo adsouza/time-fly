@@ -50,7 +50,7 @@ struct Row {
     min_height: f32,
     form: u8,
     _source: u32,
-    _part: u8,
+    part: u8,
     width: f64,
     length: f64,
     #[serde(default)]
@@ -63,6 +63,34 @@ struct Row {
     group: u64,
     #[serde(default)]
     style_only: bool,
+}
+
+impl Row {
+    fn top(&self, form: u8) -> f32 {
+        if self.height > self.min_height {
+            return self.height;
+        }
+        let fallback = match form {
+            // Ordinary footprints without a height or floor count used to
+            // form a continuous 5 m shelf. Keep stacked parts aligned.
+            0 if self.part == 0 && self.min_height == 0. => {
+                let seed = (self.id ^ (self.id >> 32)) as u32;
+                4. + 2. * timefly_core::settlement::sites::seed_unit_at(seed, 0, 0) as f32
+            }
+            9 => 4.,
+            10 | 16 => 7.,
+            11 => 11.,
+            12 => 8.,
+            1 => 2.,
+            2 => 3.,
+            3 => 6.,
+            4 => 17.,
+            5 => 12.,
+            6 => 14.,
+            _ => 5.,
+        };
+        self.min_height + fallback
+    }
 }
 
 const FRAMES_PER_PACK: usize = 32;
@@ -393,7 +421,11 @@ impl SurveyPacks<'_, '_> {
                 }
             }
         }
-        (!waiting).then_some(inputs)
+        if waiting {
+            return None;
+        }
+        inputs.roads.collect_landings(source, key);
+        Some(inputs)
     }
 }
 
@@ -675,6 +707,12 @@ impl Inputs {
                 if min.cmpgt(hi + SURVEY_REACH_M).any() || max.cmplt(lo - SURVEY_REACH_M).any() {
                     continue;
                 }
+                if matches!(layer, Layer::Buildings | Layer::OsmBuildings)
+                    && row.min_height == 0.
+                    && self.roads.covers_landing(min, max, &flat, &triangles)
+                {
+                    continue;
+                }
                 if *layer == Layer::OsmBuildings {
                     let centre = (min + max) * 0.5;
                     // Test interior samples, avoiding mere contact at shared walls.
@@ -818,24 +856,7 @@ impl Inputs {
                 } else {
                     &family.materials[(row.id as usize / 4) % family.materials.len()]
                 };
-                let fallback = match form {
-                    9 => 4.,
-                    10 | 16 => 7.,
-                    11 => 11.,
-                    12 => 8.,
-                    1 => 2.,
-                    2 => 3.,
-                    3 => 6.,
-                    4 => 17.,
-                    5 => 12.,
-                    6 => 14.,
-                    _ => 5.,
-                };
-                let top = if row.height > row.min_height {
-                    row.height
-                } else {
-                    row.min_height + fallback
-                };
+                let top = row.top(form);
                 let roof_shape = match (row.roof_shape, point, form) {
                     (0, _, 9..=12 | 16) => 2,
                     (0, true, 3..=4) => 4,
@@ -1559,6 +1580,26 @@ mod tests {
             let p = bevy::math::DVec3::new(x, 5., 0.);
             assert_eq!(out.iter().any(|o| o.holds(p, 0.1)), x == 3. || x == -4.);
         }
+    }
+
+    #[test]
+    fn generated_height_varies_only_for_unmeasured_whole_houses() {
+        let mut row: Row = serde_json::from_str(
+            "[37,1900,2027,0,0,[[[[0,0],[1,0],[0,1]]]],[[[0,1,2]]],0,0,0,0,0,0,0]",
+        )
+        .unwrap();
+        let first = row.top(0);
+        assert!((4.0..=6.0).contains(&first));
+        row.id += 4;
+        assert_ne!(row.top(0), first);
+        row.id -= 4;
+        assert_eq!(row.top(0), first);
+        assert_eq!(row.top(4), 17.);
+        row.part = 1;
+        assert_eq!(row.top(0), 5.);
+        row.part = 0;
+        row.height = 5.;
+        assert_eq!(row.top(0), 5.);
     }
 
     #[test]

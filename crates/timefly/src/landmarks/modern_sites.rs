@@ -242,7 +242,10 @@ pub(super) fn ponte(timber: bool, corridor: bool, lod: Lod) -> Model {
     let stone = [174, 151, 119];
     let deck = 8.2;
     if timber {
-        block(&mut m, TIMBER, Vec2::ZERO, 6.8, 7.8, Vec2::new(99., 7.));
+        // Reach the same quay faces as the stone bridge. The Arno cuts
+        // under the southern edge of the shorter wooden deck.
+        let length = 101.;
+        block(&mut m, TIMBER, Vec2::ZERO, 6.8, 7.8, Vec2::new(length, 7.));
         for x in [-45., -30., -15., 0., 15., 30., 45.] {
             for z in [-2.5, 2.5] {
                 block(
@@ -262,8 +265,18 @@ pub(super) fn ponte(timber: bool, corridor: bool, lod: Lod) -> Model {
                 Vec2::new(0., z),
                 8.3,
                 8.5,
-                Vec2::new(99., 0.25),
+                Vec2::new(length, 0.25),
             );
+            for i in -10..=10 {
+                block(
+                    &mut m,
+                    TIMBER,
+                    Vec2::new(i as f32 * 5., z),
+                    7.8,
+                    8.3,
+                    Vec2::splat(0.2),
+                );
+            }
         }
         return m;
     }
@@ -589,6 +602,18 @@ mod tests {
         m.colliders
             .iter()
             .any(|c| ((p - c.centre).abs() - c.half).max_element() <= 0.)
+    }
+
+    #[test]
+    fn timber_deck_reaches_both_quays_and_supports_the_rails() {
+        let m = ponte(true, false, Lod::Full);
+        for x in [-50., 50.] {
+            assert!(hits(&m, Vec3::new(x, 7., 0.)));
+            for z in [-3.3, 3.3] {
+                assert!(hits(&m, Vec3::new(x, 8., z)));
+            }
+        }
+        assert!(!hits(&m, Vec3::new(7.5, 4., 0.)));
     }
 
     #[test]

@@ -260,16 +260,19 @@ pub(super) fn maputo(s: &mut Site, ends: Option<[f32; 2]>) {
     // Sweep the northern viaduct back into the city past the anchorage.
     for (side, end) in SIDES.into_iter().zip(ends.unwrap_or([6., 20.])) {
         let approach = |t: f32| {
-            let turn = if side > 0. {
-                ((t - 0.48) / 0.52).max(0.)
+            // The street survey has two carriageways at each end. Follow
+            // their midpoint, leaving the suspended span on its own axis.
+            let (x, z) = if side < 0. {
+                (-540. - 996. * t, 6. * t * t - 240. * t.powi(3) * (1. - t))
             } else {
-                0.
+                // A cubic from the straight viaduct to the northbound trunk.
+                let u = ((t - 0.4) / 0.6).max(0.);
+                (
+                    540. + 1150. * t - 350. * u * u + 86. * u.powi(3),
+                    -330. * u * u - 95. * u.powi(3),
+                )
             };
-            Vec3::new(
-                side * (540. + 970. * t) - 270. * turn.powi(3),
-                65. + t * (end - 65.),
-                -470. * turn.powi(3),
-            )
+            Vec3::new(x, 65. + t * (end - 65.), z)
         };
         s.roadway(PALE, [26., 3.], s.steps(64, 40, 24), |t| {
             approach(if side < 0. { 1. - t } else { t })

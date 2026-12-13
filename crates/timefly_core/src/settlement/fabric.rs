@@ -36,6 +36,7 @@ use super::footprint::{CELL_M, CityFootprint, region_footprints};
 use super::layout::{
     Building, FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED, FormId, Layout,
     MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MaterialId, OrientedRect,
+    house_height,
 };
 use super::sites::seed_unit_at;
 use super::temple_town;
@@ -72,6 +73,13 @@ const STREAM_PARAPET: u32 = 9;
 const STREAM_PLASTER: u32 = 10;
 const STREAM_FRONTAGE: u32 = 11;
 const STREAM_DEPTH: u32 = 12;
+const STREAM_BLOCK_HEIGHT: u32 = 13;
+
+/// Houses along one block share a modest rise or fall. This survives averaging
+/// their heights into a single distant box, even on a densely built block.
+fn block_rise(seed: u32, block: u64) -> f32 {
+    0.88 + 0.24 * seed_unit_at(seed, STREAM_BLOCK_HEIGHT, block) as f32
+}
 
 /// One district of a recorded city (module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -715,6 +723,7 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
             // Pick whole blocks. Reserve the stoop within each lot and
             // compute the far mass from the same houses and roof heights.
             let brownstones = share > 0. && unit(7, k) < share && size[1] >= 32.;
+            let scale = rise * block_rise(site.seed, k);
             let slots = match g.fill {
                 Fill::Rows if brownstones => rows(size, [6.3, 16.]),
                 Fill::Rows => rows(size, g.house_m),
@@ -759,12 +768,12 @@ fn grid(d: District, site: &Site, share: f64) -> Blocks {
                     continue;
                 }
                 let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
-                let [hlo, hhi] = g.height_m;
-                let draw = unit(STREAM_HEIGHT, h) as f32;
-                let mut height = (hlo + (hhi - hlo) * draw) * rise;
+                let draw = unit(STREAM_HEIGHT, h);
+                let mut height = house_height(g.height_m, draw) * scale;
                 let mut form = g.form;
                 let mut material = g.material;
                 if d.carthage {
+                    let draw = draw as f32;
                     // An illustrative mix of low workshops, courtyard houses and
                     // occasional upper floors. Keep the busier Roman centre taller.
                     let narrow = slot.half[0] < 0.42 * g.house_m[0];
@@ -1056,6 +1065,7 @@ pub fn rings(d: District, site: &Site, temple: [f32; 2]) -> Layout {
         };
         let (bs, bc) = yaw.sin_cos();
         let centre = [block.centre[0] + tu, block.centre[1] + tv];
+        let scale = rise * block_rise(site.seed, k as u64);
         let this_block = blocks.len();
         let mut any = false;
         for (n, slot) in rows(block.size, g.house_m).into_iter().enumerate() {
@@ -1068,8 +1078,7 @@ pub fn rings(d: District, site: &Site, temple: [f32; 2]) -> Layout {
             }
             let h = k as u64 * 4096 + n as u64;
             let width = 0.92 + 0.08 * unit(STREAM_WIDTH, h);
-            let [hlo, hhi] = g.height_m;
-            let height = (hlo + (hhi - hlo) * unit(STREAM_HEIGHT, h) as f32) * rise;
+            let height = house_height(g.height_m, unit(STREAM_HEIGHT, h)) * scale;
             houses.push(Building {
                 footprint: OrientedRect {
                     centre: to_site(u, v),

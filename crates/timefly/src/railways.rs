@@ -3,6 +3,8 @@
 //! tiles wrap that same byte stream in a single Zstandard frame.
 mod bridge;
 mod cable;
+mod clearance;
+pub(crate) use clearance::Clearance;
 mod mountain;
 mod piers;
 mod streetcars;
@@ -449,7 +451,12 @@ impl Build {
             let survey = if TRAM {
                 Some(urban::Survey::GROUND)
             } else {
-                urban::Survey::decode(word(8), word(10), class)
+                let original = urban::Survey::decode(word(8), word(10), class);
+                if year == PRESENT_YEAR_CE {
+                    urban::Survey::adjust(original, Clearance::rail([geo(0), geo(4)], length))
+                } else {
+                    original
+                }
             };
             let radius = if survey.is_some() {
                 BUILDING_RADIUS

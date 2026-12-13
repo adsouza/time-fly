@@ -23,6 +23,7 @@ dev = [
     "hypothesis>=6.170.17",
     "osmium==4.4.0",
     "pytest",
+    "scipy>=1.18.1",
     "shapely==2.2.0",
 ]
 

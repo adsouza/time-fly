@@ -2,11 +2,13 @@
 //! the valley and displaced shore at region resolution. Inside a cell, analytic
 //! records carry the bed, water and landings through to both terrain consumers.
 use super::*;
-use crate::landmarks::Placed;
+use crate::landmarks::{self, Placed};
 use crate::region::grid::Field;
 use crate::region::ground_feature::GroundShape;
 
 mod originals;
+
+const TARN_LEVEL_M: f32 = 341.;
 
 const RECORD: usize = 24 + 2 + 81 * 81 * 2;
 const DATA: &[u8] = include_bytes!("../../../../../../data/landmarks/sites/bridge-valleys.bin");
@@ -29,7 +31,17 @@ pub(super) fn grade(grid: &mut RegionGrid) {
     if grid.inner.spacing_m() > crate::works::MAX_GRADED_STEP_M {
         return;
     }
-    for p in crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec) {
+    for p in landmarks::sites_in(landmarks::table::shipped(), &grid.spec, landmarks::stage_at) {
+        // A lost span leaves the river in place between reconstructions.
+        // Never restore a model, street, or reservation for a missing bridge.
+        if !p.stage.state.has_footprint()
+            && !matches!(
+                p.entry.id.as_str(),
+                "crossing-avignon" | "crossing-kintai" | "crossing-old-london"
+            )
+        {
+            continue;
+        }
         let Some(base) = p.entry.ground.height_m else {
             continue;
         };
@@ -43,7 +55,12 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         if !matches!(name, "rialto" | "old-london")
             && let Some(map) = survey(name, p.entry.anchor)
         {
-            surround(&mut grid.inner, &p, &map, base);
+            let level = if name == "millau-viaduct" {
+                f64::from(TARN_LEVEL_M)
+            } else {
+                base
+            };
+            surround(&mut grid.inner, &p, &map, level);
         }
         if name == "ponte-vecchio" {
             // The narrow Arno is carved after the ecology pass. Its coarse
@@ -176,6 +193,10 @@ impl Site<'_> {
     }
 
     fn bed(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32) {
+        self.bed_at(line, half, shoulder_m, self.base as f32);
+    }
+
+    fn bed_at(&mut self, line: &[[f64; 2]], half: f32, shoulder_m: f32, level: f32) {
         for pair in line.windows(2) {
             let (a, b) = (self.point(pair[0]), self.point(pair[1]));
             let d = bevy_math::Vec2::from(b) - bevy_math::Vec2::from(a);
@@ -183,14 +204,15 @@ impl Site<'_> {
             self.cuts.push(GroundFeature {
                 centre: centre.to_array(),
                 half_span_m: d.length() * 0.5,
-                elevation_m: self.base as f32 - 2.,
+                elevation_m: level - 2.,
                 shape: GroundShape::Bed {
                     yaw_rad: d.to_angle(),
                     half_width_m: half,
                     shoulder_m,
                 },
             });
-            self.water(pair[0], pair[1], half + 18.);
+            self.records
+                .push(GroundFeature::gorge_water(a, b, [level; 2], half + 18.));
         }
     }
 
@@ -223,11 +245,13 @@ impl Site<'_> {
                     ],
                     13.,
                 );
-                self.channel([-25., 25.], [26., 9.], 64., 15.9);
+                self.channel([-74., 74.], [26., 9.], 64., 15.9);
             }
             "golden" => {
                 self.bank([-66., 66.], [-30., 32.], 0., 50.);
-                self.bank([-68., 68.], [18., 32.], 17.9, 26.);
+                // Both ends turn back onto the ridge. Support the trails
+                // beyond the lip without lifting the hollow under the hands.
+                self.bank([-81., 81.], [18., 69.], 17.9, 26.);
             }
             "kintai" => {
                 self.course(
@@ -240,7 +264,9 @@ impl Site<'_> {
                     ],
                     78.,
                 );
-                self.channel([-99., 99.], [158., 15.], 195., 4.9);
+                if self.p.stage.state.has_footprint() {
+                    self.channel([-99., 99.], [158., 15.], 195., 4.9);
+                }
             }
             "landwasser" => {
                 self.bed(
@@ -376,6 +402,11 @@ impl Site<'_> {
             "qeswachaka" => {
                 self.bed(&[[-30., -130.], [0., -40.], [0., 27.], [34., 145.]], 4., 7.);
                 self.channel([-17., 17.], [10., 9.], 49., 16.9);
+                self.bank([-26., -14.], [0., 51.], 16.9, 13.);
+                self.bank([14., 26.], [-51., 0.], 16.9, 13.);
+                // The gorge cuts deeper than the dry water offset beneath
+                // the plateau. Use the river level on both low ledges.
+                self.water([0., -51.], [0., 51.], 29.);
             }
             "akashi" => {
                 self.bank([-1910., 1910.], [-48., 48.], -5., 70.);
@@ -408,6 +439,11 @@ impl Site<'_> {
                     ],
                     98.,
                 );
+                // Blend down to the low island over the approach run. The
+                // shorter transverse shoulder leaves a step on both roads.
+                for x in [-421., 421.] {
+                    self.bank([x - 13., x + 13.], [-21., 21.], 22.9, 212.);
+                }
                 self.channel([-430., 430.], [379., 184.], 168., 22.9);
             }
             "oresund" => {
@@ -427,8 +463,9 @@ impl Site<'_> {
                 self.water([0., 0.], [4300., -403.], 421.);
                 self.bank([-3940., -3520.], [-389., -282.], 3., 95.);
                 self.bank([4250., 4750.], [-535., -347.], 4., 120.);
-                self.bank([-3620., -3540.], [-334., -285.], 12.9, 15.);
-                self.bank([4270., 4390.], [-437., -380.], 12.9, 15.);
+                // Spread the descent to each island over the road approach.
+                self.bank([-3570., -3540.], [-334., -285.], 12.9, 115.);
+                self.bank([4270., 4300.], [-437., -380.], 12.9, 115.);
             }
             "howrah" => {
                 self.course(&[[34., -970.], [0., -140.], [0., 155.], [-70., 960.]], 213.);
@@ -447,6 +484,9 @@ impl Site<'_> {
                     &[[-42., -970.], [0., -250.], [0., 170.], [46., 1000.]],
                     234.,
                 );
+                // The displaced edge of the Hàn crosses the west approach
+                // again, about 50 metres past the end of the deck.
+                self.bank([-350., -333.], [-23., 23.], 10.9, 123.);
                 self.channel([-338., 338.], [499., 75.], 284., 10.9);
             }
             "clifton" => {
@@ -476,6 +516,9 @@ impl Site<'_> {
                     355.,
                 );
                 self.channel([-1470., 1470.], [99., 850.], 280., 604.);
+                // The high plateau's coarse water sample stands above the
+                // road cut. Carry the canyon datum through the eastern cut.
+                self.water([1470., 0.], [1680., 0.], 72.);
                 for s in [-1., 1.] {
                     let x = s * 1460.;
                     self.bank([x - 19., x + 19.], [-38., 38.], 624.9, 198.);
@@ -493,9 +536,15 @@ impl Site<'_> {
                     &[[-60., -600.], [0., -140.], [0., 140.], [-115., 791.]],
                     354.,
                 );
+                self.bank([-1640., -1530.], [-35., 65.], 5., 55.);
                 self.channel([-1540., 1350.], [773., 163.], 270., 5.);
                 self.bank([954., 1387.], [-520., 32.], 22., 145.);
-                self.bank([1188., 1301.], [-504., -451.], 38., 170.);
+                self.bank([1380., 1490.], [-510., -404.], 38., 150.);
+            }
+            "old-london" if !self.p.stage.state.has_footprint() => {
+                // The dated city already supplies the tidal Thames after
+                // removal. Mark its channel without moving either bank.
+                self.water([0., -218.], [0., 222.], 95.);
             }
             "old-london" => {
                 self.course(&[[0., -218.], [0., 222.]], 95.);
@@ -504,12 +553,45 @@ impl Site<'_> {
             "avignon" => {
                 // Both channels of the Rhône and the intervening island. The
                 // broken tip at x=287 belongs in the eastern channel.
-                for x in [-264., 270.] {
-                    self.course(
-                        &[[x - 80., -620.], [x, -137.], [x, 159.], [x + 60., 610.]],
-                        112.,
-                    );
-                    self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
+                // Follow the two distinct bends in the site's water mask
+                // past the local banks, where the coarse field loses them.
+                self.course(
+                    &[
+                        [-530., -1520.],
+                        [-160., -1040.],
+                        [-130., -600.],
+                        [-264., -137.],
+                        [-264., 159.],
+                        [-320., 480.],
+                        [-200., 920.],
+                        [180., 1590.],
+                    ],
+                    112.,
+                );
+                self.course(
+                    &[
+                        [850., -1570.],
+                        [920., -960.],
+                        [780., -720.],
+                        [270., -137.],
+                        [270., 159.],
+                        [330., 600.],
+                        [660., 1200.],
+                        [660., 1600.],
+                    ],
+                    112.,
+                );
+                if self.p.stage.state.has_footprint() {
+                    for x in [-264., 270.] {
+                        self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
+                    }
+                    // Carry the approach off the abrupt edge of the channel
+                    // fit. The western abutment is gone in the remnant stage.
+                    if self.p.stage.params.get("phase").and_then(|v| v.as_str()) != Some("remnant")
+                    {
+                        self.bank([-505., -445.], [-12., 12.], 13.9, 100.);
+                    }
+                    self.bank([445., 505.], [-12., 12.], 13.9, 100.);
                 }
                 self.bank([-92., 93.], [-128., 128.], 5., 48.);
             }
@@ -578,7 +660,7 @@ mod tests {
             ("clifton", 206., 77.),
             ("huajiang", 1445., 625.),
             ("sea-cliff", 224., 29.),
-            ("maputo", 1510., 5.),
+            ("maputo", 1536., 5.),
             ("old-london", 140., 9.),
             ("avignon", 451., 14.),
         ];
@@ -637,7 +719,8 @@ mod tests {
             match name {
                 "golden" => {
                     for sign in [-1., 1.] {
-                        check(sign * x, 19.9, h)
+                        check(sign * x, 19.9, h);
+                        check(sign * 76., 64., h);
                     }
                 }
                 "victoria-falls" => {
@@ -670,17 +753,39 @@ mod tests {
                     check(-x, 0., h);
                     check(2900., 0., 50.);
                 }
+                "qeswachaka" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h);
+                        check(sign * 23., -sign * 47., h);
+                    }
+                }
+                "sheikh-zayed" => {
+                    for sign in [-1., 1.] {
+                        check(sign * x, 0., h);
+                        assert!(y(sign * 490., 12.) > 16.);
+                    }
+                }
                 "oresund" => {
                     check(-x, -313., h);
                     check(4270., -401., h);
+                }
+                "dragon" => {
+                    check(-x, 0., h);
+                    check(x, 0., h);
+                    assert!(!wet(-382., 0.) && y(-382., 0.) > 6.);
+                }
+                "huajiang" => {
+                    check(-x, 0., h);
+                    check(x, 0., h);
+                    assert!(!wet(1585., 0.));
                 }
                 "sea-cliff" => {
                     check(-x, 0., h);
                     check(x, 0., 33.);
                 }
                 "maputo" => {
-                    check(-x, 0., h);
-                    check(1240., -470., 38.);
+                    check(-x, 6., h);
+                    check(1426., -425., 38.);
                 }
                 _ => {
                     for sign in [-1., 1.] {
@@ -697,6 +802,172 @@ mod tests {
         grade(&mut grid);
         assert!(grid.ground_features().is_empty());
         assert!(grid.inner.elevation_m().iter().all(|h| *h == 89.));
+    }
+
+    fn graded_site(id: &str, year: i32) -> (RegionGrid, Placed) {
+        let table = landmarks::table::shipped();
+        let e = table.entries.iter().find(|e| e.id == id).unwrap();
+        let mut grid = region(e.anchor, year);
+        let datum = e.ground.height_m.unwrap() as f32;
+        grid.inner.water_level_m_mut().fill(datum);
+        grid.apron.water_level_m_mut().fill(datum);
+        let site = landmarks::sites_in(table, &grid.spec, landmarks::stage_at)
+            .into_iter()
+            .find(|p| p.entry.id == id)
+            .unwrap();
+        grade(&mut grid);
+        (grid, site)
+    }
+
+    #[test]
+    fn losing_a_span_leaves_the_river_but_no_bridge() {
+        for (id, year, x) in [
+            ("crossing-avignon", 1226, -264.),
+            ("crossing-kintai", 1950, 0.),
+            ("crossing-old-london", 1832, 7.),
+        ] {
+            let (grid, site) = graded_site(id, year);
+            assert!(
+                !landmarks::for_region(&grid.spec)
+                    .iter()
+                    .any(|p| p.entry.id == id)
+            );
+            let q = site.point(x, 0.);
+            if id == "crossing-old-london" {
+                assert!(
+                    GroundFeature::gorge_water_at(grid.ground_features(), q.x as f32, q.y as f32)
+                        .is_some()
+                );
+                assert_eq!(blended_height_m(&grid, q.x, q.y), 89.);
+            } else {
+                assert!(drawn_wet(&grid, q.x, q.y), "{id} in {year}");
+            }
+            if id == "crossing-avignon" {
+                for (x, z, wet) in [
+                    (270., 0., true),
+                    (0., 0., false),
+                    (-200., 920., true),
+                    (780., -720., true),
+                ] {
+                    let v = site.point(x, z);
+                    assert_eq!(drawn_wet(&grid, v.x, v.y), wet, "Rhône at {x}, {z}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn streets_reach_the_banks_beyond_the_end_of_the_span() {
+        for (id, year, ends, len) in [
+            ("crossing-stari-most", 1566, &[-23., 23.][..], 48),
+            ("crossing-avignon", 1250, &[-451., 451.][..], 48),
+            ("ponte-vecchio", 1345, &[50.5][..], 147),
+        ] {
+            let (mut grid, p) = graded_site(id, year);
+            crate::works::grade(&mut grid, &crate::terrain::drawn::field_wet);
+            for &x in ends {
+                let h = |d: f64| {
+                    let q = p.point(x + d * f64::signum(x), 0.);
+                    assert!(!drawn_wet(&grid, q.x, q.y));
+                    blended_height_m(&grid, q.x, q.y)
+                };
+                for i in 1..=len {
+                    assert!(
+                        (h(f64::from(i)) - h(f64::from(i - 1))).abs() < 0.2,
+                        "{id} at {x}, {i}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tarn_waterline_follows_the_valley_survey_under_millau() {
+        let (grid, p) = graded_site("millau-viaduct", 2004);
+        for (x, z) in [(-780., -480.), (-570., 0.), (-555., 95.), (-480., 420.)] {
+            for offset in [-20., 0., 20.] {
+                let q = p.point(x + offset, z);
+                let w = crate::terrain::blended_water(&grid, q.x, q.y);
+                assert!((340.0..=342.0).contains(&w.level_m) && w.thickness_m > 1.9);
+            }
+        }
+    }
+
+    #[test]
+    fn gardon_terraces_support_the_outer_aqueduct_piers() {
+        for year in [50, 1500, 1747] {
+            let (mut grid, p) = graded_site("pont-du-gard", year);
+            crate::works::grade(&mut grid, &crate::terrain::drawn::field_wet);
+            let arch = p.point(-16., 0.);
+            assert!(drawn_wet(&grid, arch.x, arch.y));
+            let height = |x, z| {
+                let q = p.point(x, z);
+                f64::from(blended_height_m(&grid, q.x, q.y)) - p.entry.ground.height_m.unwrap()
+            };
+            for x in [-138., -130.16, -122.32, 128.56, 136.4] {
+                let y = height(x, 0.);
+                assert!((41.37..42.).contains(&y), "{year} at {x} got {y}");
+            }
+            assert!(height(-97., 0.) >= 21.87);
+            assert!((height(-101., -5.9) - 21.85).abs() < 0.3);
+            if year == 1747 {
+                for d in 0..=50 {
+                    let t = f64::from(d);
+                    for x in [-101. - t * 0.18, 67. + t * 0.18] {
+                        assert!((height(x, -5.9 - t) - 21.85).abs() < 0.3);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn causeway_landings_follow_the_road_of_the_period() {
+        for (year, ends) in [
+            (1879, [[-946., -5., 3.], [959., 0., 3.5]]),
+            (2014, [[-959., -11., 2.5], [959., 0., 4.]]),
+        ] {
+            let (grid, p) = graded_site("mont-saint-michel-causeway", year);
+            for [x, z, h] in ends {
+                let q = p.point(x, z);
+                let y = f64::from(blended_height_m(&grid, q.x, q.y));
+                assert!(!drawn_wet(&grid, q.x, q.y));
+                assert!((y - h).abs() < 0.2, "{year} at {x} expected {h}, got {y}");
+            }
+        }
+    }
+
+    #[test]
+    fn timber_and_stone_decks_meet_their_own_quays() {
+        for (year, deck) in [(996, 7.8), (1345, 8.2), (1565, 8.2)] {
+            let (grid, p) = graded_site("ponte-vecchio", year);
+            for x in [-50.5, 50.5] {
+                let q = p.point(x, 0.);
+                let h = blended_height_m(&grid, q.x, q.y) - p.entry.ground.height_m.unwrap() as f32;
+                assert!((h - deck).abs() < 0.2, "{year} at {x} got {h}");
+            }
+        }
+    }
+
+    #[test]
+    fn congress_avenue_continues_onto_the_bank_beyond_the_deck() {
+        let (mut grid, p) = graded_site("austin-ann-w-richards-congress-avenue-bridge", 1910);
+        // Recreate the offset high water behind the model's north end.
+        for field in [&mut grid.inner, &mut grid.apron] {
+            field.elevation_m_mut().fill(150.);
+            field.water_level_m_mut().fill(152.);
+        }
+        for z in [-8., 0., 8.] {
+            let mut last = 145.;
+            for x in (145..=240).step_by(5) {
+                let q = p.point(f64::from(x), z);
+                let h = blended_height_m(&grid, q.x, q.y);
+                assert!(!drawn_wet(&grid, q.x, q.y), "{x} {z}");
+                assert!((h - last).abs() < 0.5, "{x} {z} at {h}");
+                last = h;
+            }
+            assert!(last > 149.);
+        }
     }
 
     #[test]
@@ -817,6 +1088,21 @@ mod tests {
                 assert!(wet(channel), "{id} channel");
             }
             match id {
+                "amsterdam-magere-brug" | "amsterdam-torensluis" => {
+                    for z in [-60., 60.] {
+                        for x in [a - 15., b + 15.] {
+                            let q = p.point(x, z);
+                            assert!((blended_height_m(&grid, q.x, q.y) - datum - 3.9).abs() < 0.1);
+                        }
+                        let q = p.point(0., z);
+                        assert!(drawn_wet(&grid, q.x, q.y));
+                    }
+                }
+                "sanfrancisco-san-franciscooakland-bay-bridge" => {
+                    let q = p.point(1653., -3.);
+                    let ground = blended_height_m(&grid, q.x, q.y);
+                    assert!((ground + 6.4 - 63.).abs() < 0.3);
+                }
                 "millau-viaduct" => {
                     for x in (1080..1230).step_by(3) {
                         let x = f64::from(x);
