@@ -2036,7 +2036,13 @@ pub(super) mod mapped_neighbour_tests {
         for (&(x, z), chunk) in survey.chunks.iter() {
             let origin = DVec2::new(x as f64, z as f64) * super::super::survey::CHUNK_M;
             for span in &chunk.freeways {
-                span.draw(origin, &mut meshes, &mut obstacles);
+                if let Some(support) = span.draw(origin, &mut meshes, &mut obstacles) {
+                    support.draw(
+                        origin,
+                        &mut crate::geometry::Builder::default(),
+                        &mut obstacles,
+                    );
+                }
             }
         }
         obstacles

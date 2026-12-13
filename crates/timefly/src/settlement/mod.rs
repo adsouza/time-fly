@@ -75,7 +75,11 @@ impl Plugin for SettlementPlugin {
             .init_asset_loader::<survey::Loader>()
             .add_systems(
                 PostUpdate,
-                (survey::draw.in_set(RoadMeshSystems), mapped_roofs::paint)
+                (
+                    survey::draw.in_set(RoadMeshSystems),
+                    roads::columns::refresh.after(RoadMeshSystems),
+                    mapped_roofs::paint,
+                )
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
