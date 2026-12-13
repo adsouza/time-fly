@@ -329,6 +329,23 @@ fn in_frame(entry: &Entry, along: f64, across: f64) -> crate::geo::GeoDir {
 }
 
 #[test]
+fn carthage_baths_follow_the_shore_without_crossing_it() {
+    let baths = entry("carthage-baths");
+    let [length, width] = baths.footprint.rect;
+    for along in [-0.5, 0.0, 0.5] {
+        for across in [-0.5, 0.0, 0.5] {
+            let point = geo_to_render(in_frame(baths, along * length, across * width));
+            for year in [250.0, 2026.0] {
+                assert!(
+                    !crate::hydrology::coastmask::surveyed_water(point, year),
+                    "baths at ({along}, {across}) in {year}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn caption_radius_scales_with_size() {
     let (khufu, sphinx) = (entry("giza-khufu"), entry("giza-sphinx"));
     let last = |e: &'static Entry| -> &'static Stage { e.stages.last().unwrap() };

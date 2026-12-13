@@ -567,6 +567,10 @@ box excludes the broad bay polygon that covers mapped land in Bahrain Bay. The c
 and channel outlines still supply the surrounding water. As elsewhere,
 the shore approximates earlier dates wherever the made-land table lacks a dated outline.
 
+The Gulf of Tunis box keeps Byrsa and the Antonine Baths on the Carthage
+peninsula. The present shoreline approximates the ancient coast here. It
+does not reconstruct the outlines of the Punic ports.
+
 The pier survey adds eight boxes for Yokohama, Cape Town, Rio de Janeiro,
 Los Angeles and Long Beach, Durban, Vancouver, Honolulu and Barcelona. These
 retain surveyed channel widths. A coarse shoreline can otherwise put a harbour

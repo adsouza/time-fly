@@ -948,6 +948,21 @@ mod harbour_tests {
     }
 
     #[test]
+    fn carthage_stays_on_the_peninsula_above_the_gulf_of_tunis() {
+        for year in [-230.0, 250.0, TODAY_CE] {
+            for (site, lat, lon) in [
+                ("Byrsa", 36.853056, 10.323056),
+                ("Punic workshops", 36.85225, 10.3242),
+                ("Antonine Baths", 36.85432, 10.3351),
+                ("Sidi Bou Said", 36.871, 10.348),
+            ] {
+                assert!(land_metres(lat, lon, year) > 0.0, "{site} in {year}");
+            }
+            assert!(land_metres(36.854, 10.35, year) < 0.0, "gulf in {year}");
+        }
+    }
+
+    #[test]
     fn surveyed_pier_waterfronts_have_an_open_approach_and_a_dry_bank() {
         for (place, approach, bank) in [
             ("Yokohama", (35.455, 139.65), (35.446, 139.64)),
