@@ -55,6 +55,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "santa-teresa" => forts::santa_teresa(&mut s),
         "kizhi" => churches::kizhi(&mut s),
         "florence-duomo" => churches::florence_duomo(&mut s),
+        "yamoussoukro" => churches::yamoussoukro(&mut s),
+        "cologne-cathedral" => churches::cologne_cathedral(&mut s),
+        "maringa-cathedral" => churches::maringa_cathedral(&mut s),
+        "saint-joseph-oratory" => churches::saint_joseph_oratory(&mut s),
+        "paoay-church" => churches::paoay_church(&mut s),
+        "good-shepherd-tekapo" => churches::good_shepherd_tekapo(&mut s),
+        "saint-mary-tokyo" => churches::saint_mary_tokyo(&mut s),
+        "saint-mary-sydney" => churches::saint_mary_sydney(&mut s),
         _ => return None,
     }
     Some(s.m)

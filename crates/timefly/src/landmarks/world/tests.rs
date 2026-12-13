@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 24);
+    assert_eq!(tested, 32);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -101,4 +101,15 @@ fn bellver_retains_its_open_court_and_detached_tower() {
     assert!(!occupied(&m, -17., 8., 0.));
     assert!(occupied(&m, 42., 25., 0.));
     assert!(!occupied(&m, 24., 5., 0.));
+}
+
+#[test]
+fn late_spires_change_the_skyline() {
+    for (id, year, x, y, z) in [
+        ("saint-mary-sydney", 2000, -50., 60., 15.),
+        ("cologne-cathedral", 1880, -58., 120., 18.),
+    ] {
+        assert!(!occupied(&at(id, year - 1), x, y, z));
+        assert!(occupied(&at(id, year), x, y, z));
+    }
 }

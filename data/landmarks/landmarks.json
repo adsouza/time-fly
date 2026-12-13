@@ -53996,6 +53996,327 @@
           ]
         }
       ]
+    },
+    {
+      "id": "yamoussoukro",
+      "rank": 170,
+      "group": "yamoussoukro",
+      "name": "Basilica of Our Lady of Peace",
+      "category": "church",
+      "anchor": [6.81111, -5.29694],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [354, 338]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "yamoussoukro"
+          },
+          "caption": "A vast dome and twin colonnades frame the basilica",
+          "top_m": 158,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Peace_of_Yamoussoukro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cologne-cathedral",
+      "rank": 171,
+      "group": "cologne-cathedral",
+      "name": "Cologne Cathedral",
+      "category": "church",
+      "anchor": [50.94139, 6.95833],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [158, 98]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1322,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cologne-cathedral",
+            "phase": "choir"
+          },
+          "caption": "The medieval choir stands behind the unfinished nave",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+            "https://whc.unesco.org/en/list/292/"
+          ]
+        },
+        {
+          "from": 1880,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cologne-cathedral"
+          },
+          "caption": "The completed twin spires rise above the Rhine",
+          "top_m": 157,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+            "https://whc.unesco.org/en/list/292/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maringa-cathedral",
+      "rank": 172,
+      "group": "maringa-cathedral",
+      "name": "Cathedral of Maringá",
+      "category": "church",
+      "anchor": [-23.42639, -51.93833],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [72, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "maringa-cathedral"
+          },
+          "caption": "An open concrete cone rises over Maringá",
+          "top_m": 124,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Maring%C3%A1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-joseph-oratory",
+      "rank": 173,
+      "group": "saint-joseph-oratory",
+      "name": "Saint Joseph’s Oratory",
+      "category": "church",
+      "anchor": [45.491667, -73.616667],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [224, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-joseph-oratory",
+            "phase": "crypt"
+          },
+          "caption": "The crypt church receives pilgrims",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Joseph%27s_Oratory",
+            "https://saint-joseph.org/en/patrimony/the-history-of-saint-josephs-oratory/"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-joseph-oratory"
+          },
+          "caption": "A copper dome crowns the oratory on Mount Royal",
+          "top_m": 129,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Saint_Joseph%27s_Oratory",
+            "https://saint-joseph.org/en/patrimony/the-history-of-saint-josephs-oratory/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paoay-church",
+      "rank": 174,
+      "group": "paoay-church",
+      "name": "Paoay Church",
+      "category": "church",
+      "anchor": [18.061528, 120.521528],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [106, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1710,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paoay-church"
+          },
+          "caption": "Stepped buttresses support the church beside its separate belfry",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paoay_Church",
+            "https://whc.unesco.org/en/list/677/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "good-shepherd-tekapo",
+      "rank": 175,
+      "group": "good-shepherd-tekapo",
+      "name": "Church of the Good Shepherd",
+      "category": "church",
+      "anchor": [-44.00333, 170.4825],
+      "yaw_deg": 352,
+      "footprint": {
+        "rect": [18, 14]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "good-shepherd-tekapo"
+          },
+          "caption": "A stone chapel overlooks Lake Tekapo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Church_of_the_Good_Shepherd,_Lake_Tekapo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-mary-tokyo",
+      "rank": 176,
+      "group": "saint-mary-tokyo",
+      "name": "St. Mary’s Cathedral",
+      "category": "church",
+      "anchor": [35.71417, 139.72667],
+      "yaw_deg": 140,
+      "footprint": {
+        "rect": [92, 74]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1899,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-tokyo",
+            "phase": "timber"
+          },
+          "caption": "A timber Gothic cathedral stands in Sekiguchi",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Mary%27s_Cathedral,_Tokyo"
+          ]
+        },
+        {
+          "from": 1964,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-tokyo"
+          },
+          "caption": "Kenzō Tange’s steel roof opens into a cross",
+          "top_m": 61,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Mary%27s_Cathedral,_Tokyo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saint-mary-sydney",
+      "rank": 177,
+      "group": "saint-mary-sydney",
+      "name": "St Mary’s Cathedral",
+      "category": "church",
+      "anchor": [-33.87111, 151.21333],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [126, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sydney",
+            "phase": "blunt"
+          },
+          "caption": "The south towers stand without spires",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+            "https://stmaryscathedral.org.au/explore/history-art/"
+          ]
+        },
+        {
+          "from": 2000,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sydney"
+          },
+          "caption": "Twin spires complete the front facing Cathedral Square",
+          "top_m": 75,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+            "https://stmaryscathedral.org.au/explore/history-art/"
+          ]
+        }
+      ]
     }
   ]
 }

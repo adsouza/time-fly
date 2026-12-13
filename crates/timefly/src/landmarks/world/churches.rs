@@ -216,3 +216,329 @@ pub(super) fn florence_duomo(s: &mut Site) {
         }
     }
 }
+
+// Axial churches. The local -X end faces the square. Keep the buttresses,
+// clerestory, transepts and ambulatory distinct from the towers at the west end.
+fn nave(s: &mut Site, c: Colour, [x, z, l, w]: [f32; 4], h: f32, rise: f32, bays: usize) {
+    s.block(c, [x, z, l, w], 0., h);
+    s.taper(TILE, [x, z, l + 0.8, w + 0.8], h, h + rise, [l + 0.8, 0.25]);
+    for d in [-1., 1.] {
+        let side = z + d * w * 0.5;
+        s.block(c, [x, side, l, w * 0.45], 0., 0.57 * h);
+        s.taper(METAL, [x, side, l, w * 0.48], 0.57 * h, 0.71 * h, [l, 0.2]);
+        if !s.near() {
+            continue;
+        }
+        for j in 0..bays {
+            let step = l / bays as f32;
+            let px = x - l / 2. + step * (0.5 + j as f32);
+            s.block(GLASS, [px, side, step * 0.48, 0.28], h * 0.73, h * 0.94);
+            s.block(
+                GLASS,
+                [px, side + d * w * 0.225, step * 0.39, 0.28],
+                h * 0.19,
+                h * 0.48,
+            );
+            let foot = Vec3::new(px + step * 0.4, h * 0.57, side + d * w * 0.28);
+            s.block(c, [foot.x, foot.z, step * 0.18, w * 0.13], 0., foot.y);
+            if s.full() {
+                s.beam(c, foot, Vec3::new(foot.x, h * 0.92, side), w * 0.035);
+            }
+        }
+    }
+}
+fn dome(s: &mut Site, p: [f32; 2], base: f32, r: f32) {
+    let mut profile = vec![(r, base), (r * 1.06, base + 1.)];
+    let n = s.steps(12, 7, 4);
+    for j in 0..=n {
+        let a = j as f32 * 1.48 / n as f32;
+        profile.push((r * a.cos(), base + 2. + r * 1.13 * a.sin()));
+    }
+    s.turn([87, 136, 129], p, &profile);
+    if s.near() {
+        for i in 0..16 {
+            let pos = |(radius, y)| point(Vec2::from(p) + radial(i, 16) * radius, y);
+            for ab in profile[2..].windows(2) {
+                s.rod(PALE, pos(ab[0]), pos(ab[1]), r * 0.014);
+            }
+        }
+    }
+}
+fn cross(s: &mut Site, p: [f32; 2], lo: f32, h: f32) {
+    let at = |t| point(Vec2::from(p), lo + t * h);
+    s.beam([200, 155, 55], at(0.), at(1.), h * 0.045);
+    s.beam(
+        [200, 155, 55],
+        at(0.65) - Vec3::X * h * 0.24,
+        at(0.65) + Vec3::X * h * 0.24,
+        h * 0.045,
+    );
+}
+pub(super) fn yamoussoukro(s: &mut Site) {
+    s.turn(
+        WHITE,
+        [49., 0.],
+        &[
+            (107., 0.),
+            (107., 4.),
+            (79., 5.),
+            (79., 35.),
+            (84., 37.),
+            (51., 39.),
+            (51., 65.),
+        ],
+    );
+    s.turn(GLASS, [49., 0.], &[(50., 39.), (50., 66.)]);
+    dome(s, [49., 0.], 65., 51.);
+    s.turn(PALE, [49., 0.], &[(9., 124.), (8., 138.), (4., 142.)]);
+    cross(s, [49., 0.], 142., 16.);
+    for i in 0..s.steps(48, 24, 12) {
+        let d = radial(i, s.steps(48, 24, 12));
+        let p = d * 81. + Vec2::X * 49.;
+        s.block(PALE, [p.x, p.y, 3., 3.], 4., 37.);
+        let q = d * 51. + Vec2::X * 49.;
+        s.block(WHITE, [q.x, q.y, 2.2, 2.2], 39., 67.);
+    }
+    for d in [-1., 1.] {
+        let n = s.steps(46, 28, 13);
+        let at = |i: usize| {
+            let a = i as f32 / n as f32 * 2.2;
+            Vec2::new(
+                -69. - 91. * (a - 1.1).sin(),
+                d * (43. + 99. * (a - 1.1).cos()),
+            )
+        };
+        for i in 0..n {
+            let p = at(i);
+            castles::segment(&mut s.m, WHITE, p, at(i + 1), 18., 21., 10.);
+            s.block(PALE, [p.x, p.y, 2.5, 2.5], 0., 18.);
+        }
+    }
+}
+pub(super) fn cologne_cathedral(s: &mut Site) {
+    let stone = [109, 103, 94];
+    let finished = s.phase.is_none();
+    nave(s, stone, [39., 0., 43., 26.], 45., 16., 5);
+    s.turn(stone, [56., 0.], &[(20., 0.), (20., 44.), (0., 61.)]);
+    if !finished {
+        s.block(stone, [-29., 0., 85., 42.], 0., 10.);
+        s.block(stone, [-56., 17., 23., 23.], 0., 54.);
+        s.beam(
+            BRICK,
+            Vec3::new(-56., 54., 17.),
+            Vec3::new(-56., 68., 17.),
+            1.,
+        );
+        s.beam(
+            BRICK,
+            Vec3::new(-56., 68., 17.),
+            Vec3::new(-38., 55., 17.),
+            1.,
+        );
+        return;
+    }
+    nave(s, stone, [-17., 0., 82., 25.], 45., 16., 9);
+    s.block(stone, [16., 0., 30., 86.], 0., 46.);
+    s.taper(TILE, [16., 0., 31., 87.], 46., 61., [1., 87.]);
+    spire(s, [16., 0.], 7., 60., 76., 109.);
+    for d in [-1., 1.] {
+        let z = d * 18.;
+        s.block(stone, [-58., z, 25., 25.], 0., 88.);
+        s.turn(TILE, [-58., z], &[(12., 88.), (10., 105.), (0., 157.)]);
+        for j in 0..8 {
+            let dir = radial(j, 8);
+            let p = Vec2::new(-58., z);
+            s.rod(STONE, point(p + dir * 13., 88.), point(p, 157.), 0.75);
+            if s.near() {
+                let q = p + dir * 14.;
+                s.turn(stone, q.to_array(), &[(1.6, 0.), (1.6, 92.), (0., 112.)]);
+            }
+        }
+        for y in [20., 43., 65.] {
+            s.block(DARK, [-70.6, z, 0.6, 10.], y, y + 16.);
+            s.block(stone, [-71., z, 0.7, 1.2], y, y + 16.);
+        }
+    }
+}
+pub(super) fn maringa_cathedral(s: &mut Site) {
+    s.turn(
+        PALE,
+        [0., 0.],
+        &[(26., 0.), (26., 6.), (21., 11.), (12., 43.)],
+    );
+    let n = 16;
+    for i in 0..n {
+        let a = radial(i, n);
+        let b = radial(i + 1, n);
+        let foot = point(a * 29., 0.);
+        s.beam(WHITE, foot, point(a * 1.3, 114.), 1.2);
+        if s.near() {
+            s.rod(WHITE, point(a * 23., 24.), point((a + b) * 6.5, 65.), 0.9);
+            s.rod(WHITE, point(b * 23., 24.), point((a + b) * 6.5, 65.), 0.9);
+        }
+    }
+    s.turn(WHITE, [0., 0.], &[(8., 89.), (1.7, 115.)]);
+    cross(s, [0., 0.], 115., 9.);
+}
+pub(super) fn saint_joseph_oratory(s: &mut Site) {
+    for i in 0..s.steps(36, 15, 6) {
+        let t = (i + 1) as f32 / s.steps(36, 15, 6) as f32;
+        s.block(
+            STONE,
+            [(-109. + t * 78. - 30.) / 2., 0., 79. - 78. * t, 30.],
+            0.,
+            t * 21.,
+        );
+    }
+    s.block(PALE, [16., 0., 128., 72.], 0., 25.);
+    if s.phase.is_some() {
+        return;
+    }
+    s.block(WHITE, [20., 0., 110., 58.], 25., 53.);
+    for i in 0..8 {
+        s.block(PALE, [-40., (i as f32 - 3.5) * 7., 3., 3.], 25., 53.);
+    }
+    s.taper(WHITE, [-38., 0., 14., 59.], 53., 64., [14., 1.]);
+    s.turn(
+        PALE,
+        [40., 0.],
+        &[(38., 24.), (38., 61.), (32., 66.), (32., 78.)],
+    );
+    dome(s, [40., 0.], 78., 32.);
+    s.turn([87, 136, 129], [40., 0.], &[(5., 115.), (4., 123.)]);
+    cross(s, [40., 0.], 123., 6.);
+}
+pub(super) fn paoay_church(s: &mut Site) {
+    s.block([191, 157, 110], [4., -8., 64., 25.], 0., 13.);
+    s.taper(RED, [4., -8., 66., 26.], 13., 21., [66., 0.6]);
+    for sign in [-1., 1.] {
+        for i in 0..9 {
+            let x = -27. + 7.8 * i as f32;
+            let z = -8. + sign * 14.;
+            s.taper(PALE, [x, z, 4., 14.], 0., 9., [3., 6.]);
+            s.taper(PALE, [x, z, 3., 6.], 9., 15., [2., 2.]);
+        }
+    }
+    s.taper(PALE, [-29., -8., 3., 31.], 0., 22., [3., 6.]);
+    s.block(DARK, [-30.6, -8., 0.6, 5.], 0., 7.);
+    s.turn(
+        STONE,
+        [-39., 23.],
+        &[
+            (8., 0.),
+            (7., 11.),
+            (8., 12.),
+            (6., 13.),
+            (6., 22.),
+            (7., 23.),
+            (5., 24.),
+            (5., 30.),
+            (0., 35.),
+        ],
+    );
+}
+pub(super) fn good_shepherd_tekapo(s: &mut Site) {
+    s.block(STONE, [0., 0., 12., 5.6], 0., 3.6);
+    s.taper(TILE, [0., 0., 12.6, 6.], 3.6, 6.8, [12.6, 0.2]);
+    s.block(GLASS, [6., 0., 0.3, 3.5], 1., 3.4);
+    if s.near() {
+        for z in [-2.8, 2.8] {
+            for x in [-3.8, -0.8, 2.2, 4.2] {
+                s.block(GLASS, [x, z, 0.8, 0.3], 1.1, 3.);
+                s.taper(STONE, [x + 0.9, z, 0.55, 1.2], 0., 3., [0.48, 0.5]);
+            }
+        }
+    }
+    s.block(STONE, [-6., 0., 1., 2.7], 3., 7.);
+    for z in [-0.8, 0.8] {
+        s.block(STONE, [-6., z, 1., 0.55], 7., 8.4);
+    }
+    s.taper(TILE, [-6., 0., 1.2, 2.4], 8.4, 9.4, [1.2, 0.1]);
+    s.turn(BRICK, [-6., 0.], &[(0.4, 7.3), (0.2, 8.3)]);
+    s.block(DARK, [-6.1, 0., 0.4, 1.7], 0., 2.7);
+}
+
+// Tange's eight ruled surfaces rise from a diamond to a cross of skylights.
+pub(super) fn saint_mary_tokyo(s: &mut Site) {
+    if s.phase.is_some() {
+        nave(s, BRICK, [0., 0., 39., 14.], 11., 6., 6);
+        spire(s, [-19., 0.], 6., 0., 18., 29.);
+        return;
+    }
+    let n = s.steps(22, 12, 6);
+    for dx in [-1., 1.] {
+        for dz in [-1., 1.] {
+            let base = Vec3::new(26. * dx, 0., 21. * dz);
+            let x = Vec3::new(39. * dx, 39., 0.);
+            let z = Vec3::new(0., 28., 30. * dz);
+            let centre = Vec3::new(0., 31., 0.);
+            for (end, corner) in [(x, x * Vec3::X), (z, z * Vec3::Z)] {
+                let surface = |t: f32| [base.lerp(corner, t), centre.lerp(end, t)];
+                for j in 0..n {
+                    let [a, b] = surface(j as f32 / n as f32);
+                    let [c, d] = surface((j + 1) as f32 / n as f32);
+                    let out = Vec3::new(dx, 1., dz);
+
+                    let col = if j % 2 == 0 { METAL } else { [200, 208, 213] };
+                    face(s.m.part(col), &[a, c, d, b], out);
+                    for k in 0..5 {
+                        let f = (k as f32 + 0.5) / 5.;
+                        let mid = a.lerp(b, f).lerp(c.lerp(d, f), 0.5);
+                        s.m.collide(
+                            mid,
+                            ((b - a).abs() / 5. + (d - b).abs() + Vec3::splat(0.3)).max(Vec3::ONE),
+                        );
+                    }
+                }
+                s.rod(GLASS, centre, end, 0.9);
+            }
+        }
+    }
+    s.block(WHITE, [-36., 29., 3., 4.], 0., 61.);
+}
+pub(super) fn saint_mary_sydney(s: &mut Site) {
+    nave(s, [201, 161, 104], [0., 0., 100., 23.], 29., 13., 12);
+    s.block(PALE, [15., 0., 22., 64.], 0., 29.);
+    s.taper(TILE, [15., 0., 24., 66.], 29., 42., [1., 66.]);
+    s.block(STONE, [15., 0., 16., 16.], 34., 57.);
+    s.block(PALE, [-53., 0., 7., 18.], 0., 32.);
+    s.block(DARK, [-56.6, 0., 0.4, 7.], 0., 13.);
+    let centre = Vec3::new(-56.8, 22., 0.);
+    s.m.part(GLASS).prism(centre, centre - Vec3::X * 0.3, 6.);
+    if s.full() {
+        for j in 0..12 {
+            let p = radial(j, 12);
+            s.rod(
+                PALE,
+                centre - Vec3::X * 0.4,
+                centre - Vec3::X * 0.4 + Vec3::new(0., p.x, p.y) * 6.,
+                0.17,
+            );
+        }
+    }
+    for d in [-1., 1.] {
+        let z = 15. * d;
+        s.block(PALE, [-50., z, 13., 13.], 0., 43.);
+        if s.near() {
+            for offset in [-2., 2.] {
+                s.block(DARK, [-56.55, z + offset, 0.4, 2.], 28., 39.);
+                s.block(DARK, [-50. + offset, z + 6.5 * d, 2., 0.4], 28., 39.);
+            }
+            s.block(STONE, [-50., z, 13.4, 13.4], 25., 26.);
+            s.block(GLASS, [15., 32. * d, 11., 0.4], 8., 25.);
+            s.block(DARK, [15., 8. * d, 9., 0.5], 43., 54.);
+        }
+        if s.phase.is_none() {
+            s.taper(STONE, [-50., z, 13., 13.], 43., 75., [0.3, 0.3]);
+        }
+        for dx in [-5., 5.] {
+            for dz in [-5., 5.] {
+                s.turn(
+                    PALE,
+                    [-50. + dx, z + dz],
+                    &[(1., 40.), (1., 46.), (0., 51.)],
+                );
+            }
+        }
+    }
+}
