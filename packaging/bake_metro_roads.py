@@ -57,9 +57,9 @@ def _tiles():
         (PROJECT / "data/buildings/modern/districts.json").read_bytes()
     )
     # Whole source tiles are the unit of coverage and historical-road masking.
-    # Match the 3 km square of each district, retaining the original flight margins.
+    # Use the same half-widths as the building survey.
     windows = [(point, 2500) for point in coords]
-    windows.extend((d["center"], 1500) for d in districts)
+    windows.extend((d["center"], d["half_width_m"]) for d in districts)
     for (lat, lon), margin in windows:
         dy = math.degrees(margin / 6371000)
         dx = dy / math.cos(math.radians(lat))

@@ -226,9 +226,19 @@ def test_shipped_approaches():
     assert len(original) == 109
     assert len(routes) == len(audit["approaches"]) == 225
     assert len({key for key, _, _ in routes}) == len(routes)
+    expanded = set(
+        """accra amman cumilla damascus dortmund faisalabad hefei jieyang kabul
+        kampala khartoum kinshasa kochi mansoura onitsha peshawar quanzhou
+        rawalpindi shenyang varanasi yangon yaounde yogyakarta zhengzhou""".split()
+    )
+    assert {
+        key.removeprefix("district-")
+        for key, centre, _ in routes
+        if centre.get("half_width_m") == 5000
+    } == expanded
     cursor = total = size = 0
     sums = dict(large=0, conflicts=0, fitted=0, wings=0)
-    for key, centre, _ in routes:
+    for key, centre, boxes in routes:
         row = audit["approaches"][key]
         stats = row["street_fits"]
         assert 0 <= stats["fitted"] <= stats["conflicts"] <= stats["large"]
@@ -291,6 +301,18 @@ def test_shipped_approaches():
             assert (
                 np.min(dx * dx + dy * dy) < ((1500 if district else 2500) / METRES) ** 2
             ), (key, probe)
+            if district:
+                wide = key.removeprefix("district-") in expanded
+                half = 5000 if wide else 1500
+                assert centre["half_width_m"] == half
+                [(west, south, east, north)] = boxes
+                assert np.isclose((north - south) * METRES, 2 * half)
+                assert np.isclose(
+                    (east - west) * METRES * np.cos(np.radians(lat)), 2 * half
+                )
+                if wide:
+                    for axis in (dx, dy):
+                        assert np.max(np.abs(axis)) * METRES > 4000, key
     assert cursor == len(index)
     assert (
         sum(a["buildings"] for a in audit["approaches"].values()) == audit["buildings"]

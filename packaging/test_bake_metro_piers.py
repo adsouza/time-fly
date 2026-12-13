@@ -22,6 +22,14 @@ from bake_metro_piers import (
 from shapely.geometry import LineString, Polygon, box
 
 
+def test_waterfront_extends_200_m_beyond_each_district():
+    regions = _windows()
+    for key, half in (("kochi", 5000), ("amsterdam", 1500)):
+        (lat, _), [(_, south, _, north)] = regions[key]
+        assert (north - lat) * 111195 == pytest.approx(half + 200)
+        assert (lat - south) * 111195 == pytest.approx(half + 200)
+
+
 def test_only_area_evidence_supports_roofs_and_holes_remain_open():
     deck = Polygon(
         box(0, 0, 0.001, 0.001).exterior, [box(0.0003, 0.0003, 0.0007, 0.0007).exterior]

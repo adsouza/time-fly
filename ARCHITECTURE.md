@@ -630,7 +630,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   culture's kit material. `settlement::architecture::regional_layout` assigns dated forms
   in site-local coordinates before water fitting. The renderer maps those forms to shared
   meshes and finishes over the existing kit textures. Far buildings collapse to one
-  instanced block tier. The tiles hand the plants their reservation.
+  instanced block tier. Mapped buildings have first claim on nearby full meshes.
+  Distant blocks compete for one budget by apparent height, with mapped roofs
+  eligible 25% farther away than equally tall generated roofs at the cap.
+  The tiles hand the plants their reservation.
 - **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
   poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
   from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).

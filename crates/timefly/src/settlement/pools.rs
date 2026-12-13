@@ -16,9 +16,9 @@
 //! - **Draw calls** grow with the forms in view (one bin per form and pass), never with the
 //!   buildings: every building of a form shares its mesh and its kit's material.
 //! - **Caps** ([`apply_caps`]): at most [`SettlementSettings::full_cap`] full meshes and
-//!   [`SettlementSettings::block_cap`] blocks within their ranges; beyond a cap the farthest
-//!   full meshes are hidden (the nearest win), and the blocks that look smallest (a far tower
-//!   outranks a nearer house, [`block_rank`]); one warning is logged per region.
+//!   [`SettlementSettings::block_cap`] blocks within their ranges. Mapped buildings have first
+//!   claim on full meshes. Blocks compete by apparent size with a mapped preference
+//!   ([`block_priority`]). One warning is logged per region.
 //! - **Colliders:** every drawn building is [`Obstacle::OrientedBox`]es in [`BoxObstacles`]: one
 //!   box, or a courtyard house's four round its open courtyard ([`PlacedBuilding::obstacles`]).
 
@@ -359,6 +359,20 @@ pub fn block_rank(d: f32, height_m: f32) -> f32 {
 /// The height (m) up to which the block cap ranks buildings by distance alone ([`block_rank`]).
 pub const CAP_HEIGHT_M: f32 = 12.0;
 
+/// A mapped roof can be 25% farther away than equally tall infill and still compete.
+/// Making this preference absolute hides even the largest towers when a survey fills
+/// the entire block budget with small roofs.
+const MAPPED_REACH_FACTOR: f32 = 1.25;
+
+fn block_priority(band: Band, distance: f32, height_m: f32) -> f32 {
+    let rank = block_rank(distance, height_m);
+    if band == Band::Mapped {
+        rank / MAPPED_REACH_FACTOR
+    } else {
+        rank
+    }
+}
+
 /// The share of the block cap's rank over which the boxes thin out before it
 /// (`settlement.wesl`): from 8 km over Brooklyn the 20,000 nearest boxes ended in a hard ring
 /// a few kilometres out, darker and more textured than the roofscape painted beyond.
@@ -371,7 +385,13 @@ pub const CAP_FADE_REFRESH: f32 = 0.005;
 /// its rank and fade while it binds, nothing (x 0) while it doesn't.
 pub fn cap_look(cap: Option<f32>) -> Vec4 {
     cap.map_or(Vec4::ZERO, |rank| {
-        Vec4::new(rank, CAP_FADE_SHARE, CAP_HEIGHT_M, 0.0)
+        // The shader compares unweighted ranks, so undo the mapped preference for w.
+        Vec4::new(
+            rank,
+            CAP_FADE_SHARE,
+            CAP_HEIGHT_M,
+            rank * MAPPED_REACH_FACTOR,
+        )
     })
 }
 
@@ -391,23 +411,16 @@ pub(super) fn fade_blocks_at_cap(
     state: Res<CapState>,
     assets: Option<Res<SettlementAssets>>,
     mut materials: ResMut<Assets<SettlementMaterial>>,
-    mut written: Local<[Option<f32>; 2]>,
+    mut written: Local<Option<f32>>,
 ) {
     let Some(assets) = assets else {
         return;
     };
-    let current = [state.block_cap, state.mapped_block_cap];
-    if !current
-        .into_iter()
-        .zip(*written)
-        .any(|(new, old)| cap_fade_moved(old, new))
-    {
+    if !cap_fade_moved(*written, state.block_cap) {
         return;
     }
-    *written = current;
-    let mut cap = cap_look(state.block_cap.or(state.mapped_block_cap));
-    cap.x = state.block_cap.unwrap_or(0.);
-    cap.w = state.mapped_block_cap.unwrap_or(0.);
+    *written = state.block_cap;
+    let cap = cap_look(state.block_cap);
     for handle in assets.materials.iter().chain(&assets.finishes) {
         if let Some(mut material) = materials.get_mut(handle) {
             material.extension.look.cap = cap;
@@ -435,14 +448,13 @@ pub fn cap_distance(distances: &mut [f32], cap: usize) -> f32 {
     *nth
 }
 
-/// Per-tier distances, separated so a source-backed building takes a slot before inferred
-/// infill at any eligible distance. Each group retains its own distance/apparent-size ranking.
+/// Full meshes always go to mapped buildings first, then to the nearest infill.
 #[derive(Default)]
-struct SourceDistances {
+struct FullDistances {
     mapped: Vec<f32>,
     generated: Vec<f32>,
 }
-impl SourceDistances {
+impl FullDistances {
     fn clear(&mut self) {
         self.mapped.clear();
         self.generated.clear();
@@ -477,14 +489,13 @@ pub(super) struct CapState {
     pending: bool,
     /// Scratch lists kept between frames: the buildings' distances in each tier's band and the
     /// spawns wanted.
-    full_d: SourceDistances,
-    block_d: SourceDistances,
+    full_d: FullDistances,
+    block_d: Vec<f32>,
     spawns: Vec<(bool, f32, SettlementTileKey, usize, bool)>,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
     /// The block tier's cap rank (m) while it binds ([`fade_blocks_at_cap`]).
     pub(super) block_cap: Option<f32>,
-    mapped_block_cap: Option<f32>,
 }
 
 /// Spawns the entities of the buildings drawn in each tier (within its reach and its cap, the
@@ -552,15 +563,14 @@ pub(super) fn apply_caps(
             }
             let (inner, outer) = block_reach(b.band);
             if d < outer && d > inner {
-                block_d.push(b.band, block_rank(d, b.building.height_m));
+                block_d.push(block_priority(b.band, d, b.building.height_m));
             }
         }
     }
     let full_cap = full_d.limits(settings.full_cap);
-    let block_cap = block_d.limits(settings.block_cap);
-    state.block_cap = block_cap[0].is_finite().then_some(block_cap[0]);
-    state.mapped_block_cap = block_cap[1].is_finite().then_some(block_cap[1]);
-    if full_cap.into_iter().chain(block_cap).any(f32::is_finite) && !state.warned {
+    let block_cap = cap_distance(&mut block_d, settings.block_cap);
+    state.block_cap = block_cap.is_finite().then_some(block_cap);
+    if !state.warned && (block_cap.is_finite() || full_cap.into_iter().any(f32::is_finite)) {
         state.warned = true;
         state.warnings += 1;
         warn!(
@@ -568,7 +578,7 @@ pub(super) fn apply_caps(
             blocks = block_d.len(),
             full_cap = settings.full_cap,
             block_cap = settings.block_cap,
-            "settlement caps bind: mapped buildings have priority within each tier"
+            "settlement caps bind: blocks ranked by apparent size with a mapped preference"
         );
     }
     // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
@@ -580,7 +590,7 @@ pub(super) fn apply_caps(
         let source = usize::from(band == Band::Mapped);
         [
             (false, 0.0f32, full_outer, full_cap[source]),
-            (true, inner, outer, block_cap[source]),
+            (true, inner, outer, block_cap),
         ]
     };
     // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
@@ -598,7 +608,7 @@ pub(super) fn apply_caps(
                 };
                 // The full tier ranks by distance, the block tier by apparent size.
                 let rank = if block {
-                    block_rank(d, b.building.height_m)
+                    block_priority(b.band, d, b.building.height_m)
                 } else {
                     d
                 };
@@ -622,7 +632,9 @@ pub(super) fn apply_caps(
                             *v = want;
                         }
                     }
-                    None if wanted => spawns.push((b.band != Band::Mapped, rank, *key, k, block)),
+                    None if wanted => {
+                        spawns.push((!block && b.band != Band::Mapped, rank, *key, k, block))
+                    }
                     None => {}
                 }
             }
@@ -672,8 +684,8 @@ mod cap_tests {
     use super::*;
 
     #[test]
-    fn bounded_tiers_admit_mapped_buildings_before_nearer_infill() {
-        let mut distances = SourceDistances::default();
+    fn full_meshes_admit_mapped_buildings_before_nearer_infill() {
+        let mut distances = FullDistances::default();
         for rank in [1., 2., 3.] {
             distances.push(Band::Any, rank);
         }
@@ -683,6 +695,22 @@ mod cap_tests {
         assert_eq!(distances.limits(3), [2., f32::INFINITY]);
         assert_eq!(distances.limits(1), [1., 300.]);
         assert_eq!(distances.limits(0), [1., 200.]);
+    }
+
+    #[test]
+    fn saturated_survey_keeps_prominent_infill_and_prefers_comparable_mapped_roofs() {
+        let tower = block_priority(Band::Any, 6_000., 90.);
+        let mapped = block_priority(Band::Mapped, 1_100., 8.);
+        let infill = block_priority(Band::Any, 1_000., 8.);
+        let distant = block_priority(Band::Mapped, 4_000., 8.);
+        let mut ranks = [distant, mapped, infill, tower];
+        let cap = cap_distance(&mut ranks, 2);
+        assert!(tower < cap && mapped < cap);
+        assert!(infill >= cap && distant >= cap);
+        let fade = cap_look(Some(cap));
+        assert_eq!(fade.x, block_rank(1_000., 8.));
+        assert_eq!(fade.w, block_rank(1_250., 8.));
+        assert!(cap_distance(&mut ranks, 4).is_infinite());
     }
 
     #[test]
