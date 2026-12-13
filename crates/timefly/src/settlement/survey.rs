@@ -394,6 +394,7 @@ impl SurveyPacks<'_, '_> {
 
 #[derive(Clone, Default)]
 pub(super) struct Inputs {
+    roads: super::roads::Network,
     frames: Vec<(Layer, Arc<Frame>)>,
     // Project only after OHM, streets and existing skyline roofs are indexed.
     modern: Vec<Arc<Frame>>,
@@ -492,7 +493,7 @@ pub(super) struct Solid {
 
 impl Inputs {
     pub fn pending(&self) -> bool {
-        !self.frames.is_empty()
+        !self.frames.is_empty() || self.roads.pending()
     }
     /// Project at most one batch per placement step, also on the browser main thread.
     pub fn step(
@@ -503,6 +504,7 @@ impl Inputs {
         placed: &mut Vec<super::tiles::PlacedBuilding>,
     ) {
         let Some((layer, frame)) = self.frames.last() else {
+            self.roads.step(source, key, survey);
             return;
         };
         if matches!(layer, Layer::OsmBuildings | Layer::OsmRoads) && self.prior.is_none() {
@@ -518,6 +520,7 @@ impl Inputs {
                         source,
                         key,
                         survey,
+                        &mut self.roads,
                         *layer == Layer::HistoricalRoads && year >= 2026.,
                         self.prior.as_deref(),
                     );
@@ -1234,8 +1237,9 @@ pub(super) fn draw(
         for road in &solids.roads {
             road.draw(origin, &mut colours);
         }
+        let mut obstacles = Vec::new();
         for span in &solids.freeways {
-            span.draw(origin, &mut colours);
+            span.draw(origin, &mut colours, &mut obstacles);
         }
         let mut shore = Builder::default();
         for face in &solids.surfaces {
@@ -1258,6 +1262,11 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
+        if !obstacles.is_empty() {
+            commands
+                .entity(chunk)
+                .insert(crate::plants::obstacles::RoadObstacles::new(obstacles));
+        }
         if !shore.is_empty()
             && let Some(scene) = terrain.as_deref()
         {
@@ -1599,6 +1608,81 @@ mod tests {
         }
         assert!(nearby_industry_frames(0., -145., 0.05, 1500.).is_empty());
         assert!(nearby_industry_frames(-17.817, 177.449, 0.05, 1750.).is_empty());
+    }
+
+    #[test]
+    fn los_angeles_survey_keeps_ordinary_and_second_level_bridges_flyable() {
+        use super::super::tiles::mapped_neighbour_tests::flat_source_at;
+        use crate::fly_camera::{FlyState, Obstacle, sweep_fly};
+        use timefly_core::settlement::survey::nearby_modern_road_frames;
+
+        // Use the shipped centre lines and MR2 levels. A flat test field
+        // isolates deck height from changes in the terrain generation.
+        let (lat, lon) = (34.044, -118.28);
+        let source = flat_source_at(lat, lon, 30.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-roads");
+        let mut found = [false; 2];
+        for id in nearby_modern_road_frames(lat, lon, 0.015, 2026.) {
+            let pack =
+                Pack::parse(&std::fs::read(assets.join(format!("{id}.rds"))).unwrap()).unwrap();
+            for frame in &pack.0 {
+                for road in frame.road_rows() {
+                    let (i, lift) = match road.id {
+                        1_483_566_852 => (0, 12.8),
+                        1_759_630_532 => (1, 6.4),
+                        _ => continue,
+                    };
+                    let mut survey = Survey::default();
+                    let mut network = super::super::roads::Network::default();
+                    road.project(&source, key, &mut survey, &mut network, false, None);
+                    while network.pending() {
+                        network.step(&source, key, &mut survey);
+                    }
+                    survey.finish_roof_paint();
+                    let mut obstacles = Vec::new();
+                    let mut meshes = HashMap::new();
+                    for chunk in survey.chunks.values() {
+                        for span in &chunk.freeways {
+                            span.draw(DVec2::ZERO, &mut meshes, &mut obstacles);
+                        }
+                    }
+                    // Pick a full-height panel between columns and fly across
+                    // the whole width perpendicular to the centre line.
+                    for o in &obstacles {
+                        let Obstacle::Slab { top: [a, b, c], .. } = *o else {
+                            continue;
+                        };
+                        if (a.y - 30.23 - lift).abs() > 0.02 || a.distance(b) < 5. {
+                            continue;
+                        }
+                        let axis = (b - a).normalize();
+                        let across = axis.cross(Vec3::Y).as_dvec3();
+                        let centre = (a + c).as_dvec3() * 0.5;
+                        let start = bevy::math::DVec3::new(centre.x, 32., centre.z) - across * 13.;
+                        let (fly, hit) = sweep_fly(
+                            FlyState {
+                                pos_m: start,
+                                ..default()
+                            },
+                            across * 26.,
+                            1.,
+                            false,
+                            |_, _| 30.,
+                            &obstacles,
+                        );
+                        if hit.is_none()
+                            && fly.pos_m.distance(start + across * 26.) < 0.001
+                            && o.holds(centre, 0.1)
+                        {
+                            found[i] = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(found, [true, true]);
     }
 
     #[test]

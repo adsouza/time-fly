@@ -1863,7 +1863,7 @@ pub fn tier_ranges(
 }
 
 #[cfg(test)]
-mod mapped_neighbour_tests {
+pub(super) mod mapped_neighbour_tests {
     use super::*;
     use timefly_core::{
         deep_time::YearsBp,
@@ -1875,7 +1875,11 @@ mod mapped_neighbour_tests {
         flat_source_at(lat, lon, 30.)
     }
 
-    fn flat_source_at(lat: f64, lon: f64, height: f32) -> SettlementSource {
+    pub(in crate::settlement) fn flat_source_at(
+        lat: f64,
+        lon: f64,
+        height: f32,
+    ) -> SettlementSource {
         let centre = geo_to_render(latlon_to_geo(lat, lon));
         let field = || {
             let mut field = Field::dry(3, 30_000., vec![height; 9], vec![[0; 4]; 9]);
@@ -1975,6 +1979,151 @@ mod mapped_neighbour_tests {
         }
     }
 
+    fn road_obstacles(source: &SettlementSource, ix: i64, rows: &[&str]) -> Vec<Obstacle> {
+        use super::super::{roads, survey::Survey};
+        let mut survey = Survey::default();
+        let mut network = roads::Network::default();
+        let key = SettlementTileKey { ix, iz: 0 };
+        for row in rows {
+            let road: roads::Road = serde_json::from_str(row).unwrap();
+            road.project(source, key, &mut survey, &mut network, false, None);
+        }
+        while network.pending() {
+            network.step(source, key, &mut survey);
+        }
+        survey.finish_roof_paint();
+        let mut obstacles = Vec::new();
+        let mut meshes = HashMap::new();
+        for (&(x, z), chunk) in survey.chunks.iter() {
+            let origin = DVec2::new(x as f64, z as f64) * super::super::survey::CHUNK_M;
+            for span in &chunk.freeways {
+                span.draw(origin, &mut meshes, &mut obstacles);
+            }
+        }
+        obstacles
+    }
+
+    #[test]
+    fn bridge_flight_clears_water_hits_the_deck_and_avoids_the_piers() {
+        use crate::fly_camera::{FlyState, sweep_fly};
+        use timefly_core::flight::obstacles::sweep_share;
+        // Equatorial, east-west over twelve metres of water. The 16 m grid
+        // station falls on a very short row. The next bay is open.
+        let source = flat_source_at(0., 0., -12.);
+        let boxes = road_obstacles(
+            &source,
+            0,
+            &[
+                "[1,1900,2027,8,1,1,0,0,[[1000,-1000],[1300,-1000]]]",
+                "[1,1900,2027,8,1,1,0,0,[[1300,-1000],[1800,-1000]]]",
+                "[1,1900,2027,8,1,1,0,0,[[1800,-1000],[9000,-1000]]]",
+            ],
+        );
+        let fly = |p, velocity| {
+            sweep_fly(
+                FlyState {
+                    pos_m: p,
+                    ..default()
+                },
+                velocity,
+                1.,
+                false,
+                |_, _| 0.,
+                &boxes,
+            )
+        };
+        let start = DVec3::new(31., 2., 2.);
+        let through = DVec3::Z * 18.;
+        let (end, hit) = fly(start, through);
+        assert!(hit.is_none() && end.pos_m.distance(start + through) < 1e-5);
+        assert_eq!(sweep_share(start, start + through, 0.3, &boxes), 1.);
+        for (p, v) in [
+            (DVec3::new(16., 2., 2.), through),
+            (DVec3::new(31., 2., 11.), DVec3::Y * 8.),
+            (DVec3::new(31., 10., 11.), -DVec3::Y * 8.),
+            (DVec3::new(31., 7., 2.), through),
+        ] {
+            assert!(fly(p, v).1.is_some(), "missed {p} {v}");
+            assert!(sweep_share(p, p + v, 0.3, &boxes) < 1.);
+        }
+        assert!(
+            boxes
+                .iter()
+                .any(|o| o.holds(DVec3::new(16., -11., 11.), 0.1))
+        );
+    }
+
+    #[test]
+    fn bridge_grades_cross_tile_edges_and_reversed_rows_but_leave_cross_streets_open() {
+        let source = flat_source_at(0., 0., 30.);
+        let rows = [
+            "[1,1900,2027,8,1,0,0,0,[[1000,-1000],[-2000,-1000]]]",
+            "[2,1900,2027,8,1,0,0,0,[[-9000,-1000],[-2000,-1000]]]",
+            "[3,1900,2027,8,1,1,0,0,[[1000,-1000],[9000,-1000]]]",
+            "[4,1900,2027,6,1,0,0,0,[[4300,-100],[4300,-2400]]]",
+        ];
+        let left = road_obstacles(&source, -1, &rows);
+        let right = road_obstacles(&source, 0, &rows);
+        let at =
+            |boxes: &[Obstacle], x, y, z| boxes.iter().any(|o| o.holds(DVec3::new(x, y, z), 0.1));
+        for side in [&left, &right] {
+            assert!(at(side, 0., 35.4, 11.));
+        }
+        assert!(at(&left, -40., 32.1, 11.));
+        assert!(!at(&left, -80., 31., 11.));
+        assert!(at(&right, 48., 36.3, 11.));
+        assert!(
+            !at(&right, 48., 32., 11.),
+            "a column blocks the lower street"
+        );
+        assert!(!at(&right, 48., 32., 22.), "the cross street rose too");
+    }
+
+    #[test]
+    fn a_surveyed_bank_joins_the_bridge_and_fords_and_tunnels_stay_clear() {
+        use super::super::{roads, survey::Survey};
+        let source = flat_source_at(0., 0., -5.);
+        let key = SettlementTileKey { ix: 0, iz: 0 };
+        let mut survey = Survey::default();
+        Arc::make_mut(&mut survey.shore).insert_with(
+            [DVec2::ZERO, DVec2::new(200., 0.), DVec2::new(0., 100.)],
+            2.,
+        );
+        let mut network = roads::Network::default();
+        for row in [
+            "[1,1900,2027,6,1,1,0,0,[[9000,-1000],[16000,-1000]]]",
+            "[2,1900,2027,6,1,0,0,0,[[1000,-1000],[9000,-1000]]]",
+        ] {
+            let road: roads::Road = serde_json::from_str(row).unwrap();
+            road.project(&source, key, &mut survey, &mut network, false, None);
+        }
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
+        let mut meshes = HashMap::new();
+        for span in &survey.chunks[&(0, 0)].freeways {
+            span.draw(DVec2::ZERO, &mut meshes, &mut Vec::new());
+        }
+        let seam: Vec<_> = meshes[&[91, 91, 89]]
+            .positions()
+            .iter()
+            .filter(|p| (p.x - 100.).abs() < 0.5)
+            .collect();
+        assert_eq!(seam.len(), 4);
+        assert!(seam.iter().all(|p| (p.y - 6.63).abs() < 0.01));
+        assert!(
+            road_obstacles(
+                &source,
+                0,
+                &[
+                    "[3,1900,2027,6,1,2,0,0,[[1000,-1000],[9000,-1000]]]",
+                    "[4,1900,2027,6,1,3,0,0,[[1000,-1000],[9000,-1000]]]"
+                ]
+            )
+            .is_empty()
+        );
+    }
+
     #[test]
     fn surface_road_only_continues_across_mapped_shore() {
         let source = flat_source_at(0., 0., -5.);
@@ -1982,7 +2131,11 @@ mod mapped_neighbour_tests {
         let mut survey = super::super::survey::Survey::default();
         let road: super::super::roads::Road =
             serde_json::from_str("[42,2026,2027,4,1,0,0,0,[[1000,-1000],[4000,-1000]]]").unwrap();
-        road.project(&source, key, &mut survey, false, None);
+        let mut network = super::super::roads::Network::default();
+        road.project(&source, key, &mut survey, &mut network, false, None);
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
         assert!(survey.chunks.is_empty());
         Arc::make_mut(&mut survey.shore).insert_with(
             [
@@ -1992,7 +2145,11 @@ mod mapped_neighbour_tests {
             ],
             2.,
         );
-        road.project(&source, key, &mut survey, false, None);
+        let mut network = super::super::roads::Network::default();
+        road.project(&source, key, &mut survey, &mut network, false, None);
+        while network.pending() {
+            network.step(&source, key, &mut survey);
+        }
         let strips = survey.chunks.values().flat_map(|c| &c.roads).count();
         assert!((1..7).contains(&strips));
     }

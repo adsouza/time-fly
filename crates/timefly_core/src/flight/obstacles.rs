@@ -11,6 +11,7 @@
 //! - A **building** or a **hull** is an [`Obstacle::OrientedBox`]: a box turned `yaw` about the
 //!   vertical (as `Quat::from_rotation_y`). A sphere outside it is pushed out from the nearest
 //!   point of the box; one whose centre is inside, out through the nearest face.
+//! - A **road deck** uses sloped triangular slabs with vertical sides and a solid underside.
 //! - A **rock feature** of the voxel tier is an [`Obstacle::Rock`]: its signed distance
 //!   ([`RockFeature::distance_m`]), the same one its mesh is made from. A sphere is in contact
 //!   where the distance over its gradient's length (a first-order estimate of the true
@@ -54,6 +55,8 @@ pub enum Obstacle {
         half_m: Vec3,
         yaw: f32,
     },
+    /// One upward-wound surface triangle extruded vertically downwards.
+    Slab { top: [Vec3; 3], depth_m: f32 },
     /// A rock feature of the voxel tier.
     Rock(RockFeature),
 }
@@ -106,6 +109,27 @@ pub struct Contact {
 /// inside.
 pub const CONTACT_SLOP_M: f64 = 1e-6;
 
+// Expand the five faces by the sphere radius. Bevel the three vertical
+// corners as well: expanding the acute tip of a long thin barrier triangle
+// without a bevel could stop the chase camera several metres before it.
+// The approximation is conservative at edges, for both contact and sweep.
+fn slab_faces(top: [Vec3; 3], depth: f32) -> [(DVec3, DVec3); 8] {
+    let [a, b, c] = top.map(|p| p.as_dvec3());
+    let n = (b - a).cross(c - a).normalize();
+    let side = |p: DVec3, q: DVec3| (q - p).cross(DVec3::Y).normalize();
+    let (ab, bc, ca) = (side(a, b), side(b, c), side(c, a));
+    [
+        (a, n),
+        (a - DVec3::Y * f64::from(depth), -n),
+        (a, ab),
+        (b, bc),
+        (c, ca),
+        (a, (ca + ab).normalize_or_zero()),
+        (b, (ab + bc).normalize_or_zero()),
+        (c, (bc + ca).normalize_or_zero()),
+    ]
+}
+
 impl Obstacle {
     /// Its horizontal position (m).
     pub fn xz(&self) -> bevy_math::DVec2 {
@@ -114,6 +138,7 @@ impl Obstacle {
             Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => {
                 centre_m.xz()
             }
+            Obstacle::Slab { .. } => self.anchor().xz(),
             Obstacle::Rock(f) => f.seat_m.xz(),
         }
     }
@@ -132,6 +157,18 @@ impl Obstacle {
                 let out = DVec2::new(l.x.abs() - h.x, l.z.abs() - h.z).max(DVec2::ZERO);
                 out.length()
             }
+            Obstacle::Slab { top, .. } => {
+                let [a, b, c] = top.map(|p| p.xz().as_dvec2());
+                let mut nearest = f64::INFINITY;
+                for (p, q) in [(a, b), (b, c), (c, a)] {
+                    let d = q - p;
+                    if d.perp_dot(at - p) > 0. {
+                        let t = ((at - p).dot(d) / d.length_squared()).clamp(0., 1.);
+                        nearest = nearest.min(at.distance(p + d * t));
+                    }
+                }
+                if nearest.is_finite() { nearest } else { 0. }
+            }
             Obstacle::Rock(f) => f.ground_distance_m(at),
             _ => (self.xz() - at).length(),
         }
@@ -145,6 +182,15 @@ impl Obstacle {
             } => f64::from(height_m) + f64::from(radius_m),
             Obstacle::Sphere { radius_m, .. } => f64::from(radius_m),
             Obstacle::OrientedBox { half_m, .. } => half_m.as_dvec3().length(),
+            Obstacle::Slab { top, depth_m } => {
+                let centre = self.anchor();
+                top.into_iter()
+                    .map(|q| {
+                        let d = (q.as_dvec3() - centre).abs() + DVec3::Y * f64::from(depth_m) * 0.5;
+                        d.length()
+                    })
+                    .fold(0., f64::max)
+            }
             Obstacle::Rock(f) => rock_sphere(&f).1,
         }
     }
@@ -155,6 +201,10 @@ impl Obstacle {
         match *self {
             Obstacle::Capsule { base_m, .. } => base_m,
             Obstacle::Sphere { centre_m, .. } | Obstacle::OrientedBox { centre_m, .. } => centre_m,
+            Obstacle::Slab { top, depth_m } => {
+                top.into_iter().map(|p| p.as_dvec3()).sum::<DVec3>() / 3.
+                    - DVec3::Y * f64::from(depth_m) * 0.5
+            }
             Obstacle::Rock(f) => rock_sphere(&f).0,
         }
     }
@@ -169,6 +219,7 @@ impl Obstacle {
             Obstacle::OrientedBox {
                 centre_m, half_m, ..
             } => centre_m.y + f64::from(half_m.y),
+            Obstacle::Slab { top, .. } => f64::from(top[0].y.max(top[1].y).max(top[2].y)),
             Obstacle::Rock(f) => f.top_m(),
         }
     }
@@ -244,6 +295,30 @@ impl Obstacle {
                     normal: box_world(axis * side, yaw),
                     depth_m: gap.dot(axis) + radius_m,
                 })
+            }
+            Obstacle::Slab { top, depth_m } => {
+                let [a, b, c] = top;
+                let q = p.as_vec3();
+                let pad = Vec3::splat(2. * radius_m as f32 + 0.01);
+                if q.cmpgt(a.max(b).max(c) + pad).any()
+                    || q.cmplt(a.min(b).min(c) - pad - Vec3::Y * depth_m).any()
+                {
+                    return None;
+                }
+                let mut contact = Contact {
+                    normal: DVec3::Y,
+                    depth_m: f64::INFINITY,
+                };
+                for (point, normal) in slab_faces(top, depth_m) {
+                    let depth_m = radius_m - (p - point).dot(normal);
+                    if depth_m <= 0. {
+                        return None;
+                    }
+                    if depth_m < contact.depth_m {
+                        contact = Contact { normal, depth_m };
+                    }
+                }
+                Some(contact)
             }
             Obstacle::Rock(f) => {
                 let (centre, reach) = rock_sphere(&f);
@@ -369,6 +444,24 @@ impl Obstacle {
                 }
                 Some(out)
             }
+            Obstacle::Slab { top, depth_m } => {
+                let (mut enter, mut leave) = (0_f64, 1_f64);
+                for (point, normal) in slab_faces(top, depth_m) {
+                    let gap = radius_m - (from - point).dot(normal);
+                    let speed = d.dot(normal);
+                    if speed < 0. {
+                        enter = enter.max(gap / speed);
+                    } else if speed > 0. {
+                        leave = leave.min(gap / speed);
+                    } else if gap < 0. {
+                        return None;
+                    }
+                    if enter > leave {
+                        return None;
+                    }
+                }
+                Some(enter)
+            }
             Obstacle::Rock(f) => {
                 let (centre, reach) = rock_sphere(&f);
                 let len = d.length();
@@ -445,6 +538,7 @@ pub fn clear_height_m(p: DVec3, radius_m: f64, obstacles: &[Obstacle]) -> f64 {
                     let h2 = (at.xz() - centre_m.xz()).length_squared();
                     centre_m.y + (reach * reach - h2).max(0.0).sqrt() + 2.0 * CONTACT_SLOP_M
                 }
+                Obstacle::Slab { .. } => o.top_m() + radius_m + 2. * CONTACT_SLOP_M,
                 Obstacle::OrientedBox { .. } => {
                     // Over the box's top where the sphere stands: its radius above a point over
                     // the footprint, less beside it.
@@ -489,6 +583,40 @@ mod tests {
             centre_m: DVec3::new(5.0, 100.0, 0.0),
             radius_m: 1.0,
         }
+    }
+
+    #[test]
+    fn sloped_slab_stops_on_both_faces_and_keeps_the_underpass_open() {
+        let deck = Obstacle::Slab {
+            top: [
+                Vec3::new(0., 6., 0.),
+                Vec3::new(10., 7., 0.),
+                Vec3::new(10., 7., -10.),
+            ],
+            depth_m: 1.,
+        };
+        let below = DVec3::new(5., 3., -2.);
+        let above = below + DVec3::Y * 6.;
+        assert_eq!(deck.ground_distance_m(below.xz()), 0.);
+        assert_eq!(deck.ground_distance_m(DVec2::new(5., 2.)), 2.);
+        assert_eq!(clear_height_m(below, 0.1, &[deck]), 3.);
+        assert_eq!(deck.sweep(below, below + DVec3::Z * 8., 0.3), None);
+        for (from, to, face, sign) in [(below, above, 5.5, -1.), (above, below, 6.5, 1.)] {
+            let t = deck.sweep(from, to, 0.1).unwrap();
+            let point = from.lerp(to, t);
+            assert!((point.y - face - sign * 0.1 * 1.01_f64.sqrt()).abs() < 1e-6);
+            assert!(!deck.holds(point, 0.1));
+            let hit = deck.contact(from.lerp(to, t + 0.001), 0.1).unwrap();
+            assert!(hit.normal.y * sign > 0.99);
+        }
+        let rail = Obstacle::Slab {
+            top: [Vec3::ZERO, Vec3::X * 12., Vec3::X * 12. - Vec3::Z * 0.2],
+            depth_m: 1.,
+        };
+        assert!(
+            rail.sweep(DVec3::new(-2., -0.5, -1.), DVec3::new(-2., -0.5, 1.), 0.3)
+                .is_none()
+        );
     }
 
     #[test]

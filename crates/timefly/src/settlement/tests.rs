@@ -160,6 +160,66 @@ fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
 }
 
 #[test]
+fn flyover_obstacles_arrive_and_leave_with_the_drawn_chunk() {
+    use crate::fly_camera::FlyState;
+    use crate::plants::{
+        PlantTiles,
+        obstacles::{self, NearObstacles, RoadObstacles},
+    };
+    let mut app = app(unbounded());
+    app.init_asset::<StandardMaterial>()
+        .init_resource::<PlantTiles>()
+        .insert_resource(FlyState {
+            pos_m: DVec3::new(211., 62., 200.),
+            ..default()
+        })
+        .add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
+    obstacles::add_obstacle_systems(&mut app);
+    let grid = plain();
+    look_from(&mut app, &grid, 200., 200.);
+    settle(&mut app, 60);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let tile = tiles
+            .shown
+            .get_mut(&SettlementTileKey { ix: 0, iz: 0 })
+            .unwrap();
+        let layout = Arc::make_mut(&mut tile.layout);
+        let chunk = Arc::make_mut(&mut layout.survey.chunks)
+            .entry((0, 0))
+            .or_default();
+        let top = |x, z| Vec3::new(x, 66.63, z);
+        chunk.freeways.push(roads::freeway::Span::ordinary(
+            [
+                top(205., 204.),
+                top(215., 204.),
+                top(215., 196.),
+                top(205., 196.),
+            ],
+            [90; 3],
+            None,
+        ));
+    }
+    let present = |app: &App| {
+        app.world()
+            .resource::<NearObstacles>()
+            .0
+            .iter()
+            .any(|o| matches!(o, timefly_core::flight::obstacles::Obstacle::Slab { .. }))
+    };
+    assert!(!present(&app));
+    app.update();
+    assert_eq!(count::<RoadObstacles>(&mut app), 1);
+    app.update();
+    assert!(present(&app));
+    look_from(&mut app, &grid, 3800., 200.);
+    app.update();
+    assert_eq!(count::<RoadObstacles>(&mut app), 0);
+    app.update();
+    assert!(!present(&app));
+}
+
+#[test]
 fn tiles_fill_nearest_first_and_report_once() {
     let grid = plain();
     let mut app = app(unbounded());

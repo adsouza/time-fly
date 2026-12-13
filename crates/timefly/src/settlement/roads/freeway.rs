@@ -1,6 +1,7 @@
 //! Present-day motorway and trunk profiles. The bake solves relative heights
 //! on connected ways. Clip only afterwards so streaming can't reset a grade.
 use super::*;
+use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::settlement::OrientedRect;
 
 const MOTORWAY: u8 = 8;
@@ -59,15 +60,25 @@ pub(super) fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Re
 pub(in crate::settlement) struct Span {
     corners: [Vec3; 4],
     lanes: u8,
+    colour: [u8; 3],
     two_way: bool,
     station: f32,
     length: f32,
     deck: bool,
-    column: Option<(Vec3, f32)>,
+    column: Option<Column>,
+}
+
+// The shaft extends to the bed, but the level used to reject columns
+// crossing a lower road is measured above the surface (including water).
+#[derive(Clone, Copy, Debug)]
+pub(in crate::settlement) struct Column {
+    pub top: Vec3,
+    pub floor: f32,
+    pub lift: f32,
 }
 
 // Intersect the two offset edges at a bend. Limit the mitre at hairpins.
-fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {
+pub(super) fn join(axis: DVec2, neighbour: Option<DVec2>, cut: i8) -> DVec2 {
     let Some(other) = neighbour else {
         return axis.perp() + axis * (f64::from(cut) / 64.);
     };
@@ -140,6 +151,7 @@ impl Profile {
             let ground = Arc::make_mut(&mut survey.ground);
             for tri in strip(width) {
                 ground.insert(tri);
+                Arc::make_mut(&mut survey.freeway_levels).insert_with(tri, 0.);
             }
         }
     }
@@ -149,6 +161,7 @@ impl Profile {
         source: &SettlementSource,
         key: SettlementTileKey,
         survey: &mut Survey,
+        network: &mut Network,
         road: &Road,
         local: impl Fn([i32; 2]) -> Option<DVec2>,
     ) {
@@ -170,6 +183,8 @@ impl Profile {
             };
             let h0 = f64::from(self.heights[i]) * 0.2;
             let h1 = f64::from(self.heights[i + 1]) * 0.2;
+            network.seed(start, h0);
+            network.seed(end, h1);
             let along = |p: DVec2| (p - start).dot(axis);
             let rise = |p| h0 + (h1 - h0) * (along(p) / length);
             self.reserve(survey, a, b, axis.perp(), [rise(a), rise(b)]);
@@ -200,6 +215,9 @@ impl Profile {
                 let u = a.lerp(b, j as f64 / steps as f64);
                 let v = a.lerp(b, (j + 1) as f64 / steps as f64);
                 let mid = (u + v) * 0.5;
+                if rise(mid) > 0. && landmark_span(source, mid, axis) {
+                    continue;
+                }
                 if rise(mid) < 0.1
                     && blended_surface_m(&source.grid, mid.x, mid.y)
                         - blended_height_m(&source.grid, mid.x, mid.y)
@@ -216,7 +234,11 @@ impl Profile {
                 let column = if next < len && rise(u + axis * next) > 3. {
                     let p = u + axis * next;
                     let top = (a0 + a1).lerp(b0 + b1, (next / len) as f32) * 0.5;
-                    Some((top, ground(p)))
+                    Some(Column {
+                        top,
+                        floor: ground(p),
+                        lift: rise(p) as f32,
+                    })
                 } else {
                     None
                 };
@@ -228,10 +250,11 @@ impl Profile {
                     .push(Span {
                         corners: [a0, b0, b1, a1],
                         lanes: self.lanes(),
+                        colour: [70, 74, 78],
                         two_way: self.flags & TWO_WAY != 0,
                         station: at as f32,
                         length: len as f32,
-                        deck: rise(mid) > 0.65,
+                        deck: rise(u).max(rise(v)) > 0.01,
                         column,
                     });
             }
@@ -247,14 +270,12 @@ pub(in crate::settlement) fn check_columns(survey: &mut Survey) {
     }
     for chunk in Arc::make_mut(&mut survey.chunks).values_mut() {
         for span in &mut chunk.freeways {
-            if let Some((top, floor)) = span.column {
+            if let Some(Column { top, lift, .. }) = span.column {
                 let x = f64::from(top.x);
                 let z = f64::from(top.z);
-                let clearance = top.y - floor - 0.23;
-                if survey.ground.near(x, z, 1.6)
-                    || levels
-                        .height_near(x, z, 1.6)
-                        .is_some_and(|neg| -neg + 1.8 < clearance)
+                if levels
+                    .height_near(x, z, 1.6)
+                    .is_some_and(|neg| -neg + 1.8 < lift)
                     || survey.blocks.overlaps(&OrientedRect {
                         centre: [x, z],
                         half: [1.6; 2],
@@ -269,15 +290,66 @@ pub(in crate::settlement) fn check_columns(survey: &mut Survey) {
 }
 
 impl Span {
+    pub(in crate::settlement) fn ordinary(
+        corners: [Vec3; 4],
+        colour: [u8; 3],
+        column: Option<Column>,
+    ) -> Self {
+        Self {
+            corners,
+            colour,
+            column,
+            lanes: 0,
+            two_way: false,
+            station: 0.,
+            length: 0.,
+            deck: true,
+        }
+    }
+
+    // One set of vertices for the mesh, the fly and the chase camera.
+    // Keep the triangle split even on twisted sections at a bend.
+    fn slab(
+        mesh: &mut Builder,
+        obstacles: &mut Vec<Obstacle>,
+        top: [Vec3; 4],
+        depth_m: f32,
+        offset: Vec3,
+    ) {
+        let bottom = top.map(|p| p - Vec3::Y * depth_m);
+        mesh.add(
+            &[bottom[3], bottom[2], bottom[1], bottom[0]],
+            &[[0, 1, 3], [1, 2, 3]],
+        );
+        for (a, b) in [(0, 1), (2, 3), (1, 2), (3, 0)] {
+            mesh.add(
+                &[top[a], bottom[a], bottom[b], top[b]],
+                &[[0, 1, 2], [0, 2, 3]],
+            );
+        }
+        for indices in [[0, 1, 2], [0, 2, 3]] {
+            let mut tri = indices.map(|i| top[i] + offset);
+            let area = (tri[1] - tri[0]).cross(tri[2] - tri[0]).y;
+            if area.abs() < 1e-6 {
+                continue;
+            }
+            if area < 0. {
+                tri.swap(1, 2);
+            }
+            obstacles.push(Obstacle::Slab { top: tri, depth_m });
+        }
+    }
+
     pub(in crate::settlement) fn draw(
         &self,
         origin: DVec2,
         meshes: &mut HashMap<[u8; 3], Builder>,
+        obstacles: &mut Vec<Obstacle>,
     ) {
         let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
         let p = self.corners.map(|p| p - offset);
         let quad = |b: &mut Builder, p: [Vec3; 4]| b.add(&p, &[[0, 1, 2], [0, 2, 3]]);
-        quad(meshes.entry([70, 74, 78]).or_default(), p);
+        quad(meshes.entry(self.colour).or_default(), p);
         let ribbon = |left: f32, right: f32| {
             [
                 p[0].lerp(p[3], left),
@@ -289,31 +361,43 @@ impl Span {
         let width = p[0].distance(p[3]).max(1.);
         if self.deck {
             let concrete = meshes.entry([174, 169, 158]).or_default();
-            let bottom = p.map(|v| v - Vec3::Y * 1.);
-            quad(concrete, [bottom[3], bottom[2], bottom[1], bottom[0]]);
-            for (a, b) in [(0, 1), (2, 3)] {
-                quad(concrete, [p[a], bottom[a], bottom[b], p[b]]);
-            }
-            let w = 0.31 / width;
+            let depth = if self.lanes == 0 {
+                (width * 0.14).clamp(0.4, 1.)
+            } else {
+                1.
+            };
+            Self::slab(concrete, obstacles, p, depth, offset);
+            let w = (0.31 / width).min(0.10);
             for edge in [ribbon(0., w), ribbon(1. - w, 1.)] {
                 let cap = edge.map(|v| v + Vec3::Y * 0.91);
                 quad(concrete, cap);
-                for (a, b) in [(0, 1), (2, 3)] {
-                    quad(concrete, [cap[a], edge[a], edge[b], cap[b]]);
-                }
+                Self::slab(concrete, obstacles, cap, 0.91, offset);
             }
-            if let Some((top, floor)) = self.column {
-                let top = top - offset;
+            if let Some(Column { top, floor, .. }) = self.column {
                 let axis = (p[0] - p[3]).normalize_or(Vec3::X);
-                let turn = Quat::from_rotation_y((-axis.z).atan2(axis.x));
+                let yaw = (-axis.z).atan2(axis.x);
+                let mut pillar = |centre: Vec3, size: Vec3| {
+                    concrete.cuboid(centre - offset, size, Quat::from_rotation_y(yaw));
+                    obstacles.push(Obstacle::OrientedBox {
+                        centre_m: centre.as_dvec3(),
+                        half_m: size * 0.5,
+                        yaw,
+                    });
+                };
                 let h = (top.y - floor).max(2.);
-                concrete.cuboid(
-                    top - Vec3::Y * (h * 0.5 + 0.8),
-                    Vec3::new(2.1, h, 1.7),
-                    turn,
+                let scale = (width / 6.).clamp(0.4, 1.);
+                pillar(
+                    top - Vec3::Y * (h * 0.5 + depth * 0.8),
+                    Vec3::new(2.1 * scale, h, 1.7 * scale),
                 );
-                concrete.cuboid(top - Vec3::Y * 1.39, Vec3::new(width * 0.76, 1., 1.9), turn);
+                pillar(
+                    top - Vec3::Y * (depth + 0.39 * scale),
+                    Vec3::new(width * 0.76, scale, 1.9 * scale),
+                );
             }
+        }
+        if self.lanes == 0 {
+            return;
         }
         let paint = meshes.entry([224, 220, 202]).or_default();
         let mut stripe = |at: f32, radius: f32, start: f32, end: f32| {
@@ -437,9 +521,14 @@ mod tests {
                 station: 0.,
                 length: 12.,
                 lanes: 3,
+                colour: [70, 74, 78],
                 two_way: false,
                 deck: true,
-                column: Some((point, 0.)),
+                column: Some(Column {
+                    top: point,
+                    floor: 0.,
+                    lift: 12.8,
+                }),
             });
         }
         check_columns(&mut survey);
@@ -448,7 +537,7 @@ mod tests {
         assert!(spans[2].column.is_some());
         assert!(survey.freeway_levels.is_empty());
         let mut colours = HashMap::new();
-        spans[2].draw(DVec2::ZERO, &mut colours);
+        spans[2].draw(DVec2::ZERO, &mut colours, &mut Vec::new());
         assert_eq!(colours.len(), 3);
         assert!(colours.values().all(|builder| !builder.is_empty()));
     }

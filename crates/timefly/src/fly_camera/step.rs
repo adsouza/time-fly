@@ -175,7 +175,9 @@ pub fn sweep_fly(
                         surface: match o {
                             Obstacle::Capsule { .. } => BumpSurface::Wood,
                             Obstacle::Sphere { .. } | Obstacle::Rock(_) => BumpSurface::Rock,
-                            Obstacle::OrientedBox { .. } => BumpSurface::Wall,
+                            Obstacle::OrientedBox { .. } | Obstacle::Slab { .. } => {
+                                BumpSurface::Wall
+                            }
                         },
                         normal: c.normal.as_vec3(),
                         speed_mps: into as f32,
