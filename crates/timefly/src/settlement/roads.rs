@@ -369,6 +369,13 @@ fn landmark_span(source: &SettlementSource, mid: DVec2, axis: DVec2) -> bool {
         if !p.contains(mid, 0.) {
             return false;
         }
+        // The asymmetric footprint extends beyond the island tunnel.
+        // Retain the mapped eastern viaduct from the exit onward.
+        if p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge"
+            && (mid - p.centre).dot(p.axis) > 1652.
+        {
+            return false;
+        }
         // Compare against the local tangent on curved decks. A single
         // bearing would miss the Coronado bend and erase crossing roads.
         if matches!(
@@ -449,6 +456,14 @@ mod tests {
             assert!(landmark_span(&source, p.centre, p.axis), "{id}");
             assert!(!landmark_span(&source, p.centre, p.axis.perp()), "{id}");
         }
+        let source = flat_source_at(37.7988154, -122.3771645, 0.);
+        let p = source
+            .works
+            .landmarks()
+            .find(|p| p.entry.id == "sanfrancisco-san-franciscooakland-bay-bridge")
+            .unwrap();
+        assert!(landmark_span(&source, p.point(1500., -2.), p.axis));
+        assert!(!landmark_span(&source, p.point(1660., -2.), p.axis));
         let source = flat_source_at(-25.97306, 32.5576, 0.);
         let p = source
             .works

@@ -158,7 +158,7 @@ impl Site<'_> {
                 self.bank([263., 345.], [-32., 32.], 5., 44.);
             }
             "newyorkcity-george-washington-bridge" => {
-                self.landing(-725., 0., 67., 35., 145.);
+                self.bank([-852., -723.], [-35., 35.], 66.9, 145.);
                 self.landing(1050., 0., 40., 36., 106.);
             }
             "newyorkcity-verrazzanonarrows-bridge" => {
@@ -167,7 +167,10 @@ impl Site<'_> {
             }
             "sanfrancisco-san-franciscooakland-bay-bridge" => {
                 self.landing(-1925., 0., 26., 28., 135.);
-                self.landing(1550., 0., 63., 42., 148.);
+                // At the east portal the 6.4 m road lift brings the
+                // mapped viaduct to the tunnel floor at 63 m.
+                self.bank([1646., 1710.], [-32., 32.], 56.4, 116.);
+                self.landing(1550., 0., 63., 42., 78.);
             }
             "london-millennium-bridge" => {
                 self.landing(-162.5, 0., 9.8, 8., 29.);

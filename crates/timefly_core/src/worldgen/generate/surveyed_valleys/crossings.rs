@@ -1046,6 +1046,11 @@ mod tests {
                 assert!(wet(channel), "{id} channel");
             }
             match id {
+                "sanfrancisco-san-franciscooakland-bay-bridge" => {
+                    let q = p.point(1653., -3.);
+                    let ground = blended_height_m(&grid, q.x, q.y);
+                    assert!((ground + 6.4 - 63.).abs() < 0.3);
+                }
                 "millau-viaduct" => {
                     for x in (1080..1230).step_by(3) {
                         let x = f64::from(x);

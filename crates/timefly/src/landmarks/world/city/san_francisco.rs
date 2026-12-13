@@ -48,6 +48,19 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.suspension(METAL, [775., 0., 1550., 32.], 63., 160.);
             s.block(STONE, [0., 0., 47., 43.], 0., 93.);
             s.viaduct([-1550., -1925.], [63., 26.], 32.);
+            // Yerba Buena Island. The surveyed tunnel starts within the
+            // western span's last bay and exits at the eastern viaduct.
+            s.block(TILE, [1602., -2., 106., 22.], 56., 63.);
+            for side in [-1., 1.] {
+                s.block(STONE, [1565., -2. + side * 15., 176., 8.], 46., 76.);
+            }
+            s.block(STONE, [1565., -2., 176., 24.], 74., 76.);
+            s.vault(GRASS, [1565., -2., 176., 38.], 76., 94.);
+            // The soffit leaves both carriageways open through the hill.
+            s.shell(PALE, s.steps(24, 14, 8), 1, |u, v| {
+                let a = u * PI;
+                Vec3::new(1476. + 178. * v, 68. + 6. * a.sin(), -2. + 11. * a.cos())
+            });
         }
         "transamerica-tower" => {
             s.shard(WHITE, [0., 0., 55., 55.], 0., 260.);

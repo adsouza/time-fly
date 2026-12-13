@@ -51,7 +51,8 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
         "ponte-vecchio" => pair(50.5, 6.),
         "newyorkcity-george-washington-bridge" => ends([-725.0, 0.0], [1050.0, 0.0], 21.),
         "newyorkcity-verrazzanonarrows-bridge" => pair(1615.0, 22.),
-        "sanfrancisco-san-franciscooakland-bay-bridge" => ends([-1925.0, 0.0], [1550.0, 0.0], 20.),
+        // The other end continues through the modelled Yerba Buena tunnel.
+        "sanfrancisco-san-franciscooakland-bay-bridge" => lane([-1925., 0.], [-1., 0.], 20.),
         "london-millennium-bridge" => pair(162.5, 4.),
         "philadelphia-frankford-avenue-bridge" => pair(23.5, 7.),
         "vancouver-capilano-suspension-bridge" => pair(68.5, 1.5),
