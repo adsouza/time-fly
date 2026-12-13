@@ -265,3 +265,27 @@ undersea tunnel is omitted. The double-decker living root bridge has an
 estimated date. London’s changing shopfronts and Avignon’s successive losses
 are condensed into representative stages. The Avignon remnant uses the
 same alignment as the full crossing, with only its four surviving spans.
+
+#### Original spans and city bridges
+
+The bridge profiles in `crossings/originals.rs` cover the fixed-height city
+bridges and selected older crossings. The Gardon and Arno already have
+surveyed channels in `data/hydrology/gorges.json`. Keep their water levels.
+The elevation file also includes the two valley surveys for Pont du Gard
+and Millau, keyed by full site ID. The road on the east face of Pont du Gard
+uses negative local Z. At Millau, the river crosses the curved road between
+piers, about 570 m before the midpoint.
+
+The December 13 flight pass used the shipped road and railway centrelines
+to refine the catalogue bearings. These supersede the earlier placement
+audit for Williamsburg (111.8°), Queensboro (119.85°), Triborough (150.1°),
+Hell Gate (134.5°) and the Forth Bridge (344.7°). Each bearing runs clockwise
+from north along model X. The San Diego–Coronado deck follows the midpoint
+of the two mapped carriageways. Its cleared spots follow the same bend.
+Keep the unoccupied parts of the bounding box available to other roads.
+
+Landing heights and the shape of the banks are schematic. The small city
+channels restore local water below the span between regional samples. They
+do not survey the entire waterway. Check the two sides independently, and
+look for a second road or railway crossing the opening. When a model owns
+the track grade, use the same injected approach heights for its trains.

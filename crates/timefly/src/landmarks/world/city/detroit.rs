@@ -2,7 +2,10 @@ use super::*;
 pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
     match name {
         "ambassador-bridge" => {
-            s.suspension(BLUE, [0., 0., 1720., 19.], 47., 118.);
+            s.suspension(BLUE, [0., 0., 1120., 19.], 47., 118.);
+            for side in [-1., 1.] {
+                s.viaduct([side * 560., side * 1040.], [47., 9.], 19.);
+            }
         }
         "american-coney-island" => {
             s.masonry(PALE, [0., 0., 22., 15.], 0., 6.);

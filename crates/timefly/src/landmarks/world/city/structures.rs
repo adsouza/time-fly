@@ -299,3 +299,17 @@ impl Site<'_> {
         }
     }
 }
+
+impl Site<'_> {
+    // Grade the approach separately from the level suspended span. The
+    // outer pier and road meet the fitted bank in the same vertical datum.
+    pub(super) fn viaduct(&mut self, [start, end]: [f32; 2], [deck, bank]: [f32; 2], width: f32) {
+        let at = |t: f32| Vec3::new(start + (end - start) * t, deck + (bank - deck) * t, 0.);
+        let bays = ((end - start).abs() / 60.).ceil() as usize;
+        self.roadway(TILE, [width, 3.], bays * self.steps(6, 4, 2), at);
+        for i in 0..bays {
+            let p = at(i as f32 / bays as f32);
+            self.block(STONE, [p.x, 0., 4., width * 0.65], -3., p.y - 2.9);
+        }
+    }
+}

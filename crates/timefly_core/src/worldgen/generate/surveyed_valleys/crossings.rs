@@ -6,6 +6,8 @@ use crate::landmarks::Placed;
 use crate::region::grid::Field;
 use crate::region::ground_feature::GroundShape;
 
+mod originals;
+
 const RECORD: usize = 24 + 2 + 81 * 81 * 2;
 const DATA: &[u8] = include_bytes!("../../../../../../data/landmarks/sites/bridge-valleys.bin");
 
@@ -28,16 +30,19 @@ pub(super) fn grade(grid: &mut RegionGrid) {
         return;
     }
     for p in crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec) {
-        let Some(name) = p.entry.id.strip_prefix("crossing-") else {
+        let Some(base) = p.entry.ground.height_m else {
             continue;
         };
-        let Some(map) = survey(name, p.entry.anchor) else {
+        let crossing = p.entry.id.strip_prefix("crossing-");
+        if crossing.is_none() && !originals::fitted(&p) {
             continue;
-        };
-        let base = p.entry.ground.height_m.expect("fixed crossing datum");
+        }
+        let name = crossing.unwrap_or(&p.entry.id);
         // Keep Venice's island mask and London's dated city surface. A modern
         // DSM there would restore roofs and embankments from the wrong century.
-        if !matches!(name, "rialto" | "old-london") {
+        if !matches!(name, "rialto" | "old-london")
+            && let Some(map) = survey(name, p.entry.anchor)
+        {
             surround(&mut grid.inner, &p, &map, base);
         }
         let mut site = Site {
@@ -46,7 +51,11 @@ pub(super) fn grade(grid: &mut RegionGrid) {
             records: &mut grid.inner.ground_features,
             cuts: vec![],
         };
-        site.fit(name);
+        if crossing.is_some() {
+            site.fit(name);
+        } else {
+            site.original(name);
+        }
         // The shore blends can otherwise leave a sill across a channel.
         site.records.append(&mut site.cuts);
     }
@@ -559,8 +568,12 @@ mod tests {
             ("old-london", 140., 9.),
             ("avignon", 451., 14.),
         ];
-        assert_eq!(DATA.len(), cases.len() * RECORD);
+        assert_eq!(DATA.len(), (cases.len() + 2) * RECORD);
+        for name in ["millau-viaduct", "pont-du-gard"] {
+            assert!(survey(name, [0.; 2]).is_some());
+        }
         for (name, x, h) in cases {
+            assert!(survey(name, [0.; 2]).is_some());
             let id = format!("crossing-{name}");
             let table = landmarks::table::shipped();
             let entry = table.entries.iter().find(|e| e.id == id).unwrap();
@@ -670,5 +683,142 @@ mod tests {
         grade(&mut grid);
         assert!(grid.ground_features().is_empty());
         assert!(grid.inner.elevation_m().iter().all(|h| *h == 89.));
+    }
+
+    #[test]
+    fn original_bridges_have_dry_landings_and_open_channels() {
+        // Exercise the production placement and feature path on a displaced
+        // coarse grid, including neighbours that share the same river.
+        let cases = [
+            ("golden-gate-bridge", -1356., 1356., 47., 53., 0.),
+            ("forth-bridge", -1250., 1250., 51., 51., 0.),
+            ("millau-viaduct", -1230., 1230., 227.8, 302.1, -570.),
+            (
+                "newyorkcity-george-washington-bridge",
+                -725.,
+                1050.,
+                67.,
+                40.,
+                0.,
+            ),
+            (
+                "newyorkcity-verrazzanonarrows-bridge",
+                -1615.,
+                1615.,
+                32.,
+                19.,
+                0.,
+            ),
+            (
+                "sanfrancisco-san-franciscooakland-bay-bridge",
+                -1925.,
+                1550.,
+                26.,
+                63.,
+                -775.,
+            ),
+            ("london-millennium-bridge", -162.5, 162.5, 12., 12., 0.),
+            (
+                "philadelphia-frankford-avenue-bridge",
+                -23.5,
+                23.5,
+                7.,
+                7.,
+                0.,
+            ),
+            (
+                "vancouver-capilano-suspension-bridge",
+                -68.5,
+                68.5,
+                76.,
+                76.,
+                0.,
+            ),
+            ("ponte-vecchio", -50.5, 50.5, 8.2, 8.2, 0.),
+            ("paris-pont-alexandre-iii", -80., 80., 10., 10., 0.),
+            ("paris-pont-diena", -77.5, 77.5, 9., 9., 0.),
+            ("paris-pont-de-bir-hakeim", -118.5, 118.5, 9., 9., -59.),
+            ("paris-pont-des-arts", -77.5, 77.5, 9.6, 9.6, 0.),
+            ("paris-pont-neuf", -119., 119., 10., 10., 57.),
+            ("amsterdam-magere-brug", -40., 40., 4., 4., 0.),
+            ("amsterdam-torensluis", -20.5, 20.5, 4., 4., 0.),
+            ("copenhagen-circle-bridge", -20.5, 20.5, 3., 3., 0.),
+            ("singapore-anderson-bridge", -35., 35., 5., 5., 0.),
+            ("singapore-esplanade-bridge", -142., 142., 11., 11., 0.),
+            ("singapore-helix-bridge", -140., 140., 7., 7., 0.),
+            ("rome-ponte-santangelo", -67.5, 67.5, 10., 10., 0.),
+            ("detroit-ambassador-bridge", -1040., 1040., 9., 9., 0.),
+            (
+                "austin-ann-w-richards-congress-avenue-bridge",
+                -145.,
+                145.,
+                15.,
+                15.,
+                0.,
+            ),
+        ];
+        let table = landmarks::table::shipped();
+        for (id, a, b, l, r, channel) in cases {
+            let e = table.entries.iter().find(|e| e.id == id).unwrap();
+            let mut grid = region(e.anchor, 2026);
+            // A low bridge landing cuts into the coarse field. Use the
+            // crossing waterline for the test sea, not a dry tile's sentinel
+            // 64 m below the arbitrary 89 m test plateau.
+            let datum = e.ground.height_m.unwrap() as f32;
+            grid.inner.water_level_m_mut().fill(datum);
+            grid.apron.water_level_m_mut().fill(datum);
+            let p = landmarks::for_region_in(table, &grid.spec)
+                .into_iter()
+                .find(|p| p.entry.id == id)
+                .unwrap();
+            grade(&mut grid);
+            let wet = |x| {
+                let q = p.point(x, 0.);
+                drawn_wet(&grid, q.x, q.y)
+            };
+            for (x, h) in [(a, l), (b, r)] {
+                let q = p.point(x, 0.);
+                let y = f64::from(blended_height_m(&grid, q.x, q.y)) - e.ground.height_m.unwrap();
+                assert!(
+                    !wet(x) && (y - h).abs() < 0.35,
+                    "{id} at {x} expected {h}, got {y}"
+                );
+            }
+            // Open sea and estuary spans retain the region's water mask.
+            if !matches!(
+                id,
+                "golden-gate-bridge"
+                    | "ponte-vecchio"
+                    | "forth-bridge"
+                    | "newyorkcity-george-washington-bridge"
+                    | "newyorkcity-verrazzanonarrows-bridge"
+                    | "sanfrancisco-san-franciscooakland-bay-bridge"
+                    | "london-millennium-bridge"
+            ) {
+                assert!(wet(channel), "{id} channel");
+            }
+            match id {
+                "millau-viaduct" => {
+                    for x in (1080..1230).step_by(3) {
+                        let x = f64::from(x);
+                        let z = (1230. * 1230. - x * x) / 40000.;
+                        let q = p.point(x, z);
+                        let y = f64::from(blended_height_m(&grid, q.x, q.y));
+                        assert!(y < 615. + 0.03025 * x, "plateau crosses Millau at {x}");
+                    }
+                }
+                "paris-pont-neuf" => assert!(wet(-83.) && !wet(-27.)),
+                "copenhagen-circle-bridge" => {
+                    for x in [-65., 65.] {
+                        let q = p.point(x, 120.);
+                        assert!((blended_height_m(&grid, q.x, q.y) - 2.9).abs() < 0.2);
+                    }
+                    let q = p.point(0., 120.);
+                    assert!(drawn_wet(&grid, q.x, q.y));
+                }
+                "paris-pont-de-bir-hakeim" => assert!(wet(59.) && !wet(0.)),
+                _ => {}
+            }
+        }
     }
 }

@@ -97,19 +97,29 @@ fn aqueduct(m: &mut Model, lod: Lod, phase: &str) {
     }
     if phase == "road" {
         // Pitot's eighteenth-century road is on the east side on the first tier.
-        let a = lower[0];
+        // Carry the road past the last pier to the west bank. The lower
+        // arcade itself starts on the gravel bar below the terrace.
+        let a = -101.;
+        block(
+            m,
+            stone,
+            Vec2::new((a + lower[0]) * 0.5, -5.9),
+            0.,
+            21.,
+            Vec2::new(lower[0] - a, 5.6),
+        );
         let b = *lower.last().unwrap();
         let y = 21.85;
         block(
             m,
             [171, 151, 122],
-            Vec2::new((a + b) / 2., 5.9),
+            Vec2::new((a + b) / 2., -5.9),
             y - 1.0,
             y,
             Vec2::new(b - a, 5.6),
         );
         for x in lower {
-            block(m, stone, Vec2::new(x, 5.9), 0., y, Vec2::new(4.5, 5.6));
+            block(m, stone, Vec2::new(x, -5.9), 0., y, Vec2::new(4.5, 5.6));
         }
     }
 }
