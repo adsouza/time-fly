@@ -332,8 +332,10 @@ mod tests {
             );
             if style != Earth {
                 // A pedestrian can see through the middle of the span.
-                for tri in mesh.indices.chunks_exact(3) {
-                    let points = [0, 1, 2].map(|i| mesh.positions[tri[i] as usize]);
+                let (triangles, remainder) = mesh.indices.as_chunks::<3>();
+                assert!(remainder.is_empty());
+                for tri in triangles {
+                    let points = tri.map(|i| mesh.positions[i as usize]);
                     assert!(
                         points.iter().all(|p| p[1] > 3.)
                             || points.iter().all(|p| p[0] < 4.)
