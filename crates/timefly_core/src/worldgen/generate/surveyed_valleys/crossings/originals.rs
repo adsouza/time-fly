@@ -86,7 +86,10 @@ impl Site<'_> {
                 let timber = self.p.stage.params.get("timber").and_then(|v| v.as_bool());
                 let quay = if timber == Some(true) { 7.7 } else { 8.1 };
                 self.bank([-58., -48.], [-12., 12.], quay, 8.);
-                self.bank([48., 58.], [-12., 12.], quay, 8.);
+                self.bank([48., 123.], [-12., 12.], quay, 8.);
+                // The northern street reaches the mapped network beyond
+                // the steep edge of the coarse Arno cut.
+                self.bank([116., 205.], [-19., 19.], 8.2, 66.);
             }
             "pont-du-gard" => {
                 // The upper arcade projects past the piers of the middle

@@ -216,8 +216,31 @@ fn wall_of(
         let (lat, lon) = geo_to_latlon(render_to_geo(then.frame.local_to_dir(p.x, p.y)));
         [lat, lon]
     };
-    let wet = |p: DVec2| wet_at(grid, then.frame.local_to_dir(p.x, p.y)).unwrap_or(false);
-    let runs = runs(&ring, &gates(&ring), wet)
+    // Florence's generated ring can cut across the northern street out
+    // of Ponte Vecchio. Leave a gate while the crossing stands. Traced
+    // historical walls never pass through this generator.
+    let street = (city.name == "Florence")
+        .then(|| {
+            crate::landmarks::for_region_in(crate::landmarks::table::shipped(), &grid.spec)
+                .into_iter()
+                .find(|p| p.entry.id == "ponte-vecchio")
+        })
+        .flatten();
+    let frame = grid.spec.frame().basis();
+    let open = |p: DVec2| {
+        let dir = then.frame.local_to_dir(p.x, p.y);
+        wet_at(grid, dir).unwrap_or(false)
+            || street.as_ref().is_some_and(|bridge| {
+                frame.dir_to_local(dir).is_some_and(|(x, z)| {
+                    let delta = DVec2::new(x, z) - bridge.centre;
+                    let along = delta.dot(bridge.axis);
+                    // The street veers slightly east to meet its first junction.
+                    let across = delta.dot(bridge.axis.perp()) - 0.06 * (along - 50.);
+                    (40.0..205.).contains(&along) && across.abs() <= PROBE_M
+                })
+            })
+    };
+    let runs = runs(&ring, &gates(&ring), open)
         .into_iter()
         .map(|run| run.into_iter().map(to_latlon).collect())
         .collect::<Vec<_>>();

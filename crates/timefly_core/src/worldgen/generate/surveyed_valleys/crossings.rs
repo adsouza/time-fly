@@ -245,7 +245,7 @@ impl Site<'_> {
                     ],
                     13.,
                 );
-                self.channel([-25., 25.], [26., 9.], 64., 15.9);
+                self.channel([-74., 74.], [26., 9.], 64., 15.9);
             }
             "golden" => {
                 self.bank([-66., 66.], [-30., 32.], 0., 50.);
@@ -566,6 +566,13 @@ impl Site<'_> {
                     for x in [-264., 270.] {
                         self.channel([x - 181., x + 181.], [251., 53.], 194., 13.9);
                     }
+                    // Carry the approach off the abrupt edge of the channel
+                    // fit. The western abutment is gone in the remnant stage.
+                    if self.p.stage.params.get("phase").and_then(|v| v.as_str()) != Some("remnant")
+                    {
+                        self.bank([-505., -445.], [-12., 12.], 13.9, 100.);
+                    }
+                    self.bank([445., 505.], [-12., 12.], 13.9, 100.);
                 }
                 self.bank([-92., 93.], [-128., 128.], 5., 48.);
             }
@@ -802,6 +809,31 @@ mod tests {
                 ] {
                     let v = site.point(x, z);
                     assert_eq!(drawn_wet(&grid, v.x, v.y), wet, "Rhône at {x}, {z}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn streets_reach_the_banks_beyond_the_end_of_the_span() {
+        for (id, year, ends, len) in [
+            ("crossing-stari-most", 1566, &[-23., 23.][..], 48),
+            ("crossing-avignon", 1250, &[-451., 451.][..], 48),
+            ("ponte-vecchio", 1345, &[50.5][..], 147),
+        ] {
+            let (mut grid, p) = graded_site(id, year);
+            crate::works::grade(&mut grid, &crate::terrain::drawn::field_wet);
+            for &x in ends {
+                let h = |d: f64| {
+                    let q = p.point(x + d * f64::signum(x), 0.);
+                    assert!(!drawn_wet(&grid, q.x, q.y));
+                    blended_height_m(&grid, q.x, q.y)
+                };
+                for i in 1..=len {
+                    assert!(
+                        (h(f64::from(i)) - h(f64::from(i - 1))).abs() < 0.2,
+                        "{id} at {x}, {i}"
+                    );
                 }
             }
         }
