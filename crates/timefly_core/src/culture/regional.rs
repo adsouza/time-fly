@@ -34,7 +34,7 @@ struct District<'a> {
 }
 
 // Reuse the same point-in-polygon convention as the survey tiles.
-fn outline<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Ring, D::Error> {
+pub(super) fn outline<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Ring, D::Error> {
     let points = Vec::<[f64; 2]>::deserialize(d)?;
     Ok(points
         .into_iter()

@@ -352,7 +352,7 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
         } else {
             1860.0 + 297.0 / 366.0
         };
-        if year >= cession && year < 1997.0 + 181.0 / 365.0 {
+        if year >= cession && year < super::territories::date(1997, 7, 1) {
             let text = if (1941.0 + 358.0 / 365.0..1945.0 + 241.0 / 365.0).contains(&year) {
                 "Japanese occupation · Hong Kong"
             } else {
@@ -390,6 +390,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let year = age.calendar_year();
     let mut here = entries_here(chron, regions, geo);
     let in_region = |polygon: &str| here.iter().any(|&id| chron.get(id).polygon == polygon);
+    let territory = super::territories::area(lon, lat);
     let regional = super::regional::arrival(lon, lat, year).filter(|_| {
         // Some small islands and inlets fall outside the simplified regions.
         // Allow a coastal sample within about 5 km of the detailed shore.
@@ -402,6 +403,15 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
                 .iter()
                 .any(|&(dy, dx)| crate::hydrology::coastmask::land_at(lat + dy, lon + dx))
     });
+    let regional = territory
+        .and_then(|area| area.arrival(lon, lat, year))
+        .or(regional)
+        .or_else(|| {
+            (territory.is_none()
+                && year >= super::territories::date(1949, 10, 1)
+                && in_region("china"))
+            .then_some("People's Republic · Mainland China · since 1949 CE")
+        });
     let colonies = (1732.0..1776.0 + 185. / 366.).contains(&year)
         && (in_region("thirteen-colonies")
             // The simplified Delaware River boundary misses part of Philadelphia.

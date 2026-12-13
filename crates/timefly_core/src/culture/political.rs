@@ -151,6 +151,9 @@ pub fn has_regional_history(lon: f64, lat: f64, year: f64) -> bool {
     regional::frontier(lon, lat, year)
         .and_then(|f| f.jurisdiction(year))
         .is_some()
+        || super::territories::area(lon, lat)
+            .and_then(|area| area.jurisdictions(lon, lat, year, false, "en"))
+            .is_some()
 }
 
 fn english(lang: &str) -> bool {
@@ -295,6 +298,10 @@ impl CaptionTile {
                 .any(|&i| self.jurisdictions[i].source_id == "r2839736");
             area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
         });
+        let replacement = replacement.or_else(|| {
+            super::territories::area(lon, lat)
+                .and_then(|area| area.jurisdictions(lon, lat, year, local, lang))
+        });
         let named: Vec<_> = hits
             .iter()
             .filter_map(|&i| {
@@ -325,6 +332,11 @@ impl CaptionTile {
                 }
                 let (mut n, approximate) = r.name_at(year, lang)?;
                 if english(lang) {
+                    // Only the island footprints select "Taiwan". OHM also
+                    // places the Republic of China on Hainan into 1950.
+                    if r.level == 2 && !r.disputed && n == "People's Republic of China" {
+                        n = "China";
+                    }
                     n = match r.source_id.as_str() {
                         "r2847766" | "r2847767" if lat >= 38. => "Virginia charter claim",
                         "r2847778" | "r2861342" if delaware => "Lower Counties on the Delaware",

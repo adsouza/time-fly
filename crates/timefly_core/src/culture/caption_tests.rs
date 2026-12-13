@@ -165,7 +165,6 @@ fn dated_local_arrivals_end_at_the_harbour_city_and_fort() {
     for (place, year) in [
         ((-33.8658, 151.2117), 1929.),
         ((22.304389, 114.17), 1776.),
-        ((22.304389, 114.17), 2026.),
         ((-26.174482, 28.04115), 1776.),
         ((17.37579, 78.402), 1026.),
     ] {
@@ -905,5 +904,47 @@ fn regional_arrivals_include_nunaat_and_distinguish_the_thirteen_colonies() {
             "{place:?} {lines:?}"
         );
         assert!(!lines.iter().any(|s| s.contains("1607")));
+    }
+}
+
+#[test]
+fn regional_histories_keep_tibet_taiwan_kashmir_and_ukraine_distinct() {
+    for (point, year, expected) in [
+        ((29.65, 91.13), 750., "Tibetan Empire · Tibetan Plateau"),
+        ((29.65, 91.13), 1929., "Ganden Phodrang · Tibet"),
+        ((29.65, 91.13), 2026., "Tibet · Chinese occupation"),
+        ((22.304389, 114.17), 2026., "Hong Kong · China"),
+        ((22.19, 113.54), 2026., "Macao · China"),
+        ((25.04, 121.56), 1526., "Indigenous peoples · Taiwan"),
+        ((25.04, 121.56), 1929., "Japanese rule · Taiwan"),
+        ((25.04, 121.56), 2026., "Republic of China · Taiwan"),
+        (
+            (39.9, 116.4),
+            2026.,
+            "People's Republic · Mainland China · since 1949 CE",
+        ),
+        ((44.95, 34.1), 2026., "Crimea · Ukraine"),
+        ((48.01, 37.8), 2026., "Donbas · Ukraine"),
+        (
+            (50.45, 30.52),
+            2026.,
+            "Independence · Ukraine · since 1991 CE",
+        ),
+        ((34.16, 77.58), 2026., "Ladakhi communities · Ladakh"),
+        ((35.1, 79.), 2026., "Aksai Chin · Kashmir"),
+    ] {
+        let mut fly = Fly::new(point, ce(year), true);
+        let lines = fly.texts_over(20.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{point:?} {year} {lines:?}"
+        );
+        assert!(
+            !lines.iter().skip(1).any(|s| s.contains("Republic of China")
+                || s.contains("Russian Empire")
+                || s.contains("British Raj")),
+            "{lines:?}"
+        );
     }
 }

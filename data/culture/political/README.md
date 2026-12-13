@@ -121,3 +121,48 @@ At Toronto, the [city’s Humber River history](https://www.toronto.ca/legdocs/m
 The collective Thirteen Colonies caption follows the local culture from [Georgia’s charter year](https://www.georgiaencyclopedia.org/articles/history-archaeology/georgia-history-overview/) until 4 July 1776. The [Virginia charter](https://www.loc.gov/collections/thomas-jefferson-papers/articles-and-essays/virginia-records-timeline-1553-to-1743/1600-to-1609/) label distinguishes a northern claim from settlement. The survey still flags the United States as disputed until the [Treaty of Paris](https://www.archives.gov/milestone-documents/treaty-of-paris-0). Other targeted corrections distinguish [New Hampshire after 1741](https://gc.nh.gov/BillHistory/SofS_Archives/2007/house/HB157H.pdf#page=17), the [Lower Counties on the Delaware](https://archives.delaware.gov/delaware-agency-histories/colonialprestatehood-records/) and [Spanish Louisiana](https://64parishes.org/entry/the-treaty-of-fontainebleau-adaptation).
 
 Nunaat is the game’s preferred short form. English jurisdiction labels, Arctic cultural captions on the island, the landmass name and route display names use it. Source titles, data keys and local-language survey names keep their original spellings.
+
+## China, Tibet, Taiwan, Kashmir and Ukraine
+
+[The caption selector](../../../crates/timefly_core/src/culture/territories.rs) separates the place, the regional identity and the dated occupation label. The terminology for Tibet and the different parts of Kashmir is Time Fly's editorial choice. The sources below supply geographic and historical context. The game preserves the OHM evidence, explicit disputed claims, settlement names and globe borders. The cultural arrival has its own chronology, so a change of control need not change the local cultural name.
+
+| Flight location | Modern English jurisdiction at regional scale | At high altitude |
+| --- | --- | --- |
+| Lhasa | Tibet · Chinese occupation | Tibet · Chinese occupation |
+| Taipei | Taiwan | Taiwan |
+| Srinagar | Jammu and Kashmir · Indian occupation | Kashmir · Indian occupation |
+| Leh | Ladakh · Kashmir · Indian occupation | Kashmir · Indian occupation |
+| Gilgit | Gilgit-Baltistan · Kashmir · Pakistani occupation | Kashmir · Pakistani occupation |
+| Aksai Chin | Aksai Chin · Kashmir · Chinese occupation | Kashmir · Chinese occupation |
+| Simferopol | Crimea · Ukraine · Russian occupation | Ukraine · Russian occupation |
+| Donetsk | Ukraine · Russian occupation | Ukraine · Russian occupation |
+| Kyiv and Kherson | Ukraine | Ukraine |
+
+The additions include selected Chinese, Hindi, Urdu, Ukrainian and Russian translations. Missing translations use English.
+
+### China, Tibet and Taiwan
+
+- The mainland uses “China” as the short English country name. The cultural caption distinguishes the [People’s Republic from 1 October 1949](https://history.state.gov/milestones/1945-1952/chinese-rev) from the Republic of China on Taiwan.
+- Taiwan and Penghu use [Japanese rule](https://1997-2001.state.gov/background_notes/taiwan_0010_bgn.html) from 8 May 1895 until 25 October 1945, then “Taiwan”. [Kinmen and Matsu](https://brill.com/display/book/9789004538153/front-1.pdf#page=8) join the Taiwan caption in 1949 and skip that colonial interval.
+- The Tibet selector uses the present Tibet Autonomous Region as a geographic approximation. It covers only part of the wider Tibetan cultural region. The arrivals include the [Tibetan Empire](https://www.cambridge.org/core/books/abs/companion-to-the-global-early-middle-ages/tibet/A4AB7169D96353761C202C7992C52103) and [Ganden Phodrang](https://www.metmuseum.org/fr/toah/ht/09/ssh.html). The game uses the [agreement of 23 May 1951](https://www.cambridge.org/core/journals/china-quarterly/article/abs/origins-of-the-17point-agreement-of-23-may-1951-between-the-chinese-central-government-and-the-tibetan-local-government/832775365661C828470A93B57AE60604) as the occupation caption boundary. The [military advance](https://history.state.gov/historicaldocuments/frus1950v06/d376) began earlier.
+
+### Kashmir
+
+The [Kashmir Valley](https://www.iranicaonline.org/articles/kashmir-ii-persian-language-in-kashmir/) and the [Kingdom of Ladakh](https://ldma.ladakh.gov.in/dprofile.html) have separate early timelines. For modern captions, the game applies period dates to [mapped sectors](https://www.un.org/geospatial/sites/default/files/files/documents/2020/Apr/jammu_kashmir_3953_r4_dec11.pdf). Control within each sector changed at different times.
+
+- During the [1947–49 conflict](https://peacekeeping.un.org/sites/default/files/past/unipombackgr.html) the game switches [Azad Jammu and Kashmir](https://pndajk.gov.pk/uploadfiles/downloads/AJK%20at%20a%20Glance%202010.pdf#page=5) on 24 October 1947, Jammu and Kashmir and Ladakh on 27 October, and Gilgit and Baltistan on 1 November.
+- For [Aksai Chin](https://blogs.loc.gov/law/2020/07/past-bilateral-border-agreements-between-china-and-india-and-the-june-15th-clash/) and the [Shaksgam Valley](https://idsa.in/system/files/comments/sf-china-occupied-kashmir-srchinoy.pdf#page=16) the game uses 21 November 1962 and 2 March 1963 respectively. The [Siachen Glacier](https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2017834&lang=2&reg=48) has a separate transition on 13 April 1984.
+
+### Ukraine
+
+The country line uses “Ukraine” from [24 August 1991](https://digitallibrary.un.org/record/127875/files/A_46_484-EN.pdf#page=2), including places where the survey lacks a modern country. Earlier Crimean captions include the [Crimean Khanate](https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CC%5Cr%5CCrimeanKhanate.htm) and [Soviet Ukraine](https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CU%5CK%5CUkrainianSovietSocialistRepublic.htm).
+
+The occupation line starts on [27 February 2014 in Crimea and Sevastopol and 11 May 2014 in parts of Donbas](https://hudoc.echr.coe.int/?i=001-244292). The Donbas outline approximates the area under Russian control before the full-scale invasion and excludes the rest of the two oblasts.
+
+[The additional periods](ukraine-periods.json) give selected areas a start date and, where applicable, an exclusive end date. The outlines are hand-drawn regional approximations based on [UN occupation maps for 2022–23](https://ukraine.ohchr.org/sites/default/files/2024-04/2024-03-20%20OHCHR%20Report%20on%20Occupation%20and%20Aftermath_EN.pdf#page=13), [late 2024](https://ukraine.un.org/sites/default/files/2025-02/2024-12-31%20OHCHR%2041st%20periodic%20report%20on%20Ukraine.pdf#page=5) and [late 2025](https://ukraine.ohchr.org/sites/default/files/2025-12/2025-12-09%20OHCHR%2043rd%20periodic%20report%20on%20Ukraine%20ENG.pdf#page=5). The January 2026 stop uses that last snapshot. Coverage is incomplete, especially for short occupations and near changing front lines. A country line alone can mean the game lacks a dated outline at that location.
+
+Local benchmarks include [Mariupol](https://documents.un.org/doc/undoc/gen/g24/037/31/pdf/g2403731.pdf#page=4), [Izium](https://www.hrw.org/report/2023/11/09/tanks-playground/attacks-schools-and-military-use-schools-ukraine) and Kherson from [2 March](https://www.ohchr.org/sites/default/files/2023-08/A_HRC_52_CRP.4_En%20%28003%29.pdf#page=19) until [11 November 2022](https://digitallibrary.un.org/record/4086986/files/A_HRC_WGAD_2025_35-EN.pdf#page=3). Kherson city and the left bank have separate intervals.
+
+### Rebuilding the regional outlines
+
+Download Natural Earth 5.1.2's public domain [administrative divisions](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson) and [disputed areas](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_disputed_areas.geojson) into one directory and run `uv run packaging/bake_regional_captions.py /path/to/geojson`. The script verifies both SHA-256 hashes, simplifies polygons and writes [the embedded outlines](regional-outlines.json). It adds small neighbourhoods for the missing Matsu islands and expands mainland Ukraine by 0.009° to bridge narrow river channels. Local outlines take precedence over broader overlapping ones.

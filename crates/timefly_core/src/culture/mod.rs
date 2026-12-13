@@ -18,6 +18,7 @@ mod palestine;
 pub mod political;
 mod regional;
 pub mod regions;
+mod territories;
 
 #[cfg(test)]
 mod caption_tests;
