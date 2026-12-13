@@ -4,6 +4,7 @@
 mod bridge;
 mod cable;
 mod mountain;
+mod piers;
 mod streetcars;
 mod traffic;
 mod urban;
@@ -167,6 +168,12 @@ impl Plugin for RailwayPlugin {
             .init_asset::<Tile>()
             .init_asset_loader::<Loader>()
             .add_systems(
+                PostUpdate,
+                piers::refresh
+                    .after(crate::settlement::RoadMeshSystems)
+                    .before(crate::render_origin::RenderOriginSystems),
+            )
+            .add_systems(
                 Update,
                 (
                     sync,
@@ -318,6 +325,7 @@ struct Build {
     profiles: Vec<bridge::Profile>,
     spans: Vec<urban::Span>,
     beds: urban::Beds,
+    piers: HashMap<IVec2, piers::Group>,
     structures: bridge::Structure,
     cuts: mountain::Cuts,
     points: Vec<[f32; 3]>,
@@ -862,7 +870,9 @@ fn sync(
     // height. Keep the extra mesh work bounded per frame on the web.
     for _ in 0..1024 {
         let Some(span) = build.spans.pop() else { break };
-        build.structures.urban_span(span, &build.beds);
+        if let Some(support) = build.structures.urban_span(span, &build.beds) {
+            piers::group(&mut build.piers, st.center, support);
+        }
     }
     if !build.spans.is_empty() {
         return;
@@ -888,6 +898,7 @@ fn sync(
     });
     let structure = std::mem::take(&mut finished.structures).mesh();
     let cars = std::mem::take(&mut finished.cars);
+    let piers = std::mem::take(&mut finished.piers);
     let mut track = commands.spawn((
         std::mem::take(&mut finished.routes),
         std::mem::take(&mut finished.trams),
@@ -912,6 +923,15 @@ fn sync(
                 ..default()
             })
         });
+        for group in piers.into_values() {
+            track.with_child((
+                group,
+                Transform::default(),
+                Visibility::Inherited,
+                MeshMaterial3d(material.clone()),
+                RenderLayers::layer(TERRAIN_LAYER),
+            ));
+        }
         track.with_child((
             Mesh3d(meshes.add(mesh)),
             MeshMaterial3d(material.clone()),

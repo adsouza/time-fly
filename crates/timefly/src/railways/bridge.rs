@@ -344,7 +344,7 @@ mod tests {
         ] {
             let draw = |beds: &urban::Beds| {
                 let mut mesh = Structure::default();
-                mesh.urban_span(
+                if let Some(support) = mesh.urban_span(
                     urban::Span {
                         a,
                         b,
@@ -354,7 +354,9 @@ mod tests {
                         pier: true,
                     },
                     beds,
-                );
+                ) {
+                    mesh.urban_support(&support, support.arch);
+                }
                 mesh.positions
             };
             let clear = draw(&beds);
@@ -371,7 +373,7 @@ mod tests {
         use urban::Style::*;
         for style in [Steel, Brick, Concrete, Earth, Monorail, Suspended] {
             let mut mesh = Structure::default();
-            mesh.urban_span(
+            if let Some(support) = mesh.urban_span(
                 urban::Span {
                     a: Vec3::Y * 8.,
                     b: Vec3::new(10., 8., 0.),
@@ -381,7 +383,9 @@ mod tests {
                     pier: true,
                 },
                 &urban::Beds::default(),
-            );
+            ) {
+                mesh.urban_support(&support, support.arch);
+            }
             assert!(
                 mesh.positions
                     .iter()

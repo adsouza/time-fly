@@ -108,7 +108,7 @@ pub(super) fn decode(bytes: &[u8]) -> std::io::Result<Vec<Road>> {
 
 #[derive(Clone, Debug)]
 pub(super) struct Strip {
-    corners: [Vec3; 4],
+    pub(super) corners: [Vec3; 4],
     colour: [u8; 3],
 }
 

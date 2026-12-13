@@ -33,6 +33,7 @@ pub mod pools;
 mod roads;
 mod suburbs;
 mod survey;
+pub(crate) use survey::RoadDecks;
 pub mod textures;
 pub mod tiles;
 
@@ -45,6 +46,9 @@ use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::plants::tiles::{PlantTileSystems, sync_plant_view};
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOriginSystems;
+
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct RoadMeshSystems;
 
 pub use pools::{SettlementAssets, SettlementBuilding, SettlementTileEntity};
 pub use tiles::{SettlementSettings, SettlementTileSystems, SettlementTiles, SettlementsReady};
@@ -71,7 +75,7 @@ impl Plugin for SettlementPlugin {
             .init_asset_loader::<survey::Loader>()
             .add_systems(
                 PostUpdate,
-                (survey::draw, mapped_roofs::paint)
+                (survey::draw.in_set(RoadMeshSystems), mapped_roofs::paint)
                     .after(SettlementTileSystems)
                     .before(RenderOriginSystems),
             )
