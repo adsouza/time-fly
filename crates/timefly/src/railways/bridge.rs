@@ -31,6 +31,7 @@ impl Level {
 
 pub(super) struct Profile {
     pub survey: Option<urban::Survey>,
+    pub(super) class: u8,
     pub a: DVec2,
     pub b: DVec2,
     pub(super) samples: Vec<Option<Level>>,
@@ -61,6 +62,7 @@ impl Profile {
             .collect();
         Self {
             survey,
+            class: 0,
             a,
             b,
             samples,
@@ -279,6 +281,7 @@ mod tests {
     fn approaches_cross_reversed_edges_and_stop_on_land() {
         let edge = |x: f64, y: f64| Profile {
             survey: None,
+            class: 0,
             a: DVec2::new(x, 0.),
             b: DVec2::new(y, 0.),
             samples: vec![None; 11],

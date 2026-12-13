@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["duckdb==2.0.1", "ijson==3.6.0", "shapely==2.2.0"]
+# dependencies = ["duckdb==2.0.1", "ijson==3.6.0", "shapely==2.2.0", "zstandard==0.25.0"]
 # ///
 """Bake the pinned global railway snapshot outside Git. See data/README.md."""
 
@@ -20,9 +20,6 @@ import zlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import duckdb
-import ijson
-import shapely
 from check_railways import check
 from ohm_testbeds import is_test_feature
 
@@ -31,6 +28,8 @@ _BAKE = str(ROOT / "tools" / "bake")
 if _BAKE not in sys.path:
     sys.path.insert(0, _BAKE)
 from timefly_bake.log import configure, traced  # noqa: E402
+
+TRAFFIC = ROOT / "data/railways/traffic.bin"
 ASSETS = ROOT / "crates/timefly/assets/railways"
 MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
 MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
@@ -60,12 +59,50 @@ def _interval(tags):
         return start, end
 
 
+# The zoom-10 modern extract retains names but no speeds or electrification.
+# Only use express sets on positively identified high-speed lines.
+_FAST = re.compile(
+    r"高速[线線鉄鐵铁]|客专线|고속선|\bLGV\b|high[- ]speed|Schnellfahrstrecke|"
+    r"alta velocid|alta velocit|Yüksek Hızlı|\bHSL[- ]",
+    re.IGNORECASE,
+)
+
+
+def _traffic(kind, name, tags=None):
+    if kind != "rail":
+        return 0
+    tags = tags or {}
+    if tags.get("service") in ("yard", "siding", "spur", "crossover") or tags.get(
+        "usage"
+    ) in ("test", "tourism", "military"):
+        return 0
+    if tags.get("disused") == "yes" or tags.get("abandoned") == "yes":
+        return 0
+    if "新幹線" in name:
+        return 5
+    if tags.get("highspeed") == "yes" or _FAST.search(name):
+        return 2
+    if (
+        tags.get("usage") == "industrial"
+        or tags.get("railway:traffic_mode") == "freight"
+    ):
+        return 3
+    if tags.get("electrified") in ("yes", "contact_line", "rail"):
+        return 4
+    return 1
+
+
 @traced
 def bake(modern, history, out):
+    import duckdb
+    import ijson
+    import shapely
+    import zstandard
+
     cells = defaultdict(bytearray)
     stats = Counter()
 
-    def add(points, start, end):
+    def add(points, start, end, traffic):
         # Split long edges before indexing by midpoint. Both ends lie within
         # 0.05 degrees of the midpoint, including across the antimeridian.
         for (x, y), (u, v) in zip(points, points[1:]):
@@ -83,7 +120,7 @@ def bake(modern, history, out):
                     continue
                 tile = row // 50 * 72 + col % 3600 // 50
                 cells[tile, row % 50 * 50 + col % 50] += struct.pack(
-                    "<hhhhHH", *coords, start, end
+                    "<hhhhHHB", *coords, start, end, traffic
                 )
                 stats["dated_edges" if start else "modern_edges"] += 1
 
@@ -93,24 +130,24 @@ def bake(modern, history, out):
     shapely.prepare(mask)
     db = duckdb.connect(config={"threads": 1})
     rows = db.execute(
-        """select kind, geometry from read_parquet(?)
+        """select kind, name, geometry from read_parquet(?)
         where kind_detai='rail' or kind in ('ng','du') order by fid""",
         [str(modern)],
     )
     while batch := rows.fetchmany(2048):
-        for kind, geom in batch:
+        for kind, name, geom in batch:
             stats[kind] += 1
             track = shapely.from_wkb(geom)
             if mask.intersects(track):
                 track = track.difference(mask)
             for line in shapely.get_parts(track):
                 if line.geom_type == "LineString":
-                    add(list(line.coords), 0, 0)
+                    add(list(line.coords), 0, 0, _traffic(kind, name or ""))
     # Only modern records (start == 0) reuse the end year for the deck
     # style and endpoint heights. Old modern records have a zero here.
     raw = zlib.decompress((survey / "survey.zlib").read_bytes())
-    for x, y, u, v, code in struct.iter_unpack("<iiiiH", raw):
-        add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code)
+    for x, y, u, v, code, service in struct.iter_unpack("<iiiiHB", raw):
+        add([(x / 1e5, y / 1e5), (u / 1e5, v / 1e5)], 0, code, service)
     with history.open("rb") as f:
         for way in ijson.items(f, "elements.item", use_float=True):
             if is_test_feature(f"w{way['id']}", way["tags"]):
@@ -118,25 +155,44 @@ def bake(modern, history, out):
             dates = _interval(way["tags"])
             if dates:
                 stats["dated_ways"] += 1
-                add([(p["lon"], p["lat"]) for p in way["geometry"]], *dates)
+                tags = way["tags"]
+                add(
+                    [(p["lon"], p["lat"]) for p in way["geometry"]],
+                    *dates,
+                    _traffic(tags["railway"], tags.get("name", ""), tags),
+                )
     if not stats["dated_edges"] or not stats["modern_edges"]:
         raise ValueError("missing railway data")
     out.mkdir(parents=True, exist_ok=True)
     index = bytearray(72 * 36)
+    traffic = bytearray()
+    compressor = zstandard.ZstdCompressor(level=9)
     for tile in sorted({key[0] for key in cells}):
         index[tile] = 1
         offsets = [0]
         body = bytearray()
+        kinds = bytearray()
         for cell in range(2500):
             # Overpass can return identical ways in different orders.
             records = cells.get((tile, cell), b"")
-            body += b"".join(
-                sorted(records[i : i + 12] for i in range(0, len(records), 12))
-            )
+            # Sort the original 12-byte key first. Splitting off the last
+            # byte leaves all existing .rail files and download pins intact.
+            for record in sorted(
+                records[i : i + 13] for i in range(0, len(records), 13)
+            ):
+                body += record[:12]
+                kinds.append(record[12])
             offsets.append(len(body))
-        (out / f"{tile}.rail").write_bytes(struct.pack("<2501I", *offsets) + body)
+        raw = struct.pack("<2501I", *offsets) + body
+        (out / f"{tile}.rail").write_bytes(raw)
+        packed = compressor.compress(kinds)
+        traffic += (
+            hashlib.sha256(raw).digest() + struct.pack("<I", len(packed)) + packed
+        )
+        stats.update(kinds)
     (out / "index.bin").write_bytes(index)
     print(stats, sum(index), "tiles")
+    return traffic
 
 
 @traced
@@ -197,6 +253,11 @@ def download_history(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ASSETS)
+    parser.add_argument(
+        "--write-traffic",
+        action="store_true",
+        help="Update the embedded rolling stock classes after checking the tiles",
+    )
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -210,10 +271,15 @@ def main():
             raise ValueError("unexpected RailGlobe snapshot")
         download_history(history)
         tiles = work / "tiles"
-        bake(modern, history, tiles)
+        traffic = bake(modern, history, tiles)
         check(tiles)
         if (tiles / "index.bin").read_bytes() != (ASSETS / "index.bin").read_bytes():
             raise ValueError("generated railway index differs from the compiled index")
+        if args.write_traffic:
+            TRAFFIC.parent.mkdir(exist_ok=True)
+            TRAFFIC.write_bytes(traffic)
+        elif traffic != TRAFFIC.read_bytes():
+            raise ValueError("rail traffic classes differ from the shipped database")
         stale = {p.name for p in out.glob("*.rail") if p.stem.isdecimal()} - {
             p.name for p in tiles.glob("*.rail")
         }

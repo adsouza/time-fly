@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 132);
+    assert_eq!(tested.len(), 156);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -256,4 +256,65 @@ fn bayon_terraces_and_konark_tower_have_distinct_profiles() {
         assert_eq!(occupied(&m, -45., 23., 0.), year != 1929);
         assert!(occupied(&m, 0., 30., 0.));
     }
+}
+
+#[test]
+fn campus_roofs_change_after_fire_and_earthquake() {
+    for (year, dome) in [(1866, true), (1895, false), (1898, true)] {
+        let m = at("virginia-lawn", year);
+        assert_eq!(occupied(&m, 0., 21., -110.), dome);
+        assert!(!occupied(&m, 0., 5., 0.));
+    }
+    for (year, roof, tower) in [
+        (1891, false, false),
+        (1903, true, true),
+        (1906, false, false),
+        (1913, true, false),
+    ] {
+        let m = at("stanford-quad", year);
+        assert_eq!(occupied(&m, 0., 23., -62.), roof);
+        assert_eq!(occupied(&m, 0., 38., -62.), tower);
+        assert!(!occupied(&m, 0., 3., 72.));
+    }
+}
+#[test]
+fn sydney_completes_the_quad_without_sealing_the_gate() {
+    for year in [1862, 1966] {
+        let m = at("sydney-quad", year);
+        assert!(!occupied(&m, 0., 5., 41.));
+        assert!(occupied(&m, 0., 20., 41.));
+        assert_eq!(occupied(&m, 0., 9., -43.), year == 1966);
+    }
+}
+
+#[test]
+fn kings_court_and_glasgow_spire_arrive_in_stages() {
+    for year in [1515, 1732, 1828] {
+        let m = at("kings-cambridge", year);
+        assert!(occupied(&m, 0., 20., -40.));
+        assert_eq!(occupied(&m, -42., 10., 7.5), year >= 1732);
+        assert_eq!(occupied(&m, 41., 10., 7.5), year >= 1828);
+        assert!(!occupied(&m, 41., 3., 7.5));
+    }
+    for year in [1870, 1888] {
+        let m = at("glasgow-gilmorehill", year);
+        assert_eq!(occupied(&m, 0., 45., 46.), year == 1888);
+        assert!(!occupied(&m, 44., 10., 0.));
+    }
+}
+
+#[test]
+fn park_landmarks_have_open_centres_and_separate_supports() {
+    let epcot = at("epcot-sphere", 1982);
+    assert!(!occupied(&epcot, 0., 2., 0.));
+    assert!(occupied(&epcot, 0., 29., 0.));
+    let roof = at("ferrari-world", 2010);
+    assert!(!occupied(&roof, 0., 8., 0.));
+    assert!(occupied(&roof, 48., 4., 0.));
+    let entrance = at("efteling-entrance", 1996);
+    assert!(!occupied(&entrance, 0., 4., 0.));
+    assert!(occupied(&entrance, 39., 4., 0.));
+    let coaster = at("islands-coaster", 1999);
+    assert!(!occupied(&coaster, 10., 16., 13.));
+    assert!(occupied(&coaster, 10., 30., 11.));
 }

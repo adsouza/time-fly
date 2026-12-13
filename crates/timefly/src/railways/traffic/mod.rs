@@ -1,0 +1,348 @@
+//! Dispatch a single nearby service, with each vehicle following its own
+//! distance along the drawn track. Nothing is simulated on distant tiles.
+mod models;
+mod route;
+
+use super::{FlyState, HEADER, RegionGrid, ScatterAnchor, TERRAIN_LAYER, TerrainScene};
+use bevy::{camera::visibility::RenderLayers, math::DVec3, prelude::*};
+use models::Car::{self, *};
+pub(super) use route::Graph;
+use route::Route;
+use std::{
+    collections::HashMap,
+    io::Read,
+    sync::{Arc, Weak},
+};
+
+// The bake keys each frame by the raw tile digest. Never apply service
+// classifications to a different revision of the track geometry.
+pub(super) fn classes(raw: &[u8]) -> Vec<u8> {
+    let hash = timefly_core::sha256::sha256(raw);
+    let mut data = include_bytes!("../../../../../data/railways/traffic.bin").as_slice();
+    while let Some((header, rest)) = data.split_at_checked(36) {
+        let n = u32::from_le_bytes(header[32..].try_into().unwrap()) as usize;
+        let Some((frame, tail)) = rest.split_at_checked(n) else {
+            break;
+        };
+        data = tail;
+        if header[..32] != hash {
+            continue;
+        }
+        let count = (raw.len() - HEADER) / 12;
+        let mut classes = Vec::with_capacity(count);
+        if let Ok(reader) = ruzstd::decoding::StreamingDecoder::new_with_max_window_size(
+            frame,
+            super::MAX_TILE_BYTES,
+        ) && reader.take(count as u64 + 1).read_to_end(&mut classes).ok() == Some(count)
+        {
+            return classes;
+        }
+        break;
+    }
+    Vec::new()
+}
+
+// Representative services, not a timetable. Codes follow _traffic in the bake.
+fn service(year: i32, class: u8, freight: bool) -> (Car, f32, &'static [Car]) {
+    match (year, class) {
+        (..=1859, _) => (Pioneer, 8., &[Pioneer, Saloon, Saloon, Saloon]),
+        (1860..=1910, _) => (
+            American,
+            14.,
+            &[American, Tender, Saloon, Saloon, Saloon, Saloon],
+        ),
+        (1964.., 5) => (
+            Bullet,
+            if year < 1992 { 56. } else { 75. },
+            &[Bullet, Trailer, Trailer, Trailer, Bullet],
+        ),
+        (1981.., 2) => (Express, 72., &[Express, Trailer, Trailer, Trailer, Express]),
+        (..=1954, _) => (Pacific, 23., &[Pacific, Tender, Coach, Coach, Coach]),
+        (_, 3) | (_, 1) if freight || class == 3 => {
+            (Hood, 19., &[Hood, Boxcar, Tank, Tank, Boxcar, Boxcar, Tank])
+        }
+        (_, 4) => (Electric, 39., &[Electric, Coach, Coach, Coach, Coach]),
+        _ => (Diesel, 30., &[Diesel, Coach, Coach, Coach]),
+    }
+}
+
+struct Run {
+    root: Entity,
+    route: Route,
+    nose: f32,
+    speed: f32,
+    cruise: f32,
+    stock: &'static [Car],
+    cars: Vec<Entity>,
+    rods: Option<(Entity, f32)>,
+    smoke: Vec<Entity>,
+}
+
+impl Run {
+    fn advance(&mut self, dt: f32) {
+        let here = self.route.heading(self.nose);
+        let turn = (self.route.heading(self.nose + self.speed * 2.) - here).length();
+        // Slow on tight bends and brake at the end of the visible line.
+        let bend_limit = (2.6 * self.speed / turn.max(0.001)).sqrt();
+        let stop_limit = (4. * (self.route.length() - self.nose).max(0.))
+            .sqrt()
+            .max(2.);
+        let target = self.cruise.min(bend_limit).min(stop_limit);
+        self.speed += (target - self.speed).clamp(-2. * dt, dt);
+        self.nose += self.speed * dt;
+    }
+    fn place(&self, commands: &mut Commands, time: f32) {
+        let mut front = self.nose;
+        for (i, (&id, &car)) in self.cars.iter().zip(self.stock).enumerate() {
+            let mut pose = self.route.pose(front - car.length() / 2., car.length());
+            if i != 0 && car == self.stock[0] {
+                pose.rotate_local_y(std::f32::consts::PI);
+            }
+            commands.entity(id).insert(pose);
+            front -= car.length();
+        }
+        if let Some((id, r)) = self.rods {
+            let (s, c) = (-self.nose / r).sin_cos();
+            commands.entity(id).insert(Transform::from_translation(
+                Vec3::new(c, s, 0.) * (r * 0.54),
+            ));
+        }
+        let engine = self.stock[0];
+        if let Some(stack) = engine.funnel() {
+            for (i, &id) in self.smoke.iter().enumerate() {
+                let t = (time * 0.6 + i as f32 / self.smoke.len() as f32).fract();
+                let s = self.nose - engine.length() / 2. - t * self.speed * 1.65;
+                let p = self.route.pose(s, engine.length()).transform_point(stack);
+                let radius = (0.44 + 2.15 * t) * (1. - t.powi(5));
+                commands.entity(id).insert(
+                    Transform::from_translation(
+                        p + Vec3::new(0., t * 5. + (i as f32 * 5.).sin() * t * 0.6, t * t * 2.),
+                    )
+                    .with_scale(Vec3::new(1.4, 1., 1.1) * radius),
+                );
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Dispatcher {
+    grid: Weak<RegionGrid>,
+    parent: Option<Entity>,
+    origin: DVec3,
+    run: Option<Run>,
+    wait: f32,
+    alternate: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn drive(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<Res<FlyState>>,
+    tracks: Query<(Entity, &ScatterAnchor, &Graph)>,
+    time: Res<Time<Virtual>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut dispatcher: Local<Dispatcher>,
+) {
+    let state = &mut *dispatcher;
+    let (Some(scene), Some(fly), Ok((parent, anchor, graph))) = (scene, fly, tracks.single())
+    else {
+        if let Some(old) = state.run.take() {
+            commands.entity(old.root).try_despawn();
+        }
+        *state = default();
+        return;
+    };
+    let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+    if year < 1825 {
+        return;
+    }
+    let eye = (fly.pos_m - anchor.local_m).as_vec3();
+    let grid = Arc::downgrade(&scene.grid);
+    let mut resume = None;
+    if state.parent != Some(parent) {
+        // The previous track mesh and its children have been retired. Match
+        // the nose and heading in the new mesh's local coordinate system.
+        if let Some(old) = state.run.take()
+            && state.grid.ptr_eq(&grid)
+        {
+            let p = old.route.at(old.nose) + (state.origin - anchor.local_m).as_vec3();
+            if let Some(route) = graph.route(p, Some(old.route.heading(old.nose))) {
+                resume = Some((route, old.stock, old.speed, old.cruise));
+            }
+        }
+        state.grid = grid;
+        state.parent = Some(parent);
+        state.origin = anchor.local_m;
+        state.wait = 0.;
+    }
+    let dt = time.delta_secs();
+    if let Some(run) = &mut state.run {
+        run.advance(dt);
+        if run.nose >= run.route.length() || run.route.at(run.nose).distance(eye) > 1200. {
+            commands.entity(run.root).despawn();
+            state.run = None;
+            state.wait = 4.;
+        } else {
+            run.place(&mut commands, time.elapsed_secs());
+        }
+        return;
+    }
+    state.wait -= dt;
+    if state.wait > 0. {
+        return;
+    }
+    state.wait = 0.6;
+    let (route, stock, speed, cruise, nose) = if let Some((route, stock, speed, cruise)) = resume {
+        let nose = route.nearest;
+        (route, stock, speed, cruise, nose)
+    } else {
+        let Some(route) = graph.route(eye, None) else {
+            return;
+        };
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+            scene
+                .grid
+                .spec
+                .frame()
+                .local_to_dir(fly.pos_m.x, fly.pos_m.z),
+        ));
+        let north_america = lat > 20. && (-168. ..-52.).contains(&lon);
+        let (_, cruise, stock) = service(year, route.class, north_america ^ state.alternate);
+        state.alternate = !state.alternate;
+        let nose = route.nearest - cruise * 4.;
+        (route, stock, cruise, cruise, nose)
+    };
+    let length = stock.iter().map(|c| c.length()).sum::<f32>();
+    let root = commands
+        .spawn((ChildOf(parent), Transform::default(), Visibility::Inherited))
+        .id();
+    let mut run = Run {
+        root,
+        route,
+        nose: nose.max(length),
+        speed,
+        cruise,
+        stock,
+        cars: vec![],
+        rods: None,
+        smoke: vec![],
+    };
+    let material = materials.add(StandardMaterial {
+        unlit: true,
+        ..default()
+    });
+    let layer = RenderLayers::layer(TERRAIN_LAYER);
+    let engine = stock[0];
+    let mut built = HashMap::new();
+    for &car in stock {
+        let mesh = built
+            .entry(car)
+            .or_insert_with(|| meshes.add(car.mesh(engine)));
+        run.cars.push(
+            commands
+                .spawn((
+                    ChildOf(root),
+                    Mesh3d(mesh.clone()),
+                    MeshMaterial3d(material.clone()),
+                    layer.clone(),
+                ))
+                .id(),
+        );
+    }
+    if let Some((mesh, radius)) = engine.rods() {
+        let id = commands
+            .spawn((
+                ChildOf(run.cars[0]),
+                Mesh3d(meshes.add(mesh)),
+                MeshMaterial3d(material),
+                layer.clone(),
+            ))
+            .id();
+        run.rods = Some((id, radius));
+    }
+    if engine.funnel().is_some() {
+        let puff = meshes.add(Sphere::new(1.).mesh().uv(8, 5));
+        let vapour = materials.add(StandardMaterial {
+            base_color: Color::srgba(0.79, 0.8, 0.82, 0.32),
+            alpha_mode: AlphaMode::Blend,
+            unlit: true,
+            ..default()
+        });
+        for _ in 0..18 {
+            run.smoke.push(
+                commands
+                    .spawn((
+                        ChildOf(root),
+                        Mesh3d(puff.clone()),
+                        MeshMaterial3d(vapour.clone()),
+                        layer.clone(),
+                    ))
+                    .id(),
+            );
+        }
+    }
+    run.place(&mut commands, time.elapsed_secs());
+    state.run = Some(run);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn period_and_service_choose_distinct_stock_with_room_on_shortest_route() {
+        for (year, class, freight, expected) in [
+            (1830, 1, false, Pioneer),
+            (1890, 1, true, American),
+            (1930, 1, false, Pacific),
+            (1963, 5, false, Diesel),
+            (1964, 5, false, Bullet),
+            (1980, 2, false, Diesel),
+            (1981, 2, false, Express),
+            (2026, 1, true, Hood),
+            (2026, 3, false, Hood),
+            (2000, 4, false, Electric),
+            (2026, 1, false, Diesel),
+        ] {
+            let (engine, speed, stock) = service(year, class, freight);
+            assert_eq!(engine, expected);
+            assert_eq!(stock[0], expected);
+            assert_eq!(engine.funnel().is_some(), year < 1955);
+            assert_eq!(speed > 50., matches!(engine, Bullet | Express));
+            assert!(stock.iter().map(|c| c.length()).sum::<f32>() < 240.);
+            for car in stock {
+                assert!(car.mesh(engine).count_vertices() > 100);
+            }
+        }
+    }
+
+    #[test]
+    fn movement_uses_elapsed_time_and_brakes_at_a_dead_end() {
+        let mut graph = Graph::default();
+        graph.add(1, vec![Vec3::ZERO, Vec3::X * 1000.]);
+        let route = graph.route(Vec3::X * 500., None).unwrap();
+        let mut run = Run {
+            root: Entity::PLACEHOLDER,
+            route,
+            nose: 300.,
+            speed: 23.,
+            cruise: 23.,
+            stock: &[Pacific],
+            cars: vec![],
+            rods: None,
+            smoke: vec![],
+        };
+        run.advance(0.);
+        assert_eq!(run.nose, 300.);
+        for _ in 0..60 {
+            run.advance(1. / 60.);
+        }
+        assert!((run.nose - 323.).abs() < 0.01);
+        run.nose = 900.;
+        run.advance(0.25);
+        assert!(run.speed < 23. && run.nose > 900.);
+    }
+}

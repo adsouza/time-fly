@@ -121,7 +121,7 @@ pub(super) fn liege_guillemins(s: &mut Site) {
         s.stairs([x, 63., 19., 38.], 0., 9.);
     }
 }
-fn clock(s: &mut Site, x: f32, z: f32, y: f32, r: f32) {
+pub(super) fn clock(s: &mut Site, x: f32, z: f32, y: f32, r: f32) {
     let p = Vec3::new(x, y, z);
     let rim: Vec<_> = (0..24)
         .map(|i| p + (radial(i, 24) * r).extend(0.))

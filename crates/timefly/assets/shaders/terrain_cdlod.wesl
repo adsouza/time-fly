@@ -29,6 +29,10 @@
 
 import package::noise::{gradient_noise2, gradient_noise2_grad};
 
+// Surveyed banks already have world heights and follow the survey chunk's
+// curvature. Their mesh tag is outside the patch buffer (terrain/mod.rs).
+const SURVEY_SHORE_TAG: u32 = 0xffffffffu;
+
 // The buffer header, written once per frame (`TerrainParams` in terrain/material.rs).
 struct TerrainParams {
     // xyz: the main camera (render space, m); w: sea level (0, heights are effective

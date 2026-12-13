@@ -22,6 +22,8 @@ import osmium
 import shapely
 import shapely.geometry
 
+from bake_railways import _traffic
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/bake"))
 from timefly_bake.log import configure, traced  # noqa: E402
@@ -102,7 +104,8 @@ def _city_ways(folder, city, digest):
             style = _style(tags, city)
             if style and len(w.nodes) >= 2 and all(n.location.valid() for n in w.nodes):
                 line = shapely.LineString([(n.lon, n.lat) for n in w.nodes])
-                yield style, shapely.clip_by_rect(line, *BOXES[city])
+                service = _traffic(tags["railway"], tags.get("name", ""), tags)
+                yield style, shapely.clip_by_rect(line, *BOXES[city]), service
 
 
 def _regional_ways(folder, sources):
@@ -133,11 +136,11 @@ def _regional_ways(folder, sources):
                 seen.add(key)
                 if masks.intersects(line):
                     line = line.difference(masks)
-                yield style, line
+                yield style, line, 0
 
 
 def _edges(ways):
-    for (style, height), geom in ways:
+    for (style, height), geom, service in ways:
         for line in shapely.get_parts(geom):
             if line.geom_type != "LineString":
                 continue
@@ -148,7 +151,7 @@ def _edges(ways):
             ]
             for a, b in zip(points, points[1:]):
                 if a != b:
-                    yield a, b, style, height
+                    yield (a, b, style, height), service
 
 
 def _distance(a, b):
@@ -163,7 +166,7 @@ def _profiles(edges):
     # precedence over a lower embankment at their joint.
     links = defaultdict(list)
     levels = defaultdict(float)
-    for a, b, _, height in edges:
+    for (a, b, _, height), _ in edges:
         d = _distance(a, b)
         links[a].append((b, d))
         links[b].append((a, d))
@@ -181,7 +184,7 @@ def _profiles(edges):
             if new > levels.get(q, 0.0):
                 levels[q] = new
                 heapq.heappush(queue, (-new, q))
-    for a, b, style, height in edges:
+    for (a, b, style, height), service in edges:
         left, right = levels.get(a, 0.0), levels.get(b, 0.0)
         if style == GROUND and max(left, right) > 0:
             style = EARTH
@@ -207,7 +210,7 @@ def _profiles(edges):
             if prev and prev != p:
                 # The unused modern end-year holds style and two half-metre rises.
                 code = style if old or h else GROUND
-                yield prev, p, code << 12 | old << 6 | h
+                yield prev, p, code << 12 | old << 6 | h, service
             prev, old = p, h
 
 
@@ -223,12 +226,16 @@ def bake(folder, out):
     ways = itertools.chain.from_iterable(
         _city_ways(folder, c, h) for c, h in cities.items()
     )
-    edges = sorted(set(_edges(itertools.chain(ways, _regional_ways(folder, sources)))))
+    # Keep one copy of coincident ways. Prefer a tagged service to an
+    # unclassified duplicate, independently of source order.
+    edges = {}
+    for edge, service in _edges(itertools.chain(ways, _regional_ways(folder, sources))):
+        edges[edge] = max(edges.get(edge, 0), service)
     stats = Counter()
     data = bytearray()
-    for a, b, code in _profiles(edges):
+    for a, b, code, service in _profiles(sorted(edges.items())):
         stats[code >> 12] += 1
-        data += struct.pack("<iiiiH", *a, *b, code)
+        data += struct.pack("<iiiiHB", *a, *b, code, service)
     print(stats)
     out.write_bytes(zlib.compress(data, 9))
 

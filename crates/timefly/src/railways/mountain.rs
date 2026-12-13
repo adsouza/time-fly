@@ -324,6 +324,7 @@ mod tests {
         let n = ((a - b).abs() / 10.) as usize;
         Profile {
             survey: None,
+            class: 0,
             a: DVec2::new(a, 0.),
             b: DVec2::new(b, 0.),
             step: 10.,

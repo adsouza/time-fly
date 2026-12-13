@@ -78,6 +78,10 @@ pub const TERRAIN_LAYER: usize = 4;
 /// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's twenty levels of 16 quads,
 /// ruling R2-3; the worst sweep selects 1,258; was 640 at M3's ten levels).
 pub const MAX_TERRAIN_PATCHES: usize = 1_344;
+
+/// Terrain-painted survey geometry has a normal mesh transform instead of a
+/// CDLOD patch slot. Matches SURVEY_SHORE_TAG in terrain_cdlod.wesl.
+pub(crate) const SURVEY_SHORE_TAG: u32 = u32::MAX;
 /// The pool grows by this many entities at a time.
 pub const PATCH_POOL_CHUNK: usize = 64;
 /// The wireframe toggle.

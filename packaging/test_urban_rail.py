@@ -36,17 +36,18 @@ class UrbanRail(unittest.TestCase):
         rows = list(
             rail._profiles(
                 [
-                    ((-10, 0), start, rail.STEEL, 8.0),
-                    (joint, start, rail.GROUND, 0.0),
-                    (joint, end, rail.GROUND, 0.0),
-                    ((20, -5), (20, 5), rail.GROUND, 0.0),
+                    (((-10, 0), start, rail.STEEL, 8.0), 4),
+                    ((joint, start, rail.GROUND, 0.0), 4),
+                    ((joint, end, rail.GROUND, 0.0), 4),
+                    (((20, -5), (20, 5), rail.GROUND, 0.0), 0),
                 ]
             )
         )
         self.assertEqual(
-            [code >> 12 for _, _, code in rows],
+            [code >> 12 for _, _, code, _ in rows],
             [rail.STEEL, rail.EARTH, rail.EARTH, rail.GROUND, rail.GROUND],
         )
+        self.assertEqual([row[3] for row in rows], [4, 4, 4, 4, 0])
         self.assertEqual(rows[0][2] & 63, 16)
         self.assertEqual(rows[1][2] & 63, 16)
         self.assertEqual((rows[1][2] >> 6) & 63, (rows[2][2] >> 6) & 63)
@@ -57,13 +58,13 @@ class UrbanRail(unittest.TestCase):
         rows = list(
             rail._profiles(
                 [
-                    ((-5, 0), (0, 0), rail.BRICK, 8.0),
-                    ((0, 0), (500, 0), rail.GROUND, 0.0),
-                    ((500, 0), (510, 0), rail.CONCRETE, 8.0),
+                    (((-5, 0), (0, 0), rail.BRICK, 8.0), 4),
+                    (((0, 0), (500, 0), rail.GROUND, 0.0), 4),
+                    (((500, 0), (510, 0), rail.CONCRETE, 8.0), 4),
                 ]
             )
         )
-        self.assertEqual(rows[2], ((144, 0), (356, 0), rail.GROUND << 12))
+        self.assertEqual(rows[2], ((144, 0), (356, 0), rail.GROUND << 12, 4))
 
 
 if __name__ == "__main__":

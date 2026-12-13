@@ -11,9 +11,9 @@
 // without the relief's (the terrain's cameras run no normal prepass).
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, cdlod_vertex, grid_index_of, terrain_normal, to_local,
+    SURVEY_SHORE_TAG, TerrainBuffer, TerrainParams, cdlod_vertex, grid_index_of, terrain_normal, to_local,
 };
-import bevy_pbr::render::mesh_functions::get_tag;
+import bevy_pbr::render::mesh_functions::{get_tag, get_world_from_local};
 import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::prepass::io::VertexOutput;
@@ -45,15 +45,20 @@ struct Vertex {
 @vertex
 fn vertex(in: Vertex) -> VertexOutput {
     let params = terrain.params;
-    let inst = terrain.patches[get_tag(in.instance_index)];
-    let grid_index = grid_index_of(in.position, params);
-    let v = cdlod_vertex(
-        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology,
-        draws_relief(params),
-    );
+    let tag = get_tag(in.instance_index);
+    var grid_index: vec2<u32>;
     var out: VertexOutput;
-    out.world_position = vec4<f32>(v.world, 1.0);
-    out.position = position_world_to_clip(v.world);
+    if tag == SURVEY_SHORE_TAG {
+        out.world_position = get_world_from_local(in.instance_index) * vec4<f32>(in.position, 1.0);
+    } else {
+        grid_index = grid_index_of(in.position, params);
+        let v = cdlod_vertex(
+            grid_index, terrain.patches[tag], params, inner_height, apron_height, inner_ecology,
+            apron_ecology, draws_relief(params),
+        );
+        out.world_position = vec4<f32>(v.world, 1.0);
+    }
+    out.position = position_world_to_clip(out.world_position.xyz);
 @if(UNCLIPPED_DEPTH_ORTHO_EMULATION) {
     out.unclipped_depth = out.position.z;
     out.position.z = min(out.position.z, 1.0);
@@ -63,7 +68,7 @@ fn vertex(in: Vertex) -> VertexOutput {
     @if(VERTEX_UVS_B)
     out.uv_b = vec2<f32>(grid_index) / params.lattice.w;
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS)
-    out.world_normal = terrain_normal(inner_height, apron_height, params, to_local(params, v.world.xz));
+    out.world_normal = terrain_normal(inner_height, apron_height, params, to_local(params, out.world_position.xz));
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS && VERTEX_TANGENTS)
     out.world_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
     @if(VERTEX_COLORS)

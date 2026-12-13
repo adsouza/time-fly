@@ -100,20 +100,22 @@ impl FactoryZones {
 #[derive(Clone, Debug)]
 pub(super) struct Surface {
     face: [Vec3; 3],
-    colour: [u8; 3],
+    // Surveyed banks use the region terrain material.
+    colour: Option<[u8; 3]>,
 }
 
 impl Surface {
-    pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>) {
+    pub fn draw(&self, origin: DVec2, meshes: &mut HashMap<[u8; 3], Builder>, shore: &mut Builder) {
         let offset = Vec3::new(origin.x as f32, 0., origin.y as f32);
         let mut face = self.face.map(|p| p - offset);
         if (face[1] - face[0]).cross(face[2] - face[0]).y < 0. {
             face.swap(1, 2);
         }
-        meshes
-            .entry(self.colour)
-            .or_default()
-            .add(&face, &[[0, 1, 2]]);
+        let mesh = match self.colour {
+            Some(rgb) => meshes.entry(rgb).or_default(),
+            None => shore,
+        };
+        mesh.add(&face, &[[0, 1, 2]]);
     }
 }
 
@@ -211,7 +213,6 @@ pub(super) fn project(
     }
     let pier_shore = form == PIER_SHORE;
     let colour = match (form, inactive) {
-        (PIER_SHORE, _) => [168, 139, 88],
         (_, true) => [137, 130, 116],
         (7, _) => [165, 150, 130],
         (15, _) => [122, 98, 72],
@@ -318,7 +319,7 @@ pub(super) fn project(
                         .entry((cell.x, cell.y))
                         .or_default()
                         .surfaces
-                        .push(Surface { face, colour });
+                        .push(Surface { face, colour: None });
                 }
                 continue;
             } else if form != 15 && water(centre).1 > 0.5 {
@@ -338,7 +339,10 @@ pub(super) fn project(
                 .entry((cell.x, cell.y))
                 .or_default()
                 .surfaces
-                .push(Surface { face, colour });
+                .push(Surface {
+                    face,
+                    colour: Some(colour),
+                });
         }
     }
 }

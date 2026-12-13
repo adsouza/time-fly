@@ -1451,8 +1451,27 @@ uv run --script packaging/bake_railways.py
 python3 packaging/check_railways.py crates/timefly/assets/railways
 ```
 
-The game compiles the 2,592-byte occupancy index into
-the binary and streams individual `.rail` files from the asset directory.
+The game embeds the 2,592-byte occupancy index and the derived
+[traffic classes](railways/traffic.bin) under the same ODbL terms. It streams
+individual `.rail` files from the asset directory. Traffic records follow
+occupied tile IDs in ascending order. Each has the 32-byte SHA-256 of the
+uncompressed tile, a little-endian u32 frame size and one Zstandard frame.
+Its payload has one byte per edge in tile order. Values 0 through 5 mean
+ineligible, ordinary heavy rail, high speed, freight, electric and Shinkansen.
+Unknown tile digests still draw track but disable traffic for that tile.
+The bake checks this file by default. Pass `--write-traffic` to regenerate
+it when changing the classification rules or source snapshot.
+
+Only lines marked `rail` qualify. Exclude sidings, yards, spurs, crossovers,
+disused lines and other restricted uses when identified by tags. The modern
+extract lacks service and electrification tags, so some tracks are ambiguous.
+Names and explicit high-speed tags identify express routes. The train models,
+speeds and departure times are game scenery. They approximate eras, with
+visual references including [early steam](https://blog.railwaymuseum.org.uk/picture-of-the-week-a-dinosaur/),
+[diesel passenger trains](https://www.americanhistory.si.edu/pt/node/30178),
+[Shinkansen](https://global.jr-central.co.jp/en/company/ir/factsheets/_pdf/factsheets2025.pdf#page=7)
+and [TGV](https://www.archives.sncf.com/operation-tgv-100/).
+
 Pages, Linux packaging and real-data CI share a cache of the raw bake.
 `uv run --script packaging/stage_railways.py SOURCE TARGET` checks that bake,
 writes each tile as one Zstandard frame under the same filename in a new
@@ -1479,8 +1498,11 @@ records use bits 15–12 for the style (1 ground, 2 steel, 3 brick, 4 concrete,
 5 earth), 11–6 for the first rise and 5–0 for the last rise in half metres.
 
 The checked-in survey contains 487,356 edges. It is a zlib stream of little-endian
-`<iiiiH` records with absolute longitude, latitude pairs in 0.00001 degrees and the
-style/height word. The survey bake uses bridge material where known and estimates
+`<iiiiHB` records with absolute longitude, latitude pairs in 0.00001 degrees,
+the style/height word and the traffic class. Detailed city ways use the same
+heavy-rail classifier as the historical network. Subway and light rail have
+class zero. Approaches retain the class of their original way. The survey
+bake uses bridge material where known and estimates
 steel for Chicago and New York subway bridges and brick for Berliner Stadtbahn
 viaducts. Other bridges default to concrete. Deck height uses numeric `min_height`
 plus 1 m where available, otherwise 8 m. Embankments default to 4 m. The bake
@@ -1501,7 +1523,8 @@ uv run --script packaging/test_urban_rail.py
 uv run --script packaging/bake_urban_rail.py SOURCE
 ```
 
-Review the updated survey and source hashes before rebuilding the tiles. Update
+Review the updated survey and source hashes before rebuilding the tiles with
+`--write-traffic`. Update
 the raw digest in `packaging/check_railways.py` and regenerate native pins on
 the staged assets with `python3 packaging/native_downloads.py ASSETS --write`.
 

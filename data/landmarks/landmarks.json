@@ -58271,6 +58271,1012 @@
           ]
         }
       ]
+    },
+    {
+      "id": "oxford-radcliffe",
+      "rank": 278,
+      "group": "oxford-radcliffe",
+      "name": "Oxford · Radcliffe Square",
+      "category": "university",
+      "anchor": [51.7534, -1.2539],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [100, 130]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1749,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "oxford-radcliffe"
+          },
+          "caption": "The Radcliffe Camera stands between the Schools Quadrangle and the university church",
+          "sources": [
+            "https://visit.bodleian.ox.ac.uk/plan-your-visit/history-bodleian",
+            "https://en.wikipedia.org/wiki/Radcliffe_Camera"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virginia-lawn",
+      "rank": 279,
+      "group": "virginia-lawn",
+      "name": "University of Virginia · The Lawn",
+      "category": "university",
+      "anchor": [38.034793, -78.504151],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [112, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1826,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn",
+            "phase": "jefferson"
+          },
+          "caption": "Ten pavilions flank the Lawn below the Rotunda",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn",
+            "phase": "fire"
+          },
+          "caption": "Fire leaves the Rotunda open to the sky",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        },
+        {
+          "from": 1898,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "virginia-lawn"
+          },
+          "caption": "A new dome and north portico complete the rebuilt Rotunda",
+          "sources": [
+            "https://rotunda.virginia.edu/history",
+            "https://en.wikipedia.org/wiki/The_Rotunda_(University_of_Virginia)",
+            "https://mapcarta.com/25038394"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unam-library",
+      "rank": 280,
+      "group": "unam-library",
+      "name": "UNAM · Central Library",
+      "category": "university",
+      "anchor": [19.3334, -99.18733],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [106, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1956,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "unam-library"
+          },
+          "caption": "A slab of polychrome stone mosaics rises from the low reading rooms",
+          "sources": [
+            "https://www.gaceta.unam.mx/wp-content/uploads/2026/06/Biblioteca-Central-UNAM-Lo-que-narran-los-muros.pdf#page=1",
+            "https://en.wikipedia.org/wiki/Central_Library_(UNAM)",
+            "https://mapcarta.com/es/W437171951"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boya-pagoda",
+      "rank": 281,
+      "group": "boya-pagoda",
+      "name": "Peking University · Boya Pagoda",
+      "category": "university",
+      "anchor": [39.99264, 116.30579],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [44, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boya-pagoda"
+          },
+          "caption": "Thirteen tiers of eaves conceal a water tower beside Weiming Lake",
+          "sources": [
+            "https://newsen.pku.edu.cn/news_events/news/campus/8349.html",
+            "https://mapcarta.com/W240825562"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cape-town-hall",
+      "rank": 282,
+      "group": "cape-town-hall",
+      "name": "University of Cape Town · Upper Campus",
+      "category": "university",
+      "anchor": [-33.95757, 18.460955],
+      "yaw_deg": 340,
+      "footprint": {
+        "rect": [156, 138]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cape-town-hall"
+          },
+          "caption": "The broad staircase climbs to the columned hall above the plaza",
+          "sources": [
+            "https://lecture.uct.ac.za/sites/default/files/media/documents/uct_ac_za/39/idf-uct-conservation-framework-inventory-april-2023-edits-feb-2024.pdf#page=7",
+            "https://en.wikipedia.org/wiki/University_of_Cape_Town",
+            "https://mapcarta.com/W6013785"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coimbra-palace",
+      "rank": 283,
+      "group": "coimbra-palace",
+      "name": "University of Coimbra · University Palace",
+      "category": "university",
+      "anchor": [40.207408, -8.426221],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [128, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1724,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace",
+            "phase": "library"
+          },
+          "caption": "The Joanina Library anchors the palace courtyard",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        },
+        {
+          "from": 1733,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace",
+            "phase": "tower"
+          },
+          "caption": "The clock tower rises beside the chapel",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        },
+        {
+          "from": 1777,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "coimbra-palace"
+          },
+          "caption": "The Via Latina arcade overlooks the courtyard",
+          "sources": [
+            "https://worldheritage.uc.pt/universitypalace/",
+            "https://en.wikipedia.org/wiki/University_of_Coimbra",
+            "https://mapcarta.com/pt/W115574903"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sydney-quad",
+      "rank": 284,
+      "group": "sydney-quad",
+      "name": "University of Sydney · Quadrangle",
+      "category": "university",
+      "anchor": [-33.8859, 151.1888],
+      "yaw_deg": 350,
+      "footprint": {
+        "rect": [152, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-quad",
+            "phase": "east"
+          },
+          "caption": "The Great Hall and clock tower define the east range",
+          "sources": [
+            "https://archives-search.sydney.edu.au/nodes/view/22337",
+            "https://en.wikipedia.org/wiki/University_of_Sydney_Quadrangle"
+          ]
+        },
+        {
+          "from": 1966,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-quad"
+          },
+          "caption": "The completed ranges surround the central lawn",
+          "sources": [
+            "https://archives-search.sydney.edu.au/nodes/view/22337",
+            "https://en.wikipedia.org/wiki/University_of_Sydney_Quadrangle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stanford-quad",
+      "rank": 285,
+      "group": "stanford-quad",
+      "name": "Stanford · Main Quad",
+      "category": "university",
+      "anchor": [37.4275, -122.17028],
+      "yaw_deg": 158,
+      "footprint": {
+        "rect": [200, 180]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1891,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "quad"
+          },
+          "caption": "Sandstone arcades and red roofs frame the inner court",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1903,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "steeple"
+          },
+          "caption": "Memorial Church and its high crossing tower face the quad",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1906,
+          "state": "ruined",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad",
+            "phase": "quake"
+          },
+          "caption": "The earthquake brings down the steeple and roof",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        },
+        {
+          "from": 1913,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "stanford-quad"
+          },
+          "caption": "The rebuilt church has a low dome in place of its steeple",
+          "sources": [
+            "https://orsl.stanford.edu/memorial-church",
+            "https://en.wikipedia.org/wiki/Main_Quad_(Stanford_University)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kings-cambridge",
+      "rank": 286,
+      "group": "kings-cambridge",
+      "name": "Cambridge · King’s College",
+      "category": "university",
+      "anchor": [52.204442, 0.116551],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [110, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1515,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge",
+            "phase": "chapel"
+          },
+          "caption": "The chapel vault and four corner turrets rise beside the Cam",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        },
+        {
+          "from": 1732,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge",
+            "phase": "gibbs"
+          },
+          "caption": "The Gibbs Building defines the west side of Front Court",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        },
+        {
+          "from": 1828,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kings-cambridge"
+          },
+          "caption": "The new range and gate screen enclose Front Court",
+          "sources": [
+            "https://www.kings.cam.ac.uk/history-chapel",
+            "https://en.wikipedia.org/wiki/King's_College_Chapel,_Cambridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "princeton-college",
+      "rank": 287,
+      "group": "princeton-college",
+      "name": "Princeton · Graduate College",
+      "category": "university",
+      "anchor": [40.341008, -74.665107],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [126, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "princeton-college"
+          },
+          "caption": "Cleveland Tower overlooks the old Graduate College quadrangles",
+          "sources": [
+            "https://gradschool.princeton.edu/about/our-history/architectural-tour",
+            "https://en.wikipedia.org/wiki/Cleveland_Tower",
+            "https://mapcarta.com/22539044"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moscow-university",
+      "rank": 288,
+      "group": "moscow-university",
+      "name": "Moscow State University · Main Building",
+      "category": "university",
+      "anchor": [55.70306, 37.53028],
+      "yaw_deg": 304,
+      "footprint": {
+        "rect": [490, 294]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1953,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "moscow-university"
+          },
+          "caption": "Clock towers and stepped wings flank the spired central block",
+          "sources": [
+            "https://www.thefifthdesk.org/work/moscow-state-university/",
+            "https://en.wikipedia.org/wiki/Main_building_of_Moscow_State_University"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "caracas-aula",
+      "rank": 289,
+      "group": "caracas-aula",
+      "name": "Central University of Venezuela · Aula Magna",
+      "category": "university",
+      "anchor": [10.490818, -66.890323],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [158, 176]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "caracas-aula"
+          },
+          "caption": "The fan of the Aula Magna meets the covered plaza and library tower",
+          "sources": [
+            "https://whc.unesco.org/en/list/986",
+            "https://en.wikipedia.org/wiki/Aula_Magna_(Central_University_of_Venezuela)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mumbai-fort",
+      "rank": 290,
+      "group": "mumbai-fort",
+      "name": "University of Mumbai · Fort Campus",
+      "category": "university",
+      "anchor": [18.929866, 72.830016],
+      "yaw_deg": 177,
+      "footprint": {
+        "rect": [144, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1878,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mumbai-fort"
+          },
+          "caption": "The Rajabai Clock Tower rises above the library beside Convocation Hall",
+          "sources": [
+            "https://mu.ac.in/old/library.html",
+            "https://en.wikipedia.org/wiki/Rajabai_Clock_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "otago-clocktower",
+      "rank": 291,
+      "group": "otago-clocktower",
+      "name": "University of Otago · Clocktower",
+      "category": "university",
+      "anchor": [-45.86475, 170.51499],
+      "yaw_deg": 64,
+      "footprint": {
+        "rect": [116, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "registry"
+          },
+          "caption": "Pale stone trims the dark gables of the first university building",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1912,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "oliver"
+          },
+          "caption": "The Oliver classrooms extend the original range",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1922,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower",
+            "phase": "physics"
+          },
+          "caption": "A physics wing joins the complex",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        },
+        {
+          "from": 1931,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "otago-clocktower"
+          },
+          "caption": "The long-empty tower finally gains a clock",
+          "sources": [
+            "https://www.heritage.org.nz/list-details/62/Listing",
+            "https://en.wikipedia.org/wiki/University_of_Otago_Clocktower_complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curzon-hall",
+      "rank": 292,
+      "group": "curzon-hall",
+      "name": "University of Dhaka · Curzon Hall",
+      "category": "university",
+      "anchor": [23.727389, 90.401902],
+      "yaw_deg": 268,
+      "footprint": {
+        "rect": [126, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "curzon-hall"
+          },
+          "caption": "Red brick arcades and small domed pavilions frame the assembly hall",
+          "sources": [
+            "https://iasds-du.ac.bd/news/curzon-hall-a-journey-through-100-years/",
+            "https://en.wikipedia.org/wiki/Curzon_Hall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glasgow-gilmorehill",
+      "rank": 293,
+      "group": "glasgow-gilmorehill",
+      "name": "University of Glasgow · Gilmorehill",
+      "category": "university",
+      "anchor": [55.87187, -4.288],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [206, 126]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1870,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "glasgow-gilmorehill",
+            "phase": "quads"
+          },
+          "caption": "The main ranges frame twin quadrangles on Gilmorehill",
+          "sources": [
+            "https://www.gla.ac.uk/myglasgow/news/campus/headline_614603_en.html",
+            "https://en.wikipedia.org/wiki/University_of_Glasgow",
+            "https://mapcarta.com/W31914025"
+          ]
+        },
+        {
+          "from": 1888,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "glasgow-gilmorehill"
+          },
+          "caption": "An openwork spire crowns the central tower",
+          "sources": [
+            "https://www.gla.ac.uk/myglasgow/news/campus/headline_614603_en.html",
+            "https://en.wikipedia.org/wiki/University_of_Glasgow",
+            "https://mapcarta.com/W31914025"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disneyland-matterhorn",
+      "rank": 294,
+      "group": "disneyland-matterhorn",
+      "name": "Disneyland · Matterhorn",
+      "category": "theme park",
+      "anchor": [33.81307, -117.91785],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [112, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "disneyland-matterhorn"
+          },
+          "caption": "Twin bobsled tracks wind through a snow-capped mountain",
+          "sources": [
+            "https://disneyland.disney.go.com/en-CA/attractions/disneyland/matterhorn-bobsleds/",
+            "https://en.wikipedia.org/wiki/Matterhorn_Bobsleds",
+            "https://mapcarta.com/W107280556"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "epcot-sphere",
+      "rank": 295,
+      "group": "epcot-sphere",
+      "name": "EPCOT · Spaceship Earth",
+      "category": "theme park",
+      "anchor": [28.37528, -81.54944],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [92, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "epcot-sphere"
+          },
+          "caption": "Faceted silver panels wrap the sphere above the entrance plaza",
+          "sources": [
+            "https://disneyparksblog.com/wdw/spaceship-earth-updates-coming-to-epcot/",
+            "https://en.wikipedia.org/wiki/Spaceship_Earth_(Epcot)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "islands-coaster",
+      "rank": 296,
+      "group": "islands-coaster",
+      "name": "Islands of Adventure · The Incredible Hulk Coaster",
+      "category": "theme park",
+      "anchor": [28.4715, -81.46878],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [210, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "islands-coaster"
+          },
+          "caption": "The green launch track twists into a cobra roll and a vertical loop",
+          "sources": [
+            "https://rcdb.com/557.htm",
+            "https://en.wikipedia.org/wiki/The_Incredible_Hulk_Coaster",
+            "https://mapcarta.com/N8248062617"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disneysea-volcano",
+      "rank": 297,
+      "group": "disneysea-volcano",
+      "name": "Tokyo DisneySea · Mount Prometheus",
+      "category": "theme park",
+      "anchor": [35.62539, 139.884372],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [224, 204]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2001,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "disneysea-volcano"
+          },
+          "caption": "A craggy volcanic cone rises over the sheltered lagoon of Mysterious Island",
+          "sources": [
+            "https://www.olc.co.jp/en/ir/library/factbook/main/01/teaserItems1/01/linkList/015/link/factbook2023_ALL_spread.pdf#page=7",
+            "https://en.wikipedia.org/wiki/Mysterious_Island_(Tokyo_DisneySea)",
+            "https://mapcarta.com/ja/N859682628"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efteling-entrance",
+      "rank": 298,
+      "group": "efteling-entrance",
+      "name": "Efteling · House of the Five Senses",
+      "category": "theme park",
+      "anchor": [51.64952, 5.04368],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [136, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "efteling-entrance"
+          },
+          "caption": "Five points of the thatched roof soar above the open entrance",
+          "sources": [
+            "https://www.efteling.com/en/-/media/files/over-de-efteling/en-wonderlijke-wandelroute-2016.pdf#page=2",
+            "https://en.wikipedia.org/wiki/Efteling",
+            "https://mapcarta.com/W50911592"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tivoli-flyer",
+      "rank": 299,
+      "group": "tivoli-flyer",
+      "name": "Tivoli Gardens · Star Flyer",
+      "category": "theme park",
+      "anchor": [55.6727, 12.5679],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [52, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tivoli-flyer"
+          },
+          "caption": "Suspended chairs circle a star-topped tower in the gardens",
+          "sources": [
+            "https://www.tivoli.dk/en/rides/the-star-flyer",
+            "https://en.wikipedia.org/wiki/Star_Flyer_(Tivoli_Gardens)",
+            "https://mapcarta.com/W89694236"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ferrari-world",
+      "rank": 300,
+      "group": "ferrari-world",
+      "name": "Ferrari World Abu Dhabi",
+      "category": "theme park",
+      "anchor": [24.48397, 54.60731],
+      "yaw_deg": 115,
+      "footprint": {
+        "rect": [820, 772]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ferrari-world"
+          },
+          "caption": "Three sweeping red wings dip into the central glazed funnel",
+          "sources": [
+            "https://www.benoy.com/projects/ferrari-world",
+            "https://en.wikipedia.org/wiki/Ferrari_World_Abu_Dhabi",
+            "https://mapcarta.com/35900958"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotte-adventure",
+      "rank": 301,
+      "group": "lotte-adventure",
+      "name": "Lotte World · Adventure",
+      "category": "theme park",
+      "anchor": [37.51108, 127.09819],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [268, 190]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotte-adventure"
+          },
+          "caption": "A ribbed glass vault spans the indoor amusement park",
+          "sources": [
+            "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=111397",
+            "https://en.wikipedia.org/wiki/Lotte_World",
+            "https://mapcarta.com/N4792473821"
+          ]
+        }
+      ]
     }
   ]
 }
