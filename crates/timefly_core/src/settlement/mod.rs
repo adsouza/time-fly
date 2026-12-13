@@ -29,6 +29,7 @@
 //! regional dryness raise or the apron climate.
 
 pub mod architecture;
+mod atlas;
 pub mod city;
 pub mod contact;
 pub mod coverage;

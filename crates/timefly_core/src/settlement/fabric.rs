@@ -74,11 +74,19 @@ const STREAM_PLASTER: u32 = 10;
 const STREAM_FRONTAGE: u32 = 11;
 const STREAM_DEPTH: u32 = 12;
 const STREAM_BLOCK_HEIGHT: u32 = 13;
+const STREAM_GRID: u32 = 14;
 
 /// Houses along one block share a modest rise or fall. This survives averaging
 /// their heights into a single distant box, even on a densely built block.
 fn block_rise(seed: u32, block: u64) -> f32 {
     0.88 + 0.24 * seed_unit_at(seed, STREAM_BLOCK_HEIGHT, block) as f32
+}
+
+/// Block statistics for the period when this part of a city was developed.
+#[derive(Copy, Clone, Debug, PartialEq, serde::Deserialize)]
+pub struct BlockSurvey {
+    pub hectares: f32,
+    pub grid_percent: u8,
 }
 
 /// One district of a recorded city (module docs).
@@ -112,6 +120,8 @@ pub struct District {
     pub port: bool,
     /// The Punic and Roman districts around Byrsa have mixed courtyard plots.
     pub carthage: bool,
+    /// None leaves the regional style in charge of the street layout.
+    pub atlas: Option<BlockSurvey>,
 }
 
 /// What a city's streets are laid with (Tony asked for cobbles, 2026-12-09), drawn by the
@@ -586,11 +596,13 @@ pub fn districts(fp: &CityFootprint) -> Vec<([i32; 2], District)> {
             if built == 0 {
                 continue;
             }
+            let core = (core / built) as u8;
             out.push((
                 [a as i32, b as i32],
                 District {
                     mask,
-                    core: (core / built) as u8,
+                    core,
+                    atlas: fp.atlas[usize::from(core < super::atlas::MIDPOINT)],
                     cell_m: fp.cell_m as f32,
                     turn: 0.0,
                     per_ha: fp.people_per_ha as f32,
@@ -670,8 +682,28 @@ pub(super) fn layout_with_brownstones(d: District, site: &Site, share: f64) -> L
 /// for a landmark), and the blocks.
 type Blocks = (Vec<Building>, Vec<Option<usize>>, Vec<OrientedRect>);
 
+// Keep the region's aspect ratio, materials, lots and street widths. The Atlas
+// reports mean block area and the fraction of built-up land on a regular grid.
+// Sample the latter once per district so adjacent rows on a grid line up.
+fn district_grain(d: District, site: &Site) -> Grain {
+    let mut g = grain(site.style);
+    if let Some(survey) = d.atlas {
+        let ratio = g.block_m[0] / g.block_m[1];
+        let area = f64::from(survey.hectares) * 10_000.;
+        g.block_m = [(area * ratio).sqrt(), (area / ratio).sqrt()];
+        if seed_unit_at(site.seed, STREAM_GRID, 0) < f64::from(survey.grid_percent) / 100. {
+            g.block_turn = 0.;
+            g.block_shift_m = 0.;
+        } else {
+            g.block_turn = 0.035;
+            g.block_shift_m = 0.18 * g.block_m[0];
+        }
+    }
+    g
+}
+
 fn grid(d: District, site: &Site, share: f64) -> Blocks {
-    let g = grain(site.style);
+    let g = district_grain(d, site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = f64::from(d.turn);
     let (s, c) = turn.sin_cos();

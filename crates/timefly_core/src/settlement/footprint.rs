@@ -2,6 +2,8 @@
 //! population threshold ([`city_fabric_min_people`]), and that ground written into the
 //! region's land use as built over.
 //!
+//! - **Atlas maps.** At the 1929 stop, surveyed cities use their historical extent and
+//!   block statistics ([`super::atlas`]). Local surveys keep priority on shared ground.
 //! - **Area from people.** A city covers its people ([`super::recorded`]) at its style's density
 //!   ([`density_per_ha`]): about 200 people a hectare in a medieval European town, 150 in a
 //!   Chinese walled capital with its gardens and open ground, 250 in an Islamic town, 120 in an
@@ -129,6 +131,8 @@ pub struct CityFootprint {
     /// under its towers drew as grass, an olive slab from 8 km (renders, 2026-12-10).
     /// In index order.
     pub towers: Vec<u32>,
+    /// Atlas street statistics for the old core and subsequent expansion.
+    pub atlas: [Option<super::fabric::BlockSurvey>; 2],
 }
 
 impl CityFootprint {
@@ -465,6 +469,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
     let inner_half = grid.inner.size_m / 2.0;
     let reach = inner_half * std::f64::consts::SQRT_2 + OUTSIDE_REACH_M;
     let modern = super::ghsl::epoch_for(age.calendar_year());
+    let atlas = super::atlas::surveys(age.calendar_year());
     let mut existing: Vec<_> = if let Some(epoch) = modern {
         epoch
             .cities
@@ -476,6 +481,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         cities_near(cities, centre, reach, age, 1.0)
             .into_iter()
             .filter(|(city, people)| eligible_record(city, *people, age))
+            .filter(|(city, _)| !atlas.iter().any(|s| s.matches(city)))
             .filter(|(c, _)| {
                 region
                     .dir_to_local(geo_to_render(c.centre))
@@ -504,7 +510,7 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
         mapped.push((area, dated.id, fp));
     }
     // The narrower survey owns shared ground. GHSL takes precedence at its two epochs.
-    if mapped.is_empty() {
+    if mapped.is_empty() && atlas.is_empty() {
         return existing;
     }
     mapped.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
@@ -521,6 +527,34 @@ pub fn footprints(grid: &RegionGrid, cities: &[RecordedCity]) -> Vec<CityFootpri
             if let Some(fp) = uncovered(&result, fp) {
                 result.push(fp);
             }
+        }
+        // Dated local surveys take priority. Replace the matching grown city
+        // and clip neighbouring towns against the mapped metro as well.
+        for survey in atlas {
+            let city = &survey.city;
+            let Some(mut fp) = mapped_footprint(grid, city, reach, None) else {
+                continue;
+            };
+            fp.atlas = survey.blocks;
+            if let Some(people) = cities
+                .iter()
+                .find(|c| survey.matches(c))
+                .and_then(|c| c.people_at(age))
+                .filter(|&n| n > 0.)
+            {
+                // Use the entire map for density so clipping at the region edge
+                // or reserving a skyline never concentrates the population.
+                let hectares = city.cells.iter().filter(|&&v| v != 0).count() as f64
+                    * (city.cell_m / 100.).powi(2);
+                fp.people = people;
+                fp.people_per_ha = people / hectares;
+            }
+            if let Some(fp) = uncovered(&result, fp) {
+                result.push(fp);
+            }
+        }
+        if result.is_empty() {
+            return existing;
         }
         let baseline: Vec<_> = existing
             .into_iter()
@@ -543,9 +577,9 @@ pub fn eligible_record(city: &RecordedCity, people: f64, age: YearsBp) -> bool {
         && !documented_holds(city, age)
 }
 
-/// Fit a dated OHM outline or GHSL survey to this region. Drawn water clips built
+/// Fit a dated OHM, Atlas or GHSL survey to this region. Drawn water clips built
 /// cells and skyline plans supply their own buildings. The area left supplies
-/// the regional fabric density estimate used by both sources.
+/// the regional fabric density estimate when population is unknown.
 fn mapped_footprint(
     grid: &RegionGrid,
     c: &super::ghsl::ModernCity,
@@ -559,7 +593,7 @@ fn mapped_footprint(
     let half_extent_m = grid.apron.size_m / 2.0;
     let centre = crate::geo::latlon_to_geo(c.at[0], c.at[1]);
     let (x, z) = region.dir_to_local(geo_to_render(centre))?;
-    let outside = if ohm_id.is_some() {
+    let outside = if ohm_id.is_some() || age.calendar_year() < FOOTPRINTS_UNTIL_CE {
         c.cell_m * f64::from(c.half) * std::f64::consts::SQRT_2
     } else {
         OUTSIDE_REACH_M
@@ -623,6 +657,7 @@ fn mapped_footprint(
         half: c.half,
         cells,
         towers,
+        atlas: [None; 2],
     })
 }
 
@@ -804,6 +839,7 @@ pub fn footprint_of(
         half,
         cells,
         towers,
+        atlas: [None; 2],
     }
 }
 
@@ -1513,6 +1549,57 @@ mod tests {
             inner: field(129, REGION_SIZE_M),
             apron: field(65, APRON_SIZE_M),
             boulders: vec![],
+        }
+    }
+
+    #[test]
+    fn atlas_replaces_each_grown_city_only_at_the_interwar_stop() {
+        use crate::settlement::{atlas, fabric, recorded};
+        for year in [1776., 1928., 1930., 1991., 2026.] {
+            assert!(atlas::surveys(year).is_empty());
+        }
+        let surveys = atlas::surveys(1929.);
+        assert_eq!(surveys.len(), 10);
+        for survey in surveys {
+            let [lat, lon] = survey.city.at;
+            let grid = dry_region(lat, lon, YearsBp::of_year(1929));
+            let records = recorded::shipped_cities();
+            assert_eq!(
+                records.iter().filter(|c| survey.matches(c)).count(),
+                1,
+                "{}",
+                survey.city.name
+            );
+            let fps = footprints(&grid, records);
+            let mut city = fps.iter().filter(|fp| fp.name == survey.city.name);
+            let fp = city.next().expect("mapped city");
+            assert!(city.next().is_none(), "double footprint for {}", fp.name);
+            assert_eq!(fp.atlas, survey.blocks);
+            assert!(fp.area_ha() > 0. && fp.people_per_ha > 0.);
+            assert!(
+                fp.cells
+                    .iter()
+                    .zip(&survey.city.cells)
+                    .all(|(&actual, &mapped)| actual == 0 || actual == mapped)
+            );
+            let districts = fabric::districts(fp);
+            assert!(
+                districts.iter().any(|(_, d)| d.atlas == survey.blocks[1]),
+                "{}",
+                fp.name
+            );
+            if fp.name == "London" {
+                assert!(
+                    districts
+                        .iter()
+                        .any(|(_, d)| d.atlas.is_some_and(|b| b.hectares == 3.3))
+                );
+                assert_eq!(fp.atlas[1].unwrap().hectares, 5.6);
+            }
+            if fp.name == "Accra" {
+                assert!(fp.atlas[0].is_none());
+                assert_eq!(fp.atlas[1].unwrap().grid_percent, 41);
+            }
         }
     }
 

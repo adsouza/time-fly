@@ -5,6 +5,12 @@ Earth through deep time, from 540 million years ago to the present.
 
 DATA
 
+Historical city outlines and block estimates (1929)
+  Atlas of Urban Expansion, 2016. Shlomo Angel and team.
+  New York University, UN-Habitat and Lincoln Institute of Land Policy.
+  https://atlasofurbanexpansion.org/historical-data
+  https://atlasofurbanexpansion.org/data
+
 Documented settlements
   Pleiades gazetteer v4.1, copyright Pleiades creators and contributors, CC BY 3.0.
   https://github.com/isawnyu/pleiades.datasets/releases/tag/v4.1

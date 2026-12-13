@@ -86,6 +86,7 @@ bundle check without `--remote-osm`.
 | Rock layers on canyon walls (canyon terrain) | Hand-written in [`terrain/strata.json`](terrain/strata.json): the Grand Canyon's units from the USGS Bright Angel Trail section, Canyonlands' from the NPS Island in the Sky section, the other eight canyons' dominant layered rock at a typical bed thickness; colours chosen to match photographs | Project data | none (hand-written) |
 | Recorded cities and their populations (city fabric) | Chandler (1987) and Modelski (2003) as digitised by Reba, Reitsma & Seto 2016; see [Recorded cities](#recorded-cities-reba-reitsma-and-seto-2016) | Openly shared with citation (SEDAC, doi:10.7927/H4ZG6QBX); cite Reba, Reitsma & Seto 2016 (Sci Data 3:160034) | `timefly-bake cities` (`timefly_bake.cities`), compiled in |
 | City walls (traced) | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Overture Maps](https://overturemaps.org) base theme, release 2026-11-18.0; dates in [`culture/cities/walls.json`](culture/cities/walls.json); see [City walls](#city-walls) | ODbL 1.0, separate database (`culture/cities/walls.tfl`) | [City wall bake](../packaging/bake_city_walls.py) |
+| Historical city outlines and blocks (1929) | [Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data), 2016. See [sources and limitations](#atlas-of-urban-expansion-1929) | Redistribution terms for derived data unconfirmed | [Atlas bake](../packaging/bake_atlas_cities.py) |
 | Modern city outlines (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-BUILT-S R2023A](https://human-settlement.emergency.copernicus.eu/ghs_buS2023.php) (Pesaresi & Politis 2023), epochs 1990 and 2020, WGS84 at 3 arcseconds; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [GHSL bake](../packaging/bake_ghsl_cities.py) |
 | Modern metro anchors (city fabric, 1991 and Present) | European Commission, Joint Research Centre: [GHS-UCDB R2024A](https://human-settlement.emergency.copernicus.eu/ghs_ucdb_2024.php) (Mari Rivero et al. 2024), urban centres of 500,000 people or more in 2025; see [Modern city outlines](#modern-city-outlines) | Free reuse with acknowledgement of the source ([Commission reuse notice](https://ec.europa.eu/info/legal-notice_en), CC BY 4.0) | [Anchor script](../packaging/bake_modern_anchors.py) |
 | Recorded clearings (islands HYDE leaves unknown) | Hand-kept boxes, years and shares in [`landuse/recorded_clearings.json`](landuse/recorded_clearings.json), each with its sources; see [Recorded clearings](#recorded-clearings) | The project's own approximations from the cited facts | Compiled in; no bake |
@@ -1182,6 +1183,56 @@ Huacas de Moche, Huari and Pampa Grande). Each record links its population to a 
 The sources and notes give the underlying estimates and the dates chosen to represent them.
 Two revisions place Djenné's 800 CE population at Djenné-Djeno in Mali and extend Monte
 Albán's population series back to its founding.
+
+## Atlas of Urban Expansion, 1929
+
+[The Atlas of Urban Expansion](https://atlasofurbanexpansion.org/historical-data)
+(2016, Shlomo Angel and team, NYU, UN-Habitat and Lincoln Institute of Land Policy)
+provides historical urban extents and block statistics. The [1929 layer](culture/cities/atlas_1929.json)
+uses maps from 1929 for Accra, Algiers, Beijing, London, Mexico City, São Paulo, Tel Aviv
+and Tokyo, 1928 for Paris and 1927 for Cairo. The city key `Sao Paolo` follows our
+population table. All ten grids use the corresponding historical city centres.
+
+The Atlas table dates the districts by when they were built up. We take the mean block
+area and percentage of built-up land on a grid for the first two periods. These measurements
+guide the generated street layout. They cannot identify individual roads or date houses.
+Accra lacks a first-period measurement, so its older districts retain the regional layout.
+Mapped local settlements, water and skyline plans keep priority. Other dates use the
+existing historical or satellite-based footprints.
+
+**Rebuild.** Put the MP4s from [Historical data](https://atlasofurbanexpansion.org/historical-data)
+and the Areas and Densities GIS ZIPs from [Data](https://atlasofurbanexpansion.org/data)
+in the same directory. [The manifest](../packaging/atlas_maps.json) records their file names,
+SHA-256 hashes, zero-based frames and map transforms. The base URL is
+`https://atlasofurbanexpansion.org/file-manager/userfiles/data_page/` followed by
+`Animations/<animation>.mp4` or `Phase%20I%20GIS/<survey>`. Use the original
+[Blocks and Roads Table 2](https://atlasofurbanexpansion.org/file-manager/userfiles/data_page/Blocks_and_Roads_Tables/Blocks_and_Roads_Table_2.csv)
+without re-saving it.
+
+```sh
+uv run --script packaging/bake_atlas_cities.py Blocks_and_Roads_Table_2.csv /path/to/atlas
+```
+
+**Position and uncertainty.** The historical masks are estimates extracted from the
+coloured extent in the Atlas team's animations. The Atlas interpolates between maps.
+The selected frames display the years of the two source maps. The last frame is a
+geographic control only. We fitted the final outline to the Atlas team's own
+`urban_edge_t3.shp` in its UTM coordinates using an affine transform and OpenCV
+correlation alignment. The bake checks the pinned fit again, requiring a correlation
+of at least 0.90 after smoothing. This measures alignment of the recent outlines,
+not the positional accuracy of an old map. We excluded Tehran for poor alignment,
+Jeddah and Nairobi for lack of matching control files, and other cities without a
+second map in 1925–1929. No Esri service, basemap or third-party hosting of the Atlas
+is a build input or validation reference.
+
+Within 25 km east and west and 25 km north and south of each centre, 50 m samples
+vote on occupancy in 100 m cells. Larger cities use the smallest whole multiple of
+100 m that keeps the grid within 10,000 occupied cells. Each run records the row,
+inclusive start column, exclusive end column and development period (2 for the old
+core, 1 for expansion). A district uses the period of the majority of its occupied
+cells, with ties going to the core. The game includes only these coarse runs and
+summary statistics. The publisher describes the [Atlas as open source](https://www.lincolninst.edu/data/atlas-of-urban-expansion/).
+We have not confirmed explicit redistribution terms for derived game data.
 
 ## Modern city outlines
 

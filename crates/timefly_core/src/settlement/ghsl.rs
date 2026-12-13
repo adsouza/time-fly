@@ -260,7 +260,7 @@ mod tests {
     }
 
     #[test]
-    fn the_modern_stops_lay_the_real_outline_and_1929_the_grown_one() {
+    fn modern_paris_is_larger_than_the_1929_atlas_footprint() {
         use super::super::footprint::footprints;
         use super::super::recorded::shipped_cities;
         let area = |year| {
