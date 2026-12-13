@@ -7,7 +7,9 @@ use timefly_core::{
     terrain::drawn::drawn_wet,
 };
 
-const REACH: f64 = 160.;
+// Allow for the offset of a sparse historical survey. Even two reaches
+// plus the widest road fit within the grading halo on a neighbouring tile.
+const REACH: f64 = 280.;
 
 #[derive(Clone, Copy)]
 pub(super) struct Landing {
@@ -81,9 +83,9 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
         "austin-ann-w-richards-congress-avenue-bridge" => pair(145.0, 16.),
         "crossing-stari-most" => pair(23.0, 3.),
         "crossing-golden" => {
-            for s in [-1., 1.] {
-                lane([58. * s, 19.2], [s, 2.48], 3.);
-            }
+            lane([-58., 19.2], [-1., 2.48], 3.);
+            // Turn back across the ridge terrace to the same park path.
+            lane([58., 19.2], [-1., 0.18], 3.);
         }
         "crossing-kintai" => pair(95.0, 4.),
         "crossing-dom-luis" => pair(197.0, 8.),
@@ -158,19 +160,36 @@ fn landings(p: &Placed, mut emit: impl FnMut(Landing)) {
 impl Landing {
     // Find an ordinary street ahead, never a tunnel, a parallel bridge
     // below the deck or a grade-separated road crossing above the quay.
-    fn target(self, roads: &Network) -> Option<DVec2> {
-        let mut best = REACH;
-        let mut target = None;
-        let mut consider = |a: DVec2, b: DVec2, width: f64| {
+    fn targets(self, roads: &Network) -> Vec<DVec2> {
+        let mut candidates = Vec::new();
+        let mut consider = |start: DVec2, end: DVec2, width: f64, profiled: bool| {
+            let length = start.distance(end);
+            let min_width = if self.width <= 5. {
+                1.
+            } else {
+                (self.width * 0.3).min(4.)
+            };
+            if length < 0.1 || width < min_width {
+                return;
+            }
+            // An ordinary road can return to ground well before the next
+            // vertex. Use the same envelope as Edge::draw. A baked profile
+            // interpolates the whole way, so both ends must be on grade.
+            let [left, right] =
+                [start, end].map(|p| roads.nodes.get(&node(p)).map_or(0., |n| n.lift));
+            if profiled && left.max(right) >= 0.1 || left + right >= length * GRADE {
+                return;
+            }
+            let a = start.lerp(end, left / (length * GRADE));
+            let b = end.lerp(start, right / (length * GRADE));
             let d = b - a;
-            if d.length_squared() < 0.01 || width < (self.width * 0.3).min(4.) {
+            if d.length_squared() < 0.01 {
                 return;
             }
             let project = |q: DVec2| a + d * ((q - a).dot(d) / d.length_squared()).clamp(0., 1.);
             let nearest = project(self.point);
             if nearest.distance(self.point) <= width * 0.5 + 0.5 {
-                best = 0.;
-                target = Some(self.point);
+                candidates.push((0., self.point, start, end));
                 return;
             }
             let q = project(self.point + self.outward * 24.);
@@ -178,29 +197,61 @@ impl Landing {
             let forward = v.dot(self.outward);
             let across = v.perp_dot(self.outward).abs();
             let score = v.length() + across * 0.4;
-            if forward > 1. && across <= forward + self.width && score < best {
-                best = score;
-                target = Some(q);
+            // On a pedestrian bridge the way off can turn along the quay.
+            let quay = self.width <= 6. && across < 100.;
+            if forward > 1. && (across <= forward + self.width || quay) && score < REACH {
+                candidates.push((score, q, start, end));
             }
         };
         for edge in &roads.edges {
-            if edge.crossing == 0
-                && [edge.a, edge.b]
-                    .into_iter()
-                    .all(|v| roads.nodes.get(&node(v)).is_none_or(|n| n.lift < 0.1))
-            {
-                consider(edge.a, edge.b, edge.width);
+            if edge.crossing == 0 {
+                consider(edge.a, edge.b, edge.width, false);
             }
         }
         for road in &roads.profiles {
-            if [road.start, road.end]
-                .into_iter()
-                .all(|v| roads.nodes[&node(v)].lift < 0.1)
-            {
-                consider(road.start, road.end, 7.);
+            consider(road.start, road.end, 7., true);
+        }
+        candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut targets = Vec::new();
+        let mut stub = None;
+        for (_, p, a, b) in candidates {
+            if targets.iter().any(|q: &DVec2| q.distance_squared(p) < 1.) {
+                continue;
+            }
+            // A nearby fragment can end immediately behind the abutment.
+            // Prefer a line continuing inland, including around a bend.
+            if !self.continues(roads, a, b, p) {
+                stub.get_or_insert(p);
+                continue;
+            }
+            targets.push(p);
+            if p == self.point || targets.len() == 12 {
+                break;
             }
         }
-        target
+        if targets.is_empty() {
+            targets.extend(stub);
+        }
+        targets
+    }
+
+    fn continues(self, roads: &Network, a: DVec2, b: DVec2, p: DVec2) -> bool {
+        let reach = (p.distance(self.point) + 12.).max(25.);
+        let mut seen = std::collections::HashSet::new();
+        let mut todo = VecDeque::from([a, b]);
+        while let Some(v) = todo.pop_front() {
+            let delta = v - self.point;
+            if delta.dot(self.outward) >= -1. && delta.length() >= reach {
+                return true;
+            }
+            if delta.length() > reach + 25. || !seen.insert(node(v)) {
+                continue;
+            }
+            if let Some(n) = roads.nodes.get(&node(v)) {
+                todo.extend(n.neighbours.iter().map(|&(q, _)| q));
+            }
+        }
+        false
     }
 
     // No survey in this period? Look for a dry route off the abutment
@@ -210,7 +261,7 @@ impl Landing {
         self,
         source: &SettlementSource,
         survey: &Survey,
-        target: Option<DVec2>,
+        targets: &[DVec2],
     ) -> Option<(DVec2, f64)> {
         let mut best = f64::INFINITY;
         let mut route = None;
@@ -224,8 +275,9 @@ impl Landing {
                 (w > minimum).then(|| (w * 0.5).max(minimum))
             })
         };
-        let links = target
-            .into_iter()
+        let links = targets
+            .iter()
+            .copied()
             .flat_map(|p| widths().map(move |w| (p, w, 0.)));
         let rays = widths().flat_map(|width| {
             [0., -0.45, 0.45, -1., 1.]
@@ -265,11 +317,14 @@ impl Landing {
                 score += f64::from((y - prev).abs()) / length;
                 prev = y;
             }
+            if length > 160. && score > 0.1 {
+                continue;
+            }
             if score < best {
                 best = score;
                 route = Some((end, width));
             }
-            if target == Some(end) || best < 0.035 {
+            if targets.contains(&end) || best < 0.035 {
                 break;
             }
         }
@@ -283,11 +338,11 @@ impl Landing {
         key: SettlementTileKey,
         survey: &mut Survey,
     ) {
-        let target = self.target(roads);
-        if target == Some(self.point) {
+        let targets = self.targets(roads);
+        if targets.first() == Some(&self.point) {
             return;
         }
-        let Some((end, width)) = self.route(source, survey, target) else {
+        let Some((end, width)) = self.route(source, survey, &targets) else {
             return;
         };
         let rect = key.rect();
@@ -446,7 +501,7 @@ mod tests {
             ]);
         }
         let exit = DVec2::new(24., 10.);
-        assert_eq!(landing().route(&dry, &survey, Some(exit)), Some((exit, 2.)));
+        assert_eq!(landing().route(&dry, &survey, &[exit]), Some((exit, 2.)));
     }
 
     #[test]
@@ -472,14 +527,90 @@ mod tests {
             b: DVec2::new(x, 20.),
             width: 5.,
             colour: [0; 3],
+            path: false,
             crossing,
         };
         network
             .edges
             .extend([cross(16., 1), cross(-5., 0), cross(50., 0)]);
-        assert_eq!(landing().target(&network), Some(DVec2::new(50., 10.)));
+        assert_eq!(
+            landing().targets(&network).first().copied(),
+            Some(DVec2::new(50., 10.))
+        );
         network.edges.push(cross(9., 0));
-        assert_eq!(landing().target(&network), Some(landing().point));
+        assert_eq!(
+            landing().targets(&network).first().copied(),
+            Some(landing().point)
+        );
+    }
+
+    fn street(net: &mut Network, a: DVec2, b: DVec2, lifts: [f64; 2]) {
+        net.connect(a, b, lifts);
+        net.edges.push(Edge {
+            clearance: Clearance::default(),
+            a,
+            b,
+            crossing: 0,
+            width: 5.,
+            colour: [0; 3],
+            path: false,
+        });
+    }
+
+    #[test]
+    fn prefer_a_continuing_street_and_try_another_when_a_roof_blocks_it() {
+        let mut roads = Network::default();
+        let start = landing().point;
+        street(&mut roads, start, start + DVec2::X * 7., [0.; 2]);
+        let a = start + DVec2::X * 40.;
+        let b = start + DVec2::splat(52.);
+        for p in [a, b] {
+            street(&mut roads, p, p + DVec2::X * 40., [0.; 2]);
+        }
+        let targets = landing().targets(&roads);
+        assert_eq!(targets, [a, b]);
+        let mut survey = Survey::default();
+        Arc::make_mut(&mut survey.blocks).insert_outline(&[
+            DVec2::new(26., 6.),
+            DVec2::new(32., 6.),
+            DVec2::new(32., 14.),
+            DVec2::new(26., 14.),
+        ]);
+        assert_eq!(
+            landing().route(&flat_source_at(43., 5., 5.), &survey, &targets),
+            Some((b, 4.))
+        );
+    }
+
+    #[test]
+    fn a_long_street_only_connects_beyond_the_graded_part() {
+        let mut roads = Network::default();
+        let p = landing().point;
+        street(&mut roads, p, p + DVec2::X * 200., [ROAD_LIFT, 0.]);
+        assert_eq!(landing().targets(&roads), [p + DVec2::X * 80.]);
+        let mut short = Network::default();
+        street(&mut short, p, p + DVec2::X * 100., [ROAD_LIFT; 2]);
+        assert!(landing().targets(&short).is_empty());
+    }
+
+    #[test]
+    fn a_duplicate_span_is_removed_but_not_a_cross_street_or_a_longer_viaduct() {
+        let (bridge, _) = site("crossing-stari-most", 2026);
+        let a = bridge.point(-15., 0.);
+        let b = bridge.point(22., 0.);
+        assert!(replaces_edge(&bridge, a, b, bridge.axis));
+        assert!(!replaces_edge(
+            &bridge,
+            a,
+            bridge.point(95., 0.),
+            bridge.axis
+        ));
+        assert!(!replaces_edge(
+            &bridge,
+            a,
+            bridge.point(-15., 5.),
+            bridge.axis.perp()
+        ));
     }
 
     #[test]

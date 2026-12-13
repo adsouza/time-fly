@@ -1,6 +1,7 @@
 //! Optional, streamed 5° rail tiles. Each contains a directory of 0.1° midpoint
 //! cells followed by 12-byte edges (see packaging/bake_railways.py). Published
 //! tiles wrap that same byte stream in a single Zstandard frame.
+mod approaches;
 mod bridge;
 mod cable;
 mod clearance;
@@ -326,6 +327,25 @@ struct Tracks {
     bridge_material: Option<Handle<StandardMaterial>>,
 }
 
+// Settlement generation and the rail stream must agree on which dated
+// landmarks need clearance beyond the footprint of their model.
+pub(crate) fn carries_tracks(p: &timefly_core::landmarks::Placed) -> bool {
+    matches!(
+        p.entry.id.as_str(),
+        "williamsburg-bridge"
+            | "manhattan-bridge"
+            | "hell-gate-bridge"
+            | "sydney-harbour-bridge"
+            | "forth-bridge"
+            | "paris-pont-de-bir-hakeim"
+            | "crossing-landwasser"
+            | "crossing-victoria-falls"
+            | "crossing-oresund"
+            | "crossing-erasmus"
+            | "crossing-dom-luis"
+    ) && p.stage.state != timefly_core::landmarks::State::Begun
+}
+
 struct RailCrossing {
     site: timefly_core::landmarks::Placed,
     road: Option<Box<dyn Fn(f32) -> f32 + Send + Sync>>,
@@ -367,6 +387,11 @@ fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)
         let t = ((x - 62.) / 28.).clamp(0., 1.);
         return Some((10.9 + 23. * t + 174.1 * t * t * t, 65.));
     }
+    // The south bank chord turns almost perpendicular at the last
+    // surveyed vertex. Keep its shared section seated on the same rail.
+    if id == "crossing-victoria-falls" && (99. ..101.).contains(&x) && z.abs() < 3. {
+        return Some((0., 128.));
+    }
     if direction.abs() < 0.6 {
         return None;
     }
@@ -376,7 +401,7 @@ fn crossing_track(id: &str, x: f64, z: f64, direction: f64) -> Option<(f64, f32)
         "williamsburg-bridge" if x.abs() <= 1113. => (2.2 * direction.signum(), 0., 8.),
         "manhattan-bridge" if x.abs() <= 1044.5 => (z.clamp(-12., 12.), 0., 4.),
         "hell-gate-bridge" if x.abs() <= 450. => (z.clamp(-6., 6.), 0., 48.),
-        "forth-bridge" if x.abs() <= 1250. => (2.4 * direction.signum(), 51., 9.),
+        "forth-bridge" if x.abs() <= 1250. => (2.4 * direction.signum(), 51., 14.),
         "paris-pont-de-bir-hakeim" if x.abs() <= 118.5 => (2. * direction.signum(), 16., 12.),
         "crossing-landwasser" if x.abs() <= 63. => (89. - (10000. - x * x).sqrt(), 65., 28.),
         "crossing-victoria-falls" if x.abs() <= 101. => (0., 128., 6.),
@@ -440,6 +465,11 @@ impl Build {
             let (Some(a), Some(b)) = (point(0), point(4)) else {
                 continue;
             };
+            let [a, b] = if TRAM {
+                [a, b]
+            } else {
+                approaches::join(&self.crossings, center, a, b, year == PRESENT_YEAR_CE)
+            };
             let delta = b - a;
             let length = delta.length();
             if length < 0.1 {
@@ -464,7 +494,14 @@ impl Build {
                 RESERVE_RADIUS
             };
             if (a + unit * along.clamp(0., length)).length_squared() <= radius * radius {
-                self.clearance.add(a + center, b + center, survey.is_some());
+                self.clearance.reserve_track(
+                    &self.crossings,
+                    a + center,
+                    b + center,
+                    year,
+                    TRAM,
+                    survey.is_some(),
+                );
             }
             let range = if TRAM { TRAM_RADIUS } else { RADIUS };
             let half = (range * range - nearest.length_squared()).sqrt();
@@ -530,14 +567,12 @@ impl Build {
             .is_some_and(|v| matches!(v.style, urban::Style::Monorail | urban::Style::Suspended));
         // A long chord can pass several bridges in the East River.
         // Test the individual station against all nearby spans.
-        let nearby = |crossing: &RailCrossing| {
-            let p = &crossing.site;
-            let t = (p.centre - center - a).dot(delta) / delta.length_squared();
-            (!tram || p.entry.id == "crossing-erasmus")
-                && (a + delta * t.clamp(0., 1.) + center).distance(p.centre)
-                    <= p.half.length() + 125.
-        };
-        let mut candidates = self.crossings.iter().filter(|p| nearby(p)).peekable();
+        let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
+        let mut candidates = self
+            .crossings
+            .iter()
+            .filter(|p| p.nearby(a + center, b + center, year, tram))
+            .peekable();
         let panels = if candidates.peek().is_some() || (tram && !self.decks.is_empty()) {
             profile.panels()
         } else {
@@ -555,22 +590,13 @@ impl Build {
         let mut station = 0;
         loop {
             let mut p = a + delta * (s / length);
-            let fitted = candidates.clone().find_map(|crossing| {
-                let site = &crossing.site;
-                let local = p + center - site.centre;
-                let x = local.dot(site.axis);
-                let (z, h) = crossing_track(
-                    &site.entry.id,
-                    x,
-                    local.dot(site.axis.perp()),
-                    site.axis.dot(delta) / length,
-                )?;
-                p = site.point(x, z) - center;
-                Some(
-                    site.entry.ground.height_m? as f32
-                        + crossing.road.as_ref().map_or(h, |f| f(x as f32)),
-                )
-            });
+            let fitted = candidates
+                .clone()
+                .find_map(|crossing| crossing.fit(p + center, delta / length, year, tram))
+                .and_then(|(point, height)| {
+                    p = point - center;
+                    height
+                });
             let dist = p.length();
             let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
             let deck = profile.deck(s);
@@ -837,19 +863,7 @@ fn sync(
         build.crossings = landmarks::for_region_in(landmarks::table::shipped(), &scene.grid.spec)
             .into_iter()
             .filter(|p| {
-                matches!(
-                    p.entry.id.as_str(),
-                    "williamsburg-bridge"
-                        | "manhattan-bridge"
-                        | "hell-gate-bridge"
-                        | "forth-bridge"
-                        | "paris-pont-de-bir-hakeim"
-                        | "crossing-landwasser"
-                        | "crossing-victoria-falls"
-                        | "crossing-oresund"
-                        | "crossing-erasmus"
-                        | "crossing-dom-luis"
-                ) && p.centre.distance(eye) < RADIUS + p.half.length()
+                carries_tracks(p) && p.centre.distance(eye) < RADIUS + p.half.length() + 400.
             })
             .map(|site| {
                 use crate::landmarks::{arches, bridges, seat};

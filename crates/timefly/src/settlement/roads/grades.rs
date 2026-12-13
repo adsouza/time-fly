@@ -2,6 +2,7 @@
 //! A grade travels along shared map vertices, never across intersecting lines.
 use super::*;
 mod approaches;
+mod gaps;
 use bevy::math::I64Vec2;
 use std::collections::VecDeque;
 
@@ -16,6 +17,7 @@ const PATH_LIFT: f64 = 4.2;
 pub(in crate::settlement) struct Network {
     nodes: HashMap<I64Vec2, Node>,
     queue: VecDeque<I64Vec2>,
+    checked_gaps: bool,
     edges: Vec<Edge>,
     profiles: Vec<freeway::Segment>,
     landings: Vec<approaches::Landing>,
@@ -34,6 +36,7 @@ struct Edge {
     width: f64,
     colour: [u8; 3],
     crossing: u8,
+    path: bool,
     clearance: Clearance,
 }
 
@@ -103,6 +106,7 @@ impl Network {
             width: road.width,
             colour,
             crossing: road.crossing,
+            path: road.path != 0,
             clearance,
         });
     }
@@ -121,6 +125,12 @@ impl Network {
         key: SettlementTileKey,
         survey: &mut Survey,
     ) {
+        if !self.checked_gaps {
+            self.checked_gaps = true;
+            if !self.queue.is_empty() {
+                self.close_gaps(source, survey);
+            }
+        }
         for _ in 0..256 {
             let Some(p) = self.queue.pop_front() else {
                 break;
