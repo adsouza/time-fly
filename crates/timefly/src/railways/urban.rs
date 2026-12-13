@@ -73,6 +73,7 @@ const RUST: [f32; 3] = [0.255, 0.129, 0.072];
 const CONCRETE: [f32; 3] = [0.45, 0.43, 0.38];
 const BRICK: [f32; 3] = [0.44, 0.128, 0.062];
 
+#[derive(Clone, Copy)]
 pub(super) struct Span {
     pub a: Vec3,
     pub b: Vec3,
@@ -87,6 +88,12 @@ pub(super) struct Span {
 #[derive(Default)]
 pub(super) struct Beds(HashMap<(i32, i32), Vec<(Vec3, Vec3)>>);
 
+// Allow for three metres of footing and six metres of vehicle height.
+// Exclude the upper deck itself.
+pub(super) fn clearance_heights(top: f32, rise: f32) -> [f32; 2] {
+    [top - rise - 9., top - 1.]
+}
+
 impl Beds {
     pub fn add(&mut self, a: Vec3, b: Vec3) {
         for bin in RailClearance::bins_for(a.min(b).xz().as_dvec2(), a.max(b).xz().as_dvec2()) {
@@ -94,9 +101,10 @@ impl Beds {
         }
     }
 
-    fn clear(&self, top: Vec3, rise: f32, footprint: f32) -> bool {
+    pub(super) fn clear(&self, top: Vec3, rise: f32, footprint: f32) -> bool {
         // Reserve two metres either side of the track for the vehicle and
         // its overhang on curves. The footprint encloses both legs and braces.
+        let [bottom, ceiling] = clearance_heights(top.y, rise);
         let radius = footprint + 2.;
         let p = top.xz().as_dvec2();
         let r = f64::from(radius);
@@ -106,8 +114,6 @@ impl Beds {
                     // Clip ramps to the vertical reach of the support before
                     // measuring lateral distance. Exclude the upper deck itself.
                     let (lo, hi) = if a.y <= b.y { (a, b) } else { (b, a) };
-                    let bottom = top.y - rise - 9.; // 3 m of footing and 6 m of train
-                    let ceiling = top.y - 1.;
                     if lo.y >= ceiling || hi.y <= bottom {
                         return false;
                     }
@@ -125,25 +131,57 @@ impl Beds {
     }
 }
 
+pub(super) struct Support {
+    pub span: Span,
+    pub arch: bool,
+}
+
+impl Span {
+    pub fn footprint(&self) -> f32 {
+        match self.style {
+            Style::Steel => 2.6,
+            Style::Suspended => 2.4,
+            Style::Monorail => 1.2,
+            _ => 2.2,
+        }
+    }
+}
+
 impl Structure {
-    pub(super) fn urban_span(&mut self, span: Span, beds: &Beds) {
+    // The deck is permanent. Keep just the rail-clear support candidates
+    // so roads can come and go without rebuilding the deck or the trains.
+    pub(super) fn urban_span(&mut self, span: Span, beds: &Beds) -> Option<Support> {
+        let Span {
+            a,
+            b,
+            style,
+            rise,
+            pier,
+            ..
+        } = span;
+        self.urban_deck(span);
+        let footprint = span.footprint();
+        if style == Style::Earth
+            || !(pier || style == Style::Brick)
+            || !beds.clear(a, rise[0], footprint)
+        {
+            return None;
+        }
+        let arch = style == Style::Brick
+            && a.xz().length_squared() < 800. * 800.
+            && beds.clear(b, rise[1], footprint);
+        Some(Support { span, arch })
+    }
+
+    fn urban_deck(&mut self, span: Span) {
         let Span {
             a,
             b,
             side,
             style,
             rise,
-            pier,
+            ..
         } = span;
-        let footprint = match style {
-            Style::Steel => 2.6,
-            Style::Suspended => 2.4,
-            Style::Monorail => 1.2,
-            _ => 2.2,
-        };
-        let pier = style != Style::Earth
-            && (pier || style == Style::Brick)
-            && beds.clear(a, rise[0], footprint);
         let y = Vec3::Y;
         let along = (b - a).normalize_or_zero();
         let near = a.xz().length_squared() < 800. * 800.;
@@ -159,27 +197,6 @@ impl Structure {
                 0.9,
                 IRON,
             );
-            if pier {
-                let top = a + y * 1.1;
-                for offset in [-side * 2.05, side * 2.05] {
-                    self.beam(
-                        a + offset - y * (ha + 2.),
-                        top + offset,
-                        side,
-                        0.32,
-                        0.45,
-                        IRON,
-                    );
-                }
-                self.beam(
-                    top - side * 2.24,
-                    top + side * 2.24,
-                    along,
-                    0.56,
-                    0.48,
-                    IRON,
-                );
-            }
             return;
         }
         if style == Style::Monorail {
@@ -192,10 +209,6 @@ impl Structure {
                 1.5,
                 CONCRETE,
             );
-            if pier {
-                self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
-                self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
-            }
             return;
         }
         if style == Style::Earth {
@@ -271,11 +284,49 @@ impl Structure {
                 }
             }
         }
-        if style == Style::Brick && near && pier && beds.clear(b, hb, footprint) {
+    }
+
+    pub(super) fn urban_support(&mut self, support: &Support, arch: bool) {
+        let Span {
+            a,
+            b,
+            side,
+            style,
+            rise,
+            ..
+        } = support.span;
+        let y = Vec3::Y;
+        let along = (b - a).normalize_or_zero();
+        let near = a.xz().length_squared() < 800. * 800.;
+        let ha = rise[0];
+        if style == Style::Suspended {
+            let top = a + y * 1.1;
+            for offset in [-side * 2.05, side * 2.05] {
+                self.beam(
+                    a + offset - y * (ha + 2.),
+                    top + offset,
+                    side,
+                    0.32,
+                    0.45,
+                    IRON,
+                );
+            }
+            self.beam(
+                top - side * 2.24,
+                top + side * 2.24,
+                along,
+                0.56,
+                0.48,
+                IRON,
+            );
+        } else if style == Style::Monorail {
+            self.beam(a - y * (ha + 2.), a - y * 1.55, side, 1.1, 1.2, CONCRETE);
+            self.beam(a - y * 1.85, a - y * 1.45, side, 1.8, 1.5, CONCRETE);
+        } else if arch {
             self.arch(a, b, side, rise);
-        } else if pier {
+        } else {
             let foot = a - y * (ha + 3.);
-            if steel {
+            if style == Style::Steel {
                 for sign in [-1., 1.] {
                     let post = side * (1.72 * sign);
                     self.beam(foot + post, a + post - y, side, 0.42, 0.46, IRON);
@@ -302,6 +353,11 @@ impl Structure {
                     IRON,
                 );
             } else {
+                let color = if style == Style::Brick {
+                    BRICK
+                } else {
+                    CONCRETE
+                };
                 let width = if style == Style::Brick { 4.1 } else { 1.4 };
                 self.beam(foot, a - y, side, width, 1.4, color);
                 self.beam(a - y * 1.83, a - y * 0.78, side, 3.96, 1.7, color);

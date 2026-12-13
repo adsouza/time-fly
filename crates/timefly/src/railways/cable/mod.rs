@@ -109,7 +109,9 @@ pub(super) fn collect(build: &mut Build, scene: &TerrainScene, center: DVec2, ye
         };
         let out = fit(&out);
         let back = (!back.is_empty()).then(|| fit(&back));
-        build.cars.push(Car::new(line.kind, line.id, out, back));
+        let car = Car::new(line.kind, line.id, out, back);
+        car.reserve_beds(&mut build.beds);
+        build.cars.push(car);
     }
 }
 
@@ -259,6 +261,17 @@ pub(super) struct Car {
 }
 
 impl Car {
+    fn reserve_beds(&self, beds: &mut urban::Beds) {
+        for path in std::iter::once(&self.out).chain(&self.back) {
+            for pair in path.knots.windows(2) {
+                let (_, b, tunnel) = pair[1];
+                if !tunnel {
+                    beds.add(pair[0].1, b);
+                }
+            }
+        }
+    }
+
     fn new(kind: Kind, id: u32, out: Path, back: Option<Path>) -> Self {
         // Give the two Powell branches a common clock with staggered
         // departures so both cars can use the same pair of downtown tracks.

@@ -184,3 +184,23 @@ fn cable_car_collision_covers_the_cabin_and_stops_at_the_ends() {
         assert!(solid(0.) && !solid(5.), "{kind:?}");
     }
 }
+
+#[test]
+fn supports_clear_both_cable_tracks_but_can_stand_over_tunnels() {
+    let path = |z| Path {
+        knots: vec![
+            (0., Vec3::new(0., 0., z), false),
+            (20., Vec3::new(20., 2., z), false),
+            (40., Vec3::new(40., 2., z), true),
+        ],
+    };
+    for kind in [Kind::Funicular, Kind::Hyde] {
+        let car = Car::new(kind, 1, path(0.), Some(path(20.)));
+        let mut beds = urban::Beds::default();
+        car.reserve_beds(&mut beds);
+        for z in [0., 20.] {
+            assert!(!beds.clear(Vec3::new(10., 9., z), 8., 2.6));
+            assert!(beds.clear(Vec3::new(30., 9., z), 8., 2.6));
+        }
+    }
+}

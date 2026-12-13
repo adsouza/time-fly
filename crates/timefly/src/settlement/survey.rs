@@ -1261,6 +1261,27 @@ pub(super) struct Drawn {
 #[derive(Component)]
 pub(super) struct SurveyChunk;
 
+/// The road ribbons actually shown by one survey chunk, in region metres
+/// before curvature. The chunk entity owns their lifetime, including unloads.
+#[derive(Component)]
+pub(crate) struct RoadDecks {
+    pub bounds: Rect,
+    pub faces: Vec<[Vec3; 4]>,
+}
+
+impl RoadDecks {
+    pub fn new(faces: Vec<[Vec3; 4]>) -> Option<Self> {
+        let first = faces.first()?[0].xz();
+        let bounds = faces
+            .iter()
+            .flatten()
+            .fold(Rect::from_corners(first, first), |r, p| {
+                r.union_point(p.xz())
+            });
+        Some(Self { bounds, faces })
+    }
+}
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
@@ -1345,6 +1366,14 @@ pub(super) fn draw(
                 ChildOf(id.0),
             ))
             .id();
+        let roads = solids
+            .roads
+            .iter()
+            .map(|r| r.corners)
+            .chain(solids.freeways.iter().map(|r| r.corners));
+        if let Some(decks) = RoadDecks::new(roads.collect()) {
+            commands.entity(chunk).insert(decks);
+        }
         if !obstacles.is_empty() {
             commands
                 .entity(chunk)

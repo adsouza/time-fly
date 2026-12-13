@@ -59,7 +59,7 @@ pub(super) fn read_profiles(mut bytes: &[u8], roads: &mut [Road]) -> std::io::Re
 
 #[derive(Clone, Debug)]
 pub(in crate::settlement) struct Span {
-    corners: [Vec3; 4],
+    pub(in crate::settlement) corners: [Vec3; 4],
     lanes: u8,
     colour: [u8; 3],
     two_way: bool,
