@@ -200,6 +200,13 @@ impl Layer {
             Self::HistoricalRoads | Self::ModernRoads | Self::OsmRoads
         )
     }
+    fn web_prefix(self) -> &'static str {
+        match self {
+            Self::OsmBuildings | Self::OsmRoads => "osm://",
+            Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers => "modern://",
+            Self::Buildings | Self::Industry | Self::HistoricalRoads => "",
+        }
+    }
     fn directory(self) -> &'static str {
         match self {
             Self::Industry => "ohm-industry",
@@ -346,10 +353,8 @@ impl SurveyPacks<'_, '_> {
         for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
-                let prefix = if cfg!(target_arch = "wasm32")
-                    && matches!(layer, Layer::OsmBuildings | Layer::OsmRoads)
-                {
-                    "osm://"
+                let prefix = if cfg!(target_arch = "wasm32") {
+                    layer.web_prefix()
                 } else {
                     ""
                 };
@@ -1411,9 +1416,28 @@ mod tests {
     }
 
     #[test]
+    fn web_surveys_select_their_own_data_revision() {
+        for layer in [
+            Layer::ModernBuildings,
+            Layer::ModernRoads,
+            Layer::ModernPiers,
+        ] {
+            assert_eq!(layer.web_prefix(), "modern://");
+        }
+        for layer in [Layer::OsmBuildings, Layer::OsmRoads] {
+            assert_eq!(layer.web_prefix(), "osm://");
+        }
+        for layer in [Layer::Buildings, Layer::Industry, Layer::HistoricalRoads] {
+            assert_eq!(layer.web_prefix(), "");
+        }
+    }
+
+    #[test]
     fn modern_pier_pilots_remain_present_day_only() {
         use timefly_core::settlement::survey::nearby_pier_frames;
-        let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-piers/0.ohb");
+        let pack = Pack::parse(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(pack.0.len(), FRAMES_PER_PACK);
         for (i, lat, lon, decks, buildings) in [
             (0, 25.324, 51.541, 12, 0),

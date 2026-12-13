@@ -2,8 +2,8 @@
 
 Run on a staged Pages or full Linux assets tree after stage_railways.py.
 Only the terrain manifest needs a pin: it authenticates every grid.
-Use --buildings on the source assets or a full Linux stage for the modern
-and OHM building surveys. The separate OSM repository has its own pins.
+Use --buildings for OHM building surveys. The data repository has its own
+pins for historical OSM and modern survey packs.
 """
 
 import argparse
@@ -17,12 +17,10 @@ BUILDING_PINS = PINS.with_name("native_buildings.json")
 
 def pins(assets: Path, *, buildings=False) -> str:
     if buildings:
-        paths = []
-        for layer in ("modern-buildings", "ohm-buildings"):
-            count = len(list((assets / layer).glob("*.ohb")))
-            if not count:
-                raise ValueError(f"Missing building packs in {layer}")
-            paths.extend(f"{layer}/{i}.ohb" for i in range(count))
+        count = len(list((assets / "ohm-buildings").glob("*.ohb")))
+        if not count:
+            raise ValueError("Missing OHM building packs")
+        paths = [f"ohm-buildings/{i}.ohb" for i in range(count)]
     else:
         index = (assets / "railways/index.bin").read_bytes()
         paths = ["data/tiles/manifest.json"]

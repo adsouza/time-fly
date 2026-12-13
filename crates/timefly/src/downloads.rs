@@ -1,7 +1,7 @@
 //! Native tile fallback and shared verified download cache. Local files always win. Only
 //! paths from compiled pins or their authenticated terrain manifest can trigger
-//! a download. Building packs use the matching Git revision, including the
-//! dated OSM packs that are outside the Pages site.
+//! a download. Historical OSM and modern packs come from separately pinned
+//! commits of the survey repository. OHM buildings use the game revision.
 use crate::region::tiles::{FileEntry, OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
 use bevy::{
     app::App,
@@ -30,6 +30,11 @@ static BUILDINGS: LazyLock<Index> = LazyLock::new(|| {
         .expect("compiled building pins")
 });
 
+static MODERN_PACKS: LazyLock<Index> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../data/modern/packs.json"))
+        .expect("compiled modern survey pins")
+});
+
 static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../data/osm/history/packs.json"))
         .expect("compiled OSM survey pins")
@@ -38,6 +43,8 @@ static OSM_PACKS: LazyLock<Index> = LazyLock::new(|| {
 fn asset_url(name: &str, revision: Option<&str>) -> Option<String> {
     if name.starts_with("osm-") {
         Some(format!("{}/{name}", crate::osm_assets()))
+    } else if name.starts_with("modern-") {
+        Some(format!("{}/{name}", crate::modern_assets()))
     } else if name.ends_with(".ohb") {
         let revision = revision?;
         Some(format!(
@@ -129,6 +136,7 @@ impl TileReader {
             .get_key_value(path)
             .or_else(|| self.terrain.get()?.get_key_value(path))
             .or_else(|| BUILDINGS.get_key_value(path))
+            .or_else(|| MODERN_PACKS.get_key_value(path))
             .or_else(|| OSM_PACKS.get_key_value(path))
         else {
             return Err(AssetReaderError::NotFound(path.into()));

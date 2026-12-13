@@ -92,18 +92,32 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
     let cache = tmp.path().join("cache");
     let reader = TileReader::new(FileAssetReader::new(tmp.path()), Some(cache.clone()), false);
     let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
-    for layer in ["modern-buildings", "ohm-buildings"] {
-        let name = format!("{layer}/0.ohb");
-        let expected = &BUILDINGS[Path::new(&name)];
+    for (layer, ext) in [
+        ("modern-buildings", "ohb"),
+        ("modern-roads", "rds"),
+        ("modern-piers", "ohb"),
+        ("ohm-buildings", "ohb"),
+    ] {
+        let name = format!("{layer}/0.{ext}");
+        let key = Path::new(&name);
+        let expected = if layer == "ohm-buildings" {
+            assert_eq!(asset_url(&name, None), None);
+            assert_eq!(
+                asset_url(&name, Some("abc")).unwrap(),
+                format!(
+                    "https://raw.githubusercontent.com/adsouza/time-fly/abc/crates/timefly/assets/{name}"
+                )
+            );
+            &BUILDINGS[key]
+        } else {
+            assert!(!BUILDINGS.contains_key(key));
+            let url = format!("{}/{name}", crate::modern_assets());
+            assert_eq!(asset_url(&name, None).unwrap(), url);
+            assert_eq!(asset_url(&name, Some("abc")).unwrap(), url);
+            &MODERN_PACKS[key]
+        };
         let bytes = fs::read(assets.join(&name)).unwrap();
         assert_eq!(pin(&bytes), *expected);
-        assert_eq!(asset_url(&name, None), None);
-        assert_eq!(
-            asset_url(&name, Some("abc")).unwrap(),
-            format!(
-                "https://raw.githubusercontent.com/adsouza/time-fly/abc/crates/timefly/assets/{name}"
-            )
-        );
         let file = cache.join(&expected.sha256);
         assert!(read(&reader, &name).is_err());
         cached_or_fetch(Some(&file), expected, || Ok(bytes.clone())).unwrap();
@@ -117,8 +131,10 @@ fn missing_buildings_use_pinned_packs_and_work_from_cache_offline() {
     for path in [
         "osm-buildings/../0.ohb",
         "osm-buildings/999999.ohb",
-        "modern-piers/0.ohb",
+        "modern-piers/999999.ohb",
+        "modern-roads/../0.rds",
     ] {
+        assert!(!MODERN_PACKS.contains_key(Path::new(path)));
         assert!(!BUILDINGS.contains_key(Path::new(path)));
         assert!(!OSM_PACKS.contains_key(Path::new(path)));
     }
@@ -136,12 +152,18 @@ fn buildings_then_offline() {
         );
         for name in [
             "modern-buildings/0.ohb",
+            "modern-roads/0.rds",
+            "modern-piers/0.ohb",
             "ohm-buildings/0.ohb",
             "osm-buildings/0.ohb",
             "osm-roads/0.rds",
         ] {
             let key = Path::new(name);
-            let expected = BUILDINGS.get(key).or_else(|| OSM_PACKS.get(key)).unwrap();
+            let expected = BUILDINGS
+                .get(key)
+                .or_else(|| MODERN_PACKS.get(key))
+                .or_else(|| OSM_PACKS.get(key))
+                .unwrap();
             assert_eq!(&pin(&read(&reader, name).unwrap()), expected);
         }
     }
