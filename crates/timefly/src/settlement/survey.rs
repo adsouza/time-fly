@@ -995,6 +995,40 @@ impl Solid {
             .collect();
         let centre = flat.iter().copied().sum::<Vec2>() / flat.len() as f32;
         let vec3 = |v: Vec2, h: f32| Vec3::new(v.x, self.ground_m + h, v.y);
+        let offset_m = Vec3::new(origin.x as f32, 0., origin.y as f32);
+        // Ruins and construction frames have no closed roof. Keep their
+        // interiors open, including the space between unfinished posts.
+        let member = |out: &mut Vec<Obstacle>, a: Vec3, b: Vec3, radius: f32| {
+            let d = b - a;
+            out.push(Obstacle::OrientedBox {
+                centre_m: ((a + b) * 0.5 + offset_m).as_dvec3(),
+                half_m: Vec3::new(
+                    (d.xz().length() * 0.5).max(radius),
+                    (d.y.abs() * 0.5).max(radius),
+                    radius,
+                ),
+                yaw: (-d.z).atan2(d.x),
+            });
+        };
+        // Slender diagonal mill and mine timbers must leave the surrounding air
+        // clear. Bound the overhang of each upright box along the shorter axis.
+        let mut timber = |mesh: &mut Builder, a: Vec3, b: Vec3, radius: f32| {
+            mesh.prism(a, b, radius);
+            let d = b - a;
+            let run = d.xz().length();
+            let steps = (d.y.abs().min(run) / (2. * radius)).ceil().clamp(1., 64.) as usize;
+            let pad = radius / d.length().max(0.001);
+            let extra = d.xz().normalize_or_zero() * (pad * d.y.abs());
+            let extra = Vec3::new(extra.x, pad * run * d.y.signum(), extra.y);
+            for i in 0..steps {
+                member(
+                    obstacles,
+                    a.lerp(b, i as f32 / steps as f32) - extra,
+                    a.lerp(b, (i + 1) as f32 / steps as f32) + extra,
+                    radius,
+                );
+            }
+        };
         if self.form == 16 {
             // A vertical timber wheel on the outer wall of a documented watermill.
             let wheel = meshes.entry([93, 71, 51]).or_default();
@@ -1006,8 +1040,8 @@ impl Solid {
                 hub + radius * Vec3::new(0., angle.cos(), angle.sin())
             };
             for i in 0..12 {
-                wheel.prism(hub, spoke(i), 0.10);
-                wheel.prism(spoke(i), spoke(i + 1), 0.22);
+                timber(wheel, hub, spoke(i), 0.10);
+                timber(wheel, spoke(i), spoke(i + 1), 0.22);
             }
         }
         if self.form == 9 {
@@ -1022,10 +1056,11 @@ impl Solid {
             for z in [-span * 0.5, span * 0.5] {
                 let crown = beam(0., z, self.top + span);
                 for x in [-span, span] {
-                    beams.prism(beam(x, z, self.top * 0.65), crown, 0.18);
+                    timber(beams, beam(x, z, self.top * 0.65), crown, 0.18);
                 }
             }
-            beams.prism(
+            timber(
+                beams,
                 beam(0., -span * 0.5, self.top + span),
                 beam(0., span * 0.5, self.top + span),
                 0.22,
@@ -1044,8 +1079,8 @@ impl Solid {
             for i in 0..4 {
                 let angle = 0.45 + i as f32 * std::f32::consts::FRAC_PI_2;
                 let axis = Vec3::new(angle.cos(), angle.sin(), 0.) * self.top * 0.57;
-                sails.prism(hub, hub + axis, 0.18);
-                sails.prism(hub + axis * 0.45, hub + axis, 0.46);
+                timber(sails, hub, hub + axis, 0.18);
+                timber(sails, hub + axis * 0.45, hub + axis, 0.46);
             }
         }
         let taper = if self.point && self.form == 3 {
@@ -1066,20 +1101,18 @@ impl Solid {
         let top = |p: Vec2| vec3(centre + (p - centre) * taper, eaves);
         let bottom = |p: Vec2| Vec3::new(p.x, self.foundation_m, p.y);
 
-        let offset_m = Vec3::new(origin.x as f32, 0., origin.y as f32);
-        // Ruins and construction frames have no closed roof. Keep their
-        // interiors open, including the space between unfinished posts.
-        let member = |out: &mut Vec<Obstacle>, a: Vec3, b: Vec3, radius: f32| {
-            let d = b - a;
-            out.push(Obstacle::OrientedBox {
-                centre_m: ((a + b) * 0.5 + offset_m).as_dvec3(),
-                half_m: Vec3::new(
-                    (d.xz().length() * 0.5).max(radius),
-                    (d.y.abs() * 0.5).max(radius),
-                    radius,
-                ),
-                yaw: (-d.z).atan2(d.x),
-            });
+        // The upward-facing walls of a tapered tower cover the footprint
+        // between its wide base and narrow roof. Extrude those faces too.
+        let fill = |out: &mut Vec<Obstacle>, face: [Vec3; 3]| {
+            let top = face.map(|v| v + offset_m);
+            if (top[1] - top[0]).cross(top[2] - top[0]).y > 1e-6
+                && self.foundation_m < self.ground_m + eaves
+            {
+                out.push(Obstacle::Slab {
+                    top,
+                    bottom: SlabBottom::Foundation(self.foundation_m),
+                });
+            }
         };
         let mut offset = 0;
         for (r, ring) in self.rings.iter().enumerate() {
@@ -1094,6 +1127,10 @@ impl Solid {
                 let (mut a, mut b) = (slice[i], slice[(i + 1) % slice.len()]);
                 if positive != (r == 0) {
                     std::mem::swap(&mut a, &mut b);
+                }
+                if taper < 1. {
+                    fill(obstacles, [bottom(a), top(a), top(b)]);
+                    fill(obstacles, [bottom(a), top(b), bottom(b)]);
                 }
                 if let Some((seed, material)) = self.facade
                     && eaves - self.base >= 2.6
@@ -1155,15 +1192,7 @@ impl Solid {
         // polygon remain courtyards, and gable end faces have no footprint.
         let mut panel = |a: Vec3, b: Vec3, c: Vec3| {
             roof.add(&[a, b, c], &[[0, 1, 2]]);
-            let top = [a, b, c].map(|v| v + offset_m);
-            if (top[1] - top[0]).cross(top[2] - top[0]).y > 1e-6
-                && self.foundation_m < self.ground_m + eaves
-            {
-                obstacles.push(Obstacle::Slab {
-                    top,
-                    bottom: SlabBottom::Foundation(self.foundation_m),
-                });
-            }
+            fill(obstacles, [a, b, c]);
         };
         if pitched {
             // Ridge endpoints sit above the midpoints of the two short edges. A hipped
@@ -1354,6 +1383,44 @@ pub(super) fn draw(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tapered_walls_and_exposed_timbers_follow_their_mesh() {
+        let mut solid = Solid::pier(
+            vec![vec![
+                DVec2::new(-5., -5.),
+                DVec2::new(5., -5.),
+                DVec2::new(5., 5.),
+                DVec2::new(-5., 5.),
+            ]],
+            vec![[0, 1, 2], [0, 2, 3]],
+            false,
+            10.,
+            0.,
+        );
+        solid.top = 10.;
+        solid.foundation_m = 0.;
+        solid.point = true;
+        let mut hit = |form, at: Vec3| {
+            solid.form = form;
+            let mut out = vec![];
+            solid.draw(
+                DVec2::ZERO,
+                &mut HashMap::new(),
+                &mut SurveyWalls::default(),
+                &mut out,
+            );
+            out.iter().any(|o| o.holds(at.as_dvec3(), 0.1))
+        };
+        for x in [-2.9, 2.9] {
+            assert!(hit(3, Vec3::new(x, 5., 0.)));
+            assert!(!hit(3, Vec3::new(x, 8., 0.)));
+        }
+        assert!(hit(9, Vec3::new(0., 14., 0.)));
+        assert!(hit(16, Vec3::new(5.5, 7., 0.)));
+        assert!(hit(11, Vec3::new(4.5, 10.38, 5.4)));
+        assert!(!hit(11, Vec3::new(4.5, 8., 5.4)));
+    }
+
     #[test]
     fn surveyed_roofs_follow_the_pitch_and_leave_the_raised_floor_open() {
         let origin = DVec2::new(400., -800.);
