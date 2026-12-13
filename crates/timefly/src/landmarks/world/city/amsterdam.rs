@@ -87,6 +87,17 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(SAND, [0., 20., 41., 1.], 4., 5.);
             s.block(SAND, [0., -20., 41., 1.], 4., 5.);
         }
+        "van-gogh-museum" => {
+            s.masonry(SAND, [0., 0., 58., 51.], 0., 22.);
+            s.drum(GLASS, [0., 34., 42., 29.], 0., 11.);
+            s.oval(METAL, [0., 36., 35., 28.], 11., 16.);
+        }
+        "westerkerk" => {
+            s.nave(BRICK, [0., 0., 33., 56.], 28.);
+            s.dial(BRICK, [0., 25., 11., 11.], 0., 66.);
+            s.rotunda(BLUE, [0., 25., 8., 8.], 66., 78.);
+            s.needle(GOLD, [0., 25., 2., 3.], 78., 85.);
+        }
         _ => return None,
     }
     Some(())

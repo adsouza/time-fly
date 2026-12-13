@@ -73571,6 +73571,538 @@
           "top_m": 5.0
         }
       ]
+    },
+    {
+      "id": "amsterdam-van-gogh-museum",
+      "rank": 734,
+      "group": "amsterdam-van-gogh-museum",
+      "name": "Van Gogh Museum",
+      "category": "museums & galleries",
+      "anchor": [52.3583, 4.8811],
+      "yaw_deg": 86,
+      "footprint": {
+        "rect": [60, 101]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-van-gogh-museum"
+          },
+          "caption": "Amsterdam, 1973",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Van_Gogh_Museum"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-westerkerk",
+      "rank": 735,
+      "group": "amsterdam-westerkerk",
+      "name": "Westerkerk",
+      "category": "religious sites",
+      "anchor": [52.37444, 4.88361],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [35, 63]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1631,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-westerkerk"
+          },
+          "caption": "Amsterdam, 1631",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Westerkerk"
+          ],
+          "top_m": 85.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-bourbon-street",
+      "rank": 736,
+      "group": "neworleans-bourbon-street",
+      "name": "Bourbon Street",
+      "category": "streets, squares & districts",
+      "anchor": [29.95649, -90.06753],
+      "yaw_deg": 48,
+      "footprint": {
+        "rect": [99, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-bourbon-street"
+          },
+          "caption": "New Orleans, 1840",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bourbon_Street",
+            "https://mapcarta.com/30415290"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-cafe-du-monde",
+      "rank": 737,
+      "group": "neworleans-cafe-du-monde",
+      "name": "Café du Monde",
+      "category": "hotels, dining & retail",
+      "anchor": [29.957515, -90.061823],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [33, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1862,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-cafe-du-monde"
+          },
+          "caption": "New Orleans, 1862",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caf%C3%A9_du_Monde"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-galatoires",
+      "rank": 738,
+      "group": "neworleans-galatoires",
+      "name": "Galatoire's",
+      "category": "hotels, dining & retail",
+      "anchor": [29.9549, -90.069],
+      "yaw_deg": 43,
+      "footprint": {
+        "rect": [16, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-galatoires"
+          },
+          "caption": "New Orleans, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Galatoire's"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-labranche-house",
+      "rank": 739,
+      "group": "neworleans-labranche-house",
+      "name": "Labranche House",
+      "category": "houses & apartments",
+      "anchor": [29.95802, -90.06465],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [32, 21]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1837,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-labranche-house"
+          },
+          "caption": "New Orleans, 1837",
+          "sources": [
+            "https://www.hauntedplaces.org/item/labranche-building/"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-lafittes-blacksmith-shop",
+      "rank": 740,
+      "group": "neworleans-lafittes-blacksmith-shop",
+      "name": "Lafitte's Blacksmith Shop",
+      "category": "hotels, dining & retail",
+      "anchor": [29.9607389, -90.0638944],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [21, 15]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1772,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-lafittes-blacksmith-shop"
+          },
+          "caption": "New Orleans, 1772",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lafitte's_Blacksmith_Shop"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-musical-legends-park",
+      "rank": 741,
+      "group": "neworleans-musical-legends-park",
+      "name": "Musical Legends Park",
+      "category": "parks & attractions",
+      "anchor": [29.95585, -90.06844],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [24, 37]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-musical-legends-park"
+          },
+          "caption": "New Orleans, 1999",
+          "sources": [
+            "https://mapcarta.com/W480968068"
+          ],
+          "top_m": 10.6
+        }
+      ]
+    },
+    {
+      "id": "neworleans-old-absinthe-house",
+      "rank": 742,
+      "group": "neworleans-old-absinthe-house",
+      "name": "Old Absinthe House",
+      "category": "hotels, dining & retail",
+      "anchor": [29.955358, -90.068434],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [22, 22]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1806,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-old-absinthe-house"
+          },
+          "caption": "New Orleans, 1806",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Absinthe_House"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-preservation-hall",
+      "rank": 743,
+      "group": "neworleans-preservation-hall",
+      "name": "Preservation Hall",
+      "category": "performance & entertainment",
+      "anchor": [29.9583, -90.0654],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [12, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-preservation-hall"
+          },
+          "caption": "New Orleans, 1961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Preservation_Hall"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-royal-sonesta",
+      "rank": 744,
+      "group": "neworleans-royal-sonesta",
+      "name": "Royal Sonesta",
+      "category": "hotels, dining & retail",
+      "anchor": [29.955649, -90.067995],
+      "yaw_deg": 50,
+      "footprint": {
+        "rect": [66, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-royal-sonesta"
+          },
+          "caption": "New Orleans, 1969",
+          "sources": [
+            "https://www.cwla.org/locations/royal-sonesta-hotel/"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-st-louis-cathedral",
+      "rank": 745,
+      "group": "neworleans-st-louis-cathedral",
+      "name": "St. Louis Cathedral",
+      "category": "religious sites",
+      "anchor": [29.95778, -90.06361],
+      "yaw_deg": 46,
+      "footprint": {
+        "rect": [33, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-st-louis-cathedral"
+          },
+          "caption": "New Orleans, 1850",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Louis_Cathedral_(New_Orleans)"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "neworleans-steamboat-natchez",
+      "rank": 746,
+      "group": "neworleans-steamboat-natchez",
+      "name": "Steamboat NATCHEZ",
+      "category": "stations & transport",
+      "anchor": [29.955153, -90.062195],
+      "yaw_deg": 44,
+      "footprint": {
+        "rect": [84, 15]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "neworleans-steamboat-natchez"
+          },
+          "caption": "New Orleans, 1975",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Natchez_(boat)#Natchez_IX"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-amalienborg",
+      "rank": 747,
+      "group": "copenhagen-amalienborg",
+      "name": "Amalienborg",
+      "category": "palaces, forts & castles",
+      "anchor": [55.684028, 12.59333],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [132, 111]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1760,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-amalienborg"
+          },
+          "caption": "Copenhagen, 1760",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amalienborg"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-byfraktal-af-elisabeth-toubro",
+      "rank": 748,
+      "group": "copenhagen-byfraktal-af-elisabeth-toubro",
+      "name": "Byfraktal Af Elisabeth Toubro",
+      "category": "monuments & public art",
+      "anchor": [55.67245, 12.58074],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [7, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-byfraktal-af-elisabeth-toubro"
+          },
+          "caption": "Copenhagen, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elisabeth_Toubro",
+            "https://www.wikidata.org/wiki/Q130235927"
+          ],
+          "top_m": 7.01
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-christiansborg-palace",
+      "rank": 749,
+      "group": "copenhagen-christiansborg-palace",
+      "name": "Christiansborg Palace",
+      "category": "government & civic",
+      "anchor": [55.67565, 12.57906],
+      "yaw_deg": 49,
+      "footprint": {
+        "rect": [134, 117]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1928,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-christiansborg-palace"
+          },
+          "caption": "Copenhagen, 1928",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Christiansborg_Palace",
+            "https://mapcarta.com/17592046"
+          ],
+          "top_m": 106.0
+        }
+      ]
     }
   ]
 }
