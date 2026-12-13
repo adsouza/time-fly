@@ -302,13 +302,14 @@ fn needed(source: &SettlementSource, key: SettlementTileKey) -> Vec<(Layer, usiz
 pub(super) struct PackCache {
     generation: Option<u64>,
     tiles: HashMap<SettlementTileKey, Vec<(Layer, usize)>>,
-    handles: HashMap<(Layer, usize), Handle<Pack>>,
+    handles: HashMap<(Layer, usize), crate::asset_retry::SceneryLoad<Pack>>,
 }
 
 #[derive(SystemParam)]
 pub(super) struct SurveyPacks<'w, 's> {
     assets: Option<Res<'w, Assets<Pack>>>,
     server: Option<Res<'w, AssetServer>>,
+    clock: Res<'w, crate::clock::LoadClock>,
     cache: Local<'s, PackCache>,
 }
 
@@ -359,13 +360,20 @@ impl SurveyPacks<'_, '_> {
                 } else {
                     ""
                 };
-                server.load(format!(
-                    "{prefix}{}/{bundle}.{}",
-                    layer.directory(),
-                    if !layer.is_road() { "ohb" } else { "rds" }
-                ))
+                crate::asset_retry::SceneryLoad::new(
+                    server.load(format!(
+                        "{prefix}{}/{bundle}.{}",
+                        layer.directory(),
+                        if !layer.is_road() { "ohb" } else { "rds" }
+                    )),
+                    self.clock.elapsed_s,
+                )
             });
-            if let Some(pack) = assets.get(&*handle) {
+            if !handle.settled(server, assets, self.clock.elapsed_s) {
+                waiting = true;
+                continue;
+            }
+            if let Some(pack) = handle.get(assets) {
                 if layer.is_road() || matches!(layer, Layer::ModernBuildings | Layer::OsmBuildings)
                 {
                     for frame in &pack.0 {
@@ -382,11 +390,6 @@ impl SurveyPacks<'_, '_> {
                 } else if let Some(frame) = pack.0.get(i % FRAMES_PER_PACK) {
                     inputs.frames.push((layer, frame.clone()));
                 }
-            } else if !matches!(
-                server.get_load_state(handle.id()),
-                Some(bevy::asset::LoadState::Failed(_))
-            ) {
-                waiting = true;
             }
         }
         (!waiting).then_some(inputs)
