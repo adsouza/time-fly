@@ -116,6 +116,9 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
     sites = audit["sites"]
     assert tuple(islice(sites, 5)) == PILOTS
     assert {
+        "accra",
+        "kochi",
+        "yangon",
         "toronto-1",
         "chicago-1",
         "nyc-1",
@@ -154,6 +157,8 @@ def test_shipped_pier_surveys_match_audit_bounds_and_caps():
         assert stats["buildings"] == sum(row[9] == 0 for row in rows)
         if site == "dar-es-salaam":
             _check_ferry_shores(rows)
+        if site == "tokyo-1":
+            _check_tokyo_banks(rows)
         if site == "rio-de-janeiro-1":
             _check_rio_shores(rows)
         shapes = []
@@ -240,6 +245,24 @@ def _check_ferry_shores(rows):
         assert land.contains(sh.Point(point))
     # Open ferry water must remain clear of the shore overlay.
     assert land.disjoint(LineString([(392994000, -68205000), (392970000, -68230000)]))
+
+
+def _check_tokyo_banks(rows):
+    land = sh.union_all([_polygon(row) for row in rows if row[9] == 18])
+    # Road 714702060 reaches both ends of the first bridge. Test the
+    # divided crossing upstream too, without filling either waterway.
+    for approach in [
+        [(1397900391, 356835792), (1397907364, 356830258), (1397910261, 356828689)],
+        [(1397927642, 356819583), (1397928661, 356818929), (1397934616, 356817186)],
+        [(1397907364, 356868514), (1397907794, 356867948)],
+        [(1397929198, 356878840), (1397929573, 356878274)],
+    ]:
+        assert land.covers(LineString(approach))
+    for crossing in [
+        [(1397913000, 356827000), (1397923000, 356822000)],
+        [(1397917000, 356873000), (1397925000, 356876000)],
+    ]:
+        assert land.disjoint(LineString(crossing))
 
 
 def _check_rio_shores(rows):

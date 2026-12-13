@@ -351,17 +351,19 @@ impl Road {
                             }
                             let corners = [u + side, v + side, v - side, u - side].map(|p| {
                                 let h = drawn_ground_m(&source.grid, &source.settings, p.x, p.y, 0);
-                                let h = if near_shore {
-                                    shore
-                                        .height_near(p.x, p.y, 5.)
-                                        .map_or(h, |grade| h.max(grade))
-                                } else {
-                                    h
-                                };
+                                let bank = near_shore
+                                    .then(|| shore.height_near(p.x, p.y, 5.))
+                                    .flatten();
                                 let height = match self.crossing {
-                                    1 => h.max(blended_surface_m(&source.grid, p.x, p.y)) + 1.5,
-                                    3 => h.max(blended_surface_m(&source.grid, p.x, p.y)),
-                                    _ => h,
+                                    1 => bridge_height(
+                                        h,
+                                        blended_surface_m(&source.grid, p.x, p.y),
+                                        bank,
+                                    ),
+                                    3 => h
+                                        .max(blended_surface_m(&source.grid, p.x, p.y))
+                                        .max(bank.unwrap_or(h)),
+                                    _ => h.max(bank.unwrap_or(h)),
                                 };
                                 Vec3::new(p.x as f32, height + 0.23, p.y as f32)
                             });
@@ -379,9 +381,26 @@ impl Road {
         }
     }
 }
+
+// The mapped bank already stands above the water. Adding bridge clearance
+// again leaves a vertical step where the road and bridge share a vertex.
+fn bridge_height(ground: f32, surface: f32, bank: Option<f32>) -> f32 {
+    bank.map_or(ground.max(surface) + 1.5, |grade| ground.max(grade))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bridge_and_approach_meet_at_the_surveyed_bank_grade() {
+        let bank = super::super::industry::SHORE_HEIGHT_M;
+        for ground in [-5., 3.] {
+            assert_eq!(bridge_height(ground, 0., Some(bank)), ground.max(bank));
+        }
+        assert_eq!(bridge_height(-5., 0., None), 1.5);
+        assert_eq!(bridge_height(3., 3., None), 4.5);
+    }
 
     #[test]
     fn modern_road_deltas_cross_rows_and_reset_each_frame() {

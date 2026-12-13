@@ -126,6 +126,40 @@ fn count<C: Component>(app: &mut App) -> usize {
 }
 
 #[test]
+fn surveyed_roads_follow_curvature_after_the_camera_flies_in() {
+    let mut app = app(unbounded());
+    let grid = plain();
+    app.init_asset::<StandardMaterial>()
+        .add_systems(PostUpdate, survey::draw.after(SettlementTileSystems));
+    let centre = survey::CHUNK_M / 2.;
+    look_from(&mut app, &grid, centre + 3000., centre);
+    settle(&mut app, 60);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        let tile = tiles
+            .shown
+            .get_mut(&SettlementTileKey { ix: 0, iz: 0 })
+            .unwrap();
+        let layout = Arc::make_mut(&mut tile.layout);
+        Arc::make_mut(&mut layout.survey.chunks).insert((0, 0), default());
+    }
+    app.update();
+    let world = app.world_mut();
+    let chunk = world
+        .query_filtered::<Entity, With<survey::SurveyChunk>>()
+        .single(world)
+        .unwrap();
+    // At 3 km the drop exceeds the road's 23 cm surface offset.
+    assert!(world.get::<Transform>(chunk).unwrap().translation.y < -0.23);
+    for distance in [0., 1800., 400.] {
+        look_from(&mut app, &grid, centre + distance, centre);
+        app.update();
+        let y = app.world().get::<Transform>(chunk).unwrap().translation.y;
+        assert_eq!(y, -timefly_core::terrain::curvature_drop_m(distance) as f32);
+    }
+}
+
+#[test]
 fn tiles_fill_nearest_first_and_report_once() {
     let grid = plain();
     let mut app = app(unbounded());

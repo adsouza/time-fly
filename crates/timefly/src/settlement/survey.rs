@@ -200,6 +200,13 @@ impl Layer {
             Self::HistoricalRoads | Self::ModernRoads | Self::OsmRoads
         )
     }
+    fn web_prefix(self) -> &'static str {
+        match self {
+            Self::OsmBuildings | Self::OsmRoads => "osm://",
+            Self::ModernBuildings | Self::ModernRoads | Self::ModernPiers => "modern://",
+            Self::Buildings | Self::Industry | Self::HistoricalRoads => "",
+        }
+    }
     fn directory(self) -> &'static str {
         match self {
             Self::Industry => "ohm-industry",
@@ -346,10 +353,8 @@ impl SurveyPacks<'_, '_> {
         for &(layer, i) in ids.iter() {
             let bundle = i / FRAMES_PER_PACK;
             let handle = cache.handles.entry((layer, bundle)).or_insert_with(|| {
-                let prefix = if cfg!(target_arch = "wasm32")
-                    && matches!(layer, Layer::OsmBuildings | Layer::OsmRoads)
-                {
-                    "osm://"
+                let prefix = if cfg!(target_arch = "wasm32") {
+                    layer.web_prefix()
                 } else {
                     ""
                 };
@@ -1167,8 +1172,13 @@ pub(super) struct Drawn {
     materials: HashMap<[u8; 3], Handle<StandardMaterial>>,
 }
 
+#[derive(Component)]
+pub(super) struct SurveyChunk;
+
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn draw(
     mut commands: Commands,
+    mut transforms: Query<&mut Transform, With<SurveyChunk>>,
     tiles: Res<super::SettlementTiles>,
     view: Option<Res<crate::plants::PlantView>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -1195,7 +1205,16 @@ pub(super) fn draw(
             }
             let id = (tile.entity, cx, cz);
             wanted.insert(id);
-            if !drawn.chunks.contains_key(&id) {
+            // Curvature follows the eye. Keeping the drop from first sight
+            // can bury a surface road by 80 cm after the camera flies in.
+            let y = -timefly_core::terrain::curvature_drop_m(dist) as f32;
+            if let Some(&entity) = drawn.chunks.get(&id) {
+                if let Ok(mut transform) = transforms.get_mut(entity)
+                    && transform.translation.y != y
+                {
+                    transform.translation.y = y;
+                }
+            } else {
                 queue.push((dist, id, origin, DVec2::from(key.rect().min_m), solids));
             }
         }
@@ -1227,6 +1246,7 @@ pub(super) fn draw(
         let offset = origin - tile_origin;
         let chunk = commands
             .spawn((
+                SurveyChunk,
                 Transform::from_xyz(
                     offset.x as f32,
                     -timefly_core::terrain::curvature_drop_m(dist) as f32,
@@ -1418,9 +1438,28 @@ mod tests {
     }
 
     #[test]
+    fn web_surveys_select_their_own_data_revision() {
+        for layer in [
+            Layer::ModernBuildings,
+            Layer::ModernRoads,
+            Layer::ModernPiers,
+        ] {
+            assert_eq!(layer.web_prefix(), "modern://");
+        }
+        for layer in [Layer::OsmBuildings, Layer::OsmRoads] {
+            assert_eq!(layer.web_prefix(), "osm://");
+        }
+        for layer in [Layer::Buildings, Layer::Industry, Layer::HistoricalRoads] {
+            assert_eq!(layer.web_prefix(), "");
+        }
+    }
+
+    #[test]
     fn modern_pier_pilots_remain_present_day_only() {
         use timefly_core::settlement::survey::nearby_pier_frames;
-        let pack = Pack::parse(include_bytes!("../../assets/modern-piers/0.ohb")).unwrap();
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/modern-piers/0.ohb");
+        let pack = Pack::parse(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(pack.0.len(), FRAMES_PER_PACK);
         for (i, lat, lon, decks, buildings) in [
             (0, 25.324, 51.541, 12, 0),

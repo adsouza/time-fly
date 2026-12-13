@@ -263,15 +263,14 @@ pub fn app(
     if bench.is_none() && !args.background {
         downloads::register(&mut app);
     }
-    // The OSM surveys live in a separate repository, pinned independently
-    // of the executable. Native builds also support local packs and a cache.
+    // Historical OSM and present-day surveys have independent pins in the data repo.
+    // Native builds also support local packs and a cache.
     #[cfg(target_arch = "wasm32")]
     {
         use bevy::asset::{AssetApp, io::AssetSourceBuilder};
-        app.register_asset_source(
-            "osm",
-            AssetSourceBuilder::platform_default(&osm_assets(), None),
-        );
+        for (name, root) in [("osm", osm_assets()), ("modern", modern_assets())] {
+            app.register_asset_source(name, AssetSourceBuilder::platform_default(&root, None));
+        }
     }
     let plugins = DefaultPlugins
         .set(diagnostics::log_plugin())
@@ -458,7 +457,15 @@ pub fn app(
 }
 
 fn osm_assets() -> String {
-    let revision = include_str!("../../../data/osm/history/revision.txt").trim();
+    survey_assets(include_str!("../../../data/osm/history/revision.txt"))
+}
+
+fn modern_assets() -> String {
+    survey_assets(include_str!("../../../data/modern/revision.txt"))
+}
+
+fn survey_assets(revision: &str) -> String {
+    let revision = revision.trim();
     format!("https://raw.githubusercontent.com/adsouza/time-fly-data/{revision}")
 }
 

@@ -87,7 +87,7 @@ jobs:
             gh api --paginate "repos/$GH_REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' \
               >"$RUNNER_TEMP/files.txt"
             echo "$(wc -l <"$RUNNER_TEMP/files.txt") changed files"
-            if grep -qE '^(data/(osm/history/|native_buildings.json)|crates/timefly/src/downloads|packaging/(fetch_osm_history.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
+            if grep -qE '^(data/(osm/history/|modern/|native_buildings.json)|crates/timefly/src/downloads|packaging/(fetch_osm_history.py|fetch_modern.py|linux/stage-slim.sh))' "$RUNNER_TEMP/files.txt"; then
               surveys=true
             fi
             if ! grep -vE '^docs/|\.md$' "$RUNNER_TEMP/files.txt"; then
@@ -106,6 +106,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/modern-surveys
       - uses: ./.github/actions/bake-tests
 
   # Formatting, the architecture rules, Clippy and the wasm32 checks: everything that needs no
@@ -163,6 +164,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/modern-surveys
 
       - name: Install system packages
         run: |
@@ -282,6 +284,8 @@ jobs:
             save: true
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/modern-surveys
+        if: matrix.group == 'lib'
 
       - name: Install system packages
         run: |
@@ -354,6 +358,7 @@ jobs:
         test: [journey_bench, region_bench]
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/modern-surveys
 
       - name: Install system packages
         run: |
@@ -497,6 +502,8 @@ jobs:
         suite: ${{ fromJSON(needs.plan-real-data.outputs.suites || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/modern-surveys
+        if: matrix.suite != 'core'
 
       - name: Restore baked globe
         id: globe

@@ -1,6 +1,6 @@
 # Present-day metro streets
 
-The 2,560 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras and [92 skyline districts](../../buildings/modern/districts.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 1.5 km from a district centre. Overlapping windows share tiles. The districts add 613 tiles to the original 1,947. Coverage ends at the outer tile edges.
+The 2,699 published level-14 OpenFreeMap tiles cover the 109 survey approaches to 104 metros, their listed city centres, the additional street-audit cameras and [116 skyline districts](../../buildings/modern/districts.json). The bake includes every tile touching a square extending 2.5 km from a core, flight target or eye, or 1.5 km from a district centre. Overlapping windows share tiles. The districts add 752 tiles to the original 1,947. Coverage ends at the outer tile edges.
 
 The snapshot supplies road and pedestrian line geometry at Present. The game draws dated historical evidence at earlier stops. At the modern tile boundary a historical centreline can continue outside the surveyed area.
 
@@ -14,7 +14,7 @@ uv run packaging/bake_metro_roads.py /tmp/timefly-metro-road-tiles
 
 ## Modern road frames
 
-The 1,117 TRD1 packs contain 35,716 independently compressed frames. The 4,198,497 clipped lines split into 4,498,640 short records for streaming. An ordinary Zstandard payload begins with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
+The 1,155 TRD1 packs contain 36,931 independently compressed frames. The 4,332,126 clipped lines split into 4,647,348 short records for streaming. A frame without freeway profiles has a Zstandard payload beginning with `MR1`, a one-byte record count (1–128), then two tables in little-endian byte planes. The first table holds each road's u64 source ID, f64 width in metres and five bytes for surface, crossing, conjectural status, path flag and vertex count (2–32). The second holds pairs of i32 longitude and latitude deltas in ten-millionths of a degree. The first point in a frame is absolute. Deltas continue across records and reset at frame boundaries. All records cover 2026 up to the start of 2027. Dated historical packs retain their JSON payloads.
 
 ### Freeway profiles
 
@@ -27,9 +27,9 @@ Rows with freeway profiles keep the exact original MR1 geometry and attributes. 
 * When bit 6 is set, two signed bytes give the offset of the left edge along the tangent at either end, in 64ths of a half-width. This keeps split bends joined.
 * When the row index has bit 7 set, each vertex has a byte of relative lift in 0.2 m units. Otherwise the entire row is at grade.
 
-The current 86,025 profiles add 349,916 bytes across the compressed packs. See `freeway_rows_by_layer` in the audit for the distribution. Deck widths, lanes, markings, barriers and pier positions are illustrative. One-way slip roads have one lane, one-way motorways have three, two-way motorways have four and other profiled roads have two. Generated housing has an extra setback of 34 m from ramp edges, 15 m from motorway edges and 3 m from trunk edges. Mapped buildings keep their own placement checks.
+The current 88,975 profiles add 361,025 bytes across the compressed packs. See `freeway_rows_by_layer` in the audit for the distribution. Deck widths, lanes, markings, barriers and pier positions are illustrative. One-way slip roads have one lane, one-way motorways have three, two-way motorways have four and other profiled roads have two. Generated housing has an extra setback of 34 m from ramp edges, 15 m from motorway edges and 3 m from trunk edges. Mapped buildings keep their own placement checks.
 
-The [district audit](../../../docs/testing/metros/streets/districts.csv) measures surface street length from the shipped packs. Reproduce it from the repository root.
+The [district audit](../../../docs/testing/metros/streets/districts.csv) measures surface street length from the shipped packs. Fetch the [pinned modern packs](../../modern/) before reproducing it from the repository root.
 
 ```sh
 uv run docs/testing/metros/streets/audit.py --districts docs/testing/metros/streets/districts.csv
