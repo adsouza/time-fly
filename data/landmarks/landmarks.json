@@ -70921,6 +70921,535 @@
           "top_m": 41.0
         }
       ]
+    },
+    {
+      "id": "paris-moulin-rouge",
+      "rank": 654,
+      "group": "paris-moulin-rouge",
+      "name": "Moulin Rouge",
+      "category": "performance & entertainment",
+      "anchor": [48.88417, 2.3325],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [31, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1889,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-moulin-rouge"
+          },
+          "caption": "Paris, 1889",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Moulin_Rouge"
+          ],
+          "top_m": 28.92
+        }
+      ]
+    },
+    {
+      "id": "paris-musee-dorsay",
+      "rank": 655,
+      "group": "paris-musee-dorsay",
+      "name": "Musée d'Orsay",
+      "category": "museums & galleries",
+      "anchor": [48.859972, 2.326527],
+      "yaw_deg": 79,
+      "footprint": {
+        "rect": [155, 133]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1900,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-musee-dorsay"
+          },
+          "caption": "Paris, 1900",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mus%C3%A9e_d'Orsay"
+          ],
+          "top_m": 37.25
+        }
+      ]
+    },
+    {
+      "id": "paris-palais-de-chaillot",
+      "rank": 656,
+      "group": "paris-palais-de-chaillot",
+      "name": "Palais de Chaillot",
+      "category": "museums & galleries",
+      "anchor": [48.86234, 2.28807],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [456, 85]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1937,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-palais-de-chaillot"
+          },
+          "caption": "Paris, 1937",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palais_de_Chaillot"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "paris-palais-de-lelysee",
+      "rank": 657,
+      "group": "paris-palais-de-lelysee",
+      "name": "Palais de l'Élysée",
+      "category": "palaces, forts & castles",
+      "anchor": [48.87028, 2.31639],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [93, 113]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1722,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-palais-de-lelysee"
+          },
+          "caption": "Paris, 1722",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C3%89lys%C3%A9e_Palace"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "paris-palais-garnier",
+      "rank": 658,
+      "group": "paris-palais-garnier",
+      "name": "Palais Garnier",
+      "category": "performance & entertainment",
+      "anchor": [48.87194, 2.33167],
+      "yaw_deg": 133,
+      "footprint": {
+        "rect": [93, 110]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1875,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-palais-garnier"
+          },
+          "caption": "Paris, 1875",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palais_Garnier"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "paris-pantheon",
+      "rank": 659,
+      "group": "paris-pantheon",
+      "name": "Panthéon",
+      "category": "monuments & public art",
+      "anchor": [48.84611, 2.34583],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [84, 127]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1790,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-pantheon"
+          },
+          "caption": "Paris, 1790",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Panth%C3%A9on"
+          ],
+          "top_m": 83.0
+        }
+      ]
+    },
+    {
+      "id": "paris-parc-des-princes",
+      "rank": 660,
+      "group": "paris-parc-des-princes",
+      "name": "Parc des Princes",
+      "category": "sports & racing",
+      "anchor": [48.84137, 2.25305],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [180, 209]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-parc-des-princes"
+          },
+          "caption": "Paris, 1972",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parc_des_Princes",
+            "https://mapcarta.com/fr/25260180"
+          ],
+          "top_m": 44.25
+        }
+      ]
+    },
+    {
+      "id": "paris-paris-expo-porte-de-versailles",
+      "rank": 661,
+      "group": "paris-paris-expo-porte-de-versailles",
+      "name": "Paris Expo Porte de Versailles",
+      "category": "conventions & exhibitions",
+      "anchor": [48.8319, 2.2891],
+      "yaw_deg": 128,
+      "footprint": {
+        "rect": [180, 149]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-paris-expo-porte-de-versailles"
+          },
+          "caption": "Paris, 1923",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paris_Expo_Porte_de_Versailles"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "paris-olympic-aquatics-centre",
+      "rank": 662,
+      "group": "paris-olympic-aquatics-centre",
+      "name": "Olympic Aquatics Centre",
+      "category": "sports & racing",
+      "anchor": [48.9239, 2.3561],
+      "yaw_deg": 76,
+      "footprint": {
+        "rect": [103, 123]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2024,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-olympic-aquatics-centre"
+          },
+          "caption": "Paris, 2024",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paris_Aquatic_Centre"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "paris-plenitude-arena",
+      "rank": 663,
+      "group": "paris-plenitude-arena",
+      "name": "Plenitude Arena",
+      "category": "sports & racing",
+      "anchor": [48.8958, 2.2302],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [165, 200]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-plenitude-arena"
+          },
+          "caption": "Paris, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Plenitude_Arena"
+          ],
+          "top_m": 43.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-de-la-bastille",
+      "rank": 664,
+      "group": "paris-place-de-la-bastille",
+      "name": "Place de la Bastille",
+      "category": "streets, squares & districts",
+      "anchor": [48.85306, 2.36917],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [19, 19]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1840,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-de-la-bastille"
+          },
+          "caption": "Paris, 1840",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Bastille"
+          ],
+          "top_m": 52.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-de-la-concorde",
+      "rank": 665,
+      "group": "paris-place-de-la-concorde",
+      "name": "Place de la Concorde",
+      "category": "streets, squares & districts",
+      "anchor": [48.8656331, 2.3212357],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [54, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1836,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-de-la-concorde"
+          },
+          "caption": "Paris, 1836",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_de_la_Concorde"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-de-la-madeleine",
+      "rank": 666,
+      "group": "paris-place-de-la-madeleine",
+      "name": "Place de la Madeleine",
+      "category": "streets, squares & districts",
+      "anchor": [48.87, 2.3244],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [44, 101]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1842,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-de-la-madeleine"
+          },
+          "caption": "Paris, 1842",
+          "sources": [
+            "https://en.wikipedia.org/wiki/La_Madeleine,_Paris"
+          ],
+          "top_m": 30.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-des-vosges",
+      "rank": 667,
+      "group": "paris-place-des-vosges",
+      "name": "Place des Vosges",
+      "category": "streets, squares & districts",
+      "anchor": [48.85556, 2.36556],
+      "yaw_deg": 97,
+      "footprint": {
+        "rect": [152, 152]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1612,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-des-vosges"
+          },
+          "caption": "Paris, 1612",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_des_Vosges"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-du-trocadero",
+      "rank": 668,
+      "group": "paris-place-du-trocadero",
+      "name": "Place du Trocadéro",
+      "category": "streets, squares & districts",
+      "anchor": [48.86278, 2.28722],
+      "yaw_deg": 41,
+      "footprint": {
+        "rect": [79, 71]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-du-trocadero"
+          },
+          "caption": "Paris, 1932",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Trocad%C3%A9ro,_Paris"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "paris-place-vendome",
+      "rank": 669,
+      "group": "paris-place-vendome",
+      "name": "Place Vendôme",
+      "category": "streets, squares & districts",
+      "anchor": [48.8675, 2.32944],
+      "yaw_deg": 107,
+      "footprint": {
+        "rect": [107, 101]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1810,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paris-place-vendome"
+          },
+          "caption": "Paris, 1810",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Place_Vend%C3%B4me"
+          ],
+          "top_m": 44.0
+        }
+      ]
     }
   ]
 }

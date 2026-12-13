@@ -599,6 +599,25 @@ impl Site<'_> {
             );
         }
     }
+    pub(super) fn rouge(&mut self) {
+        self.rotor(RED, Vec3::new(-6., 21., 18.), 9.);
+    }
+    fn rotor(&mut self, c: Colour, p: Vec3, r: f32) {
+        for i in 0..4 {
+            let v = Vec2::from_angle(i as f32 * PI / 2. + 0.58).extend(0.);
+            self.beam(c, p, p + v * r, r * 0.046);
+            self.beam(c, p + v * r * 0.4, p + v * r, r * 0.091);
+        }
+    }
+    pub(super) fn saddle(&mut self) {
+        self.shell(SAND, 18, 8, |u, v| {
+            Vec3::new(
+                (u - 0.5) * 102.,
+                16. + 11. * (2. * u - 1.).powi(2),
+                122. * (v - 0.5),
+            )
+        });
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
