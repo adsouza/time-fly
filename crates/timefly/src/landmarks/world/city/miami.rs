@@ -51,6 +51,45 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.pitched(ROSE, [-26., 7., 16., 42.], 11.);
             s.masonry(COPPER, [24., 7., 16., 20.], 0., 13.);
         }
+        "loandepot-park" => {
+            s.ballpark(WHITE, [0., 0., 195., 208.], 0., 34.);
+            s.barrel(METAL, [0., 0., 177., 173.], 36., 65.);
+            s.curtain(GLASS, [0., 95., 132., 15.], 0., 35.);
+        }
+        "miami-beach-convention-center" => {
+            s.masonry(WHITE, [0., 0., 224., 223.], 0., 18.);
+            s.curtain(GLASS, [0., 107., 212., 23.], 0., 21.);
+            s.sail(WHITE, [0., 97., 163., 38.], 11., 25.);
+        }
+        "miami-tower" => {
+            s.drum(GLASS, [0., 0., 69., 52.], 0., 77.);
+            s.drum(GLASS, [-5., 0., 60., 46.], 77., 133.);
+            s.drum(GLASS, [-11., 0., 48., 38.], 133., 191.);
+        }
+        "nu-stadium" => {
+            s.field(ROSE, [0., 0., 170., 202.], 0., 26.);
+            s.ring(WHITE, Vec2::new(0., 0.), [69., 92.], 25., 32.);
+            s.barrel(WHITE, [73., 0., 26., 114.], 22., 34.);
+            s.barrel(WHITE, [-73., 0., 26., 114.], 22., 34.);
+        }
+        "the-fillmore-miami-beach-at-the-jackie-gleason-theater" => {
+            s.masonry(WHITE, [0., 0., 62., 53.], 0., 17.);
+            s.masonry(SAND, [0., 23., 43., 12.], 0., 21.);
+            s.block(RED, [0., 30., 32., 5.], 5., 7.);
+        }
+        "versailles-restaurant" => {
+            s.pitched(PALE, [0., 0., 45., 21.], 8.);
+            s.masonry(WHITE, [0., 10., 16., 8.], 0., 10.);
+            s.block(COPPER, [14., 11., 14., 4.], 4., 5.);
+            s.block(COPPER, [-14., 11., 14., 4.], 4., 5.);
+        }
+        "vizcaya-museum-gardens" => {
+            s.pitched(SAND, [24., 0., 13., 51.], 16.);
+            s.pitched(SAND, [-24., 0., 13., 51.], 16.);
+            s.pitched(SAND, [0., 17., 56., 17.], 19.);
+            s.pitched(SAND, [0., -17., 56., 17.], 17.);
+            s.lawn(GRASS, [0., 58., 69., 58.], 0., 1.);
+        }
         _ => return None,
     }
     Some(())

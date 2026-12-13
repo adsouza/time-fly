@@ -67219,6 +67219,535 @@
           "top_m": 13.0
         }
       ]
+    },
+    {
+      "id": "miami-loandepot-park",
+      "rank": 542,
+      "group": "miami-loandepot-park",
+      "name": "LoanDepot Park",
+      "category": "sports & racing",
+      "anchor": [25.77806, -80.21972],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [196, 209]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-loandepot-park"
+          },
+          "caption": "Miami, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/LoanDepot_Park"
+          ],
+          "top_m": 65.25
+        }
+      ]
+    },
+    {
+      "id": "miami-miami-beach-convention-center",
+      "rank": 543,
+      "group": "miami-miami-beach-convention-center",
+      "name": "Miami Beach Convention Center",
+      "category": "conventions & exhibitions",
+      "anchor": [25.7948, -80.1332],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [226, 238]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-miami-beach-convention-center"
+          },
+          "caption": "Miami, 1958",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Miami_Beach_Convention_Center"
+          ],
+          "top_m": 25.0
+        }
+      ]
+    },
+    {
+      "id": "miami-miami-tower",
+      "rank": 544,
+      "group": "miami-miami-tower",
+      "name": "Miami Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [25.772, -80.1912],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [72, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-miami-tower"
+          },
+          "caption": "Miami, 1987",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Miami_Tower"
+          ],
+          "top_m": 191.0
+        }
+      ]
+    },
+    {
+      "id": "miami-nu-stadium",
+      "rank": 545,
+      "group": "miami-nu-stadium",
+      "name": "Nu Stadium",
+      "category": "sports & racing",
+      "anchor": [25.7931, -80.259],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [185, 203]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-nu-stadium"
+          },
+          "caption": "Miami, 2026",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nu_Stadium"
+          ],
+          "top_m": 34.25
+        }
+      ]
+    },
+    {
+      "id": "miami-the-fillmore-miami-beach-at-the-jackie-gleason-theater",
+      "rank": 546,
+      "group": "miami-the-fillmore-miami-beach-at-the-jackie-gleason-theater",
+      "name": "The Fillmore Miami Beach at the Jackie Gleason Theater",
+      "category": "performance & entertainment",
+      "anchor": [25.79293, -80.13309],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [64, 66]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-the-fillmore-miami-beach-at-the-jackie-gleason-theater"
+          },
+          "caption": "Miami, 1958",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Miami_Beach_Convention_Center#Fillmore_Miami_Beach",
+            "https://mapcarta.com/27550230"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "miami-versailles-restaurant",
+      "rank": 547,
+      "group": "miami-versailles-restaurant",
+      "name": "Versailles Restaurant",
+      "category": "hotels, dining & retail",
+      "anchor": [25.76499, -80.25277],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [47, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-versailles-restaurant"
+          },
+          "caption": "Miami, 1971",
+          "sources": [
+            "https://mapcarta.com/N1576341770"
+          ],
+          "top_m": 10.0
+        }
+      ]
+    },
+    {
+      "id": "miami-vizcaya-museum-gardens",
+      "rank": 548,
+      "group": "miami-vizcaya-museum-gardens",
+      "name": "Vizcaya Museum & Gardens",
+      "category": "museums & galleries",
+      "anchor": [25.74361, -80.21028],
+      "yaw_deg": 138,
+      "footprint": {
+        "rect": [70, 175]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "miami-vizcaya-museum-gardens"
+          },
+          "caption": "Miami, 1916",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vizcaya_Museum_and_Gardens"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "seattle-pike-place-market",
+      "rank": 549,
+      "group": "seattle-pike-place-market",
+      "name": "Pike Place Market",
+      "category": "streets, squares & districts",
+      "anchor": [47.60944, -122.34167],
+      "yaw_deg": 139,
+      "footprint": {
+        "rect": [129, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1907,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "seattle-pike-place-market"
+          },
+          "caption": "Seattle, 1907",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pike_Place_Market"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-bellagio",
+      "rank": 550,
+      "group": "lasvegas-bellagio",
+      "name": "Bellagio",
+      "category": "hotels, dining & retail",
+      "anchor": [36.11306, -115.17639],
+      "yaw_deg": 96,
+      "footprint": {
+        "rect": [152, 315]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1998,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-bellagio"
+          },
+          "caption": "Las Vegas, 1998",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bellagio_(resort)"
+          ],
+          "top_m": 117.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-caesars-palace",
+      "rank": 551,
+      "group": "lasvegas-caesars-palace",
+      "name": "Caesars Palace",
+      "category": "hotels, dining & retail",
+      "anchor": [36.11778, -115.175],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [140, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-caesars-palace"
+          },
+          "caption": "Las Vegas, 1966",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Caesars_Palace"
+          ],
+          "top_m": 111.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-circus-circus",
+      "rank": 552,
+      "group": "lasvegas-circus-circus",
+      "name": "Circus Circus",
+      "category": "hotels, dining & retail",
+      "anchor": [36.13694, -115.16333],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [134, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-circus-circus"
+          },
+          "caption": "Las Vegas, 1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Circus_Circus_Las_Vegas"
+          ],
+          "top_m": 71.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-excalibur-hotel-casino",
+      "rank": 553,
+      "group": "lasvegas-excalibur-hotel-casino",
+      "name": "Excalibur Hotel & Casino",
+      "category": "hotels, dining & retail",
+      "anchor": [36.09889, -115.17556],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [166, 116]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-excalibur-hotel-casino"
+          },
+          "caption": "Las Vegas, 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Excalibur_Hotel_and_Casino"
+          ],
+          "top_m": 73.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-flamingo-las-vegas",
+      "rank": 554,
+      "group": "lasvegas-flamingo-las-vegas",
+      "name": "Flamingo Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.11611, -115.17056],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [144, 143]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1946,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-flamingo-las-vegas"
+          },
+          "caption": "Las Vegas, 1946",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flamingo_Las_Vegas"
+          ],
+          "top_m": 80.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-fontainebleau-las-vegas",
+      "rank": 555,
+      "group": "lasvegas-fontainebleau-las-vegas",
+      "name": "Fontainebleau Las Vegas",
+      "category": "hotels, dining & retail",
+      "anchor": [36.1375, -115.15889],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [158, 130]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-fontainebleau-las-vegas"
+          },
+          "caption": "Las Vegas, 2023",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fontainebleau_Las_Vegas"
+          ],
+          "top_m": 228.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-formula-1-pit-building",
+      "rank": 556,
+      "group": "lasvegas-formula-1-pit-building",
+      "name": "Formula 1 Pit Building",
+      "category": "sports & racing",
+      "anchor": [36.1099, -115.16199],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [284, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2023,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-formula-1-pit-building"
+          },
+          "caption": "Las Vegas, 2023",
+          "sources": [
+            "https://mapcarta.com/W1198427833"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "lasvegas-hard-rock-hotel-casino",
+      "rank": 557,
+      "group": "lasvegas-hard-rock-hotel-casino",
+      "name": "Hard Rock Hotel & Casino",
+      "category": "hotels, dining & retail",
+      "anchor": [36.12111, -115.17528],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [143, 150]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "lasvegas-hard-rock-hotel-casino"
+          },
+          "caption": "Guitar tower under construction, 2026",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hard_Rock_Las_Vegas"
+          ],
+          "top_m": 119.01
+        }
+      ]
     }
   ]
 }
