@@ -1,8 +1,8 @@
 # Present-day metro buildings
 
-The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. The [116 additional districts](districts.json) specify their half-width in metres. The 92 earlier districts, including Canary Wharf, La Défense and Shinjuku, cover 3 km × 3 km each. The newest 24 cover 10 km × 10 km each. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
+The [approaches](../../../docs/testing/metros/approaches.json) and [London flight](../../../docs/testing/metros/atlas/historical/london-approach.json) define 109 routes across 104 metros. Each route uses the union of three squares, extending 2.5 km in each direction from the eye, target and core. Each of the [116 additional districts](districts.json) covers a 10 km × 10 km square with a 5,000 m half-width. Coordinates are latitude then longitude. Suburbs beyond these windows continue to use the existing settlement layers.
 
-The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Of 7,501,748 buildings, 2,925,995 are in the additional districts.
+The [audit](audit.json) records the source version, exclusions, pack numbers, parent building count and height sources for each window. A building whose centroid belongs to two windows counts once, under the earlier window. The 109 original approaches take precedence. Within the districts, Shibuya owns the overlap with Shinjuku. The game uses the spatial index to find nearby roofs across all windows. Of 12,849,557 buildings, 8,273,804 are in the additional districts.
 
 ## Geometry and heights
 
@@ -10,18 +10,18 @@ The bake selects the largest polygon of each parent footprint with an area of at
 
 The default approximation uses an area-preserving rectangle aligned to the polygon's minimum rotated envelope. The centre uses the polygon centroid or an interior point for concave shapes and courtyards. This approximation loses irregular edges and can introduce gaps or overlaps. A part's height is its top above grade. Its base comes from its minimum height or floor. Floors use 3.6 m per storey, calibrated for estimated sections when a measured section in the same building has as many or more storeys. If ground-level parts cover less than 85% of the parent, a low podium fills the footprint. If every part is raised, the podium reaches the lowest mapped base.
 
-The bake produces 224,702 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
+The bake produces 277,082 part volumes plus inferred podiums. Buildings without usable parts use the parent height, floor count, local raster estimate or default in that order. The bake rejects heights outside (0, 900] m. The [data credits](../../README.md#present-day-metro-buildings) describe the inputs and licence.
 
 | Height source | Volumes |
 | --- | ---: |
-| Reported parent height | 851,601 |
-| Parent floor count | 419,973 |
-| 2018 GHS-BUILT-H cell mean | 6,222,727 |
-| 12 m fallback | 4,603 |
-| Reported part height | 134,978 |
-| Part floor count | 89,724 |
-| Inferred podium | 12,155 |
-| **Total** | **7,735,761** |
+| Reported parent height | 2,307,907 |
+| Parent floor count | 858,373 |
+| 2018 GHS-BUILT-H cell mean | 9,698,647 |
+| 12 m fallback | 8,579 |
+| Reported part height | 157,452 |
+| Part floor count | 119,630 |
+| Inferred podium | 17,051 |
+| **Total** | **13,167,639** |
 
 The game streams these volumes only at Present. Taller parts can replace lower mapped skyline roofs. Dated OHM buildings and named landmarks retain priority. The CN Tower and SkyDome have dedicated models, so the bake omits both Overture IDs. Placement checks for terrain, water and other reservations can reduce the visible count.
 
@@ -31,7 +31,7 @@ The [fitter](../../../packaging/metro_wings.py) checks single building rectangle
 
 The bake tries a new fit when the rectangle covers at least 0.5 m² of street outside the actual footprint. It leaves the original record alone if the street itself takes up more than 5% of the source area. It fits up to 12 rectangular wings inside the remaining polygon, preserving holes. Each wing inherits the original height and source. The packed sections must cover at least 60% of the original area, remain inside its outline and clear the streets after rounding. Narrow projections may be omitted.
 
-Across 225 windows, the audit records 46,381 eligible rectangles and 18,863 street conflicts. The bake replaces 14,149 conflicting rectangles with 64,756 wings. The other 4,714 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
+Across 225 windows, the audit records 85,601 eligible rectangles and 33,660 street conflicts. The bake replaces 25,308 conflicting rectangles with 117,076 wings. The other 8,352 keep their original placement checks. These are geometry counts. Water, named models and overlapping surveys still affect what appears on screen.
 
 ## Reproduce
 
@@ -48,7 +48,7 @@ python3 packaging/fetch_modern.py crates/timefly/assets --write-pins
 
 Follow the [modern publication steps](../../modern/README.md#updating-the-data) to ship the new packs.
 
-The cache stores compressed source windows keyed by route, bounds and data releases. A full rebuild downloads only intersecting Parquet row groups and raster windows. Use `--discard-inputs` to release each window’s inputs after processing on a small disk. The tests decode every shipped frame and check all route probes and additional district centres.
+The cache stores compressed source windows keyed by route, bounds and data releases. A full rebuild downloads only intersecting Parquet row groups and raster windows. Use `--discard-inputs` to release each window’s inputs after processing on a small disk. The tests decode every shipped frame and check every approach, district centre and outer kilometre on both district axes.
 
 ## Bundle format
 

@@ -215,6 +215,37 @@ def test_street_fit_preserves_parent_and_recess_after_packing(monkeypatch):
     assert stats["large"] == 0 and np.all(stack["base"] >= PART)
 
 
+def _check_district(key, target, boxes, assets, index):
+    # Overlapping windows assign buildings to the first owner. Shibuya owns
+    # much of central Shinjuku, so use the spatial index as the game does.
+    lat, lon = target
+    [(west, south, east, north)] = boxes
+    sx = METRES * np.cos(np.radians(lat))
+    assert np.isclose((north - south) * METRES, 10000)
+    assert np.isclose((east - west) * sx, 10000)
+    frames = []
+    for i, (w, s, e, n, _, _) in enumerate(index):
+        if w <= east * 1e7 and e >= west * 1e7 and s <= north * 1e7 and n >= south * 1e7:
+            frames.extend(decode((assets / f"{i}.ohb").read_bytes()))
+    data = np.concatenate(frames)
+    dx = np.abs(data["lon"] * 1e-7 - lon) * sx
+    dy = np.abs(data["lat"] * 1e-7 - lat) * METRES
+    inside = (dx <= 5000) & (dy <= 5000)
+    assert np.any(dx * dx + dy * dy < 1500**2), key
+    assert np.any(inside & (dx > 4000)), key
+    assert np.any(inside & (dy > 4000)), key
+    if key in {
+        "district-yokohama",
+        "district-dubai-marina",
+        "district-doha-west-bay",
+        "district-tokyo-shinjuku",
+        "district-paris-la-defense",
+        "district-london-canary-wharf",
+    }:
+        core = (dx <= 1500) & (dy <= 1500)
+        assert np.sum(core & (data["height"] >= 1000)) >= 10, key
+
+
 def test_shipped_approaches():
     directory = ROOT / "data/buildings/modern"
     audit = json.loads((directory / "audit.json").read_bytes())
@@ -226,16 +257,7 @@ def test_shipped_approaches():
     assert len(original) == 109
     assert len(routes) == len(audit["approaches"]) == 225
     assert len({key for key, _, _ in routes}) == len(routes)
-    expanded = set(
-        """accra amman cumilla damascus dortmund faisalabad hefei jieyang kabul
-        kampala khartoum kinshasa kochi mansoura onitsha peshawar quanzhou
-        rawalpindi shenyang varanasi yangon yaounde yogyakarta zhengzhou""".split()
-    )
-    assert {
-        key.removeprefix("district-")
-        for key, centre, _ in routes
-        if centre.get("half_width_m") == 5000
-    } == expanded
+    assert audit["district_margins_m"] == [5000]
     cursor = total = size = 0
     sums = dict(large=0, conflicts=0, fitted=0, wings=0)
     for key, centre, boxes in routes:
@@ -262,7 +284,7 @@ def test_shipped_approaches():
             row["heights"].get(k, 0) for k in ("part_height", "part_floors", "podium")
         )
         if key == "district-yokohama":
-            # Landmark Tower in Minato Mirai, west of the pier survey centre.
+            # Landmark Tower in Minato Mirai.
             assert np.any(
                 (data["height"] == 2958)
                 & (np.abs(data["lat"] - 354545970) < 1000)
@@ -284,35 +306,15 @@ def test_shipped_approaches():
                 & (np.abs(data["lat"] - 436490000) < 50000)
                 & (np.abs(data["lon"] + 793790000) < 50000)
             )
-        if key in {
-            "district-yokohama",
-            "district-dubai-marina",
-            "district-doha-west-bay",
-            "district-tokyo-shinjuku",
-            "district-paris-la-defense",
-            "district-london-canary-wharf",
-        }:
-            assert np.sum(data["height"] >= 1000) >= 10
-        district = key.startswith("district-")
-        for probe in ("target",) if district else ("target", "core", "eye"):
-            lat, lon = centre[probe]
-            dx = (data["lon"] * 1e-7 - lon) * np.cos(np.radians(lat))
-            dy = data["lat"] * 1e-7 - lat
-            assert (
-                np.min(dx * dx + dy * dy) < ((1500 if district else 2500) / METRES) ** 2
-            ), (key, probe)
-            if district:
-                wide = key.removeprefix("district-") in expanded
-                half = 5000 if wide else 1500
-                assert centre["half_width_m"] == half
-                [(west, south, east, north)] = boxes
-                assert np.isclose((north - south) * METRES, 2 * half)
-                assert np.isclose(
-                    (east - west) * METRES * np.cos(np.radians(lat)), 2 * half
-                )
-                if wide:
-                    for axis in (dx, dy):
-                        assert np.max(np.abs(axis)) * METRES > 4000, key
+        if key.startswith("district-"):
+            assert centre["half_width_m"] == 5000
+            _check_district(key, centre["target"], boxes, assets, index)
+        else:
+            for probe in ("target", "core", "eye"):
+                lat, lon = centre[probe]
+                dx = (data["lon"] * 1e-7 - lon) * np.cos(np.radians(lat))
+                dy = data["lat"] * 1e-7 - lat
+                assert np.min(dx * dx + dy * dy) < (2500 / METRES) ** 2, (key, probe)
     assert cursor == len(index)
     assert (
         sum(a["buildings"] for a in audit["approaches"].values()) == audit["buildings"]

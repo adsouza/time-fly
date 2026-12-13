@@ -9,7 +9,7 @@ with file sizes and SHA-256 checksums. The sizes below cover each complete colle
 
 | Collection and rebuild guide | Pack directories in Time Fly Data | Installed size | Game pins |
 |---|---|---:|---|
-| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 144 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
+| [Modern](modern/) | `modern-buildings/`, `modern-roads/`, `modern-piers/` | 241 MB | [Revision](modern/revision.txt) · [Checksums](modern/packs.json) |
 | [Dated OpenStreetMap](osm/history/) | `osm-buildings/`, `osm-roads/` | 247 MB | [Revision](osm/history/revision.txt) · [Checksums](osm/history/packs.json) |
 | [OpenHistoricalMap](historical/) | `ohm-buildings/`, `historical-roads/`, `ohm-industry/`, `ohm-political/` | 288 MB | [Revision](historical/revision.txt) · [Checksums](historical/packs.json) |
 
@@ -961,7 +961,7 @@ The worldwide OHM industry survey adds dated mines, quarries, mills, factories a
 
 ## Modern waterfront piers
 
-The 2026 view streams 5,469 decks and 609 buildings across 161 survey areas.
+The 2026 view streams 10,987 decks and 797 buildings across 177 survey areas.
 The [modern survey guide](modern/) covers offline installation and publication of the pier packs.
 Run `uv run --script packaging/bake_metro_piers.py /tmp/pier-cache` to rebuild the
 [compressed geometry](modern/) from
@@ -976,15 +976,15 @@ land, water and building IDs.
 
 The bake checks 109 city approaches, including the 2,500 m windows around
 each flight's target, core and eye. It extends 200 m beyond the building survey
-in each of the 116 skyline districts, giving half-widths of 1,700 m for 92
-districts and 5,200 m for 24. Five additional port areas use a 1,700 m half-width. Yokohama’s pier window
-remains centred on the port, east of the building survey centre. Each mapped pier belongs
+in each of the 116 skyline districts, giving a 5,200 m half-width. The wider
+Yokohama district includes the original port window. Five additional port
+areas use a 1,700 m half-width. Each mapped pier belongs
 to one area even where windows overlap. The five original waterfronts keep
-priority. Of the 230 areas, 69 supplied no unique line or polygon.
+priority. Of the 230 areas, 53 supplied no unique line or polygon.
 
-The 11,026 OpenStreetMap pier features comprise 3,706 area features and 7,320
+The 19,950 OpenStreetMap pier features comprise 6,873 area features and 13,077
 centrelines. The bake keeps whole polygons, estimates a four-metre width for
-lines and merges adjoining surfaces, preserving holes. It records 38 points
+lines and merges adjoining surfaces, preserving holes. It records 57 points
 without inferring outlines. A deck uses the deepest wet sample among its
 vertices and triangle centres. It sits 2.25 m above that local water level,
 including on lakes and rivers. A deck with no resolved water stays hidden.
