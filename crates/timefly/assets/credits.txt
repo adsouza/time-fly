@@ -499,7 +499,7 @@ OpenFreeMap, using the OpenMapTiles schema. https://www.openstreetmap.org/copyri
 https://openfreemap.org/  https://openmaptiles.org/
 
 Historical bridge approaches (ODbL 1.0)
-(c) Ville de Paris, Direction de l’Urbanisme
+(c) Ville de Paris, Direction de l'Urbanisme
 https://opendata.paris.fr/explore/dataset/troncon_voie/
 https://opendata.paris.fr/explore/dataset/denominations-emprises-voies-actuelles/
 (c) OpenStreetMap contributors and OpenHistoricalMap contributors
