@@ -74635,6 +74635,534 @@
           "top_m": 29.0
         }
       ]
+    },
+    {
+      "id": "copenhagen-smk",
+      "rank": 766,
+      "group": "copenhagen-smk",
+      "name": "SMK",
+      "category": "museums & galleries",
+      "anchor": [55.68889, 12.57861],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [117, 79]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-smk"
+          },
+          "caption": "Copenhagen, 1896",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Gallery_of_Denmark"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-the-little-mermaid",
+      "rank": 767,
+      "group": "copenhagen-the-little-mermaid",
+      "name": "The Little Mermaid",
+      "category": "monuments & public art",
+      "anchor": [55.692861, 12.599278],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [4, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-the-little-mermaid"
+          },
+          "caption": "Copenhagen, 1913",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Little_Mermaid_(statue)"
+          ],
+          "top_m": 2.4
+        }
+      ]
+    },
+    {
+      "id": "stockholm-3arena",
+      "rank": 768,
+      "group": "stockholm-3arena",
+      "name": "3Arena",
+      "category": "sports & racing",
+      "anchor": [59.2908, 18.0853],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [151, 190]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2013,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-3arena"
+          },
+          "caption": "Stockholm, 2013",
+          "sources": [
+            "https://en.wikipedia.org/wiki/3Arena_(Stockholm)"
+          ],
+          "top_m": 45.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-avicii-arena",
+      "rank": 769,
+      "group": "stockholm-avicii-arena",
+      "name": "Avicii Arena",
+      "category": "sports & racing",
+      "anchor": [59.29361, 18.08333],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [118, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-avicii-arena"
+          },
+          "caption": "Stockholm, 1989",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Avicii_Arena"
+          ],
+          "top_m": 85.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-dramaten",
+      "rank": 770,
+      "group": "stockholm-dramaten",
+      "name": "Dramaten",
+      "category": "performance & entertainment",
+      "anchor": [59.33333, 18.07694],
+      "yaw_deg": 63,
+      "footprint": {
+        "rect": [49, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1908,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-dramaten"
+          },
+          "caption": "Stockholm, 1908",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Dramatic_Theatre"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-fotografiska",
+      "rank": 771,
+      "group": "stockholm-fotografiska",
+      "name": "Fotografiska",
+      "category": "museums & galleries",
+      "anchor": [59.3177861, 18.08472],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [109, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-fotografiska"
+          },
+          "caption": "Stockholm, 1906",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fotografiska"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-kungliga-operan",
+      "rank": 772,
+      "group": "stockholm-kungliga-operan",
+      "name": "Kungliga Operan",
+      "category": "performance & entertainment",
+      "anchor": [59.32972, 18.07056],
+      "yaw_deg": 1,
+      "footprint": {
+        "rect": [76, 63]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-kungliga-operan"
+          },
+          "caption": "Stockholm, 1898",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Swedish_Opera"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-mariahissen",
+      "rank": 773,
+      "group": "stockholm-mariahissen",
+      "name": "Mariahissen",
+      "category": "other architecture",
+      "anchor": [59.32086, 18.0643],
+      "yaw_deg": 78,
+      "footprint": {
+        "rect": [43, 49]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1885,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-mariahissen"
+          },
+          "caption": "Stockholm, 1885",
+          "sources": [
+            "https://mapcarta.com/W316570736"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-nationalmuseum",
+      "rank": 774,
+      "group": "stockholm-nationalmuseum",
+      "name": "Nationalmuseum",
+      "category": "museums & galleries",
+      "anchor": [59.3286, 18.0781],
+      "yaw_deg": 38,
+      "footprint": {
+        "rect": [93, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-nationalmuseum"
+          },
+          "caption": "Stockholm, 1866",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nationalmuseum"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-nobel-prize-museum",
+      "rank": 775,
+      "group": "stockholm-nobel-prize-museum",
+      "name": "Nobel Prize Museum",
+      "category": "museums & galleries",
+      "anchor": [59.3246389, 18.071425],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [61, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1776,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-nobel-prize-museum"
+          },
+          "caption": "Stockholm, 1776",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nobel_Prize_Museum"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-nordiska-museet",
+      "rank": 776,
+      "group": "stockholm-nordiska-museet",
+      "name": "Nordiska Museet",
+      "category": "museums & galleries",
+      "anchor": [59.3292, 18.0933],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [124, 36]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1907,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-nordiska-museet"
+          },
+          "caption": "Stockholm, 1907",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Nordic_Museum"
+          ],
+          "top_m": 67.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-riddarholmen-church",
+      "rank": 777,
+      "group": "stockholm-riddarholmen-church",
+      "name": "Riddarholmen Church",
+      "category": "religious sites",
+      "anchor": [59.32472, 18.06472],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [43, 69]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1300,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-riddarholmen-church"
+          },
+          "caption": "Stockholm, 1300",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Riddarholmen_Church"
+          ],
+          "top_m": 90.04
+        }
+      ]
+    },
+    {
+      "id": "stockholm-royal-palace",
+      "rank": 778,
+      "group": "stockholm-royal-palace",
+      "name": "Royal Palace",
+      "category": "palaces, forts & castles",
+      "anchor": [59.32694, 18.07167],
+      "yaw_deg": 16,
+      "footprint": {
+        "rect": [128, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1754,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-royal-palace"
+          },
+          "caption": "Stockholm, 1754",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stockholm_Palace"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-stockholm-cathedral",
+      "rank": 779,
+      "group": "stockholm-stockholm-cathedral",
+      "name": "Stockholm Cathedral",
+      "category": "religious sites",
+      "anchor": [59.32583, 18.07056],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [37, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1306,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-stockholm-cathedral"
+          },
+          "caption": "Stockholm, 1306",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Storkyrkan"
+          ],
+          "top_m": 66.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-stockholm-city-hall",
+      "rank": 780,
+      "group": "stockholm-stockholm-city-hall",
+      "name": "Stockholm City Hall",
+      "category": "government & civic",
+      "anchor": [59.3275, 18.055],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [109, 77]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1923,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-stockholm-city-hall"
+          },
+          "caption": "Stockholm, 1923",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stockholm_City_Hall"
+          ],
+          "top_m": 106.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-stockholms-stadion",
+      "rank": 781,
+      "group": "stockholm-stockholms-stadion",
+      "name": "Stockholms Stadion",
+      "category": "sports & racing",
+      "anchor": [59.34528, 18.07917],
+      "yaw_deg": 60,
+      "footprint": {
+        "rect": [147, 211]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-stockholms-stadion"
+          },
+          "caption": "Stockholm, 1912",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stockholm_Olympic_Stadium"
+          ],
+          "top_m": 38.0
+        }
+      ]
     }
   ]
 }

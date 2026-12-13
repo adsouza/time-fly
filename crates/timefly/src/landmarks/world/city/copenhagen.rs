@@ -121,6 +121,17 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.oval(DARK, [6., 24., 62., 9.], 0., 5.);
             s.drum(DARK, [0., 24., 6., 4.], 5., 9.);
         }
+        "smk" => {
+            s.pitched(BRICK, [0., 0., 115., 32.], 23.);
+            s.masonry(SAND, [44., 0., 26., 39.], 0., 22.);
+            s.masonry(SAND, [-44., 0., 26., 39.], 0., 22.);
+            s.portico(PALE, [0., 18., 31., 8.], 0., 26.);
+            s.curtain(GLASS, [0., -28., 104., 21.], 0., 22.);
+        }
+        "the-little-mermaid" => {
+            s.oval(STONE, [0., 0., 3., 2.], 0., 1.);
+            s.statue(COPPER, [0., 0., 1., 1.], 1., 2.4);
+        }
         _ => return None,
     }
     Some(())
