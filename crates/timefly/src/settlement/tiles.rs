@@ -1736,8 +1736,12 @@ pub(super) fn stream_settlement_tiles(
         return;
     };
     if let Some(rails) = rails
-        && view.grid.spec.snapshot.calendar_year().floor() as i32
+        && (view.grid.spec.snapshot.calendar_year().floor() as i32
             == timefly_core::deep_time::PRESENT_YEAR_CE
+            || source
+                .works
+                .landmarks()
+                .any(crate::railways::carries_tracks))
     {
         // Wait for the same tile resolution as the tree stream so new
         // procedural houses cannot be cached across a surveyed right of way.
