@@ -232,6 +232,37 @@ fn a_district_turned_to_its_city_turns_its_houses() {
 }
 
 #[test]
+fn dense_rooflines_vary_between_blocks_and_within_them() {
+    let style = Style::Modern;
+    let d = full(style);
+    let site = site(style, d, 3);
+    let built = layout(d, &site);
+    assert_eq!(built, layout(d, &site));
+
+    // Relative standard deviation at both distances. Independent uniform
+    // heights gave about 11% for houses and only 3% for whole blocks.
+    let spread = |buildings: &[Building]| {
+        let mean = buildings.iter().map(|b| b.height_m).sum::<f32>() / buildings.len() as f32;
+        let variance = buildings
+            .iter()
+            .map(|b| (b.height_m / mean - 1.).powi(2))
+            .sum::<f32>()
+            / buildings.len() as f32;
+        variance.sqrt()
+    };
+    assert!(spread(&built.buildings) > 0.13);
+    assert!(spread(&built.masses) > 0.05);
+    for block in &built.masses {
+        let houses = built.buildings.iter().filter(|b| {
+            let [x, z] = b.footprint.centre;
+            block.footprint.contains(x, z, 0.)
+        });
+        let mean = houses.clone().map(|b| b.height_m).sum::<f32>() / houses.count() as f32;
+        assert!((mean - block.height_m).abs() < 0.001);
+    }
+}
+
+#[test]
 fn the_core_stands_taller_than_the_edge() {
     let style = Style::Medieval;
     let mean = |core: u8| {

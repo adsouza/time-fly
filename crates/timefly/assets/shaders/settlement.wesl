@@ -13,7 +13,7 @@
 //
 // Fragment: the part (COLOR.r × 255: 0 wall, 1 roof) and the tag's material pick an entry of the
 // look: the surface's layer in the kit texture arrays and a tint. The colour layer times the tint,
-// jittered a little by the seed, is the albedo; the normal-and-roughness layer bends the face's
+// varied in tone and warmth by the seed, is the albedo; the normal-and-roughness layer bends the face's
 // normal (its tangent along the face's first axis, its bitangent along the second) and sets the
 // roughness. Wall faces then paint their openings (`Openings` in settlement/meshes.rs, COLOR.b ×
 // 255; COLOR.a the face's half width in the unit form): a doorway under a timber lintel and a few
@@ -388,6 +388,17 @@ fn unit(seed: u32) -> f32 {
     return f32(pcg(seed) >> 8u) / 16777216.0;
 }
 
+// Separate draws for walls and roofs, shared by the full and block meshes.
+// Vary lightness and warmth around the kit colour in linear RGB. Roofs
+// carry more contrast since they dominate the view from above.
+fn finish_tint(seed: u32, roof: bool) -> vec3<f32> {
+    let bits = pcg(seed ^ select(0x27d4eb2fu, 0x94d049bbu, roof));
+    let tone = f32(bits >> 16u) / 32767.5 - 1.0;
+    let warmth = f32(bits & 65535u) / 32767.5 - 1.0;
+    let light = 1.0 + tone * look.params.w * select(0.65, 1.0, roof);
+    return light * (vec3<f32>(1.0) + warmth * vec3<f32>(0.13, 0.0, -0.17));
+}
+
 // A city street block's top (`Openings::CityBlock`, city fabric's middle band): its houses'
 // roofs and yards seen from above, at `p` (m from its centre) on a top `half` (m) on a side.
 // The seed carries the block's grain (`city_block_seed`): its houses' depth and frontage
@@ -399,7 +410,7 @@ fn city_roofs(p: vec2<f32>, half: vec2<f32>, seed: u32, roof: vec3<f32>, pixel: 
     let depth = max(f32(seed & 0xffu) * 0.25, 4.0);
     let front = max(f32((seed >> 8u) & 0xffu) * 0.25, 4.0);
     let packed = ((seed >> 16u) & 1u) == 1u;
-    var tone = 1.0;
+    var tint = vec3<f32>(1.0);
     var yard = 0.0;
     var yard_share = 0.0;
     if packed {
@@ -410,7 +421,7 @@ fn city_roofs(p: vec2<f32>, half: vec2<f32>, seed: u32, roof: vec3<f32>, pixel: 
         yard = step(abs(f.x), CITY_COURT) * step(abs(f.y), CITY_COURT);
         yard_share = 4.0 * CITY_COURT * CITY_COURT;
         let house = pcg(seed ^ (bitcast<u32>(id.x) * 73856093u) ^ (bitcast<u32>(id.y) * 19349663u));
-        tone = (0.85 + 0.3 * unit(house)) * select(0.92, 1.06, abs(f.x) > abs(f.y));
+        tint = finish_tint(house, true) * select(0.92, 1.06, abs(f.x) > abs(f.y));
     } else {
         let inner = half - abs(p);
         let across_x = inner.x < inner.y;
@@ -422,9 +433,9 @@ fn city_roofs(p: vec2<f32>, half: vec2<f32>, seed: u32, roof: vec3<f32>, pixel: 
         yard_share = open.x * open.y / max(4.0 * half.x * half.y, 1.0);
         let id = i32(floor(along / front));
         let house = pcg(seed ^ (side * 2654435761u) ^ (bitcast<u32>(id) * 73856093u));
-        tone = (0.85 + 0.3 * unit(house)) * select(0.9, 1.08, e < 0.5 * depth);
+        tint = finish_tint(house, true) * select(0.9, 1.08, e < 0.5 * depth);
     }
-    let detail = mix(roof * tone, CITY_YARD, yard);
+    let detail = mix(roof * tint, CITY_YARD, yard);
     let mean = mix(roof, CITY_YARD, yard_share);
     let small = min(front, depth);
     let seen = 1.0 - smoothstep(0.15 * small, 0.6 * small, pixel);
@@ -624,14 +635,17 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let tag = in.tag;
     let material = min((tag >> 24u) & 63u, 3u);
     let seed = tag & 0xFFFFFFu;
-    let entry = material * 2u + min(u32(in.part.x), 1u);
+    let face = normalize(in.world_normal);
+    let block = in.part.y > 0.5;
+    // The generic block box marks every face as roof, including its walls.
+    let roof = u32(in.part.x) != 0u && !(block && abs(face.y) < 0.5);
+    let entry = material * 2u + u32(roof);
     let surface = look.surfaces[entry];
-    let jitter = 1.0 + (unit(seed ^ 0x27d4eb2fu) * 2.0 - 1.0) * look.params.w;
+    let jitter = finish_tint(seed, roof);
     // Sampled whatever the tier (uniform control flow), the block tier's then unused.
     let layer = i32(surface.x);
     let texel = textureSample(colour_array, colour_sampler, in.uv, layer).rgb;
     let nr = textureSample(normal_array, normal_sampler, in.uv, layer);
-    let face = normalize(in.world_normal);
     let tangent_normal = nr.xyz * 2.0 - 1.0;
     // Texture rows run down the face while its second axis runs up: flip the bitangent's.
     let bent = normalize(
@@ -639,8 +653,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             - in.world_bitangent * tangent_normal.y
             + face * tangent_normal.z,
     );
-    let block = in.part.y > 0.5;
-    let wall = u32(in.part.x) == 0u && !block;
+    let wall = !roof && !block;
     let code = u32(in.openings.x);
     let facade = u32(look.means[material * 2u].w + 0.5);
     let urban = facade == FACADE_WINDOWS || facade == FACADE_GLAZED;
@@ -658,19 +671,13 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let hue = select(
         vec3<f32>(1.0),
         FACADE_HUES[pcg(seed ^ 0x2545f491u) & 3u],
-        facade > 0u && (u32(in.part.x) == 0u || block),
+        facade > 0u && !roof,
     );
-    var albedo = select(
-        select(texel * surface.yzw * jitter * weather * hue, opening_colour, painted),
-        look.means[entry].rgb,
-        block,
-    );
+    let base = select(texel * surface.yzw * weather, look.means[entry].rgb, block);
+    var albedo = select(base * jitter * hue, opening_colour, painted);
     // Derivatives in uniform control flow only (Tint rejects fwidth under the `block` branch).
     let face_w = fwidth(in.face_m);
     let pixel = length(face_w);
-    if block && abs(face.y) < 0.5 {
-        albedo = look.means[material * 2u].rgb * jitter * hue;
-    }
     var glazing = 0.0;
     if modern {
         let tower = !house && facade == FACADE_GLAZED && in.openings.z >= FACADE_TOWER_M;
@@ -713,8 +720,9 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     }
     // A city street block's top: its houses' roofs and yards.
     if block && u32(in.openings.x) == OPENINGS_CITY_BLOCK && face.y > 0.5 {
-        let roof = look.means[material * 2u + 1u].rgb * jitter;
-        albedo = city_roofs(in.face_m, in.openings.yz, seed, roof, pixel);
+        // A whole block shares only a hint of colour underneath its individual roofs.
+        let mean = mix(base, albedo, 0.25);
+        albedo = city_roofs(in.face_m, in.openings.yz, seed, mean, pixel);
     }
     // Surface layers: baked brick, whitewash and stone.
     let masonry = layer == 0 || layer == 2 || layer == 6;

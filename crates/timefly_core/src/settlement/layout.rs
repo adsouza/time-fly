@@ -545,6 +545,13 @@ fn grid_for(site: &Site) -> Grid {
     }
 }
 
+/// Favour the shorter and taller houses in the local range. Smoothstep keeps
+/// the same mean and limits while making adjacent rooflines more distinct.
+pub(super) fn house_height([lo, hi]: [f32; 2], draw: f64) -> f32 {
+    let t = draw as f32;
+    lo + (hi - lo) * (t * t * (3.0 - 2.0 * t))
+}
+
 /// A present-day town's share of its plots, nearest the centre first, in towers and then in
 /// blocks of flats; the rest are suburbs ([`metro_zone`]).
 pub const METRO_TOWERS: f64 = 0.06;
@@ -1079,7 +1086,7 @@ fn grid_layout(site: &Site) -> Layout {
         let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
         let centre = rot(u, cv);
         extent = extent.max((u.abs() + half_pu).max(v.abs() + half_pv));
-        let height = height_m[0] + (height_m[1] - height_m[0]) * pick(2) as f32;
+        let height = house_height(height_m, pick(2));
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre,
@@ -1157,8 +1164,7 @@ fn ring(site: &Site) -> Layout {
                     half: [l / 2.0, w / 2.0],
                     yaw: -a,
                 },
-                height_m: RING_HEIGHT_M[0]
-                    + (RING_HEIGHT_M[1] - RING_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32,
+                height_m: house_height(RING_HEIGHT_M, unit(STREAM_PLOT, 4 * k + 2)),
                 form: FORM_SHELTER,
                 material: MATERIAL_REED,
             });
@@ -1258,8 +1264,7 @@ fn medieval_village(site: &Site) -> Layout {
         let k = k as u64;
         let w = w0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k));
         let d = d0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k + 1));
-        let h = COTTAGE_HEIGHT_M[0]
-            + (COTTAGE_HEIGHT_M[1] - COTTAGE_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32;
+        let h = house_height(COTTAGE_HEIGHT_M, unit(STREAM_PLOT, 4 * k + 2));
         (w, d, h)
     };
     let mut out = Layout::default();
