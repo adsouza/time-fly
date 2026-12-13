@@ -62,6 +62,90 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.curtain(GLASS, [0., 0., 94., 66.], 0., 21.);
             s.masonry(PALE, [0., 0., 52., 77.], 0., 23.);
         }
+        "national-archives-museum" => {
+            s.masonry(PALE, [0., 0., 97., 65.], 0., 30.);
+            s.portico(PALE, [0., 35., 74., 12.], 0., 33.);
+            s.stairs([40., 42., 12., 15.], 0., 5.);
+            s.stairs([-40., 42., 12., 15.], 0., 5.);
+        }
+        "national-gallery-of-art-west-building" => {
+            s.masonry(SAND, [0., 0., 208., 85.], 0., 23.);
+            s.rotunda(METAL, [0., 0., 43., 43.], 23., 39.);
+            s.portico(PALE, [0., 46., 48., 18.], 0., 25.);
+        }
+        "national-gallery-of-art-east-building" => {
+            s.masonry(PALE, [-33., 2., 43., 67.], 0., 28.);
+            s.lean(SAND, [27., 10., 51., 36.], 0., 27.);
+            s.shard(GLASS, [8., -16., 49., 48.], 0., 31.);
+        }
+        "national-museum-of-african-american-history-and-culture" => {
+            s.corona();
+        }
+        "national-museum-of-american-history" => {
+            s.masonry(PALE, [0., 0., 191., 91.], 0., 22.);
+            s.block(WHITE, [0., 0., 193., 94.], 22., 26.);
+            s.curtain(GLASS, [0., 44., 94., 10.], 0., 16.);
+        }
+        "national-museum-of-natural-history" => {
+            s.masonry(SAND, [0., 0., 211., 92.], 0., 27.);
+            s.rotunda(COPPER, [0., 17., 49., 49.], 26., 56.);
+            s.portico(PALE, [0., 47., 44., 13.], 0., 32.);
+        }
+        "national-museum-of-the-american-indian" => {
+            s.drum(SAND, [0., 0., 90., 72.], 0., 27.);
+            s.drum(SAND, [24., 14., 54., 65.], 0., 31.);
+            s.drum(SAND, [-28., -17., 55., 46.], 0., 24.);
+        }
+        "national-portrait-gallery" => {
+            s.masonry(PALE, [55., 0., 31., 113.], 0., 21.);
+            s.masonry(PALE, [-55., 0., 31., 113.], 0., 21.);
+            s.portico(PALE, [55., 58., 26., 9.], 0., 23.);
+            s.portico(PALE, [-55., 58., 26., 9.], 0., 23.);
+            s.masonry(PALE, [0., -45., 137., 24.], 0., 23.);
+            s.masonry(PALE, [0., 45., 137., 24.], 0., 23.);
+            s.vault(GLASS, [0., 0., 81., 68.], 20., 27.);
+        }
+        "smithsonian-institution-building" => {
+            s.pitched(RED, [0., 0., 125., 29.], 23.);
+            s.belfry(RED, [48., 12., 12., 12.], 0., 37.);
+            s.belfry(RED, [-48., 12., 12., 12.], 0., 37.);
+            s.belfry(RED, [-8., 9., 12., 12.], 0., 44.);
+            s.belfry(RED, [7., 13., 9., 9.], 0., 39.);
+        }
+        "supreme-court-of-the-united-states" => {
+            s.masonry(WHITE, [0., 0., 91., 107.], 0., 23.);
+            s.portico(WHITE, [0., 54., 48., 18.], 0., 29.);
+            s.stairs([0., 75., 47., 25.], 0., 5.);
+        }
+        "the-pentagon" => {
+            s.pentagon();
+        }
+        "thomas-jefferson-memorial" => {
+            s.oval(PALE, [0., 0., 52., 52.], 0., 4.);
+            s.memoriallarge();
+            s.portico(WHITE, [0., 24., 25., 12.], 4., 21.);
+        }
+        "tomb-of-the-unknown-soldier" => {
+            s.stairs([0., 0., 21., 16.], 0., 2.);
+            s.block(WHITE, [0., 0., 4., 3.], 2., 4.);
+            s.block(WHITE, [5., 0., 2., 2.], 2., 2.6);
+            s.block(WHITE, [-5., 0., 2., 2.], 2., 2.6);
+        }
+        "united-states-holocaust-memorial-museum" => {
+            s.masonry(BRICK, [0., 0., 82., 52.], 0., 21.);
+            s.masonry(STONE, [29., 17., 21., 22.], 0., 26.);
+            s.masonry(STONE, [-29., 17., 21., 22.], 0., 26.);
+            s.barrel(GLASS, [0., 0., 21., 52.], 21., 28.);
+        }
+        "vietnam-veterans-memorial" => {
+            s.wall();
+        }
+        "washington-national-cathedral" => {
+            s.nave(STONE, [0., 0., 82., 156.], 49.);
+            s.belfry(STONE, [15., 67., 15., 15.], 0., 71.);
+            s.belfry(STONE, [-15., 67., 15., 15.], 0., 71.);
+            s.belfry(PALE, [0., -25., 21., 21.], 0., 92.);
+        }
         _ => return None,
     }
     Some(())

@@ -323,6 +323,10 @@ impl Site<'_> {
     pub(super) fn memorial(&mut self) {
         self.circular_temple(6., 8., 0.);
     }
+    pub(super) fn memoriallarge(&mut self) {
+        self.circular_temple(21., 16., 4.);
+        self.statue(DARK, [0., 0., 4., 4.], 4., 13.);
+    }
     pub(super) fn veterans(&mut self) {
         for i in 0..19 {
             self.statue(
@@ -333,6 +337,49 @@ impl Site<'_> {
             );
         }
         self.block(DARK, [-13., 0., 1., 35.], 0., 4.);
+    }
+    pub(super) fn corona(&mut self) {
+        for i in 0..3 {
+            let y = 5. + i as f32 * 9.;
+            let w = 64. + i as f32 * 4.;
+            self.taper(BRICK, [0., 0., w, w], y, y + 8., [w + 8., w + 8.]);
+            self.block(DARK, [0., 0., w, w], y + 8., y + 9.);
+        }
+        self.curtain(GLASS, [0., 0., 62., 62.], 0., 5.);
+    }
+    pub(super) fn pentagon(&mut self) {
+        for band in 0..5 {
+            let r = 93. + band as f32 * 35.;
+            for i in 0..5 {
+                let u = radial(i, 5);
+                let v = radial(i + 1, 5);
+                let panel = [u * r, v * r, v * (r + 24.), u * (r + 24.)];
+                self.polygon(PALE, &panel, 0., 23.);
+                self.polygon(TILE, &panel, 23., 24.);
+                if band < 4 {
+                    let t = (u + v) * 0.5;
+                    self.polygon(
+                        STONE,
+                        &[
+                            t * (r + 24.) - u * 8.,
+                            t * (r + 24.) + u * 8.,
+                            t * (r + 35.) + u * 8.,
+                            t * (r + 35.) - u * 8.,
+                        ],
+                        0.,
+                        20.,
+                    );
+                }
+            }
+        }
+    }
+    pub(super) fn wall(&mut self) {
+        for sign in [-1., 1.] {
+            for i in 0..24 {
+                let x = i as f32 * 3.;
+                self.block(DARK, [sign * x, x * 0.42, 3.1, 1.4], 0., 3.2 - x * 0.035);
+            }
+        }
     }
 }
 impl Site<'_> {

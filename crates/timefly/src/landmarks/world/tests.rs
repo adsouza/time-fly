@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 300);
+    assert_eq!(tested.len(), 316);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -348,5 +348,14 @@ fn bay_area_courtyard_and_shipping_channels_stay_open() {
     for x in [-775., 775.] {
         assert!(occupied(&bridge, x, 61., 0.));
         assert!(!occupied(&bridge, x, 40., 0.));
+    }
+}
+
+#[test]
+fn pentagon_has_five_rings_and_an_open_court() {
+    let m = at("washingtondc-the-pentagon", 1943);
+    assert!(!occupied(&m, 0., 10., 0.));
+    for i in 0..5 {
+        assert!(occupied(&m, 104. + 35. * i as f32, 15., 0.));
     }
 }

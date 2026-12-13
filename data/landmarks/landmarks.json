@@ -64044,6 +64044,535 @@
           "top_m": 23.0
         }
       ]
+    },
+    {
+      "id": "washingtondc-national-archives-museum",
+      "rank": 446,
+      "group": "washingtondc-national-archives-museum",
+      "name": "National Archives Museum",
+      "category": "education, science & libraries",
+      "anchor": [38.89278, -77.02306],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [99, 100]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-archives-museum"
+          },
+          "caption": "Washington, D.C., 1935",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Archives_Building"
+          ],
+          "top_m": 33.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-gallery-of-art-west-building",
+      "rank": 447,
+      "group": "washingtondc-national-gallery-of-art-west-building",
+      "name": "National Gallery of Art – West Building",
+      "category": "museums & galleries",
+      "anchor": [38.8914, -77.02],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [210, 111]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1941,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-gallery-of-art-west-building"
+          },
+          "caption": "Washington, D.C., 1941",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Gallery_of_Art"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-gallery-of-art-east-building",
+      "rank": 448,
+      "group": "washingtondc-national-gallery-of-art-east-building",
+      "name": "National Gallery of Art - East Building",
+      "category": "museums & galleries",
+      "anchor": [38.89122, -77.01664],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [112, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1978,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-gallery-of-art-east-building"
+          },
+          "caption": "Washington, D.C., 1978",
+          "sources": [
+            "https://mapcarta.com/20625148"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-museum-of-african-american-history-and-culture",
+      "rank": 449,
+      "group": "washingtondc-national-museum-of-african-american-history-and-culture",
+      "name": "National Museum of African American History and Culture",
+      "category": "museums & galleries",
+      "anchor": [38.89111, -77.03278],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [81, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-museum-of-african-american-history-and-culture"
+          },
+          "caption": "Washington, D.C., 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_African_American_History_and_Culture"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-museum-of-american-history",
+      "rank": 450,
+      "group": "washingtondc-national-museum-of-american-history",
+      "name": "National Museum of American History",
+      "category": "museums & galleries",
+      "anchor": [38.89111, -77.03],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [194, 99]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-museum-of-american-history"
+          },
+          "caption": "Washington, D.C., 1964",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_American_History"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-museum-of-natural-history",
+      "rank": 451,
+      "group": "washingtondc-national-museum-of-natural-history",
+      "name": "National Museum of Natural History",
+      "category": "museums & galleries",
+      "anchor": [38.8913, -77.0259],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [213, 108]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-museum-of-natural-history"
+          },
+          "caption": "Washington, D.C., 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_Natural_History"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-museum-of-the-american-indian",
+      "rank": 452,
+      "group": "washingtondc-national-museum-of-the-american-indian",
+      "name": "National Museum of the American Indian",
+      "category": "museums & galleries",
+      "anchor": [38.8883, -77.0166],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [113, 95]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2004,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-museum-of-the-american-indian"
+          },
+          "caption": "Washington, D.C., 2004",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Museum_of_the_American_Indian"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-national-portrait-gallery",
+      "rank": 453,
+      "group": "washingtondc-national-portrait-gallery",
+      "name": "National Portrait Gallery",
+      "category": "museums & galleries",
+      "anchor": [38.897806, -77.023],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [143, 127]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1867,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-national-portrait-gallery"
+          },
+          "caption": "Washington, D.C., 1867",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Old_Patent_Office_Building"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-smithsonian-institution-building",
+      "rank": 454,
+      "group": "washingtondc-smithsonian-institution-building",
+      "name": "Smithsonian Institution Building",
+      "category": "museums & galleries",
+      "anchor": [38.8887472, -77.0259972],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [127, 38]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1855,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-smithsonian-institution-building"
+          },
+          "caption": "Washington, D.C., 1855",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Smithsonian_Institution_Building"
+          ],
+          "top_m": 44.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-supreme-court-of-the-united-states",
+      "rank": 455,
+      "group": "washingtondc-supreme-court-of-the-united-states",
+      "name": "Supreme Court of the United States",
+      "category": "government & civic",
+      "anchor": [38.89056, -77.00444],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [93, 176]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1935,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-supreme-court-of-the-united-states"
+          },
+          "caption": "Washington, D.C., 1935",
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_Supreme_Court_Building"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-the-pentagon",
+      "rank": 456,
+      "group": "washingtondc-the-pentagon",
+      "name": "The Pentagon",
+      "category": "government & civic",
+      "anchor": [38.87083, -77.055],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [515, 490]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1943,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-the-pentagon"
+          },
+          "caption": "Washington, D.C., 1943",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Pentagon"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-thomas-jefferson-memorial",
+      "rank": 457,
+      "group": "washingtondc-thomas-jefferson-memorial",
+      "name": "Thomas Jefferson Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.88139, -77.036528],
+      "yaw_deg": 270,
+      "footprint": {
+        "rect": [53, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1943,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-thomas-jefferson-memorial"
+          },
+          "caption": "Washington, D.C., 1943",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jefferson_Memorial"
+          ],
+          "top_m": 32.48
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-tomb-of-the-unknown-soldier",
+      "rank": 458,
+      "group": "washingtondc-tomb-of-the-unknown-soldier",
+      "name": "Tomb of the Unknown Soldier",
+      "category": "monuments & public art",
+      "anchor": [38.87639, -77.07225],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [22, 17]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-tomb-of-the-unknown-soldier"
+          },
+          "caption": "Washington, D.C., 1932",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tomb_of_the_Unknown_Soldier",
+            "https://mapcarta.com/N356582211"
+          ],
+          "top_m": 4.0
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-united-states-holocaust-memorial-museum",
+      "rank": 459,
+      "group": "washingtondc-united-states-holocaust-memorial-museum",
+      "name": "United States Holocaust Memorial Museum",
+      "category": "museums & galleries",
+      "anchor": [38.88667, -77.0325],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [84, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-united-states-holocaust-memorial-museum"
+          },
+          "caption": "Washington, D.C., 1993",
+          "sources": [
+            "https://en.wikipedia.org/wiki/United_States_Holocaust_Memorial_Museum"
+          ],
+          "top_m": 28.25
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-vietnam-veterans-memorial",
+      "rank": 460,
+      "group": "washingtondc-vietnam-veterans-memorial",
+      "name": "Vietnam Veterans Memorial",
+      "category": "monuments & public art",
+      "anchor": [38.89111, -77.04778],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [142, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-vietnam-veterans-memorial"
+          },
+          "caption": "Washington, D.C., 1982",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vietnam_Veterans_Memorial"
+          ],
+          "top_m": 3.2
+        }
+      ]
+    },
+    {
+      "id": "washingtondc-washington-national-cathedral",
+      "rank": 461,
+      "group": "washingtondc-washington-national-cathedral",
+      "name": "Washington National Cathedral",
+      "category": "religious sites",
+      "anchor": [38.93056, -77.07083],
+      "yaw_deg": 9,
+      "footprint": {
+        "rect": [84, 158]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "washingtondc-washington-national-cathedral"
+          },
+          "caption": "Washington, D.C., 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Washington_National_Cathedral"
+          ],
+          "top_m": 92.0
+        }
+      ]
     }
   ]
 }
