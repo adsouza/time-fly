@@ -32,6 +32,7 @@ fn footprint_at(
         half: side / 2,
         cells,
         towers: Vec::new(),
+        atlas: [None; 2],
     }
 }
 
@@ -65,6 +66,7 @@ fn full(style: Style) -> District {
         bazaars: 0,
         port: false,
         carthage: false,
+        atlas: None,
     }
 }
 
@@ -978,4 +980,29 @@ fn brownstone_blocks_face_out_and_keep_their_distant_mass() {
         );
     }
     assert!(count > built.buildings.len() / 2);
+}
+
+#[test]
+fn atlas_block_area_and_grid_share_affect_the_generated_streets() {
+    let style = Style::Grid;
+    let mut d = full(style);
+    let s = site(style, d, 42);
+    assert_eq!(district_grain(d, &s), grain(style));
+    d.atlas = Some(BlockSurvey {
+        hectares: 4.,
+        grid_percent: 100,
+    });
+    let regular = district_grain(d, &s);
+    assert!((regular.block_m[0] * regular.block_m[1] - 40_000.).abs() < 0.01);
+    assert_eq!((regular.block_turn, regular.block_shift_m), (0., 0.));
+    let large = grid(d, &s, 0.).2;
+    d.atlas = Some(BlockSurvey {
+        hectares: 1.,
+        grid_percent: 0,
+    });
+    let irregular = district_grain(d, &s);
+    assert!(irregular.block_turn > 0. && irregular.block_shift_m > 0.);
+    let small = grid(d, &s, 0.).2;
+    assert!(small.len() > large.len());
+    assert_eq!(small, grid(d, &s, 0.).2);
 }

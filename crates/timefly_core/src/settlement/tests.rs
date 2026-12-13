@@ -4390,6 +4390,7 @@ fn a_bazaar_citys_districts_raise_their_own_temples_alone() {
         bazaars: 0b0001,
         port: false,
         carthage: false,
+        atlas: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
@@ -4445,6 +4446,7 @@ fn a_ringed_citys_temple_district_alone_raises_the_vimana_and_gopuram() {
         bazaars: 0,
         port: false,
         carthage: false,
+        atlas: None,
     };
     let mut site = a_site(Tier::Town, 5, 0, false);
     site.style = Style::TempleTown;
