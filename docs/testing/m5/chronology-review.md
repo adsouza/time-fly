@@ -380,7 +380,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 288 | 1500 | 1,500 CE | 526 | north-america | Timucua | Civilization | north-florida | until 1,565 CE | present by this date |
 | 285 | 1500 | 1,500 CE | 526 | north-america | Virginia Algonquians | Civilization | chesapeake-tidewater | until 1,607 CE | present by this date |
 | 286 | 1500 | 1,500 CE | 526 | north-america | Wampanoag | Civilization | wampanoag-country | until 1,620 CE | present by this date |
-| 225 | 1500 | 1,500 CE | 526 | central-asia | Khanate of Bukhara | Civilization | central-asia | until 1,920 CE | large region |
+| 225 | 1500 | 1,500 CE | 526 | central-asia | Khanate of Bukhara | Civilization | transoxiana | until 1,920 CE |  |
 | 226 | 1501 | 1,501 CE | 525 | persia | Safavids | Civilization | persia | until 1,736 CE |  |
 | 227 | 1504 | 1,504 CE | 522 | nilo-saharan | Funj sultanate | Civilization | nilo-saharan | until 1,821 CE | large region |
 | 228 | 1508 | 1,508 CE | 518 | mesopotamia | Safavids | Civilization | mesopotamia | until 1,534 CE |  |
@@ -430,6 +430,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 265 | 1800 | 1,800 CE | 226 | southeast-asia | Dutch East Indies | Civilization | indonesia | until 1,949 CE |  |
 | 266 | 1804 | 1,804 CE | 222 | amazonia-and-caribbean | Haiti | Civilization | western-hispaniola | until 1,950 CE |  |
 | 267 | 1821 | 1,821 CE | 205 | mesoamerica | Mexico | Civilization | mexico | until 1,950 CE |  |
+| 294 | 1824 | 1,824 CE | 202 | andes | Republic of Peru | Civilization | peru | until 1,950 CE |  |
 | 268 | 1844 | 1,844 CE | 182 | amazonia-and-caribbean | Dominican Republic | Civilization | eastern-hispaniola | until 1,950 CE |  |
 | 269 | 1858 | 1,858 CE | 168 | india | British Raj | Civilization | india | until 1,947 CE |  |
 | 270 | 1868 | 1,868 CE | 158 | japan-and-korea | Empire of Japan | Civilization | japan-and-korea | until 1,947 CE |  |

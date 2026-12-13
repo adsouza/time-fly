@@ -725,6 +725,24 @@ towns (1950) or where the island changed hands.
 | `amazonia-and-caribbean-us-puerto-rico-ce1898` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
 | `amazonia-and-caribbean-republic-of-cuba-ce1902` | 1950 CE | The Caribbean's towns are the game's modern towns from 1950. |
 
+## The 1857 stop (2026-12-13)
+
+The owner added an 1857 slider stop. Most places then get their country from the dated map
+survey's jurisdiction line, but two had a hole or a wrong caption there (owner's choice,
+2026-12-13: patch only these). Lima had no line at all: the survey has no Republic of Peru before
+1880, and the Viceroyalty of Peru ends in 1824. Kabul read "Khanate of Bukhara", because the
+Central Asia outline takes in Afghanistan north of 34.5° N for Bactria and the Kushans. The
+khanate now uses a Transoxiana outline north of the Amu Darya; Afghanistan was the Durrani
+kingdom's from 1747 and Balkh fell to Kabul in 1849–50.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Republic of Peru | Andes | 1824 CE | Klarén, P. F. (2000). *Peru: Society and Nationhood in the Andes*. Oxford. (Ayacucho, December 1824, ended Spanish rule.) |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `andes-republic-of-peru-ce1824` | 1950 CE | The Andes' towns are the game's modern towns from 1950. |
+
 ## Indigenous settlement and caption geography
 
 The outlines approximate settlement heartlands. The northern and central Andean coast, highlands and altiplano follow the regional chronology in Quilter (2014), *The Ancient Central Andes*. For Mesoamerica see Evans (2013), *Ancient Mexico and Central America*. The Four Corners and Gila drainage follow Cordell & McBrinn (2012), the Northwest Coast follows Ames & Maschner (1999), and the eastern Dorset distribution follows McGhee (1996). Saladoid horticultural villages spread through the Antilles during the first millennium BCE (Rouse 1992).
