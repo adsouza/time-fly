@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 428);
+    assert_eq!(tested.len(), 444);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {

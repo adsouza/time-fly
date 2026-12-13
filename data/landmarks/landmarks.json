@@ -68276,6 +68276,536 @@
           "top_m": 34.0
         }
       ]
+    },
+    {
+      "id": "melbourne-albert-park-grand-prix-circuit",
+      "rank": 574,
+      "group": "melbourne-albert-park-grand-prix-circuit",
+      "name": "Albert Park Grand Prix Circuit",
+      "category": "sports & racing",
+      "anchor": [-37.84972, 144.96833],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [234, 111]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1996,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-albert-park-grand-prix-circuit"
+          },
+          "caption": "Pit straight, 1996",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Albert_Park_Circuit"
+          ],
+          "top_m": 18.25
+        }
+      ]
+    },
+    {
+      "id": "melbourne-arts-centre-melbourne",
+      "rank": 575,
+      "group": "melbourne-arts-centre-melbourne",
+      "name": "Arts Centre Melbourne",
+      "category": "performance & entertainment",
+      "anchor": [-37.82087, 144.96823],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [75, 69]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1984,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-arts-centre-melbourne"
+          },
+          "caption": "Melbourne, 1984",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Arts_Centre_Melbourne"
+          ],
+          "top_m": 162.24
+        }
+      ]
+    },
+    {
+      "id": "melbourne-eureka-tower",
+      "rank": 576,
+      "group": "melbourne-eureka-tower",
+      "name": "Eureka Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [-37.82167, 144.96444],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [56, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-eureka-tower"
+          },
+          "caption": "Melbourne, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Eureka_Tower"
+          ],
+          "top_m": 297.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-hamer-hall",
+      "rank": 577,
+      "group": "melbourne-hamer-hall",
+      "name": "Hamer Hall",
+      "category": "performance & entertainment",
+      "anchor": [-37.81991, 144.96838],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [58, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1982,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-hamer-hall"
+          },
+          "caption": "Melbourne, 1982",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamer_Hall,_Melbourne"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-john-cain-arena",
+      "rank": 578,
+      "group": "melbourne-john-cain-arena",
+      "name": "John Cain Arena",
+      "category": "sports & racing",
+      "anchor": [-37.82278, 144.98167],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [129, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-john-cain-arena"
+          },
+          "caption": "Melbourne, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/John_Cain_Arena"
+          ],
+          "top_m": 32.25
+        }
+      ]
+    },
+    {
+      "id": "melbourne-koorie-heritage-trust",
+      "rank": 579,
+      "group": "melbourne-koorie-heritage-trust",
+      "name": "Koorie Heritage Trust",
+      "category": "museums & galleries",
+      "anchor": [-37.8183, 144.9691],
+      "yaw_deg": 71,
+      "footprint": {
+        "rect": [58, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-koorie-heritage-trust"
+          },
+          "caption": "Melbourne, 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Koorie_Heritage_Trust"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-lakeside-stadium",
+      "rank": 580,
+      "group": "melbourne-lakeside-stadium",
+      "name": "Lakeside Stadium",
+      "category": "sports & racing",
+      "anchor": [-37.84028, 144.965],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [140, 193]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-lakeside-stadium"
+          },
+          "caption": "Melbourne, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lakeside_Stadium"
+          ],
+          "top_m": 26.25
+        }
+      ]
+    },
+    {
+      "id": "melbourne-margaret-court-arena",
+      "rank": 581,
+      "group": "melbourne-margaret-court-arena",
+      "name": "Margaret Court Arena",
+      "category": "sports & racing",
+      "anchor": [-37.82112, 144.97775],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [75, 89]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-margaret-court-arena"
+          },
+          "caption": "Melbourne, 1988",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Margaret_Court_Arena",
+            "https://mapcarta.com/37782662"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-marvel-stadium",
+      "rank": 582,
+      "group": "melbourne-marvel-stadium",
+      "name": "Marvel Stadium",
+      "category": "sports & racing",
+      "anchor": [-37.81639, 144.9475],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [225, 252]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-marvel-stadium"
+          },
+          "caption": "Melbourne, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Docklands_Stadium"
+          ],
+          "top_m": 68.02
+        }
+      ]
+    },
+    {
+      "id": "melbourne-melbourne-museum",
+      "rank": 583,
+      "group": "melbourne-melbourne-museum",
+      "name": "Melbourne Museum",
+      "category": "museums & galleries",
+      "anchor": [-37.803337, 144.971445],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [192, 85]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2000,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-melbourne-museum"
+          },
+          "caption": "Melbourne, 2000",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Melbourne_Museum"
+          ],
+          "top_m": 32.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-melbourne-sports-and-aquatic-centre",
+      "rank": 584,
+      "group": "melbourne-melbourne-sports-and-aquatic-centre",
+      "name": "Melbourne Sports and Aquatic Centre",
+      "category": "sports & racing",
+      "anchor": [-37.843111, 144.962167],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [153, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-melbourne-sports-and-aquatic-centre"
+          },
+          "caption": "Melbourne, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Melbourne_Sports_and_Aquatic_Centre"
+          ],
+          "top_m": 28.25
+        }
+      ]
+    },
+    {
+      "id": "melbourne-national-gallery-of-victoria",
+      "rank": 585,
+      "group": "melbourne-national-gallery-of-victoria",
+      "name": "National Gallery of Victoria",
+      "category": "museums & galleries",
+      "anchor": [-37.8225, 144.96889],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [115, 138]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-national-gallery-of-victoria"
+          },
+          "caption": "Melbourne, 1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Gallery_of_Victoria"
+          ],
+          "top_m": 23.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-national-tennis-centre",
+      "rank": 586,
+      "group": "melbourne-national-tennis-centre",
+      "name": "National Tennis Centre",
+      "category": "sports & racing",
+      "anchor": [-37.82305, 144.9839],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [217, 111]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2013,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-national-tennis-centre"
+          },
+          "caption": "Melbourne, 2013",
+          "sources": [
+            "https://mapcarta.com/W220562505"
+          ],
+          "top_m": 17.25
+        }
+      ]
+    },
+    {
+      "id": "melbourne-parliament-of-victoria",
+      "rank": 587,
+      "group": "melbourne-parliament-of-victoria",
+      "name": "Parliament of Victoria",
+      "category": "government & civic",
+      "anchor": [-37.811055, 144.97329],
+      "yaw_deg": 339,
+      "footprint": {
+        "rect": [93, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1856,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-parliament-of-victoria"
+          },
+          "caption": "Melbourne, 1856",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_House,_Melbourne"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-rod-laver-arena",
+      "rank": 588,
+      "group": "melbourne-rod-laver-arena",
+      "name": "Rod Laver Arena",
+      "category": "sports & racing",
+      "anchor": [-37.8216, 144.97858],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [107, 123]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-rod-laver-arena"
+          },
+          "caption": "Melbourne, 1988",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rod_Laver_Arena",
+            "https://mapcarta.com/37782658"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "melbourne-royal-exhibition-building",
+      "rank": 589,
+      "group": "melbourne-royal-exhibition-building",
+      "name": "Royal Exhibition Building",
+      "category": "conventions & exhibitions",
+      "anchor": [-37.80472, 144.97139],
+      "yaw_deg": 68,
+      "footprint": {
+        "rect": [153, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "melbourne-royal-exhibition-building"
+          },
+          "caption": "Melbourne, 1880",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Exhibition_Building"
+          ],
+          "top_m": 63.0
+        }
+      ]
     }
   ]
 }
