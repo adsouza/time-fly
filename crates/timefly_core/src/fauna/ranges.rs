@@ -11,6 +11,36 @@ use crate::{
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 
+/// Geographic ranges for the birds drawn on tree branches and crowns.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum PerchedBird {
+    Songbird,
+    Raptor,
+    BaldEagle,
+    ScarletMacaw,
+    AfricanGrey,
+    Eclectus,
+}
+
+impl PerchedBird {
+    pub const PARROTS: [Self; 3] = [Self::ScarletMacaw, Self::AfricanGrey, Self::Eclectus];
+
+    pub fn occurs(self, spot: Spot) -> bool {
+        RANGES
+            .perched
+            .iter()
+            .any(|r| r.animals.contains(&self) && r.holds(spot))
+    }
+}
+
+/// Skip surveying trees entirely before the first dated bird range.
+pub fn has_perched_birds(age: YearsBp) -> bool {
+    RANGES
+        .perched
+        .iter()
+        .any(|r| r.areas.iter().any(|a| a.dated(age.0)))
+}
+
 /// One row of an encounter table: the animals, and the continents, biomes,
 /// heights and boxes they need. Empty lists allow anything.
 #[derive(Deserialize)]
@@ -63,6 +93,7 @@ pub struct Tables {
     #[serde(rename = "about")]
     _about: String,
     regions: BTreeMap<String, Vec<Area>>,
+    perched: Vec<Rule<PerchedBird>>,
     /// Every matching row adds its animals, in table order.
     pub modern: Vec<Rule<Animal>>,
     /// The first matching row gives the choice of animals.
@@ -94,8 +125,23 @@ pub fn load(json: &str) -> Result<Tables, String> {
         }
         Ok::<_, String>(())
     };
+    for (i, r) in t.perched.iter_mut().enumerate() {
+        resolve(&format!("perched[{i}]"), &mut r.areas, &mut r.regions)?;
+    }
     for (i, r) in t.modern.iter_mut().enumerate() {
         resolve(&format!("modern[{i}]"), &mut r.areas, &mut r.regions)?;
+        // Undated mammals and reptiles retain the recent table's default window.
+        // A dated range can extend further back without a second cutoff in choose().
+        for area in &mut r.areas {
+            if area.since.is_none()
+                && r.animals
+                    .iter()
+                    .any(|a| matches!(a, Animal::Ostrich | Animal::Peacock))
+            {
+                return Err(format!("modern[{i}]: missing bird start date"));
+            }
+            area.since.get_or_insert(super::RECENT_MAX_YEARS);
+        }
     }
     for (i, r) in t.cenozoic.iter_mut().enumerate() {
         resolve(&format!("cenozoic[{i}]"), &mut r.areas, &mut r.regions)?;
@@ -142,6 +188,115 @@ mod tests {
                 "cenozoic[{i}]"
             );
             ranges::check_all(&format!("cenozoic[{i}]"), &r.areas).unwrap();
+        }
+    }
+
+    #[test]
+    fn all_wild_bird_ranges_have_dates() {
+        use super::super::{cenozoic::Species, modern::Animal};
+        let dated = |areas: &[Area]| {
+            assert!(!areas.is_empty() && areas.iter().all(|a| a.since.is_some()));
+        };
+        for r in &RANGES.perched {
+            assert!(!r.animals.is_empty());
+            ranges::check_all("perched", &r.areas).unwrap();
+            dated(&r.areas);
+        }
+        for r in &RANGES.modern {
+            if r.animals
+                .iter()
+                .any(|a| matches!(a, Animal::Ostrich | Animal::Peacock))
+            {
+                dated(&r.areas);
+            }
+        }
+        for r in &RANGES.cenozoic {
+            if r.animals
+                .iter()
+                .any(|a| matches!(a, Species::Gastornis | Species::TerrorBird))
+            {
+                dated(&r.areas);
+                assert!(r.areas.iter().all(|a| a.until.is_some()));
+            }
+        }
+        dated(&RANGES.penguin);
+        dated(&RANGES.dodo);
+    }
+
+    #[test]
+    fn perched_birds_follow_dispersal_fossils_and_extinction() {
+        use crate::vegetation::continent::continent_of_present;
+        use PerchedBird::*;
+        let at = |bird: PerchedBird, age, lat, lon| {
+            bird.occurs(Spot {
+                age: YearsBp(age),
+                lat,
+                lon,
+                continent: continent_of_present(lat, lon),
+                biome: BiomeClass::TemperateBroadleaf,
+                elevation: 10.,
+            })
+        };
+        assert!(!has_perched_birds(YearsBp(50e6)));
+        assert!(has_perched_birds(YearsBp(35e6)));
+        for (bird, since, lat, lon) in [
+            (Songbird, 35e6, -33., 150.),
+            (Songbird, 27e6, 24., 106.),
+            (Songbird, 20e6, 62., 27.),
+            (Songbird, 15e6, 40., -90.),
+            (Songbird, 10e6, -20., -50.),
+            (Songbird, 5e6, 21., -157.),
+            (Raptor, 25e6, -28., 137.),
+            (Raptor, 20e6, 62., 27.),
+            (Raptor, 10e6, -2., 35.),
+            (BaldEagle, 125000., 29., -82.),
+            (BaldEagle, 10000., 60., -134.),
+        ] {
+            assert!(at(bird, since, lat, lon), "{bird:?} at {lat}, {lon}");
+            assert!(
+                !at(bird, since + 1., lat, lon),
+                "{bird:?} too early at {lat}, {lon}"
+            );
+        }
+        assert!(at(Raptor, YearsBp::of_year(1500).0, -44., 171.));
+        assert!(!at(Raptor, YearsBp::of_year(1501).0, -44., 171.));
+        assert!(!at(Raptor, 1000., -38., 176.));
+        assert!(!at(Raptor, 0., 21., -157.));
+        assert!(!at(BaldEagle, 0., 62., 27.));
+        for bird in [Songbird, Raptor, BaldEagle] {
+            assert!(!at(bird, 0., -75., 0.));
+        }
+    }
+
+    #[test]
+    fn parrots_require_their_own_dated_forests() {
+        use PerchedBird::*;
+        for (lat, lon, bird) in [
+            (-3., -60., ScarletMacaw),
+            (16., -91., ScarletMacaw),
+            (0., 22., AfricanGrey),
+            (-6., 144., Eclectus),
+            (-13., 143., Eclectus),
+        ] {
+            let spot = Spot {
+                age: YearsBp(21000.),
+                lat,
+                lon,
+                continent: crate::vegetation::continent::continent_of_present(lat, lon),
+                biome: BiomeClass::TropicalRainforest,
+                elevation: 120.,
+            };
+            for candidate in PerchedBird::PARROTS {
+                assert_eq!(candidate.occurs(spot), candidate == bird);
+                assert!(!candidate.occurs(Spot {
+                    age: YearsBp(21001.),
+                    ..spot
+                }));
+                assert!(!candidate.occurs(Spot {
+                    biome: BiomeClass::Boreal,
+                    ..spot
+                }));
+            }
         }
     }
 

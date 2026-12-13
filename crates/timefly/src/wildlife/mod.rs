@@ -793,6 +793,7 @@ fn populate(
         .filter(|t| t.shown && t.key.class == SizeClass::Shrub && !surveyed.contains(t.entity))
         .collect();
     waiting.sort_unstable_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
+    let survey_shores = timefly_core::fauna::survey_shores(view.grid.spec.snapshot);
     let mut budget = SURVEYS_PER_FRAME;
     for tile in waiting {
         if budget == 0 {
@@ -880,7 +881,7 @@ fn populate(
             }
             !clumps.is_empty()
         };
-        if age <= timefly_core::fauna::DODO_MAX_YEARS {
+        if survey_shores {
             let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
                 ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
             // A penguin colony's tile always has its groups.
@@ -992,8 +993,7 @@ fn populate(
                 );
                 continue;
             }
-            if age <= 21000.
-                && let Some((kind, at, yaw)) = modern::shore(&view, centre, seed)
+            if let Some((kind, at, yaw)) = modern::shore(&view, centre, seed)
                 && !cleared(at.x, at.z)
             {
                 spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., seed);

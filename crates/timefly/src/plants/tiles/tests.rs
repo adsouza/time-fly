@@ -1720,14 +1720,32 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
     enter(&mut app, &today);
     place_camera(&mut app, 1000., 2000., 5., DVec2::Y);
     settle(&mut app, 400);
-    // Fly to an actual nest instead of assuming the starting point is wooded.
+    // Fly to actual perches instead of assuming the starting point is wooded.
+    let assets = app.world().resource::<PlantAssets>();
+    let meshes = app.world().resource::<Assets<Mesh>>();
+    let perch = |p: &Plant| birds::Perch::new(p, &today, assets, meshes);
+    let (fork, top) = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree)
+        .flat_map(|t| t.plants.iter())
+        .filter_map(|p| {
+            Some((
+                perch(p)?.raptor_fork()?,
+                p.local_m.y + f64::from(p.height_m),
+            ))
+        })
+        .min_by(|a, b| a.0.length_squared().total_cmp(&b.0.length_squared()))
+        .expect("a treetop raptor");
+    assert!((fork.y - top - 0.32).abs() < 0.001);
     let tree = app
         .world()
         .resource::<PlantTiles>()
         .placed()
         .filter(|t| t.key.class == SizeClass::Tree)
         .flat_map(|t| t.plants.iter())
-        .filter(|p| birds::Perch::new(p).is_some_and(|b| b.nest))
+        .filter(|p| perch(p).is_some_and(|b| b.has_nest()))
         .min_by_key(|p| p.seed)
         .expect("a tree with a nest")
         .local_m;
@@ -1740,18 +1758,117 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
     assert!(q.iter(app.world()).any(|(slot, v, t)| slot.is_nest()
         && *v == Visibility::Inherited
         && t.translation.is_finite()));
-    let past = finland(YearsBp::from_myr(150.), BiomeClass::TemperateBroadleaf);
-    enter(&mut app, &past);
-    app.world_mut().write_message(RegionSnapshotChanged {
-        from: today.spec.snapshot,
-        to: past.spec.snapshot,
-        spec: past.spec,
-    });
+    place_camera(&mut app, fork.x, fork.z, 15., DVec2::Y);
     settle(&mut app, 400);
-    assert!(
-        q.iter(app.world())
-            .all(|(_, v, _)| *v == Visibility::Hidden)
-    );
+    app.update();
+    let origin = app.world().resource::<RenderOrigin>();
+    assert!(q.iter(app.world()).any(|(slot, v, t)| {
+        let at = origin.to_local(t.translation);
+        slot.is_raptor_body()
+            && *v == Visibility::Inherited
+            && at.xz().distance(fork.xz()) < 0.5
+            && (at.y - fork.y - 0.05).abs() < 0.001
+    }));
+    let heads = |world: &mut World| {
+        world
+            .query::<(&birds::Slot, &Visibility)>()
+            .iter(world)
+            .filter(|(_, v)| **v == Visibility::Inherited)
+            .filter_map(|(slot, _)| slot.raptor_head())
+            .collect::<Vec<_>>()
+    };
+    let finnish = heads(app.world_mut());
+    assert!(!finnish.is_empty() && finnish.iter().all(|bald| !bald));
+
+    // 35 Ma is inside the Australian songbird window but too early in Europe.
+    // Both the regional exclusion and the older, global exclusion clear the pool.
+    let mut from = today.spec.snapshot;
+    for age in [35., 150.] {
+        let past = finland(YearsBp::from_myr(age), BiomeClass::TemperateBroadleaf);
+        enter(&mut app, &past);
+        app.world_mut().write_message(RegionSnapshotChanged {
+            from,
+            to: past.spec.snapshot,
+            spec: past.spec,
+        });
+        settle(&mut app, 400);
+        assert!(
+            q.iter(app.world())
+                .all(|(_, v, _)| *v == Visibility::Hidden)
+        );
+        from = past.spec.snapshot;
+    }
+
+    // Reuse the slots in North America, where the bald eagle takes precedence.
+    let america = american_forest(44., -75., BiomeClass::TemperateBroadleaf);
+    enter(&mut app, &america);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from,
+        to: america.spec.snapshot,
+        spec: america.spec,
+    });
+    place_camera(&mut app, 0., 0., 15., DVec2::Y);
+    settle(&mut app, 400);
+    let world = app.world();
+    let fork = world
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree)
+        .flat_map(|t| t.plants.iter())
+        .find_map(|p| {
+            birds::Perch::new(p, &america, world.resource(), world.resource())?.raptor_fork()
+        })
+        .expect("a North American eagle");
+    place_camera(&mut app, fork.x, fork.z, 15., DVec2::Y);
+    settle(&mut app, 400);
+    app.update();
+    let american = heads(app.world_mut());
+    assert!(!american.is_empty() && american.iter().all(|bald| *bald));
+}
+
+fn american_forest(lat: f64, lon: f64, biome: BiomeClass) -> Arc<RegionGrid> {
+    let mut america = region(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.), biome);
+    let g = Arc::get_mut(&mut america).unwrap();
+    for field in [&mut g.inner, &mut g.apron] {
+        for texel in field.ecology_mut() {
+            texel[timefly_core::region::grid::ECOLOGY_CONTINENT] = Continent::Americas as u8;
+        }
+    }
+    america
+}
+
+#[test]
+fn perched_birds_include_macaws_in_the_amazon() {
+    use crate::wildlife::birds;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    birds::install(&mut app);
+    let amazon = american_forest(-3., -60., BiomeClass::TropicalRainforest);
+    enter(&mut app, &amazon);
+    place_camera(&mut app, 0., 0., 30., DVec2::Y);
+    settle(&mut app, 400);
+    let world = app.world();
+    let fork = world
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree)
+        .flat_map(|t| t.plants.iter())
+        .find_map(|p| {
+            birds::Perch::new(p, &amazon, world.resource(), world.resource())?.macaw_fork()
+        })
+        .expect("a macaw in the rainforest");
+    place_camera(&mut app, fork.x, fork.z, 30., DVec2::Y);
+    settle(&mut app, 400);
+    app.update();
+    let mut q = app
+        .world_mut()
+        .query::<(&birds::Slot, &Visibility, &Transform)>();
+    let origin = app.world().resource::<RenderOrigin>();
+    assert!(q.iter(app.world()).any(|(slot, visibility, t)| {
+        slot.is_macaw()
+            && *visibility == Visibility::Inherited
+            && origin.to_local(t.translation).distance(fork) < 0.5
+    }));
 }
 
 #[test]

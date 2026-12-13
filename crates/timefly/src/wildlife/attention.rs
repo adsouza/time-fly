@@ -4,6 +4,8 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Style {
     Bird,
+    Raptor,
+    Parrot,
     Snake,
     Grazer,
     Giant,
@@ -22,6 +24,8 @@ impl Style {
         match self {
             Snake => [4.5, 5.8, 0.94, 0.24, 0.58],
             Bird => [3.5, 12., 1.36, 0.68, 0.73],
+            Parrot => [9., 10., 1.45, 0.94, 0.82],
+            Raptor => [18., 7., 1.48, 1.12, 0.78],
             Grazer => [7., 4.2, 0.87, 0.42, 0.52],
             Giant => [10., 2.6, 0.62, 0.31, 0.46],
             Hunter => [9., 6., 1.04, 0.46, 0.61],
@@ -51,7 +55,9 @@ impl Response {
         let dt = dt.min(0.12);
         self.cooldown = (self.cooldown - dt).max(0.);
         let inside = to.length_squared() < (range + if self.near { 1.5 } else { 0. }).powi(2);
-        if inside && !self.near {
+        // A quick return across the notice radius must not snap an open wing shut.
+        let mid_spread = style == Style::Raptor && self.wing_spread() > 0.;
+        if inside && !self.near && !mid_spread {
             self.elapsed = 0.;
             self.display = self.cooldown == 0.;
             if self.display {
@@ -110,6 +116,18 @@ impl Response {
         let phase = (self.elapsed - 0.36) / 0.33;
         (std::f32::consts::PI * phase).sin().powi(2) * self.weight
     }
+    /// The eagle first fixes its gaze, opens once, holds, then folds more slowly.
+    pub(super) fn wing_spread(self) -> f32 {
+        if !self.display {
+            return 0.;
+        }
+        let ease = |start: f32, duration: f32| {
+            let t = ((self.elapsed - start) / duration).clamp(0., 1.);
+            t * t * (3. - 2. * t)
+        };
+        ease(0.55, 0.52) * (1. - ease(1.52, 0.84))
+    }
+
     fn gape(self) -> f32 {
         if !self.display || self.elapsed >= 1.94 {
             return 0.;
