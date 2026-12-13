@@ -7,8 +7,8 @@
 import argparse
 import hashlib
 import heapq
-import json
 import itertools
+import json
 import math
 import struct
 import subprocess
@@ -19,7 +19,6 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import osmium
-import shapefile
 import shapely
 import shapely.geometry
 
@@ -107,6 +106,9 @@ def _city_ways(folder, city, digest):
 
 
 def _regional_ways(folder, sources):
+    # Only the standalone survey bake needs the shapefile reader.
+    import shapefile
+
     # RailGlobe already supplies conventional track outside the detailed boxes.
     masks = shapely.union_all([shapely.box(*box) for box in BOXES.values()])
     shapely.prepare(masks)
