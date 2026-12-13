@@ -820,7 +820,7 @@ mod tests {
             let (grid, p) = graded_site("mont-saint-michel-causeway", year);
             for [x, z, h] in ends {
                 let q = p.point(x, z);
-                let y = blended_height_m(&grid, q.x, q.y);
+                let y = f64::from(blended_height_m(&grid, q.x, q.y));
                 assert!(!drawn_wet(&grid, q.x, q.y));
                 assert!((y - h).abs() < 0.2, "{year} at {x} expected {h}, got {y}");
             }

@@ -174,7 +174,7 @@ fn sea_stacks_stand_off_cliffed_coasts_and_not_off_low_ones() {
 fn a_tidal_channel_at_sea_level_is_not_a_cliffed_coast() {
     let mut g = grid(&Ground::default(), coast(45.0));
     let t = tile(-420., -2_000., 4_000.);
-    let sea_rocks = |grid| place(grid, t).into_iter().any(|r| r.water_m.is_some());
+    let sea_rocks = |grid: &RegionGrid| place(grid, t).into_iter().any(|r| r.water_m.is_some());
     assert!(sea_rocks(&g));
     g.inner.ground_features.push(GroundFeature::gorge_water(
         [-250., -2_100.],
