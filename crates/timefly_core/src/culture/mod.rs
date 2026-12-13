@@ -14,6 +14,7 @@ pub mod captions;
 pub mod entries;
 pub mod epochs;
 pub mod kites;
+mod palestine;
 pub mod political;
 pub mod regions;
 

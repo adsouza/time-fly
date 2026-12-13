@@ -29,7 +29,7 @@ struct Jurisdiction {
     disputed: bool,
     approximate: bool,
     names: Names,
-    _source_id: String,
+    source_id: String,
     #[serde(default)]
     claimants: String,
     #[serde(default)]
@@ -171,7 +171,7 @@ fn labelled(s: &str, approximate: bool, disputed: bool) -> String {
     }
 }
 
-fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
+pub(super) fn within(rings: &[Ring], lon: f64, lat: f64) -> bool {
     let (x, y) = (lon * 1e7, lat * 1e7);
     let mut inside = false;
     for ring in rings {
@@ -250,11 +250,30 @@ impl CaptionTile {
                 hits.extend(live);
             }
         }
+        let region = super::palestine::area(lon, lat);
+        let replacement = region.and_then(|area| {
+            // OHM has the Crusader kingdom only in part of the region.
+            let kingdom = hits
+                .iter()
+                .any(|&i| self.jurisdictions[i].source_id == "r2839736");
+            area.jurisdictions(year, lang, local, hits.is_empty(), kingdom)
+        });
         let named: Vec<_> = hits
             .iter()
             .filter_map(|&i| {
                 let r = &self.jurisdictions[i];
-                Some((r, r.name_at(year, lang)?))
+                if replacement.is_some() && !r.disputed {
+                    return None;
+                }
+                let (mut n, approximate) = r.name_at(year, lang)?;
+                if r.level == 2
+                    && !r.disputed
+                    && r.names.get("en").is_some_and(|s| s == "Israel")
+                    && let Some(country) = region.and_then(|area| area.country(year, lang))
+                {
+                    n = country;
+                }
+                Some((r, (n, approximate)))
             })
             .collect();
         let levels = named
@@ -299,7 +318,7 @@ impl CaptionTile {
             })
             .min_by(|(a, _), (b, _)| a.total_cmp(b))
             .and_then(|(_, p)| Some(labelled(name(&p.names, lang)?, p.approximate, false)));
-        let mut jurisdictions = Vec::new();
+        let mut jurisdictions = replacement.unwrap_or_default();
         for (_, _, label) in labels {
             if place.as_ref() != Some(&label) && !jurisdictions.contains(&label) {
                 jurisdictions.push(label);
@@ -516,6 +535,148 @@ mod tests {
                 expected,
                 "{year}: {active:?}"
             );
+        }
+    }
+
+    #[test]
+    fn palestine_separates_country_from_administration_on_both_sides_of_jerusalem() {
+        let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
+        for (lon, lat, division) in [
+            (34.4668, 31.5017, "Gaza Strip"),
+            (34.25, 31.287, "Gaza Strip"),
+            (35.204, 31.904, "West Bank"),
+            (35.202, 31.705, "West Bank"),
+            (35.096, 31.53, "West Bank"),
+            (35.262, 32.222, "West Bank"),
+            (35.46, 31.856, "West Bank"),
+            (35.234, 31.778, "East Jerusalem"),
+        ] {
+            for year in [1968., 1991., 1995., 2005., 2006., 2026.] {
+                assert_eq!(
+                    tile.at(lon, lat, year, "en", true).jurisdictions,
+                    [division, "Palestine", "Israeli occupation"],
+                    "{lon}, {lat} in {year}"
+                );
+                assert_eq!(
+                    tile.at(lon, lat, year, "en", false).jurisdictions,
+                    ["Palestine", "Israeli occupation"]
+                );
+            }
+        }
+        for (lon, lat, district) in [
+            (35.22, 31.78, "Jerusalem District"),
+            (34.752, 32.054, "Tel Aviv District"),
+            (34.99, 32.81, "Haifa Subdistrict"),
+        ] {
+            assert_eq!(
+                tile.at(lon, lat, 2026., "en", true).jurisdictions,
+                [district, "Occupied Palestine"]
+            );
+            assert_eq!(
+                tile.at(lon, lat, 2026., "en", false).jurisdictions,
+                ["Occupied Palestine"]
+            );
+        }
+        assert_eq!(
+            tile.at(35.234, 31.778, 2026., "ar-PS", true).jurisdictions,
+            ["القدس الشرقية", "فلسطين", "الاحتلال الإسرائيلي"]
+        );
+        assert_eq!(
+            tile.at(35.22, 31.78, 2026., "he", false).jurisdictions,
+            ["פלסטין הכבושה"]
+        );
+        assert_eq!(
+            tile.at(35.91, 31.95, 2026., "en", false).jurisdictions,
+            ["Jordan"]
+        );
+        assert_eq!(
+            tile.at(34.4668, 31.5017, 2026., "en", true)
+                .place
+                .as_deref(),
+            Some("Gaza")
+        );
+    }
+
+    #[test]
+    fn palestine_caption_transitions_are_date_bounded() {
+        let tile = CaptionTile::decode(&map_pack("21-12.opm")).unwrap();
+        let labels = |x, y, year| tile.at(x, y, year, "en", true).jurisdictions.join(" · ");
+        for (lon, lat, day, before, after) in [
+            (
+                35.22,
+                31.78,
+                1948. + 134. / 366.,
+                "Palestine Mandate",
+                "Occupied Palestine",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1948. + 134. / 366.,
+                "Palestine Mandate",
+                "Egyptian administration",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1956. + 307. / 366.,
+                "All-Palestine Government",
+                "Israeli occupation",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1957. + 65. / 365.,
+                "Israeli occupation",
+                "Egyptian administration",
+            ),
+            (
+                34.4668,
+                31.5017,
+                1967. + 156. / 365.,
+                "Egyptian administration",
+                "Israeli occupation",
+            ),
+            (
+                35.234,
+                31.778,
+                1967. + 157. / 365.,
+                "Jordanian administration",
+                "Israeli occupation",
+            ),
+            (
+                35.204,
+                31.904,
+                1967. + 160. / 365.,
+                "Jordanian administration",
+                "Israeli occupation",
+            ),
+        ] {
+            assert!(
+                labels(lon, lat, day - 0.001).ends_with(before),
+                "{day} before"
+            );
+            assert!(labels(lon, lat, day).ends_with(after), "{day} after");
+        }
+        assert_eq!(
+            labels(34.4668, 31.5017, 1100.),
+            "Palestine · Crusader period"
+        );
+        for (year, expected) in [
+            (-419., "Achaemenid Empire"),
+            (26., "Province of Judaea · Roman Empire"),
+            (250., "Province of Syria Palaestina · Roman Empire"),
+            (520., "Province of Palaestina Prima · Eastern Roman Empire"),
+            (640., "Rashidun Caliphate"),
+            (1100., "Kingdom of Jerusalem"),
+            (1200., "Palestine · Ayyubid and Crusader period"),
+            (1870., "Ottoman Empire"),
+            (1897., "Ottoman Empire"),
+            (1919., "Palestine · British military administration"),
+            (1921., "Palestine · British civil administration"),
+            (1929., "Palestine Mandate"),
+        ] {
+            assert_eq!(labels(35.234, 31.778, year), expected, "{year}");
         }
     }
 

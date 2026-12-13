@@ -254,6 +254,66 @@ fn arrival_names_the_culture_and_its_age() {
 }
 
 #[test]
+fn palestine_arrivals_use_local_periods_and_keep_ancient_kingdoms_distinct() {
+    for (place, age, expected) in [
+        (JERUSALEM, bce(9060.), "Neolithic · Southern Levant"),
+        (
+            (31.5017, 34.4668),
+            bce(850.),
+            "Philistines · Southern coastal plain",
+        ),
+        (JERUSALEM, bce(850.), "Kingdom of Judah · Jerusalem"),
+        ((32.28, 35.19), bce(850.), "Kingdom of Israel · Samaria"),
+        (JERUSALEM, bce(230.), "Hellenistic period · Palestine"),
+        (JERUSALEM, ce(250.), "Roman period · Palestine"),
+        (JERUSALEM, ce(520.), "Byzantine period · Palestine"),
+        (JERUSALEM, ce(750.), "Early Islamic period · Palestine"),
+        (JERUSALEM, ce(1929.), "British rule · Palestine"),
+        (JERUSALEM, ce(2026.), "Modern era · Occupied Palestine"),
+        (
+            (31.904, 35.204),
+            ce(1991.),
+            "Palestinian communities · West Bank",
+        ),
+        (
+            (31.778, 35.234),
+            ce(2026.),
+            "Palestinian communities · East Jerusalem",
+        ),
+    ] {
+        let lines = Fly::new(place, age, true).texts_over(1.);
+        assert_eq!(
+            lines.first().map(String::as_str),
+            Some(expected),
+            "{place:?} at {age:?}"
+        );
+    }
+}
+
+#[test]
+fn palestine_has_an_arrival_at_each_stop_since_the_natufians() {
+    for place in [
+        JERUSALEM,
+        (31.778, 35.234),
+        (31.5017, 34.4668),
+        (31.904, 35.204),
+    ] {
+        for stop in StopCatalog::shipped()
+            .stops()
+            .iter()
+            .filter(|s| s.age.0 <= bce(12000.).0)
+        {
+            let captions = Fly::new(place, stop.age, true).shows_over(9.);
+            assert!(
+                captions.iter().any(|c| c.wording == Wording::Arrival),
+                "{place:?} at {:?}: {captions:?}",
+                stop.age
+            );
+        }
+    }
+}
+
+#[test]
 fn arrival_lists_what_happened_since_the_next_older_stop() {
     // 420 BCE; the next older stop is 630 BCE.
     let mut fly = Fly::new(JERUSALEM, bce(420.0), true);
@@ -263,6 +323,7 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
         shows.first().is_some_and(|c| c.wording == Wording::Arrival),
         "{shows:?}"
     );
+    assert_eq!(shows[0].text, "Persian period · Southern Levant");
     let ages: Vec<f64> = ago
         .iter()
         .map(|c| chron().get(c.entry().expect("an entry")).game_age.0)
@@ -279,7 +340,6 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
     assert_eq!(
         levant,
         vec![
-            "End of Israel · Levant · 189 years earlier, 609 BCE",
             "Babylonians arrive · Levant · 177 years earlier, 597 BCE",
             "Persians arrive · Levant · 119 years earlier, 539 BCE",
         ]

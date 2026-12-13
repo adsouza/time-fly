@@ -37,6 +37,33 @@ Names default to English. Use `--map-language=ru` on desktop or `?map-language=r
 
 After an offline fetch, `crates/timefly/assets/ohm-political/` holds the globe overview and 446 caption tiles. `cells.json` indexes tile numbers and their date ranges. The game can skip a tile request for uncovered locations or dates. [In-game examples](https://raw.githubusercontent.com/adsouza/time-fly-data/35d3b2427ffc8d8f3b4d4ec4f5d3e88c8a3abf67/screenshots/settlements/ohm-political.jpg)
 
+## Palestine captions
+
+Time Fly uses its own [caption wording](../../../crates/timefly_core/src/culture/palestine.rs) here. “Occupied Palestine” is the game's editorial name for modern Israel within the former Mandate outline. OHM and the UN use their own terminology. The source records, globe borders and nearby settlement names remain intact.
+
+| Present-day flight location | Regional jurisdiction line |
+| --- | --- |
+| Gaza City | Gaza Strip · Palestine · Israeli occupation |
+| Ramallah | West Bank · Palestine · Israeli occupation |
+| Jerusalem's Old City | East Jerusalem · Palestine · Israeli occupation |
+| West Jerusalem | Jerusalem District · Occupied Palestine |
+| Jaffa | Tel Aviv District · Occupied Palestine |
+
+The high globe view drops the local division. Modern editorial labels support English, Arabic and Hebrew, with English as the fallback. At lower altitudes the ordinary district names still use the selected map language. Explicitly disputed records remain visible.
+
+### Dates and sources
+
+- The cultural arrivals use [southern Levant archaeological periods](https://pure.plymouth.ac.uk/ws/portalfiles/portal/38916413/Palmisano_etal_2018_accepted.pdf#page=30). [Jericho](https://whc.unesco.org/en/list/1687) keeps its local settlement caption. The [Iron Age](https://resources.metmuseum.org/resources/metpublications/pdf/Assyria_to_Iberia_Art_and_Culture_in_the_Iron_Age.pdf) captions distinguish the Philistine coast, Samaria and Jerusalem. The three ancient city captions use a roughly 11 km radius. These are local examples within the southern Levant. The broader chronology and its dates still supply the subsequent arrival list.
+- Where empires overlap or records lapse, the game uses [regional periods](https://info.wafa.ps/userfiles/server/pdf/tp2017.pdf#page=4), including the [early Islamic dynasties](https://epub.ub.uni-muenchen.de/125415/1/Kaplony_2002_Haram_Preprint.pdf#page=20), the [Crusader and Ayyubid periods](https://www.palestinianhistorytapestry.org/history-references-for-embroidery-panels/) and [Ottoman rule](https://www.palquest.org/en/node/31097). During the first Crusader kingdom only points in [OHM relation 2839736](https://www.openhistoricalmap.org/relation/2839736) receive its name. Broad period captions do not establish town-by-town control.
+- The [British campaign](https://www.palquest.org/en/overallchronology?nid=29896) spans 1917–18. The [UN committee report](https://www.un.org/unispal/document/auto-insert-179435/) distinguishes military administration, civil administration from 1 July 1920 and the formal Mandate from 29 September 1923. The game follows the [OHM handover on 14 May 1948](https://www.openhistoricalmap.org/relation/2848316) at day precision. The [British notice](https://www.un.org/unispal/en/document/auto-insert-212055) places legal termination at midnight that night.
+- Within Gaza, the West Bank and East Jerusalem, the game separates “Palestine” from the dated administration or occupation. The [UN survey](https://www.un.org/unispal/en/document/auto-insert-206942) describes Egyptian and Jordanian administration. The Gaza line retains the [All-Palestine Government](https://www.openhistoricalmap.org/relation/2855300) and the [1956 occupation](https://www.openhistoricalmap.org/relation/2855299), using [7 March 1957](https://digitallibrary.un.org/nanna/record/842713/files/A_3568-EN.pdf) for withdrawal. The game uses regional transitions on [6 June 1967 in Gaza](https://www.openhistoricalmap.org/relation/2855298), [7 June in East Jerusalem](https://www.un.org/unispal/en/document/auto-insert-195301) and [10 June in the West Bank](https://www.openhistoricalmap.org/relation/2734972). The occupation label continues across the 1994 and 2005 OHM boundary changes in all three areas, following the territorial scope of the [2024 ICJ advisory opinion](https://www.un.org/unispal/document/summary-of-the-icj-order-icj-19jul24/).
+
+### Footprints
+
+[palestine.json](palestine.json) contains four sets of rings with implicit closing edges in the tile coordinate format. The [Mandate outline](https://www.openhistoricalmap.org/relation/2848316) limits the scope of local history without asserting ancient borders. The [Gaza Strip](https://www.openhistoricalmap.org/relation/2734967) and [West Bank](https://www.openhistoricalmap.org/relation/2734973) footprints apply across changes of administration. East Jerusalem is an approximation. The baker takes the part of the [1967 district](https://www.openhistoricalmap.org/relation/2744261) outside the [earlier district](https://www.openhistoricalmap.org/relation/2744262) that lay within [prewar Jordan](https://www.openhistoricalmap.org/relation/2744318), keeping the connected component containing the Old City. This avoids including disconnected slivers along the simplified district edges.
+
+After fetching the survey with `--with-inputs`, rebuild the footprints with `PYTHONPATH=tools/bake uv run packaging/bake_palestine_captions.py`. The game embeds this small file so cultural arrivals work even before a political tile loads. The downloaded survey packs need no changes.
+
 ## Verification cases
 
 | Location | Dates checked | Expected observations |

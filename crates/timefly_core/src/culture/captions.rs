@@ -320,6 +320,9 @@ fn local_arrival(geo: GeoDir, age: YearsBp) -> Option<(&'static str, &'static st
     }
     let year = age.calendar_year();
     let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    if let Some(text) = super::palestine::arrival(lon, lat, year) {
+        return Some((text, "levant"));
+    }
     // The Lilyvale midden and the historic cove anchor the late precolonial
     // landscape. Seasonal use of the shore gives no permanent village plan.
     if (1450.0..1788.0).contains(&year)
@@ -386,7 +389,12 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let local = local_arrival(geo, age);
     let relevant = |id| local.is_none_or(|(_, polygon)| chron.get(id).polygon != polygon);
     let mut here = entries_here(chron, regions, geo);
-    here.retain(|&id| relevant(id));
+    // A local period replaces the broad Levant culture, but dated arrivals
+    // (for example the Persians in 539 BCE) still belong in the history.
+    here.retain(|&id| {
+        relevant(id)
+            || (chron.get(id).polygon == "levant" && chron.get(id).kind == EntryKind::Admixture)
+    });
     let mut out: Vec<Caption> = Vec::new();
     if let Some(epoch) = epoch_at(age) {
         out.push(Caption {
