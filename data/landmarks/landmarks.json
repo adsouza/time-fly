@@ -73041,6 +73041,536 @@
           "top_m": 39.0
         }
       ]
+    },
+    {
+      "id": "madrid-teatro-real",
+      "rank": 718,
+      "group": "madrid-teatro-real",
+      "name": "Teatro Real",
+      "category": "performance & entertainment",
+      "anchor": [40.41833, -3.71028],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [83, 91]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1850,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-teatro-real"
+          },
+          "caption": "Madrid, 1850",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Teatro_Real"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "madrid-temple-of-debod",
+      "rank": 719,
+      "group": "madrid-temple-of-debod",
+      "name": "Temple of Debod",
+      "category": "religious sites",
+      "anchor": [40.4240528, -3.71778],
+      "yaw_deg": 94,
+      "footprint": {
+        "rect": [74, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "madrid-temple-of-debod"
+          },
+          "caption": "Madrid, 1972",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Debod"
+          ],
+          "top_m": 11.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-amsterdam-centraal",
+      "rank": 720,
+      "group": "amsterdam-amsterdam-centraal",
+      "name": "Amsterdam Centraal",
+      "category": "stations & transport",
+      "anchor": [52.37833, 4.9],
+      "yaw_deg": 76,
+      "footprint": {
+        "rect": [191, 267]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1889,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-amsterdam-centraal"
+          },
+          "caption": "Amsterdam, 1889",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amsterdam_Centraal_station"
+          ],
+          "top_m": 43.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-anne-frank-house",
+      "rank": 721,
+      "group": "amsterdam-anne-frank-house",
+      "name": "Anne Frank House",
+      "category": "museums & galleries",
+      "anchor": [52.37525, 4.88432],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [11, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1944,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-anne-frank-house"
+          },
+          "caption": "Amsterdam, 1944",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anne_Frank_House"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-begijnhof",
+      "rank": 722,
+      "group": "amsterdam-begijnhof",
+      "name": "Begijnhof",
+      "category": "streets, squares & districts",
+      "anchor": [52.3694, 4.8901],
+      "yaw_deg": 45,
+      "footprint": {
+        "rect": [62, 64]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1420,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-begijnhof"
+          },
+          "caption": "Amsterdam, 1420",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Begijnhof,_Amsterdam"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-de-gooyer-windmill",
+      "rank": 723,
+      "group": "amsterdam-de-gooyer-windmill",
+      "name": "De Gooyer Windmill",
+      "category": "other architecture",
+      "anchor": [52.36667, 4.92611],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [22, 20]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1814,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-de-gooyer-windmill"
+          },
+          "caption": "Amsterdam, 1814",
+          "sources": [
+            "https://en.wikipedia.org/wiki/De_Gooyer,_Amsterdam"
+          ],
+          "top_m": 31.56
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-het-concertgebouw",
+      "rank": 724,
+      "group": "amsterdam-het-concertgebouw",
+      "name": "Het Concertgebouw",
+      "category": "performance & entertainment",
+      "anchor": [52.3563, 4.8791],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [56, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-het-concertgebouw"
+          },
+          "caption": "Amsterdam, 1888",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Concertgebouw,_Amsterdam"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-magere-brug",
+      "rank": 725,
+      "group": "amsterdam-magere-brug",
+      "name": "Magere Brug",
+      "category": "bridges",
+      "anchor": [52.36361, 4.9025],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [82, 8]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-magere-brug"
+          },
+          "caption": "Amsterdam, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Magere_Brug"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-nationaal-monument-op-de-dam",
+      "rank": 726,
+      "group": "amsterdam-nationaal-monument-op-de-dam",
+      "name": "Nationaal Monument op de Dam",
+      "category": "monuments & public art",
+      "anchor": [52.37278, 4.89361],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [23, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1956,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-nationaal-monument-op-de-dam"
+          },
+          "caption": "Amsterdam, 1956",
+          "sources": [
+            "https://en.wikipedia.org/wiki/National_Monument_(Amsterdam)"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-nemo-science-museum",
+      "rank": 727,
+      "group": "amsterdam-nemo-science-museum",
+      "name": "NEMO Science Museum",
+      "category": "museums & galleries",
+      "anchor": [52.3740806, 4.91235],
+      "yaw_deg": 147,
+      "footprint": {
+        "rect": [72, 93]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-nemo-science-museum"
+          },
+          "caption": "Amsterdam, 1997",
+          "sources": [
+            "https://en.wikipedia.org/wiki/NEMO_(museum)"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-rembrandt-house-museum",
+      "rank": 728,
+      "group": "amsterdam-rembrandt-house-museum",
+      "name": "Rembrandt House Museum",
+      "category": "museums & galleries",
+      "anchor": [52.3694028, 4.9012861],
+      "yaw_deg": 124,
+      "footprint": {
+        "rect": [15, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1639,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-rembrandt-house-museum"
+          },
+          "caption": "Amsterdam, 1639",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rembrandt_House_Museum"
+          ],
+          "top_m": 17.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-rijksmuseum",
+      "rank": 729,
+      "group": "amsterdam-rijksmuseum",
+      "name": "Rijksmuseum",
+      "category": "museums & galleries",
+      "anchor": [52.36, 4.8853],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [144, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1885,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-rijksmuseum"
+          },
+          "caption": "Amsterdam, 1885",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rijksmuseum"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-royal-palace-amsterdam",
+      "rank": 730,
+      "group": "amsterdam-royal-palace-amsterdam",
+      "name": "Royal Palace Amsterdam",
+      "category": "palaces, forts & castles",
+      "anchor": [52.37317, 4.89136],
+      "yaw_deg": 171,
+      "footprint": {
+        "rect": [78, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1655,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-royal-palace-amsterdam"
+          },
+          "caption": "Amsterdam, 1655",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Palace_of_Amsterdam"
+          ],
+          "top_m": 54.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-royal-theatre-tuschinski",
+      "rank": 731,
+      "group": "amsterdam-royal-theatre-tuschinski",
+      "name": "Royal Theatre Tuschinski",
+      "category": "performance & entertainment",
+      "anchor": [52.36619, 4.894596],
+      "yaw_deg": 131,
+      "footprint": {
+        "rect": [28, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1921,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-royal-theatre-tuschinski"
+          },
+          "caption": "Amsterdam, 1921",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tuschinski_Theatre"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-stedelijk-museum",
+      "rank": 732,
+      "group": "amsterdam-stedelijk-museum",
+      "name": "Stedelijk Museum",
+      "category": "museums & galleries",
+      "anchor": [52.358056, 4.879722],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [95, 88]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-stedelijk-museum"
+          },
+          "caption": "Amsterdam, 2012",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stedelijk_Museum_Amsterdam"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "amsterdam-torensluis",
+      "rank": 733,
+      "group": "amsterdam-torensluis",
+      "name": "Torensluis",
+      "category": "bridges",
+      "anchor": [52.37462, 4.88944],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [43, 43]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1648,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "amsterdam-torensluis"
+          },
+          "caption": "Amsterdam, 1648",
+          "sources": [
+            "https://mapcarta.com/26249108"
+          ],
+          "top_m": 5.0
+        }
+      ]
     }
   ]
 }

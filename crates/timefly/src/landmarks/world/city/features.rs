@@ -648,6 +648,11 @@ impl Site<'_> {
     }
 }
 impl Site<'_> {
+    pub(super) fn windmill(&mut self) {
+        self.rotor(BRICK, Vec3::new(0., 21., 8.), 12.);
+    }
+}
+impl Site<'_> {
     pub(super) fn deck(&mut self) {
         for x in [-98., -63., -28., 7., 42., 77.] {
             self.block(WHITE, [x, -12., 13., 2.], 18., 19.8);

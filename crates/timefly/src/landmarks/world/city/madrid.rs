@@ -50,6 +50,17 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.masonry(PALE, [-58., 58., 24., 25.], 0., 39.);
             s.portico(PALE, [0., 68., 39., 7.], 0., 35.);
         }
+        "teatro-real" => {
+            s.masonry(SAND, [0., 0., 81., 72.], 0., 31.);
+            s.portico(PALE, [0., 39., 41., 12.], 0., 29.);
+            s.pitched(PALE, [0., -11., 46., 39.], 46.);
+        }
+        "temple-of-debod" => {
+            s.pool(WATER, [0., 0., 73., 39.], 0., 1.);
+            s.masonry(SAND, [-13., 0., 22., 15.], 0., 11.);
+            s.gate(SAND, [10., 0., 7., 3.], 0., 9.);
+            s.gate(SAND, [24., 0., 6., 3.], 0., 8.);
+        }
         _ => return None,
     }
     Some(())
