@@ -109,6 +109,9 @@ pub struct GenerationContract {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub generation_digest: Option<String>,
     pub hydrology_resolution: Option<u32>,
+    /// Missing when the pass ran, even if the region later acquired these inputs.
+    #[serde(default)]
+    pub hydrology_missing: crate::hydro::MissingInputs,
     pub historical_climate: bool,
     pub land_use_loaded: bool,
     pub overview_used: bool,

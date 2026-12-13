@@ -187,8 +187,8 @@ pub struct RunningPass {
 /// them loads, the next entry into the era gets a pass on it, as a fresh session's would
 /// ([`HydroCache::drop_recovered`]). While a region of the era is shown, its neighbours keep the
 /// pass it was generated from, so a hop shows no river seam.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct MissingInputs {
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct MissingInputs {
     /// The terrain overview, for a pass whose source reads present-day terrain.
     pub(crate) overview: bool,
     /// The climate manifest.
@@ -289,12 +289,20 @@ impl HydroCache {
 
     /// The era's result, marked as just used.
     pub fn get(&mut self, age: YearsBp) -> Option<Arc<EraHydrology>> {
+        self.touch(age).map(|e| e.hydrology.clone())
+    }
+
+    fn touch(&mut self, age: YearsBp) -> Option<&CachedEra> {
+        let era = self.eras.iter_mut().find(|e| e.key == key(age))?;
         self.clock += 1;
-        let clock = self.clock;
-        self.eras.iter_mut().find(|e| e.key == key(age)).map(|e| {
-            e.last_used = clock;
-            e.hydrology.clone()
-        })
+        era.last_used = self.clock;
+        Some(era)
+    }
+
+    fn for_region(&mut self, age: YearsBp, wait: &mut HydroWait) -> Option<Arc<EraHydrology>> {
+        let era = self.touch(age)?;
+        wait.missing = era.missing.clone();
+        Some(era.hydrology.clone())
     }
 
     /// Adds an era's result (keyed by its age), then evicts the least recently used eras down
@@ -442,6 +450,7 @@ pub fn admit(running: Option<RunningPass>, settled: bool, request: &HydroRequest
 #[derive(Debug, Default)]
 pub struct HydroWait {
     pub(crate) fallback: timefly_flow::Fallback,
+    pub(crate) missing: MissingInputs,
     /// When the wait began (wall clock, and [`LoadClock`] seconds for its bound).
     since: Option<(Instant, f64)>,
     requested: bool,
@@ -513,7 +522,7 @@ impl HydroGate<'_> {
         }
         match cache.request_status(age, now_s) {
             HydroStatus::Ready(_) => {
-                let hydro = cache.get(age);
+                let hydro = cache.for_region(age, wait);
                 Some(wait.finish(hydro, now_s))
             }
             HydroStatus::Failed => {
@@ -788,6 +797,9 @@ pub(crate) mod tests {
         let mut cache = HydroCache::default();
         cache.insert_missing(era(shown.0), missing());
         cache.insert_missing(era(other.0), missing());
+        let mut wait = HydroWait::default();
+        assert!(cache.for_region(shown, &mut wait).is_some());
+        assert_eq!(wait.missing, missing());
         assert_eq!(
             cache.drop_recovered(Some(shown), |_, _| true),
             [(shown, Recovery::KeptForShown), (other, Recovery::Dropped)]
