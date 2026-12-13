@@ -74103,6 +74103,538 @@
           "top_m": 106.0
         }
       ]
+    },
+    {
+      "id": "copenhagen-circle-bridge",
+      "rank": 750,
+      "group": "copenhagen-circle-bridge",
+      "name": "Circle Bridge",
+      "category": "bridges",
+      "anchor": [55.6723444, 12.58385],
+      "yaw_deg": 38,
+      "footprint": {
+        "rect": [43, 13]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-circle-bridge"
+          },
+          "caption": "Copenhagen, 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Circle_Bridge"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-copenhagen-city-hall",
+      "rank": 751,
+      "group": "copenhagen-copenhagen-city-hall",
+      "name": "Copenhagen City Hall",
+      "category": "government & civic",
+      "anchor": [55.67528, 12.57028],
+      "yaw_deg": 129,
+      "footprint": {
+        "rect": [90, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-copenhagen-city-hall"
+          },
+          "caption": "Copenhagen, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Copenhagen_City_Hall"
+          ],
+          "top_m": 105.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-copenhill",
+      "rank": 752,
+      "group": "copenhagen-copenhill",
+      "name": "CopenHill",
+      "category": "parks & attractions",
+      "anchor": [55.68444, 12.62],
+      "yaw_deg": 120,
+      "footprint": {
+        "rect": [68, 163]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-copenhill"
+          },
+          "caption": "Copenhagen, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Amager_Bakke"
+          ],
+          "top_m": 124.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-den-hirschsprungske-samling",
+      "rank": 753,
+      "group": "copenhagen-den-hirschsprungske-samling",
+      "name": "Den Hirschsprungske Samling",
+      "category": "museums & galleries",
+      "anchor": [55.6899, 12.57747],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [44, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-den-hirschsprungske-samling"
+          },
+          "caption": "Copenhagen, 1911",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hirschsprung_Collection"
+          ],
+          "top_m": 13.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-elephant-gate",
+      "rank": 754,
+      "group": "copenhagen-elephant-gate",
+      "name": "Elephant Gate",
+      "category": "monuments & public art",
+      "anchor": [55.6673, 12.5323],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [24, 21]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-elephant-gate"
+          },
+          "caption": "Copenhagen, 1901",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Elephant_Tower,_Carlsberg"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-frederiks-church",
+      "rank": 755,
+      "group": "copenhagen-frederiks-church",
+      "name": "Frederik's Church",
+      "category": "religious sites",
+      "anchor": [55.685, 12.58944],
+      "yaw_deg": 172,
+      "footprint": {
+        "rect": [39, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1894,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-frederiks-church"
+          },
+          "caption": "Copenhagen, 1894",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frederik's_Church"
+          ],
+          "top_m": 79.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-glyptoteket",
+      "rank": 756,
+      "group": "copenhagen-glyptoteket",
+      "name": "Glyptoteket",
+      "category": "museums & galleries",
+      "anchor": [55.6725, 12.571944444444],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [87, 85]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-glyptoteket"
+          },
+          "caption": "Copenhagen, 1897",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ny_Carlsberg_Glyptotek"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-grundtvigs-church",
+      "rank": 757,
+      "group": "copenhagen-grundtvigs-church",
+      "name": "Grundtvig's Church",
+      "category": "religious sites",
+      "anchor": [55.716583, 12.53361],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [36, 79]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1940,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-grundtvigs-church"
+          },
+          "caption": "Copenhagen, 1940",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grundtvig's_Church"
+          ],
+          "top_m": 49.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-home-of-carlsberg",
+      "rank": 758,
+      "group": "copenhagen-home-of-carlsberg",
+      "name": "Home of Carlsberg",
+      "category": "parks & attractions",
+      "anchor": [55.66459, 12.53026],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [93, 87]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1847,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-home-of-carlsberg"
+          },
+          "caption": "Copenhagen, 1847",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Carlsberg_Group#Visitors_centre",
+            "https://mapcarta.com/N12238969069"
+          ],
+          "top_m": 52.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-kastellet",
+      "rank": 759,
+      "group": "copenhagen-kastellet",
+      "name": "Kastellet",
+      "category": "palaces, forts & castles",
+      "anchor": [55.69111, 12.59389],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [305, 290]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1664,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-kastellet"
+          },
+          "caption": "Copenhagen, 1664",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kastellet,_Copenhagen"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-palads",
+      "rank": 760,
+      "group": "copenhagen-palads",
+      "name": "Palads",
+      "category": "performance & entertainment",
+      "anchor": [55.67639, 12.56333],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [91, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1918,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-palads"
+          },
+          "caption": "Copenhagen, 1918",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palads_Teatret"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-palmehuset",
+      "rank": 761,
+      "group": "copenhagen-palmehuset",
+      "name": "Palmehuset",
+      "category": "parks & attractions",
+      "anchor": [55.68694, 12.57389],
+      "yaw_deg": 114,
+      "footprint": {
+        "rect": [83, 32]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1874,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-palmehuset"
+          },
+          "caption": "Copenhagen, 1874",
+          "sources": [
+            "https://en.wikipedia.org/wiki/University_of_Copenhagen_Botanical_Garden"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-rosenborg-castle",
+      "rank": 762,
+      "group": "copenhagen-rosenborg-castle",
+      "name": "Rosenborg Castle",
+      "category": "palaces, forts & castles",
+      "anchor": [55.68556, 12.57778],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [53, 27]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1624,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-rosenborg-castle"
+          },
+          "caption": "Copenhagen, 1624",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rosenborg_Castle"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-round-tower",
+      "rank": 763,
+      "group": "copenhagen-round-tower",
+      "name": "Round Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [55.68135, 12.57573],
+      "yaw_deg": 42,
+      "footprint": {
+        "rect": [18, 18]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1642,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-round-tower"
+          },
+          "caption": "Copenhagen, 1642",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rundetaarn",
+            "https://tripscircle.com/places/rundetaarn-copenhagen/"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-royal-opera",
+      "rank": 764,
+      "group": "copenhagen-royal-opera",
+      "name": "Royal Opera",
+      "category": "performance & entertainment",
+      "anchor": [55.68194, 12.60056],
+      "yaw_deg": 12,
+      "footprint": {
+        "rect": [104, 160]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-royal-opera"
+          },
+          "caption": "Copenhagen, 2005",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Copenhagen_Opera_House"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "copenhagen-skibene-pa-holmen",
+      "rank": 765,
+      "group": "copenhagen-skibene-pa-holmen",
+      "name": "Skibene på Holmen",
+      "category": "stations & transport",
+      "anchor": [55.6800028, 12.6035472],
+      "yaw_deg": 24,
+      "footprint": {
+        "rect": [105, 58]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "copenhagen-skibene-pa-holmen"
+          },
+          "caption": "Copenhagen, 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Holmen_Naval_Base"
+          ],
+          "top_m": 29.0
+        }
+      ]
     }
   ]
 }

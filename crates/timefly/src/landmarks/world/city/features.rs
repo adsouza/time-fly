@@ -651,6 +651,49 @@ impl Site<'_> {
     pub(super) fn windmill(&mut self) {
         self.rotor(BRICK, Vec3::new(0., 21., 8.), 12.);
     }
+    pub(super) fn circles(&mut self) {
+        for i in -2..=2 {
+            let x = i as f32 * 8.;
+            let z = if i % 2 == 0 { 1. } else { -1. };
+            self.oval(BRICK, [x, z, 10., 10.], 2., 3.);
+            self.needle(WHITE, [x, z, 0.55, 0.7], 3., 16.);
+            for j in 0..10 {
+                self.rod(
+                    METAL,
+                    Vec3::new(x, 14., z),
+                    point(Vec2::new(x, z) + radial(j, 10) * 5., 3.),
+                    0.07,
+                );
+            }
+        }
+    }
+    pub(super) fn slope(&mut self) {
+        for i in 0..24 {
+            let t = i as f32 / 24.;
+            let h = 82. - 44. * t;
+            let z = t * 160. - 77.;
+            self.block(METAL, [0., z, 66., 6.7], 37., h);
+            self.block(GRASS, [0., z, 66., 6.7], h, h + 0.5);
+        }
+    }
+    pub(super) fn bastions(&mut self) {
+        for i in 0..5 {
+            let u = radial(i, 5);
+            let v = radial(i + 1, 5);
+            self.polygon(GRASS, &[u * 93., v * 93., v * 115., u * 115.], 0., 8.);
+            self.polygon(
+                GRASS,
+                &[
+                    u * 91.,
+                    u * 110. + u.perp() * 30.,
+                    u * 152.,
+                    u * 110. - u.perp() * 30.,
+                ],
+                0.,
+                9.,
+            );
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
