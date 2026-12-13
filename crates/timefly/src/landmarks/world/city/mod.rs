@@ -255,12 +255,14 @@ impl Site<'_> {
 mod features;
 mod los_angeles;
 mod new_york_city;
+mod san_francisco;
 mod structures;
 pub(super) fn build(s: &mut Site, id: &str) -> Option<()> {
     let (city, name) = id.split_once('-')?;
     match city {
         "losangeles" => los_angeles::build(s, name),
         "newyorkcity" => new_york_city::build(s, name),
+        "sanfrancisco" => san_francisco::build(s, name),
         _ => None,
     }
 }

@@ -137,6 +137,31 @@ pub(super) fn build(s: &mut Site, name: &str) -> Option<()> {
             s.block(GOLD, [0., 22., 14., 2.], 12., 33.);
             s.globe(WHITE, [0., 0., 4., 4.], 97., 101.);
         }
+        "united-nations" => {
+            s.curtain(GLASS, [0., 0., 87., 23.], 0., 155.);
+            s.masonry(WHITE, [0., 39., 99., 45.], 0., 18.);
+            s.sail(WHITE, [16., 38., 66., 43.], 16., 31.);
+        }
+        "verrazzanonarrows-bridge" => {
+            s.suspension(METAL, [0., 0., 2039., 32.], 73., 211.);
+            s.block(TILE, [0., 0., 2039., 29.], 61., 65.);
+        }
+        "washington-square-arch" => {
+            s.gate(WHITE, [0., 0., 18., 6.], 0., 22.);
+            s.statue(WHITE, [6., 3., 2., 2.], 0., 7.);
+            s.statue(WHITE, [-6., 3., 2., 2.], 0., 7.);
+        }
+        "whitney-museum-of-american-art" => {
+            s.masonry(METAL, [0., 0., 52., 60.], 0., 19.);
+            s.masonry(WHITE, [-5., -5., 43., 47.], 19., 38.);
+            s.masonry(METAL, [-9., -11., 35., 35.], 38., 53.);
+            s.curtain(GLASS, [0., 31., 54., 9.], 0., 11.);
+        }
+        "world-trade-center-oculus" => {
+            s.oval(WHITE, [0., 0., 104., 38.], 0., 11.);
+            s.oval(GLASS, [0., 0., 98., 32.], 11., 14.);
+            s.oculus();
+        }
         _ => return None,
     }
     Some(())

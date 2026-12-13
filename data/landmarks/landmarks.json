@@ -61396,6 +61396,536 @@
           "top_m": 101.0
         }
       ]
+    },
+    {
+      "id": "newyorkcity-united-nations",
+      "rank": 366,
+      "group": "newyorkcity-united-nations",
+      "name": "United Nations",
+      "category": "government & civic",
+      "anchor": [40.74944, -73.96806],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [101, 125]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1952,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-united-nations"
+          },
+          "caption": "New York City, 1952",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Headquarters_of_the_United_Nations"
+          ],
+          "top_m": 155.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-verrazzanonarrows-bridge",
+      "rank": 367,
+      "group": "newyorkcity-verrazzanonarrows-bridge",
+      "name": "Verrazzano–Narrows Bridge",
+      "category": "bridges",
+      "anchor": [40.60639, -74.04556],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [2040, 42]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-verrazzanonarrows-bridge"
+          },
+          "caption": "New York City, 1964",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Verrazzano%E2%80%93Narrows_Bridge"
+          ],
+          "top_m": 211.63
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-washington-square-arch",
+      "rank": 368,
+      "group": "newyorkcity-washington-square-arch",
+      "name": "Washington Square Arch",
+      "category": "monuments & public art",
+      "anchor": [40.7312355, -73.9971028],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [20, 9]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1895,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-washington-square-arch"
+          },
+          "caption": "New York City, 1895",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Washington_Square_Arch"
+          ],
+          "top_m": 22.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-whitney-museum-of-american-art",
+      "rank": 369,
+      "group": "newyorkcity-whitney-museum-of-american-art",
+      "name": "Whitney Museum of American Art",
+      "category": "museums & galleries",
+      "anchor": [40.7396, -74.0089],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [56, 72]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-whitney-museum-of-american-art"
+          },
+          "caption": "New York City, 2015",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Whitney_Museum_of_American_Art"
+          ],
+          "top_m": 53.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-world-trade-center-oculus",
+      "rank": 370,
+      "group": "newyorkcity-world-trade-center-oculus",
+      "name": "World Trade Center Oculus",
+      "category": "stations & transport",
+      "anchor": [40.7115, -74.0114],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [142, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-world-trade-center-oculus"
+          },
+          "caption": "New York City, 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/World_Trade_Center_station_(PATH)#World_Trade_Center_Transportation_Hub"
+          ],
+          "top_m": 47.29
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-apple-park",
+      "rank": 371,
+      "group": "sanfrancisco-apple-park",
+      "name": "Apple Park",
+      "category": "offices & campuses",
+      "anchor": [37.3349, -122.009],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [465, 465]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-apple-park"
+          },
+          "caption": "San Francisco (Bay Area), 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Apple_Park"
+          ],
+          "top_m": 17.8
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-california-academy-of-sciences",
+      "rank": 372,
+      "group": "sanfrancisco-california-academy-of-sciences",
+      "name": "California Academy of Sciences",
+      "category": "museums & galleries",
+      "anchor": [37.7701, -122.4664],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [138, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-california-academy-of-sciences"
+          },
+          "caption": "San Francisco (Bay Area), 2008",
+          "sources": [
+            "https://en.wikipedia.org/wiki/California_Academy_of_Sciences"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-coit-tower",
+      "rank": 373,
+      "group": "sanfrancisco-coit-tower",
+      "name": "Coit Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [37.8025, -122.40583],
+      "yaw_deg": 81,
+      "footprint": {
+        "rect": [25, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-coit-tower"
+          },
+          "caption": "San Francisco (Bay Area), 1933",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Coit_Tower"
+          ],
+          "top_m": 64.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-ferry-building",
+      "rank": 374,
+      "group": "sanfrancisco-ferry-building",
+      "name": "Ferry Building",
+      "category": "stations & transport",
+      "anchor": [37.7955, -122.3937],
+      "yaw_deg": 144,
+      "footprint": {
+        "rect": [199, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1898,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-ferry-building"
+          },
+          "caption": "San Francisco (Bay Area), 1898",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Francisco_Ferry_Building"
+          ],
+          "top_m": 75.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-painted-ladies",
+      "rank": 375,
+      "group": "sanfrancisco-painted-ladies",
+      "name": "Painted Ladies",
+      "category": "houses & apartments",
+      "anchor": [37.77639, -122.43306],
+      "yaw_deg": 13,
+      "footprint": {
+        "rect": [59, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1896,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-painted-ladies"
+          },
+          "caption": "San Francisco (Bay Area), 1896",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Painted_ladies#San_Francisco's_painted_ladies"
+          ],
+          "top_m": 16.88
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-palace-of-fine-arts",
+      "rank": 376,
+      "group": "sanfrancisco-palace-of-fine-arts",
+      "name": "Palace of Fine Arts",
+      "category": "conventions & exhibitions",
+      "anchor": [37.80278, -122.44833],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [107, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-palace-of-fine-arts"
+          },
+          "caption": "San Francisco (Bay Area), 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Palace_of_Fine_Arts"
+          ],
+          "top_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-salesforce-tower",
+      "rank": 377,
+      "group": "sanfrancisco-salesforce-tower",
+      "name": "Salesforce Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [37.7899, -122.3969],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [64, 64]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2018,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-salesforce-tower"
+          },
+          "caption": "San Francisco (Bay Area), 2018",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Salesforce_Tower"
+          ],
+          "top_m": 326.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-san-francisco-city-hall",
+      "rank": 378,
+      "group": "sanfrancisco-san-francisco-city-hall",
+      "name": "San Francisco City Hall",
+      "category": "government & civic",
+      "anchor": [37.77919, -122.41914],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [121, 92]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-san-francisco-city-hall"
+          },
+          "caption": "San Francisco (Bay Area), 1915",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Francisco_City_Hall"
+          ],
+          "top_m": 94.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-san-francisco-museum-of-modern-art",
+      "rank": 379,
+      "group": "sanfrancisco-san-francisco-museum-of-modern-art",
+      "name": "San Francisco Museum of Modern Art",
+      "category": "museums & galleries",
+      "anchor": [37.785718, -122.401051],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [70, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-san-francisco-museum-of-modern-art"
+          },
+          "caption": "San Francisco (Bay Area), 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Francisco_Museum_of_Modern_Art"
+          ],
+          "top_m": 66.0
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-san-franciscooakland-bay-bridge",
+      "rank": 380,
+      "group": "sanfrancisco-san-franciscooakland-bay-bridge",
+      "name": "San Francisco–Oakland Bay Bridge",
+      "category": "bridges",
+      "anchor": [37.8018, -122.37618],
+      "yaw_deg": 66,
+      "footprint": {
+        "rect": [3101, 44]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-san-franciscooakland-bay-bridge"
+          },
+          "caption": "Western spans, 1936",
+          "sources": [
+            "https://en.wikipedia.org/wiki/San_Francisco%E2%80%93Oakland_Bay_Bridge"
+          ],
+          "top_m": 160.64
+        }
+      ]
+    },
+    {
+      "id": "sanfrancisco-transamerica-tower",
+      "rank": 381,
+      "group": "sanfrancisco-transamerica-tower",
+      "name": "Transamerica Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [37.7952, -122.4028],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [56, 59]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1972,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sanfrancisco-transamerica-tower"
+          },
+          "caption": "San Francisco (Bay Area), 1972",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Transamerica_Pyramid"
+          ],
+          "top_m": 260.0
+        }
+      ]
     }
   ]
 }

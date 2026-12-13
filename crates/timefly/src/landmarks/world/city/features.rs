@@ -132,6 +132,109 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn oculus(&mut self) {
+        let n = self.steps(52, 26, 12);
+        for i in 0..=n {
+            let t = 2. * i as f32 / n as f32 - 1.;
+            for sign in [-1., 1.] {
+                self.beam(
+                    WHITE,
+                    Vec3::new(t * 47., 5., sign * 9.),
+                    Vec3::new(t * 70., 23. + 24. * t.abs(), sign * (29. - 18. * t * t)),
+                    0.7,
+                );
+            }
+        }
+    }
+    pub(super) fn apple(&mut self) {
+        self.ring(GLASS, Vec2::ZERO, [186., 230.], 0., 17.);
+        for i in 1..=4 {
+            let y = i as f32 * 4.3;
+            self.ring(WHITE, Vec2::ZERO, [184., 232.], y - 0.74, y);
+        }
+        self.ring(TILE, Vec2::ZERO, [188., 228.], 17.2, 17.8);
+        grove(
+            self,
+            56,
+            |t| (Vec2::from_angle(t * TAU) * 156.).into(),
+            0.,
+            10.,
+        );
+    }
+    pub(super) fn coit(&mut self) {
+        for i in 0..12 {
+            let p = radial(i, 12) * 4.5;
+            self.roundel(PALE, p.into(), &[(0.94, 5.), (0.5, 60.)]);
+        }
+    }
+    pub(super) fn ladies(&mut self) {
+        for (i, c) in [SAND, COPPER, ROSE, WHITE, GLASS, PALE, BRICK]
+            .into_iter()
+            .enumerate()
+        {
+            let x = (i as f32 - 3.) * 8.2;
+            let h = 14. + i as f32 * 0.48;
+            self.pitched(c, [x, 0., 7.6, 18.], h);
+            self.drum(c, [x - 1., 9., 4., 3.], 1., h - 3.);
+            self.shard(TILE, [x - 1., 9., 4., 3.], h - 3., h);
+        }
+    }
+    pub(super) fn palace(&mut self) {
+        for i in 0..12 {
+            let p = radial(i, 12) * 13.;
+            self.roundel(PALE, p.into(), &[(1.6, 0.), (1.3, 23.)]);
+        }
+        self.ring(SAND, Vec2::ZERO, [10., 16.], 23., 27.);
+        self.dome_on(BRICK, [0., 0.], 27., 16., 13.);
+        for i in 0..24 {
+            let p = Vec2::from_angle(-PI * i as f32 / 23.) * 49.;
+            self.block(PALE, [p.x, p.y, 2., 2.], 0., 14.);
+            self.block(SAND, [p.x, p.y, 8., 8.], 14., 16.);
+        }
+    }
+    pub(super) fn salesforce(&mut self) {
+        self.turn(
+            GLASS,
+            [0., 0.],
+            &[
+                (31., 0.),
+                (31., 110.),
+                (28., 242.),
+                (23., 296.),
+                (20., 326.),
+            ],
+        );
+        for i in 1..=65 {
+            let y = i as f32 * 5.;
+            let r = if y <= 110. {
+                31.
+            } else if y <= 242. {
+                31. - (y - 110.) / 44.
+            } else {
+                28. - (y - 242.) * 0.095
+            };
+            self.turn(METAL, [0., 0.], &[(r + 0.64, y - 0.65), (r + 0.64, y)]);
+        }
+    }
+    pub(super) fn pyramid(&mut self) {
+        for i in -2..=2 {
+            for z in [-1., 1.] {
+                for t in [-1., 1.] {
+                    self.beam(
+                        WHITE,
+                        Vec3::new(i as f32 * 10., 0., z * 28.),
+                        Vec3::new(i as f32 * 10. + 5. * t, 17., z * 26.),
+                        0.9,
+                    );
+                }
+            }
+        }
+        for i in 1..=48 {
+            let y = i as f32 * 4.;
+            let w = 55. - y * 0.21;
+            self.block(TILE, [0., 0., w, w], y, y + 1.1);
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn rainbow(&mut self) {

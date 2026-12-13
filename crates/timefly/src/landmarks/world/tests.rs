@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 220);
+    assert_eq!(tested.len(), 236);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -337,4 +337,16 @@ fn museum_pavilion_opens_after_the_memorial_pools() {
     let m = at(&e.id, 2014);
     assert!(occupied(&m, 0., 7., 0.));
     assert!(!occupied(&m, 0., 21., 0.));
+}
+
+#[test]
+fn bay_area_courtyard_and_shipping_channels_stay_open() {
+    let park = at("sanfrancisco-apple-park", 2017);
+    assert!(occupied(&park, 207., 8., 0.));
+    assert!(!occupied(&park, 0., 8., 0.));
+    let bridge = at("sanfrancisco-san-franciscooakland-bay-bridge", 1936);
+    for x in [-775., 775.] {
+        assert!(occupied(&bridge, x, 61., 0.));
+        assert!(!occupied(&bridge, x, 40., 0.));
+    }
 }
