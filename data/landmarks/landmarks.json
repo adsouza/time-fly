@@ -54610,6 +54610,284 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tashkent-tv",
+      "rank": 186,
+      "group": "tashkent-tv",
+      "name": "Tashkent TV Tower",
+      "category": "communications tower",
+      "anchor": [41.3455694, 69.2846028],
+      "yaw_deg": 25,
+      "footprint": {
+        "rect": [164, 158]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tashkent-tv"
+          },
+          "caption": "Three slanting supports meet beneath the observation decks",
+          "top_m": 375,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tashkent_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotus-tower",
+      "rank": 187,
+      "group": "lotus-tower",
+      "name": "Lotus Tower",
+      "category": "communications tower",
+      "anchor": [6.92703, 79.85828],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [104, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotus-tower"
+          },
+          "caption": "A lotus bud overlooks Beira Lake",
+          "top_m": 351.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lotus_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hillbrow",
+      "rank": 188,
+      "group": "hillbrow",
+      "name": "Hillbrow Tower",
+      "category": "communications tower",
+      "anchor": [-26.18694, 28.04917],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [54, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hillbrow"
+          },
+          "caption": "Concrete galleries rise above Johannesburg",
+          "top_m": 269,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hillbrow_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cairo-tower",
+      "rank": 189,
+      "group": "cairo-tower",
+      "name": "Cairo Tower",
+      "category": "communications tower",
+      "anchor": [30.04583, 31.22444],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [60, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cairo-tower"
+          },
+          "caption": "A diamond lattice flares above Gezira Island",
+          "top_m": 187,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cairo_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auckland-sky-tower",
+      "rank": 190,
+      "group": "auckland-sky-tower",
+      "name": "Sky Tower",
+      "category": "communications tower",
+      "anchor": [-36.84847, 174.76231],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [67, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1997,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "auckland-sky-tower"
+          },
+          "caption": "An observation drum overlooks Waitematā Harbour",
+          "top_m": 328,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sky_Tower_(Auckland)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telstra-tower",
+      "rank": 191,
+      "group": "telstra-tower",
+      "name": "Telstra Tower",
+      "category": "communications tower",
+      "anchor": [-35.2756, 149.0978],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [70, 65]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1980,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "telstra-tower"
+          },
+          "caption": "A communications mast stands on Black Mountain",
+          "top_m": 195.2,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Telstra_Tower",
+            "https://www.telstra.com.au/telstra-tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "torre-entel",
+      "rank": 192,
+      "group": "torre-entel",
+      "name": "Torre Entel",
+      "category": "communications tower",
+      "anchor": [-33.44472, -70.65611],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [52, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1974,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "torre-entel"
+          },
+          "caption": "Equipment floors and an observation deck rise over Santiago",
+          "top_m": 127.4,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Torre_Entel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montjuic-tower",
+      "rank": 193,
+      "group": "montjuic-tower",
+      "name": "Montjuïc Communications Tower",
+      "category": "communications tower",
+      "anchor": [41.36417, 2.15056],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [92, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1989,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "montjuic-tower",
+            "phase": "support"
+          },
+          "caption": "The sloping support takes shape",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montju%C3%AFc_Communications_Tower"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "montjuic-tower"
+          },
+          "caption": "Calatrava’s white arc carries the Olympic broadcast mast",
+          "top_m": 136,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Montju%C3%AFc_Communications_Tower"
+          ]
+        }
+      ]
     }
   ]
 }
