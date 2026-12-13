@@ -14,6 +14,7 @@ use super::{
 };
 use crate::geometry::Builder;
 
+pub(super) mod columns;
 mod grades;
 pub(super) use grades::Network;
 pub(super) mod freeway;

@@ -201,6 +201,9 @@ fn supports_clear_both_cable_tracks_but_can_stand_over_tunnels() {
         for z in [0., 20.] {
             assert!(!beds.clear(Vec3::new(10., 9., z), 8., 2.6));
             assert!(beds.clear(Vec3::new(30., 9., z), 8., 2.6));
+            let road_column = |x| beds.overlaps_box(Vec3::new(x, 5., z), Vec3::new(1., 4., 1.), 0.);
+            assert!(road_column(10.));
+            assert!(!road_column(30.));
         }
     }
 }

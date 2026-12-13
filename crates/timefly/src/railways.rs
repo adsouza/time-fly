@@ -35,6 +35,7 @@ use timefly_core::{
     terrain::{curvature_drop_m, drawn_ground_m},
     worldgen::generate::RegionGrid,
 };
+pub(crate) use urban::Beds as RailBeds;
 
 pub(crate) fn empty_cuts() -> ShaderBuffer {
     mountain::Cuts::default().buffer(DVec2::ZERO)
@@ -677,6 +678,14 @@ impl Build {
                 (s + (dist * 0.021).clamp(2., 70.)).min(next)
             };
         }
+        self.finish_strip(
+            base,
+            profile.class,
+            profile.survey.unwrap_or(urban::Survey::GROUND).style,
+        );
+    }
+
+    fn finish_strip(&mut self, base: u32, class: u8, style: urban::Style) {
         // Even a track with no scheduled traffic needs a clear right of way.
         let centres = self.points[base as usize..]
             .as_chunks::<2>()
@@ -684,14 +693,14 @@ impl Build {
             .iter()
             .map(|pair| (Vec3::from(pair[0]) + Vec3::from(pair[1])) * 0.5);
         for (a, b) in centres.clone().zip(centres.clone().skip(1)) {
-            self.beds.add(a, b);
+            self.beds.add_track(a, b, style);
         }
-        if profile.class != 0 {
+        if class != 0 {
             let points = centres.collect();
-            if tram {
-                self.trams.add(profile.class & !streetcars::NETWORK, points);
+            if class & streetcars::NETWORK != 0 {
+                self.trams.add(class & !streetcars::NETWORK, points);
             } else {
-                self.routes.add(profile.class, points);
+                self.routes.add(class, points);
             }
         }
     }
@@ -899,7 +908,11 @@ fn sync(
     let structure = std::mem::take(&mut finished.structures).mesh();
     let cars = std::mem::take(&mut finished.cars);
     let piers = std::mem::take(&mut finished.piers);
+    // Publish the fitted beds with the mesh. Its entity is replaced on a
+    // rebuild, so already drawn road columns can recheck exactly once.
+    finished.beds.center = st.center;
     let mut track = commands.spawn((
+        std::mem::take(&mut finished.beds),
         std::mem::take(&mut finished.routes),
         std::mem::take(&mut finished.trams),
         Transform::default(),
@@ -1083,6 +1096,34 @@ fn surveyed_railways_follow_custom_decks() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn road_columns_check_every_rendered_strip_even_without_service() {
+        for (class, style, height) in [
+            (0, urban::Style::Ground, 0.),
+            (1, urban::Style::Ground, 0.),
+            (streetcars::NETWORK | 1, urban::Style::Ground, 0.3),
+            (traffic::SUBWAY, urban::Style::Steel, 8.),
+            (traffic::SUSPENDED, urban::Style::Suspended, 14.),
+        ] {
+            let mut build = Build::default();
+            build.beds.center = DVec2::new(400., -800.);
+            for z in [-10., 10.] {
+                build.points.extend([[128., height, z], [130., height, z]]);
+            }
+            build.finish_strip(0, class, style);
+            // The shaft is in the adjacent bin and reaches 11 m, high enough
+            // to touch a suspended car even though its beam is above the road.
+            let column = |y| {
+                build
+                    .beds
+                    .overlaps_box(Vec3::new(527., y, -800.), Vec3::new(1., 5., 1.), 0.)
+            };
+            assert!(column(6.), "missed {style:?} class {class}");
+            assert!(!column(30.));
+            assert!(!column(-10.));
+        }
+    }
 
     #[test]
     fn railway_clearance_covers_endpoints_crowns_and_cross_bin_diagonals() {

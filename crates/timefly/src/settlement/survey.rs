@@ -1342,9 +1342,11 @@ pub(super) fn draw(
             road.draw(origin, &mut colours);
         }
         let mut obstacles = Vec::new();
-        for span in &solids.freeways {
-            span.draw(origin, &mut colours, &mut obstacles);
-        }
+        let supports: Vec<_> = solids
+            .freeways
+            .iter()
+            .filter_map(|span| span.draw(origin, &mut colours, &mut obstacles))
+            .collect();
         let mut shore = Builder::default();
         for face in &solids.surfaces {
             face.draw(origin, &mut colours, &mut shore);
@@ -1412,6 +1414,14 @@ pub(super) fn draw(
                 bevy::camera::visibility::RenderLayers::layer(crate::terrain::TERRAIN_LAYER),
                 ChildOf(chunk),
             ));
+        }
+        if !supports.is_empty() {
+            let concrete = drawn.materials[&super::roads::freeway::CONCRETE].clone();
+            commands
+                .entity(chunk)
+                .insert(super::roads::columns::Columns::new(
+                    origin, supports, concrete,
+                ));
         }
         drawn.chunks.insert(id, chunk);
     }
