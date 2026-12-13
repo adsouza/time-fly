@@ -77283,6 +77283,537 @@
           "top_m": 25.0
         }
       ]
+    },
+    {
+      "id": "detroit-ambassador-bridge",
+      "rank": 846,
+      "group": "detroit-ambassador-bridge",
+      "name": "Ambassador Bridge",
+      "category": "bridges",
+      "anchor": [42.312, -83.074],
+      "yaw_deg": 132,
+      "footprint": {
+        "rect": [1721, 25]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 174
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-ambassador-bridge"
+          },
+          "caption": "Detroit, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ambassador_Bridge"
+          ],
+          "top_m": 118.4
+        }
+      ]
+    },
+    {
+      "id": "detroit-american-coney-island",
+      "rank": 847,
+      "group": "detroit-american-coney-island",
+      "name": "American Coney Island",
+      "category": "hotels, dining & retail",
+      "anchor": [42.33144, -83.04874],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [26, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-american-coney-island"
+          },
+          "caption": "Detroit, 1917",
+          "sources": [
+            "https://tripscircle.com/places/american-coney-island-detroit/"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-apple-downtown-detroit",
+      "rank": 848,
+      "group": "detroit-apple-downtown-detroit",
+      "name": "Apple Downtown Detroit",
+      "category": "hotels, dining & retail",
+      "anchor": [42.33469, -83.04891],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [25, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2026,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-apple-downtown-detroit"
+          },
+          "caption": "Detroit, 2026",
+          "sources": [
+            "https://openhours.com/spots/apple-store-downtown-detroit-1430-woodward-ave-efd2060acd"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-basilica-of-ste-anne-de-detroit",
+      "rank": 849,
+      "group": "detroit-basilica-of-ste-anne-de-detroit",
+      "name": "Basilica of Ste. Anne de Detroit",
+      "category": "religious sites",
+      "anchor": [42.32083, -83.07667],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [34, 67]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1887,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-basilica-of-ste-anne-de-detroit"
+          },
+          "caption": "Detroit, 1887",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_Sainte_Anne_de_D%C3%A9troit"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-belle-isle-aquarium",
+      "rank": 850,
+      "group": "detroit-belle-isle-aquarium",
+      "name": "Belle Isle Aquarium",
+      "category": "parks & attractions",
+      "anchor": [42.3366083, -82.9853528],
+      "yaw_deg": 106,
+      "footprint": {
+        "rect": [23, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-belle-isle-aquarium"
+          },
+          "caption": "Detroit, 1904",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Belle_Isle_Aquarium"
+          ],
+          "top_m": 11.25
+        }
+      ]
+    },
+    {
+      "id": "detroit-detroit-institute-of-arts",
+      "rank": 851,
+      "group": "detroit-detroit-institute-of-arts",
+      "name": "Detroit Institute of Arts",
+      "category": "museums & galleries",
+      "anchor": [42.3594, -83.0647],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [134, 107]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1927,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-detroit-institute-of-arts"
+          },
+          "caption": "Detroit, 1927",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Detroit_Institute_of_Arts"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-ford-piquette-avenue-plant",
+      "rank": 852,
+      "group": "detroit-ford-piquette-avenue-plant",
+      "name": "Ford Piquette Avenue Plant",
+      "category": "museums & galleries",
+      "anchor": [42.3692, -83.0656],
+      "yaw_deg": 117,
+      "footprint": {
+        "rect": [125, 22]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-ford-piquette-avenue-plant"
+          },
+          "caption": "Detroit, 1904",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ford_Piquette_Avenue_Plant"
+          ],
+          "top_m": 19.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-greektown-historic-district",
+      "rank": 853,
+      "group": "detroit-greektown-historic-district",
+      "name": "Greektown Historic District",
+      "category": "streets, squares & districts",
+      "anchor": [42.335, -83.04222],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [80, 49]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-greektown-historic-district"
+          },
+          "caption": "Detroit, 1880",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Greektown,_Detroit"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-little-caesars-arena",
+      "rank": 854,
+      "group": "detroit-little-caesars-arena",
+      "name": "Little Caesars Arena",
+      "category": "sports & racing",
+      "anchor": [42.34111, -83.055],
+      "yaw_deg": 111,
+      "footprint": {
+        "rect": [162, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2017,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-little-caesars-arena"
+          },
+          "caption": "Detroit, 2017",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Little_Caesars_Arena"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-henry-ford-museum-of-american-innovation",
+      "rank": 855,
+      "group": "detroit-henry-ford-museum-of-american-innovation",
+      "name": "Henry Ford Museum of American Innovation",
+      "category": "museums & galleries",
+      "anchor": [42.30361, -83.23417],
+      "yaw_deg": 134,
+      "footprint": {
+        "rect": [187, 99]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-henry-ford-museum-of-american-innovation"
+          },
+          "caption": "Detroit, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Henry_Ford"
+          ],
+          "top_m": 42.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-michigan-central",
+      "rank": 856,
+      "group": "detroit-michigan-central",
+      "name": "Michigan Central",
+      "category": "stations & transport",
+      "anchor": [42.3288028, -83.0777306],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [118, 73]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-michigan-central"
+          },
+          "caption": "Detroit, 1913",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Michigan_Central_Station"
+          ],
+          "top_m": 70.0
+        }
+      ]
+    },
+    {
+      "id": "detroit-motown-museum",
+      "rank": 857,
+      "group": "detroit-motown-museum",
+      "name": "Motown Museum",
+      "category": "museums & galleries",
+      "anchor": [42.36417, -83.08833],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [43, 25]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "detroit-motown-museum"
+          },
+          "caption": "Detroit, 1959",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hitsville_U.S.A."
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "austin-ann-w-richards-congress-avenue-bridge",
+      "rank": 858,
+      "group": "austin-ann-w-richards-congress-avenue-bridge",
+      "name": "Ann W. Richards Congress Avenue Bridge",
+      "category": "bridges",
+      "anchor": [30.26126, -97.74531],
+      "yaw_deg": 17,
+      "footprint": {
+        "rect": [292, 32]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 130
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-ann-w-richards-congress-avenue-bridge"
+          },
+          "caption": "Austin, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ann_W._Richards_Congress_Avenue_Bridge"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "austin-apple-domain-northside",
+      "rank": 859,
+      "group": "austin-apple-domain-northside",
+      "name": "Apple Domain NORTHSIDE",
+      "category": "hotels, dining & retail",
+      "anchor": [30.401233, -97.72626],
+      "yaw_deg": 102,
+      "footprint": {
+        "rect": [36, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2016,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-apple-domain-northside"
+          },
+          "caption": "Austin, 2016",
+          "sources": [
+            "https://en.wikipedia.org/wiki/The_Domain_(Austin,_Texas)"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "austin-apple-inc-austin-campus",
+      "rank": 860,
+      "group": "austin-apple-inc-austin-campus",
+      "name": "Apple Inc. - Austin Campus",
+      "category": "offices & campuses",
+      "anchor": [30.43383, -97.73544],
+      "yaw_deg": 121,
+      "footprint": {
+        "rect": [150, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-apple-inc-austin-campus"
+          },
+          "caption": "Austin, 2012",
+          "sources": [
+            "https://mapcarta.com/W417905237"
+          ],
+          "top_m": 21.0
+        }
+      ]
+    },
+    {
+      "id": "austin-apple-inc-parmer-lane-campus",
+      "rank": 861,
+      "group": "austin-apple-inc-parmer-lane-campus",
+      "name": "Apple Inc. - Parmer Lane Campus",
+      "category": "offices & campuses",
+      "anchor": [30.444, -97.747],
+      "yaw_deg": 118,
+      "footprint": {
+        "rect": [304, 181]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2022,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "austin-apple-inc-parmer-lane-campus"
+          },
+          "caption": "Austin, 2022",
+          "sources": [
+            "https://mapcarta.com/W653432298",
+            "https://www.tdlr.texas.gov/TABS/Search/Print/TABS2024007320"
+          ],
+          "top_m": 25.0
+        }
+      ]
     }
   ]
 }
