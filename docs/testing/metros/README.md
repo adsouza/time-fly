@@ -8,6 +8,21 @@ The [street-layout audit](streets/README.md) measures the mapped road geometry a
 
 The [Present-day Overture survey](../../../data/buildings/modern/README.md) covers all 109 approaches, including London, and [116 additional districts](../../../data/buildings/modern/districts.json). The [street measurements](streets/districts.csv) use the same district boundaries, with 92 squares of 3 km × 3 km and 24 of 10 km × 10 km. The building [audit](../../../data/buildings/modern/audit.json) gives the building count and the number of volumes by height source in each window.
 
+## Cable transport
+
+The [present-day cable transport audit](cable-coverage.csv) finds a visible
+section within 25 km of a core in 47 of the 104 metros, including 24 within
+5 km. Ground systems reach 23 metros and aerial systems reach 35. Eleven
+have both. Multi-core metros count each database record once. Parallel
+alignments and sections of one line can be separate records. This measures
+proximity to mapped service, including tourist lifts. It cannot establish
+which real-world systems are absent. The in-game drawing radius is smaller.
+
+From the repository root, run `python3 tools/dev/cable-coverage.py > docs/testing/metros/cable-coverage.csv`.
+Pass `--cities` for a separate report on the 1,496 recorded city sites used
+by the modern footprint bake, excluding supplementary coverage anchors.
+Distances are local straight-line estimates to visible segments.
+
 ## Reproduce a flight or audit
 
 Use the [offline setup](../../../README.md#run-from-source) for captures, including all three survey fetches. The native tour reads installed packs. Run these commands from the game root.

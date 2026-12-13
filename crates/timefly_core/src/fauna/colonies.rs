@@ -10,7 +10,6 @@
 use bevy_math::{DVec2, DVec3};
 use serde::Deserialize;
 
-use super::RECENT_MAX_YEARS;
 use super::ranges::RANGES;
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
@@ -47,13 +46,13 @@ pub struct Colony {
     pub note: Option<String>,
 }
 
-/// The penguin colonies at `age`: all of them in the last 21,000 years, none before.
-pub fn penguin_colonies(age: YearsBp) -> &'static [Colony] {
-    if age.0 <= RECENT_MAX_YEARS {
-        &RANGES.penguin_colonies
-    } else {
-        &[]
-    }
+/// Only the colonies inside a penguin range active at this stop.
+pub fn penguin_colonies(age: YearsBp) -> Vec<&'static Colony> {
+    RANGES
+        .penguin_colonies
+        .iter()
+        .filter(|c| crate::ranges::any(&RANGES.penguin, age.0, c.lat, c.lon))
+        .collect()
 }
 
 /// The ground height (region-local m) where a shore animal can stand at `(x, z)`, if it can: dry
@@ -116,6 +115,15 @@ pub fn colony_spot(
     colony: &Colony,
     top_m: f32,
 ) -> Option<DVec3> {
+    // The guaranteed groups obey the same dated coastal range as random penguins.
+    if !crate::ranges::any(
+        &RANGES.penguin,
+        grid.spec.snapshot.0,
+        colony.lat,
+        colony.lon,
+    ) {
+        return None;
+    }
     let dir = geo_to_render(latlon_to_geo(colony.lat, colony.lon));
     let (x, z) = grid.spec.frame().dir_to_local(dir)?;
     let inside = REGION_SIZE_M / 2.0 - COLONY_SEARCH_M;
@@ -150,7 +158,8 @@ pub fn colony_spots<'a>(
     settings: &'a LodSettings,
     top_m: f32,
 ) -> impl Iterator<Item = (&'static Colony, DVec3)> + 'a {
-    penguin_colonies(grid.spec.snapshot)
+    RANGES
+        .penguin_colonies
         .iter()
         .filter_map(move |c| colony_spot(grid, settings, c, top_m).map(|p| (c, p)))
 }

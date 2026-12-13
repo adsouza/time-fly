@@ -11,6 +11,7 @@ mod campuses;
 mod churches;
 mod city;
 mod colleges;
+mod crossings;
 mod forts;
 mod konark;
 mod mosques;
@@ -35,7 +36,12 @@ struct Site<'a> {
     lod: Lod,
     phase: Option<&'a str>,
 }
-pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
+pub(super) fn build(
+    id: &str,
+    phase: Option<&str>,
+    ends: Option<[f32; 2]>,
+    lod: Lod,
+) -> Option<Model> {
     let mut s = Site {
         m: Model::default(),
         lod,
@@ -198,6 +204,7 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "tivoli-flyer" => theme_parks::tivoli_flyer(&mut s),
         "ferrari-world" => theme_parks::ferrari_world(&mut s),
         "lotte-adventure" => theme_parks::lotte_adventure(&mut s),
+        id if id.starts_with("crossing-") => crossings::build(&mut s, id, ends)?,
         _ => city::build(&mut s, id)?,
     }
     Some(s.m)

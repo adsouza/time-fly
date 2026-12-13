@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 748);
+    assert_eq!(tested.len(), 780);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -364,4 +364,73 @@ fn pentagon_has_five_rings_and_an_open_court() {
 fn berlin_memorial_has_an_individual_collider_per_stele() {
     let m = at("berlin-memorial-to-the-murdered-jews-of-europe", 2005);
     assert_eq!(m.colliders.len(), 2711);
+}
+
+#[test]
+fn span_losses_leave_the_towers_and_clear_the_channel() {
+    for (id, loss, restored, deck, tower) in [
+        ("crossing-stari-most", 1993, 2004, 21., [19., 20., 5.]),
+        ("crossing-vizcaya", 1937, 1941, 45.5, [80., 13.5, 0.]),
+    ] {
+        let gap = at(id, loss);
+        assert!(occupied(&gap, tower[0], tower[1], tower[2]));
+        assert!(!occupied(&gap, 0., deck, 0.));
+        for year in [loss - 1, restored] {
+            let bridge = at(id, year);
+            assert!(occupied(&bridge, 0., deck, 0.));
+            assert!(!occupied(&bridge, 0., 15., 0.));
+        }
+    }
+}
+
+#[test]
+fn porto_gains_its_lower_deck_and_keeps_both_passages() {
+    assert!(!occupied(&at("crossing-dom-luis", 1886), 0., 10., 0.));
+    let both = at("crossing-dom-luis", 1888);
+    for y in [10., 59.] {
+        assert!(occupied(&both, 0., y, 0.));
+    }
+    for y in [5., 30.] {
+        assert!(!occupied(&both, 0., y, 0.));
+    }
+}
+
+#[test]
+fn bridge_channels_and_intermediate_decks_have_room_for_flight() {
+    for (id, deck, clear) in [
+        ("crossing-bixby", 80., 50.),
+        ("crossing-akashi", 78., 42.),
+        ("crossing-huajiang", 624., 480.),
+        ("crossing-oresund", 66., 40.),
+        ("crossing-howrah", 11., 6.),
+        ("crossing-nongriat", 7.6, 5.6),
+    ] {
+        let m = at(id, 2026);
+        assert!(occupied(&m, 0., deck, 0.), "{id}");
+        assert!(!occupied(&m, 0., clear, 0.), "{id}");
+    }
+}
+
+#[test]
+fn london_loses_the_houses_then_the_crossing() {
+    let id = "crossing-old-london";
+    assert!(occupied(&at(id, 1600), -136., 12., 4.));
+    let street = at(id, 1761);
+    assert!(!occupied(&street, -136., 12., 4.));
+    assert!(occupied(&street, 0., 8.5, 0.));
+    assert!(!occupied(&street, 0., 4., 0.));
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    assert!(standing_at(e, YearsBp::of_year(1832)).is_none());
+}
+
+#[test]
+fn avignon_keeps_only_the_four_bays_next_to_the_chapel() {
+    let full = at("crossing-avignon", 1400);
+    let remnant = at("crossing-avignon", 2026);
+    for i in 0..22 {
+        let x = (i as f32 - 10.5) * 41.;
+        assert!(occupied(&full, x, 13.5, 0.));
+        assert_eq!(occupied(&remnant, x, 13.5, 0.), i >= 18);
+    }
+    assert!(occupied(&remnant, 369., 16., 5.));
 }

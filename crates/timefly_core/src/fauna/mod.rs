@@ -24,8 +24,6 @@ use modern::Animal;
 pub const RECENT_MAX_YEARS: f64 = 21_000.;
 /// Fossil and living mammals from here on; dinosaurs and the Palaeozoic before.
 pub const CENOZOIC_MAX_YEARS: f64 = 50e6;
-/// The dodo's stops: the late Pleistocene on, stopping before the million-year jump.
-pub const DODO_MAX_YEARS: f64 = 100_000.;
 
 /// Whether `age` has land animals at all: the Cenozoic stops, the Mesozoic from the latest
 /// Triassic to the end of the Cretaceous, and the two Palaeozoic stops.
@@ -126,9 +124,20 @@ pub fn camel_range(age: YearsBp, lat: f64, lon: f64) -> Option<Camel> {
     }
 }
 
+/// Run the shore and island survey when any of its dated birds can occur,
+/// as well as at recent stops for the other shore animals.
+pub fn survey_shores(age: YearsBp) -> bool {
+    age.0 <= RECENT_MAX_YEARS
+        || ranges::RANGES
+            .dodo
+            .iter()
+            .chain(&ranges::RANGES.penguin)
+            .any(|a| a.dated(age.0))
+}
+
 /// Whether the dodo lives at `lat`, `lon` at `age` (Mauritius, until it was gone).
 pub fn dodo_range(age: YearsBp, lat: f64, lon: f64) -> bool {
-    age.0 <= DODO_MAX_YEARS && any(&ranges::RANGES.dodo, age.0, lat, lon)
+    any(&ranges::RANGES.dodo, age.0, lat, lon)
 }
 
 /// Whether `lat`, `lon` is in the Galápagos (present-day boxes; the shell clips them to each

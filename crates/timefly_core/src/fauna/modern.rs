@@ -81,7 +81,7 @@ pub fn choose(
     elevation: f64,
     seed: u32,
 ) -> Option<Animal> {
-    if !(0.0..=21000.).contains(&age.0) || seed % 10 >= 3 {
+    if age.0 < 0. || seed % 10 >= 3 {
         return None;
     }
     let spot = ranges::Spot {
@@ -133,12 +133,15 @@ impl Animal {
 }
 
 pub fn coastal(age: YearsBp, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
-    if age.0 > 21000. || seed % 10 >= 3 {
+    if age.0 < 0. || seed % 10 >= 3 {
         return None;
     }
     let t = &*ranges::RANGES;
     if any(&t.penguin, age.0, lat, lon) {
         return Some(Penguin);
+    }
+    if age.0 > super::RECENT_MAX_YEARS {
+        return None;
     }
     if any(&t.polar_bear, age.0, lat, lon) {
         if any(&t.walrus, age.0, lat, lon) && seed & 16 != 0 {

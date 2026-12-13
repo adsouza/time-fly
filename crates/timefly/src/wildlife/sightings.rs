@@ -11,7 +11,7 @@ use std::sync::Arc;
 use timefly_core::fauna::colonies::colony_ground;
 use timefly_core::fauna::modern::Animal;
 use timefly_core::fauna::sightings::{CELL_M, REACH_M, Sight, land_at, sought};
-use timefly_core::fauna::{DODO_MAX_YEARS, has_land_fauna};
+use timefly_core::fauna::{has_land_fauna, survey_shores};
 use timefly_core::geo::{geo_to_latlon, render_to_geo};
 use timefly_core::region::REGION_SIZE_M;
 use timefly_core::region::grid::RegionGrid;
@@ -210,7 +210,7 @@ fn scan(v: &PlantView, cell: IVec2) -> Option<Sighting> {
         let tile = class_tile_m(SizeClass::Shrub);
         let jitter = DVec2::new(seed_unit(roll, 0), seed_unit(roll, 1)) - 0.5;
         let p = (((mid + jitter * (CELL_M - 2. * tile)) / tile).floor() + 0.5) * tile;
-        if v.grid.spec.snapshot.0 <= DODO_MAX_YEARS
+        if survey_shores(v.grid.spec.snapshot)
             && seed_unit(roll, 9) < 0.25
             && let Some(s) = island(&herds::Habitat {
                 view: v,

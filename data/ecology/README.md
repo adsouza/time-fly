@@ -7,7 +7,7 @@ crop turns up, rarity, and where on a tile it stands.
 
 | File | Read by | What it holds |
 |---|---|---|
-| `animals.json` | `crates/timefly/src/wildlife/ranges.rs` | Recent and Ice Age animals, deep-time Cenozoic mammals, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
+| `animals.json` | `crates/timefly_core/src/fauna/ranges.rs` | Perched birds, recent and Ice Age animals, fossil assemblages, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
@@ -34,19 +34,25 @@ A spot is in a range when any of its boxes holds it.
 
 ## How each table is read
 
+- `animals.json`, `perched` combines dated boxes with the continent of the tree's
+  crust. The game tests the tree's coordinates in the snapshot, so the boxes are
+  broad approximations at deep-time stops. Songbirds, raptors and each parrot have
+  independent ranges. A matching bald eagle takes precedence over the brown raptor.
+  Tree height, species and seed still determine which trees have perches.
 - `animals.json`, `modern`: each row lists one animal, and optionally `continents`,
   `biomes` (the game's `BiomeClass` names), `elevation_m` and shared `regions`. Every
   row that holds a spot adds its animal, in table order, and the seed picks one of
   them. Rows for the same animal (Lion in Africa, Lion in the Maghreb) can sit side by side.
+  Undated areas default to the last 21,000 years. Ostrich and peacock areas need explicit start dates.
 - `animals.json`, `cenozoic`: rows are tried in order and the first that holds gives the
   choice of animals (repeat an animal to make it more likely). `except_biomes` excludes
   biomes. Deep-time boxes use the present-day latitude and longitude of the crust under
   the player, as the game already did.
-- `animals.json`, `regions`: named box lists that `modern` and `cenozoic` rows name in
+- `animals.json`, `regions`: named box lists that `perched`, `modern` and `cenozoic` rows name in
   their `regions` list instead of repeating the boxes.
 - `animals.json`, `penguin_colonies`: real breeding colonies as points, not boxes
-  (`name`, `lat`, `lon`, optional `note`), each inside the `penguin` range. In the last
-  21,000 years a large group always gathers on the nearest shore that suits penguins (within
+  (`name`, `lat`, `lon`, optional `note`), each inside the `penguin` range. When the range is active,
+  a large group gathers on the nearest shore that suits penguins (within
   8 km), and the region marks it with black dots that show from altitude.
 - The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
   code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
@@ -57,4 +63,37 @@ A spot is in a range when any of its boxes holds it.
   animals, picked by the farm's seed: repeat an animal to make it commoner.
 
 Unknown keys, unknown animal or biome names, and malformed boxes fail the tests
-(`cargo test -p timefly --lib ranges` and `cargo test -p timefly_core --lib farms`).
+(`cargo test -p timefly_core --lib fauna` and `cargo test -p timefly_core --lib farms`).
+
+## Bird ranges and evidence
+
+The boxes represent broad groups at game stops. The dates are approximate choices
+for the simulation. A fossil establishes presence at a particular place and time.
+Expansion into surrounding areas and across intervening dates is an inference.
+The game does not reproduce seasonal migration or every island population.
+
+- The songbird represents oscines. Australia comes first, followed by dispersal to
+  Asia, Europe and the Americas. The dates draw on [Oliveros et al. (2019)](https://doi.org/10.1073/pnas.1813206116)
+  and [Barker et al. (2015)](https://academic.oup.com/auk/article/132/2/333/5149039).
+  Separate island windows reflect the [Hawaiian honeycreeper radiation](https://repository.si.edu/bitstream/handle/10088/18181/vz_Lerner-11-Current_Biology-honeycreeper_phylogeny.pdf)
+  and [Galápagos finches](https://repository.si.edu/server/api/core/bitstreams/19f1ab6b-72b2-4684-b912-baaf4a97a5ae/content).
+- The brown bird represents large hawks and eagles. Regional windows draw on
+  [Mather's fossil survey, chapter 1](https://flex.flinders.edu.au/file/3a909d97-a072-4635-a1df-69df771bb4b0/1/Mather%202021.pdf),
+  [Australian forest raptors](https://news.flinders.edu.au/blog/2021/09/29/ancient-eagle-ruled-the-roost/)
+  and the [Argentine fossil record](https://www.app.pan.pl/archive/published/app66/app009332021.html).
+  The South Island window approximates [Haast's eagle](https://www.nzbirdsonline.org.nz/species/haasts-eagle)
+  with a rounded [extinction date](https://teara.govt.nz/sites/default/files/d-13664-enz.pdf).
+- The white head and tail follow the [North American bald eagle range](https://www.nps.gov/places/000/bald-eagle.htm)
+  and [late Pleistocene fossils](https://www.floridamuseum.ufl.edu/florida-vertebrate-fossils/species/haliaeetus-leucocephalus/).
+  The wider northern range uses the 10,000-year postglacial stop.
+- The parrot boxes approximate the ranges of [scarlet macaws](https://animaldiversity.org/accounts/Ara_macao/)
+  in Central and South America, [African greys](https://animaldiversity.org/accounts/Psittacus_erithacus/)
+  in West and Central Africa, and [eclectus parrots](https://animaldiversity.org/accounts/Eclectus_roratus/)
+  around the Moluccas, New Guinea and Cape York. Each also requires suitable forest
+  trees. Applying these ranges across the last 21,000 years is a game assumption.
+  The sources describe modern distributions.
+- Existing windows are preserved for ostriches and peacocks in `modern`, penguins
+  and their colonies in `penguin`, the Mauritius dodo in `dodo`, and Gastornis and
+  terror birds in `cenozoic`. Chickens follow the dated regional farm herds in
+  `livestock.json`. These windows describe the game's coverage. They do not
+  date species origins.

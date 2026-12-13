@@ -1,6 +1,8 @@
 //! Original low-poly rolling stock. +X faces the direction of travel, y=0
 //! is the rail head. Car lengths include the space between buffers.
 mod trams;
+mod urban;
+
 use crate::geometry::{Builder, coloured_mesh, oval, profile, taper};
 use bevy::prelude::*;
 use std::f32::consts::PI;
@@ -30,6 +32,13 @@ pub(super) enum Car {
     Tram,
     Joint,
     Centre,
+    MetroCab,
+    Metro,
+    LightCab,
+    MonoCab,
+    Mono,
+    HangingCab,
+    Hanging,
 }
 use Car::*;
 
@@ -49,6 +58,10 @@ impl Car {
             Boxcar => 14.,
             Hood | Diesel | Electric => 19.,
             Coach => 20.,
+            MetroCab | Metro => 17.,
+            LightCab => 13.,
+            MonoCab | Mono => 12.,
+            HangingCab | Hanging => 9.,
             Bullet | Express | Trailer => 24.,
         }
     }
@@ -91,6 +104,9 @@ impl Car {
     }
 
     pub fn mesh(self, engine: Car) -> Mesh {
+        if matches!(engine, MetroCab | LightCab | MonoCab | HangingCab) {
+            return urban::mesh(self, engine);
+        }
         let mut p = Paint::default();
         if matches!(
             self,
