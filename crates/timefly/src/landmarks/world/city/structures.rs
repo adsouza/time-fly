@@ -63,6 +63,34 @@ impl Site<'_> {
         self.oval(STONE, [x, z, w, d], a, b - 0.14);
         self.oval(c, [x, z, w * 0.93, d * 0.93], b - 0.14, b);
     }
+    pub(super) fn statue(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
+        let h = b - a;
+        self.taper(STONE, [x, z, w, d], a, a + h * 0.33, [w * 0.7, d * 0.7]);
+        let r = h * 0.074;
+        self.turn(
+            c,
+            [x, z],
+            &[
+                (r * 1.74, a + h * 0.33),
+                (r * 0.96, a + h * 0.65),
+                (r * 1.46, b - r * 2.4),
+                (r * 0.51, b - r * 1.8),
+            ],
+        );
+        self.roundel(
+            c,
+            [x, z],
+            &[(r * 0.6, b - 2. * r), (r, b - r), (r * 0.74, b)],
+        );
+        for i in [-1., 1.] {
+            self.beam(
+                c,
+                Vec3::new(x + i * r, b - 3. * r, z),
+                Vec3::new(x + i * r * 2., b - r * (3.5 + i * 1.9), z + r * 1.35),
+                r * 0.5,
+            );
+        }
+    }
     pub(super) fn gate(&mut self, c: Colour, [x, z, w, d]: [f32; 4], a: f32, b: f32) {
         let h = b - a;
         for side in [-1., 1.] {
@@ -160,6 +188,54 @@ impl Site<'_> {
                 a,
                 b * 0.89,
             );
+        }
+    }
+    pub(super) fn suspension(&mut self, c: Colour, [x, z, w, d]: [f32; 4], deck: f32, b: f32) {
+        self.block(TILE, [x, z, w, d], deck - 4., deck);
+        for side in [-1., 1.] {
+            let u = x + side * w * 0.27;
+            for sign in [-1., 1.] {
+                self.taper(
+                    c,
+                    [u, z + sign * d * 0.52, d * 0.28, d * 0.23],
+                    0.,
+                    b,
+                    [d * 0.16, d * 0.16],
+                );
+            }
+            for t in [0., 0.48, 0.93] {
+                let y = deck + (b - deck) * t;
+                self.block(c, [u, z, d * 0.17, d], y - d * 0.12, y);
+            }
+            let n = self.steps(40, 20, 10);
+            for (l, r, mid) in [
+                (-0.5, -0.27, false),
+                (-0.27, 0.27, true),
+                (0.27, 0.5, false),
+            ] {
+                let at = |i: usize| {
+                    let t = i as f32 / n as f32;
+                    let f = if mid {
+                        (2. * t - 1.).powi(2)
+                    } else if l < -0.27 {
+                        t * t
+                    } else {
+                        (1. - t).powi(2)
+                    };
+                    Vec3::new(
+                        x + w * (l + (r - l) * t),
+                        deck + 4. + (b - deck - 4.) * f,
+                        z + side * d * 0.52,
+                    )
+                };
+                for i in 0..n {
+                    let p = at(i);
+                    self.beam(c, p, at(i + 1), d * 0.025);
+                    if self.near() {
+                        self.rod(METAL, p, Vec3::new(p.x, deck, p.z), 0.19);
+                    }
+                }
+            }
         }
     }
 }

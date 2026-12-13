@@ -108,6 +108,13 @@ impl Site<'_> {
         self.block(c, [x, z, w, d], h, h + (b - h) * 0.33);
         self.taper(c, [x, z, w, d], h + (b - h) * 0.33, b, [0.2, d]);
     }
+    fn nave(&mut self, c: Colour, [x, z, w, d]: [f32; 4], b: f32) {
+        self.pitched(c, [x, z, w * 0.42, d], b);
+        self.pitched(c, [x, z - d * 0.19, w, d * 0.23], b * 0.91);
+        for side in [-1., 1.] {
+            self.pitched(c, [x + side * w * 0.3, z, w * 0.22, d * 0.88], b * 0.62);
+        }
+    }
     fn belfry(&mut self, c: Colour, p: [f32; 4], a: f32, b: f32) {
         let [x, z, w, d] = p;
         let y = a + (b - a) * 0.76;

@@ -102,4 +102,42 @@ impl Site<'_> {
             }
         }
     }
+    pub(super) fn flatiron(&mut self) {
+        let tri = [
+            Vec2::new(-10., -27.),
+            Vec2::new(17., -27.),
+            Vec2::new(-7., 28.),
+        ];
+        self.polygon(PALE, &tri, 0., 93.);
+        for i in 1..=22 {
+            let y = i as f32 * 4.2;
+            self.polygon(
+                if i % 5 == 2 { STONE } else { TILE },
+                &tri.map(|v| v * 1.012),
+                y - 1.35,
+                y,
+            );
+        }
+    }
+    pub(super) fn island(&mut self) {
+        for i in -5i32..=5 {
+            for j in -5i32..=5 {
+                if i * i + j * j > 27 {
+                    continue;
+                }
+                let h = 8. + ((i + j) * 2).abs() as f32 * 0.5;
+                let p = [i as f32 * 9., j as f32 * 9.];
+                self.turn(WHITE, p, &[(0.9, 0.), (1., h - 5.), (5.6, h)]);
+                self.roundel(GRASS, p, &[(5.6, h), (5.6, h + 1.)]);
+            }
+        }
+    }
+}
+impl Site<'_> {
+    pub(super) fn rainbow(&mut self) {
+        for (i, c) in [RED, ROSE, GOLD, GRASS, BLUE, TILE].into_iter().enumerate() {
+            let y = 6. + i as f32 * 0.27;
+            self.block(c, [0., 7.6, 3., 0.15], y, y + 0.27);
+        }
+    }
 }

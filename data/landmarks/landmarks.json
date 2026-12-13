@@ -60866,6 +60866,536 @@
           "top_m": 38.0
         }
       ]
+    },
+    {
+      "id": "newyorkcity-flatiron-building",
+      "rank": 350,
+      "group": "newyorkcity-flatiron-building",
+      "name": "Flatiron Building",
+      "category": "offices & campuses",
+      "anchor": [40.74111, -73.98972],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [36, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1902,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-flatiron-building"
+          },
+          "caption": "New York City, 1902",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flatiron_Building"
+          ],
+          "top_m": 93.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-george-washington-bridge",
+      "rank": 351,
+      "group": "newyorkcity-george-washington-bridge",
+      "name": "George Washington Bridge",
+      "category": "bridges",
+      "anchor": [40.8517, -73.9527],
+      "yaw_deg": 109,
+      "footprint": {
+        "rect": [1451, 49]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-george-washington-bridge"
+          },
+          "caption": "New York City, 1931",
+          "sources": [
+            "https://en.wikipedia.org/wiki/George_Washington_Bridge"
+          ],
+          "top_m": 184.73
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-lincoln-center",
+      "rank": 352,
+      "group": "newyorkcity-lincoln-center",
+      "name": "Lincoln Center",
+      "category": "performance & entertainment",
+      "anchor": [40.7725, -73.9839],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [180, 164]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1966,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-lincoln-center"
+          },
+          "caption": "New York City, 1966",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lincoln_Center"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-little-island",
+      "rank": 353,
+      "group": "newyorkcity-little-island",
+      "name": "Little Island",
+      "category": "parks & attractions",
+      "anchor": [40.74194, -74.01028],
+      "yaw_deg": 116,
+      "footprint": {
+        "rect": [102, 102]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2021,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-little-island"
+          },
+          "caption": "New York City, 2021",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Little_Island_at_Pier_55"
+          ],
+          "top_m": 16.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-madison-square-garden",
+      "rank": 354,
+      "group": "newyorkcity-madison-square-garden",
+      "name": "Madison Square Garden",
+      "category": "sports & racing",
+      "anchor": [40.75056, -73.99361],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [138, 157]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1968,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-madison-square-garden"
+          },
+          "caption": "New York City, 1968",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Madison_Square_Garden"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-metlife-building",
+      "rank": 355,
+      "group": "newyorkcity-metlife-building",
+      "name": "MetLife Building",
+      "category": "towers & skyscrapers",
+      "anchor": [40.7536, -73.97651],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [98, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-metlife-building"
+          },
+          "caption": "New York City, 1963",
+          "sources": [
+            "https://en.wikipedia.org/wiki/MetLife_Building"
+          ],
+          "top_m": 246.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-metropolitan-museum-of-art",
+      "rank": 356,
+      "group": "newyorkcity-metropolitan-museum-of-art",
+      "name": "Metropolitan Museum of Art",
+      "category": "museums & galleries",
+      "anchor": [40.7794, -73.9631],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [216, 103]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1880,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-metropolitan-museum-of-art"
+          },
+          "caption": "New York City, 1880",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-new-york-city-hall",
+      "rank": 357,
+      "group": "newyorkcity-new-york-city-hall",
+      "name": "New York City Hall",
+      "category": "government & civic",
+      "anchor": [40.7127, -74.0059],
+      "yaw_deg": 113,
+      "footprint": {
+        "rect": [80, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1812,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-new-york-city-hall"
+          },
+          "caption": "New York City, 1812",
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_York_City_Hall"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-new-york-public-library",
+      "rank": 358,
+      "group": "newyorkcity-new-york-public-library",
+      "name": "New York Public Library",
+      "category": "education, science & libraries",
+      "anchor": [40.75306, -73.98194],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [111, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1911,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-new-york-public-library"
+          },
+          "caption": "New York City, 1911",
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_York_Public_Library"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-new-york-state-pavilion",
+      "rank": 359,
+      "group": "newyorkcity-new-york-state-pavilion",
+      "name": "New York State Pavilion",
+      "category": "conventions & exhibitions",
+      "anchor": [40.744028, -73.844417],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [127, 88]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-new-york-state-pavilion"
+          },
+          "caption": "New York City, 1964",
+          "sources": [
+            "https://en.wikipedia.org/wiki/New_York_State_Pavilion"
+          ],
+          "top_m": 69.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-radio-city-music-hall",
+      "rank": 360,
+      "group": "newyorkcity-radio-city-music-hall",
+      "name": "Radio City Music Hall",
+      "category": "performance & entertainment",
+      "anchor": [40.75972, -73.97917],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [65, 77]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1932,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-radio-city-music-hall"
+          },
+          "caption": "New York City, 1932",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Radio_City_Music_Hall"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-rockefeller-center",
+      "rank": 361,
+      "group": "newyorkcity-rockefeller-center",
+      "name": "Rockefeller Center",
+      "category": "offices & campuses",
+      "anchor": [40.75861, -73.97917],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [120, 140]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1933,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-rockefeller-center"
+          },
+          "caption": "New York City, 1933",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rockefeller_Center"
+          ],
+          "top_m": 260.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-sports-illustrated-stadium",
+      "rank": 362,
+      "group": "newyorkcity-sports-illustrated-stadium",
+      "name": "Sports Illustrated Stadium",
+      "category": "sports & racing",
+      "anchor": [40.73667, -74.15028],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [166, 187]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-sports-illustrated-stadium"
+          },
+          "caption": "New York City, 2010",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sports_Illustrated_Stadium"
+          ],
+          "top_m": 34.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-stonewall-inn",
+      "rank": 363,
+      "group": "newyorkcity-stonewall-inn",
+      "name": "Stonewall Inn",
+      "category": "hotels, dining & retail",
+      "anchor": [40.73389, -74.00222],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [18, 18]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-stonewall-inn"
+          },
+          "caption": "New York City, 1934",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stonewall_Inn"
+          ],
+          "top_m": 8.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-st-patricks-cathedral",
+      "rank": 364,
+      "group": "newyorkcity-st-patricks-cathedral",
+      "name": "St. Patrick's Cathedral",
+      "category": "religious sites",
+      "anchor": [40.75861, -73.97639],
+      "yaw_deg": 299,
+      "footprint": {
+        "rect": [55, 106]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-st-patricks-cathedral"
+          },
+          "caption": "New York City, 1879",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Patrick's_Cathedral_(New_York_City)"
+          ],
+          "top_m": 101.0
+        }
+      ]
+    },
+    {
+      "id": "newyorkcity-times-square",
+      "rank": 365,
+      "group": "newyorkcity-times-square",
+      "name": "Times Square",
+      "category": "streets, squares & districts",
+      "anchor": [40.7575, -73.9858],
+      "yaw_deg": 119,
+      "footprint": {
+        "rect": [19, 47]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1904,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "newyorkcity-times-square"
+          },
+          "caption": "New York City, 1904",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Times_Square"
+          ],
+          "top_m": 101.0
+        }
+      ]
     }
   ]
 }
