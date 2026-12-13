@@ -694,6 +694,19 @@ impl Site<'_> {
             );
         }
     }
+    pub(super) fn lotus(&mut self) {
+        for i in 0..10 {
+            let r = radial(i, 10);
+            let h = if i % 3 == 0 { 38. } else { 27. };
+            self.shell(WHITE, 8, 6, |u, v| {
+                let t = 2. * v - 1.;
+                point(
+                    r * (6. + u * 35.) + r.perp() * t * (1. + u * 10.),
+                    13. + h * u * u + 3. * t * t,
+                )
+            });
+        }
+    }
 }
 impl Site<'_> {
     pub(super) fn deck(&mut self) {
@@ -745,6 +758,23 @@ impl Site<'_> {
                 1.,
                 19.,
             );
+        }
+    }
+    pub(super) fn anderson(&mut self) {
+        for z in [-12., 0., 12.] {
+            for j in 0..3 {
+                let at = |i: usize| {
+                    let t = i as f32 / 12.;
+                    Vec3::new((j as f32 + t - 1.5) * 23., 5. + 5. * (t * PI).sin(), z)
+                };
+                for i in 0..12 {
+                    let q = at(i);
+                    self.beam(WHITE, q, at(i + 1), 0.38);
+                    if i > 0 {
+                        self.rod(WHITE, q, Vec3::new(q.x, 5., z), 0.13);
+                    }
+                }
+            }
         }
     }
 }

@@ -75163,6 +75163,538 @@
           "top_m": 38.0
         }
       ]
+    },
+    {
+      "id": "stockholm-stomatol-sign",
+      "rank": 782,
+      "group": "stockholm-stomatol-sign",
+      "name": "Stomatol Sign",
+      "category": "monuments & public art",
+      "anchor": [59.319, 18.072],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [14, 3]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-stomatol-sign"
+          },
+          "caption": "Stockholm, 1909",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Stomatol_Sign"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-sveriges-riksdag",
+      "rank": 783,
+      "group": "stockholm-sveriges-riksdag",
+      "name": "Sveriges Riksdag",
+      "category": "government & civic",
+      "anchor": [59.3275, 18.0675],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [96, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-sveriges-riksdag"
+          },
+          "caption": "Stockholm, 1905",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parliament_House,_Stockholm"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "stockholm-vasa-museum",
+      "rank": 784,
+      "group": "stockholm-vasa-museum",
+      "name": "Vasa Museum",
+      "category": "museums & galleries",
+      "anchor": [59.32794, 18.09139],
+      "yaw_deg": 103,
+      "footprint": {
+        "rect": [77, 99]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "stockholm-vasa-museum"
+          },
+          "caption": "Stockholm, 1990",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Vasa_Museum"
+          ],
+          "top_m": 57.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-cathedral-of-our-lady-immaculate",
+      "rank": 785,
+      "group": "monaco-cathedral-of-our-lady-immaculate",
+      "name": "Cathedral of Our Lady Immaculate",
+      "category": "religious sites",
+      "anchor": [43.730214, 7.422664],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [35, 79]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1903,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-cathedral-of-our-lady-immaculate"
+          },
+          "caption": "Monaco, 1903",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Our_Lady_Immaculate"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-fairmont-monte-carlo",
+      "rank": 786,
+      "group": "monaco-fairmont-monte-carlo",
+      "name": "Fairmont Monte Carlo",
+      "category": "hotels, dining & retail",
+      "anchor": [43.74008, 7.42999],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [120, 55]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1975,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-fairmont-monte-carlo"
+          },
+          "caption": "Monaco, 1975",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Fairmont_Monte_Carlo"
+          ],
+          "top_m": 40.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-hotel-de-paris",
+      "rank": 787,
+      "group": "monaco-hotel-de-paris",
+      "name": "Hôtel de Paris",
+      "category": "hotels, dining & retail",
+      "anchor": [43.7389, 7.427],
+      "yaw_deg": 153,
+      "footprint": {
+        "rect": [67, 61]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-hotel-de-paris"
+          },
+          "caption": "Monaco, 1864",
+          "sources": [
+            "https://en.wikipedia.org/wiki/H%C3%B4tel_de_Paris"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-la-rascasse",
+      "rank": 788,
+      "group": "monaco-la-rascasse",
+      "name": "La Rascasse",
+      "category": "hotels, dining & retail",
+      "anchor": [43.73256, 7.42319],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [35, 26]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1994,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-la-rascasse"
+          },
+          "caption": "Monaco, 1994",
+          "sources": [
+            "https://mapcarta.com/fr/N3944391375"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-monte-carlo-casino",
+      "rank": 789,
+      "group": "monaco-monte-carlo-casino",
+      "name": "Monte Carlo Casino",
+      "category": "hotels, dining & retail",
+      "anchor": [43.73944, 7.42889],
+      "yaw_deg": 67,
+      "footprint": {
+        "rect": [88, 52]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-monte-carlo-casino"
+          },
+          "caption": "Monaco, 1879",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Monte_Carlo_Casino"
+          ],
+          "top_m": 37.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-oceanographic-museum-of-monaco",
+      "rank": 790,
+      "group": "monaco-oceanographic-museum-of-monaco",
+      "name": "Oceanographic Museum of Monaco",
+      "category": "museums & galleries",
+      "anchor": [43.73083, 7.42528],
+      "yaw_deg": 58,
+      "footprint": {
+        "rect": [100, 41]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-oceanographic-museum-of-monaco"
+          },
+          "caption": "Monaco, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Oceanographic_Museum_of_Monaco"
+          ],
+          "top_m": 46.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-port-hercules",
+      "rank": 791,
+      "group": "monaco-port-hercules",
+      "name": "Port Hercules",
+      "category": "stations & transport",
+      "anchor": [43.735, 7.426],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [136, 49]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1926,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-port-hercules"
+          },
+          "caption": "Monaco, 1926",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Port_Hercules"
+          ],
+          "top_m": 15.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-rainier-iii-nautical-stadium",
+      "rank": 792,
+      "group": "monaco-rainier-iii-nautical-stadium",
+      "name": "Rainier III Nautical Stadium",
+      "category": "sports & racing",
+      "anchor": [43.7345667, 7.4220194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [77, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1961,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-rainier-iii-nautical-stadium"
+          },
+          "caption": "Monaco, 1961",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Rainier_III_Nautical_Stadium"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-sainte-devote-chapel",
+      "rank": 793,
+      "group": "monaco-sainte-devote-chapel",
+      "name": "Sainte-Dévote Chapel",
+      "category": "religious sites",
+      "anchor": [43.73751, 7.42098],
+      "yaw_deg": 47,
+      "footprint": {
+        "rect": [17, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1871,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-sainte-devote-chapel"
+          },
+          "caption": "Monaco, 1871",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sainte-D%C3%A9vote_Chapel"
+          ],
+          "top_m": 24.0
+        }
+      ]
+    },
+    {
+      "id": "monaco-yacht-club-de-monaco",
+      "rank": 794,
+      "group": "monaco-yacht-club-de-monaco",
+      "name": "Yacht Club de Monaco",
+      "category": "sports & racing",
+      "anchor": [43.73745, 7.42723],
+      "yaw_deg": 56,
+      "footprint": {
+        "rect": [134, 33]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "monaco-yacht-club-de-monaco"
+          },
+          "caption": "Monaco, 2014",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Yacht_Club_de_Monaco",
+            "https://mapcarta.com/N6410901271"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-anderson-bridge",
+      "rank": 795,
+      "group": "singapore-anderson-bridge",
+      "name": "Anderson Bridge",
+      "category": "bridges",
+      "anchor": [1.2871833, 103.8529398],
+      "yaw_deg": 142,
+      "footprint": {
+        "rect": [71, 27]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-anderson-bridge"
+          },
+          "caption": "Singapore, 1910",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Anderson_Bridge_(Singapore)"
+          ],
+          "top_m": 10.33
+        }
+      ]
+    },
+    {
+      "id": "singapore-apple-marina-bay-sands",
+      "rank": 796,
+      "group": "singapore-apple-marina-bay-sands",
+      "name": "Apple Marina Bay Sands",
+      "category": "hotels, dining & retail",
+      "anchor": [1.28333, 103.85757],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [33, 33]
+      },
+      "ground": {
+        "kind": "fixed",
+        "shoulder_m": 0,
+        "height_m": 0
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2020,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-apple-marina-bay-sands"
+          },
+          "caption": "Singapore, 2020",
+          "sources": [
+            "https://mapcarta.com/W821764692"
+          ],
+          "top_m": 18.0
+        }
+      ]
+    },
+    {
+      "id": "singapore-artscience-museum",
+      "rank": 797,
+      "group": "singapore-artscience-museum",
+      "name": "ArtScience Museum",
+      "category": "museums & galleries",
+      "anchor": [1.28611, 103.85917],
+      "yaw_deg": 77,
+      "footprint": {
+        "rect": [83, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2011,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "singapore-artscience-museum"
+          },
+          "caption": "Singapore, 2011",
+          "sources": [
+            "https://en.wikipedia.org/wiki/ArtScience_Museum"
+          ],
+          "top_m": 54.0
+        }
+      ]
     }
   ]
 }
