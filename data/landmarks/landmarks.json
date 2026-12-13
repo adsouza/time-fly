@@ -78344,6 +78344,534 @@
           "top_m": 41.0
         }
       ]
+    },
+    {
+      "id": "phoenix-asu-gammage",
+      "rank": 878,
+      "group": "phoenix-asu-gammage",
+      "name": "ASU Gammage",
+      "category": "performance & entertainment",
+      "anchor": [33.4162972, -111.9380778],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [161, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1964,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-asu-gammage"
+          },
+          "caption": "Phoenix, 1964",
+          "sources": [
+            "https://en.wikipedia.org/wiki/ASU_Gammage"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-burton-barr-central-library",
+      "rank": 879,
+      "group": "phoenix-burton-barr-central-library",
+      "name": "Burton Barr Central Library",
+      "category": "education, science & libraries",
+      "anchor": [33.4625, -112.07333],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [83, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1995,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-burton-barr-central-library"
+          },
+          "caption": "Phoenix, 1995",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Burton_Barr_Central_Library"
+          ],
+          "top_m": 29.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-desert-diamond-arena",
+      "rank": 880,
+      "group": "phoenix-desert-diamond-arena",
+      "name": "Desert Diamond Arena",
+      "category": "sports & racing",
+      "anchor": [33.53194, -112.26111],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [139, 170]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2003,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-desert-diamond-arena"
+          },
+          "caption": "Phoenix, 2003",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Desert_Diamond_Arena"
+          ],
+          "top_m": 33.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-heard-museum",
+      "rank": 881,
+      "group": "phoenix-heard-museum",
+      "name": "Heard Museum",
+      "category": "museums & galleries",
+      "anchor": [33.47361, -112.07361],
+      "yaw_deg": 88,
+      "footprint": {
+        "rect": [82, 71]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-heard-museum"
+          },
+          "caption": "Phoenix, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Heard_Museum"
+          ],
+          "top_m": 14.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-luhrs-building",
+      "rank": 882,
+      "group": "phoenix-luhrs-building",
+      "name": "Luhrs Building",
+      "category": "offices & campuses",
+      "anchor": [33.4469, -112.0741],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [39, 23]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1924,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-luhrs-building"
+          },
+          "caption": "Phoenix, 1924",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Luhrs_Building"
+          ],
+          "top_m": 41.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-luhrs-tower",
+      "rank": 883,
+      "group": "phoenix-luhrs-tower",
+      "name": "Luhrs Tower",
+      "category": "towers & skyscrapers",
+      "anchor": [33.4469, -112.0748],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [35, 28]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-luhrs-tower"
+          },
+          "caption": "Phoenix, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Luhrs_Tower"
+          ],
+          "top_m": 56.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-modern-manor",
+      "rank": 884,
+      "group": "phoenix-modern-manor",
+      "name": "Modern Manor",
+      "category": "hotels, dining & retail",
+      "anchor": [33.49596, -112.08404],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [34, 35]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2019,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-modern-manor"
+          },
+          "caption": "Phoenix, 2019",
+          "sources": [
+            "https://mapcarta.com/N14272445387"
+          ],
+          "top_m": 6.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-mortgage-matchup-center",
+      "rank": 885,
+      "group": "phoenix-mortgage-matchup-center",
+      "name": "Mortgage Matchup Center",
+      "category": "sports & racing",
+      "anchor": [33.44583, -112.07139],
+      "yaw_deg": 89,
+      "footprint": {
+        "rect": [142, 186]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1992,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-mortgage-matchup-center"
+          },
+          "caption": "Phoenix, 1992",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mortgage_Matchup_Center"
+          ],
+          "top_m": 36.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-ocotillo",
+      "rank": 886,
+      "group": "phoenix-ocotillo",
+      "name": "Ocotillo",
+      "category": "hotels, dining & retail",
+      "anchor": [33.485435, -112.069208],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [57, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2015,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-ocotillo"
+          },
+          "caption": "Phoenix, 2015",
+          "sources": [
+            "https://www.latlong.net/poi/ocotillo-285377"
+          ],
+          "top_m": 10.6
+        }
+      ]
+    },
+    {
+      "id": "phoenix-orpheum-theater",
+      "rank": 887,
+      "group": "phoenix-orpheum-theater",
+      "name": "Orpheum Theater",
+      "category": "performance & entertainment",
+      "anchor": [33.4490917, -112.075917],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [34, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1929,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-orpheum-theater"
+          },
+          "caption": "Phoenix, 1929",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Orpheum_Theatre_(Phoenix,_Arizona)"
+          ],
+          "top_m": 31.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-pizzeria-bianco",
+      "rank": 888,
+      "group": "phoenix-pizzeria-bianco",
+      "name": "Pizzeria Bianco",
+      "category": "hotels, dining & retail",
+      "anchor": [33.44921, -112.06564],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [19, 18]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1994,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-pizzeria-bianco"
+          },
+          "caption": "Phoenix, 1994",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pizzeria_Bianco"
+          ],
+          "top_m": 9.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-phoenix-art-museum",
+      "rank": 889,
+      "group": "phoenix-phoenix-art-museum",
+      "name": "Phoenix Art Museum",
+      "category": "museums & galleries",
+      "anchor": [33.466749, -112.072655],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [103, 64]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1959,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-phoenix-art-museum"
+          },
+          "caption": "Phoenix, 1959",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phoenix_Art_Museum"
+          ],
+          "top_m": 26.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-phoenix-city-hall",
+      "rank": 890,
+      "group": "phoenix-phoenix-city-hall",
+      "name": "Phoenix City Hall",
+      "category": "government & civic",
+      "anchor": [33.4489, -112.0771],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [61, 39]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1994,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-phoenix-city-hall"
+          },
+          "caption": "Phoenix, 1994",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Phoenix_City_Hall"
+          ],
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-rustlers-rooste",
+      "rank": 891,
+      "group": "phoenix-rustlers-rooste",
+      "name": "Rustler’s Rooste",
+      "category": "hotels, dining & retail",
+      "anchor": [33.370314, -111.973389],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [58, 49]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1971,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-rustlers-rooste"
+          },
+          "caption": "Phoenix, 1971",
+          "sources": [
+            "https://www.latlong.net/poi/rustler-s-rooste-282953"
+          ],
+          "top_m": 12.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-state-farm-stadium",
+      "rank": 892,
+      "group": "phoenix-state-farm-stadium",
+      "name": "State Farm Stadium",
+      "category": "sports & racing",
+      "anchor": [33.528, -112.263],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [201, 261]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-state-farm-stadium"
+          },
+          "caption": "Phoenix, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/State_Farm_Stadium"
+          ],
+          "top_m": 61.0
+        }
+      ]
+    },
+    {
+      "id": "phoenix-tovrea-castle-at-carraro-heights",
+      "rank": 893,
+      "group": "phoenix-tovrea-castle-at-carraro-heights",
+      "name": "Tovrea Castle at Carraro Heights",
+      "category": "palaces, forts & castles",
+      "anchor": [33.4509, -111.9732],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [26, 27]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "phoenix-tovrea-castle-at-carraro-heights"
+          },
+          "caption": "Phoenix, 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tovrea_Castle"
+          ],
+          "top_m": 21.0
+        }
+      ]
     }
   ]
 }
