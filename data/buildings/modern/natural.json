@@ -24,5 +24,90 @@
         -89.955679
       ]
     ]
+  },
+  {
+    "id": "millpu",
+    "name": "Aguas Turquesas de Millpu",
+    "center": [
+      -13.75035,
+      -74.13197
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Aguas Turquesas de Millpu",
+        -13.75035,
+        -74.13197
+      ]
+    ]
+  },
+  {
+    "id": "rotomahana",
+    "name": "Pink and White Terraces",
+    "center": [
+      -38.258,
+      176.4286
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pink Terrace",
+        -38.2593,
+        176.4238
+      ],
+      [
+        "White Terrace",
+        -38.2563,
+        176.4329
+      ]
+    ]
+  },
+  {
+    "id": "huanglong",
+    "name": "Huanglong Five-Colour Ponds",
+    "center": [
+      32.7257,
+      103.8321
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Huanglong Five-Colour Ponds",
+        32.7257,
+        103.8321
+      ]
+    ]
+  },
+  {
+    "id": "pamukkale",
+    "name": "Pamukkale",
+    "center": [
+      37.92361,
+      29.12083
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Pamukkale",
+        37.92361,
+        29.12083
+      ]
+    ]
+  },
+  {
+    "id": "plitvice",
+    "name": "Plitvice Lakes – Sastavci",
+    "center": [
+      44.902983,
+      15.609318
+    ],
+    "half_width_m": 5000,
+    "sites": [
+      [
+        "Plitvice Lakes – Sastavci",
+        44.902983,
+        15.609318
+      ]
+    ]
   }
 ]

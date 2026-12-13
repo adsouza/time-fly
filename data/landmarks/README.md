@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–925) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–934) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -320,3 +320,28 @@ describes seven stepped pools. Pale green shelves surround deeper turquoise
 centres. The drops, shorelines of individual pools and clear-water colours
 are illustrative. The model uses the same form throughout the cultural stops.
 It does not simulate seasonal runoff or the underground channel.
+
+### Terraced waters
+
+Ranks 929–934 use the `terraced_water` generator. The six models share a
+cross-section format. Each row sets the water level, banks and number of
+basins. Local palettes shade each pool from the centre to the rim. The
+dimensions, depths, colours and drops are illustrative. Modelled water is
+static and does not change the regional river network.
+
+| Site | Latitude, longitude | Scene |
+| --- | --- | --- |
+| [Millpu](https://gra.regionayacucho.gob.pe/communication/tourist-sites/9b6cdf41-4846-42a8-8c79-7706d9c51e2b), Peru | −13.75035, −74.13197 | Twenty narrow turquoise pools between pale banks |
+| [Huanglong](https://whc.unesco.org/en/list/638/), China | 32.72596, 103.83324 | Five-Colour Ponds with golden travertine rims |
+| [Pamukkale](https://whc.unesco.org/en/list/485/), Türkiye | 37.92361, 29.12083 | A section of the white travertines with wet and dry shelves |
+| [Sastavci](https://www.plitvice-lakes.info/waterfalls/sastavci-waterfalls/), Croatia | 44.902983, 15.609318 | The cascades at the outlet of the lower Plitvice Lakes |
+| [Te Otukapuarangi](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2593, 176.4238 | Pink silica terrace before 1886 |
+| [Te Tarata](https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace), New Zealand | −38.2563, 176.4329 | White silica terrace before 1886 |
+
+The models use one representative form across cultural stops. At Lake
+Rotomahana both terraces disappear in 1886, the year of the [Tarawera
+eruption](https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/).
+Compare 1850 CE with today. The [historic locations](https://doi.org/10.1080/03036758.2018.1474479)
+are approximate. The models do not reconstruct the old lake basin or any
+submerged remnants. Present-day paths and buildings for both locations
+share a single [survey window](../buildings/modern/natural.json).

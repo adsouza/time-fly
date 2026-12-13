@@ -167,12 +167,16 @@ pub(super) fn pools(lod: Lod) -> Model {
 // of a shared water vertex the same interpolated colour, without tinting
 // the limestone, foam, or any other site's material in the shared cache.
 pub(super) fn blend_water(parts: &mut [([u8; 3], Mesh)]) {
+    blend_bands(parts, &WATER);
+}
+
+pub(super) fn blend_bands(parts: &mut [([u8; 3], Mesh)], bands_rgb: &[[u8; 3]]) {
     use bevy::mesh::VertexAttributeValues;
     use std::collections::HashMap;
     let key = |p: &[f32; 3]| p.map(f32::to_bits);
     let mut bands = HashMap::<_, (usize, usize)>::new();
     for (c, m) in parts.iter() {
-        let Some(i) = WATER.iter().position(|v| v == c) else {
+        let Some(i) = bands_rgb.iter().position(|v| v == c) else {
             continue;
         };
         if let Some(VertexAttributeValues::Float32x3(points)) =
@@ -190,7 +194,7 @@ pub(super) fn blend_water(parts: &mut [([u8; 3], Mesh)]) {
         Vec3::new(c.red, c.green, c.blue)
     };
     for (c, m) in parts {
-        if !WATER.contains(c) {
+        if !bands_rgb.contains(c) {
             continue;
         }
         let Some(VertexAttributeValues::Float32x3(points)) = m.attribute(Mesh::ATTRIBUTE_POSITION)
@@ -202,7 +206,7 @@ pub(super) fn blend_water(parts: &mut [([u8; 3], Mesh)]) {
             .iter()
             .map(|p| {
                 let (a, b) = bands[&key(p)];
-                let tint = linear(WATER[a]).lerp(linear(WATER[b]), 0.5);
+                let tint = linear(bands_rgb[a]).lerp(linear(bands_rgb[b]), 0.5);
                 (tint / base).extend(1.).to_array()
             })
             .collect();

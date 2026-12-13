@@ -80739,6 +80739,540 @@
           ]
         }
       ]
+    },
+    {
+      "id": "millpu",
+      "rank": 929,
+      "group": "millpu",
+      "name": "Aguas Turquesas de Millpu",
+      "category": "Natural wonders",
+      "anchor": [
+        -13.75035,
+        -74.13197
+      ],
+      "yaw_deg": 230,
+      "footprint": {
+        "rect": [
+          384,
+          60
+        ],
+        "spots_m": [
+          [
+            -176,
+            0,
+            14
+          ],
+          [
+            -160,
+            0,
+            14
+          ],
+          [
+            -144,
+            0,
+            14
+          ],
+          [
+            -128,
+            0,
+            14
+          ],
+          [
+            -112,
+            0,
+            14
+          ],
+          [
+            -96,
+            0,
+            14
+          ],
+          [
+            -80,
+            0,
+            14
+          ],
+          [
+            -64,
+            0,
+            14
+          ],
+          [
+            -48,
+            0,
+            14
+          ],
+          [
+            -32,
+            0,
+            14
+          ],
+          [
+            -16,
+            0,
+            14
+          ],
+          [
+            0,
+            0,
+            14
+          ],
+          [
+            16,
+            0,
+            14
+          ],
+          [
+            32,
+            0,
+            14
+          ],
+          [
+            48,
+            0,
+            14
+          ],
+          [
+            64,
+            0,
+            14
+          ],
+          [
+            80,
+            0,
+            14
+          ],
+          [
+            96,
+            0,
+            14
+          ],
+          [
+            112,
+            0,
+            14
+          ],
+          [
+            128,
+            0,
+            14
+          ],
+          [
+            144,
+            0,
+            14
+          ],
+          [
+            160,
+            0,
+            14
+          ],
+          [
+            176,
+            0,
+            14
+          ]
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          -13.75035,
+          -74.13197
+        ],
+        "rect": [
+          420,
+          84
+        ],
+        "yaw_deg": 230,
+        "ground": "wild",
+        "sources": [
+          "https://gra.regionayacucho.gob.pe/communication/tourist-sites/9b6cdf41-4846-42a8-8c79-7706d9c51e2b (Ayacucho, about twenty pools and white rock)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "millpu"
+          },
+          "caption": "emerald and turquoise pools down a pale canyon",
+          "sources": [
+            "https://gra.regionayacucho.gob.pe/communication/tourist-sites/9b6cdf41-4846-42a8-8c79-7706d9c51e2b (Ayacucho, about twenty pools and white rock)",
+            "https://www.openstreetmap.org/way/593178733 (mapped pool reach and bearing)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "huanglong",
+      "rank": 930,
+      "group": "huanglong",
+      "name": "Five-Colour Ponds of Huanglong",
+      "category": "Natural wonders",
+      "anchor": [
+        32.72596,
+        103.83324
+      ],
+      "yaw_deg": 248,
+      "footprint": {
+        "rect": [
+          198,
+          160
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          32.72596,
+          103.83324
+        ],
+        "rect": [
+          234,
+          184
+        ],
+        "yaw_deg": 248,
+        "ground": "wild",
+        "sources": [
+          "https://whc.unesco.org/en/list/638/ (Huanglong travertine pools)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "huanglong"
+          },
+          "caption": "blue and jade ponds divided by golden travertine",
+          "sources": [
+            "https://whc.unesco.org/en/list/638/ (Huanglong travertine pools)",
+            "https://www.openstreetmap.org/way/344950975 (Five-Colour Ponds extent)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pamukkale",
+      "rank": 931,
+      "group": "pamukkale",
+      "name": "Pamukkale Travertines",
+      "category": "Natural wonders",
+      "anchor": [
+        37.92361,
+        29.12083
+      ],
+      "yaw_deg": 216,
+      "footprint": {
+        "rect": [
+          210,
+          214
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          37.92361,
+          29.12083
+        ],
+        "rect": [
+          246,
+          238
+        ],
+        "yaw_deg": 216,
+        "ground": "wild",
+        "sources": [
+          "https://whc.unesco.org/en/list/485/ (thermal deposits, stepped pools and waterfalls)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "pamukkale"
+          },
+          "caption": "a flight of white calcite shelves and shallow blue pools",
+          "sources": [
+            "https://whc.unesco.org/en/list/485/ (thermal deposits, stepped pools and waterfalls)",
+            "https://iugs-geoheritage.org/geoheritage_sites/pamukkale-travertines/ (location and reference photographs)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plitvice",
+      "rank": 932,
+      "group": "plitvice",
+      "name": "Sastavci Falls, Plitvice Lakes",
+      "category": "Natural wonders",
+      "anchor": [
+        44.902983,
+        15.609318
+      ],
+      "yaw_deg": 22,
+      "footprint": {
+        "rect": [
+          224,
+          92
+        ],
+        "spots_m": [
+          [
+            -94,
+            0,
+            24
+          ],
+          [
+            -80,
+            0,
+            24
+          ],
+          [
+            -66,
+            0,
+            24
+          ],
+          [
+            -52,
+            0,
+            24
+          ],
+          [
+            -38,
+            0,
+            24
+          ],
+          [
+            -24,
+            0,
+            24
+          ],
+          [
+            -10,
+            0,
+            24
+          ],
+          [
+            4,
+            0,
+            24
+          ],
+          [
+            18,
+            0,
+            24
+          ],
+          [
+            32,
+            0,
+            24
+          ],
+          [
+            46,
+            0,
+            15
+          ],
+          [
+            60,
+            0,
+            15
+          ],
+          [
+            74,
+            0,
+            15
+          ]
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          44.902983,
+          15.609318
+        ],
+        "rect": [
+          260,
+          116
+        ],
+        "yaw_deg": 22,
+        "ground": "wild",
+        "sources": [
+          "https://np-plitvicka-jezera.hr/en/natural-and-cultural-heritage/natural-heritage/tufa/creator-of-waterfalls-and-lakes/ (tufa barriers and cascades)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "plitvice"
+          },
+          "caption": "the lower lakes spill across green tufa ledges into the Korana",
+          "sources": [
+            "https://np-plitvicka-jezera.hr/en/natural-and-cultural-heritage/natural-heritage/tufa/creator-of-waterfalls-and-lakes/ (tufa barriers and cascades)",
+            "https://www.plitvice-lakes.info/waterfalls/sastavci-waterfalls/ (location and photographs)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pink-terrace",
+      "rank": 933,
+      "group": "pink-terrace",
+      "name": "Te Otukapuarangi, the Pink Terrace",
+      "category": "Natural wonders",
+      "anchor": [
+        -38.2593,
+        176.4238
+      ],
+      "yaw_deg": 101,
+      "footprint": {
+        "rect": [
+          140,
+          136
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          -38.2593,
+          176.4238
+        ],
+        "rect": [
+          176,
+          160
+        ],
+        "yaw_deg": 101,
+        "ground": "wild",
+        "sources": [
+          "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "pink-terrace"
+          },
+          "caption": "rose-coloured silica basins overlooking Lake Rotomahana",
+          "sources": [
+            "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)",
+            "https://doi.org/10.1080/03036758.2018.1474479 (locations debated, schematic placement near reported spring positions)",
+            "https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace (historic photograph)"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "gone",
+          "model": "terraced_water",
+          "params": {
+            "site": "pink-terrace"
+          },
+          "caption": "the exposed terraces disappeared in the Tarawera eruption",
+          "sources": [
+            "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white-terrace",
+      "rank": 934,
+      "group": "white-terrace",
+      "name": "Te Tarata, the White Terrace",
+      "category": "Natural wonders",
+      "anchor": [
+        -38.2563,
+        176.4329
+      ],
+      "yaw_deg": 201,
+      "footprint": {
+        "rect": [
+          252,
+          216
+        ]
+      },
+      "precinct": {
+        "anchor": [
+          -38.2563,
+          176.4329
+        ],
+        "rect": [
+          288,
+          240
+        ],
+        "yaw_deg": 201,
+        "ground": "wild",
+        "sources": [
+          "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)"
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -9974,
+          "state": "built",
+          "model": "terraced_water",
+          "params": {
+            "site": "white-terrace"
+          },
+          "caption": "a spreading apron of white silica and blue pools at Rotomahana",
+          "sources": [
+            "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)",
+            "https://doi.org/10.1080/03036758.2018.1474479 (locations debated, schematic placement near reported spring positions)",
+            "https://teara.govt.nz/en/photograph/6444/bathing-at-the-white-terrace (historic photograph)"
+          ]
+        },
+        {
+          "from": 1886,
+          "state": "gone",
+          "model": "terraced_water",
+          "params": {
+            "site": "white-terrace"
+          },
+          "caption": "the exposed terraces disappeared in the Tarawera eruption",
+          "sources": [
+            "https://www.gns.cri.nz/news/scientists-reaffirm-earlier-findings-on-the-fate-of-pink-and-white-terraces/ (GNS Science, 1886 eruption and lake expansion)"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -20,7 +20,8 @@ use std::sync::LazyLock;
 /// City landmarks start at 302.
 /// The Punic quarter and Antonine Baths of Carthage occupy ranks 926–927.
 /// Semuc Champey is rank 928.
-pub const MAX_RANK: u32 = 928;
+/// Terraced waters occupy 929–934, including both lost Rotomahana terraces.
+pub const MAX_RANK: u32 = 934;
 /// The rank of a generic entry, below the catalog's (a generic stadium, a strip of narrow land).
 pub const GENERIC_RANK: u32 = 0;
 /// Whether a rank gets the detailed close-up (ruling L1): P1 as ruled, widened by the owner on

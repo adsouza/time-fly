@@ -81,6 +81,7 @@ pub mod stones;
 mod sultanahmet;
 mod surveyed_mound;
 pub mod temples;
+mod terraces;
 pub mod tibetan;
 pub mod towers;
 pub mod wall_scene;
@@ -378,6 +379,10 @@ fn sync(
                             let mut parts = m.meshes();
                             if p.stage.model == "semuc_champey" {
                                 semuc::blend_water(&mut parts);
+                            } else if p.stage.model == "terraced_water"
+                                && let Some(site) = models::text(&p.stage.params, "site")
+                            {
+                                terraces::blend_water(site, &mut parts);
                             }
                             parts
                         })

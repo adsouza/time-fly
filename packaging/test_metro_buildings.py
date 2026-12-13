@@ -291,7 +291,9 @@ def test_model_windows_cover_every_catalog_anchor():
         f"t{i:03}" for i in range(1, 129)
     }
     natural = json.loads((ROOT / "data/buildings/modern/natural.json").read_bytes())
-    assert [site["id"] for site in natural] == ["semuc-champey"]
+    assert [site["id"] for site in natural] == [
+        "semuc-champey", "millpu", "rotomahana", "huanglong", "pamukkale", "plitvice"
+    ]
     for prefix, sites in [("travel-", travel), ("natural-", natural)]:
         for site in sites:
             boxes = routes[prefix + site["id"]]
@@ -327,6 +329,9 @@ def test_mapped_buildings_around_models():
         "stonehenge",
         "delta-oesterdam",
         "pueblo-bonito",
+        # These former silica springs are on the present-day lakeshore.
+        "pink-terrace",
+        "white-terrace",
     }
 
 
@@ -343,7 +348,7 @@ def test_shipped_approaches():
     ]
     assert len({key.rsplit("-", 1)[0] for key in original}) == 104
     assert len(original) == 109
-    assert len(routes) == len(audit["approaches"]) == 1038
+    assert len(routes) == len(audit["approaches"]) == 1043
     assert len({key for key, _, _ in routes}) == len(routes)
     assert audit["district_margins_m"] == [5000, 7000]
     cursor = total = size = 0
