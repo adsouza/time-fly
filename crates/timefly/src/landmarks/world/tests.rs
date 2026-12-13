@@ -15,15 +15,18 @@ fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
 }
 #[test]
 fn architecture_stages_fit_their_sites() {
-    let mut tested = 0;
+    let mut tested = std::collections::BTreeSet::new();
     for e in &shipped().entries {
         if e.stages[0].model != "world_site" {
             continue;
         }
-        tested += 1;
+        tested.insert(e.rank);
         assert!(standing_at(e, YearsBp::of_year(e.stages[0].from - 1)).is_none());
         let [l, w] = e.footprint.rect.map(|v| v as f32);
         for stage in &e.stages {
+            if !stage.state.has_footprint() {
+                continue;
+            }
             assert_eq!(stage.params["site"], e.id);
             let mut previous = 65000;
             for lod in [Lod::Full, Lod::Mid, Lod::Far] {
@@ -65,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 64);
+    assert_eq!(tested.len(), 128);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -146,5 +149,74 @@ fn masp_clears_the_square_and_hamburg_keeps_the_warehouse() {
         let m = at("elbphilharmonie", year);
         assert!(occupied(&m, 0., 30., 0.));
         assert_eq!(occupied(&m, 0., 41., 0.), year == 2026);
+    }
+}
+#[test]
+fn samarra_loses_its_roof_and_liege_keeps_the_tracks_open() {
+    assert!(occupied(&at("samarra", 1026), 62., 8., 0.));
+    assert!(!occupied(&at("samarra", 1526), 62., 8., 0.));
+    let station = at("liege-guillemins", 2026);
+    assert!(!occupied(&station, 0., 6., 0.));
+    assert!(occupied(&station, 0., 40., 0.));
+}
+#[test]
+fn park_phases_keep_their_surviving_structures() {
+    for year in [1991, 2026] {
+        let deck = at("high-line", year);
+        assert!(occupied(&deck, 0., 7., 0.));
+        assert_eq!(occupied(&deck, 0., 8.9, 0.), year == 2026);
+        assert!(!occupied(&deck, 6., 3., 0.));
+    }
+    for year in [1929, 1952, 1991] {
+        assert_eq!(occupied(&at("kinkaku-ji", year), 0., 9., -3.), year != 1952);
+    }
+}
+#[test]
+fn kanazawa_gains_its_gate_but_keeps_the_passage() {
+    for year in [1991, 2026] {
+        let m = at("kanazawa", year);
+        assert_eq!(occupied(&m, 0., 13.75, 50.), year == 2026);
+        assert!(!occupied(&m, 0., 6., 50.));
+    }
+}
+#[test]
+fn bulguksa_keeps_the_pagodas_after_the_fire() {
+    for year in [1526, 1600, 1776] {
+        let m = at("bulguksa", year);
+        assert!(occupied(&m, 8., 11., 6.));
+        assert_eq!(occupied(&m, 22., 11., -23.), year != 1600);
+    }
+}
+#[test]
+fn philae_changes_islands() {
+    for (year, expected) in [
+        (1929, vec!["philae-original"]),
+        (1978, vec![]),
+        (1991, vec!["philae"]),
+    ] {
+        let sites: Vec<_> = shipped()
+            .entries
+            .iter()
+            .filter(|e| e.group == "philae" && standing_at(e, YearsBp::of_year(year)).is_some())
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(sites, expected);
+    }
+}
+#[test]
+fn cordoba_gains_a_crossing_above_the_prayer_hall() {
+    for (year, crossing) in [(1026, false), (1776, true)] {
+        let m = at("cordoba", year);
+        assert_eq!(occupied(&m, 0., 25., -27.), crossing);
+        assert!(occupied(&m, 48., 11., -27.));
+    }
+}
+#[test]
+fn tokyo_station_recovers_the_two_end_domes() {
+    for year in [1929, 1991, 2026] {
+        let station = at("tokyo-station", year);
+        for x in [-118., 118.] {
+            assert_eq!(occupied(&station, x, 30., 0.), year != 1991);
+        }
     }
 }

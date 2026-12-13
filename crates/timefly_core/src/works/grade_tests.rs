@@ -65,14 +65,15 @@ fn digest(f: &Field) -> u64 {
 /// again 2026-12-10, all but Chek Lap Kok 2026, when the small landmark pads nearby took the
 /// detail relief off their footprints (`smooth_under`: water fade bytes only). The Newark 1929
 /// grid also includes the unfinished Chrysler Building pad in Manhattan. Its 14.2 m
-/// survey correction changes this grid while the pre-Chrysler control below still holds.
+/// survey correction changes this grid. Grand Central Terminal (1913) also falls inside it.
+/// The controls below reproduce both earlier grids by excluding the corresponding pads.
 const AIRPORTS: [(i32, f64, f64, u64); 6] = [
     (1929, 51.36, -0.12, 0x1c22e0f43c20bd21),
     (1991, 51.4775, -0.4614, 0x12f670e177632a22),
     (2026, 51.4775, -0.4614, 0xc62500bf6ec52788),
     (1991, 22.31355, 114.2055, 0x19a431d21f8891f0),
     (2026, 22.308, 113.918, 0x2a24cccfe117e1b0),
-    (1929, 40.69, -74.17, 0x73608841ab7f10f3),
+    (1929, 40.69, -74.17, 0x4d8515fa2d9b2db),
 ];
 
 #[test]
@@ -89,21 +90,30 @@ fn airport_grade_is_unchanged() {
 }
 
 #[test]
-fn newark_1929_keeps_its_pre_chrysler_grade() {
+fn newark_1929_keeps_its_earlier_grades_without_the_new_manhattan_pads() {
     let mut g = grid(1929, 40.69, -74.17);
     let works = Works::for_region(&g.spec);
-    let chrysler = works
-        .landmarks()
-        .find(|site| site.entry.id == "chrysler-building")
-        .expect("the Manhattan stage reaches the Newark grid");
-    assert_eq!(chrysler.stage.from, 1929);
-    let previous = Works::of(
-        works.works().iter().filter(|work| {
-            !matches!(work, Work::Landmark(site) if site.entry.id == "chrysler-building")
-        }).cloned(),
-    );
-    grade_with(&mut g.inner, &previous);
-    assert_eq!(digest(&g.inner), 0xc6ee32701269f5bb);
+    for (id, year) in [("grand-central", 1913), ("chrysler-building", 1929)] {
+        let site = works
+            .landmarks()
+            .find(|site| site.entry.id == id)
+            .expect("the Manhattan stage reaches the Newark grid");
+        assert_eq!(site.stage.from, year);
+    }
+    for (exclude, expected) in [
+        (&["grand-central"][..], 0x73608841ab7f10f3),
+        (
+            &["grand-central", "chrysler-building"][..],
+            0xc6ee32701269f5bb,
+        ),
+    ] {
+        let previous = Works::of(works.works().iter().filter(|work| {
+            !matches!(work, Work::Landmark(site) if exclude.contains(&site.entry.id.as_str()))
+        }).cloned());
+        g.inner = rolling();
+        grade_with(&mut g.inner, &previous);
+        assert_eq!(digest(&g.inner), expected, "without {exclude:?}");
+    }
 }
 
 /// A pad `l × w` m with a `shoulder` m feather, at `height` (or the ground's), turned `yaw`

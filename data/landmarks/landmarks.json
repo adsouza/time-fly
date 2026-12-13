@@ -55466,6 +55466,2556 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gardens-by-the-bay",
+      "rank": 210,
+      "group": "gardens-by-the-bay",
+      "name": "Gardens by the Bay",
+      "category": "park",
+      "anchor": [1.28165, 103.86387],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [222, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "gardens-by-the-bay"
+          },
+          "caption": "A suspended walkway links the Supertrees at the grove",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gardens_by_the_Bay",
+            "https://www.gardensbythebay.com.sg/en/things-to-do/attractions/ocbc-skyway.html",
+            "https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/supertree-grove-and-supertree-observatory.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "park-guell",
+      "rank": 211,
+      "group": "park-guell",
+      "name": "Park Güell",
+      "category": "park",
+      "anchor": [41.41361, 2.15278],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [86, 102]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "park-guell"
+          },
+          "caption": "A serpentine mosaic bench crowns the columned terrace",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Park_G%C3%BCell",
+            "https://parkguell.barcelona/en/park-guell/emblematic-features"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mumbai-terminus",
+      "rank": 212,
+      "group": "mumbai-terminus",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "category": "train station",
+      "anchor": [18.93985, 72.83544],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [162, 210]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1888,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "mumbai-terminus"
+          },
+          "caption": "A Gothic stone dome presides over the railway terminus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Maharaj_Terminus",
+            "https://whc.unesco.org/en/list/945/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liege-guillemins",
+      "rank": 213,
+      "group": "liege-guillemins",
+      "name": "Liège-Guillemins",
+      "category": "train station",
+      "anchor": [50.62472, 5.56694],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [196, 216]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2009,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "liege-guillemins"
+          },
+          "caption": "An open vault of steel ribs sweeps over the tracks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Li%C3%A8ge-Guillemins_railway_station",
+            "https://calatrava.com/projects/guillemins-tgv-railway-station-liege.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "samarra",
+      "rank": 214,
+      "group": "samarra",
+      "name": "Great Mosque of Samarra",
+      "category": "mosque",
+      "anchor": [34.20583, 43.87972],
+      "yaw_deg": 247,
+      "footprint": {
+        "rect": [168, 316]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "samarra",
+            "phase": "roofed"
+          },
+          "caption": "Roofed aisles surround a vast open courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Samarra",
+            "https://whc.unesco.org/en/list/276/"
+          ]
+        },
+        {
+          "from": 1258,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "samarra"
+          },
+          "caption": "The spiral minaret survives beside the outer walls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Samarra",
+            "https://whc.unesco.org/en/list/276/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hassan-ii",
+      "rank": 215,
+      "group": "hassan-ii",
+      "name": "Hassan II Mosque",
+      "category": "mosque",
+      "anchor": [33.6085, -7.6327],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [220, 160]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hassan-ii"
+          },
+          "caption": "The square minaret rises above the Atlantic waterfront",
+          "top_m": 210,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hassan_II_Mosque",
+            "https://www.visitmorocco.com/sites/default/files/atoms/files/Casablanca%20ENG_0.pdf#page=6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kailasa-ellora",
+      "rank": 216,
+      "group": "kailasa-ellora",
+      "name": "Kailasa Temple at Ellora",
+      "category": "temple",
+      "anchor": [20.02389, 75.17917],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [64, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7,
+        "cut_m": 23,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 800,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kailasa-ellora"
+          },
+          "caption": "A temple stands free of the basalt excavated around it",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kailasa_Temple,_Ellora",
+            "https://whc.unesco.org/en/list/243/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wat-arun",
+      "rank": 217,
+      "group": "wat-arun",
+      "name": "Wat Arun",
+      "category": "temple",
+      "anchor": [13.74361, 100.48889],
+      "yaw_deg": 10,
+      "footprint": {
+        "rect": [86, 86]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1851,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "wat-arun"
+          },
+          "caption": "Four smaller prangs flank the riverside tower",
+          "top_m": 70,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Wat_Arun",
+            "https://www.tourismthailand.org/Attraction/phraprang-wat-arun-ratchawararam-ratchawora-mahawi",
+            "https://whc.unesco.org/en/tentativelists/6821/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high-line",
+      "rank": 218,
+      "group": "high-line",
+      "name": "High Line",
+      "category": "park",
+      "anchor": [40.748, -74.0047],
+      "yaw_deg": 29,
+      "footprint": {
+        "rect": [244, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1934,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "high-line",
+            "phase": "rail"
+          },
+          "caption": "Freight tracks cross the streets of Chelsea",
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Line"
+          ]
+        },
+        {
+          "from": 2011,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "high-line"
+          },
+          "caption": "Garden paths take over the elevated freight line in Chelsea",
+          "sources": [
+            "https://en.wikipedia.org/wiki/High_Line"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibirapuera",
+      "rank": 219,
+      "group": "ibirapuera",
+      "name": "Ibirapuera Park",
+      "category": "park",
+      "anchor": [-23.58833, -46.65889],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [370, 250]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1954,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibirapuera",
+            "phase": "pavilions"
+          },
+          "caption": "The Marquise winds between the exhibition pavilions",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibirapuera_Park"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibirapuera"
+          },
+          "caption": "A red canopy curls out of the new auditorium",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Ibirapuera_Park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grand-central",
+      "rank": 220,
+      "group": "grand-central",
+      "name": "Grand Central Terminal",
+      "category": "train station",
+      "anchor": [40.7528, -73.9772],
+      "yaw_deg": 61,
+      "footprint": {
+        "rect": [120, 112]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "grand-central"
+          },
+          "caption": "Three arched windows face Park Avenue",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Central_Terminal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "antwerpen-centraal",
+      "rank": 221,
+      "group": "antwerpen-centraal",
+      "name": "Antwerpen-Centraal",
+      "category": "train station",
+      "anchor": [51.21722, 4.42111],
+      "yaw_deg": 257,
+      "footprint": {
+        "rect": [86, 242]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1905,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "antwerpen-centraal"
+          },
+          "caption": "A domed station hall meets the iron train shed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Antwerpen-Centraal_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sheikh-zayed",
+      "rank": 222,
+      "group": "sheikh-zayed",
+      "name": "Sheikh Zayed Grand Mosque",
+      "category": "mosque",
+      "anchor": [24.412, 54.474],
+      "yaw_deg": 19,
+      "footprint": {
+        "rect": [280, 242]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2007,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sheikh-zayed"
+          },
+          "caption": "White domes surround the marble courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sheikh_Zayed_Grand_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faisal",
+      "rank": 223,
+      "group": "faisal",
+      "name": "Faisal Mosque",
+      "category": "mosque",
+      "anchor": [33.72972, 73.03722],
+      "yaw_deg": 230,
+      "footprint": {
+        "rect": [150, 136]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "faisal"
+          },
+          "caption": "Four slender minarets frame a folded concrete tent",
+          "top_m": 90,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Faisal_Mosque",
+            "https://islam.museum/en/building/faisal-mosque/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meenakshi",
+      "rank": 224,
+      "group": "meenakshi",
+      "name": "Meenakshi Amman Temple",
+      "category": "temple",
+      "anchor": [9.9197, 78.1194],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [248, 228]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1650,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "meenakshi"
+          },
+          "caption": "Painted gateway towers ring the Golden Lotus Tank",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Meenakshi_Temple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kinkaku-ji",
+      "rank": 225,
+      "group": "kinkaku-ji",
+      "name": "Kinkaku-ji",
+      "category": "temple",
+      "anchor": [35.0395, 135.7285],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [70, 80]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1397,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji",
+            "phase": "villa"
+          },
+          "caption": "A lakeside villa stands at Kitayama",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        },
+        {
+          "from": 1950,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji",
+            "phase": "fire"
+          },
+          "caption": "Fire has destroyed the pavilion beside the pond",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        },
+        {
+          "from": 1955,
+          "state": "restored",
+          "model": "world_site",
+          "params": {
+            "site": "kinkaku-ji"
+          },
+          "caption": "The Golden Pavilion is rebuilt beside the pond",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kinkaku-ji"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapultepec",
+      "rank": 226,
+      "group": "chapultepec",
+      "name": "Bosque de Chapultepec",
+      "category": "park",
+      "anchor": [19.42044, -99.18194],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [228, 228]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1866,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "chapultepec"
+          },
+          "caption": "An imperial residence crowns the wooded hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Chapultepec",
+            "https://en.wikipedia.org/wiki/Chapultepec_Castle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirstenbosch",
+      "rank": 227,
+      "group": "kirstenbosch",
+      "name": "Kirstenbosch National Botanical Garden",
+      "category": "park",
+      "anchor": [-33.9875, 18.4325],
+      "yaw_deg": 63,
+      "footprint": {
+        "rect": [140, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1913,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kirstenbosch",
+            "phase": "garden"
+          },
+          "caption": "A botanical garden takes root below Table Mountain",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kirstenbosch_National_Botanical_Garden",
+            "https://www.sanbi.org/gardens/kirstenboch/tours/tree-canopy-walkway/"
+          ]
+        },
+        {
+          "from": 2014,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kirstenbosch"
+          },
+          "caption": "The Boomslang winds through the arboretum canopy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kirstenbosch_National_Botanical_Garden",
+            "https://www.sanbi.org/gardens/kirstenboch/tours/tree-canopy-walkway/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanazawa",
+      "rank": 228,
+      "group": "kanazawa",
+      "name": "Kanazawa Station",
+      "category": "train station",
+      "anchor": [36.578269, 136.647762],
+      "yaw_deg": 330,
+      "footprint": {
+        "rect": [144, 134]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1990,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kanazawa",
+            "phase": "station"
+          },
+          "caption": "An elevated rail station serves Kanazawa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kanazawa_Station",
+            "https://visitkanazawa.jp/en/itineraries/detail_74.html"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "kanazawa"
+          },
+          "caption": "The timber Tsuzumi Gate stands before the glass dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kanazawa_Station",
+            "https://visitkanazawa.jp/en/itineraries/detail_74.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "st-pancras",
+      "rank": 229,
+      "group": "st-pancras",
+      "name": "St Pancras International",
+      "category": "train station",
+      "anchor": [51.53, -0.12528],
+      "yaw_deg": 70,
+      "footprint": {
+        "rect": [150, 444]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1876,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "st-pancras",
+            "phase": "hotel"
+          },
+          "caption": "A Gothic hotel fronts the iron train shed",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Pancras_railway_station"
+          ]
+        },
+        {
+          "from": 2007,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "st-pancras"
+          },
+          "caption": "Extended platforms take international trains under the new canopy",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St_Pancras_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shah-isfahan",
+      "rank": 230,
+      "group": "shah-isfahan",
+      "name": "Shah Mosque",
+      "category": "mosque",
+      "anchor": [32.65444, 51.6775],
+      "yaw_deg": 136,
+      "footprint": {
+        "rect": [114, 152]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1630,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shah-isfahan"
+          },
+          "caption": "The entrance turns from the square toward the prayer hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shah_Mosque_(Isfahan)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xian-mosque",
+      "rank": 231,
+      "group": "xian-mosque",
+      "name": "Great Mosque of Xi’an",
+      "category": "mosque",
+      "anchor": [34.26333, 108.93639],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [52, 230]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1392,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "xian-mosque"
+          },
+          "caption": "Tiled gateways lead west through a sequence of courts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Xi%27an"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kiyomizu",
+      "rank": 232,
+      "group": "kiyomizu",
+      "name": "Kiyomizu-dera",
+      "category": "temple",
+      "anchor": [34.995, 135.785],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [60, 54]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6,
+        "cut_m": 10,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1633,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kiyomizu"
+          },
+          "caption": "A timber stage projects from the hillside",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kiyomizu-dera"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qufu",
+      "rank": 233,
+      "group": "qufu",
+      "name": "Temple of Confucius",
+      "category": "temple",
+      "anchor": [35.59667, 116.98417],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [144, 338]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 17
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1730,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "qufu"
+          },
+          "caption": "Golden roofs mark the approach to Dacheng Hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Confucius,_Qufu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-azhar",
+      "rank": 234,
+      "group": "al-azhar",
+      "name": "Al-Azhar Park",
+      "category": "park",
+      "anchor": [30.040523, 31.264631],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [250, 450]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "al-azhar"
+          },
+          "caption": "A long garden axis descends to the lake in Cairo",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Al-Azhar_Park",
+            "https://www.archnet.org/sites/5003"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kenrokuen",
+      "rank": 235,
+      "group": "kenrokuen",
+      "name": "Kenroku-en",
+      "category": "park",
+      "anchor": [36.561944, 136.6625],
+      "yaw_deg": 65,
+      "footprint": {
+        "rect": [196, 164]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1822,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kenrokuen"
+          },
+          "caption": "An island and a stone lantern mark the pond in Kanazawa",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kenroku-en",
+            "https://visitkanazawa.jp/en/spot/detail_10106.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helsinki",
+      "rank": 236,
+      "group": "helsinki",
+      "name": "Helsinki Central Station",
+      "category": "train station",
+      "anchor": [60.17194, 24.94139],
+      "yaw_deg": 95,
+      "footprint": {
+        "rect": [132, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 15
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1919,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "helsinki"
+          },
+          "caption": "A copper-capped clock tower rises beside the granite figures",
+          "top_m": 49,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Helsinki_Central_Station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flinders-street",
+      "rank": 237,
+      "group": "flinders-street",
+      "name": "Flinders Street Station",
+      "category": "train station",
+      "anchor": [-37.818078, 144.96681],
+      "yaw_deg": 275,
+      "footprint": {
+        "rect": [266, 114]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1910,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "flinders-street"
+          },
+          "caption": "A bank of clocks sits beneath the green corner dome",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Flinders_Street_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "omar-ali",
+      "rank": 238,
+      "group": "omar-ali",
+      "name": "Omar Ali Saifuddien Mosque",
+      "category": "mosque",
+      "anchor": [4.8894, 114.9392],
+      "yaw_deg": 156,
+      "footprint": {
+        "rect": [194, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1958,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "omar-ali",
+            "phase": "lagoon"
+          },
+          "caption": "A gilded dome rises beside the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sultan_Omar_Ali_Saifuddien_Mosque",
+            "https://www.bruneitourism.com/places/omar-ali-saifuddien-mosque/"
+          ]
+        },
+        {
+          "from": 1967,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "omar-ali"
+          },
+          "caption": "A ceremonial barge sits in the lagoon",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sultan_Omar_Ali_Saifuddien_Mosque",
+            "https://www.bruneitourism.com/places/omar-ali-saifuddien-mosque/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "istiqlal",
+      "rank": 239,
+      "group": "istiqlal",
+      "name": "Istiqlal Mosque",
+      "category": "mosque",
+      "anchor": [-6.169804, 106.830921],
+      "yaw_deg": 23,
+      "footprint": {
+        "rect": [166, 246]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1978,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "istiqlal"
+          },
+          "caption": "A steel dome and a single minaret mark the courtyard",
+          "top_m": 96,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Istiqlal_Mosque,_Jakarta"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hanging-temple",
+      "rank": 240,
+      "group": "hanging-temple",
+      "name": "Hanging Temple",
+      "category": "temple",
+      "anchor": [39.66583, 113.705],
+      "yaw_deg": 5,
+      "footprint": {
+        "rect": [106, 42]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 491,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hanging-temple"
+          },
+          "caption": "Timber galleries trace the face of the cliff",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hanging_Temple",
+            "https://en.byhs.net.cn/culture_detial/1938160565999988736.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bulguksa",
+      "rank": 241,
+      "group": "bulguksa",
+      "name": "Bulguksa",
+      "category": "temple",
+      "anchor": [35.79, 129.33222],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [116, 122]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 774,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa",
+            "phase": "silla"
+          },
+          "caption": "Two stone pagodas flank the courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        },
+        {
+          "from": 1593,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa",
+            "phase": "fire"
+          },
+          "caption": "Stone terraces and pagodas stand after the fire",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        },
+        {
+          "from": 1604,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bulguksa"
+          },
+          "caption": "Timber halls return above the stone terraces",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Bulguksa",
+            "https://whc.unesco.org/en/list/736/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "butchart",
+      "rank": 242,
+      "group": "butchart",
+      "name": "Butchart Gardens",
+      "category": "park",
+      "anchor": [48.56528, -123.46944],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [180, 124]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14,
+        "cut_m": 8,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "butchart"
+          },
+          "caption": "Flower beds curl around a rock mound in the former quarry",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Butchart_Gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summer-palace",
+      "rank": 243,
+      "group": "summer-palace",
+      "name": "Summer Palace",
+      "category": "park",
+      "anchor": [39.9975, 116.2689],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [262, 300]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1758,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace",
+            "phase": "qing"
+          },
+          "caption": "A tiered tower looks across Kunming Lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace",
+            "phase": "burnt"
+          },
+          "caption": "The tower has burned above the lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace"
+          },
+          "caption": "The Tower of Buddhist Incense again crowns Longevity Hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dunedin",
+      "rank": 244,
+      "group": "dunedin",
+      "name": "Dunedin Railway Station",
+      "category": "train station",
+      "anchor": [-45.87528, 170.50889],
+      "yaw_deg": 329,
+      "footprint": {
+        "rect": [138, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dunedin"
+          },
+          "caption": "Pale stone bands and a steep clock tower face the station gardens",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dunedin_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luz",
+      "rank": 245,
+      "group": "luz",
+      "name": "Estação da Luz",
+      "category": "train station",
+      "anchor": [-23.535, -46.63528],
+      "yaw_deg": 182,
+      "footprint": {
+        "rect": [106, 216]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "luz"
+          },
+          "caption": "A brick clock tower rises above the iron train shed",
+          "top_m": 60,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Esta%C3%A7%C3%A3o_da_Luz"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibn-tulun",
+      "rank": 246,
+      "group": "ibn-tulun",
+      "name": "Mosque of Ibn Tulun",
+      "category": "mosque",
+      "anchor": [30.02889, 31.24944],
+      "yaw_deg": 229,
+      "footprint": {
+        "rect": [162, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibn-tulun",
+            "phase": "abbasid"
+          },
+          "caption": "Arcades surround a broad open courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Ibn_Tulun"
+          ]
+        },
+        {
+          "from": 1296,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibn-tulun"
+          },
+          "caption": "A domed fountain and spiral minaret mark the court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Ibn_Tulun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touba",
+      "rank": 247,
+      "group": "touba",
+      "name": "Great Mosque of Touba",
+      "category": "mosque",
+      "anchor": [14.86306, -15.87556],
+      "yaw_deg": 190,
+      "footprint": {
+        "rect": [182, 142]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 17
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "touba"
+          },
+          "caption": "The central minaret rises above the coloured domes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Touba"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ulun-danu",
+      "rank": 248,
+      "group": "ulun-danu",
+      "name": "Pura Ulun Danu Beratan",
+      "category": "temple",
+      "anchor": [-8.27528, 115.16639],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [96, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1633,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ulun-danu"
+          },
+          "caption": "Tiered meru roofs rise from small platforms beside Lake Beratan",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pura_Ulun_Danu_Bratan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotus-temple",
+      "rank": 249,
+      "group": "lotus-temple",
+      "name": "Lotus Temple",
+      "category": "temple",
+      "anchor": [28.553328, 77.258456],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [198, 198]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotus-temple"
+          },
+          "caption": "Twenty-seven white petals open around a central skylight",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lotus_Temple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-villette",
+      "rank": 250,
+      "group": "la-villette",
+      "name": "Parc de la Villette",
+      "category": "park",
+      "anchor": [48.89444, 2.38861],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [342, 318]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-villette"
+          },
+          "caption": "A grid of red follies crosses the Canal de l’Ourcq",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parc_de_la_Villette"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keukenhof",
+      "rank": 251,
+      "group": "keukenhof",
+      "name": "Keukenhof",
+      "category": "park",
+      "anchor": [52.271256, 4.546365],
+      "yaw_deg": 83,
+      "footprint": {
+        "rect": [304, 202]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1950,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "keukenhof",
+            "phase": "flowers"
+          },
+          "caption": "The flower exhibition opens to the public",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keukenhof"
+          ]
+        },
+        {
+          "from": 1957,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "keukenhof"
+          },
+          "caption": "The windmill looks out across ribbons of spring bulbs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Keukenhof"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retiro-mitre",
+      "rank": 252,
+      "group": "retiro-mitre",
+      "name": "Retiro Mitre",
+      "category": "train station",
+      "anchor": [-34.59139, -58.37472],
+      "yaw_deg": 135,
+      "footprint": {
+        "rect": [124, 270]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1915,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "retiro-mitre"
+          },
+          "caption": "Two parallel vaults cover the platforms at Retiro",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Retiro_Mitre_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "haydarpasa",
+      "rank": 253,
+      "group": "haydarpasa",
+      "name": "Haydarpaşa Station",
+      "category": "train station",
+      "anchor": [40.9962, 29.0187],
+      "yaw_deg": 126,
+      "footprint": {
+        "rect": [126, 118]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1909,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "haydarpasa"
+          },
+          "caption": "Twin cone roofs flank a terminal on the Bosphorus",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Haydarpa%C5%9Fa_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selimiye",
+      "rank": 254,
+      "group": "selimiye",
+      "name": "Selimiye Mosque",
+      "category": "mosque",
+      "anchor": [41.67806, 26.55944],
+      "yaw_deg": 215,
+      "footprint": {
+        "rect": [94, 154]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1575,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "selimiye"
+          },
+          "caption": "Four slender minarets enclose Sinan’s central dome",
+          "top_m": 83,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Selimiye_Mosque,_Edirne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "umayyad",
+      "rank": 255,
+      "group": "umayyad",
+      "name": "Umayyad Mosque",
+      "category": "mosque",
+      "anchor": [33.51139, 36.30667],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [162, 104]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 715,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "umayyad"
+          },
+          "caption": "The Dome of the Eagle rises over the prayer hall",
+          "top_m": 77,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Umayyad_Mosque"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philae-original",
+      "rank": 256,
+      "group": "philae",
+      "name": "Philae temple complex",
+      "category": "temple",
+      "anchor": [24.02167, 32.88893],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [118, 224]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -180,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "ptolemaic"
+          },
+          "caption": "The temple of Isis stands on Philae Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 110,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "roman"
+          },
+          "caption": "Trajan’s kiosk overlooks the Nile",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 1902,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "flooded"
+          },
+          "caption": "Water from the low dam reaches the island temples",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        },
+        {
+          "from": 1977,
+          "state": "moved",
+          "model": "world_site",
+          "params": {
+            "site": "philae-original",
+            "phase": "moved"
+          },
+          "caption": "The buildings are dismantled for relocation",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philae",
+      "rank": 256,
+      "group": "philae",
+      "name": "Philae temple complex",
+      "category": "temple",
+      "anchor": [24.02532, 32.88423],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [118, 224]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1980,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "philae"
+          },
+          "caption": "The rescued sanctuary stands on Agilkia Island",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Philae",
+            "https://egymonuments.gov.eg/en/archaeological-sites/philae/",
+            "https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf#page=32"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hatshepsut",
+      "rank": 257,
+      "group": "hatshepsut",
+      "name": "Mortuary Temple of Hatshepsut",
+      "category": "temple",
+      "anchor": [25.738278, 32.606583],
+      "yaw_deg": 35,
+      "footprint": {
+        "rect": [166, 190]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -1458,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hatshepsut"
+          },
+          "caption": "Central ramps join three colonnaded terraces at Deir el-Bahari",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Hatshepsut",
+            "https://egymonuments.gov.eg/en/archaeological-sites/deir-al-bahari"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sydney-garden",
+      "rank": 258,
+      "group": "sydney-garden",
+      "name": "Royal Botanic Garden Sydney",
+      "category": "park",
+      "anchor": [-33.86389, 151.21694],
+      "yaw_deg": 100,
+      "footprint": {
+        "rect": [296, 204]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 24
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1816,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-garden",
+            "phase": "garden"
+          },
+          "caption": "A botanic garden takes shape beside Farm Cove",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Botanic_Garden,_Sydney",
+            "https://www.botanicgardens.org.au/venues-and-lawns/all-venues-and-lawns/calyx"
+          ]
+        },
+        {
+          "from": 2016,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "sydney-garden"
+          },
+          "caption": "The Calyx opens beside the garden paths",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Royal_Botanic_Garden,_Sydney",
+            "https://www.botanicgardens.org.au/venues-and-lawns/all-venues-and-lawns/calyx"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "majorelle",
+      "rank": 259,
+      "group": "majorelle",
+      "name": "Jardin Majorelle",
+      "category": "park",
+      "anchor": [31.64278, -8.00306],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [78, 112]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1931,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "majorelle"
+          },
+          "caption": "A blue studio overlooks a long reflecting pool",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jardin_Majorelle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marrakesh",
+      "rank": 260,
+      "group": "marrakesh",
+      "name": "Marrakesh Railway Station",
+      "category": "train station",
+      "anchor": [31.63111, -8.01722],
+      "yaw_deg": 353,
+      "footprint": {
+        "rect": [114, 158]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "marrakesh"
+          },
+          "caption": "A patterned arch frames the new station entrance",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Marrakesh_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-union",
+      "rank": 261,
+      "group": "la-union",
+      "name": "Los Angeles Union Station",
+      "category": "train station",
+      "anchor": [34.05515, -118.23525],
+      "yaw_deg": 168,
+      "footprint": {
+        "rect": [178, 134]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1939,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "la-union"
+          },
+          "caption": "A white clock tower rises between tiled roofs and palm courts",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Los_Angeles_Union_Station",
+            "https://www.unionstationla.com/wp-content/uploads/2025/10/union-station-fact-sheet.pdf#page=1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cordoba",
+      "rank": 262,
+      "group": "cordoba",
+      "name": "Mosque–Cathedral of Córdoba",
+      "category": "mosque",
+      "anchor": [37.87917, -4.77972],
+      "yaw_deg": 290,
+      "footprint": {
+        "rect": [134, 184]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 987,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba",
+            "phase": "mosque"
+          },
+          "caption": "Parallel roofs cover the expanded prayer hall",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        },
+        {
+          "from": 1607,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba",
+            "phase": "crossing"
+          },
+          "caption": "A cathedral transept rises above the older roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        },
+        {
+          "from": 1617,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "cordoba"
+          },
+          "caption": "A bell tower overlooks the orange courtyard and cathedral crossing",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+            "https://www.mezquita-catedraldecordoba.es/en/descubre-el-monumento/la-historia/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jama-masjid",
+      "rank": 263,
+      "group": "jama-masjid",
+      "name": "Jama Masjid",
+      "category": "mosque",
+      "anchor": [28.6507, 77.2334],
+      "yaw_deg": 355,
+      "footprint": {
+        "rect": [140, 194]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1656,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "jama-masjid"
+          },
+          "caption": "Three striped domes face the broad sandstone court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Jama_Masjid,_Delhi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bacchus",
+      "rank": 264,
+      "group": "bacchus",
+      "name": "Temple of Bacchus",
+      "category": "temple",
+      "anchor": [34.006079, 36.204038],
+      "yaw_deg": 345,
+      "footprint": {
+        "rect": [42, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 200,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bacchus",
+            "phase": "roman"
+          },
+          "caption": "A Roman temple stands on its high podium",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bacchus"
+          ]
+        },
+        {
+          "from": 1759,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "bacchus"
+          },
+          "caption": "The exposed colonnade frames the inner sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Bacchus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inscriptions",
+      "rank": 265,
+      "group": "inscriptions",
+      "name": "Temple of the Inscriptions",
+      "category": "temple",
+      "anchor": [17.4836, -92.0468],
+      "yaw_deg": 274,
+      "footprint": {
+        "rect": [64, 60]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "inscriptions",
+            "phase": "maya"
+          },
+          "caption": "A roof comb rises above the summit sanctuary",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Inscriptions",
+            "https://whc.unesco.org/en/list/411/"
+          ]
+        },
+        {
+          "from": 900,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "inscriptions"
+          },
+          "caption": "A stair climbs the stepped tomb of Pakal",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_the_Inscriptions",
+            "https://whc.unesco.org/en/list/411/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosmic-speculation",
+      "rank": 266,
+      "group": "cosmic-speculation",
+      "name": "Garden of Cosmic Speculation",
+      "category": "park",
+      "anchor": [55.12978, -3.66583],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [234, 182]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 21
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1988,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cosmic-speculation"
+          },
+          "caption": "Spiral paths wind around the sculpted earthworks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Garden_of_Cosmic_Speculation",
+            "https://portal.historicenvironment.scot/apex/f?p=1505%3A300%3A%3A%3A%3A%3AVIEWTYPE%2CVIEWREF%3Adesignation%2CGDL00417"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parque-amor",
+      "rank": 267,
+      "group": "parque-amor",
+      "name": "Parque del Amor",
+      "category": "park",
+      "anchor": [-12.1268, -77.0365],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [116, 76]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1993,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "parque-amor"
+          },
+          "caption": "El Beso lies between the curling mosaic benches",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Parque_del_Amor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tokyo-station",
+      "rank": 268,
+      "group": "tokyo-station",
+      "name": "Tokyo Station",
+      "category": "train station",
+      "anchor": [35.68083, 139.76694],
+      "yaw_deg": 23,
+      "footprint": {
+        "rect": [342, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1914,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station",
+            "phase": "original"
+          },
+          "caption": "Twin domes frame the red-brick station",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        },
+        {
+          "from": 1947,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station",
+            "phase": "postwar"
+          },
+          "caption": "The postwar station has two storeys and hipped roofs",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        },
+        {
+          "from": 2012,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "tokyo-station"
+          },
+          "caption": "The Marunouchi station building regains its domes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tokyo_Station",
+            "https://www.ejrcf.or.jp/gallery/english/institution.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kuala-lumpur",
+      "rank": 269,
+      "group": "kuala-lumpur",
+      "name": "Kuala Lumpur Railway Station",
+      "category": "train station",
+      "anchor": [3.13944, 101.69333],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [98, 205]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1917,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "kuala-lumpur"
+          },
+          "caption": "White domed pavilions line the station façade",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Kuala_Lumpur_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "west-sumatra",
+      "rank": 270,
+      "group": "west-sumatra",
+      "name": "Grand Mosque of West Sumatra",
+      "category": "mosque",
+      "anchor": [-0.924234, 100.362492],
+      "yaw_deg": 14,
+      "footprint": {
+        "rect": [158, 156]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 18
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2014,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "west-sumatra",
+            "phase": "hall"
+          },
+          "caption": "The first prayers are held beneath a saddle-shaped roof",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_West_Sumatra",
+            "https://masjidraya.sumbarprov.go.id/home/profile/3"
+          ]
+        },
+        {
+          "from": 2019,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "west-sumatra"
+          },
+          "caption": "A new minaret rises beside the four sweeping roof corners",
+          "top_m": 85,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_West_Sumatra",
+            "https://masjidraya.sumbarprov.go.id/home/profile/3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bobo-dioulasso",
+      "rank": 271,
+      "group": "bobo-dioulasso",
+      "name": "Grand Mosque of Bobo-Dioulasso",
+      "category": "mosque",
+      "anchor": [11.1778, -4.2959],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [44, 40]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1890,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "bobo-dioulasso"
+          },
+          "caption": "Timber beams project from two tapering earthen towers",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Grand_Mosque_of_Bobo-Dioulasso",
+            "https://www.archnet.org/sites/18886",
+            "https://www.mediateurfaso.gov.bf/fileadmin/user_upload/storage/fichiers/Rapport_2022_Final_Web.pdf#page=78"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paro-taktsang",
+      "rank": 272,
+      "group": "paro-taktsang",
+      "name": "Paro Taktsang",
+      "category": "temple",
+      "anchor": [27.4919111, 89.3634889],
+      "yaw_deg": 130,
+      "footprint": {
+        "rect": [124, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1692,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang",
+            "phase": "original"
+          },
+          "caption": "The monastery occupies a series of cliff ledges",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        },
+        {
+          "from": 1998,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang",
+            "phase": "fire"
+          },
+          "caption": "Fire has taken the central halls",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        },
+        {
+          "from": 2005,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "paro-taktsang"
+          },
+          "caption": "Rebuilt halls cling to the cliffs above Paro",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Paro_Taktsang",
+            "https://tigersnestbhutan.com/history-and-legend/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concordia",
+      "rank": 273,
+      "group": "concordia",
+      "name": "Temple of Concordia",
+      "category": "temple",
+      "anchor": [37.28968, 13.59206],
+      "yaw_deg": 0,
+      "footprint": {
+        "rect": [26, 48]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 4
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -430,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "concordia",
+            "phase": "greek"
+          },
+          "caption": "A Doric temple stands on the ridge",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        },
+        {
+          "from": 600,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "concordia",
+            "phase": "church"
+          },
+          "caption": "The colonnade is enclosed for Christian worship",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        },
+        {
+          "from": 1785,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "concordia"
+          },
+          "caption": "The ancient colonnade is exposed again",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento",
+            "https://whc.unesco.org/en/list/831/",
+            "https://www.valledeitempli.agrigento.it/en/history"
+          ]
+        }
+      ]
     }
   ]
 }

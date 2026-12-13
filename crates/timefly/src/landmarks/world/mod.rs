@@ -8,6 +8,10 @@ use std::f32::consts::{PI, TAU};
 mod architecture;
 mod churches;
 mod forts;
+mod mosques;
+mod parks;
+mod stations;
+mod temples;
 #[cfg(test)]
 mod tests;
 mod towers;
@@ -95,6 +99,70 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "dhaka-parliament" => architecture::dhaka_parliament(&mut s),
         "bibliotheca-alexandrina" => architecture::bibliotheca_alexandrina(&mut s),
         "elbphilharmonie" => architecture::elbphilharmonie(&mut s),
+        "gardens-by-the-bay" => parks::gardens_by_the_bay(&mut s),
+        "park-guell" => parks::park_guell(&mut s),
+        "mumbai-terminus" => stations::mumbai_terminus(&mut s),
+        "liege-guillemins" => stations::liege_guillemins(&mut s),
+        "samarra" => mosques::samarra(&mut s),
+        "hassan-ii" => mosques::hassan_ii(&mut s),
+        "kailasa-ellora" => temples::kailasa_ellora(&mut s),
+        "wat-arun" => temples::wat_arun(&mut s),
+        "high-line" => parks::high_line(&mut s),
+        "ibirapuera" => parks::ibirapuera(&mut s),
+        "grand-central" => stations::grand_central(&mut s),
+        "antwerpen-centraal" => stations::antwerpen_centraal(&mut s),
+        "sheikh-zayed" => mosques::sheikh_zayed(&mut s),
+        "faisal" => mosques::faisal(&mut s),
+        "meenakshi" => temples::meenakshi(&mut s),
+        "kinkaku-ji" => temples::kinkaku_ji(&mut s),
+        "chapultepec" => parks::chapultepec(&mut s),
+        "kirstenbosch" => parks::kirstenbosch(&mut s),
+        "kanazawa" => stations::kanazawa(&mut s),
+        "st-pancras" => stations::st_pancras(&mut s),
+        "shah-isfahan" => mosques::shah_isfahan(&mut s),
+        "xian-mosque" => mosques::xian_mosque(&mut s),
+        "kiyomizu" => temples::kiyomizu(&mut s),
+        "qufu" => temples::qufu(&mut s),
+        "al-azhar" => parks::al_azhar(&mut s),
+        "kenrokuen" => parks::kenrokuen(&mut s),
+        "helsinki" => stations::helsinki(&mut s),
+        "flinders-street" => stations::flinders_street(&mut s),
+        "omar-ali" => mosques::omar_ali(&mut s),
+        "istiqlal" => mosques::istiqlal(&mut s),
+        "hanging-temple" => temples::hanging_temple(&mut s),
+        "bulguksa" => temples::bulguksa(&mut s),
+        "butchart" => parks::butchart(&mut s),
+        "summer-palace" => parks::summer_palace(&mut s),
+        "dunedin" => stations::dunedin(&mut s),
+        "luz" => stations::luz(&mut s),
+        "ibn-tulun" => mosques::ibn_tulun(&mut s),
+        "touba" => mosques::touba(&mut s),
+        "ulun-danu" => temples::ulun_danu(&mut s),
+        "lotus-temple" => temples::lotus_temple(&mut s),
+        "la-villette" => parks::la_villette(&mut s),
+        "keukenhof" => parks::keukenhof(&mut s),
+        "retiro-mitre" => stations::retiro_mitre(&mut s),
+        "haydarpasa" => stations::haydarpasa(&mut s),
+        "selimiye" => mosques::selimiye(&mut s),
+        "umayyad" => mosques::umayyad(&mut s),
+        "philae" | "philae-original" => temples::philae(&mut s),
+        "hatshepsut" => temples::hatshepsut(&mut s),
+        "sydney-garden" => parks::sydney_garden(&mut s),
+        "majorelle" => parks::majorelle(&mut s),
+        "marrakesh" => stations::marrakesh(&mut s),
+        "la-union" => stations::la_union(&mut s),
+        "cordoba" => mosques::cordoba(&mut s),
+        "jama-masjid" => mosques::jama_masjid(&mut s),
+        "bacchus" => temples::bacchus(&mut s),
+        "inscriptions" => temples::inscriptions(&mut s),
+        "cosmic-speculation" => parks::cosmic_speculation(&mut s),
+        "parque-amor" => parks::parque_amor(&mut s),
+        "tokyo-station" => stations::tokyo_station(&mut s),
+        "kuala-lumpur" => stations::kuala_lumpur(&mut s),
+        "west-sumatra" => mosques::west_sumatra(&mut s),
+        "bobo-dioulasso" => mosques::bobo_dioulasso(&mut s),
+        "paro-taktsang" => temples::paro_taktsang(&mut s),
+        "concordia" => temples::concordia(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -238,6 +306,85 @@ impl Site<'_> {
         }
         for (centre, size) in bounds {
             self.m.collide(centre, size);
+        }
+    }
+}
+impl Site<'_> {
+    // Small repeated solids (eaves, foliage, balusters) need fewer sides
+    // than the large domes built with turn.
+    fn roundel(&mut self, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
+        let n = self.steps(12, 8, 5);
+        castles::round(&mut self.m, c, p.into(), profile, n);
+    }
+    fn dome_on(&mut self, c: Colour, p: [f32; 2], y: f32, r: f32, rise: f32) {
+        self.turn(
+            c,
+            p,
+            &[
+                (r, y),
+                (r * 0.94, y + rise * 0.38),
+                (r * 0.71, y + rise * 0.72),
+                (r * 0.38, y + rise * 0.93),
+                (0., y + rise),
+            ],
+        );
+    }
+    fn stairs(&mut self, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        // A ground-level flight needs a first tread above the embedded pad at every LOD.
+        let mut n = self.steps(16, 8, 4) as f32;
+        if lo == 0. {
+            n = n.min((hi / super::models::GROUND_TOP_M).floor().max(1.));
+        }
+        for i in 0..n as usize {
+            let t = (i as f32 + 0.5) / n;
+            self.block(
+                PALE,
+                [x, z + w * (0.5 - t), l, w / n],
+                lo,
+                lo + (hi - lo) * (t + 0.5 / n),
+            );
+        }
+    }
+    fn colonnade(
+        &mut self,
+        c: Colour,
+        [x, z, span]: [f32; 3],
+        base: f32,
+        top: f32,
+        bays: usize,
+        width: f32,
+    ) {
+        for j in 0..=bays {
+            let u = x + span * (j as f32 / bays as f32 - 0.5);
+            self.block(c, [u, z, width, width], base, top);
+            if self.full() {
+                self.block(
+                    c,
+                    [u, z, width * 1.45, width * 1.45],
+                    top - width * 0.6,
+                    top + 0.1,
+                );
+            }
+        }
+    }
+}
+impl Site<'_> {
+    fn pavilion(&mut self, [x, z, l, w]: [f32; 4], y: f32, h: f32, tile: Colour) {
+        self.block(RED, [x, z, l * 0.9, w * 0.85], y, y + h);
+        self.block(DARK, [x, z, l * 0.92, w * 0.86], y + h * 0.3, y + h * 0.81);
+        self.colonnade(RED, [x, z + w * 0.44, l * 0.91], y, y + h, 6, 0.75);
+        self.taper(tile, [x, z, l, w], y + h, y + h * 1.62, [l * 0.67, 0.65]);
+        // A shallow sweep beyond the hipped roof curls up at all four corners.
+        let n = self.steps(12, 8, 4);
+        for sign in [-1., 1.] {
+            self.shell(tile, n, 2, |u, v| {
+                let t = 2. * u - 1.;
+                Vec3::new(
+                    x + l * t * (0.46 + 0.09 * v),
+                    y + h * (1.08 - 0.1 * v + 0.17 * t.powi(6) * v),
+                    z + sign * w * (0.43 + 0.14 * v),
+                )
+            });
         }
     }
 }

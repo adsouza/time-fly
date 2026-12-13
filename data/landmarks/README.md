@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–209) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–273) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -180,3 +180,17 @@ These are schematic exterior reconstructions. Coordinates are approximate site c
 Footprints, bearings, colours, subsidiary buildings and construction progress are visual
 estimates. Dates represent the milestones depicted, including foundations for some works
 that took decades. The game uses the last stage reached at a given stop.
+
+Ranks 210–273 add eight groups of eight sites. Each group contains two parks,
+two passenger stations, two mosques and two temples, in that order. For large
+parks the model covers a focal area, such as the Supertree Grove in Singapore
+or the terrace at Park Güell. The High Line covers a section in Chelsea.
+Ground clearings follow those local footprints.
+
+Philae shares rank 256 between two locations. The original island has a
+`moved` stage during dismantling, so the game releases its footprint before
+the Agilkia entry becomes visible in 1980. The flood stage represents a high
+water view. Water levels, planting and cliff profiles within these models
+are schematic. Approximate years such as 800 for Kailasa and 900 for the
+later Palenque roofline distinguish historical periods. They do not date
+particular structural changes to an exact year.
