@@ -1,7 +1,7 @@
 # Pull-request gate: formatting, clippy and the wasm32 build check (`lint`), the CPU tests (`check`
 # and `test`, on committed fixtures) and the real-data tests on the full bake (`real-data`), on
-# every PR against main and every push to main. No secrets. The GPU tests stay #[ignore]d
-# everywhere.
+# every PR against main and every push to main. No secrets. The check job selects the water GPU tests
+# explicitly on Mesa software Vulkan.
 #
 # The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
 # one per runner (journey_bench and region_bench, about 2.5 and 3 minutes on 2026-12-03),
@@ -178,7 +178,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers libvulkan1
 
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
@@ -230,6 +230,17 @@ jobs:
           echo "tools/dev/run-test-binaries.sh ${args[*]}"
           tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace "${args[@]}"
           cargo test --locked --profile ci-test --workspace --doc
+
+      - name: Water shader numerical parity (Mesa Vulkan)
+        env:
+          XDG_RUNTIME_DIR: ${{ runner.temp }}
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-test --workspace --test region_gpu -- \
+            --ignored --exact --test-threads=1 water::wesl_water_matches_rust \
+            white_water::wesl_white_water_matches_rust white_water::wesl_shallows_match_rust \
+            | tee "$RUNNER_TEMP/water-result"
+          grep -Fq 'test result: ok. 3 passed; 0 failed;' "$RUNNER_TEMP/water-result"
 
       # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
       # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.

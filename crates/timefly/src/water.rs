@@ -872,6 +872,20 @@ mod tests {
     const WATER_WESL: &str = include_str!("../assets/shaders/water.wesl");
     const WAVES_WESL: &str = include_str!("../assets/shaders/waves.wesl");
 
+    // Numerical parity lives in region_gpu. These checks pin shader wiring only,
+    // ignoring layout and commented-out lines.
+    fn compact(src: &str) -> String {
+        src.lines()
+            .map(|line| line.split("//").next().unwrap())
+            .flat_map(str::chars)
+            .filter(|c| !c.is_whitespace())
+            .collect()
+    }
+
+    fn has_code(src: &str, snippet: &str) -> bool {
+        compact(src).contains(&compact(snippet))
+    }
+
     /// `λ = g·T² / 2π`, deep-water dispersion.
     fn deep_water_wavelength_m(period_s: f32) -> f32 {
         9.81 * period_s * period_s / core::f32::consts::TAU
@@ -1001,10 +1015,10 @@ mod tests {
             FOAM_MIN_DEPTH_M
         );
         // The shader carries the same widths, and the band ends at its depth.
-        assert!(
-            WATER_WESL
-                .contains("clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w)")
-        );
+        assert!(has_code(
+            WATER_WESL,
+            "clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w)"
+        ));
     }
 
     #[test]
@@ -1034,15 +1048,14 @@ mod tests {
             assert_eq!(wesl_const_f32(WATER_WESL, name), value, "{name}");
         }
         // The shader draws the line to this depth.
-        assert!(
-            WATER_WESL.contains(
-                "let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);"
-            )
-        );
-        assert!(WATER_WESL.contains(
+        assert!(has_code(
+            WATER_WESL,
+            "let line_width = max(SWASH_LINE_WIDTH_M, SWASH_LINE_PIXELS * footprint);"
+        ));
+        assert!(has_code(
+            WATER_WESL,
             "let line_thickness = max(line_width * floor_slope_m, SWASH_LINE_MIN_DEPTH_M);"
         ));
-        assert!(WATER_WESL.contains("fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {\n    return 1.0 - smoothstep(0.25, 0.6, footprint_m / scale_m);"));
     }
 
     #[test]
@@ -1054,29 +1067,28 @@ mod tests {
             wesl_const_f32(WAVES_WESL, "SWASH_MAX_AMPLITUDE_M"),
             SWASH_MAX_AMPLITUDE_M
         );
-        assert!(WAVES_WESL.contains("fn swash_amplitude_m(floor_slope: f32) -> f32"));
-        assert!(WAVES_WESL.contains("min(SWASH_REACH_M * floor_slope, SWASH_MAX_AMPLITUDE_M)"));
         assert_eq!(wesl_const_f32(WAVES_WESL, "SWASH_PROBE_M"), SWASH_PROBE_M);
-        assert!(WAVES_WESL.contains(
-            "fn swash_reach_factor(depth_m: f32, probe_depth_m: f32, amplitude_m: f32) -> f32"
-        ));
     }
 
     #[test]
     fn floor_gradient_differences_the_ground() {
         // As `timefly_core::terrain::swash::floor_gradient`: the ground (level less thickness),
         // not the thickness, whose level drops 64 m at the edge of an all-dry cell.
-        assert!(
-            WATER_WESL
-                .contains("    let w = water_at(params, xz);\n    return w.level - w.thickness;")
-        );
+        assert!(has_code(
+            WATER_WESL,
+            "    let w = water_at(params, xz);\n    return w.level - w.thickness;"
+        ));
         for axis in ["vec2<f32>(e, 0.0)", "vec2<f32>(0.0, e)"] {
-            assert!(WATER_WESL.contains(&format!(
-                "floor_at(params, xz + {axis}) - floor_at(params, xz - {axis})"
-            )));
+            assert!(has_code(
+                WATER_WESL,
+                &format!("floor_at(params, xz + {axis}) - floor_at(params, xz - {axis})")
+            ));
         }
-        assert!(WATER_WESL.contains("return vec2<f32>(dx, dz) / (2.0 * e);"));
-        assert!(!WATER_WESL.contains("+ vec2<f32>(e, 0.0)).thickness"));
+        assert!(has_code(
+            WATER_WESL,
+            "return vec2<f32>(dx, dz) / (2.0 * e);"
+        ));
+        assert!(!has_code(WATER_WESL, "+ vec2<f32>(e, 0.0)).thickness"));
     }
 
     #[test]
@@ -1148,10 +1160,10 @@ mod tests {
             assert_eq!(last, 0.0);
         }
         // The shader's spacing is the same.
-        assert!(
-            WATER_WESL
-                .contains("let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);")
-        );
+        assert!(has_code(
+            WATER_WESL,
+            "let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);"
+        ));
     }
 
     #[test]
@@ -1281,10 +1293,6 @@ mod tests {
         // A phase's weight is 0 exactly where its offset restarts.
         assert_eq!(flow_phase_weights(0.0, 0.0), [0.0, 1.0]);
         assert_eq!(flow_phase_weights(FLOW_PERIOD_S / 2.0, 0.0), [1.0, 0.0]);
-        // The shader mirrors it.
-        assert!(WATER_WESL.contains(
-            "fn flow_phase_weights(t_s: f32, jitter: f32) -> vec2<f32> {\n    let p = fract(t_s / look.flow.x + jitter);\n    let q = fract(p + 0.5);\n    return vec2<f32>(1.0 - abs(2.0 * p - 1.0), 1.0 - abs(2.0 * q - 1.0));"
-        ));
     }
 
     #[test]
@@ -1299,9 +1307,6 @@ mod tests {
             wesl_const_f32(WATER_WESL, "RAPID_SPEED_GAIN_MPS"),
             RAPID_SPEED_GAIN_MS as f32
         );
-        assert!(WATER_WESL.contains(
-            "fn rapid_from_speed(speed_mps: f32) -> f32 {\n    return clamp((speed_mps - RAPID_SPEED_BASE_MPS) / RAPID_SPEED_GAIN_MPS, 0.0, 1.0);"
-        ));
         // Lowland rivers carry no white water; the steepest rapids are all white.
         assert_eq!(rapid_from_speed(1.0), 0.0);
         assert_eq!(rapid_from_speed(6.0), 1.0);
@@ -1310,11 +1315,10 @@ mod tests {
             RAPID_NORMAL_GAIN
         );
         // The shader reads the rapid from the flow's speed.
-        assert!(
-            WATER_WESL.contains(
-                "let speed = length(w.flow);\n        let rapid = rapid_from_speed(speed);"
-            )
-        );
+        assert!(has_code(
+            WATER_WESL,
+            "let speed = length(w.flow);\n        let rapid = rapid_from_speed(speed);"
+        ));
     }
 
     #[test]
@@ -1380,12 +1384,11 @@ mod tests {
             assert_eq!(wesl_const_f32(WATER_WESL, name), rust, "{name}");
         }
         for line in [
-            "    let shallow = 1.0 - smoothstep(0.0, WATER_SHEEN_DEPTH_M, depth_m);\n    return WATER_SHEEN_MIN * max(shallow, silt);",
             "    let plume = 0.72 * w.estuary * (1.0 - river_w);",
             "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
             "    let silt = river_silt(speed_mps);",
         ] {
-            assert!(WATER_WESL.contains(line), "water.wesl lacks {line:?}");
+            assert!(has_code(WATER_WESL, line), "water.wesl lacks {line:?}");
         }
     }
 
@@ -1425,7 +1428,10 @@ mod tests {
         ] {
             assert_eq!(wesl_const_f32(WATER_WESL, name), value, "{name}");
         }
-        assert!(WATER_WESL.contains("let lambda = TAU * speed * speed / GRAVITY_MPS2;"));
+        assert!(has_code(
+            WATER_WESL,
+            "let lambda = TAU * speed * speed / GRAVITY_MPS2;"
+        ));
         // The hydraulic wavelength: 5.8 m at the rapids' 3 m/s, 23 m at 6 m/s, which the cells
         // must hold.
         assert!((standing_wavelength_m(3.0) - 5.765).abs() < 0.01);
@@ -1434,21 +1440,40 @@ mod tests {
         // Only rivers in rapids: the block sits inside the river branch, gated on the rapid,
         // and scales by river_w; the standing waves are sampled at xz (they stay put) while the
         // streaks ride the flow map's x0 and x1.
-        let river = WATER_WESL.find("    if river {").unwrap();
-        let gate = WATER_WESL.find("        if rapid > 0.0 {").unwrap();
-        let end = WATER_WESL.find("    let tilt = rel").unwrap();
-        assert!(river < gate && gate < end);
-        let block = &WATER_WESL[gate..end];
-        assert!(block.contains("let waves = standing_waves(xz, dir, lambda, crest_warp(xz));"));
-        assert!(block.contains("let crests = crest_patch(xz);"));
-        assert!(block.contains("let n0 = streaks(x0, dir, s, footprint, t);"));
-        assert!(block.contains("let n1 = streaks(x1, dir, s, footprint, t);"));
-        assert!(block.contains("* river_w);"));
-        assert!(block.contains(
+        let fragment = compact(WATER_WESL);
+        let block = fragment
+            .split_once("ifriver{")
+            .unwrap()
+            .1
+            .split_once("ifrapid>0.0{")
+            .unwrap()
+            .1
+            .split_once("lettilt=rel")
+            .unwrap()
+            .0;
+        assert!(has_code(
+            block,
+            "let waves = standing_waves(xz, dir, lambda, crest_warp(xz));"
+        ));
+        assert!(has_code(block, "let crests = crest_patch(xz);"));
+        assert!(has_code(
+            block,
+            "let n0 = streaks(x0, dir, s, footprint, t);"
+        ));
+        assert!(has_code(
+            block,
+            "let n1 = streaks(x1, dir, s, footprint, t);"
+        ));
+        assert!(has_code(block, "* river_w);"));
+        assert!(has_code(
+            block,
             "white = look.flow.z * white_water_foam(rapid, waves.x, crests, n, flicker, ww)"
         ));
-        assert!(block.contains("let flicker = crest_flicker(xz, t);"));
-        assert!(block.contains("white = look.flow.z * (rapid * FOAM_MEAN) * river_w;"));
+        assert!(has_code(block, "let flicker = crest_flicker(xz, t);"));
+        assert!(has_code(
+            block,
+            "white = look.flow.z * (rapid * FOAM_MEAN) * river_w;"
+        ));
     }
 
     /// Fix rounds 1, 4 and 5: foam streaked along the flow on the standing waves' crests, more
@@ -1510,24 +1535,6 @@ mod tests {
             FOAM_MEAN,
             "unresolved: the mean"
         );
-        // The shader's copy.
-        for line in [
-            "        flicker * (0.5 + 0.5 * crests) * (0.3 + 0.7 * streak),",
-            "    ) * smoothstep(-0.5, 0.5, crest);",
-            "    return rapid * mix(FOAM_MEAN, foam, resolve);",
-            "    let na = brush(xz, CREST_FLICKER_M, a * p * CREST_FLICKER_RATE, 251u);",
-            "    let nb = brush(xz, CREST_FLICKER_M, b * p * CREST_FLICKER_RATE + 37.5, 251u);",
-            "    let n = (wa * na + wb * nb) * inverseSqrt(wa * wa + wb * wb);",
-            "    return clamp(0.55 + 0.6 * n, 0.0, 1.0);",
-            "fn standing_waves(xz: vec2<f32>, dir: vec2<f32>, lambda: f32, warp: f32) -> vec2<f32> {",
-            "            let a = TAU * fract(dot(xz - point, dir) / lambda + offset + warp);",
-            "            let offset = f32(hash3(vec3<i32>(i32(cell.x), i32(cell.y), 0), 229u) >> 8u) / 16777216.0;",
-            "    return CREST_WARP * brush(xz, 2.0 * CREST_NOISE_M, 0.0, 233u);",
-            "    return smoothstep(CREST_PATCH_BAND.x, CREST_PATCH_BAND.y, brush(xz, CREST_NOISE_M, 0.0, 239u));",
-            "let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crests;",
-        ] {
-            assert!(WATER_WESL.contains(line), "{line}");
-        }
         assert_eq!(wesl_const_f32(WATER_WESL, "FOAM_MEAN"), FOAM_MEAN);
         assert_eq!(
             wesl_const_f32(WATER_WESL, "CREST_FLICKER_M"),
@@ -1541,10 +1548,13 @@ mod tests {
             ("FOAM_CREST_BAND", FOAM_CREST_BAND),
             ("CREST_PATCH_BAND", CREST_PATCH_BAND),
         ] {
-            assert!(WATER_WESL.contains(&format!(
-                "const {name}: vec2<f32> = vec2<f32>({:?}, {:?});",
-                band[0], band[1]
-            )));
+            assert!(has_code(
+                WATER_WESL,
+                &format!(
+                    "const {name}: vec2<f32> = vec2<f32>({:?}, {:?});",
+                    band[0], band[1]
+                )
+            ));
         }
     }
 
@@ -1580,10 +1590,6 @@ mod tests {
         }
         println!("flicker swings {spread:.2} over 6 s on average");
         assert!(spread > 0.2, "{spread}");
-        // The waves' signature has no time: they are sampled at xz alone.
-        assert!(
-            WATER_WESL.contains("let waves = standing_waves(xz, dir, lambda, crest_warp(xz));")
-        );
     }
 
     /// The crests' foam over a stretch of a full rapid at `speed_mps` flowing along `dir`, sampled
@@ -1935,13 +1941,15 @@ mod tests {
             WATER_NEAR_PULL
         );
         let constant = "let constant = min(look.pull.x, WATER_NEAR_PULL * distance);";
-        assert!(WATER_WESL.contains(constant));
-        assert!(WATER_WESL.contains(
+        assert!(has_code(WATER_WESL, constant));
+        assert!(has_code(
+            WATER_WESL,
             "let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);"
         ));
         // Rocks above the waterline take the water's own pull, so the water never hides them.
-        assert!(SCATTER_WESL.contains(constant));
-        assert!(SCATTER_WESL.contains(
+        assert!(has_code(SCATTER_WESL, constant));
+        assert!(has_code(
+            SCATTER_WESL,
             "let pull = min(constant + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;"
         ));
         // A grass blade or shrub a few centimetres to tens of centimetres in front of the water.
@@ -1971,11 +1979,15 @@ mod tests {
     #[test]
     fn dry_vertices_sink_under_the_ground() {
         assert_eq!(wesl_const_f32(WATER_WESL, "DRY_SINK_M"), DRY_SINK_M);
-        assert!(
-            WATER_WESL.contains("let level = max(w.level, w.level - w.thickness - DRY_SINK_M);")
-        );
-        assert!(WATER_WESL.contains("let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);"));
-        assert!(WATER_WESL.contains("* wet, 0.5 * distance);"));
+        assert!(has_code(
+            WATER_WESL,
+            "let level = max(w.level, w.level - w.thickness - DRY_SINK_M);"
+        ));
+        assert!(has_code(
+            WATER_WESL,
+            "let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);"
+        ));
+        assert!(has_code(WATER_WESL, "* wet, 0.5 * distance);"));
         // The rule, modelled: water level `l`, ground `l − t`.
         let surface = |l: f32, t: f32| l.max(l - t - DRY_SINK_M);
         // Wet: at the level. A bank lower than the sink: at the level. A higher bank: sunk, yet
@@ -2011,9 +2023,10 @@ mod tests {
             .map(|i| ext.name_at(i).unwrap())
             .collect();
         assert_eq!(images, ["inner_water", "apron_water"]);
-        let textures: Vec<&str> = WATER_WESL
-            .lines()
-            .filter(|l| l.starts_with("@group(") && l.contains(": texture_"))
+        let bindings = compact(WATER_WESL);
+        let textures: Vec<&str> = bindings
+            .split(';')
+            .filter(|l| l.contains("@group(") && l.contains(":texture_"))
             .collect();
         assert_eq!(textures.len(), 2, "{textures:?}");
         assert!(
@@ -2032,7 +2045,7 @@ mod tests {
         let vertex = WATER_WESL
             .split("@vertex")
             .nth(1)
-            .and_then(|v| v.split("\n}\n").next())
+            .and_then(|v| v.split("@fragment").next())
             .expect("the vertex stage");
         for line in [
             "let inst = terrain.patches[get_tag(in.instance_index)];",
@@ -2043,17 +2056,18 @@ mod tests {
             "let local = cell_local(params, m.cell, m.slide);",
             "let surface = vec3<f32>(m.xz.x, bounded + swell + swash - drop, m.xz.y);",
         ] {
-            assert!(vertex.contains(line), "missing: {line}");
+            assert!(has_code(vertex, line), "missing: {line}");
         }
         // Nothing places a vertex from the camera.
-        assert!(!vertex.contains("params.camera.xz +"), "{vertex}");
-        assert!(!WATER_WESL.contains("look.mesh"));
+        assert!(!has_code(vertex, "params.camera.xz +"), "{vertex}");
+        assert!(!has_code(WATER_WESL, "look.mesh"));
         // `cell_local` is `vertex_height`'s region-local position, from whole cells.
         let cdlod = include_str!("../assets/shaders/terrain_cdlod.wesl");
-        assert!(cdlod.contains(
+        assert!(has_code(
+            cdlod,
             "fn cell_local(params: TerrainParams, cell: vec2<u32>, slide: vec2<f32>) -> vec2<f32> {"
         ));
-        assert!(cdlod.contains("let xz = cell_local(params, cell, slide);"));
+        assert!(has_code(cdlod, "let xz = cell_local(params, cell, slide);"));
     }
 
     #[test]

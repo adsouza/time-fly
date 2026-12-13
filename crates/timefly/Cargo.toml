@@ -159,3 +159,5 @@ proptest = "1.12"
 # Validates the composed WESL shaders on the CPU (`tests/shader_compile.rs`): the same naga as
 # Bevy's wgpu (one copy in the lock file), with its WGSL front end, which wgpu enables already.
 naga = { version = "30.0.2", features = ["wgsl-in"] }
+# Extract the shipped shader declarations for numerical GPU tests (also used by Bevy).
+wgsl-parse = { version = "0.6", features = ["wesl"] }
