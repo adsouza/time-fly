@@ -69336,6 +69336,534 @@
           "top_m": 98.0
         }
       ]
+    },
+    {
+      "id": "berlin-berlin-central-station",
+      "rank": 606,
+      "group": "berlin-berlin-central-station",
+      "name": "Berlin Central Station",
+      "category": "stations & transport",
+      "anchor": [52.525, 13.36944],
+      "yaw_deg": 80,
+      "footprint": {
+        "rect": [209, 173]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2006,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-berlin-central-station"
+          },
+          "caption": "Berlin, 2006",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berlin_Hauptbahnhof"
+          ],
+          "top_m": 43.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-berliner-funkturm",
+      "rank": 607,
+      "group": "berlin-berliner-funkturm",
+      "name": "Berliner Funkturm",
+      "category": "towers & skyscrapers",
+      "anchor": [52.50502, 13.27814],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [30, 30]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1926,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-berliner-funkturm"
+          },
+          "caption": "Berlin, 1926",
+          "sources": [
+            "https://mapcarta.com/de/24996674"
+          ],
+          "top_m": 147.09
+        }
+      ]
+    },
+    {
+      "id": "berlin-haus-der-kulturen-der-welt",
+      "rank": 608,
+      "group": "berlin-haus-der-kulturen-der-welt",
+      "name": "Haus der Kulturen der Welt",
+      "category": "performance & entertainment",
+      "anchor": [52.51889, 13.36528],
+      "yaw_deg": 87,
+      "footprint": {
+        "rect": [95, 128]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1957,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-haus-der-kulturen-der-welt"
+          },
+          "caption": "Berlin, 1957",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Haus_der_Kulturen_der_Welt"
+          ],
+          "top_m": 27.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-konzerthaus",
+      "rank": 609,
+      "group": "berlin-konzerthaus",
+      "name": "Konzerthaus",
+      "category": "performance & entertainment",
+      "anchor": [52.51361, 13.39222],
+      "yaw_deg": 180,
+      "footprint": {
+        "rect": [76, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1821,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-konzerthaus"
+          },
+          "caption": "Berlin, 1821",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Konzerthaus_Berlin"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-memorial-to-the-murdered-jews-of-europe",
+      "rank": 610,
+      "group": "berlin-memorial-to-the-murdered-jews-of-europe",
+      "name": "Memorial to the Murdered Jews of Europe",
+      "category": "monuments & public art",
+      "anchor": [52.51389, 13.37861],
+      "yaw_deg": 84,
+      "footprint": {
+        "rect": [108, 166]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2005,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-memorial-to-the-murdered-jews-of-europe"
+          },
+          "caption": "Berlin, 2005",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Memorial_to_the_Murdered_Jews_of_Europe"
+          ],
+          "top_m": 4.42
+        }
+      ]
+    },
+    {
+      "id": "berlin-olympiastadion-berlin",
+      "rank": 611,
+      "group": "berlin-olympiastadion-berlin",
+      "name": "Olympiastadion Berlin",
+      "category": "sports & racing",
+      "anchor": [52.514722222222, 13.239444444444],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [225, 280]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1936,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-olympiastadion-berlin"
+          },
+          "caption": "Berlin, 1936",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Olympiastadion_(Berlin)"
+          ],
+          "top_m": 39.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-pergamon-museum",
+      "rank": 612,
+      "group": "berlin-pergamon-museum",
+      "name": "Pergamon Museum",
+      "category": "museums & galleries",
+      "anchor": [52.521, 13.396],
+      "yaw_deg": 36,
+      "footprint": {
+        "rect": [131, 117]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1930,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-pergamon-museum"
+          },
+          "caption": "Berlin, 1930",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pergamon_Museum"
+          ],
+          "top_m": 28.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-reichstag-building",
+      "rank": 613,
+      "group": "berlin-reichstag-building",
+      "name": "Reichstag Building",
+      "category": "government & civic",
+      "anchor": [52.51861, 13.37611],
+      "yaw_deg": 359,
+      "footprint": {
+        "rect": [139, 116]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1999,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-reichstag-building"
+          },
+          "caption": "Berlin, 1999",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Reichstag_building"
+          ],
+          "top_m": 47.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-schloss-charlottenburg",
+      "rank": 614,
+      "group": "berlin-schloss-charlottenburg",
+      "name": "Schloss Charlottenburg",
+      "category": "palaces, forts & castles",
+      "anchor": [52.5209, 13.2957],
+      "yaw_deg": 93,
+      "footprint": {
+        "rect": [177, 159]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1713,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-schloss-charlottenburg"
+          },
+          "caption": "Berlin, 1713",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Schloss_Charlottenburg"
+          ],
+          "top_m": 50.0
+        }
+      ]
+    },
+    {
+      "id": "berlin-victory-column",
+      "rank": 615,
+      "group": "berlin-victory-column",
+      "name": "Victory Column",
+      "category": "monuments & public art",
+      "anchor": [52.51444, 13.35],
+      "yaw_deg": 91,
+      "footprint": {
+        "rect": [29, 29]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1873,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-victory-column"
+          },
+          "caption": "Berlin, 1873",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berlin_Victory_Column"
+          ],
+          "top_m": 67.0
+        }
+      ]
+    },
+    {
+      "id": "hamburg-rathaus",
+      "rank": 616,
+      "group": "hamburg-rathaus",
+      "name": "Rathaus",
+      "category": "government & civic",
+      "anchor": [53.55028, 9.99222],
+      "yaw_deg": 53,
+      "footprint": {
+        "rect": [117, 45]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1897,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hamburg-rathaus"
+          },
+          "caption": "Hamburg, 1897",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hamburg_City_Hall"
+          ],
+          "top_m": 112.0
+        }
+      ]
+    },
+    {
+      "id": "hamburg-st-michaelis-church",
+      "rank": 617,
+      "group": "hamburg-st-michaelis-church",
+      "name": "St. Michaelis Church",
+      "category": "religious sites",
+      "anchor": [53.548333, 9.978889],
+      "yaw_deg": 8,
+      "footprint": {
+        "rect": [53, 82]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1786,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hamburg-st-michaelis-church"
+          },
+          "caption": "Hamburg, 1786",
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._Michael's_Church,_Hamburg"
+          ],
+          "top_m": 132.0
+        }
+      ]
+    },
+    {
+      "id": "munich-munich-cathedral",
+      "rank": 618,
+      "group": "munich-munich-cathedral",
+      "name": "Munich Cathedral",
+      "category": "religious sites",
+      "anchor": [48.13861, 11.57389],
+      "yaw_deg": 11,
+      "footprint": {
+        "rect": [41, 109]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1524,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "munich-munich-cathedral"
+          },
+          "caption": "Munich, 1524",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Frauenkirche,_Munich"
+          ],
+          "top_m": 99.0
+        }
+      ]
+    },
+    {
+      "id": "boston-200-clarendon-street",
+      "rank": 619,
+      "group": "boston-200-clarendon-street",
+      "name": "200 Clarendon Street",
+      "category": "towers & skyscrapers",
+      "anchor": [42.349278, -71.074778],
+      "yaw_deg": 73,
+      "footprint": {
+        "rect": [94, 34]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1976,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-200-clarendon-street"
+          },
+          "caption": "Boston, 1976",
+          "sources": [
+            "https://en.wikipedia.org/wiki/John_Hancock_Tower"
+          ],
+          "top_m": 241.0
+        }
+      ]
+    },
+    {
+      "id": "boston-boston-city-hall",
+      "rank": 620,
+      "group": "boston-boston-city-hall",
+      "name": "Boston City Hall",
+      "category": "government & civic",
+      "anchor": [42.36028, -71.05806],
+      "yaw_deg": 74,
+      "footprint": {
+        "rect": [95, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-boston-city-hall"
+          },
+          "caption": "Boston, 1969",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boston_City_Hall"
+          ],
+          "top_m": 38.0
+        }
+      ]
+    },
+    {
+      "id": "boston-boston-public-library",
+      "rank": 621,
+      "group": "boston-boston-public-library",
+      "name": "Boston Public Library",
+      "category": "education, science & libraries",
+      "anchor": [42.34944, -71.07806],
+      "yaw_deg": 72,
+      "footprint": {
+        "rect": [89, 81]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 3
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1895,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "boston-boston-public-library"
+          },
+          "caption": "Boston, 1895",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Boston_Central_Library"
+          ],
+          "top_m": 24.0
+        }
+      ]
     }
   ]
 }

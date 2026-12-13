@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 460);
+    assert_eq!(tested.len(), 476);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -358,4 +358,10 @@ fn pentagon_has_five_rings_and_an_open_court() {
     for i in 0..5 {
         assert!(occupied(&m, 104. + 35. * i as f32, 15., 0.));
     }
+}
+
+#[test]
+fn berlin_memorial_has_an_individual_collider_per_stele() {
+    let m = at("berlin-memorial-to-the-murdered-jews-of-europe", 2005);
+    assert_eq!(m.colliders.len(), 2711);
 }

@@ -534,6 +534,20 @@ impl Site<'_> {
     }
 }
 impl Site<'_> {
+    pub(super) fn stelae(&mut self) {
+        // Keep the orthogonal passages between the memorial's individual blocks.
+        for i in 0..54 {
+            for j in 0..51 {
+                if (i == 0 && !(11..=39).contains(&j)) || (i == 53 && !(10..=39).contains(&j)) {
+                    continue;
+                }
+                let x = i as f32 - 26.5;
+                let z = j as f32 - 25.;
+                let y = 0.62 + 3.8 * (1. - (x * x + z * z) / 1130.).max(0.);
+                self.block(TILE, [x * 2., z * 3.25, 0.95, 2.38], 0., y);
+            }
+        }
+    }
     pub(super) fn bubbles(&mut self) {
         for i in 0..20 {
             let v = radial(i, 20) * Vec2::new(57., 78.);
