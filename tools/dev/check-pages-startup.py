@@ -81,6 +81,25 @@ async def check(url, software):
         browser = await playwright.chromium.launch(channel="chrome", args=flags)
         await check_graphics_progress(browser, url)
         page = await browser.new_page(viewport={"width": 800, "height": 600})
+        # Chrome accepts texture and sampler lets. Exercise the fallback and
+        # inspect the actual WGSL passed to the device during region warm-up.
+        await page.add_init_script(r"""
+            const features = navigator.gpu.wgslLanguageFeatures;
+            if (features) {
+                const has = features.has.bind(features);
+                Object.defineProperty(features, "has", {
+                    value: name => name !== "texture_and_sampler_let" && has(name),
+                });
+            }
+            window.pbrCheck = { direct: 0, aliases: 0 };
+            const create = GPUDevice.prototype.createShaderModule;
+            GPUDevice.prototype.createShaderModule = function (descriptor) {
+                const code = descriptor.code;
+                if (/textureSampleBias\(\s*\w+base_color_texture,/.test(code)) pbrCheck.direct++;
+                if (/\blet \w+ = \w+pbr_bindings_\w+_(texture|sampler);/.test(code)) pbrCheck.aliases++;
+                return create.call(this, descriptor);
+            };
+        """)
         page.on("pageerror", lambda error: print(f"Page error: {error}", flush=True))
 
         def log_console_error(message):
@@ -159,6 +178,8 @@ async def check(url, software):
                 await notice.wait_for(timeout=5000)
             except PlaywrightTimeoutError:
                 pass
+        pbr = await page.evaluate("window.pbrCheck")
+        assert pbr["aliases"] == 0, pbr
         if await notice.is_visible():
             assert texture_limit < 17, await notice.inner_text()
             await check_error(
@@ -168,6 +189,7 @@ async def check(url, software):
                 f"Verified the render-error notice on the {texture_limit}-slot adapter."
             )
         else:
+            assert pbr["direct"] > 0, pbr
             await expect(page.locator("#startup")).to_have_count(0)
             await expect(page.locator("canvas").first).to_be_visible()
             messages = await page.evaluate("Array.from(window.loadingMessages)")

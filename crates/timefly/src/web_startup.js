@@ -6,7 +6,41 @@ export function advanceStartup(stage, message) {
 export function finishEngineStartup() {
     // Close the WASM timer at Rust entry, then keep the message through a paint.
     advanceStartup(undefined, "Starting the game engine…");
+    installPbrCompatibility();
     return waitForStartupPaint();
+}
+
+// Bevy 0.20.1's non-bindless PBR shaders give each texture and sampler a local
+// name just before sampling. WebKit rejects the whole module, including vertex
+// entry points, without the optional WGSL texture_and_sampler_let feature (#516).
+// Match only Bevy's generated binding pairs and their immediately following
+// sample, with an optional UV selection. Never substitute across a block boundary.
+const pbrSample = new RegExp(
+    String.raw`\blet (?<tex>texture|clearcoat_texture) = (?<image>\w+pbr_bindings_\w+_texture);` +
+    String.raw`(?<gap>\s*)let (?<smp>sampler_|clearcoat_sampler) = (?<sampler>\w+pbr_bindings_\w+_sampler);` +
+    String.raw`(?<call>(?:\s*let \w+ = uv(?:_b)?;)?[^;{}]*?\btextureSample(?:Bias|Grad)\(\s*)` +
+    String.raw`\k<tex>,(?<space>\s*)\k<smp>,`,
+    "g",
+);
+
+let pbrCompatibilityInstalled = false;
+
+function installPbrCompatibility() {
+    const prototype = globalThis.GPUDevice?.prototype;
+    if (pbrCompatibilityInstalled || !prototype?.createShaderModule ||
+        globalThis.navigator?.gpu?.wgslLanguageFeatures?.has("texture_and_sampler_let")) return;
+
+    const create = prototype.createShaderModule;
+    prototype.createShaderModule = function (descriptor) {
+        const code = descriptor?.code;
+        if (typeof code === "string" && code.includes("pbr_bindings_")) {
+            // Retain line breaks for the browser's shader diagnostics.
+            const direct = code.replace(pbrSample, "$<gap>$<call>$<image>,$<space>$<sampler>,");
+            if (direct !== code) return create.call(this, { ...descriptor, code: direct });
+        }
+        return create.call(this, descriptor);
+    };
+    pbrCompatibilityInstalled = true;
 }
 
 export function waitForStartupPaint() {
