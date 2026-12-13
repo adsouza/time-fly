@@ -4,6 +4,7 @@ use timefly_core::terrain::blended_height_m;
 use bevy::asset::AssetPlugin;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::fauna::ranges::PerchedAnimal;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::region::biome::{BiomeClass, VegetationEra, vegetation_era};
 use timefly_core::region::frame::RegionFrame;
@@ -1845,7 +1846,12 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
     }
 
     // Reuse the slots in North America, where the bald eagle takes precedence.
-    let america = american_forest(44., -75., BiomeClass::TemperateBroadleaf);
+    let america = forest_on(
+        Continent::Americas,
+        44.,
+        -75.,
+        BiomeClass::TemperateBroadleaf,
+    );
     enter(&mut app, &america);
     app.world_mut().write_message(RegionSnapshotChanged {
         from,
@@ -1871,25 +1877,76 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
     assert!(!american.is_empty() && american.iter().all(|bald| *bald));
 }
 
-fn american_forest(lat: f64, lon: f64, biome: BiomeClass) -> Arc<RegionGrid> {
-    let mut america = region(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.), biome);
-    let g = Arc::get_mut(&mut america).unwrap();
+fn forest_on(continent: Continent, lat: f64, lon: f64, biome: BiomeClass) -> Arc<RegionGrid> {
+    let mut grid = region(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.), biome);
+    let g = Arc::get_mut(&mut grid).unwrap();
     for field in [&mut g.inner, &mut g.apron] {
         for texel in field.ecology_mut() {
-            texel[timefly_core::region::grid::ECOLOGY_CONTINENT] = Continent::Americas as u8;
+            texel[timefly_core::region::grid::ECOLOGY_CONTINENT] = continent as u8;
         }
     }
-    america
+    grid
 }
 
 #[test]
 fn perched_birds_include_macaws_in_the_amazon() {
+    check_perched_animal(
+        forest_on(
+            Continent::Americas,
+            -3.,
+            -60.,
+            BiomeClass::TropicalRainforest,
+        ),
+        PerchedAnimal::ScarletMacaw,
+    );
+}
+
+#[test]
+fn perched_birds_include_scops_owls_in_zimbabwe() {
+    check_perched_animal(
+        forest_on(Continent::Africa, -19., 29., BiomeClass::MonsoonSavanna),
+        PerchedAnimal::AfricanScopsOwl,
+    );
+}
+
+#[test]
+fn tree_mammals_appear_on_suitable_hosts() {
+    use BiomeClass::*;
+    use PerchedAnimal::*;
+    for (animal, continent, lat, lon, biome) in [
+        (Koala, Continent::Australia, -33., 151., TemperateBroadleaf),
+        (
+            ThreeToedSloth,
+            Continent::Americas,
+            -3.,
+            -60.,
+            TropicalRainforest,
+        ),
+        (
+            CommonMarmoset,
+            Continent::Americas,
+            -4.,
+            -39.,
+            MonsoonSavanna,
+        ),
+        (
+            RingTailedLemur,
+            Continent::Africa,
+            -23.,
+            44.,
+            MonsoonSavanna,
+        ),
+    ] {
+        check_perched_animal(forest_on(continent, lat, lon, biome), animal);
+    }
+}
+
+fn check_perched_animal(grid: Arc<RegionGrid>, species: PerchedAnimal) {
     use crate::wildlife::birds;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     birds::install(&mut app);
-    let amazon = american_forest(-3., -60., BiomeClass::TropicalRainforest);
-    enter(&mut app, &amazon);
+    enter(&mut app, &grid);
     place_camera(&mut app, 0., 0., 30., DVec2::Y);
     settle(&mut app, 400);
     let world = app.world();
@@ -1899,9 +1956,9 @@ fn perched_birds_include_macaws_in_the_amazon() {
         .filter(|t| t.key.class == SizeClass::Tree)
         .flat_map(|t| t.plants.iter())
         .find_map(|p| {
-            birds::Perch::new(p, &amazon, world.resource(), world.resource())?.macaw_fork()
+            birds::Perch::new(p, &grid, world.resource(), world.resource())?.fork_for(species)
         })
-        .expect("a macaw in the rainforest");
+        .unwrap_or_else(|| panic!("missing {species:?} perch"));
     place_camera(&mut app, fork.x, fork.z, 30., DVec2::Y);
     settle(&mut app, 400);
     app.update();
@@ -1910,7 +1967,7 @@ fn perched_birds_include_macaws_in_the_amazon() {
         .query::<(&birds::Slot, &Visibility, &Transform)>();
     let origin = app.world().resource::<RenderOrigin>();
     assert!(q.iter(app.world()).any(|(slot, visibility, t)| {
-        slot.is_macaw()
+        slot.is_body_for(species)
             && *visibility == Visibility::Inherited
             && origin.to_local(t.translation).distance(fork) < 0.5
     }));
