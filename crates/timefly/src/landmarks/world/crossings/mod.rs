@@ -1,8 +1,11 @@
 //! Local +x follows the crossing, +z runs across the deck. Heights are
 //! relative to the water or valley floor. All dimensions are in metres.
 use super::*;
+mod heritage;
 mod masonry;
 mod metal;
+mod modern;
+mod suspension;
 mod timber;
 
 const OAK: Colour = [125, 81, 51];
@@ -28,6 +31,22 @@ pub(super) fn build(s: &mut Site, id: &str, ends: Option<[f32; 2]>) -> Option<()
         "rialto" => masonry::rialto(s),
         "charles" => masonry::prague(s),
         "qeswachaka" => timber::grass(s),
+        "akashi" => suspension::akashi(s),
+        "bixby" => modern::bixby(s),
+        "chain" => suspension::budapest(s),
+        "henderson" => modern::henderson(s),
+        "sheikh-zayed" => modern::zayed(s),
+        "oresund" => modern::oresund(s),
+        "howrah" => modern::howrah(s),
+        "erasmus" => modern::erasmus(s, ends),
+        "nongriat" => heritage::nongriat(s),
+        "dragon" => heritage::dragon(s),
+        "clifton" => suspension::clifton(s),
+        "huajiang" => suspension::huajiang(s),
+        "sea-cliff" => modern::sea_cliff(s, ends),
+        "maputo" => suspension::maputo(s, ends),
+        "old-london" => heritage::london(s),
+        "avignon" => heritage::avignon(s),
         _ => return None,
     }
     Some(())
@@ -57,7 +76,11 @@ impl Site<'_> {
         }
         let min = a.min(b).with_y(lo.min(hi));
         let max = a.max(b);
-        self.m.collide((min + max) * 0.5, max - min + Vec3::Z * w);
+        // At long spans rounding the centre can otherwise exclude a shared
+        // edge from both boxes. Enclose both endpoints after rounding.
+        let centre = (min + max) * 0.5;
+        let half = (centre - min).max(max - centre);
+        self.m.collide(centre, 2. * half + Vec3::Z * w);
     }
 
     fn roadway(&mut self, c: Colour, [w, d]: [f32; 2], n: usize, at: impl Fn(f32) -> Vec3) {

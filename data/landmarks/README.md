@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–909) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–925) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -239,7 +239,7 @@ all detail levels. Sources in each stage identify the place or location.
 
 ### Bridges
 
-Ranks 894–909 use original schematic geometry in `world/crossings`. Bearings
+Ranks 894–925 use original schematic geometry in `world/crossings`. Bearings
 and centres were checked against [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 The dates mark representative forms, including the reconstructed bridges at
 Mostar, Iwakuni and Portugalete. Q’eswachaka represents the Inca tradition,
@@ -249,3 +249,9 @@ Dimensions and river elevations are approximate. These sites leave the terrain
 intact. Where `crossing_deck_m` gives the nominal deck height above an inland
 river or gorge, the model follows the local water or adjusts to the drawn
 valley floor. Relief too small to resolve may hide parts of the piers.
+
+The Øresund model covers the bridge between Peberholm and Sweden. The
+undersea tunnel is omitted. The double-decker living root bridge has an
+estimated date. London’s changing shopfronts and Avignon’s successive losses
+are condensed into representative stages. The Avignon remnant uses the
+same alignment as the full crossing, with only its four surviving spans.

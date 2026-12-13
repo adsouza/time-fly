@@ -68,7 +68,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested.len(), 764);
+    assert_eq!(tested.len(), 780);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -393,4 +393,44 @@ fn porto_gains_its_lower_deck_and_keeps_both_passages() {
     for y in [5., 30.] {
         assert!(!occupied(&both, 0., y, 0.));
     }
+}
+
+#[test]
+fn bridge_channels_and_intermediate_decks_have_room_for_flight() {
+    for (id, deck, clear) in [
+        ("crossing-bixby", 80., 50.),
+        ("crossing-akashi", 78., 42.),
+        ("crossing-huajiang", 624., 480.),
+        ("crossing-oresund", 66., 40.),
+        ("crossing-howrah", 11., 6.),
+        ("crossing-nongriat", 7.6, 5.6),
+    ] {
+        let m = at(id, 2026);
+        assert!(occupied(&m, 0., deck, 0.), "{id}");
+        assert!(!occupied(&m, 0., clear, 0.), "{id}");
+    }
+}
+
+#[test]
+fn london_loses_the_houses_then_the_crossing() {
+    let id = "crossing-old-london";
+    assert!(occupied(&at(id, 1600), -136., 12., 4.));
+    let street = at(id, 1761);
+    assert!(!occupied(&street, -136., 12., 4.));
+    assert!(occupied(&street, 0., 8.5, 0.));
+    assert!(!occupied(&street, 0., 4., 0.));
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    assert!(standing_at(e, YearsBp::of_year(1832)).is_none());
+}
+
+#[test]
+fn avignon_keeps_only_the_four_bays_next_to_the_chapel() {
+    let full = at("crossing-avignon", 1400);
+    let remnant = at("crossing-avignon", 2026);
+    for i in 0..22 {
+        let x = (i as f32 - 10.5) * 41.;
+        assert!(occupied(&full, x, 13.5, 0.));
+        assert_eq!(occupied(&remnant, x, 13.5, 0.), i >= 18);
+    }
+    assert!(occupied(&remnant, 369., 16., 5.));
 }
