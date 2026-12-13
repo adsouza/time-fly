@@ -366,3 +366,71 @@ pub(super) fn kenrokuen(s: &mut Site) {
     s.block(STONE, [0., 50., 2.6, 2.], 3., 4.4);
     s.taper(STONE, [0., 50., 4., 4.], 4.4, 5.8, [0.45, 0.45]);
 }
+fn ribbon(s: &mut Site, c: Colour, f: impl Fn(f32) -> Vec3, width: f32) {
+    let n = s.steps(56, 32, 18);
+    s.shell(c, n, 1, |u, v| {
+        let t = (f(u + 0.001) - f(u - 0.001)).xz().normalize();
+        f(u) + point(t.perp(), 0.) * ((v - 0.5) * width)
+    });
+}
+pub(super) fn butchart(s: &mut Site) {
+    s.block(GRASS, [0., 0., 170., 110.], 0., 1.);
+    for side in [-1., 1.] {
+        s.taper(LEAF, [side * 76., 0., 18., 109.], 1., 12., [10., 106.]);
+        grove(s, 17, |u| [side * 76., 100. * u - 49.], 11., 14.);
+        grove(s, 22, |u| [140. * u - 67., side * 50.], 0.8, 15.);
+    }
+    s.turn(LEAF, [-4., 0.], &[(17., 0.8), (14., 9.), (8., 16.)]);
+    for j in 0..6 {
+        let r = 22. + j as f32 * 4.;
+        ribbon(
+            s,
+            [PALE, BLOOM, [224, 155, 58], PALE, [143, 79, 152], LIME][j],
+            |t| {
+                let a = t * TAU;
+                Vec3::new(
+                    -5. + r * 1.26 * a.cos(),
+                    1.4,
+                    r * a.sin() * (0.85 + 0.15 * (3. * a).cos()),
+                )
+            },
+            3.7,
+        );
+    }
+    pool(s, [50., -16., 13., 21.], 1.);
+    s.stairs([-4., 16., 3., 19.], 1., 16.);
+}
+pub(super) fn summer_palace(s: &mut Site) {
+    s.turn(GRASS, [0., -31.], &[(113., 0.), (75., 18.), (33., 49.)]);
+    for side in [-1., 1.] {
+        grove(
+            s,
+            18,
+            |t| [side * (85. + 10. * (t * TAU).sin()), -82. + 142. * t],
+            0.,
+            27.,
+        );
+        s.pavilion([side * 68., 93., 101., 8.], 1., 5., LEAF);
+    }
+    for j in 0..3 {
+        let y = j as f32 * 15.;
+        let z = 82. - j as f32 * 34.;
+        s.block(STONE, [0., z, 54., 32.], 0., y + 15.);
+        s.pavilion([0., z, 38., 15.], y + 15., 8., castles::GOLD);
+        s.stairs([0., z + 22., 14., 21.], y, y + 15.);
+    }
+    s.block(STONE, [0., -22., 57., 49.], 0., 58.);
+    if s.phase != Some("burnt") {
+        for j in 0..3 {
+            let y = 58. + 10. * j as f32;
+            let r = 21. - 2. * j as f32;
+            s.roundel(RED, [0., -22.], &[(r * 0.72, y), (r * 0.72, y + 8.)]);
+            s.roundel(
+                castles::GOLD,
+                [0., -22.],
+                &[(r, y + 8.), (r * 0.6, y + 12.)],
+            );
+        }
+        s.roundel(castles::GOLD, [0., -22.], &[(11., 90.), (1., 97.)]);
+    }
+}

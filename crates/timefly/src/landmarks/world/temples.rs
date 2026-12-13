@@ -247,3 +247,56 @@ pub(super) fn bulguksa(s: &mut Site) {
         s.roundel(PALE, [x, 6.], &[(1., 19.), (0., 21.)]);
     }
 }
+pub(super) fn ulun_danu(s: &mut Site) {
+    s.turn(WATER, [0., 0.], &[(46., 0.), (46., 0.8)]);
+    for (x, z, n) in [(-11., -4., 11), (16., 11., 3), (-23., 18., 5)] {
+        s.turn(GRASS, [x, z], &[(11., 0.8), (10., 2.)]);
+        s.block(STONE, [x, z, 9., 9.], 2., 4.);
+        s.block(OXIDE, [x, z, 5., 5.], 4., 8.);
+        for i in 0..n {
+            let w = 10. - 7. * i as f32 / n as f32;
+            let y = 7. + 1.7 * i as f32;
+            s.taper(DARK, [x, z, w, w], y, y + 2.4, [1., 1.]);
+        }
+    }
+    s.block(ROCK, [-26., -4., 25., 2.], 1.4, 1.8);
+}
+pub(super) fn lotus_temple(s: &mut Site) {
+    s.turn(GRASS, [0., 0.], &[(94., 0.), (94., 0.8)]);
+    s.turn(PALE, [0., 0.], &[(44., 0.8), (44., 2.)]);
+    for j in 0..9 {
+        let a = radial(j, 9);
+        let b = a.perp();
+        s.polygon(
+            WATER,
+            &[
+                a * 46. - b * 12.,
+                a * 74. - b * 20.,
+                a * 86.,
+                a * 74. + b * 20.,
+                a * 46. + b * 12.,
+            ],
+            0.8,
+            1.2,
+        );
+        // Nine entrance petals turn outwards. Two steeper rings close around a skylight.
+        for (r, end, h, shift) in [
+            (31., 44., 10., 0.),
+            (30., 25., 25., 0.35),
+            (23., 4., 35., 0.),
+        ] {
+            let n = s.steps(12, 8, 4);
+            let d = Vec2::from_angle(shift).rotate(a);
+            s.shell(WHITE, n, n, |u, v| {
+                let t = 2. * v - 1.;
+                let spread = (1. - u * u).sqrt();
+                let radius = r + (end - r) * u + 5. * (PI * u).sin() - 4. * t * t * spread;
+                point(
+                    d * radius + d.perp() * t * r * 0.37 * spread,
+                    2. + h * (u + 0.17 * (PI * u).sin()) - 6. * t.abs() * spread * u,
+                )
+            });
+        }
+    }
+    s.dome_on(GLASS, [0., 0.], 34., 6., 2.);
+}

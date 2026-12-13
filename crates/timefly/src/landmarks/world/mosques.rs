@@ -284,3 +284,58 @@ pub(super) fn istiqlal(s: &mut Site) {
     s.turn(WHITE, [63., 88.], &[(5., 1.), (3., 65.), (4., 67.)]);
     s.roundel(TILE, [63., 88.], &[(2., 67.), (0.15, 96.)]);
 }
+pub(super) fn ibn_tulun(s: &mut Site) {
+    s.block(SAND, [0., 0., 155., 157.], 0., 0.8);
+    for side in [-1., 1.] {
+        s.block(SAND, [side * 76., 0., 2., 157.], 0., 7.);
+        s.block(SAND, [0., side * 77., 155., 2.], 0., 7.);
+        s.block(BRICK, [side * 54., 0., 18., 130.], 0.8, 12.);
+        let z = side * 54.;
+        s.block(BRICK, [0., z, 99., 20.], 10., 12.);
+        s.colonnade(SAND, [0., z - side * 9., 90.], 0., 10., 16, 2.);
+        s.colonnade(SAND, [0., z + side * 9., 90.], 0., 10., 16, 2.);
+    }
+    s.block(PALE, [0., 0., 16., 16.], 0.8, 2.);
+    if s.phase.is_none() {
+        for x in [-6., 6.] {
+            for z in [-6., 6.] {
+                s.block(SAND, [x, z, 3., 3.], 2., 12.);
+            }
+        }
+        s.block(PALE, [0., 0., 16., 16.], 12., 14.);
+        s.dome_on(STONE, [0., 0.], 14., 7., 8.);
+        s.block(SAND, [-38., 68., 14., 14.], 0.8, 17.);
+        s.turn(
+            SAND,
+            [-38., 68.],
+            &[(5., 17.), (4., 29.), (3., 31.), (3., 37.), (0., 40.)],
+        );
+        s.shell(PALE, 44, 1, |u, v| {
+            point(
+                Vec2::new(-38., 68.) + Vec2::from_angle(4. * PI * u) * (4. + v * 2.6),
+                17. + 12. * u,
+            )
+        });
+    }
+}
+pub(super) fn touba(s: &mut Site) {
+    s.block(WHITE, [0., 0., 173., 130.], 0., 1.);
+    s.block(PALE, [0., -23., 140., 75.], 1., 22.);
+    for x in [-52., 0., 52.] {
+        bulb(s, JADE, [x, -23.], 22., if x == 0. { 21. } else { 13. });
+    }
+    for sign in [-1., 1.] {
+        for z in [-53., 6., 53.] {
+            minaret(s, WHITE, [sign * 69., z], 62., 5.5);
+        }
+        s.block(PALE, [sign * 68., 28., 14., 56.], 1., 14.);
+    }
+    s.colonnade(WHITE, [0., 53., 128.], 1., 13., 24, 1.8);
+    s.block(PALE, [0., 53., 132., 12.], 13., 15.);
+    s.block(SAND, [0., 52., 18., 18.], 0., 57.);
+    for y in [29., 51., 67.] {
+        s.block(WHITE, [0., 52., 21., 21.], y, y + 3.);
+    }
+    s.block(PALE, [0., 52., 13., 13.], 57., 76.);
+    bulb(s, JADE, [0., 52.], 76., 6.);
+}

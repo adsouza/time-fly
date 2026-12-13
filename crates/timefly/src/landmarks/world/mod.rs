@@ -131,6 +131,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "istiqlal" => mosques::istiqlal(&mut s),
         "hanging-temple" => temples::hanging_temple(&mut s),
         "bulguksa" => temples::bulguksa(&mut s),
+        "butchart" => parks::butchart(&mut s),
+        "summer-palace" => parks::summer_palace(&mut s),
+        "dunedin" => stations::dunedin(&mut s),
+        "luz" => stations::luz(&mut s),
+        "ibn-tulun" => mosques::ibn_tulun(&mut s),
+        "touba" => mosques::touba(&mut s),
+        "ulun-danu" => temples::ulun_danu(&mut s),
+        "lotus-temple" => temples::lotus_temple(&mut s),
         _ => return None,
     }
     Some(s.m)

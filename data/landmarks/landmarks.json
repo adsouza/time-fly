@@ -56667,6 +56667,307 @@
           ]
         }
       ]
+    },
+    {
+      "id": "butchart",
+      "rank": 242,
+      "group": "butchart",
+      "name": "Butchart Gardens",
+      "category": "park",
+      "anchor": [48.56528, -123.46944],
+      "yaw_deg": 62,
+      "footprint": {
+        "rect": [180, 124]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 14,
+        "cut_m": 8,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1912,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "butchart"
+          },
+          "caption": "Flower beds curl around a rock mound in the former quarry",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Butchart_Gardens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summer-palace",
+      "rank": 243,
+      "group": "summer-palace",
+      "name": "Summer Palace",
+      "category": "park",
+      "anchor": [39.9975, 116.2689],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [262, 300]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1758,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace",
+            "phase": "qing"
+          },
+          "caption": "A tiered tower looks across Kunming Lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        },
+        {
+          "from": 1860,
+          "state": "destroyed",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace",
+            "phase": "burnt"
+          },
+          "caption": "The tower has burned above the lake",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        },
+        {
+          "from": 1895,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "summer-palace"
+          },
+          "caption": "The Tower of Buddhist Incense again crowns Longevity Hill",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Summer_Palace",
+            "https://www.travelchinaguide.com/attraction/beijing/summer/buddhist.htm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dunedin",
+      "rank": 244,
+      "group": "dunedin",
+      "name": "Dunedin Railway Station",
+      "category": "train station",
+      "anchor": [-45.87528, 170.50889],
+      "yaw_deg": 329,
+      "footprint": {
+        "rect": [138, 68]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 8
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1906,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "dunedin"
+          },
+          "caption": "Pale stone bands and a steep clock tower face the station gardens",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Dunedin_railway_station"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "luz",
+      "rank": 245,
+      "group": "luz",
+      "name": "Estação da Luz",
+      "category": "train station",
+      "anchor": [-23.535, -46.63528],
+      "yaw_deg": 182,
+      "footprint": {
+        "rect": [106, 216]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 12
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1901,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "luz"
+          },
+          "caption": "A brick clock tower rises above the iron train shed",
+          "top_m": 60,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Esta%C3%A7%C3%A3o_da_Luz"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibn-tulun",
+      "rank": 246,
+      "group": "ibn-tulun",
+      "name": "Mosque of Ibn Tulun",
+      "category": "mosque",
+      "anchor": [30.02889, 31.24944],
+      "yaw_deg": 229,
+      "footprint": {
+        "rect": [162, 162]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 19
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 879,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ibn-tulun",
+            "phase": "abbasid"
+          },
+          "caption": "Arcades surround a broad open courtyard",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Ibn_Tulun"
+          ]
+        },
+        {
+          "from": 1296,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "ibn-tulun"
+          },
+          "caption": "A domed fountain and spiral minaret mark the court",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Mosque_of_Ibn_Tulun"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touba",
+      "rank": 247,
+      "group": "touba",
+      "name": "Great Mosque of Touba",
+      "category": "mosque",
+      "anchor": [14.86306, -15.87556],
+      "yaw_deg": 190,
+      "footprint": {
+        "rect": [182, 142]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 17
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1963,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "touba"
+          },
+          "caption": "The central minaret rises above the coloured domes",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Mosque_of_Touba"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ulun-danu",
+      "rank": 248,
+      "group": "ulun-danu",
+      "name": "Pura Ulun Danu Beratan",
+      "category": "temple",
+      "anchor": [-8.27528, 115.16639],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [96, 96]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 11
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1633,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ulun-danu"
+          },
+          "caption": "Tiered meru roofs rise from small platforms beside Lake Beratan",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pura_Ulun_Danu_Bratan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lotus-temple",
+      "rank": 249,
+      "group": "lotus-temple",
+      "name": "Lotus Temple",
+      "category": "temple",
+      "anchor": [28.553328, 77.258456],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [198, 198]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 23
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "lotus-temple"
+          },
+          "caption": "Twenty-seven white petals open around a central skylight",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Lotus_Temple"
+          ]
+        }
+      ]
     }
   ]
 }
