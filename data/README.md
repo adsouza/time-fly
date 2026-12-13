@@ -431,6 +431,9 @@ or implausible, the bake uses the 2018 mean net building height in the surroundi
 [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE)
 cell (Pesaresi and Politis, European Commission Joint Research Centre), then a default.
 
+Large building footprints also use [present-day streets](roads/modern/) from OpenFreeMap
+(© OpenStreetMap contributors) to keep fitted wings clear of surface roads.
+
 The [index and audit](buildings/modern/) and [streamed bundles](../crates/timefly/assets/modern-buildings/)
 form a separate database available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
