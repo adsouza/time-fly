@@ -3,7 +3,7 @@
 //! the footprint and sources. A row has one water level across all its basins.
 use super::models::{Lod, Model};
 use super::parts::face;
-use super::watercourse::Reach;
+use super::watercourse::{End, Reach, vent};
 use bevy::prelude::*;
 
 type Tint = [u8; 3];
@@ -26,6 +26,7 @@ fn site(id: &str) -> Option<Run> {
     Some(match id {
         "millpu" => Run {
             inlet: Reach::new(
+                End::Karst,
                 Some(0),
                 &[
                     [-187., 1., 3.5, 10.3],
@@ -35,11 +36,13 @@ fn site(id: &str) -> Option<Run> {
                     [-212., 1., 3., 22.],
                     [-218., 1., 5., 22.3],
                     [-225., -2., 9., 22.3],
-                    [-231., -3., 7., 22.3],
-                    [-235., -1., 3., 22.3],
+                    [-230., -4., 8., 22.3],
+                    [-234., -2., 5., 22.3],
+                    [-239., -1., 4., 22.3],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 Some(0),
                 &[
                     [187., 2., 3.1, 0.7],
@@ -92,16 +95,20 @@ fn site(id: &str) -> Option<Run> {
         },
         "huanglong" => Run {
             inlet: Reach::new(
+                End::Spring,
                 Some(1),
                 &[
                     [-91., 7., 3., 14.6],
                     [-98., 5., 2., 15.1],
-                    [-103., 4., 5., 15.4],
-                    [-109., 6., 6., 15.4],
+                    [-101., 5., 5., 15.4],
+                    [-104., 4., 8., 15.4],
+                    [-108., 6., 9., 15.4],
+                    [-111., 7., 6., 15.4],
                     [-113., 7., 3., 15.4],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 Some(0),
                 &[
                     [94., -3., 4., 0.81],
@@ -147,16 +154,20 @@ fn site(id: &str) -> Option<Run> {
         },
         "pamukkale" => Run {
             inlet: Reach::new(
+                End::Spring,
                 Some(1),
                 &[
                     [-96., 1., 3., 29.8],
                     [-104., 5., 2., 30.],
-                    [-111., 7., 5., 30.2],
-                    [-117., 5., 5., 30.2],
+                    [-107., 5., 5., 30.2],
+                    [-111., 5., 8., 30.2],
+                    [-115., 4., 8.8, 30.2],
+                    [-118., 3., 6., 30.2],
                     [-120., 4., 2., 30.2],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 Some(2),
                 &[
                     [98., 6., 3., 1.2],
@@ -198,17 +209,26 @@ fn site(id: &str) -> Option<Run> {
         },
         "plitvice" => Run {
             inlet: Reach::new(
+                End::Lake,
                 None,
                 &[
                     [-108., 4., 18., 29.2],
-                    [-120., 1., 22., 29.2],
-                    [-133., -4., 24., 29.2],
-                    [-146., -8., 21., 29.2],
-                    [-155., -7., 15., 29.2],
-                    [-160., -4., 7., 29.2],
+                    [-120., 1., 23., 29.2],
+                    [-135., -6., 27., 29.2],
+                    [-151., -9., 24., 29.2],
+                    [-166., -5., 29., 29.2],
+                    [-179., 1., 32., 29.2],
+                    [-194., 6., 37., 29.2],
+                    [-211., 7., 32., 29.2],
+                    [-224., 4., 36., 29.2],
+                    [-236., -4., 32., 29.2],
+                    [-251., -8., 24., 29.2],
+                    [-260., -9., 17., 29.2],
+                    [-269., -5., 10., 29.2],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 Some(0),
                 &[
                     [98., -9., 6., 0.86],
@@ -248,15 +268,19 @@ fn site(id: &str) -> Option<Run> {
         },
         "pink-terrace" => Run {
             inlet: Reach::new(
+                End::Spring,
                 Some(0),
                 &[
                     [-63., -3., 3., 26.6],
-                    [-69., -5., 7., 27.],
-                    [-77., -4., 8., 27.],
+                    [-67., -4., 6., 27.],
+                    [-70., -4., 10., 27.],
+                    [-75., -3., 11., 27.],
+                    [-79., -4., 8., 27.],
                     [-82., -3., 4., 27.],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 None,
                 &[
                     [68., 1., 48., 0.84],
@@ -295,16 +319,20 @@ fn site(id: &str) -> Option<Run> {
         },
         "white-terrace" => Run {
             inlet: Reach::new(
+                End::Spring,
                 Some(0),
                 &[
                     [-115., -2., 5., 31.6],
                     [-121., -1., 8., 31.8],
-                    [-129., 3., 12., 31.8],
-                    [-136., 3., 10., 31.8],
-                    [-140., 1., 6., 31.8],
+                    [-125., 1., 12., 31.8],
+                    [-131., 3., 14., 31.8],
+                    [-136., 4., 11., 31.8],
+                    [-140., 2., 7., 31.8],
+                    [-144., 1., 4., 31.8],
                 ],
             ),
             outlet: Reach::new(
+                End::Outlet,
                 None,
                 &[
                     [116., 0., 88., 0.95],
@@ -512,7 +540,10 @@ fn bank_tints(id: &str, run: &Run) -> [Tint; 4] {
 
 pub(super) fn blend_water(id: &str, parts: &mut [(Tint, Mesh)]) {
     if let Some(run) = site(id) {
-        super::semuc::blend_bands(parts, &run.water);
+        let mut tones = [[0; 3]; 8];
+        tones[0] = vent(run.water[0]);
+        tones[1..].copy_from_slice(&run.water);
+        super::semuc::blend_bands(parts, &tones);
         super::semuc::blend_bands(parts, &bank_tints(id, &run));
     }
 }
@@ -746,7 +777,7 @@ mod tests {
             let model =
                 super::super::models::build(&p.stage.model, &p.stage.params, Lod::Full).unwrap();
             for (tint, mesh) in model.meshes() {
-                if !run.water.contains(&tint) {
+                if !run.water.contains(&tint) && tint != vent(run.water[0]) {
                     continue;
                 }
                 let Some(VertexAttributeValues::Float32x3(vertices)) =
@@ -792,7 +823,9 @@ mod tests {
                 let m = super::super::models::build(&past.model, &past.params, lod).unwrap();
                 assert_eq!(
                     m.colliders.len(),
-                    (run.rows.len() - 1) * 4 * 5 + run.inlet.len() + run.outlet.len()
+                    (run.rows.len() - 1) * 4 * 5
+                        + run.inlet.collider_count()
+                        + run.outlet.collider_count()
                 );
                 assert!(m.colliders.iter().all(|c| c.half.cmpgt(Vec3::ZERO).all()));
                 assert_eq!(

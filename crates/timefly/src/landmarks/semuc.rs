@@ -2,7 +2,7 @@
 //! so the Cahabón and other rivers keep their usual colours.
 use super::models::{Lod, Model};
 use super::parts::face;
-use super::watercourse::Reach;
+use super::watercourse::{End, Reach};
 use bevy::prelude::*;
 
 // Approximate cross sections along the SW–NE axis. Metres along, left and
@@ -34,6 +34,7 @@ const WATER: [[u8; 3]; 7] = [
 // A hillside feeder and a spill channel on top of the bridge. Neither
 // represents the main Cahabón, which passes underneath.
 const FEED: Reach = Reach::new(
+    End::Forest,
     Some(0),
     &[
         [-127., -25., 2.6, 6.2],
@@ -44,6 +45,7 @@ const FEED: Reach = Reach::new(
     ],
 );
 const SPILL: Reach = Reach::new(
+    End::Outlet,
     Some(0),
     &[
         [130., -6., 6., 1.1],

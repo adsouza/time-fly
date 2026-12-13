@@ -331,6 +331,7 @@ and bearing. The [Guatemalan tourism guide](https://biblioteca.inguat.gob.gt/Dig
 describes seven stepped pools. Pale green shelves surround deeper turquoise
 centres. A small hillside channel feeds the first pool. The last drains
 through a spill channel above the bridge, separate from the main river.
+An overhanging ledge and mossy rocks frame the hillside source.
 The drops, shorelines of individual pools and clear-water colours
 are illustrative. The model uses the same form throughout the cultural stops.
 It does not simulate seasonal runoff or the underground channel.
@@ -348,6 +349,13 @@ at the top and bottom. Each channel joins an opening in the end pool at
 its water level. These are local interpretations of the flow. Their outer
 ends, including the bays at Rotomahana, stop within the landmark footprint.
 The spring heads, channel paths and water levels are approximate.
+
+At Millpu and Semuc Champey, the stream extends under a rock shelf.
+Huanglong, Pamukkale and the two silica terraces have shallow ledges
+around a darker spring basin. At Sastavci, the source is a longer stretch
+of open lake with wooded banks. The ledges and vegetation illustrate how
+the water meets the surrounding land. The individual openings and vents
+are artistic interpretations.
 
 The [local valley profiles](../../crates/timefly_core/src/works/grade/terraces.rs)
 supply the relief missing at regional grid resolution. Overlapping hills
