@@ -4,7 +4,7 @@
 
 The 1,037 street and building windows comprise 109 flight approaches, 116 [additional districts](../buildings/modern/districts.json), 682 [model surveys](../buildings/modern/README.md#model-coverage) and 130 [travel surveys](../buildings/modern/travel.json). The districts, model surveys and travel surveys each span 10 km × 10 km except for Cozumel at 14 km × 14 km. The pier survey retains the approach, district and port boundaries. Travel coverage adds 68.51 MB to the [previous collection](https://github.com/adsouza/time-fly-data/pull/6), bringing the total to 822.50 MB. The [storage table](../README.md#survey-storage) gives the full size of each collection.
 
-The browser requests nearby geometry from that commit. Desktop builds use installed files first, then the verified cache, then the same commit when online. The full Linux package includes every pack. The slim package keeps modern streets and piers locally and downloads buildings as needed.
+The browser requests nearby geometry from that commit. Desktop builds use installed files first, then the verified cache, then the same commit when online. The full Linux package includes every pack. The slim package includes piers and downloads nearby streets and buildings on demand. It keeps the verified packs for offline use. Areas you have never visited may lack surveyed streets and buildings when offline.
 
 ## Offline use and testing
 
