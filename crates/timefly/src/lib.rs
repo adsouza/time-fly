@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowResolution};
 use timefly_core::deep_time::{StopCatalog, YearsBp};
 
+mod aerialways;
 mod airports;
 pub mod application;
 pub mod args;
@@ -323,6 +324,7 @@ pub fn app(
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
+            aerialways::AerialwaysPlugin,
             airports::AirportsPlugin,
             landmarks::LandmarksPlugin,
             volcano::VolcanoPlugin,
