@@ -308,12 +308,15 @@ impl Run {
         let ridge = (0.21 * p.x + side * 1.8).sin();
         let crag = (0.77 * p.x + 0.65 * p.y).cos();
         if canyon {
-            let peak = crest + 10. + 3.6 * ridge + 2.8 * crag;
+            // The pad is excavated. The stream drops towards the toe while
+            // the rock rim follows the surrounding plateau more closely.
+            let bluff = (p.x * 0.066 + side * 3.7).sin();
+            let peak = 19. + 0.36 * crest + 2.4 * bluff + 1.3 * ridge + 0.7 * crag;
             [
                 at(p, level),
                 rock(2.4 + crag, crest + 1.5 + ridge),
-                rock(9. + ridge + 2. * crag, peak),
-                rock(19. + 3. * ridge, peak * 0.65),
+                rock(8. + 2.5 * bluff + ridge + 0.6 * crag, peak),
+                rock(19. + 3. * bluff, 18. + 2. * bluff + 0.3 * ridge),
                 rock(34. + 3. * ridge + crag, -0.5),
             ]
         } else {

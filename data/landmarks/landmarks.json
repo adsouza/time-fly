@@ -80756,6 +80756,7 @@
           422,
           116
         ],
+        "clear_m": [368, 34],
         "spots_m": [
           [
             -176,
@@ -80891,7 +80892,9 @@
       },
       "ground": {
         "kind": "pad",
-        "shoulder_m": 16
+        "shoulder_m": 15,
+        "cut_m": 19,
+        "walled": true
       },
       "tier": 2,
       "kind": "schematic",
