@@ -65,7 +65,7 @@ fn architecture_stages_fit_their_sites() {
             }
         }
     }
-    assert_eq!(tested, 32);
+    assert_eq!(tested, 40);
 }
 #[test]
 fn goryokaku_office_leaves_and_returns() {
@@ -112,4 +112,13 @@ fn late_spires_change_the_skyline() {
         assert!(!occupied(&at(id, year - 1), x, y, z));
         assert!(occupied(&at(id, year), x, y, z));
     }
+}
+
+#[test]
+fn shukhov_keeps_the_radio_tower_hollow() {
+    let m = at("shukhov", 1929);
+    for h in [8., 27., 65., 86.] {
+        assert!(!occupied(&m, 0., h, 0.));
+    }
+    assert!(occupied(&m, 0., 151., 0.));
 }

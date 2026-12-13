@@ -63,6 +63,14 @@ pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
         "good-shepherd-tekapo" => churches::good_shepherd_tekapo(&mut s),
         "saint-mary-tokyo" => churches::saint_mary_tokyo(&mut s),
         "saint-mary-sydney" => churches::saint_mary_sydney(&mut s),
+        "saint-mary-sf" => churches::saint_mary_sf(&mut s),
+        "ronchamp" => churches::ronchamp(&mut s),
+        "georgetown-cathedral" => churches::georgetown_cathedral(&mut s),
+        "voto-nacional" => churches::voto_nacional(&mut s),
+        "shukhov" => towers::shukhov(&mut s),
+        "berlin-fernsehturm" => towers::berlin_fernsehturm(&mut s),
+        "zizkov" => towers::zizkov(&mut s),
+        "milad" => towers::milad(&mut s),
         _ => return None,
     }
     Some(s.m)
@@ -175,6 +183,37 @@ impl Site<'_> {
                 point(mid, (lo + hi) * 0.5),
                 Vec3::new(span.x, hi - lo, span.y),
             );
+        }
+    }
+}
+
+impl Site<'_> {
+    // A gridded, double-sided shell. Local boxes follow each patch so that
+    // projecting roofs and the spaces beneath them remain distinct.
+    fn shell(&mut self, c: Colour, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
+        let part = self.m.part(c);
+        let mut bounds = Vec::new();
+        for i in 0..rows {
+            for j in 0..cols {
+                let p = |u: usize, v: usize| {
+                    at((i + u) as f32 / rows as f32, (j + v) as f32 / cols as f32)
+                };
+                let a = p(0, 0);
+                let b = p(0, 1);
+                let d = p(1, 0);
+                let e = p(1, 1);
+                for tri in [[a, b, e], [a, e, d]] {
+                    if (tri[1] - tri[0]).cross(tri[2] - tri[0]).length_squared() > 1e-10 {
+                        part.add(&tri, &[[0, 1, 2], [2, 1, 0]]);
+                    }
+                }
+                let lo = a.min(b).min(e).min(d);
+                let hi = a.max(b).max(e).max(d);
+                bounds.push(((lo + hi) * 0.5, (hi - lo).max(Vec3::splat(0.2))));
+            }
+        }
+        for (centre, size) in bounds {
+            self.m.collide(centre, size);
         }
     }
 }

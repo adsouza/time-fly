@@ -54317,6 +54317,299 @@
           ]
         }
       ]
+    },
+    {
+      "id": "saint-mary-sf",
+      "rank": 178,
+      "group": "saint-mary-sf",
+      "name": "Cathedral of Saint Mary of the Assumption",
+      "category": "church",
+      "anchor": [37.7842, -122.4255],
+      "yaw_deg": 85,
+      "footprint": {
+        "rect": [90, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1970,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "saint-mary-sf"
+          },
+          "caption": "Four concrete saddles meet in a cross",
+          "top_m": 58,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Mary_of_the_Assumption_(San_Francisco)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ronchamp",
+      "rank": 179,
+      "group": "ronchamp",
+      "name": "Notre-Dame du Haut",
+      "category": "church",
+      "anchor": [47.7045472, 6.6205778],
+      "yaw_deg": 105,
+      "footprint": {
+        "rect": [56, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1955,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "ronchamp"
+          },
+          "caption": "Le Corbusier’s curved roof shelters a hilltop chapel",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Notre-Dame_du_Haut",
+            "https://whc.unesco.org/en/list/1321/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "georgetown-cathedral",
+      "rank": 180,
+      "group": "georgetown-cathedral",
+      "name": "St George’s Cathedral",
+      "category": "church",
+      "anchor": [6.81278, -58.16361],
+      "yaw_deg": 99,
+      "footprint": {
+        "rect": [78, 46]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "georgetown-cathedral"
+          },
+          "caption": "A white timber spire rises above Georgetown",
+          "top_m": 43.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/St._George%27s_Cathedral,_Georgetown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voto-nacional",
+      "rank": 181,
+      "group": "voto-nacional",
+      "name": "Basílica del Voto Nacional",
+      "category": "church",
+      "anchor": [-0.215, -78.5074],
+      "yaw_deg": 36,
+      "footprint": {
+        "rect": [160, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1892,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "voto-nacional",
+            "phase": "early"
+          },
+          "caption": "The basilica takes shape above the old city",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_the_National_Vow",
+            "https://www.juntadeandalucia.es/sites/default/files/2021-05/60acb15372964-guia_quito_2.pdf#page=294"
+          ]
+        },
+        {
+          "from": 1988,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "voto-nacional"
+          },
+          "caption": "Twin Gothic towers overlook Quito",
+          "top_m": 83,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Basilica_of_the_National_Vow",
+            "https://www.juntadeandalucia.es/sites/default/files/2021-05/60acb15372964-guia_quito_2.pdf#page=294"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shukhov",
+      "rank": 182,
+      "group": "shukhov",
+      "name": "Shukhov Radio Tower",
+      "category": "communications tower",
+      "anchor": [55.71722, 37.61139],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [56, 56]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1922,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "shukhov"
+          },
+          "caption": "Six open steel sections carry the radio mast",
+          "top_m": 160,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Shukhov_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berlin-fernsehturm",
+      "rank": 183,
+      "group": "berlin-fernsehturm",
+      "name": "Fernsehturm Berlin",
+      "category": "communications tower",
+      "anchor": [52.52083, 13.40944],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [78, 78]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 9
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1969,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "berlin-fernsehturm"
+          },
+          "caption": "A silver sphere rises over Alexanderplatz",
+          "top_m": 368,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Berliner_Fernsehturm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zizkov",
+      "rank": 184,
+      "group": "zizkov",
+      "name": "Žižkov Television Tower",
+      "category": "communications tower",
+      "anchor": [50.08083, 14.45139],
+      "yaw_deg": 40,
+      "footprint": {
+        "rect": [62, 62]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 7
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1985,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "zizkov",
+            "phase": "shafts"
+          },
+          "caption": "Concrete shafts rise above Žižkov",
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C5%BDi%C5%BEkov_Television_Tower"
+          ]
+        },
+        {
+          "from": 1992,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "zizkov"
+          },
+          "caption": "Three columns carry suspended rooms above Prague",
+          "top_m": 216,
+          "sources": [
+            "https://en.wikipedia.org/wiki/%C5%BDi%C5%BEkov_Television_Tower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milad",
+      "rank": 185,
+      "group": "milad",
+      "name": "Milad Tower",
+      "category": "communications tower",
+      "anchor": [35.74472, 51.37528],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [138, 138]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 16
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2008,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "milad"
+          },
+          "caption": "A many-sided observation deck overlooks Tehran",
+          "top_m": 435,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Milad_Tower",
+            "https://www.caoi.ir/en/projects/item/219.html"
+          ]
+        }
+      ]
     }
   ]
 }

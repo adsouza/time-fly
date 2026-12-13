@@ -542,3 +542,141 @@ pub(super) fn saint_mary_sydney(s: &mut Site) {
         }
     }
 }
+
+pub(super) fn saint_mary_sf(s: &mut Site) {
+    // Four hyperbolic paraboloids. Corner buttresses meet the low points.
+    s.block(GLASS, [0., 0., 65., 65.], 0., 12.);
+    let n = s.steps(14, 7, 3);
+    for dx in [-1., 1.] {
+        for dz in [-1., 1.] {
+            let at = |u: f32, v: f32| {
+                let a = Vec3::new(36. * dx, 0., 36. * dz);
+                let b = Vec3::new(36. * dx, 26., 0.);
+                let c = Vec3::new(0., 26., 36. * dz);
+                let d = Vec3::new(0., 58., 0.);
+                a.lerp(b, u).lerp(c.lerp(d, u), v) + Vec3::Y * (u * v * (1. - u * v) * 30.)
+            };
+            s.shell(WHITE, n, n, at);
+            for i in 0..n {
+                let u = i as f32 / n as f32;
+                let v = (i + 1) as f32 / n as f32;
+                s.rod(GLASS, at(u, 1.), at(v, 1.), 0.9);
+                s.rod(GLASS, at(1., u), at(1., v), 0.9);
+            }
+            s.beam(WHITE, at(0., 0.), at(0.31, 0.31), 2.);
+        }
+    }
+}
+pub(super) fn ronchamp(s: &mut Site) {
+    let plan = [
+        [-18., -10.],
+        [5., -12.],
+        [18., -8.],
+        [13., 0.],
+        [18., 11.],
+        [4., 9.],
+        [-5., 10.],
+        [-20., 5.],
+    ]
+    .map(Vec2::from);
+    s.polygon(WHITE, &plan, 0., 8.);
+    s.block(DARK, [3., 0., 21., 13.], 8., 9.4);
+    let n = s.steps(14, 8, 4);
+    let roof = |u: f32, v: f32| {
+        Vec3::new(
+            -23. + u * 46.,
+            8.4 + 7. * u.powi(4) + 6. * (v - 0.5).powi(2),
+            (-14. + 28. * v) * (0.7 + 0.5 * u),
+        )
+    };
+    for y in [0., 2.] {
+        s.shell(TILE, n, n, |u, v| roof(u, v) + Vec3::Y * y);
+    }
+    for edge in [0., 1.] {
+        s.shell(TILE, n, 1, |t, h| roof(t, edge) + Vec3::Y * 2. * h);
+        s.shell(TILE, n, 1, |t, h| roof(edge, t) + Vec3::Y * 2. * h);
+    }
+    for [x, z, h, r] in [
+        [-16., 6., 21., 5.],
+        [-3., -10., 15., 3.],
+        [5., -11., 14., 3.],
+    ] {
+        s.turn(
+            WHITE,
+            [x, z],
+            &[(r, 0.), (r, h - 3.), (r * 0.79, h - 1.), (0., h)],
+        );
+    }
+    if s.near() {
+        for i in 0..17 {
+            let t = i as f32 / 17.;
+            let z = if t < 0.5 {
+                10. - 2. * t
+            } else {
+                9. + 4. * (t - 0.5)
+            };
+            let y = 1. + (i * 7 % 11) as f32 * 0.53;
+            s.block(
+                if i % 3 == 0 { GLASS } else { DARK },
+                [-5. + 19. * t, z, 0.5 + t, 0.32],
+                y,
+                y + 0.88,
+            );
+        }
+    }
+}
+pub(super) fn georgetown_cathedral(s: &mut Site) {
+    nave(s, WHITE, [0., 0., 66., 13.], 13., 10., 12);
+    s.block(WHITE, [8., 0., 12., 36.], 0., 14.);
+    s.taper(TILE, [8., 0., 13., 37.], 14., 23., [0.2, 37.]);
+    spire(s, [8., 0.], 10., 21., 31., 43.5);
+    s.block(WHITE, [-34., 0., 5., 8.], 0., 8.);
+    s.taper(TILE, [-34., 0., 6., 9.], 8., 12., [6., 0.2]);
+    if s.full() {
+        for d in [-1., 1.] {
+            for i in -5..=5 {
+                let p = Vec3::new(i as f32 * 5.5, 1., d * 12.);
+                s.beam(WHITE, p, p + Vec3::new(0., 10., -5. * d), 0.26);
+            }
+        }
+    }
+}
+pub(super) fn voto_nacional(s: &mut Site) {
+    let gray = [129, 126, 117];
+    nave(s, gray, [6., 0., 122., 24.], 29., 14., 13);
+    s.block(gray, [33., 0., 24., 66.], 0., 31.);
+    s.taper(TILE, [33., 0., 25., 68.], 31., 44., [1., 68.]);
+    if s.phase.is_some() {
+        return;
+    }
+    spire(s, [33., 0.], 15., 39., 57., 77.);
+    s.block(gray, [-57., 0., 16., 25.], 0., 31.);
+    s.taper(gray, [-57., 0., 16., 24.], 31., 42., [16., 1.]);
+    s.m.part(GLASS)
+        .prism(Vec3::new(-65.6, 24., 0.), Vec3::new(-64.7, 24., 0.), 7.);
+    for z in [-7., 0., 7.] {
+        s.block(DARK, [-65., z, 1., 5.], 0., 13.);
+        s.taper(DARK, [-65., z, 1., 5.], 13., 17., [1., 0.1]);
+    }
+    for d in [-1., 1.] {
+        let z = d * 19.;
+        s.block(gray, [-58., z, 19., 19.], 0., 64.);
+        for y in [14., 32., 49., 62.] {
+            s.block(STONE, [-58., z, 20., 20.], y, y + 1.);
+        }
+        for y in [17., 34.] {
+            for k in [-4., 0., 4.] {
+                s.block(DARK, [-67.55, z + k, 0.5, 2.], y, y + 12.);
+                s.block(DARK, [-58. + k, z + 9.55 * d, 2., 0.5], y, y + 12.);
+            }
+        }
+        s.taper(TILE, [-58., z, 19., 19.], 64., 83., [1., 1.]);
+        s.m.part(WHITE)
+            .prism(Vec3::new(-68., 54., z), Vec3::new(-67., 54., z), 4.);
+        for x in [-66., -50.] {
+            for side in [-8., 8.] {
+                spire(s, [x, z + side], 2.5, 55., 65., 73.);
+            }
+        }
+    }
+}
