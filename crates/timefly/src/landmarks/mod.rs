@@ -83,6 +83,7 @@ pub mod tibetan;
 pub mod towers;
 pub mod wall_scene;
 pub mod walls;
+mod world;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Weak};

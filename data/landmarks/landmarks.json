@@ -53009,6 +53009,325 @@
           ]
         }
       ]
+    },
+    {
+      "id": "goryokaku",
+      "rank": 146,
+      "group": "goryokaku",
+      "name": "Goryōkaku",
+      "category": "fortress",
+      "anchor": [41.79694, 140.75694],
+      "yaw_deg": 15,
+      "footprint": {
+        "rect": [580, 580]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 25
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1864,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku",
+            "phase": "office"
+          },
+          "caption": "The magistrate’s office moves inside the earthworks",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        },
+        {
+          "from": 1871,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku",
+            "phase": "park"
+          },
+          "caption": "The central offices have been dismantled",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        },
+        {
+          "from": 2010,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "goryokaku"
+          },
+          "caption": "The magistrate’s office returns inside the star moat",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Gory%C5%8Dkaku",
+            "https://www.hakodate.travel/en/events/winter-lights/",
+            "https://www.visit-hokkaido.jp/en/spot/detail_10090.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citadelle-laferriere",
+      "rank": 147,
+      "group": "citadelle-laferriere",
+      "name": "Citadelle Laferrière",
+      "category": "fortress",
+      "anchor": [19.573611, -72.243889],
+      "yaw_deg": 110,
+      "footprint": {
+        "rect": [182, 110]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 13
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1820,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "citadelle-laferriere"
+          },
+          "caption": "Henri Christophe’s citadel crowns the ridge above Milot",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Citadelle_Laferri%C3%A8re",
+            "https://whc.unesco.org/en/list/180/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hallgrimskirkja",
+      "rank": 148,
+      "group": "hallgrimskirkja",
+      "name": "Hallgrímskirkja",
+      "category": "church",
+      "anchor": [64.1417, -21.9266],
+      "yaw_deg": 127,
+      "footprint": {
+        "rect": [88, 58]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 6
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1986,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "hallgrimskirkja"
+          },
+          "caption": "Stepped concrete wings rise above Reykjavík",
+          "top_m": 74.5,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Hallgr%C3%ADmskirkja",
+            "https://www.hallgrimskirkja.is/en-gb/husi%C3%B0-og-sagan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "las-lajas",
+      "rank": 149,
+      "group": "las-lajas",
+      "name": "Las Lajas Sanctuary",
+      "category": "church",
+      "anchor": [0.8055, -77.586],
+      "yaw_deg": 55,
+      "footprint": {
+        "rect": [112, 44]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 5,
+        "cut_m": 43,
+        "walled": true
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1916,
+          "state": "begun",
+          "model": "world_site",
+          "params": {
+            "site": "las-lajas",
+            "phase": "foundations"
+          },
+          "caption": "The sanctuary rises from the gorge",
+          "top_m": 48,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Las_Lajas_Shrine",
+            "https://colombia.travel/en/ipiales",
+            "https://laslajas.org/construccion-del-templo/"
+          ]
+        },
+        {
+          "from": 1949,
+          "state": "altered",
+          "model": "world_site",
+          "params": {
+            "site": "las-lajas"
+          },
+          "caption": "A Gothic sanctuary spans the Guáitara gorge",
+          "top_m": 95,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Las_Lajas_Shrine",
+            "https://colombia.travel/en/ipiales",
+            "https://laslajas.org/construccion-del-templo/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sutro-tower",
+      "rank": 150,
+      "group": "sutro-tower",
+      "name": "Sutro Tower",
+      "category": "communications tower",
+      "anchor": [37.75523, -122.45284],
+      "yaw_deg": 104,
+      "footprint": {
+        "rect": [84, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1973,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "sutro-tower"
+          },
+          "caption": "Three striped legs carry San Francisco’s broadcast masts",
+          "top_m": 298,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Sutro_Tower",
+            "https://www.sutrotower.com/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canton-tower",
+      "rank": 151,
+      "group": "canton-tower",
+      "name": "Canton Tower",
+      "category": "communications tower",
+      "anchor": [23.10889, 113.31889],
+      "yaw_deg": 90,
+      "footprint": {
+        "rect": [102, 90]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2010,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "canton-tower"
+          },
+          "caption": "The twisted lattice overlooks the Pearl River",
+          "top_m": 600,
+          "sources": [
+            "https://en.wikipedia.org/wiki/Canton_Tower",
+            "https://www.arup.com/globalassets/downloads/insights/a/arups-innovation-legacy/arup-innovation-legacy.pdf#page=26"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cctv-headquarters",
+      "rank": 152,
+      "group": "cctv-headquarters",
+      "name": "CCTV Headquarters",
+      "category": "architecture",
+      "anchor": [39.91347, 116.45805],
+      "yaw_deg": 92,
+      "footprint": {
+        "rect": [200, 174]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 2012,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "cctv-headquarters"
+          },
+          "caption": "Two leaning towers join above Beijing",
+          "top_m": 234,
+          "sources": [
+            "https://en.wikipedia.org/wiki/CCTV_Headquarters",
+            "https://www.oma.com/projects/cctv-headquarters"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tjibaou-centre",
+      "rank": 153,
+      "group": "tjibaou-centre",
+      "name": "Tjibaou Cultural Centre",
+      "category": "architecture",
+      "anchor": [-22.25628, 166.48193],
+      "yaw_deg": 112,
+      "footprint": {
+        "rect": [272, 84]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 10
+      },
+      "tier": 2,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": 1998,
+          "state": "built",
+          "model": "world_site",
+          "params": {
+            "site": "tjibaou-centre"
+          },
+          "caption": "Ten timber shells recall Kanak great houses",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Tjibaou_Cultural_Centre",
+            "https://centretjibaou.nc/index.php/histoire"
+          ]
+        }
+      ]
     }
   ]
 }

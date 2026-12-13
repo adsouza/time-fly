@@ -10,7 +10,7 @@ pyramids) has one entry per structure, all with that rank.
 | Field | Meaning |
 |---|---|
 | `id` | Stable ID: lowercase letters, digits and hyphens |
-| `rank`, `group` | Catalog rank (1–145) and the scene group it is built with |
+| `rank`, `group` | Catalog rank (1–153) and the scene group it is built with |
 | `anchor` | `[lat, lon]` of the model origin and footprint centre, WGS84 degrees |
 | `yaw_deg` | Bearing of the model’s local +X axis, clockwise from geographic north |
 | `footprint.rect` | `[length, width]` in metres, centred on the anchor |
@@ -170,3 +170,13 @@ The Beussingue portal cut and its hillside use IGN RGE ALTI, sampled on an 8 m g
 **Castel dell’Ovo, Prague Castle and the Brandenburg Gate (132–134).** The Megaride rock, the castle footprint, the three causeway segments and the Prague castle perimeter follow the OpenStreetMap contributors' ways identified in the stage sources (ODbL). Naples has a separate harbour distance grid for the water beside its islet. The Angevin and Aragonese stages, Prague's successive churches and palaces, and Berlin's gate, Quadriga and border barriers are schematic. Prague's 1929 stop shows the completed, consecrated cathedral. Berlin's 1776 stop shows its earlier customs gate and 1991 shows the reopened roadway.
 
 At St Louis the surveyed Mississippi replaces the Natural Earth line through downtown. In Berlin the Spree’s mapped bends replace the HydroRIVERS chord north of the Brandenburg Gate. The corresponding water levels and shore widths are recorded in `data/hydrology/gorges.json` and the course joins in `data/hydrology/surveyed_reaches.json`.
+
+## World architecture
+
+The [site models](../../crates/timefly/src/landmarks/world) starting at rank 146 use
+`world_site` and a stable `site` key. The optional `phase` selects an earlier form.
+Sources in each stage identify the site, its history and references for the design.
+These are schematic exterior reconstructions. Coordinates are approximate site centres.
+Footprints, bearings, colours, subsidiary buildings and construction progress are visual
+estimates. Dates represent the milestones depicted, including foundations for some works
+that took decades. The game uses the last stage reached at a given stop.

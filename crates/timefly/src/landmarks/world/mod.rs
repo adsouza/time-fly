@@ -1,0 +1,136 @@
+//! Site-specific architecture. Plans use [x, z, length, width] in metres and
+//! absolute elevations above the site datum. The catalog selects the visible phase.
+use super::castles::{self, Colour, PALE, RED, STONE, TILE, WHITE};
+use super::models::{Lod, Model};
+use super::parts::{face, prism, prism_colliders, wire};
+use bevy::prelude::*;
+use std::f32::consts::{PI, TAU};
+mod architecture;
+mod churches;
+mod forts;
+#[cfg(test)]
+mod tests;
+mod towers;
+
+const GLASS: Colour = [61, 109, 129];
+const METAL: Colour = [172, 186, 192];
+const DARK: Colour = [49, 53, 55];
+const GRASS: Colour = [114, 146, 76];
+const WATER: Colour = [52, 117, 131];
+const BRICK: Colour = [165, 89, 57];
+
+struct Site<'a> {
+    m: Model,
+    lod: Lod,
+    phase: Option<&'a str>,
+}
+pub(super) fn build(id: &str, phase: Option<&str>, lod: Lod) -> Option<Model> {
+    let mut s = Site {
+        m: Model::default(),
+        lod,
+        phase,
+    };
+    match id {
+        "goryokaku" => forts::goryokaku(&mut s),
+        "citadelle-laferriere" => forts::citadelle_laferriere(&mut s),
+        "hallgrimskirkja" => churches::hallgrimskirkja(&mut s),
+        "las-lajas" => churches::las_lajas(&mut s),
+        "sutro-tower" => towers::sutro_tower(&mut s),
+        "canton-tower" => towers::canton_tower(&mut s),
+        "cctv-headquarters" => architecture::cctv_headquarters(&mut s),
+        "tjibaou-centre" => architecture::tjibaou_centre(&mut s),
+        _ => return None,
+    }
+    Some(s.m)
+}
+
+fn point(p: Vec2, y: f32) -> Vec3 {
+    Vec3::new(p.x, y, p.y)
+}
+fn radial(i: usize, n: usize) -> Vec2 {
+    Vec2::from_angle(TAU * i as f32 / n as f32)
+}
+
+impl Site<'_> {
+    fn full(&self) -> bool {
+        self.lod == Lod::Full
+    }
+    fn near(&self) -> bool {
+        self.lod != Lod::Far
+    }
+    fn steps(&self, full: usize, mid: usize, far: usize) -> usize {
+        match self.lod {
+            Lod::Full => full,
+            Lod::Mid => mid,
+            Lod::Far => far,
+        }
+    }
+    fn block(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32) {
+        castles::block(&mut self.m, c, Vec2::new(x, z), lo, hi, Vec2::new(l, w));
+    }
+    fn taper(&mut self, c: Colour, [x, z, l, w]: [f32; 4], lo: f32, hi: f32, cap: [f32; 2]) {
+        castles::taper(
+            &mut self.m,
+            c,
+            Vec2::new(x, z),
+            lo,
+            hi,
+            Vec2::new(l, w),
+            cap.into(),
+        );
+    }
+    fn turn(&mut self, c: Colour, p: [f32; 2], profile: &[(f32, f32)]) {
+        let n = self.steps(32, 16, 8);
+        castles::round(&mut self.m, c, p.into(), profile, n)
+    }
+    fn polygon(&mut self, c: Colour, outline: &[Vec2], lo: f32, hi: f32) {
+        prism(self.m.part(c), outline, lo, hi, true);
+        prism_colliders(&mut self.m, outline, lo, hi);
+    }
+    fn rod(&mut self, c: Colour, a: Vec3, b: Vec3, r: f32) {
+        if self.full() && r >= 0.5 {
+            self.m.part(c).prism(a, b, r)
+        } else {
+            wire(self.m.part(c), a, b, r)
+        }
+    }
+    // Keep space between supports flyable. Subdivide on the second longest
+    // axis so a vertical mast costs one collider even at several hundred metres.
+    fn beam(&mut self, c: Colour, a: Vec3, b: Vec3, r: f32) {
+        self.rod(c, a, b, r);
+        let mut span = (b - a).abs().to_array();
+        span.sort_by(f32::total_cmp);
+        let n = (span[1] / (2. * r).max(2.)).ceil().clamp(1., 32.) as usize;
+        let step = (b - a) / n as f32;
+        for i in 0..n {
+            self.m.collide(
+                a + step * (i as f32 + 0.5),
+                step.abs() + Vec3::splat(2. * r),
+            );
+        }
+    }
+    // Four-corner floor plates can shift as well as taper. Interpolate the
+    // collision bounds in horizontal slices along the lean of the building.
+    fn loft(&mut self, c: Colour, base: Vec3, roof: Vec3, size: Vec2) {
+        let ring = |p: Vec3| {
+            [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.)]
+                .map(|(x, z)| p + Vec3::new(x * size.x, 0., z * size.y) * 0.5)
+        };
+        let a = ring(base);
+        let b = ring(roof);
+        let part = self.m.part(c);
+        face(part, &a, Vec3::NEG_Y);
+        face(part, &b, Vec3::Y);
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            face(part, &[a[i], a[j], b[j], b[i]], a[i] + a[j] - 2. * base);
+        }
+        let n = ((roof - base).xz().length() / 3.).ceil().max(1.);
+        for i in 0..n as usize {
+            self.m.collide(
+                base.lerp(roof, (i as f32 + 0.5) / n),
+                Vec3::new(size.x, (roof.y - base.y) / n, size.y),
+            );
+        }
+    }
+}

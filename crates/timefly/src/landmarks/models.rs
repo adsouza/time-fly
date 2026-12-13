@@ -352,6 +352,11 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
         "cliff_buddha" => super::buddha::cliff_buddha(params, lod),
         "summit_statue" => super::redeemer::summit_statue(params, lod),
         "surveyed_parts" => super::domes::surveyed_parts(params, lod),
+        "world_site" => compact(super::world::build(
+            text(params, "site")?,
+            text(params, "phase"),
+            lod,
+        )?),
         _ => None,
     }
 }

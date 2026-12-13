@@ -1,0 +1,84 @@
+use super::*;
+use crate::landmarks::models;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::landmarks::{standing_at, table::shipped};
+
+fn at(id: &str, year: i32) -> Model {
+    let e = shipped().entries.iter().find(|e| e.id == id).unwrap();
+    let stage = standing_at(e, YearsBp::of_year(year)).unwrap();
+    models::build(&stage.model, &stage.params, Lod::Full).unwrap()
+}
+fn occupied(m: &Model, x: f32, y: f32, z: f32) -> bool {
+    m.colliders
+        .iter()
+        .any(|b| (Vec3::new(x, y, z) - b.centre).abs().cmple(b.half).all())
+}
+#[test]
+fn architecture_stages_fit_their_sites() {
+    let mut tested = 0;
+    for e in &shipped().entries {
+        if e.stages[0].model != "world_site" {
+            continue;
+        }
+        tested += 1;
+        assert!(standing_at(e, YearsBp::of_year(e.stages[0].from - 1)).is_none());
+        let [l, w] = e.footprint.rect.map(|v| v as f32);
+        for stage in &e.stages {
+            assert_eq!(stage.params["site"], e.id);
+            let mut previous = 65000;
+            for lod in [Lod::Full, Lod::Mid, Lod::Far] {
+                let model = models::build(&stage.model, &stage.params, lod).unwrap();
+                let mut count = 0;
+                let mut top = 0_f32;
+                for triangle in model.triangles() {
+                    count += 1;
+                    for p in triangle {
+                        assert!(
+                            p.is_finite() && p.x.abs() <= l / 2. && p.z.abs() <= w / 2.,
+                            "{} {lod:?} {p}",
+                            e.id
+                        );
+                        top = top.max(p.y);
+                    }
+                }
+                if let Some(height) = stage.top_m {
+                    assert!(
+                        (top - height as f32).abs() < 1.5,
+                        "{} {top} vs {height}",
+                        e.id
+                    );
+                }
+                assert!(
+                    count > 0 && count <= previous,
+                    "{} {lod:?} {count} vs {previous}",
+                    e.id
+                );
+                assert!(
+                    !model.colliders.is_empty()
+                        && model.colliders.iter().all(|b| b.centre.is_finite()
+                            && b.half.is_finite()
+                            && b.half.min_element() > 0.),
+                    "{}",
+                    e.id
+                );
+                previous = count;
+            }
+        }
+    }
+    assert_eq!(tested, 8);
+}
+#[test]
+fn goryokaku_office_leaves_and_returns() {
+    for (year, present) in [(1866, true), (1929, false), (1991, false), (2026, true)] {
+        assert_eq!(occupied(&at("goryokaku", year), 0., 5., 0.), present);
+    }
+}
+#[test]
+fn openings_are_flyable() {
+    let m = at("cctv-headquarters", 2026);
+    assert!(!occupied(&m, 0., 118., 47.));
+    assert!(occupied(&m, 0., 198., 47.));
+    let m = at("las-lajas", 2026);
+    assert!(!occupied(&m, 0., 24., 0.));
+    assert!(occupied(&m, 0., 43., 0.));
+}
